@@ -1,0 +1,237 @@
+{
+ "conc": 12,
+ "jobs": {
+  "kobold_tosher-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r4": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r4",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "gray_whelp-se-r1": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "gray_whelp-se-r2": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "gray_whelp-se-r3": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "gray_whelp-se-r4": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-east-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r4"
+   }
+  },
+  "gray_whelp-sw-r1": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "gray_whelp-sw-r2": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "gray_whelp-sw-r3": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "gray_whelp-sw-r4": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 4,
+   "out": "gray_whelp/south-west-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame The head stays still and keeps looking the same way, it never turns toward the viewer.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r4"
+   }
+  },
+  "barn_spider-ne-r1": {
+   "path": "/objects/70b39926-6c54-4978-9862-72789e4b0669/animations",
+   "max": 4,
+   "out": "barn_spider/north-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame Nothing rises from the body, no stinger, the legs stay where they are.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barn_spider-ne-r2": {
+   "path": "/objects/70b39926-6c54-4978-9862-72789e4b0669/animations",
+   "max": 4,
+   "out": "barn_spider/north-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame Nothing rises from the body, no stinger, the legs stay where they are.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barn_spider-ne-r3": {
+   "path": "/objects/70b39926-6c54-4978-9862-72789e4b0669/animations",
+   "max": 4,
+   "out": "barn_spider/north-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame Nothing rises from the body, no stinger, the legs stay where they are.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barn_spider-ne-r4": {
+   "path": "/objects/70b39926-6c54-4978-9862-72789e4b0669/animations",
+   "max": 4,
+   "out": "barn_spider/north-east-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame Nothing rises from the body, no stinger, the legs stay where they are.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r4"
+   }
+  }
+ }
+}

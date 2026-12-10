@@ -1,0 +1,425 @@
+{
+ "conc": 14,
+ "jobs": {
+  "knight-s-r1": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "knight-s-r2": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/south-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "knight-s-r3": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/south-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "knight-s-r4": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/south-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  },
+  "knight-e-r1": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "knight-e-r2": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "knight-e-r3": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "knight-e-r4": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/east-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  },
+  "knight-n-r1": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "knight-n-r2": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "knight-n-r3": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "knight-n-r4": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight/north-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the sword in the right hand and chops it down hard at the target in front, then brings it back to guard. The shield stays strapped on the left arm in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  },
+  "sorcerer-e-r1": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "sorcerer-e-r2": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "sorcerer-e-r3": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "sorcerer-e-r4": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/east-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  },
+  "sorcerer-n-r1": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "sorcerer-n-r2": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "sorcerer-n-r3": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "sorcerer-n-r4": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/north-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at the target in front, holding it in both hands, then draws it back upright. The staff stays in the hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  },
+  "brute-e-r1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "brute-e-r2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "brute-e-r3": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "brute-e-r4": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/east-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  },
+  "brute-n-r1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "brute-n-r2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "brute-n-r3": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "brute-n-r4": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/north-r4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead with both hands and smashes it down at the target in front, then lifts it back to rest. The maul stays in the same hands in every frame. It keeps facing the same way the whole time and never turns toward the viewer, both feet stay planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r4"
+   }
+  }
+ }
+}

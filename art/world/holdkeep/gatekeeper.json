@@ -75,6 +75,21 @@
       }
     },
     {
+      "name": "hit",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 5,
+        "e": 5,
+        "n": 5,
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
+      }
+    },
+    {
       "name": "corpse",
       "fps": 0,
       "loop": false,
@@ -171,8 +186,18 @@
         "sw": "art/world-src/gen-2026-11-14/28-hold-bodies-b/gatekeeper/death/south-west lay 1 2 3 4 5 6",
         "ne": "art/world-src/gen-2026-11-14/28-hold-bodies-b/gatekeeper/death/north-east lay 1 2 3 4 5 6",
         "nw": "art/world-src/gen-2026-11-14/28-hold-bodies-b/gatekeeper/death/north-west lay 1 2 3 4 5 6"
+      },
+      "hit": {
+        "s": "art/world-src/gen-2026-12-09/m-hits/sample/gatekeeper/south-r1 lay 0 1 2 3 4",
+        "e": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/east-r2 lay 0 1 2 1 0",
+        "n": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/north-r2 lay 0 1 2 1 0",
+        "w": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/west-r1 lay 0 1 2 1 0",
+        "se": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/south-east-r3 lay 0 1 2 1 0",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/south-west-r2 lay 0 1 2 1 0",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/north-east-r2 lay 0 1 2 1 0",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/north-west-r1 lay 0 1 2 1 0"
       }
     }
   },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object 4c759eff-7552-4819-b879-eba410501c20 (style 1, 56 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, iron, earth, stone, cloth, steel, blood, bronze, skin ramps before the lock (lock.mjs snapTo): its hue is its identity. Body lifted 2 ramp step(s) for its dark floor (lock.mjs liftBody). Combat clips (attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
+  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object 4c759eff-7552-4819-b879-eba410501c20 (style 1, 56 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, iron, earth, stone, cloth, steel, blood, bronze, skin ramps before the lock (lock.mjs snapTo): its hue is its identity. Body lifted 2 ramp step(s) for its dark floor (lock.mjs liftBody). Combat clips (attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (attack, death, hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
 }

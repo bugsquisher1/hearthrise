@@ -1,0 +1,358 @@
+{
+ "cistern_spider": {
+  "north-west": [
+   {
+    "src": "b1/cistern_spider/north-west-r2",
+    "change": 0.387,
+    "novel": 0
+   },
+   {
+    "src": "b1/cistern_spider/north-west-r1",
+    "change": 0.441,
+    "novel": 0
+   },
+   {
+    "src": "b1/cistern_spider/north-west-r3",
+    "change": 0.455,
+    "novel": 0
+   }
+  ],
+  "south-west": [
+   {
+    "src": "b1/cistern_spider/south-west-r1",
+    "change": 0.423,
+    "novel": 0
+   },
+   {
+    "src": "b1/cistern_spider/south-west-r3",
+    "change": 0.449,
+    "novel": 0
+   },
+   {
+    "src": "b1/cistern_spider/south-west-r2",
+    "change": 0.459,
+    "novel": 0
+   }
+  ]
+ },
+ "culvert_bat": {
+  "north-east": [
+   {
+    "src": "b1/culvert_bat/north-east-r1",
+    "change": 0.436,
+    "novel": 0
+   },
+   {
+    "src": "b1/culvert_bat/north-east-r2",
+    "change": 0.631,
+    "novel": 0
+   },
+   {
+    "src": "b1/culvert_bat/north-east-r3",
+    "change": 0.744,
+    "novel": 0
+   }
+  ],
+  "south-west": [
+   {
+    "src": "b1/culvert_bat/south-west-r3",
+    "change": 0.436,
+    "novel": 0
+   },
+   {
+    "src": "b1/culvert_bat/south-west-r1",
+    "change": 0.446,
+    "novel": 0
+   },
+   {
+    "src": "b1/culvert_bat/south-west-r2",
+    "change": 0.52,
+    "novel": 0
+   }
+  ]
+ },
+ "drain_rat": {
+  "north-east": [
+   {
+    "src": "b1/drain_rat/north-east-r2",
+    "change": 0.309,
+    "novel": 0
+   },
+   {
+    "src": "b1/drain_rat/north-east-r3",
+    "change": 0.336,
+    "novel": 0
+   },
+   {
+    "src": "b1/drain_rat/north-east-r1",
+    "change": 0.363,
+    "novel": 0.004
+   }
+  ],
+  "north-west": [
+   {
+    "src": "b1/drain_rat/north-west-r1",
+    "change": 0.322,
+    "novel": 0
+   },
+   {
+    "src": "b1/drain_rat/north-west-r3",
+    "change": 0.344,
+    "novel": 0
+   },
+   {
+    "src": "b1/drain_rat/north-west-r2",
+    "change": 0.347,
+    "novel": 0
+   }
+  ]
+ },
+ "kobold_tosher": {
+  "north-east": [
+   {
+    "src": "b1/kobold_tosher/north-east-r3",
+    "change": 0.665,
+    "novel": 0
+   },
+   {
+    "src": "b1/kobold_tosher/north-east-r2",
+    "change": 0.587,
+    "novel": 0.002
+   },
+   {
+    "src": "b1/kobold_tosher/north-east-r1",
+    "change": 0.595,
+    "novel": 0.003
+   }
+  ],
+  "south-west": [
+   {
+    "src": "b1/kobold_tosher/south-west-r1",
+    "change": 0.624,
+    "novel": 0
+   },
+   {
+    "src": "b1/kobold_tosher/south-west-r2",
+    "change": 0.653,
+    "novel": 0
+   },
+   {
+    "src": "b1/kobold_tosher/south-west-r3",
+    "change": 0.686,
+    "novel": 0
+   }
+  ]
+ },
+ "rat": {
+  "north-east": [
+   {
+    "src": "b1/rat/north-east-r3",
+    "change": 0.503,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat/north-east-r1",
+    "change": 0.509,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat/north-east-r2",
+    "change": 0.511,
+    "novel": 0
+   }
+  ],
+  "north-west": [
+   {
+    "src": "b1/rat/north-west-r3",
+    "change": 0.346,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat/north-west-r1",
+    "change": 0.373,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat/north-west-r2",
+    "change": 0.342,
+    "novel": 0.016
+   }
+  ]
+ },
+ "rat_king": {
+  "north-east": [
+   {
+    "src": "b1/rat_king/north-east-r2",
+    "change": 0.246,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat_king/north-east-r1",
+    "change": 0.284,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat_king/north-east-r3",
+    "change": 0.309,
+    "novel": 0
+   }
+  ],
+  "south-west": [
+   {
+    "src": "b1/rat_king/south-west-r2",
+    "change": 0.317,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat_king/south-west-r1",
+    "change": 0.328,
+    "novel": 0
+   },
+   {
+    "src": "b1/rat_king/south-west-r3",
+    "change": 0.342,
+    "novel": 0
+   }
+  ]
+ },
+ "slime": {
+  "north-west": [
+   {
+    "src": "b1/slime/north-west-r1",
+    "change": 0.42,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/north-west-r2",
+    "change": 0.463,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/north-west-r3",
+    "change": 0.474,
+    "novel": 0
+   }
+  ],
+  "south-east": [
+   {
+    "src": "b1/slime/south-east-r3",
+    "change": 0.496,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/south-east-r2",
+    "change": 0.522,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/south-east-r1",
+    "change": 0.517,
+    "novel": 0.002
+   }
+  ],
+  "south": [
+   {
+    "src": "b1/slime/south-r1",
+    "change": 0.513,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/south-r2",
+    "change": 0.549,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/south-r3",
+    "change": 0.48,
+    "novel": 0.011
+   }
+  ],
+  "south-west": [
+   {
+    "src": "b1/slime/south-west-r2",
+    "change": 0.449,
+    "novel": 0
+   },
+   {
+    "src": "b1/slime/south-west-r3",
+    "change": 0.445,
+    "novel": 0.01
+   },
+   {
+    "src": "b1/slime/south-west-r1",
+    "change": 0.397,
+    "novel": 0.012
+   }
+  ]
+ },
+ "sump_slime": {
+  "north-east": [
+   {
+    "src": "b1/sump_slime/north-east-r3",
+    "change": 0.232,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/north-east-r1",
+    "change": 0.236,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/north-east-r2",
+    "change": 0.283,
+    "novel": 0
+   }
+  ],
+  "north-west": [
+   {
+    "src": "b1/sump_slime/north-west-r1",
+    "change": 0.25,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/north-west-r2",
+    "change": 0.263,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/north-west-r3",
+    "change": 0.282,
+    "novel": 0
+   }
+  ],
+  "south-east": [
+   {
+    "src": "b1/sump_slime/south-east-r2",
+    "change": 0.3,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/south-east-r1",
+    "change": 0.301,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/south-east-r3",
+    "change": 0.328,
+    "novel": 0
+   }
+  ],
+  "south-west": [
+   {
+    "src": "b1/sump_slime/south-west-r2",
+    "change": 0.21,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/south-west-r1",
+    "change": 0.223,
+    "novel": 0
+   },
+   {
+    "src": "b1/sump_slime/south-west-r3",
+    "change": 0.229,
+    "novel": 0
+   }
+  ]
+ }
+}

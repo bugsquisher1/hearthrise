@@ -80,6 +80,12 @@
       "loop": false,
       "dirs": {
         "s": 5,
+        "e": 5,
+        "n": 5,
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
         "nw": 5
       }
     },
@@ -183,6 +189,12 @@
       },
       "hit": {
         "s": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/hit/south lay 0 1 2 3 4",
+        "e": "art/world-src/gen-2026-12-09/m-hits/b5/grave_guard/east-r3 lay 0 1 2 1 0",
+        "n": "art/world-src/gen-2026-12-09/m-hits/b5/grave_guard/north-r1 lay 0 1 2 3 4",
+        "w": "art/world-src/gen-2026-12-09/m-hits/b5/grave_guard/west-r2 lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-09/m-hits/b5/grave_guard/south-east-r2 lay 0 1 2 1 0",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/b5/grave_guard/south-west-r1 lay 0 1 2 1 0",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b5/grave_guard/north-east-r1 lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-11-14/27-hold-bodies-a/grave_guard/hit/north-west lay 0 1 2 3 4"
       }
     }

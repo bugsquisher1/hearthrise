@@ -1,0 +1,1163 @@
+{
+ "conc": 14,
+ "jobs": {
+  "barrow_knight-s-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-s-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-s-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-e-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-e-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-e-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-n-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-n-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-n-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-w-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-w-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-w-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-se-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-se-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-se-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-sw-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-sw-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-sw-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/south-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-ne-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-ne-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-ne-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "barrow_knight-nw-r1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "barrow_knight-nw-r2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "barrow_knight-nw-r3": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight/north-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-s-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-s-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-s-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-e-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-e-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-e-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-n-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-n-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-n-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-w-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-w-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-w-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-se-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-se-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-se-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-sw-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-sw-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-sw-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/south-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-ne-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-ne-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-ne-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "captain_hask-nw-r1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "captain_hask-nw-r2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "captain_hask-nw-r3": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask/north-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "lurcher-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "lurcher-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "lurcher-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "lurcher-nw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "lurcher-nw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "lurcher-nw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "mudlark-s-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-s-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-s-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-e-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-e-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-e-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-n-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-n-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-n-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-w-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-w-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-w-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-se-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-se-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-se-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-sw-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-sw-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-sw-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/south-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-ne-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-ne-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-ne-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "mudlark-nw-r1": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "mudlark-nw-r2": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "mudlark-nw-r3": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark/north-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  }
+ }
+}

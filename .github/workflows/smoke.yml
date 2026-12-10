@@ -1996,11 +1996,6 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/hero-colors-world.mjs
-      - name: A hero's colors, played (play.html, two accounts on the replayed chain)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hero-colors-world.mjs
       # tests/hud-reachable.mjs
       - name: HUD in reach (play.html)
         if: ${{ !cancelled() }}
@@ -7068,6 +7063,48 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 --minutes=3 --warm=60 --workers=2 --json=beta-load-krell4.json
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # in-page-63: a hero's colors, played (tests/hero-colors-world.mjs), out of in-page-46 (cloud session, 2026-12-10). It was registered
+  # beside hud-reachable's shard 1 of 2 (page-mutant-shards PMS-4: a shard's job runs its suite alone) on Node 20, where
+  # tools/qa/local-world.mjs refuses to start (it type-strips the edge's index.ts: Node 23.6+), so next's runs 48584857815 and
+  # 48588009491 read it red without running it. Its own job on Node 24. Measured in the cloud container beside two busy lanes:
+  # 300 s green; install ~5 min + the walk 5 min = 10; x2 = 20, + 5 for an apt stall = 25.
+  in-page-63:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-63
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hero-colors-world.mjs
+      - name: A hero's colors, played (play.html, two accounts on the replayed chain)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hero-colors-world.mjs
       # ── END SELF-REGISTERED GUARDS ──
 
   # pg17: THE RACES PGLITE CANNOT RUN (lane/a-guard-proofs-2, 2026-11-14). PGlite is one backend, so a chain replay there

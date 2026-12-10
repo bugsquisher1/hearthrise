@@ -64,7 +64,7 @@ export default Object.freeze({
     { id: 'mb_hollow_oak', x: 14, y: 4 }, { id: 'mb_fallen_log', x: 6, y: 6 }, { id: 'mb_fern', x: 12, y: 3 }, { id: 'mb_fern', x: 7, y: 11 },
     { id: 'mushrooms', x: 13, y: 11 }, { id: 'mb_leaf_litter', x: 16, y: 9 },
     /* the edge scatter: trees along the wood */
-    { id: 'pine', x: 41, y: 18 }, { id: 'pine', x: 57, y: 3 }, { id: 'pine', x: 12, y: 17 }, { id: 'oak', x: 33, y: 1 },
+    { id: 'pine', x: 41, y: 18 }, { id: 'pine', x: 57, y: 3 }, { id: 'pine', x: 12, y: 17 }, { id: 'oak', x: 3, y: 10 },
     { id: 'oak', x: 42, y: 26 },
     /* SCENES (lane/art-gen 2026-12-07): the pilgrims' spring against the north rock (the pool in its ring of stones, an offering stone,
        a staff left on a rock, a reed mat, a herb basket), and the mossy corner of the south-west hollow */
@@ -86,5 +86,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 33, to: 'town_common' }]),
   start: Object.freeze([1, 33]),
-  maskHash: '22aa170f',
+  maskHash: '2f1f50eb',
 });

@@ -189,4 +189,12 @@ export const HUD_TEXT = Object.freeze({
   an_next_in: 'next level in {time}',
   an_from_bag: 'from bag',
   an_store_paid: 'Store total',
+  /* the HUD settings window (src/shell/hud-settings.js): show, fade or put back each part of the screen */
+  hudset_note: 'Show, hide or fade any part of the screen.',
+  hudset_drag: 'Drag a panel title to move it.',
+  hudset_in_hunt: 'in a hunt',
+  hudset_opacity: '{name} opacity',
+  hudset_put_back: 'Put back',
+  hudset_put_back_aria: 'Put the {name} back',
+  hudset_reset: 'Reset layout',
 });

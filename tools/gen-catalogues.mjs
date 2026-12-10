@@ -210,7 +210,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    piece on their way into a hunt, a held tally task's frozen material, an open town job's goods and inputs, the key ring, a Trait piece's
    base); the pending-goods block (pendingGoodsBlock, from tools/lib/cut-places.mjs) clears each, journalled, before the held-goods block,
    and its §4 and the post-replace verify prove none is left. ORDER: after every applied file; nothing reads it. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1193-cut-sweep-pending-items-catalogue.generated.sql');
+const OUT = join(ROOT, 'supabase', 'migrations', '1196-cut-sweep-pending-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

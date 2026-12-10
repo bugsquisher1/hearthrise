@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/cut-sweep.mjs — A CUT ITEM'S GOOD WAITING TO BE DELIVERED NEVER REACHES A PLAYER, AND EVERY PLACE ONE CAN REST IS CLASSIFIED
 //   (lane/cut-sweep-pending, backend-architect, 2026-12-09; tools/lib/cut-places.mjs; tools/gen-catalogues.mjs pendingGoodsBlock;
-//   supabase/migrations/1193-cut-sweep-pending-items-catalogue.generated.sql; docs/design/redesign/13-security-list.md S-92)
+//   supabase/migrations/1196-cut-sweep-pending-items-catalogue.generated.sql; docs/design/redesign/13-security-list.md S-92)
 //
 //   node tests/cut-sweep.mjs            the guard (the replayed chain end)
 //   node tests/cut-sweep.mjs --mutate   every planted defect must turn its named arm red

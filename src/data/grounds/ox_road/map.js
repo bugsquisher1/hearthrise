@@ -58,7 +58,7 @@ export default Object.freeze({
     {"id":"mh_yoke_dropped","x":8,"y":22},
     {"id":"ox_hoof_ruts","x":18,"y":21},
     {"id":"ox_teamster_hat","x":23,"y":23},
-    {"id":"ox_spilled_coal","x":31,"y":10},
+    {"id":"ox_spilled_coal","x":27,"y":9},
     {"id":"ox_horn_shard","x":17,"y":24}
   ],
   "buildings": [],

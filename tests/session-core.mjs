@@ -3625,6 +3625,10 @@ const MUTANTS = [
   ['CLOCK-END a page away asks', 'src/session/character-session.js', 'return this._viewed || this._away ? this.leaveAt()', 'return this._viewed ? this.leaveAt()'],
   ['CLOCK-END a pool that does not drain is timed', 'src/session/hunt-leave.js', 'st.hunting === true && Number.isFinite(st.ms)', 'Number.isFinite(st.ms)'],
   ['CLOCK-END the end is asked at the last save', 'src/session/hunt-leave.js', 'Date.parse(st.at) + st.ms + SESSION_CONFIG.leaveRetryMs', 'Date.parse(st.at) + SESSION_CONFIG.leaveRetryMs'],
+  /* set/v0.3.7 (lane/set037-reds-2): the hunt recorder's watcher moved into the module its card readers import, so every bare session
+     here got a recorder writing its residue; the app registers it (src/app/game-half.js, tests/window-doors.mjs WD-CARD) */
+  ['CLOCK-END loading a card reader attaches the recorder to every session', 'src/hunt-view/summary-recorder.js', 'export function takeFresh(cs) {',
+    "import { observeSessions as watchAll } from '../session/session-observers.js';\nwatchAll(attach);\nexport function takeFresh(cs) {"],
   ['a confirm\'s answer is re-read in full', 'src/session/character-session.js', ' || confirmedAnswer(ans.body, this._wholeAt)', ''],
   ['a confirm carrying the character whole is played slim', 'src/session/hunt-ask.js', "  if (body.state) return cs._take(body, 'hello');\n", ''],
   ['the close is asked every 2 s past leave_at', 'src/session/hunt-leave.js', 'Math.max(SESSION_CONFIG.leaveRetryMs, Math.ceil(-left))', 'SESSION_CONFIG.leaveRetryMs'],

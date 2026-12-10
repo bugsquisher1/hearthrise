@@ -45,6 +45,7 @@ import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { answerAsk, setFollow, tallyPartyOf } from '../../session/tally-party.js';
+import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
 import { gold } from '../../render/format.js';
@@ -94,13 +95,16 @@ export function shownAlerts(ctx) {
       continue;
     }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
-    const merge = kind && kind.merge, row = merge && one.get(a.kind);
-    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
+    /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
+    const at = a.kind + (a.take ? '|' + a.take : '');
+    const merge = kind && kind.merge, row = merge && one.get(at);
+    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], parts: [a], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(at, r); out.push(r); continue; }
     row.keys.push(a.key);
+    row.parts.push(a);
     if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
-    /* a line that carries the server's gold (Tamsin's pay) says the merged lines' sum */
+    /* a line that carries the server's gold (Tamsin's pay) says the merged lines' sum; a tally card lists its heroes and names who a reason holds back */
     row.sum += Number.isSafeInteger(a.gold) ? a.gold : 0;
-    if (row.slots.length > 1) row.text = t(merge, { count: row.slots.length, gold: gold(row.sum) });
+    if (row.slots.length > 1) row.text = a.take ? tallyAskText(row.parts) : t(merge, { count: row.slots.length, gold: gold(row.sum) });
     row.pending = row.pending || a.pending;
   }
   return out.slice(0, ALERTS_SHOWN);
@@ -108,7 +112,7 @@ export function shownAlerts(ctx) {
 
 /** The skeleton (built once). */
 export function renderAlerts() {
-  return '<section class="hw-alerts is-empty" aria-label="Alerts"><p class="hw-alerts-more"></p><ol class="hw-alert-list" aria-live="polite"></ol></section>';
+  return '<section class="hw-alerts is-empty" aria-label="Alerts"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low

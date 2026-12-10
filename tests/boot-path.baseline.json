@@ -2041,11 +2041,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 840449,
+        "gzipBytes": 840518,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "lane/d-tally-pacing: two Thicket tally rows and the ladder's why-comment in src/data/tally-tasks.js (the board and the tutorial read it in town)"
+        "why": "tally cards: one take's cards as one line naming the heroes (tally-asks.js tallyAskText), live audit 2026-12-07"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 840589,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "merge: tally pacing + tally toasts, each +0.1 KB town"
       }
     ]
   }

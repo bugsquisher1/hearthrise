@@ -1490,3 +1490,8 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **STAGED `1190-leave-one-hero.sql`** (after 1189; S-90 on the EA Security list): hr_hunt_close_at restated (the exit window on the swing grid), the kick spliced onto it, hr_hunt_live_horizon_at dropped. After apply: live-hash-drift wants hr_hunt_close_at, hr_hunt_leave_pending, hr_hunt_change, hr_hunt_party_kick re-measured and hr_hunt_live_horizon_at untracked.
 - **Edge:** src/data/hunt-sessions.js LEAVES_ALONE + src/core/combat-sim.js cascadeFrom move the hr-accrue payload; either order with the SQL is safe.
 - **Designer:** CONFLICTS 2026-12-08 lane/leave-one-hero (1111's default and BR-1's room rule overturned for a Leave; keep or flip the unsaid default).
+
+## 2026-12-09 lane/solid-props: props are solid to the engine on every hunt map (systems)
+- **Engine change, staged for the edge:** src/core/hunt-ground.js reads each grid's `blocks` (what its props block); the 16 hunt grids carry them (tools/grid-blocks.mjs --write). Moves the hr-accrue payload (+8,196 B, ceiling raised) and every pinned engine-parity scenario (re-pinned). No SQL. Coordinator: the edge deploy at the release carries it, under the parity rule.
+- **Authoring:** a prop placed, moved or removed on a hunt map now needs `node tools/grid-blocks.mjs --write` beside the maskHash; world-core L-BLOCKS names the tile and the prop until it runs. A new pack's map row takes `blocks: grid.blocks` (the tool adds it).
+- **Designer / Asset:** CONFLICTS 2026-12-09 lane/solid-props.

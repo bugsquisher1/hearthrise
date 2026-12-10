@@ -1008,6 +1008,11 @@
         "bytes": 3764490,
         "on": "2026-12-10",
         "why": "lane/solid-props: a frozen peer's rolls include each boss wave's adds (hunt-settle.js kindsOf), so the browser lands a peer's blow on an add as the server does"
+      },
+      {
+        "bytes": 3765250,
+        "on": "2026-12-10",
+        "why": "lane/ring-dance: roles.js closeIn never stops on a tile a monster walks to (monsterGoals), +760 B, the fix for the hall's ring dance"
       }
     ]
   }

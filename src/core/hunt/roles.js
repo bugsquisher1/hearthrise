@@ -309,11 +309,10 @@ function meleePos(inst, h, mons) {
  * (targeting.js zeroes aiMs). Before 2026-10-21 it walked to the nearest free tile
  * by straight-line distance, reachable or not, and a hero whose tile sat behind the
  * pack (a diagonal past a corner, the far side after a kill) stood still all pull.
- * THE TILE A MONSTER WALKS TO IS ITS OWN (lane/ring-dance, 2026-12-10), as a hero's goal is
- * that hero's (movement.js heroHolds): the walk never stops on one. A walking mark's next
- * tile is beside it, so the nearest free tile beside a mark on its way to a surround slot
- * was that slot; the hero stepped in, the monster took the slot the hero left, and the two
- * swapped one slot for minutes and never fought (a hall's named add at a full ring).
+ * THE TILE A MONSTER WALKS TO IS ITS OWN (lane/ring-dance), as a hero's goal is that
+ * hero's (movement.js heroHolds): the walk never stops there. The nearest tile beside a
+ * mark walking to its surround slot was that slot: the hero stepped in, the monster took
+ * the slot the hero left, and the two swapped for minutes and never fought.
  */
 function closeIn(inst, h, tgt) {
   if (!tgt) return;
@@ -337,7 +336,7 @@ function closeIn(inst, h, tgt) {
   if (q) setGoal(inst, h, q[0], q[1]);
 }
 
-/* The tiles the living monsters walk to (a goal with a path left, movement.js heldTile's test): their surround slots and queue tiles. */
+/* The tiles the living monsters walk to: a goal with a path left (movement.js heldTile's test). */
 function monsterGoals(inst) {
   const out = new Set();
   for (const m of livingMonstersOf(inst)) if (m.goal && m.path.length) out.add(tileKey(inst.grid, m.goal[0], m.goal[1]));

@@ -281,10 +281,10 @@
   },
   "muster-steps-4": {
    "settles": 12,
-   "kills": 188,
-   "world": "2fe0f4ca2ccb",
-   "timeline": "9f03a9fb36cd",
-   "tally": "e7c4a0dc03fb",
+   "kills": 186,
+   "world": "bc176d4268db",
+   "timeline": "4fffab2e1c2b",
+   "tally": "7320a73f2eaf",
    "each": [
     {
      "world": "e22d59d7dce2",
@@ -322,29 +322,29 @@
      "tally": "6de57d16c731"
     },
     {
-     "world": "b7e9e00084f0",
-     "timeline": "038b6016c4a8",
-     "tally": "29bd563001d4"
+     "world": "8e3b72e60c8f",
+     "timeline": "6ada9fce4149",
+     "tally": "0677000bfde0"
     },
     {
-     "world": "10b96a84c698",
-     "timeline": "ae816f6c1c3b",
-     "tally": "260b5f12a40a"
+     "world": "2ffc8a73b99f",
+     "timeline": "aca61176d0cc",
+     "tally": "c31c87269b9f"
     },
     {
-     "world": "8827095b20bc",
-     "timeline": "88236cd0a1fa",
-     "tally": "23be245823d4"
+     "world": "644a643daa10",
+     "timeline": "60adb7acda4a",
+     "tally": "6f0396a11db4"
     },
     {
-     "world": "e0a52addcaa9",
-     "timeline": "209e53eaf530",
-     "tally": "3b544d2d95d1"
+     "world": "1721721715c6",
+     "timeline": "7e825948be8a",
+     "tally": "540d257e9455"
     },
     {
-     "world": "170e08796e96",
-     "timeline": "99dc165d4aca",
-     "tally": "760cf56739c0"
+     "world": "89ff91dc11b9",
+     "timeline": "5d8ca7fbb2ca",
+     "tally": "a58b52a94cf4"
     }
    ]
   }

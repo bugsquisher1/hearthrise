@@ -1,9 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/hunt-view/summary-recorder.js — WATCHES ONE CHARACTER'S HUNTS FOR THE SUMMARY (QoL 8).
 //
-// Attached by the CharacterSession when it is made (attach(cs)), BEFORE the
-// first envelope, so no event the timeline plays is missed: the scene and the
-// log also drain that timeline, and a late subscriber would see nothing.
+// Attached to every CharacterSession as it is made (attach(cs), registered by
+// src/app/game-half.js), BEFORE the first envelope, so no event the timeline
+// plays is missed: the scene and the log also drain that timeline, and a late
+// subscriber would see nothing. Importing this module registers nothing.
 // It keeps the newest events of the current hunt (summary-model.js
 // createRecorder, de-duplicated by event id), and when the session's record
 // says it ended it stores the summary card ONCE in the display-only residue
@@ -25,7 +26,6 @@ import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
 import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
-import { observeSessions } from '../session/session-observers.js';
 
 const ATTACHED = new WeakMap();
 
@@ -299,7 +299,3 @@ export function takeFresh(cs) {
   a.fresh = null;
   return f !== null;
 }
-
-/* Every character the account opens is recorded from its first envelope, so no hunt event is played unseen, whether or not the
-   hunt summary window (src/shell/windows/hunt-summary.js, loaded on its first open) has come yet. */
-observeSessions(attach);

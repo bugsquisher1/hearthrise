@@ -1911,7 +1911,8 @@ async function closeAll(page) {
 async function openWin(page, key, id) {
   await closeAll(page);
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  /* drawn: a window that loads on its first open (src/shell/renderers.js windowDoor) once its door's loading line is gone (tests/_alpha-windows.mjs openWin) */
+  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
 }
 const sent = (s, name) => s.calls.filter((c) => c.name === name);
 

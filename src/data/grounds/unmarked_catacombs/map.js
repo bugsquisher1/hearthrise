@@ -38,6 +38,7 @@ export default Object.freeze({
   ground: 'unmarked_catacombs_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     { id: 'cw_gold_seam', x: 2, y: 7 }, { id: 'cw_gold_seam', x: 2, y: 11 }, { id: 'wall_torch', x: 6, y: 4 }, { id: 'wall_torch', x: 12, y: 4 },

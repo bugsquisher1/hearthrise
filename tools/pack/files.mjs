@@ -59,14 +59,15 @@ export function writeIndex(root = ROOT, only = null) {
   return moved;
 }
 
-/* the three fields of a map row the engine walks: a pack's grid.js holds them alone, its map.js takes them from it */
-const GRID_KEYS = Object.freeze(['id', 'legend', 'rows']);
+/* the fields of a map row the engine walks: a pack's grid.js holds them alone, its map.js takes them from it (blocks: what its props
+   block, tools/grid-blocks.mjs; a map with no prop carries none) */
+const GRID_KEYS = Object.freeze(['id', 'legend', 'rows', 'blocks']);
 
 /** A pack's source: pack.js (the rows), grid.js (the map's grid, which the pack carries) and map.js (the map row), as data literals. */
 export function packSources(pack, query) {
   const { map, ...rest } = pack;
   const lit = (o) => JSON.stringify(o, null, 1).replace(/\n\s*/g, ' ');
-  const grid = Object.fromEntries(GRID_KEYS.map((k) => [k, map[k]]));
+  const grid = Object.fromEntries(GRID_KEYS.filter((k) => map[k] !== undefined).map((k) => [k, map[k]]));
   const row = '{ ' + Object.entries(map).map(([k, v]) => JSON.stringify(k) + ': ' + (GRID_KEYS.includes(k) ? 'grid.' + k : lit(v))).join(', ') + ' }';
   const head = (what) => `// src/data/grounds/${pack.id}/${what} — written by tools/pack.mjs (lane/b-ground-pack). Shape: src/data/grounds/shape.js.\n`;
   /* a monster row in the house style (monsters.js): one row a block, its stat line on its own, so tools/pack.mjs propose --write

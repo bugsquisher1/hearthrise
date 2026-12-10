@@ -179,12 +179,13 @@ export function huntCheckOf(inst, out, peers) {
     seeds: liveSeeds(inst, out.worldSwingTo), ...(peers ? { peers } : {}) };
 }
 
-/* The monster kinds a peer's rolls are frozen against: every kind the ground's pockets field (on the Tower, the room of the floor
-   standing: `tower`), and any standing in the stored world. */
+/* The monster kinds a peer's rolls are frozen against: every kind the ground's pockets field, a boss's wave (`adds`) among them (on the
+   Tower, the room of the floor standing: `tower`), and any standing in the stored world. Without the adds a peer's blow on one, mid-fight,
+   rolled the worn fallback in the browser while the server rolled its real numbers (lane/solid-props: tests/hunt-live.mjs LV-CALL). */
 function kindsOf(inst, worldText, tower) {
   const out = new Set();
   const where = huntGroundOf(String(inst.hunt));
-  for (const p of (where && where.ground.pockets) || []) for (const sp of [...(p.spawns || []), ...(p.pack || [])]) if (sp && MONSTERS[sp.monster]) out.add(sp.monster);
+  for (const p of (where && where.ground.pockets) || []) for (const sp of [...(p.spawns || []), ...(p.pack || []), ...(p.adds || [])]) if (sp && MONSTERS[sp.monster]) out.add(sp.monster);
   if (Number.isInteger(tower)) for (const id of towerRoom(tower, towerOf(where && where.ground)).monsters) out.add(id);
   if (worldText) for (const u of JSON.parse(worldText).u || []) for (const v of u) if (typeof v === 'string' && MONSTERS[v]) out.add(v);
   return Array.from(out).sort();

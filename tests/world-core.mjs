@@ -486,6 +486,9 @@ async function check(M) {
       ['a showpiece that names nothing placed there', 'L-SHOW', 'town_common', (r) => { r.shows[0].x += 1; }],
       ['a showpiece near tiles off the map', 'L-SHOW', 'town_common', (r) => { r.shows[0].near = [r.rows[0].length - 3, 37, 27, 14]; }],
       ['a showpiece on a hunt map', 'L-SHOW', 'mill_cellar', (r) => { r.shows = [{ id: 'millstone', x: 19, y: 4, near: [3, 3, 19, 9], fade: 2 }]; }],
+      /* lane/solid-props (Tyler 2026-12-09, Wickstead's shed): the engine walks the grid's blocks, so a prop moved without them is walked through */
+      ['a prop moved without its grid\'s blocks', 'L-BLOCKS', 'wickstead', (r) => { r.objects.find((o) => o.id === 'wk_hen_coop').x = 45; }],
+      ['blocks on a walked map (the training dummy stands on his own prop)', 'L-BLOCKS', 'town_common', (r) => { r.blocks = [[66, 66, 1]]; }],
     ];
     for (const [what, code, id, edit] of want) ok('L1', plant(id, edit).includes(code), 'the lint did not reject ' + what + ' with ' + code);
   });
@@ -1235,6 +1238,8 @@ const MUTANTS = [
   ['L2', 'the lint lets a 64 px map keep rock faces', 'src/world/core/map-compile.js', [["    if ((row.faces || []).length) bad('L-GRID'", "    if (false) bad('L-GRID'"]]],
   ['L1', 'the lint accepts offsets', 'src/world/core/map-compile.js', [["k !== 'id' && k !== 'x' && k !== 'y'", "k !== 'id' && k !== 'x' && k !== 'y' && k !== 'ox'"]]],
   ['L0', 'a map row edited without its hash', 'src/data/world/maps/mill_cellar.grid.js', [["    '########################',\n    '###...................##',\n", "    '########################',\n    '###.......#...........##',\n"]]],
+  ['L0', 'a grid that lets the engine walk through the hen coop (one prop\'s block dropped)', 'src/data/world/maps/wickstead.grid.js', [['[38,2,4], [44,2,1],', '[38,2,4],']]],
+  ['L1', 'the lint lets a hunt grid walk through its props', 'src/world/core/map-compile.js', [['    if (missing.length || extra.length || JSON.stringify(row.blocks || []) !== JSON.stringify(want)) {', '    if (false) {']]],
   ['P1', 'diagonals cut corners', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
   ['W1', 'a lone tile stops melting', 'src/world/core/wang.js', [['up >= 3 ? 1 : 0', 'up >= 1 ? 1 : 0']]],
   ['W2', 'a patch of painted ground is left as tones', 'src/world/core/compose.js', [['const p = patchAt(x, y), pt', 'const p = null, pt']]],

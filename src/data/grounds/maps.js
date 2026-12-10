@@ -2,7 +2,7 @@
 // src/data/grounds/maps.js — EVERY GROUND PACK'S MAP ROW, FOR THE CLIENT (lane/props-off-edge 2026-12-05). Written with ./index.js
 // by `node tools/pack.mjs index` (checked by tests/ground-pack.mjs GP-1): one import and one row a pack, in id order.
 //
-// A pack carries its map's GRID alone (./<id>/grid.js, { id, legend, rows }: what the engine walks), because every pack ships in
+// A pack carries its map's GRID alone (./<id>/grid.js, { id, legend, rows, blocks }: what the engine walks), because every pack ships in
 // the hr-accrue edge payload. Its map row (./<id>/map.js) takes that grid and adds what is drawn on it: the props, faces,
 // buildings, path, exits and the mask hash. Only the renderer's index (src/data/world/maps/index.js) reads it, through this
 // file, so a prop placed on a ground ships no byte to the edge; an edge payload that reaches a map row is red

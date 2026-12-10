@@ -291,7 +291,7 @@ export async function bootWorld(panel, opts) {
     });
     lastHunt = { live: true, units: units.map((u) => ({ id: u.id, unit: u.unit, x: u.x, y: u.y, anim: u.anim, frame: u.frame, dir: u.dir, diag: u.diag })),
       hero: f.hero, floats: f.floats.length, fx: f.fx.map((e) => e.id), marks: f.marks.map((m) => m.kind + ':' + m.fill), stats: scene.stats() };
-    return { hero: f.hero, units, fight: f.fight, floats: f.floats, fx: f.fx, marks: f.marks };
+    return { hero: f.hero, units, fight: f.fight, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick };
   }
 
   function huntState(G, sc, map, name, now) {

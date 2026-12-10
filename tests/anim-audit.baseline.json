@@ -67,7 +67,6 @@
   "pyrefolk/pyre_wraith/idle/ne [feet]": "no feet: the trailing hem of a floating robe flutters; the contact row holds",
   "pyrefolk/pyre_wraith/idle/nw [feet]": "no feet: the trailing hem of a floating robe flutters; the contact row holds",
   "pyrefolk/stoker/walk/n [box]": "a long tool or cape swings with the stride (box swell is the tool tip), centre steady; reads as a walk",
-  "pyrefolk/stoker/attack/w [facing]": "NEEDS NEW ART: the stoker's west thrust was never drawn; the renderer plays its nearest facing (north-west)",
   "sandbox64/sandbox_hero/walk/se [frames]": "sandbox64 is the hd64 grid sandbox (atlas-sets.js GRID_SETS), a scale test, not a game body",
   "sandbox64/sandbox_hero/walk/e [box]": "sandbox64 is the hd64 grid sandbox (atlas-sets.js GRID_SETS), a scale test, not a game body",
   "sandbox64/sandbox_hero/walk/w [box]": "sandbox64 is the hd64 grid sandbox (atlas-sets.js GRID_SETS), a scale test, not a game body",

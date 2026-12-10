@@ -42,6 +42,15 @@
 # before the second try, sends the first try's mirror last; a failed try's apt-get and
 # fetch methods are ended before the next; the deadlines fit the job (index refresh 90 s,
 # each try 300 s against a cold install's minute); the cache saves what it lacked.
+#
+# NO UBUNTU ARCHIVE AT ALL (lane/ci-runner-1208, 2026-12-10). Some ubuntu-26.04 VMs (AWS-provisioned,
+# us-east-1 and us-west-2; 2 of the 15 AWS jobs that ran apt in runs 48588009491 and 48616130368, none of
+# the 95 on Azure) boot with the mirror list but no apt source that reads it: apt-get update fetched only
+# packages.microsoft.com and both tries died on "Unable to locate package fonts-unifont" (exit 100;
+# job 149299793031). So the index refresh now runs on every job (it fed only the seed), and after it
+# finishes tools/apt-ubuntu-source.mjs adds a signed deb822 source for the runner's codename from its
+# own mirror list when no Ubuntu source is configured and a probe font has no candidate; the index is
+# refreshed again. A configured archive is never added twice. Again before the second try.
 # ============================================================
 name: Install Playwright + Chromium
 description: npm install, then npx playwright install --with-deps chromium with apt's .deb downloads cached.
@@ -98,23 +107,34 @@ runs:
           if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt || echo "::warning::the picked mirror list was not copied: apt reads the image's"; fi
         }
         pick_mirror
+        # THE UBUNTU ARCHIVE (header): after a refresh that finished, a runner with no Ubuntu source for its codename and no
+        # candidate for these fonts (the ones job 149299793031 could not locate) gets one, signed, from its own mirror list.
+        PW_PROBE=fonts-freefont-ttf,fonts-unifont,xfonts-cyrillic,xfonts-scalable,fonts-ipafont-gothic,fonts-wqy-zenhei,fonts-tlwg-loma-otf
+        ensure_ubuntu_source() {
+          rm -f "$RUNNER_TEMP/hr-ubuntu.sources"
+          timeout 30 node tools/apt-ubuntu-source.mjs --out="$RUNNER_TEMP/hr-ubuntu.sources" "$@" || echo "::warning::apt-ubuntu-source did not finish inside 30 s: apt's sources are as they were"
+          if [ -s "$RUNNER_TEMP/hr-ubuntu.sources" ]; then
+            echo "::warning::this runner booted with no Ubuntu archive source: /etc/apt/sources.list.d/hr-ubuntu-archive.sources added (tools/apt-ubuntu-source.mjs)"
+            sudo cp "$RUNNER_TEMP/hr-ubuntu.sources" /etc/apt/sources.list.d/hr-ubuntu-archive.sources || echo "::warning::the Ubuntu source was not copied: apt's sources are as they were"
+            timeout -k 20 120 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2 || echo "::warning::apt-get update with the added Ubuntu source did not finish inside 120 s: the install's own refresh fetches it"
+          fi
+        }
         cached=("$HOME"/.cache/hr-pw-apt-debs/*.deb)
         seed=()
-        if [ ${#cached[@]} -gt 0 ]; then
-          # apt trusts a file already in its archive directory on name and size alone, so
-          # a cached .deb is seeded only if the signed index lists its SHA256 for that
-          # package version. (Playwright's own `apt-get update` then finds every index current.)
-          if timeout -k 20 90 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2; then
-            for f in "${cached[@]}"; do
-              pkg=$(dpkg-deb -f "$f" Package 2> /dev/null) || continue
-              ver=$(dpkg-deb -f "$f" Version 2> /dev/null) || continue
-              idx=$(apt-cache show "$pkg=$ver" 2> /dev/null) || continue
-              if grep -qx "SHA256: $(sha256sum "$f" | cut -d' ' -f1)" <<< "$idx"; then seed+=("$f"); fi
-            done
-            if [ ${#seed[@]} -gt 0 ]; then sudo cp "${seed[@]}" /var/cache/apt/archives/; fi
-          else
-            echo "::warning::apt-get update did not finish inside 90 s: no .deb seeded, the install downloads them"
-          fi
+        # apt trusts a file already in its archive directory on name and size alone, so a cached .deb is
+        # seeded only if the signed index lists its SHA256 for that package version. (Playwright's own
+        # `apt-get update` then finds every index current.)
+        if timeout -k 20 90 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2; then
+          ensure_ubuntu_source "--packages=$PW_PROBE"
+          for f in "${cached[@]}"; do
+            pkg=$(dpkg-deb -f "$f" Package 2> /dev/null) || continue
+            ver=$(dpkg-deb -f "$f" Version 2> /dev/null) || continue
+            idx=$(apt-cache show "$pkg=$ver" 2> /dev/null) || continue
+            if grep -qx "SHA256: $(sha256sum "$f" | cut -d' ' -f1)" <<< "$idx"; then seed+=("$f"); fi
+          done
+          if [ ${#seed[@]} -gt 0 ]; then sudo cp "${seed[@]}" /var/cache/apt/archives/; fi
+        else
+          echo "::warning::apt-get update did not finish inside 90 s: no Ubuntu archive check and no .deb seeded (the install downloads them)"
         fi
         echo "apt archive seeded with ${#seed[@]} of ${#cached[@]} cached .deb file(s) (restored from '${MATCHED:-nothing}')"
         # THE RUNNER'S OWN apt HOLDS THE LOCK (release/v0.2.120 runs 43036176366 and 43047648773, 2026-11-11):
@@ -137,6 +157,8 @@ runs:
           sudo pkill -KILL -f '^/usr/lib/apt/methods/' || true
           timeout 120 sudo dpkg --configure -a || true
           pick_mirror --demote-first
+          # The first check may not have run (its refresh ran out): a refresh and the check again before the second try.
+          if timeout -k 20 90 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2; then ensure_ubuntu_source "--packages=$PW_PROBE"; else echo "::warning::apt-get update did not finish inside 90 s before the second try"; fi
           sleep 10
         done
 

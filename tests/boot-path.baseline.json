@@ -2038,6 +2038,14 @@
         "rounds": 3,
         "on": "2026-12-09",
         "why": "boot.js listens for late-import's failure event so a chunk lost to a release raises the Reload banner (lane/stale-chunk-reload, ~0.1 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 840436,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "character sheet.js: a fresh combat sheet draws at once (audit 2026-12-07); base sat at the ceiling"
       }
     ]
   }

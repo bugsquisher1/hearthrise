@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/camera-edge-bar-storage, systems-engineer, 2026-12-09). The town bar counts Storage: hr_hunt_settings_view and hr_hunt_preset_project count an own slot's item as the hero's bag plus the account's Storage when no hunt is open (the hunt's start draws Storage first, 1127/1176), so a food held only in Storage no longer reads none_left. Reads only; no table, grant, value or price moves. Not on the Security list. EDGE: none. CLIENT: none."
+}

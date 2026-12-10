@@ -19,6 +19,8 @@
 //   HPR-7 THE SHAPE: VOLATILE (PostgREST runs a STABLE RPC READ ONLY; the rate counter would refuse it), authenticated only, the projector
 //         internal, the baseline row and the Game Master's door list it.
 //   HPR-8 A READ WRITES NOTHING: the setup rows' clocks and the intent journal are as before.
+//   HPR-10 THE TOWN BAR COUNTS STORAGE (1193-bar-counts-storage.sql): an own food held only in Storage reads usable with its count, in
+//     the envelope and Hunt prep alike, never none_left.
 //   HPR-9 THE UNTOUCHED BAR IS ONE BAR (1181-prep-bar-one-rule.sql, lane/prep-bar-tally): a hero that never saved a bar reads in Hunt prep the
 //         bar the envelope shows, slot for slot, at Level 1 and Level 45 with no Turnip Juice held and with juice in Storage: the kit's Cooked
 //         Shrimp, the Level's store food, the own juice (its place kept empty while none is held), the store's Thin Turnip Juice. The read
@@ -183,6 +185,24 @@ async function arms(db) {
         problems.push('HPR-9 ' + label + ': Hunt prep reads ' + ids(r9 && r9.slots) + ' and the envelope ' + ids(view9 && view9.slots) + ' (' + J(r9 && r9.slots).slice(0, 160) + ' vs ' + J(view9 && view9.slots).slice(0, 160) + ')');
       } else if (ids(r9.slots) !== want) problems.push('HPR-9 ' + label + ': the untouched bar reads ' + ids(r9.slots) + ', want ' + want);
     }
+  } finally { await db.query('rollback'); }
+
+  /* HPR-10 THE TOWN BAR COUNTS STORAGE (1193-bar-counts-storage.sql): B in town, no Cooked Shrimp in its bag and 40 in Storage; the
+     envelope's d_food slot and Hunt prep's read it usable with 40, never none_left (a hunt's start draws Storage first) */
+  await db.query('begin');
+  try {
+    const set10 = await one(db, 'select public.hr_hunt_active_set($1::uuid, 0)', [B]);
+    await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'cooked_shrimp'", [B]);
+    await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'cooked_shrimp', 40) on conflict (user_id, item_id) do update set qty = excluded.qty", [B]);
+    const food = (s) => (Array.isArray(s) ? s : []).find((x) => x && x.id === 'd_food');
+    const view10 = food((await one(db, 'select public.hr_hunt_settings_view($1::uuid, 0)', [B]) || {}).slots);
+    await db.query("select set_config('request.jwt.claim.sub', $1, true)", [B]);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
+    const r10 = await read(db, 0, set10);
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    if (!view10) throw new Error('HARNESS: HPR-10: the bar of B has no d_food slot');
+    if (view10.usable !== true || view10.count !== 40 || view10.why) problems.push('HPR-10 Cooked Shrimp only in Storage: the envelope slot reads ' + J(view10));
+    if (J(food(r10 && r10.slots)) !== J(view10)) problems.push('HPR-10 Hunt prep reads ' + J(food(r10 && r10.slots)) + ', the envelope ' + J(view10));
   } finally { await db.query('rollback'); }
 
   /* HPR-5 */

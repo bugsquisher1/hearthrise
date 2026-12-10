@@ -128,6 +128,12 @@ Source: `art/world-src/gen-2026-12-05/` (the lane/art-gen-2026-12-05 branch). Im
   `greenhaven` and `barrow_march` kit props. HELD from d3: the tall pieces (Hask's banner, signpost, hook totem, stake, tent, rope post, the Muster's spear rack,
   banner rags, candle stone, shield wall) and the glade's 12 stones: a standing prop is solid, moves a mask hash and needs the engine's class table, so each
   waits for a brief that places it.
+- **33 more flat story props, one small set per open ground** (lane/art-gen-1209-env, 2026-12-09, Tyler's visual program #4) from
+  `art/world-src/gen-2026-12-09/picks.json` (8 create-1-direction-object calls, 125 subscription generations, sheets beside it), all decals
+  (decorative, never solid): Wickstead 5 (`wk_*`, `stead`; the bedroll recoloured one ramp step down in pixelart_workbench), Mill Cellar 4 (`mc_*`),
+  Sewer 3 (`sw_*`), Thicket 4 (`mb_*`, `forest`), Glade 3 (`mg_*`), Warrens 3 (`cw_*`), Ford 2 (`hf_*`), Muster 2 (`mu_*`), Slake 2 (`sl_*`), Pyre 3
+  (`pf_*`), Hold 2 (`kh_*`): `tools/world-art/import-story-props-2026-12-09.mjs`, then `build.mjs --set`. Placed by appended dressing rows; listed
+  in the kit props. HELD from the calls: the Hold's hung banner (drawn hanging, not lying) and the extra unasked slots.
 HELD, with the reason (nothing here is deleted; all of it stays under `art/world-src/gen-2026-12-05/`):
 - the four unarmed outfits (`d7-outfits`) and the pony and rider (`d7-mount`): every outfit needs a server row (`hr_outfits`, a generated catalogue
   migration, the pre-EA Security list), an owner and a label from the designer, a hero set with its mask and weapon sets (ATLAS_MAX), and the mounts need the

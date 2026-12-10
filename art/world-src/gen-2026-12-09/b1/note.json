@@ -1,0 +1,112 @@
+{
+ "calls": {
+  "b1-mill": {
+   "slots_n": 64,
+   "job": "6cb6236d-21e5-4aa3-abc2-d203edba1337",
+   "object": "6353892f-93de-4d22-82fb-a4ca8f0f258b",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-fern.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "mc_slime_boot",
+    "mc_flour_trail",
+    "mc_sprung_mousetrap",
+    "mc_chewed_crate"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 1232,
+   "balance_after_submit": 1232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "b1-sewer": {
+   "slots_n": 64,
+   "job": "1f165e87-5a50-4c1a-a6eb-af400effa481",
+   "object": "63c34ef4-b3c0-4c39-9f99-5e3b0edca82e",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-litter.png",
+    "styles/p-reeds.png"
+   ],
+   "ids": [
+    "sw_tosher_sieve",
+    "sw_bat_guano",
+    "sw_webbed_rat"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 1232,
+   "balance_after_submit": 1232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "b1-thicket": {
+   "slots_n": 64,
+   "job": "300c69f6-4182-4c54-8be3-4801b46f933e",
+   "object": "74458977-4149-41f2-b971-d1a73c5633cf",
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-reeds.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "mb_poacher_fire",
+    "mb_gnawed_haunch",
+    "mb_torn_cloak",
+    "mb_wolf_tracks"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 1232,
+   "balance_after_submit": 1232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b1-glade": {
+   "slots_n": 64,
+   "job": "44685e11-f50d-4cdb-b91a-a0c857a75253",
+   "object": "78f972d1-8e87-450e-9f6f-16a8d2a562e0",
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-reeds.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "mg_copper_pan",
+    "mg_vined_bones",
+    "mg_moss_lantern"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 1232,
+   "balance_after_submit": 1232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b1-warren": {
+   "slots_n": 64,
+   "job": "b51de5aa-c0a9-4a8b-9208-83bf14bfd083",
+   "object": "5bfd200c-1c7d-4367-aded-f647f374ee1f",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-litter.png",
+    "styles/p-toll.png"
+   ],
+   "ids": [
+    "cw_pot_heap",
+    "cw_snapped_pick",
+    "cw_goblin_supper"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 1232,
+   "balance_after_submit": 1232,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 1167
+}

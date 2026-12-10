@@ -1217,7 +1217,7 @@ const MUTANTS = [
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule), o.sinceMs);', 'inset, null, margin, rule), o.sinceMs);']]],
   /* (C9's "a hunt hero held one tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
   ['C9', 'the hunt camera unbounded again: the hero at the middle, half the screen past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
-  ['C9', 'a hunt map smaller than the World no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
+  ['C7', 'a hunt map smaller than the World no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
   ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }']]],
   ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
   ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],

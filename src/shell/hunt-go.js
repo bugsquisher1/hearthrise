@@ -23,7 +23,7 @@
 //                       characters that sit in no party (own characters join at once,
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, staminaOf, huntOf, goldFloorOf } from '../session/hunt-sections.js';
+import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -117,10 +117,9 @@ function slotSupply(sl, s, carried) {
   if (a.type === 'consume') {
     const c = CONSUMABLES[a.id];
     if (!c || !KIND_WORDS[c.kind]) return null;
-    /* A store row IS the slot's item: it is bought per use; anything else is own stock, the carried stack only (the slot's server count
-       adds Storage in town, 1195, and supplyWords names Storage on its own, so the count would say it twice). */
+    /* A store row IS the slot's item: it is bought per use; anything else is own stock (the server's count). */
     return c.source === 'store' ? { kind: c.kind, own: null, store: off ? null : store, off }
-      : { kind: c.kind, own: { id: a.id, n: have(a.id) }, store: null, off };
+      : { kind: c.kind, own: { id: a.id, n: Number.isInteger(sl.count) ? sl.count : have(a.id) }, store: null, off };
   }
   if (a.type === 'ability' && ABILITIES[a.id] && ABILITIES[a.id].rune) {
     /* a move the worn weapon can't use never fires, so it spends nothing (a club hero warned about Flame Volley's runes, QA 2026-11-04) */
@@ -301,6 +300,7 @@ export function supplyWords(s, cs, carried) {
   const kinds = new Map();
   const seen = new Set();
   const stored = new Map((bankOf(cs) || []).map((r) => [r.id, r.qty]));
+  const inHunt = !!huntBagOf(cs);
   for (const sl of s.slots) {
     const p = slotSupply(sl, s, carried);
     if (!p) continue;
@@ -308,6 +308,9 @@ export function supplyWords(s, cs, carried) {
     if (p.own && seen.has(p.own.id)) p.own = null;
     else if (p.own) seen.add(p.own.id);
     if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;
+    /* in town the slot's server count is the bag plus Storage (1195-bar-counts-storage.sql); the line names Storage on its own, so its
+       carried number is the server's count less Storage, never both (2,044 read twice: start-food SF-PREP) */
+    if (p.own && p.kind !== 'rune' && !inHunt) p.own.n = Math.max(0, p.own.n - p.own.stored);
     if (!p.own && !p.store && !p.off) continue;
     if (!kinds.has(p.kind)) kinds.set(p.kind, []);
     kinds.get(p.kind).push(p);

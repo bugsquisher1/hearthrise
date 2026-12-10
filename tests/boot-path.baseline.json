@@ -684,6 +684,14 @@
         "rounds": 2,
         "on": "2026-12-10",
         "why": "merge: sign-in stage carries the set's stale-chunk listener (boot.js) beside the diet's lowered ceiling"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136751,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-10",
+        "why": "lane/set037-reds-2: the hunt recorder's one watcher (observeSessions(attach)) moves from summary-recorder.js into the game half's entry, so importing the recorder's card readers registers nothing (tests/session-core.mjs CLOCK-END, HUNT-1, LEAVE-1); +10 B raw, the bundle's chunk order shifts gzip by +100 B to town and +3 B to sign-in (the renamed chunks)"
       }
     ],
     "town": [
@@ -2094,6 +2102,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "hunt-tutorial: the coach walks Tamsin's Thicket ladder (Pups, Gray Wolves, Briarcoat Wolves) in order, +0.2 KB gzip"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 798305,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "lane/set037-reds-2: the hunt recorder's one watcher (observeSessions(attach)) moves from summary-recorder.js into the game half's entry, so importing the recorder's card readers registers nothing (tests/session-core.mjs CLOCK-END, HUNT-1, LEAVE-1); +10 B raw, the bundle's chunk order shifts gzip by +100 B to town and +3 B to sign-in (the renamed chunks)"
       }
     ]
   }

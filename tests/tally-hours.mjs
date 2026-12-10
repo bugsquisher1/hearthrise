@@ -33,7 +33,7 @@ import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* [task, the quickest lone way measured, the slowest] */
-export const ROWS = Object.freeze([['thicket_gray_wolves', 'axes', 'tank'], ['wickstead_turncoats', 'hammer', 'tank'], ['glade_poachers', 'axes', 'tank']]);
+export const ROWS = Object.freeze([['thicket_gray_whelps', 'axes', 'tank'], ['thicket_gray_wolves', 'axes', 'tank'], ['thicket_briarcoats', 'axes', 'tank'], ['wickstead_turncoats', 'hammer', 'tank'], ['glade_poachers', 'axes', 'tank']]);
 export const GRACE_H = 0.1, DAY_H = 10;
 const FIRST = 'cellar_giant_rats';
 const FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);

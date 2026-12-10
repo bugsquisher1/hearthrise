@@ -1,0 +1,31 @@
+{
+  "id": "fx_death_dragon",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_death_dragon.png",
+  "frame": [
+    23,
+    17
+  ],
+  "anchor_px": [
+    11,
+    8
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "A Dragon death: red scale shards and cooling sparks. PixelLab vfx_workbench (free). Source art/world-src/gen-2026-12-09/vfx/hr-death-dragon, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

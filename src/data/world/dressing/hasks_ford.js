@@ -21,4 +21,7 @@ export default Object.freeze([
   /* the ground: leaf fall, ferns on the heath, trampled mud at the verges */
   { ids: ['mb_leaf_litter', 'mb_fern', 'square_decal_tuft_a', 'square_decal_tuft_b'], where: 'open', clusters: 5, per: [2, 3], spread: 2, gap: 10, seed: 11 },
   { ids: ['square_decal_moss_a', 'square_decal_moss_b', 'square_decal_puddle_a'], where: 'edge', clusters: 4, per: [1, 2], spread: 2, gap: 10, seed: 12 },
+  /* Hask's pay and his pikes (lane/art-gen-1209-env): the company's ledger by the Toll Stone, pikes snapped in the Pike Files */
+  { id: 'hf_pay_ledger', box: [22, 26, 32, 34], where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 21 },
+  { id: 'hf_broken_pike', box: [3, 26, 21, 37], where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 6, seed: 22 },
 ]);

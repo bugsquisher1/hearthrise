@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "hr-death-vermin 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.4482758620689655
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-vermin 1.png",
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.4482758620689655
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-vermin 2.png",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.4482758620689655
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-vermin 3.png",
+   "frame": {
+    "x": 0,
+    "y": 29,
+    "w": 32,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.4482758620689655
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-vermin 4.png",
+   "frame": {
+    "x": 32,
+    "y": 29,
+    "w": 32,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.4482758620689655
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-vermin 5.png",
+   "frame": {
+    "x": 64,
+    "y": 29,
+    "w": 32,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.4375,
+    "y": 0.4482758620689655
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "hr-death-vermin.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 96,
+   "h": 58
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 14,
+   "y": 13
+  },
+  "frameTags": [
+   {
+    "name": "hr-death-vermin",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

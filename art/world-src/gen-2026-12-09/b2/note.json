@@ -1,0 +1,71 @@
+{
+ "calls": {
+  "b2-ford-muster": {
+   "slots_n": 64,
+   "job": "3b1bd289-4a50-48cb-bb4d-3e05f29e42ea",
+   "object": "2a8ab2cc-17cb-434c-b5eb-7d0463865658",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-reeds.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "hf_pay_ledger",
+    "hf_broken_pike",
+    "mu_emptied_coffin",
+    "mu_left_shovel"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 1167,
+   "balance_after_submit": 1167,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "b2-slake-pyre": {
+   "slots_n": 64,
+   "job": "e4f1d1ab-5d3a-485a-b052-bc08f8da6bb0",
+   "object": "4181f561-4d83-416e-8651-7b06f7559593",
+   "styles": [
+    "styles/p-reeds.png",
+    "styles/p-litter.png",
+    "styles/p-toll.png"
+   ],
+   "ids": [
+    "sl_mudlark_basket",
+    "sl_greened_helm",
+    "pf_dropped_censer",
+    "pf_burnt_roll",
+    "pf_charred_boots"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 1167,
+   "balance_after_submit": 1167,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "b2-hold": {
+   "slots_n": 64,
+   "job": "10da75e7-c077-46a9-8c15-20a4b06b3e98",
+   "object": "aa77e9a5-7bbd-4833-8eda-3fef9c6a1a52",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-litter.png",
+    "styles/p-toll.png"
+   ],
+   "ids": [
+    "kh_ration_bowl",
+    "kh_dropped_halberd",
+    "kh_trodden_banner"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 1167,
+   "balance_after_submit": 1167,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 1122
+}

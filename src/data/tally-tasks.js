@@ -104,7 +104,14 @@ export const TALLY_TASKS = Object.freeze([
      rats took 4 to 5.5 minutes. 30 lands at 8 to 11 minutes (tests/tally-hours.mjs TH-4, board 10) and fits the exit (at most 31). The gold stays the 90 hours-pm task's: same pay, a count
      that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
   row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 30, hoursPm: 90, party: false, soloPm: null, timePm: 167 }),
-  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 45, party: false }),
+  /* THE THICKET LADDER (designer 2026-12-09, lane/d-tally-pacing; live audit 12-07 P3: after the rats every task was 1.5 to 2.5 h alone). A new
+     hero plays the Thicket from Level 5 to about 12 (tools/balance-sim/life.mjs --policy new, Steady: 8 h there), so her next three tasks stand
+     on it, each a step longer than the last: the pups about a quarter hour, the wolves about an hour, the Briarcoats an hour and more. Played on
+     the real engine (tests/tally-ladder.mjs, the new hero as life.mjs plays it, the quickest and the slowest way): the pups 0.05 to 0.5 h, the
+     wolves 0.5 to 1.2 h, the Briarcoats 0.8 to 1.8 h of the hunt they are taken at. The gold is each one's hours of wage (hoursPm). */
+  row({ id: 'thicket_gray_whelps', hunt: 'meadowbrook_thicket', monster: 'gray_whelp', label: 'Gray Wolf Pups', count: 10, hoursPm: 300, party: false, soloPm: [250, 500], fourPm: 250 }),
+  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 20, hoursPm: 800, party: false, soloPm: [500, 1000], fourPm: 500 }),
+  row({ id: 'thicket_briarcoats', hunt: 'meadowbrook_thicket', monster: 'briarcoat_wolf', label: 'Briarcoat Wolves', count: 12, hoursPm: 1200, party: false, soloPm: [500, 1500], fourPm: 500 }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the
      ground's ~600 kills an hour and ~2,200 gp of coin an hour, so 50 is about an hour and 780 gp about 35% of it. Her

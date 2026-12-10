@@ -160,6 +160,8 @@
     "node tools/mutant-gate.mjs node tests/rule-slots.mjs --selftest": "economy-selftests",
     "node tests/tally-hours.mjs --keep-world": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/tally-hours.mjs --mutate --reuse-world": "economy-selftests",
+    "node tests/tally-ladder.mjs": "economy-selftests",
+    "node tools/mutant-gate.mjs node tests/tally-ladder.mjs --mutate": "economy-selftests",
     "node tests/temper-steps.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/temper-steps.mjs --mutate": "economy-selftests",
     "node tests/wage-prices.mjs": "economy-selftests",

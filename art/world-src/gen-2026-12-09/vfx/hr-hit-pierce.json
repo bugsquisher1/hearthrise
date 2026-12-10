@@ -1,0 +1,157 @@
+{
+ "frames": [
+  {
+   "filename": "hr-hit-pierce 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 16
+   },
+   "pivot": {
+    "x": 0.3103448275862069,
+    "y": 0.375
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-hit-pierce 1.png",
+   "frame": {
+    "x": 29,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 16
+   },
+   "pivot": {
+    "x": 0.3103448275862069,
+    "y": 0.375
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-hit-pierce 2.png",
+   "frame": {
+    "x": 58,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 16
+   },
+   "pivot": {
+    "x": 0.3103448275862069,
+    "y": 0.375
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-hit-pierce 3.png",
+   "frame": {
+    "x": 0,
+    "y": 16,
+    "w": 29,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 16
+   },
+   "pivot": {
+    "x": 0.3103448275862069,
+    "y": 0.375
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-hit-pierce 4.png",
+   "frame": {
+    "x": 29,
+    "y": 16,
+    "w": 29,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 16
+   },
+   "pivot": {
+    "x": 0.3103448275862069,
+    "y": 0.375
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "hr-hit-pierce.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 87,
+   "h": 32
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 9,
+   "y": 6
+  },
+  "frameTags": [
+   {
+    "name": "hr-hit-pierce",
+    "from": 0,
+    "to": 4,
+    "direction": "forward"
+   }
+  ]
+ }
+}

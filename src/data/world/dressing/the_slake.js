@@ -11,4 +11,7 @@ export default Object.freeze([
   /* wrack and the dead's gear on the open silt, away from the banks */
   { ids: ['mr_green_harness', 'mr_greened_shield', 'bones', 'pebbles'], where: 'open', clusters: 9, per: [1, 3], spread: 3, gap: 8, seed: 6 },
   { ids: ['square_decal_moss_a', 'mb_reeds', 'mr_silt_ripples'], where: 'floor', clusters: 9, per: [1, 3], spread: 2, gap: 6, seed: 7 },
+  /* what the river left (lane/art-gen-1209-env): a mudlark's basket of finds, a Ford helm greened in the silt */
+  { id: 'sl_mudlark_basket', where: 'shore', clusters: 2, per: [1, 1], spread: 1, gap: 14, seed: 21 },
+  { id: 'sl_greened_helm', where: 'shore', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 22 },
 ]);

@@ -162,6 +162,7 @@ async function load(base, gen = 0) {
     PP: await import(u('src/shell/widgets/party-panel.js')),
     SI: await import(u('src/shell/widgets/settings-intent.js')),
     WA: await import(u('src/shell/widgets/alerts.js')),
+    TA: await import(u('src/shell/tally-asks.js')),
     PRO: await import(u('src/shell/windows/party-roster.js')),
     PCX: await import(u('src/data/party-class-xp.js')),
     IW: await import(u('src/shell/intent-words.js')),
@@ -516,7 +517,7 @@ async function pureRules(M, base) {
      It is ONE line, and its Take answers each hero's card. */
   await t('AL-TALLY-ONE', async () => {
     const heroes = [0, 1, 2].map((slot) => ({ slot, read: () => undefined }));
-    const asks = heroes.map((h, i) => ({ key: 'tallyask:a' + i, kind: 'tallyask', action: 'tallytake', button: 'Take', slot: h.slot, session: null, ask: '00000000-0000-4000-8000-00000000000' + i, text: 'Bram took the Rat King' }));
+    const asks = heroes.map((h, i) => ({ key: 'tallyask:a' + i, kind: 'tallyask', action: 'tallytake', button: 'Take', slot: h.slot, session: null, ask: '00000000-0000-4000-8000-00000000000' + i, take: 'sewer_rat_king|Bram', hero: 'Hero ' + i, why: '', words: { who: 'Bram', task: 'the Rat King' }, text: 'Bram took the Rat King' }));
     const marked = new Set();
     const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, wm: {},
       alerts: { list: () => asks, dismiss: () => {}, mark: (k, on) => { if (on) marked.add(k); } } };
@@ -524,6 +525,23 @@ async function pureRules(M, base) {
     M.WA.renderAlerts.patch = () => {};
     try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => asks[0].key }); } finally { M.WA.renderAlerts.patch = keep; }
     return marked.size === 3 || 'the one Take answered ' + marked.size + ' of 3 heroes\' cards';
+  });
+
+  /* AL-TALLY-NAMES (live audit 2026-12-07): "Bram Oakley took the Rat King in The Sewer. Take it too? (Pick an armor weight first)" on each
+     recruit's toast, no hero named. One take's cards are ONE line listing the heroes, the armor-weight ask names its hero once; a card for
+     ANOTHER take stays its own line (its Take is another choice). */
+  await t('AL-TALLY-NAMES', async () => {
+    const id = (n) => '00000000-0000-4000-8000-00000000010' + n;
+    const card = (n, task, reason) => ({ id: id(n), task, hunt: null, from: 'Bram Oakley', reason, at: null });
+    const hero = (slot, name, asks) => { const sec = { follow: false, asks }; return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : undefined) }; };
+    const heroes = [hero(0, 'Alma', [card(0, 'sewer_rat_king')]), hero(1, 'Cole', [card(1, 'sewer_rat_king', 'weight_needed'), card(2, 'cellar_giant_rats', 'weight_needed')])];
+    const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ ...l, key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take' })));
+    const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, wm: {}, alerts: { list: () => lines } };
+    const shown = M.WA.shownAlerts(ctx).filter((a) => a.kind === 'tallyask');
+    const one = shown.find((a) => (a.keys || []).length === 2), why = M.IW.refusalWords('weight_needed');
+    if (shown.length !== 2 || !one) return 'one take\'s cards and another take\'s should be 2 lines, got ' + JSON.stringify(shown.map((a) => a.text));
+    const n = one.text.split(why).length - 1;
+    return (one.text.includes('Alma') && one.text.includes('Cole: ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
   });
 
   /* UI-NAMES (QA pass 16: a reader heard every seat as "Party leader", and "Not in a party" beside them): the crown is the leader's seat's alone to a
@@ -2336,6 +2354,8 @@ const PURE_MUTANTS = [
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
+  ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
+  ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: hs.join(', '), why })", 'why'],
   ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],

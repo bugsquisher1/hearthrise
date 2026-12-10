@@ -19,8 +19,9 @@
 // mutant-anchors: none — --selftest plants a journal row a kill (a trigger on the tally and the bag), one more statement a settle
 //   (this file's own counting exec), a settle four times slower (a burn inside the timed settle), an index.ts that lost its marker
 //   (an in-memory copy), drifted budgets, a calibration part free after its first reading, and dice events on the watched door (a
-//   poll that saves as a Rare's would: once a span and in two spans of three, on quiet dice, and every third poll), all in memory or
-//   in the rolled-back replay; no tracked file is patched
+//   poll that saves as a Rare's would: once a span and in two spans of three, on quiet dice, and every third poll), and a --write
+//   that records a settle's rise inside its band as read (writtenFixtures, on GitHub 48588009491's numbers), all in memory or in the
+//   rolled-back replay; no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // The 2026-11-19 server audit (tools/qa/audit-2026-11-19-server/findings.md) put the ceiling at about 110-130 accounts online and
@@ -686,6 +687,32 @@ export function judge(measured, base, calibration = null) {
   return { red, tighter };
 }
 
+/* A WRITE NEVER LOOSENS THE SETTLE'S MILLISECONDS IN SILENCE (lane/server-reds-037, GitHub 48492762963 and 48588009491). A settle_cpu
+   reading is one machine's, judged on another's in units of each one's calibration, and machines do not agree on the ratio: CI reads
+   the closed Krell four at 7.5-9.6 ms a calibration ms, run after run, while writers have recorded 10.4 to 16.7. The +100% band takes
+   that spread, so a --write that read within it recorded its own number as the new baseline and nobody saw it: lane/solid-props'
+   write (40a59af33d) moved every fixture up 24-54% at the SAME calibration (125), the Krell four 1305 -> 1854, while CI read it the
+   same before and after (7.8-9.6 on the seven runs before, 7.5-9.5 on the seven after). CI's cap became four times its settle, and
+   slow_settle (a settle four times slower) read NOT red on two of those seven (5938 under a cap of 5995), the third loosening of that
+   kind (12-06's 3413 at 204, hand-tightened 12-09).
+   So a write keeps the baseline's number, in its own unit, for a reading that rose inside the band; it takes a reading that fell,
+   and a rise past the band (judge's red: the history's `raised`, with the write's why). `plant` 'cpu_loosened' (--selftest): the
+   old write, every reading recorded as read. Returns the fixtures to record and the numbers kept. */
+function writtenFixtures(measured, base, calibration, plant = null) {
+  const k = 'settle_cpu_ms_a_hero_hour'; const kept = [];
+  const scale = base && Number(base.calibration_ms) > 0 && Number.isFinite(calibration) ? calibration / Number(base.calibration_ms) : null;
+  if (plant === 'cpu_loosened' || scale === null) return { fixtures: measured, kept };
+  const fixtures = {};
+  for (const [fx, m] of Object.entries(measured)) {
+    const b = (base.fixtures || {})[fx];
+    const was = b && Number.isFinite(b[k]) ? Math.round(b[k] * scale) : null;
+    const pastBand = was !== null && m[k] > b[k] * scale * (1 + TOL[k]);
+    if (was !== null && m[k] > was && !pastBand) { fixtures[fx] = { ...m, [k]: was }; kept.push(`${fx} ${k}: read ${m[k]}, kept ${was}`); }
+    else fixtures[fx] = m;
+  }
+  return { fixtures, kept };
+}
+
 /* ── THE NIGHTLY'S BAND (tools/beta-load.mjs --shape=krell4) ────────────────────────────────────────────────────────── */
 /** The heavy four at concurrency is judged against the two Krell rows, blended by its share of open tabs. */
 export const CONCURRENCY = Object.freeze({ watched: 'krell4_L80_deadly_watched', closed: 'krell4_L80_deadly_closed',
@@ -857,6 +884,28 @@ async function main() {
     const slower = judge(at, base, base.calibration_ms * 2); const same = judge(at, base, base.calibration_ms);
     arm('CONTROL: a slower machine\'s calibration widens the cap (2.5x on a 2x machine is green, on the same machine red)',
       slower.red.length === 0 && same.red.some((x) => x.includes('settle_cpu_ms')), `${slower.red.join('; ') || 'green'} | ${same.red.join('; ') || 'NOT red'}`);
+    /* A WRITE KEEPS THE ALARM'S REACH (writtenFixtures), on GitHub 48588009491's own numbers: the baseline at 1305 (calibration 125), a
+       writer reading 1854 at the same calibration (lane/solid-props' write), then CI's slow_settle reading 5938 at calibration 202.1. The
+       write keeps 1305 and CI's 4x settle is red; the old write records 1854 and it is NOT red (the run's red, reproduced). A reading
+       that fell, and one past the band, are written as read. */
+    {
+      const k = 'settle_cpu_ms_a_hero_hour';
+      const wBase = { calibration_ms: 125, fixtures: { [slowAt]: { ...b, [k]: 1305 } } };
+      const wRead = (x) => ({ [slowAt]: { ...b, [k]: x } });
+      /* the write rule, read off one plant: [what the in-band write recorded, whether CI's 4x settle is red against it] */
+      const holds = (plant) => {
+        const w = writtenFixtures(wRead(1854), wBase, 125, plant).fixtures[slowAt][k];
+        const red = judge(wRead(5938), { calibration_ms: 125, fixtures: { [slowAt]: { ...b, [k]: w } } }, 202.1).red.find((x) => x.startsWith(`${slowAt} ${k}`));
+        return { ok: w === 1305 && Boolean(red), why: `the write recorded ${w}; CI's 4x settle ${red ? red.slice(slowAt.length + 1) : 'NOT red (5938 under its cap)'}` };
+      };
+      const fell = writtenFixtures(wRead(1000), wBase, 125).fixtures[slowAt][k]; const past = writtenFixtures(wRead(2700), wBase, 125).fixtures[slowAt][k];
+      const other = writtenFixtures(wRead(2000), wBase, 250).fixtures[slowAt][k];
+      const clean = holds(null);
+      arm('CONTROL: a write keeps a settle that rose inside the band (1305 for 1854, so CI\'s 4x is red), takes one that fell (1000) or rose past it (2700), in its own unit (2000 at calibration 250, under 2610)',
+        clean.ok && fell === 1000 && past === 2700 && other === 2000, `${clean.why}; ${fell} / ${past} / ${other}`);
+      const loose = holds('cpu_loosened');
+      arm('MUTANT cpu_loosened (the write records a rise inside the band as read, run 48588009491\'s baseline) is red', !loose.ok, loose.why);
+    }
     /* THE UNIT HOLDS STILL: three readings of this machine agree, and a part a warm process does for free (the JIT-tiered loop's class)
        is red here */
     const cal = await calibrationSpread(db);
@@ -921,13 +970,16 @@ async function main() {
     const judged = base ? judge(measured, base, calibration).red : [];
     const up = judged.filter((x) => !x.includes('no baseline'));
     const added = judged.filter((x) => x.includes('no baseline')).map((x) => x.split(':')[0]);
+    const { fixtures, kept } = writtenFixtures(measured, base, calibration);
+    for (const x of kept) console.log(`  kept (a rise inside the band is not written): ${x}`);
     const history = [...((base && base.history) || []), { at: new Date().toISOString().slice(0, 10), why, ...(up.length ? { raised: up } : {}),
-      ...(added.length ? { added } : {}), calibration_ms: calibration, fixtures: measured }].slice(-20);
+      ...(added.length ? { added } : {}), ...(kept.length ? { cpu_kept: kept } : {}), calibration_ms: calibration, fixtures: measured }].slice(-20);
     writeFileSync(BASELINE, JSON.stringify({ _readme: [
       'Per-hero server cost, measured by tests/per-player-cost.mjs (CLAUDE.md §6 rule 10; balance program L11). It moves only with a',
       'stated reason: node tests/per-player-cost.mjs --write "<why>", recorded in history with every number that rose.',
-      'settle_cpu_ms_a_hero_hour is in this file\'s calibration_ms; a run scales it by its own (a smoke alarm, +100%).',
-    ], windows: WINDOWS, polls: POLLS, tolerance: TOL, calibration_ms: calibration, fixtures: measured, history }, null, 1) + '\n');
+      'settle_cpu_ms_a_hero_hour is in this file\'s calibration_ms; a run scales it by its own (a smoke alarm, +100%). A write keeps it',
+      'where it rose inside that band (machines disagree): it moves when it fell, or rose past the band (raised, with the why).',
+    ], windows: WINDOWS, polls: POLLS, tolerance: TOL, calibration_ms: calibration, fixtures, history }, null, 1) + '\n');
     console.log(`per-player-cost: baseline written (${up.length ? up.length + ' number(s) rose' : 'nothing rose'})`);
     return 0;
   }

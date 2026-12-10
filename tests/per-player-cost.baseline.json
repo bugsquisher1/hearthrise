@@ -2,7 +2,8 @@
  "_readme": [
   "Per-hero server cost, measured by tests/per-player-cost.mjs (CLAUDE.md §6 rule 10; balance program L11). It moves only with a",
   "stated reason: node tests/per-player-cost.mjs --write \"<why>\", recorded in history with every number that rose.",
-  "settle_cpu_ms_a_hero_hour is in this file's calibration_ms; a run scales it by its own (a smoke alarm, +100%)."
+  "settle_cpu_ms_a_hero_hour is in this file's calibration_ms; a run scales it by its own (a smoke alarm, +100%). A write keeps it",
+  "where it rose inside that band (machines disagree): it moves when it fell, or rose past the band (raised, with the why)."
  ],
  "windows": 12,
  "polls": 24,
@@ -18,7 +19,7 @@
   "state_reads_a_settle": 0,
   "settle_cpu_ms_a_hero_hour": 1
  },
- "calibration_ms": 125,
+ "calibration_ms": 261.9,
  "fixtures": {
   "lone_L10_meadowbrook_thicket": {
    "statements_a_settle": 4,
@@ -30,7 +31,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 1,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 5056
+   "settle_cpu_ms_a_hero_hour": 5934
   },
   "party4_L20_millrace_sewer": {
    "statements_a_settle": 4,
@@ -42,7 +43,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2315
+   "settle_cpu_ms_a_hero_hour": 2900
   },
   "town_hour_bench": {
    "statements_a_settle": 8,
@@ -54,7 +55,7 @@
    "party_reads_a_settle": 0,
    "member_reads_a_settle": 0,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 2053
+   "settle_cpu_ms_a_hero_hour": 2387
   },
   "krell4_L80_deadly_watched": {
    "statements_a_settle": 9,
@@ -66,7 +67,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 8215
+   "settle_cpu_ms_a_hero_hour": 11831
   },
   "krell4_L80_deadly_closed": {
    "statements_a_settle": 4,
@@ -78,7 +79,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1854
+   "settle_cpu_ms_a_hero_hour": 2712
   },
   "tower4_L80_climb": {
    "statements_a_settle": 4,
@@ -90,7 +91,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1896
+   "settle_cpu_ms_a_hero_hour": 3339
   },
   "supply4_L50_hasks_ford_deadly": {
    "statements_a_settle": 4,
@@ -102,7 +103,7 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2250
+   "settle_cpu_ms_a_hero_hour": 3620
   }
  },
  "history": [
@@ -1641,6 +1642,97 @@
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
      "settle_cpu_ms_a_hero_hour": 2250
+    }
+   }
+  },
+  {
+   "at": "2026-12-10",
+   "why": "lane/server-reds-037: undo 40a59af33d's silent cpu loosening (every fixture +24-54% at calibration 125 while CI read the same before and after: 7.5-9.6 ms a calibration ms on the closed Krell four), which left slow_settle NOT red on GitHub 48492762963 and 48588009491; written under the new keep-inside-the-band rule on a container reading 11.8",
+   "calibration_ms": 261.9,
+   "fixtures": {
+    "lone_L10_meadowbrook_thicket": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 144,
+     "round_trips_a_hero_hour": 576,
+     "ledger_rows_a_hero_hour": 75,
+     "row_writes_a_settle": 27,
+     "row_writes_a_hero_hour": 996,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 1,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 5934
+    },
+    "party4_L20_millrace_sewer": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 55.5,
+     "row_writes_a_settle": 90,
+     "row_writes_a_hero_hour": 861,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2900
+    },
+    "town_hour_bench": {
+     "statements_a_settle": 8,
+     "statements_a_hero_hour": 321.4,
+     "round_trips_a_hero_hour": 1285.7,
+     "ledger_rows_a_hero_hour": 40.2,
+     "row_writes_a_settle": 12,
+     "row_writes_a_hero_hour": 522.3,
+     "party_reads_a_settle": 0,
+     "member_reads_a_settle": 0,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 2387
+    },
+    "krell4_L80_deadly_watched": {
+     "statements_a_settle": 9,
+     "statements_a_hero_hour": 724.2,
+     "round_trips_a_hero_hour": 2730.5,
+     "ledger_rows_a_hero_hour": 89.1,
+     "row_writes_a_settle": 108,
+     "row_writes_a_hero_hour": 1129.7,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 11831
+    },
+    "krell4_L80_deadly_closed": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 86.3,
+     "row_writes_a_settle": 104,
+     "row_writes_a_hero_hour": 994.5,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2712
+    },
+    "tower4_L80_climb": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 43.7,
+     "round_trips_a_hero_hour": 174.9,
+     "ledger_rows_a_hero_hour": 131.2,
+     "row_writes_a_settle": 97,
+     "row_writes_a_hero_hour": 1077.6,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3339
+    },
+    "supply4_L50_hasks_ford_deadly": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 88.5,
+     "row_writes_a_settle": 119,
+     "row_writes_a_hero_hour": 1119.8,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3620
     }
    }
   }

@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // ci-step: client-guards | Boot path - the hunt summary, the Tally and Storage load on their first open, never with the town
 // ci-run: node tests/boot-path-heavy.mjs
-// ci-run: node tests/boot-path-heavy.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

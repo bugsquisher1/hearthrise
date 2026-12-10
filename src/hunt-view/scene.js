@@ -64,7 +64,8 @@ import { createClipHook, struckBy, isSkill } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
-import { aimsOf, weightOf, chipsOf, spin, deathFx } from './combat-juice.js';
+import { aimsOf, weightOf, chipsOf, deathFx } from './combat-juice.js';
+import { placedEffects } from './scene-fx.js';
 import { liveScenes } from './live-scene.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
@@ -536,30 +537,9 @@ export function createHuntScene(o) {
     const shields = (read.play?.[read.viewed] ? read.play[read.viewed].shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
     fx = fx.filter((e) => now - e.start < e.life);
     floats = floats.filter((e) => now - e.start < e.life);
-    /* an effect that follows a unit follows it where it is DRAWN this frame (S12's shift, a corpse where it fell) */
+    /* the shield, then each live effect where its unit is DRAWN this frame (S12's shift, a corpse where it fell): scene-fx.js */
     const drawn = new Map((hero ? [hero] : []).concat(units).map((d) => [d.unit, d]));
-    const where = (e) => {
-      if (e.follow === undefined) return { x: e.x, y: e.y };
-      const d = drawn.get(e.follow);
-      if (d) return { x: d.x, y: d.y };
-      const p = tl.positionAt(e.follow, now);
-      return p ? { x: p.x, y: p.y } : null;   // not drawn this frame: its track's place
-    };
-    /** @type {any[]} the shield, then each blow's effect or chip sprays (two shapes the backend draws apart) */
-    const effects = shields;
-    for (const e of fx) {
-      if (now < e.start) continue;
-      const age = now - e.start, alpha = alphaOf(e.by);
-      if (alpha <= 0) continue;
-      if (e.chip) { const p = age < e.show && where(e); if (p) effects.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
-      if (e.tx !== undefined) {
-        const k = Math.min(1, age / e.life);
-        effects.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });
-        continue;
-      }
-      const p = where(e);
-      if (p) effects.push({ id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha });
-    }
+    const effects = shields.concat(placedEffects(fx, now, { drawn, timeline: tl, alphaOf }));
     const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy }));
     const heroes = (hero ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit))).map((d) => ({ x: d.x, y: d.y }));   // a group spell marks each (spell-marks.js)
     /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */

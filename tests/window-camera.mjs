@@ -50,9 +50,11 @@
 //         never under a panel
 //   WC-11 THE CAMERA ON THE MAP, AND STILL NO BLACK BAND (the UI audit's N10, rewritten 2026-12-09): the
 //         Mill Cellar at 1440x900, 1280x800 and 922x423, on its start tile and its patrol's east
-//         corner (which must show World past the art's east edge): the WC-7 rules, and every strip
-//         of canvas past the map's art carries the art's edge on, read off the pixels (the tile past
-//         each edge at least 80% as bright as the tile inside it), never a dark band
+//         corner (which must show World past the art's east edge): the WC-7 rules; on each axis the World
+//         the camera's strips leave uncovered stays on the map's art, and art no longer than it is centred
+//         in it (camera.js axis, BOUNDED: never the hero centred with half the screen past the map); and
+//         every strip of canvas past the map's art carries the art's edge on, read off the pixels (the tile
+//         past each edge at least 80% as bright as the tile inside it), never a dark band
 //   WC-12 THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (the UI audit's town camera): on hearth_square's
 //         first stand, at 1440x900 the camera looks up the Hearth until its top shows or the hero
 //         stands one tile over the action bar; at 1920x1080 its whole top shows
@@ -405,10 +407,9 @@ const SIZES = [['1440x900', { width: 1440, height: 900 }], ['1280x800', { width:
 
 /* ── WC-11: NO BLACK BAND IN A HUNT (Tyler's UI audit 2026-11-18, N10) ──
    The Mill Cellar, the first hunt and the smallest art (24 x 14 tiles), a hero alone with a rat beside it, at
-   1440x900, 1280x800 and the phone's 922x423. On its start tile the canvas is the cellar's art edge to edge (the
-   audit's band: the room clamped only the uncovered World, and the void showed under and below the short panels);
-   on the patrol's east corner, a panel's width from the art's edge, the void shows only as far as the hero's ring
-   needs. The WC-7 rules hold on both. */
+   1440x900, 1280x800 and the phone's 922x423. On both spots the uncovered World stays on the cellar's art (bounded,
+   onMap); on the patrol's east corner, a panel's width from the art's edge, World shows past the art under the analyzer
+   and carries the art's edge on (the audit's band). The WC-7 rules hold on both. */
 function cellarEnv(at) {
   const e = clone(FIXTURE);
   e.state = Object.assign({}, e.state, { active_kind: 'combat', active_id: 'mill_cellar' });
@@ -424,6 +425,20 @@ function cellarEnv(at) {
    along the art's span on the canvas (never a corner). */
 const EDGE_CARRIES = 0.8;
 const DEAD_ZONE_TILES = 2.25;   // framed(): how far off the middle of the uncovered World the viewed hero may stand
+/* WC-11 THE CAMERA ON THE MAP (camera.js axis, Coordinator 2026-12-09, the Mill Cellar's half-black screen): on each axis the
+   World the camera's strips leave uncovered (the backend's inset) lies on the map's art, and art no longer than that World is
+   centred in it. An unbounded camera centres the hero at the art's edge with half the screen past the map: framed() reads the
+   hero and the edge fill reads the band's brightness, so neither alone sees it. */
+function onMap(v, tag) {
+  const out = [], px = (r) => '(uncovered ' + r.slice(0, 2).map(Math.round) + ', art ' + r.slice(2).map(Math.round) + ')';
+  for (const [ax, i] of [['x', 0], ['y', 1]]) {
+    const lo = v.canvas[i] + v.inset[i ? 'top' : 'left'], hi = v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right'], alo = v.art[i], ahi = v.art[i + 2];
+    if (ahi - alo > hi - lo + 2) {
+      if (lo < alo - 2 || hi > ahi + 2) out.push(tag + ': the uncovered World runs ' + Math.round(Math.max(alo - lo, hi - ahi)) + ' px past the map\'s art on ' + ax + ' ' + px([lo, hi, alo, ahi]));
+    } else if (Math.abs((alo + ahi) / 2 - (lo + hi) / 2) > 2) out.push(tag + ': the map\'s art is ' + Math.round((alo + ahi) / 2 - (lo + hi) / 2) + ' px off the middle of the uncovered World on ' + ax + ', which it fits in ' + px([lo, hi, alo, ahi]));
+  }
+  return out;
+}
 const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, tile]) => {
   const cv = document.querySelector('#panel-world canvas'), g = cv.getContext('2d'), r = cv.getBoundingClientRect(), k = cv.width / r.width;
   const [cl, ct, cr, cb] = canvasBox, [al, at, ar, ab] = artBox;
@@ -453,7 +468,7 @@ async function huntVoid(browser, base) {
       if (!ok) { fails.push('WC-11 [' + tag + '] the Mill Cellar hunt did not mount with the hero on ' + spot); continue; }
       await page.waitForTimeout(450);
       const v = await huntView(page, at, CELLAR);
-      fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot));
+      fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot), ...onMap(v, 'WC-11 [' + tag + '] ' + spot));
       const past = [v.art[0] - v.canvas[0], v.art[1] - v.canvas[1], v.canvas[2] - v.art[2], v.canvas[3] - v.art[3]].map((d) => Math.max(0, Math.round(d)));
       if (at === CELLAR_EAST && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
       /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it

@@ -1,0 +1,78 @@
+{
+ "conc": 6,
+ "jobs": {
+  "banded_pikeman-s-r1": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "max": 4,
+   "out": "banded_pikeman/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "gatekeeper-s-r1": {
+   "path": "/objects/4c759eff-7552-4819-b879-eba410501c20/animations",
+   "max": 4,
+   "out": "gatekeeper/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "grayjaw-s-r1": {
+   "path": "/objects/6cbec90d-34bd-4056-a4c0-546a98637161/animations",
+   "max": 4,
+   "out": "grayjaw/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "slime-s-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "goblin_skulker-se-r1": {
+   "path": "/objects/377f0632-4b81-40a0-be61-47e4d71ae282/animations",
+   "max": 4,
+   "out": "goblin_skulker/south-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  }
+ }
+}

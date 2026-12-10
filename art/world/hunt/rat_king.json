@@ -84,6 +84,8 @@
         "n": 5,
         "w": 5,
         "se": 5,
+        "sw": 5,
+        "ne": 5,
         "nw": 5
       }
     },
@@ -170,6 +172,8 @@
         "n": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-12-05/d5-sx/rat_king/hit/south-east lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/b1/rat_king/south-west-r2 lay 0 1 2 1 0",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b1/rat_king/north-east-r2 lay 0 1 2 1 0",
         "nw": "art/world-src/gen-2026-12-05/d5-sx/rat_king/hit/north-west lay 0 1 2 3 4"
       },
       "attack": {

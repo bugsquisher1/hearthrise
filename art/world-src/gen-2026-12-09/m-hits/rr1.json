@@ -1,0 +1,161 @@
+{
+ "conc": 6,
+ "jobs": {
+  "kobold_tosher-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, the same colours throughout, nothing else appears in the frame. The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, the same colours throughout, nothing else appears in the frame. The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, the same colours throughout, nothing else appears in the frame. The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, the same colours throughout, nothing else appears in the frame. The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, the same colours throughout, nothing else appears in the frame. The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, the same colours throughout, nothing else appears in the frame. The spear stays upright in the same hand on every frame, it never tips, lowers or swings, no sparks.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-s-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "squashes down a little flatter, then springs back up to the same shape. It is a legless, armless blob of green jelly: no legs, feet, arms or hands ever appear. Its eyes and face stay the same, facing the same way, the same colours throughout, nothing else appears",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-s-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "squashes down a little flatter, then springs back up to the same shape. It is a legless, armless blob of green jelly: no legs, feet, arms or hands ever appear. Its eyes and face stay the same, facing the same way, the same colours throughout, nothing else appears",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-s-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "squashes down a little flatter, then springs back up to the same shape. It is a legless, armless blob of green jelly: no legs, feet, arms or hands ever appear. Its eyes and face stay the same, facing the same way, the same colours throughout, nothing else appears",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-west.png"
+    },
+    "action": "squashes down a little flatter, then springs back up to the same shape. It is a legless, armless blob of green jelly: no legs, feet, arms or hands ever appear. Its eyes and face stay the same, facing the same way, the same colours throughout, nothing else appears",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-west.png"
+    },
+    "action": "squashes down a little flatter, then springs back up to the same shape. It is a legless, armless blob of green jelly: no legs, feet, arms or hands ever appear. Its eyes and face stay the same, facing the same way, the same colours throughout, nothing else appears",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-west.png"
+    },
+    "action": "squashes down a little flatter, then springs back up to the same shape. It is a legless, armless blob of green jelly: no legs, feet, arms or hands ever appear. Its eyes and face stay the same, facing the same way, the same colours throughout, nothing else appears",
+    "frame_count": 6,
+    "no_background": true
+   }
+  }
+ }
+}

@@ -83,7 +83,9 @@
         "e": 5,
         "w": 5,
         "se": 5,
-        "sw": 5
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -168,7 +170,9 @@
         "e": "art/world-src/gen-2026-11-08b/rat-hit/hit/east lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/rat-hit/hit/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-11-09/m3-flinch-diagonals-sample/rat/m3/hit/south-east lay 0 1 2 3 4",
-        "sw": "art/world-src/gen-2026-12-05/d5-sx/rat/hit/south-west lay 0 1 2 3 4"
+        "sw": "art/world-src/gen-2026-12-05/d5-sx/rat/hit/south-west lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b1/rat/north-east-r2 lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/b1/rat/north-west-r3 lay 0 1 2 1 0"
       },
       "attack": {
         "s": "art/world-src/gen-2026-11-09b/q1-first-fights-sample/rat/attackpose/south lay 0 1 2 4 2 1",

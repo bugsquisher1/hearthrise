@@ -7,7 +7,7 @@ const G = await import(new URL('src/data/hunt-grounds.js', R));
 const A = await import(new URL('src/data/monster-art.js', R));
 const GROUNDS = ['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket', 'coppercap_warrens', 'mosslight_glade', 'wickstead', 'hasks_ford', 'krells_hold'];
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
-const SKIP = new Set(['rat:n']);    // the rat's north flinch is the engine's scripted recoil (hunt-scene SC-15)
+const SKIP = new Set(['rat:n', 'rat:ne', 'rat:nw']);    // the rat's north recoil is the engine's (hunt-scene SC-15, tests/hunt-clips HC-1/2 need no flinch within one step of north); its ne/nw rolls (b1) are kept unused
 export const ACTION = 'flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame';
 /* the sample's read (sample/, 2026-12-09): the pikeman lowered his spear level and the slime grew legs, so those bodies name what holds */
 const HOLD = { banded_pikeman: ' The spear stays upright in the hand, it never tips or lowers.', bannerman: ' The banner pole stays upright in the hand.',

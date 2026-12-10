@@ -1,0 +1,296 @@
+{
+ "conc": 6,
+ "jobs": {
+  "rat_king-atk-s-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/south.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-s-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/south.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-s-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/south-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/south.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-e-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/east.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-e-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/east.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-e-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/east.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-east.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-east.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-east.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-nw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-west.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-nw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-west.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "rat_king-atk-nw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-west.png"
+    },
+    "action": "swings the bone scepter down in a short strike at the target in front with one hand, then brings it back up to its stance. The scepter stays the same bone scepter in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "chief-atk-s-r1": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/south-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "chief-atk-s-r2": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/south-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "chief-atk-s-r3": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/south-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "chief-atk-n-r1": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/north-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "chief-atk-n-r2": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/north-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "chief-atk-n-r3": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  },
+  "chief-atk-nw-r1": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/north-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r1"
+   }
+  },
+  "chief-atk-nw-r2": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/north-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r2"
+   }
+  },
+  "chief-atk-nw-r3": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 4,
+   "out": "chief_coppercap/north-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "chops the spiked wooden club down in a short strike at the target in front, then lifts it back to its stance. The club stays the same club in the same hand. It keeps facing the same way on every frame, feet planted, the same colours throughout, no streaks, trails, sparks or effects, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "display_name": "attack-1209-r3"
+   }
+  }
+ }
+}

@@ -79,7 +79,14 @@
       "fps": 12,
       "loop": false,
       "dirs": {
-        "s": 5
+        "s": 5,
+        "e": 5,
+        "n": 5,
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -181,7 +188,14 @@
         "nw": "art/world-src/gen-2026-11-14/28-hold-bodies-b/gatekeeper/death/north-west lay 1 2 3 4 5 6"
       },
       "hit": {
-        "s": "art/world-src/gen-2026-12-09/m-hits/sample/gatekeeper/south-r1 lay 0 1 2 3 4"
+        "s": "art/world-src/gen-2026-12-09/m-hits/sample/gatekeeper/south-r1 lay 0 1 2 3 4",
+        "e": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/east-r2 lay 0 1 2 1 0",
+        "n": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/north-r2 lay 0 1 2 1 0",
+        "w": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/west-r1 lay 0 1 2 1 0",
+        "se": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/south-east-r3 lay 0 1 2 1 0",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/south-west-r2 lay 0 1 2 1 0",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/north-east-r2 lay 0 1 2 1 0",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/b5/gatekeeper/north-west-r1 lay 0 1 2 1 0"
       }
     }
   },

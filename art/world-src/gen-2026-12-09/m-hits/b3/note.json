@@ -876,7 +876,11 @@
    "group": "55bb05d8-257d-4faa-858f-0f2d00a29a42",
    "balance_before": 947,
    "balance_after_submit": 947,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 936
   },
   "fordsunk-n-r1": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -890,7 +894,11 @@
    "group": "25625afd-02a8-496e-9923-4a0a0e857495",
    "balance_before": 947,
    "balance_after_submit": 947,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 933
   },
   "fordsunk-n-r2": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -904,7 +912,11 @@
    "group": "5154c0d4-48ef-4115-9e29-15399916323d",
    "balance_before": 946,
    "balance_after_submit": 946,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 933
   },
   "fordsunk-n-r3": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -918,7 +930,11 @@
    "group": "765e4cfe-44ef-4829-a48f-b9661da8a8bb",
    "balance_before": 945,
    "balance_after_submit": 945,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 935
   },
   "fordsunk-w-r1": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -932,7 +948,11 @@
    "group": "36be7f1b-6738-48e1-a041-e7d25a703428",
    "balance_before": 944,
    "balance_after_submit": 944,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 927
   },
   "fordsunk-w-r2": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -946,7 +966,11 @@
    "group": "b446204e-23a9-4ac7-b734-3c175660c4fc",
    "balance_before": 944,
    "balance_after_submit": 944,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 927
   },
   "fordsunk-w-r3": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -960,7 +984,11 @@
    "group": "c4a0591d-7cb4-4fde-b198-9832a2ef8a93",
    "balance_before": 944,
    "balance_after_submit": 944,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 933
   },
   "fordsunk-se-r1": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -974,7 +1002,11 @@
    "group": "a75cfec2-d8d7-45b1-b96d-2757ed436980",
    "balance_before": 941,
    "balance_after_submit": 941,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 933
   },
   "fordsunk-se-r2": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -988,7 +1020,11 @@
    "group": "3f2305d5-f209-45a3-8650-f000b25b15d8",
    "balance_before": 940,
    "balance_after_submit": 940,
-   "usage": 0
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 927
   },
   "fordsunk-se-r3": {
    "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
@@ -998,4 +1034,52 @@
      "ae77c78d-f0d6-49fb-a605-1684c48b30da"
     ]
    ],
-   "object": "f9f
+   "object": "f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b",
+   "group": "ebe46941-812c-42ca-ba6b-2f1e3ede4bf8",
+   "balance_before": 940,
+   "balance_after_submit": 940,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 926
+  },
+  "fordsunk-sw-r1": {
+   "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
+   "jobs": [
+    [
+     "south-west",
+     "f2799a73-0617-4d66-8282-bb203a130a56"
+    ]
+   ],
+   "object": "f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b",
+   "group": "ccc0ae47-745e-4965-ac38-f34b02c7cb1e",
+   "balance_before": 938,
+   "balance_after_submit": 938,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 927
+  },
+  "fordsunk-sw-r2": {
+   "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
+   "jobs": [
+    [
+     "south-west",
+     "8dba27a2-de9b-49d9-a015-f23951e7c8eb"
+    ]
+   ],
+   "object": "f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b",
+   "group": "f3251dbf-7804-4c1c-b880-06412b0260d4",
+   "balance_before": 938,
+   "balance_after_submit": 938,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 930
+  }
+ },
+ "balance_after_all": 926
+}

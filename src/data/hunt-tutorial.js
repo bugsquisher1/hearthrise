@@ -568,7 +568,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
   step('tamsin_pays', 'Paid in town', wolvesWait(),
-    'world', { kind: 'any', of: [{ kind: 'tally_paid_for', task: LAST_RUNG.id }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
+    'world', { kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
   step('save_setup', 'Keep this bar',
     'Setup check mark on your bar → New setup → Save',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
@@ -812,11 +812,19 @@ const FACTS = Object.freeze({
     if (!tl) return true;
     return (mine ? mine.some((id) => taskFloor(id) >= taskFloor(p.task)) : tl.held > 0 || tl.paid > 0) || (tl.weight === true && reached(f, tallyTask(p.task).hunt));
   },
-  /* Paid: this task was paid or is no longer held (`task` absent, or no rows in the facts: any pay, or nothing held). */
-  tally_paid: (p, f) => !f.tally || (p.task && f.tally.tasks ? (f.tally.paidTasks || []).includes(p.task) || !f.tally.tasks[p.task] : f.tally.paid > 0 || f.tally.held === 0),
   /* the held task's count, the server's: done and waiting for the pay, or nothing left to count (not held, or done) */
   tally_counted: (p, f) => known(f.tally && f.tally.tasks, (ts) => !!ts[p.task] && ts[p.task].done === true),
   tally_idle: (p, f) => known(f.tally && f.tally.tasks, (ts) => !ts[p.task] || ts[p.task].done === true),
+  /* HER THICKET LADDER DONE: the last rung paid, or nothing held and none paid of late once the hero has hunted the Thicket (a rung
+     paid waits for the next rung's take). No rows in the facts: any pay, or nothing held. */
+  ladder_done: (p, f) => {
+    const tl = f.tally;
+    if (!tl) return true;
+    if (!tl.tasks || !tl.paidTasks) return tl.paid > 0 || tl.held === 0;
+    if (tl.paidTasks.includes(LAST_RUNG.id)) return true;
+    if (THICKET_LADDER.some((r) => tl.tasks[r.id] || tl.paidTasks.includes(r.id))) return false;
+    return reached(f, THICKET);
+  },
   tally_paid_for: (p, f) => known(f.tally && f.tally.paidTasks, (ps) => ps.includes(p.task)),
   /* the bar: what the server shows, what it stored, what it struck */
   rune_struck: (p, f) => (Array.isArray(f.slots) ? struckSpell(f) >= 0 : null),
@@ -958,7 +966,6 @@ export function validate(rows = HUNT_TUTORIAL) {
     if (d.kind === 'skill_xp' && !SKILLS_DEF[d.skill]) bad('skill ' + d.skill + ' is not a skill');
     if (d.kind === 'trade_xp' && !Object.prototype.hasOwnProperty.call(TRADES, d.trade)) bad('trade ' + d.trade + ' is not a trade');
     if (['tally_taken', 'tally_counted', 'tally_idle', 'tally_paid_for'].includes(d.kind) && !tallyTask(d.task)) bad('task ' + d.task + ' is not one of Tamsin\'s tasks');
-    if (d.kind === 'tally_paid' && d.task !== undefined && !tallyTask(d.task)) bad('task ' + d.task + ' is not one of Tamsin\'s tasks');
     if (['drink_slot', 'carries', 'wields'].includes(d.kind) && !ITEMS[d.item]) bad(d.kind + ' item ' + d.item + ' is not an item');
     if (d.kind === 'card_read' && !rows.some((x) => x.id === d.card)) bad('card_read card ' + d.card + ' is not a card');
     if (d.kind === 'pull') {

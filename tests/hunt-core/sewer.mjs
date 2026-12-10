@@ -739,7 +739,7 @@ const cases = {
         const t = M.tally.tallyTask(d.task);
         if (!town(s)) return s.id + ': a task is asked for while a hunt may run (Take is off)';
         if (t.party || !steps.some((x) => !x.party && x.done.kind === 'enter' && x.done.hunt === t.hunt)) return s.id + ': ' + d.task + ' is not on the solo way';
-      } else if (d.kind === 'tally_paid') {
+      } else if (d.kind === 'ladder_done') {
         if (!steps.some((x) => x.done.kind === 'tally_taken') || !can.entered.has(M.tally.tallyTask(steps.find((x) => x.done.kind === 'tally_taken').done.task).hunt)) return s.id + ': paid for a task never hunted';
       } else if (d.kind === 'kills' || d.kind === 'level') {
         if (!can.inHunt) return s.id + ': needs a hunt in progress';
@@ -1072,7 +1072,11 @@ const cases = {
       const at = steps.find((s) => s.id === 'tamsin_pays').facts, row = M.tut.HUNT_TUTORIAL.find((s) => s.id === 'tamsin_pays');
       const card = (paid) => M.tut.cardFor(row, { ...at, huntId: null, tally: tallyFact([], [R, ...paid]) }).text;
       const want = [[[P], 'Take 20 Gray Wolves'], [[P, W], 'Take 12 Briarcoat Wolves']];
-      for (const [paid, words] of want) if (card(paid) !== 'Tamsin\'s tally (Q) → ' + words) return 'with ' + paid.join('+') + ' paid her card reads ' + JSON.stringify(card(paid));
+      for (const [paid, words] of want) {
+        if (card(paid) !== 'Tamsin\'s tally (Q) → ' + words) return 'with ' + paid.join('+') + ' paid her card reads ' + JSON.stringify(card(paid));
+        const up = M.tut.currentCard({ ...at, huntId: 'meadowbrook_thicket', tally: tallyFact([], [R, ...paid]) });
+        if (!up || up.id !== 'tamsin_pays') return 'with ' + paid.join('+') + ' paid, her next rung is not asked (' + (up && up.id) + ')';
+      }
       const done = { ...at, huntId: null, tally: tallyFact([], [R, P, W, B]) };
       if ((M.tut.currentCard(done) || {}).id === 'tamsin_pays') return 'all three Thicket tasks paid, her card is still up';
     }
@@ -1087,7 +1091,7 @@ const cases = {
       if (!piece || !M.tut.wornByRole(piece[0], role)) return 'Tamsin\'s card advises ' + w + ' for a ' + role + ', which costs its style (' + (piece && piece[0]) + ')';
     }
     const pays = said('tamsin_pays');
-    if (!pays || !pays.text.includes(M.tally.tallyTask('thicket_gray_wolves').gold + ' gp from Tamsin')) return 'the paid card reads ' + JSON.stringify(pays && pays.text);
+    if (!pays || !pays.text.includes(M.tally.tallyTask('thicket_gray_whelps').gold + ' gp from Tamsin')) return 'the paid card reads ' + JSON.stringify(pays && pays.text);
     /* hunting ANOTHER ground (the Glade), the Thicket's payment card is not the one up (#25 of the walk) */
     const held = steps.find((s) => s.id === 'tamsin_pays').facts;
     if ((M.tut.currentCard({ ...held, huntId: 'mosslight_glade' }) || {}).id === 'tamsin_pays') return 'hunting the Glade, the coach still says to hunt the Thicket';
@@ -1998,8 +2002,8 @@ const cases = {
       ['cook_catch', at('skills-trade'), '.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]'],   // ring.job, the Jobs row's id (the bench cut: the client's ringPlan reads it)
       ['tamsins_task', at(null), '.hs-launchers [data-hs-open="tally"]'],
       /* a first Take asks for the weight that suits, so it is rung; the picker only while the Take is off */
-      ['tamsins_task', at('tally', { weight: false }), '[data-hs-act="take"][data-task="thicket_gray_wolves"]'],
-      ['tamsins_task', at('tally', { weight: true }), '[data-hs-act="take"][data-task="thicket_gray_wolves"]'],
+      ['tamsins_task', at('tally', { weight: false }), '[data-hs-act="take"][data-task="thicket_gray_whelps"]'],
+      ['tamsins_task', at('tally', { weight: true }), '[data-hs-act="take"][data-task="thicket_gray_whelps"]'],
     ];
     for (const [id, a, sel] of want) if (!first(id, a).includes(sel)) return id + ' rings ' + JSON.stringify(first(id, a)) + ', wanted ' + sel;
     if (!ringPlan(card('tamsins_task'), at('tally', { weight: false })).some((q) => q.includes('.ht-weights'))) return 'with the Take off and no weight the picker is never rung';
@@ -2052,7 +2056,7 @@ const cases = {
        the skills (Farming and Cooking XP: this hero planted and cooked), the shared land and Tamsin's tally */
     const land = (n) => ({ cap: 2, plot_level: 1, deeds: 0, upgrade: null, plots: Array.from({ length: n }, (_, i) => ({ i, crop: 'turnip', ready: false, ready_in_s: 600 })) });
     const tally = (held, paid) => ({ held: Array.from({ length: held }, (_, i) => ({ place: i + 1, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 40, target: 200 })),
-      recent: Array.from({ length: paid }, () => ({ claim: 'c1', at: '2026-10-24T10:00:00Z', task: 'thicket_gray_wolves', gold: 480, item: 'bronze_helm', qty: 1 })),
+      recent: Array.from({ length: paid }, () => ({ claim: 'c1', at: '2026-10-24T10:00:00Z', task: 'thicket_briarcoats', gold: 480, item: 'bronze_helm', qty: 1 })),
       paid_today: paid, per_day: 3, held_max: 3, weight: 'heavy', order: [] });
     const env = (L, hunt, ended, bests, more) => ({ state: { level_xp: M.xp.charXpForLevel(L) }, level: srvLevel(M, M.xp.charXpForLevel(L)),
       ...(hunt ? { hunt: { session_id: 's-' + hunt, hunt_id: hunt, ended, session: {}, hero: {}, pose: { units: [] } } } : {}),
@@ -2468,8 +2472,8 @@ const mutants = [
     edits: [['src/data/text/coach.js', "keep_hunting: 'Ends at Level {end} · Then out to {next}',", "keep_hunting: 'Safe to close the game · Ends at Level {end} · Then out to {next}',"]] },
   { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
-  { name: 'a pay for her rats ends the wait for the wolves\' pay', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "(f.tally.paidTasks || []).includes(p.task) || !f.tally.tasks[p.task]", 'f.tally.paid > 0']] },
+  { name: 'a paid Thicket rung ends the ladder before the next one is asked', case: 'tutorial-town-chain',
+    edits: [['src/data/hunt-tutorial.js', 'if (THICKET_LADDER.some((r) => tl.tasks[r.id] || tl.paidTasks.includes(r.id))) return false;', 'if (THICKET_LADDER.some((r) => tl.tasks[r.id])) return false; if (tl.paidTasks.length) return true;']] },
   { name: 'the coach never sees a held task\'s done', case: 'tamsin-first',
     edits: [['src/session/tutorial-sections.js', '{ kills: h.kills, target: h.target, done: h.done }', '{ kills: h.kills, target: h.target, done: false }']] },
   { name: 'any open window hides the coach again, Chat too', case: 'coach-beside-chat',
@@ -2667,7 +2671,7 @@ const mutants = [
   { name: 'back in the Cellar after the Thicket, the "Cash in" card returns (#58)', case: 'tutorial-never-backward',
     edits: [['src/data/hunt-tutorial.js', ' || (!!c.openedIn && reached(f, c.openedIn, true))', '']] },
   { name: 'out of the Sewer with the wolves held, the Thicket card returns (#58, Andy)', case: 'tutorial-never-backward',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'tally_paid_for', task: LAST_RUNG.id }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }", "{ kind: 'tally_paid_for', task: LAST_RUNG.id }"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }", "{ kind: 'ladder_done' }"]] },
   { name: 'the pointer ignores the personal-best grounds (#58)', case: 'tutorial-never-backward',
     edits: [['src/session/hunt-sections.js', 'new Set(Object.keys((huntBestsOf(cs) || {}).grounds || {}))', 'new Set()']] },
   { name: 'the Thicket is skipped: the cellar unlocks the sewer', case: 'tutorial-walk-through',
@@ -2684,7 +2688,7 @@ const mutants = [
   { name: 'cooking is not asked for (the town half is untaught)', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', '  trade_xp: (p, f) => known(tradeXpIn(f, p.trade), (xp) => xp > 0),', '  trade_xp: () => true,']] },
   { name: 'a town section the server never sent walls the coach', case: 'tutorial-walk-through',
-    edits: [['src/data/hunt-tutorial.js', '  tally_paid: (p, f) => !f.tally || ', '  tally_paid: (p, f) => !!f.tally && ']] },
+    edits: [['src/data/hunt-tutorial.js', '    if (!tl) return true;\n    if (!tl.tasks || !tl.paidTasks) return tl.paid', '    if (!tl) return false;\n    if (!tl.tasks || !tl.paidTasks) return tl.paid']] },
   { name: 'a harvest brings "Plant your land" back (the land alone judges it)', case: 'tutorial-plant-every-plot',
     edits: [['src/data/hunt-tutorial.js', "    return (xp === null && f.landPlanted == null) || xp > 0 || f.landPlanted === true;", '    return (xp === null && f.landPlanted == null) || f.landPlanted === true;']] },
   { name: 'one plant finishes "Plant your land" again (any Farming XP)', case: 'tutorial-plant-every-plot',

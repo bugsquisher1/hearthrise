@@ -15,4 +15,7 @@ export default Object.freeze([
   /* heath and moss between the graves */
   { ids: ['square_decal_moss_a', 'square_decal_moss_b', 'square_decal_tuft_a', 'square_decal_tuft_b', 'square_decal_leaves_a'], where: 'open', clusters: 5, per: [2, 3], spread: 2, gap: 10, seed: 9 },
   { ids: ['square_decal_puddle_a', 'square_decal_puddle_b'], where: 'edge', clusters: 3, per: [1, 2], spread: 2, gap: 12, seed: 10 },
+  /* Krell's diggers (lane/art-gen-1209-env): he dug his officers up out of these barrows; an emptied coffin and a shovel left by the mounds */
+  { id: 'mu_emptied_coffin', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 14, seed: 21 },
+  { id: 'mu_left_shovel', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 14, seed: 22 },
 ]);

@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "s1-wickstead": {
+   "slots_n": 64,
+   "job": "cf6b01f9-caa2-4809-aadc-14c46a17280c",
+   "object": "c9e29e66-392b-4dea-805e-36b8972f127c",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-fern.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "wk_turncoat_bedroll",
+    "wk_burnt_fence",
+    "wk_gnawed_sack",
+    "wk_fallen_wasp_nest",
+    "wk_fallen_sign"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 1254,
+   "balance_after_submit": 1254,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 1232
+}

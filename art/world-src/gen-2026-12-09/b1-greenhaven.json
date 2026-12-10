@@ -1,0 +1,30 @@
+{ "description": "a single small flat map prop lying on the ground for a top-down pixel art game hunting ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted dark colours, transparent background, nothing else appears in the frame",
+  "groups": {
+    "b1-mill": { "slots": 64, "styles": ["styles/p-toll.png", "styles/p-fern.png", "styles/p-litter.png"], "items": {
+      "mc_slime_boot": "a small puddle of dull green slime lying flat on stone, a half dissolved leather boot sunk in it",
+      "mc_flour_trail": "a burst flour sack lying flat, a trail of white flour and small rat footprints leading away from it",
+      "mc_sprung_mousetrap": "a broken wooden mousetrap lying flat, its iron bar sprung, a gnawed cheese rind beside it",
+      "mc_chewed_crate": "a wooden crate collapsed flat into loose boards, the board edges gnawed by rats"
+    } },
+    "b1-sewer": { "slots": 64, "styles": ["styles/p-toll.png", "styles/p-litter.png", "styles/p-reeds.png"], "items": {
+      "sw_tosher_sieve": "a round rusty iron sieve lying flat on wet stone, a few muddy copper coins caught in its mesh",
+      "sw_bat_guano": "a flat dark patch of bat droppings on stone, a few small grey bat bones in it",
+      "sw_webbed_rat": "a dead rat wrapped tight in pale spider silk, lying on its side on the floor"
+    } },
+    "b1-thicket": { "slots": 64, "styles": ["styles/p-fern.png", "styles/p-reeds.png", "styles/p-litter.png"], "items": {
+      "mb_poacher_fire": "a cold campfire ring of grey stones with black ash in the middle and a cracked clay pot tipped beside it",
+      "mb_gnawed_haunch": "a deer leg bone gnawed clean by wolves lying flat in the grass, a few torn tufts of brown fur",
+      "mb_torn_cloak": "a torn dark green hunter's cloak lying flat on the ground, ripped by claw marks",
+      "mb_wolf_tracks": "a small patch of dark mud with three grey wolf paw prints pressed in it"
+    } },
+    "b1-glade": { "slots": 64, "styles": ["styles/p-fern.png", "styles/p-reeds.png", "styles/p-litter.png"], "items": {
+      "mg_copper_pan": "a dented copper panning dish lying flat, green stained sand and a few copper flecks in it",
+      "mg_vined_bones": "a small pile of old bones lying flat with a green creeping vine grown through the ribs",
+      "mg_moss_lantern": "a dropped iron lantern lying on its side, its glass cracked, pale green glowing moss grown over it"
+    } },
+    "b1-warren": { "slots": 64, "styles": ["styles/p-toll.png", "styles/p-litter.png", "styles/p-toll.png"], "items": {
+      "cw_pot_heap": "a small heap of dented stolen copper cooking pots and a kettle lying on the cave floor",
+      "cw_snapped_pick": "a goblin's iron pickaxe lying flat, its wooden handle snapped in two",
+      "cw_goblin_supper": "a dented pot lid lying flat with gnawed rat bones and a crust of bread on it"
+    } }
+  } }

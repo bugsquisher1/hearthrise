@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-forest.png",
   "size": [2048,2028],
-  "pixels": "d5fe51c70fc133ed128ccb24a4322f927e44063dbf6759cd474c4b9c610066a0",
+  "pixels": "6db8540d0191d16c57d8ea127b0de187b2ac041a4eef4fda028d6597fc2d4318",
   "sprites": {
     "briarcoat_wolf": {
       "class": "vermin",
@@ -717,6 +717,27 @@
         }
       }
     },
+    "mb_gnawed_haunch": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,24],
+      "anchor": [13,23],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 23,
+      "contact": [2,21],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1699,1979]]
+          }
+        }
+      }
+    },
     "mb_hollow_oak": {
       "class": "sapling",
       "layer": "unit",
@@ -968,6 +989,27 @@
         }
       }
     },
+    "mb_poacher_fire": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,26],
+      "anchor": [14,25],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [7,19],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1643,1979]]
+          }
+        }
+      }
+    },
     "mb_reeds": {
       "class": "decal",
       "layer": "decal",
@@ -1136,6 +1178,27 @@
         }
       }
     },
+    "mb_torn_cloak": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,25],
+      "anchor": [13,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [4,21],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1672,1979]]
+          }
+        }
+      }
+    },
     "mb_wolf_den": {
       "class": "building",
       "layer": "unit",
@@ -1153,6 +1216,27 @@
           "loop": false,
           "dirs": {
             "s": [[0,0]]
+          }
+        }
+      }
+    },
+    "mb_wolf_tracks": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [24,24],
+      "anchor": [12,23],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 22,
+      "contact": [0,20],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1726,1979]]
           }
         }
       }

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-stead.png",
   "size": [2048,1256],
-  "pixels": "647ba42132938464db1a597fb0a8546645e5b1fd211eef039364b025e2d0003b",
+  "pixels": "caeaed63d410fc896201b4374a1c1d971dc949c106a7fabfd89db3327f960581",
   "sprites": {
     "barn_spider": {
       "class": "vermin",
@@ -447,6 +447,27 @@
         }
       }
     },
+    "wk_burnt_fence": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,27],
+      "anchor": [16,26],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [3,29],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1358,1205]]
+          }
+        }
+      }
+    },
     "wk_cabbage_cart": {
       "class": "fixture",
       "layer": "prop",
@@ -493,6 +514,48 @@
           "loop": false,
           "dirs": {
             "s": [[1175,1205]]
+          }
+        }
+      }
+    },
+    "wk_fallen_sign": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,26],
+      "anchor": [14,25],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [1,26],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1422,1205]]
+          }
+        }
+      }
+    },
+    "wk_fallen_wasp_nest": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,26],
+      "anchor": [15,25],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [4,24],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1391,1205]]
           }
         }
       }
@@ -544,7 +607,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1292,1205]]
+            "s": [[1451,1205]]
           }
         }
       }
@@ -591,6 +654,27 @@
           "loop": false,
           "dirs": {
             "s": [[861,1205]]
+          }
+        }
+      }
+    },
+    "wk_gnawed_sack": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,29],
+      "anchor": [15,28],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [15,26],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1253,1205]]
           }
         }
       }
@@ -642,7 +726,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1253,1205]]
+            "s": [[1284,1205]]
           }
         }
       }
@@ -789,6 +873,27 @@
           "loop": false,
           "dirs": {
             "s": [[822,1205]]
+          }
+        }
+      }
+    },
+    "wk_turncoat_bedroll": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,27],
+      "anchor": [17,26],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [16,29],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1323,1205]]
           }
         }
       }

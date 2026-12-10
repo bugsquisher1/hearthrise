@@ -1,0 +1,21 @@
+{ "description": "a single small flat map prop lying on the ground for a top-down pixel art game hunting ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted dark colours, transparent background, nothing else appears in the frame",
+  "groups": {
+    "b2-ford-muster": { "slots": 64, "styles": ["styles/p-toll.png", "styles/p-reeds.png", "styles/p-litter.png"], "items": {
+      "hf_pay_ledger": "a soldier company's wet pay ledger lying open flat on the mud, its pages torn, a few coins beside it",
+      "hf_broken_pike": "a long soldier's pike lying flat on the ground, its shaft snapped, a torn red pennon on the head",
+      "mu_emptied_coffin": "an old wooden coffin lying flat and open, empty, its lid pried off and dropped beside it, earth around it",
+      "mu_left_shovel": "an iron grave digger's shovel lying flat on a small heap of fresh dark earth"
+    } },
+    "b2-slake-pyre": { "slots": 64, "styles": ["styles/p-reeds.png", "styles/p-litter.png", "styles/p-toll.png"], "items": {
+      "sl_mudlark_basket": "a wicker basket tipped on its side on the mud, muddy coins, buckles and a green copper ring spilled out",
+      "sl_greened_helm": "an old iron soldier's helmet half sunk in grey mud, crusted green with copper",
+      "pf_dropped_censer": "a small brass priest's censer lying flat on grey ash, its chain coiled, spilled grey ash",
+      "pf_burnt_roll": "a half burnt parchment roll of names lying flat on grey ash, its edges black",
+      "pf_charred_boots": "a pair of charred soldier's boots lying flat on grey ash"
+    } },
+    "b2-hold": { "slots": 64, "styles": ["styles/p-toll.png", "styles/p-litter.png", "styles/p-toll.png"], "items": {
+      "kh_ration_bowl": "a dropped wooden soldier's ration bowl lying on flagstones, spilled grey porridge and a spoon",
+      "kh_dropped_halberd": "a guard's halberd lying flat on the ground, dark iron head, long wooden shaft",
+      "kh_trodden_banner": "a torn dark red banner with a black tower on it lying flat on the ground, muddy boot prints on it"
+    } }
+  } }

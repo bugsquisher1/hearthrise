@@ -1,0 +1,10 @@
+{ "description": "a single small flat map prop lying on the ground for a top-down pixel art game hunting ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted dark colours, transparent background, nothing else appears in the frame",
+  "groups": {
+    "s1-wickstead": { "slots": 64, "styles": ["styles/p-toll.png", "styles/p-fern.png", "styles/p-litter.png"], "items": {
+      "wk_turncoat_bedroll": "a dirty rolled-out straw bedroll lying flat, a torn red cloth armband and a dented tin cup on it",
+      "wk_burnt_fence": "a short broken section of wooden farm fence, two rails and a post, lying flat on the ground, one end charred black",
+      "wk_gnawed_sack": "a torn grain sack lying flat, gnawed open at one corner, pale grain spilled out of the hole",
+      "wk_fallen_wasp_nest": "a broken grey papery wasp nest lying on the ground, split open, honeycomb showing inside",
+      "wk_fallen_sign": "a small wooden farm sign board lying flat face up, a painted yellow wheat sheaf on it, its edges charred black"
+    } }
+  } }

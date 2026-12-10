@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-pyre.png",
   "size": [2048,1212],
-  "pixels": "3362c6e695e521f778d8d87094c4cff4985132c5806e4901695902b6810c7709",
+  "pixels": "318c88b43690af926fbaf616d30bd980141c07e4862c8f37c5a3ba00a3726655",
   "sprites": {
     "ma_ash_barrow": {
       "class": "wreck",
@@ -256,7 +256,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[508,1178]]
+            "s": [[599,1178]]
           }
         }
       }
@@ -283,7 +283,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[462,1178]]
+            "s": [[522,1178]]
+          }
+        }
+      }
+    },
+    "pf_burnt_roll": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,28],
+      "anchor": [13,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 28,
+      "contact": [2,24],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[495,1178]]
           }
         }
       }
@@ -330,6 +351,27 @@
           "loop": false,
           "dirs": {
             "s": [[1019,0]]
+          }
+        }
+      }
+    },
+    "pf_charred_boots": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,30],
+      "anchor": [16,29],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 30,
+      "contact": [6,26],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[462,1178]]
           }
         }
       }
@@ -447,6 +489,27 @@
           "loop": false,
           "dirs": {
             "s": [[1485,0]]
+          }
+        }
+      }
+    },
+    "pf_dropped_censer": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,25],
+      "anchor": [15,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 24,
+      "contact": [6,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[568,1178]]
           }
         }
       }

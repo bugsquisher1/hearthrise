@@ -30,6 +30,7 @@ export default Object.freeze({
   ground: 'burning_tower_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   /* THE SWEEP'S GEAR, IN MIRRORED PAIRS ROUND THE CURVE, clear of the fight (the five slots and the four seats, x25-35 y16-22): on the
      axis, the climbing irons in the north wall (the way on up), a soot door in the wall either side of them, the Stokers' barrow and

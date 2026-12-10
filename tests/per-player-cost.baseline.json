@@ -30,19 +30,19 @@
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 1,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 3276
+   "settle_cpu_ms_a_hero_hour": 5056
   },
   "party4_L20_millrace_sewer": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 54.8,
-   "row_writes_a_settle": 91,
-   "row_writes_a_hero_hour": 848.3,
+   "ledger_rows_a_hero_hour": 55.5,
+   "row_writes_a_settle": 90,
+   "row_writes_a_hero_hour": 861,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1535
+   "settle_cpu_ms_a_hero_hour": 2315
   },
   "town_hour_bench": {
    "statements_a_settle": 8,
@@ -54,7 +54,7 @@
    "party_reads_a_settle": 0,
    "member_reads_a_settle": 0,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 1373
+   "settle_cpu_ms_a_hero_hour": 2053
   },
   "krell4_L80_deadly_watched": {
    "statements_a_settle": 9,
@@ -62,47 +62,47 @@
    "round_trips_a_hero_hour": 2730.5,
    "ledger_rows_a_hero_hour": 89.1,
    "row_writes_a_settle": 108,
-   "row_writes_a_hero_hour": 1134.4,
+   "row_writes_a_hero_hour": 1129.7,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 5691
+   "settle_cpu_ms_a_hero_hour": 8215
   },
   "krell4_L80_deadly_closed": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 87,
-   "row_writes_a_settle": 106,
-   "row_writes_a_hero_hour": 997.5,
+   "ledger_rows_a_hero_hour": 86.3,
+   "row_writes_a_settle": 104,
+   "row_writes_a_hero_hour": 994.5,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1305
+   "settle_cpu_ms_a_hero_hour": 1854
   },
   "tower4_L80_climb": {
    "statements_a_settle": 4,
-   "statements_a_hero_hour": 37.9,
-   "round_trips_a_hero_hour": 151.7,
-   "ledger_rows_a_hero_hour": 128.4,
-   "row_writes_a_settle": 102,
-   "row_writes_a_hero_hour": 1054.7,
+   "statements_a_hero_hour": 43.7,
+   "round_trips_a_hero_hour": 174.9,
+   "ledger_rows_a_hero_hour": 131.2,
+   "row_writes_a_settle": 97,
+   "row_writes_a_hero_hour": 1077.6,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1524
+   "settle_cpu_ms_a_hero_hour": 1896
   },
   "supply4_L50_hasks_ford_deadly": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 87,
+   "ledger_rows_a_hero_hour": 88.5,
    "row_writes_a_settle": 119,
-   "row_writes_a_hero_hour": 1116.8,
+   "row_writes_a_hero_hour": 1119.8,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1585
+   "settle_cpu_ms_a_hero_hour": 2250
   }
  },
  "history": [
@@ -1546,6 +1546,101 @@
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
      "settle_cpu_ms_a_hero_hour": 1585
+    }
+   }
+  },
+  {
+   "at": "2026-12-10",
+   "why": "lane/solid-props: props block the Burning Tower's floor, so the climbing four's first seat falls sooner and the climb holds fewer hero-hours a settle; statements a settle unchanged (4), row writes a settle down (102 to 97)",
+   "raised": [
+    "tower4_L80_climb statements_a_hero_hour: 43.7 > 37.9 (+2% = 38.7)",
+    "tower4_L80_climb round_trips_a_hero_hour: 174.9 > 151.7 (+2% = 154.7)"
+   ],
+   "calibration_ms": 125,
+   "fixtures": {
+    "lone_L10_meadowbrook_thicket": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 144,
+     "round_trips_a_hero_hour": 576,
+     "ledger_rows_a_hero_hour": 75,
+     "row_writes_a_settle": 27,
+     "row_writes_a_hero_hour": 996,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 1,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 5056
+    },
+    "party4_L20_millrace_sewer": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 55.5,
+     "row_writes_a_settle": 90,
+     "row_writes_a_hero_hour": 861,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2315
+    },
+    "town_hour_bench": {
+     "statements_a_settle": 8,
+     "statements_a_hero_hour": 321.4,
+     "round_trips_a_hero_hour": 1285.7,
+     "ledger_rows_a_hero_hour": 40.2,
+     "row_writes_a_settle": 12,
+     "row_writes_a_hero_hour": 522.3,
+     "party_reads_a_settle": 0,
+     "member_reads_a_settle": 0,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 2053
+    },
+    "krell4_L80_deadly_watched": {
+     "statements_a_settle": 9,
+     "statements_a_hero_hour": 724.2,
+     "round_trips_a_hero_hour": 2730.5,
+     "ledger_rows_a_hero_hour": 89.1,
+     "row_writes_a_settle": 108,
+     "row_writes_a_hero_hour": 1129.7,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 8215
+    },
+    "krell4_L80_deadly_closed": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 86.3,
+     "row_writes_a_settle": 104,
+     "row_writes_a_hero_hour": 994.5,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 1854
+    },
+    "tower4_L80_climb": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 43.7,
+     "round_trips_a_hero_hour": 174.9,
+     "ledger_rows_a_hero_hour": 131.2,
+     "row_writes_a_settle": 97,
+     "row_writes_a_hero_hour": 1077.6,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 1896
+    },
+    "supply4_L50_hasks_ford_deadly": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 88.5,
+     "row_writes_a_settle": 119,
+     "row_writes_a_hero_hour": 1119.8,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2250
     }
    }
   }

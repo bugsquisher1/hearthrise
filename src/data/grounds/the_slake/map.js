@@ -37,6 +37,7 @@ export default Object.freeze({
   ground: 'the_slake_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* THE ART (lane/a-import-slake-art, 2026-11-10). The Grounded Barge, signature 1: its hull sprite is 312 x 95 px (three tiles deep), so its

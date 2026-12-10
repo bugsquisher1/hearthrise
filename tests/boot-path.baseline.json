@@ -2094,6 +2094,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "hunt-tutorial: the coach walks Tamsin's Thicket ladder (Pups, Gray Wolves, Briarcoat Wolves) in order, +0.2 KB gzip"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800243,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "merge: solid-prop blocks on the 16 hunt grids (hunt-ground data, +2.0 KB)"
       }
     ]
   }

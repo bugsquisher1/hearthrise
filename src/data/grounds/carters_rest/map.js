@@ -29,6 +29,7 @@ export default Object.freeze({
   "ground": "carters_rest_ground",
   "legend": grid.legend,
   "rows": grid.rows,
+  "blocks": grid.blocks,
   "faces": [],
   "objects": [
     {"id":"cw_coal_seam","x":44,"y":27},

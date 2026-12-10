@@ -26,6 +26,7 @@ export default Object.freeze({
   "ground": "ox_road_ground",
   "legend": grid.legend,
   "rows": grid.rows,
+  "blocks": grid.blocks,
   "faces": [],
   "objects": [
     {"id":"cw_coal_seam","x":29,"y":8},

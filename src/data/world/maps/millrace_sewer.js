@@ -29,6 +29,7 @@ export default Object.freeze({
   ground: 'sewer_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* Every prop stands where PixelLab map c8ed5928 places it (the units left out): the same cell,

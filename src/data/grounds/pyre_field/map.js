@@ -40,6 +40,7 @@ export default Object.freeze({
   ground: 'pyre_field_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* THE GREAT PYRE, signature 1: ten by five at (25,16), the officers' pyre, its embers still turning. Four cold braziers stand at

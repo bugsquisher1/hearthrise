@@ -24,10 +24,12 @@ export const ROWS = Object.freeze({
     hp: 300, atk: 30, aim: 14, evasion: 9, def: 20, xp: 300, gp: [5, 15], speed: 2600, drops: [{ id: 'bones', ch: 1, band: 'common' }] },
 });
 
-/** The room's ground row, built with the packs' own pocket helper (src/data/grounds/shape.js `pocket`). */
+/** The room's ground row, built with the packs' own pocket helper (src/data/grounds/shape.js `pocket`). The named add comes in from the
+    south (lane/solid-props): since the room's props block a step, from the north he met the tank's ring at the barrels on 55,21 and danced with
+    the Melee hero chasing him, never in reach to cast (HANDOFFS 2026-12-09: that dance is the engine's, not this hall's). */
 export const hallGround = (pocket) => ({ id: ROOM, hunt: ROOM, map: 'millrace_sewer', hall: FROM,
   start: [[51, 23], [51, 22], [51, 24], [50, 23]],
-  pockets: [{ ...pocket([51, 17, 57, 29], [BOSS, 55, 23]), adds: [{ monster: NAMED, x: 56, y: 18 }, { monster: ADD, x: 56, y: 28 }, { monster: ADD, x: 53, y: 18 }] }],
+  pockets: [{ ...pocket([51, 17, 57, 29], [BOSS, 55, 23]), adds: [{ monster: NAMED, x: 56, y: 28 }, { monster: ADD, x: 56, y: 18 }, { monster: ADD, x: 53, y: 18 }] }],
   route: [0], respawnMs: 600000, pullDist: 1.5, groupFit: 'party' });
 
 export const HALL_HUNT = Object.freeze({ id: ROOM, name: 'The Fixture Hall', theme: 'A fixture.', hall: true, band: [8, 25],

@@ -69,10 +69,14 @@ export function carriedOf(cs) {
   return huntBagOf(cs) || bagOf(cs);
 }
 
-/** The worn set { equip_slot: item }, or null. */
+/**
+ * The worn set { equip_slot: item }, or null.
+ * @returns {Record<string, string> | null}
+ */
 export function equipmentOf(cs) {
   const eq = read(cs, 'equipment');
   if (!isObj(eq)) return null;
+  /** @type {Record<string, string>} */
   const out = {};
   for (const [slot, id] of Object.entries(eq)) if (/^[a-z0-9_]{1,32}$/.test(slot) && typeof id === 'string' && ID.test(id)) out[slot] = id;
   return out;

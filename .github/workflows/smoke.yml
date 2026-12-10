@@ -6064,6 +6064,12 @@ jobs:
         run: |
           node tests/needs-you.mjs
           node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
+      # tests/open-ground-flinches.mjs
+      - name: Open-ground flinches - every body from Mill Cellar to Krell's Hold flinches in every facing it is drawn in
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/open-ground-flinches.mjs
+          node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
       # tests/page-mutant-shards.mjs
       - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
         if: ${{ !cancelled() }}

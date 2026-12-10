@@ -79,10 +79,14 @@
       "fps": 12,
       "loop": false,
       "dirs": {
+        "s": 5,
         "e": 5,
         "n": 5,
         "w": 5,
-        "ne": 5
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -163,10 +167,14 @@
     },
     "clips": {
       "hit": {
+        "s": "art/world-src/gen-2026-12-09/m-hits/rr1/slime/south-r2 lay 0 1 2 1 0",
         "e": "art/world-src/gen-2026-11-08b/slime-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/slime-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/slime-hit/hit/west lay 0 1 2 3 4",
-        "ne": "art/world-src/gen-2026-11-09/m3-flinch-diagonals-sample/slime/m3/hit/north-east lay 0 1 2 3 4"
+        "se": "art/world-src/gen-2026-12-09/m-hits/b1/slime/south-east-r1 lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/rr1/slime/south-west-r3 lay 0 1 2 1 0",
+        "ne": "art/world-src/gen-2026-11-09/m3-flinch-diagonals-sample/slime/m3/hit/north-east lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/b1/slime/north-west-r3 lay 0 1 2 1 0"
       },
       "attack": {
         "s": "art/world-src/gen-2026-11-09b/b3-first-fights/slime/attack/south lay 0 0 1 2 3 4",

@@ -1,0 +1,821 @@
+{
+ "conc": 12,
+ "jobs": {
+  "rat-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-nw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-nw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-nw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-s-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-s-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-s-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-se-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-se-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-se-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-nw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-nw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slime-nw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slime/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slime/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drain_rat-ne-r1": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 4,
+   "out": "drain_rat/north-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "drain_rat-ne-r2": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 4,
+   "out": "drain_rat/north-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "drain_rat-ne-r3": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 4,
+   "out": "drain_rat/north-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "drain_rat-nw-r1": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 4,
+   "out": "drain_rat/north-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "drain_rat-nw-r2": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 4,
+   "out": "drain_rat/north-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "drain_rat-nw-r3": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 4,
+   "out": "drain_rat/north-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "sump_slime-se-r1": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/south-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "sump_slime-se-r2": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/south-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "sump_slime-se-r3": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/south-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "sump_slime-sw-r1": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/south-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "sump_slime-sw-r2": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/south-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "sump_slime-sw-r3": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/south-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "sump_slime-ne-r1": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/north-east-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "sump_slime-ne-r2": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/north-east-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "sump_slime-ne-r3": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/north-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "sump_slime-nw-r1": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/north-west-r1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r1"
+   }
+  },
+  "sump_slime-nw-r2": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/north-west-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r2"
+   }
+  },
+  "sump_slime-nw-r3": {
+   "path": "/objects/1cd05f6c-664b-4569-9a3c-b6a70103f8c3/animations",
+   "max": 4,
+   "out": "sump_slime/north-west-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame It is a legless blob of jelly: it squashes a little flatter and wobbles back, no legs or arms ever appear.",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "display_name": "hit-1209-r3"
+   }
+  },
+  "culvert_bat-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "culvert_bat/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/culvert_bat/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "culvert_bat/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/culvert_bat/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "culvert_bat/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/culvert_bat/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "culvert_bat/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/culvert_bat/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "culvert_bat/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/culvert_bat/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "culvert_bat/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/culvert_bat/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "cistern_spider/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/cistern_spider/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "cistern_spider/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/cistern_spider/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "cistern_spider/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/cistern_spider/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-nw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "cistern_spider/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/cistern_spider/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-nw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "cistern_spider/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/cistern_spider/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-nw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "cistern_spider/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/cistern_spider/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-sw-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-sw-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-sw-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "rat_king/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/rat_king/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. It does not turn: head and body face exactly the same way on every frame. Feet stay planted, hands and weapon stay where they are, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  }
+ }
+}

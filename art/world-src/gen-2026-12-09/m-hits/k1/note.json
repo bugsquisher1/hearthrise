@@ -1,0 +1,359 @@
+{
+ "calls": {
+  "rat_king-atk-s-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0513b247-c7dc-4042-8fee-8737bd754599"
+    ]
+   ],
+   "balance_before": 865,
+   "balance_after_submit": 865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 838
+  },
+  "rat_king-atk-e-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "bdbfdbba-d13a-4e0f-aeda-c274605ae2bd"
+    ]
+   ],
+   "balance_before": 865,
+   "balance_after_submit": 865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 852
+  },
+  "rat_king-atk-e-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "302efed9-0fdb-415b-aa9a-188b48fdc03e"
+    ]
+   ],
+   "balance_before": 865,
+   "balance_after_submit": 865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 852
+  },
+  "rat_king-atk-s-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "acd05a33-beea-4f31-b725-64afab8c8a82"
+    ]
+   ],
+   "balance_before": 865,
+   "balance_after_submit": 865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 852
+  },
+  "rat_king-atk-e-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "55cfc855-dfcd-4961-af75-2fe40cd3ab4c"
+    ]
+   ],
+   "balance_before": 865,
+   "balance_after_submit": 865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 852
+  },
+  "rat_king-atk-s-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "43ec5993-d03a-46f3-9ed8-2465b458b6fa"
+    ]
+   ],
+   "balance_before": 865,
+   "balance_after_submit": 865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 851
+  },
+  "rat_king-atk-ne-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "bc9558fa-2ca6-454d-ae62-f5bd8c4a88fe"
+    ]
+   ],
+   "balance_before": 852,
+   "balance_after_submit": 852,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 840
+  },
+  "rat_king-atk-ne-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e4d875ef-235e-47c8-af36-e44cfe2abe99"
+    ]
+   ],
+   "balance_before": 852,
+   "balance_after_submit": 852,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 840
+  },
+  "rat_king-atk-ne-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "93bd8da9-ec35-494a-91cf-df82adc68f09"
+    ]
+   ],
+   "balance_before": 852,
+   "balance_after_submit": 852,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 837
+  },
+  "rat_king-atk-nw-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e58de7df-d01c-4b81-a304-b86518b5c40f"
+    ]
+   ],
+   "balance_before": 852,
+   "balance_after_submit": 852,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 836
+  },
+  "rat_king-atk-nw-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b9d5f269-fbcb-4367-a563-bbc5ea672ccd"
+    ]
+   ],
+   "balance_before": 851,
+   "balance_after_submit": 851,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 829
+  },
+  "rat_king-atk-nw-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "fc751972-4da9-47cb-b520-c62977594049"
+    ]
+   ],
+   "balance_before": 840,
+   "balance_after_submit": 839,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 825
+  },
+  "chief-atk-s-r1": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "south",
+     "6ee56325-cceb-432f-88e4-aa2785a092a8"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "37be2052-5bc0-4e4e-8372-005d676488f6",
+   "balance_before": 839,
+   "balance_after_submit": 839,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 825
+  },
+  "chief-atk-s-r2": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "south",
+     "26a5c47f-3908-434c-81e3-c80a792746e6"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "b7f1e920-2470-414a-a6d6-d257f370ee61",
+   "balance_before": 838,
+   "balance_after_submit": 838,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 818
+  },
+  "chief-atk-s-r3": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "south",
+     "146145a2-8bab-4ff8-a69d-c882cb1d5e94"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "cba253c9-0412-4a23-bbba-e05e4affdc6a",
+   "balance_before": 837,
+   "balance_after_submit": 837,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 821
+  },
+  "chief-atk-n-r1": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "north",
+     "663309a6-e489-4b47-a9ca-fd5c1756b998"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "9d0b6c2f-2cf4-42f2-ba2d-a6a7d470d127",
+   "balance_before": 836,
+   "balance_after_submit": 836,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 814
+  },
+  "chief-atk-n-r2": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "north",
+     "7defd557-0dd2-49a9-8520-2512679c32c8"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "8c8b3df5-0fac-44eb-a93a-9df0d38674df",
+   "balance_before": 829,
+   "balance_after_submit": 829,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 814
+  },
+  "chief-atk-n-r3": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "north",
+     "5207bd50-0c17-4b6a-96fb-3ddc7707ba77"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "20d2ac66-d50e-4188-97e7-95cc536bf8d1",
+   "balance_before": 825,
+   "balance_after_submit": 825,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 810
+  },
+  "chief-atk-nw-r1": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "north-west",
+     "94b7c425-1aab-477d-bb16-cbb245804aa0"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "87802fef-778e-4971-90e0-fad5fc567677",
+   "balance_before": 825,
+   "balance_after_submit": 825,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 810
+  },
+  "chief-atk-nw-r2": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "north-west",
+     "a074690d-735a-4f92-a4d8-79c1121f6e3a"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "2f65d601-96a2-4c72-b12b-b3e228f23f99",
+   "balance_before": 821,
+   "balance_after_submit": 821,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 809
+  },
+  "chief-atk-nw-r3": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "jobs": [
+    [
+     "north-west",
+     "1425b915-18c8-421f-bfdc-da7aeb25af91"
+    ]
+   ],
+   "object": "280d519f-0e7f-4242-aa5a-bcfc689c1c30",
+   "group": "c4ac3dec-694f-4f62-be51-74f9a3133323",
+   "balance_before": 818,
+   "balance_after_submit": 818,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 805
+  }
+ },
+ "balance_after_all": 805
+}

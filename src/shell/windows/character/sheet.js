@@ -81,8 +81,7 @@ function line(root, sel, v) {
 
 /**
  * Patch the Character tab from the server's sections. `drawPortrait(canvas)` draws the hero;
- * A sheet the server calls fresh draws at once (live audit 2026-12-07: "Loading combat stats" sat for seconds over a sheet the envelope held);
- * the opening's ask still runs and its answer replaces the numbers on the same nodes. Display only (character-sheet.js): nothing spends one.
+ * A fresh sheet draws at once; the opening's ask replaces it (audit 2026-12-07).
  */
 export function patchSheet(body, ctx, drawPortrait, failed) {
   const cs = ctx.character;

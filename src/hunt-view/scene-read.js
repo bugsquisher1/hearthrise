@@ -18,7 +18,7 @@ import { ITEMS } from '../data/items.js';
 
 /** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands) and worn ammo id (null: none), as the envelope says. */
 export function wornCombatOf(cs) {
-  const eq = equipmentOf(cs) || {};
+  const eq = /** @type {{weapon?: string, ammo?: string}} */ (equipmentOf(cs) || {});
   const w = eq.weapon && ITEMS[eq.weapon];
   return { weapon: w ? w.weaponType || null : 'neutral', ammo: eq.ammo && ITEMS[eq.ammo] ? eq.ammo : null };
 }

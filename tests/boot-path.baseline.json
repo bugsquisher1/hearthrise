@@ -2158,6 +2158,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "re-read 12-10: two coach/away text rows, a few bytes longer"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800807,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "visual-alive-1211 screen kick (+0.3 KB) merged onto d-reread-1211's raise"
       }
     ]
   }

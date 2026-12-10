@@ -48,7 +48,7 @@
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, healFxOf } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
@@ -64,7 +64,7 @@ import { createClipHook, struckBy, isSkill } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
-import { aimsOf, weightOf, chipsOf, spin, deathFx } from './combat-juice.js';
+import { aimsOf, weightOf, chipsOf, spin, deathFx, kickOf } from './combat-juice.js';
 import { liveScenes } from './live-scene.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
@@ -93,7 +93,7 @@ const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (c
 export function createHuntScene(o) {
   const tl = o.timeline, book = o.book;
   const keys = new Set();
-  let fx = [], floats = [];
+  let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
   const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map();
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const aside = new Map();   // S12: unit -> the sideways shift it was last drawn standing with
@@ -237,7 +237,13 @@ export function createHuntScene(o) {
     read = fresh();
     if (keys.size > MAX_KEYS) keys.delete(keys.values().next().value);
     const start = tl.clientAt(ev.atMs) ?? now;
-    const num = (u, n, land) => addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, weightOf(n, (read.units.get(u) || {}).hpMax));
+    const num = (u, n, land) => {
+      const heavy = weightOf(n, (read.units.get(u) || {}).hpMax);
+      addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, heavy);
+      /* a heavy blow on or by the viewed hero kicks the World (SCREEN_KICK); a status tick never does */
+      const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
+      if (kick) kicks.push({ at: land, amp: kick });
+    };
     hook.played(ev, start);
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
@@ -536,6 +542,7 @@ export function createHuntScene(o) {
     const shields = (read.play?.[read.viewed] ? read.play[read.viewed].shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
     fx = fx.filter((e) => now - e.start < e.life);
     floats = floats.filter((e) => now - e.start < e.life);
+    kicks = kicks.filter((k) => now - k.at < SCREEN_KICK.lifeMs);
     /* an effect that follows a unit follows it where it is DRAWN this frame (S12's shift, a corpse where it fell) */
     const drawn = new Map((hero ? [hero] : []).concat(units).map((d) => [d.unit, d]));
     const where = (e) => {
@@ -567,7 +574,7 @@ export function createHuntScene(o) {
     const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
     /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands */
     const fight = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES).flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y }))) : [];   // a party member counts twice: the camera keeps its own party in view first
-    return { hero, units, fight, floats: shown, fx: effects, fall, marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    return { hero, units, fight, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

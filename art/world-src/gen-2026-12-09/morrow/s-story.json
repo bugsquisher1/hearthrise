@@ -1,0 +1,16 @@
+{ "description": "a single small flat map prop lying on the ground for a top-down pixel art game hunting ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted dark colours, transparent background, nothing else appears in the frame",
+  "groups": {
+    "s-carters-rest": { "slots": 16, "styles": ["../../../world/morrow/mh_kegs.png", "../../../world/morrow/mh_sack_spilt.png", "../../../world/morrow/cr_kitchen_scraps.png"], "items": {
+      "cr_troll_tracks": "a patch of spilled ale on dirt with three huge bare troll footprints pressed through it, lying flat",
+      "cr_gnawed_tankard": "a pewter tankard crushed flat and bitten, a few spilled drops of brown ale beside it, lying on the ground",
+      "cr_torn_apron": "a torn stained leather brewer's apron lying flat on the ground, ripped by big claws",
+      "cr_smashed_slates": "a few broken grey roof slates lying flat on the ground in a small scatter"
+    } },
+    "s-ox-road": { "slots": 16, "styles": ["../../../world/morrow/mh_ore_dropped.png", "../../../world/morrow/mh_lost_wheel.png", "../../../world/morrow/mh_yoke_dropped.png"], "items": {
+      "ox_hoof_ruts": "a patch of dark mud with deep ox hoof prints and two cart wheel ruts pressed in it, lying flat",
+      "ox_teamster_hat": "a teamster's battered wide brimmed leather hat lying flat on the road, a coiled whip beside it",
+      "ox_spilled_coal": "a small flat spill of black coal lumps on the road, a torn sack beside it",
+      "ox_horn_shard": "a broken ox horn and a snapped leather strap lying flat on the ground"
+    } }
+  }
+}

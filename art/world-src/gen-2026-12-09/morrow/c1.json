@@ -1,0 +1,265 @@
+{
+ "conc": 12,
+ "jobs": {
+  "slate_thrower-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slate_thrower/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slate_thrower/south-west.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slate_thrower/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slate_thrower/south-west.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slate_thrower/attack/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slate_thrower/south-west.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slate_thrower/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slate_thrower/north-east.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slate_thrower/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slate_thrower/north-east.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "slate_thrower/attack/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/slate_thrower/north-east.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/south-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stable_troll/attack/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stable_troll/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "the_landlord/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/the_landlord/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "the_landlord/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/the_landlord/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "the_landlord/attack/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/the_landlord/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "the_landlord/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/the_landlord/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "the_landlord/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/the_landlord/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

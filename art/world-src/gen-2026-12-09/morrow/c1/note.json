@@ -1,0 +1,325 @@
+{
+ "calls": {
+  "stable_troll-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "47ceb31c-8679-4b59-9fd9-5f9f2e5a793e"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 663
+  },
+  "slate_thrower-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "07f8e625-dcb3-423a-bef1-17530ddfe545"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 669
+  },
+  "stable_troll-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a68ec382-9a6b-4486-ae89-238c82e26025"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 653
+  },
+  "slate_thrower-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f4700c66-99b2-46df-8941-4f0e9bccff68"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 660
+  },
+  "stable_troll-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "fd418756-1bed-4065-aeb4-b22c542f7a17"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 663
+  },
+  "stable_troll-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0b754acb-aca7-42c6-9e85-2a83b9a0fe73"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 663
+  },
+  "slate_thrower-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9b2339c1-7c99-4141-b7b5-5f41747cff2a"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 661
+  },
+  "slate_thrower-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "54aa62b6-b7d3-4e97-ac2a-93bd39082c50"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 663
+  },
+  "slate_thrower-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3e408fab-e0e3-41ac-bf30-539a12c9b11a"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 663
+  },
+  "stable_troll-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ba2b5ee4-396a-4613-a8dc-cf3af0753fab"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 662
+  },
+  "stable_troll-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "37c404b1-cf01-4c03-b811-f3a768c4e4a5"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 659
+  },
+  "slate_thrower-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5588614e-1c36-4be2-b02b-c7e086ac303b"
+    ]
+   ],
+   "balance_before": 670,
+   "balance_after_submit": 670,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 659
+  },
+  "stable_troll-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "593fe846-f8b1-41f2-978f-343efbf5a864"
+    ]
+   ],
+   "balance_before": 669,
+   "balance_after_submit": 669,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 653
+  },
+  "stable_troll-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3fae682d-eaf7-496f-8fbc-1c783332975d"
+    ]
+   ],
+   "balance_before": 663,
+   "balance_after_submit": 663,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 651
+  },
+  "the_landlord-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cf18ebee-f0aa-4e38-a1be-c8aeb38305c8"
+    ]
+   ],
+   "balance_before": 663,
+   "balance_after_submit": 663,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 657
+  },
+  "the_landlord-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f46e88b5-7828-4c43-ae77-cdf02b8bed92"
+    ]
+   ],
+   "balance_before": 663,
+   "balance_after_submit": 663,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 651
+  },
+  "the_landlord-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "31eca6fb-ff88-41ee-804f-bd1828d11714"
+    ]
+   ],
+   "balance_before": 663,
+   "balance_after_submit": 663,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 653
+  },
+  "stable_troll-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b15dc6bd-926f-47ac-b3bb-9a76e9b127a7"
+    ]
+   ],
+   "balance_before": 663,
+   "balance_after_submit": 662,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 650
+  },
+  "the_landlord-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4a4519e7-4a88-448a-87ea-5f3555f54a66"
+    ]
+   ],
+   "balance_before": 662,
+   "balance_after_submit": 661,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 658
+  },
+  "the_landlord-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3c9f1019-5444-4c47-93fa-42e37a8e7ad2"
+    ]
+   ],
+   "balance_before": 661,
+   "balance_after_submit": 661,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 653
+  }
+ },
+ "balance_after_all": 650
+}

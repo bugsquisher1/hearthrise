@@ -1,0 +1,265 @@
+{
+ "conc": 12,
+ "jobs": {
+  "dead_teamster-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "dead_teamster/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/dead_teamster/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "dead_teamster/attack/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/dead_teamster/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "dead_teamster/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/dead_teamster/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "dead_teamster/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/dead_teamster/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "dead_teamster/attack/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/dead_teamster/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "drover/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/drover/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "drover/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/drover/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "drover/attack/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/drover/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "drover/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/drover/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "drover/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/drover/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "drover/attack/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/drover/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

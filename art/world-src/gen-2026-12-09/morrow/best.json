@@ -1,0 +1,155 @@
+{
+ "coal_runner/attack/south-west": [
+  {
+   "dir": "clean/r2/coal_runner/attack/south-west-r4",
+   "grow": 1,
+   "move": 0.59
+  },
+  {
+   "dir": "clean/r2/coal_runner/attack/south-west-r5",
+   "grow": 1.01,
+   "move": 0.46
+  },
+  {
+   "dir": "clean/r2/coal_runner/attack/south-west-r6",
+   "grow": 1.03,
+   "move": 0.53
+  }
+ ],
+ "dead_teamster/attack/south-west": [
+  {
+   "dir": "clean/r2/dead_teamster/attack/south-west-r4",
+   "grow": 1,
+   "move": 0.83
+  },
+  {
+   "dir": "clean/r2/dead_teamster/attack/south-west-r6",
+   "grow": 1,
+   "move": 0.45
+  },
+  {
+   "dir": "clean/r2/dead_teamster/attack/south-west-r5",
+   "grow": 1.01,
+   "move": 0.52
+  }
+ ],
+ "slate_thrower/attack/south-west": [
+  {
+   "dir": "clean/r2/slate_thrower/attack/south-west-r4",
+   "grow": 1,
+   "move": 0.57
+  },
+  {
+   "dir": "clean/r2/slate_thrower/attack/south-west-r5",
+   "grow": 1,
+   "move": 0.46
+  },
+  {
+   "dir": "clean/r2/slate_thrower/attack/south-west-r6",
+   "grow": 1,
+   "move": 0.52
+  }
+ ],
+ "stable_troll/attack/south-east": [
+  {
+   "dir": "clean/r2/stable_troll/attack/south-east-r4",
+   "grow": 1.03,
+   "move": 0.37
+  },
+  {
+   "dir": "clean/r2/stable_troll/attack/south-east-r6",
+   "grow": 1.03,
+   "move": 0.4
+  },
+  {
+   "dir": "clean/r2/stable_troll/attack/south-east-r5",
+   "grow": 1.09,
+   "move": 0.39
+  }
+ ],
+ "stable_troll/attack/south-west": [
+  {
+   "dir": "clean/r2/stable_troll/attack/south-west-r4",
+   "grow": 1,
+   "move": 0.48
+  },
+  {
+   "dir": "clean/r2/stable_troll/attack/south-west-r5",
+   "grow": 1,
+   "move": 0.52
+  },
+  {
+   "dir": "clean/r2/stable_troll/attack/south-west-r6",
+   "grow": 1,
+   "move": 0.53
+  }
+ ],
+ "the_landlord/attack/north-east": [
+  {
+   "dir": "clean/r2/the_landlord/attack/north-east-r4",
+   "grow": 1,
+   "move": 0.55
+  },
+  {
+   "dir": "clean/r2/the_landlord/attack/north-east-r5",
+   "grow": 1.01,
+   "move": 0.49
+  },
+  {
+   "dir": "clean/r2/the_landlord/attack/north-east-r6",
+   "grow": 1.08,
+   "move": 0.4
+  }
+ ],
+ "the_landlord/attack/south-west": [
+  {
+   "dir": "clean/r2/the_landlord/attack/south-west-r6",
+   "grow": 1.01,
+   "move": 0.47
+  },
+  {
+   "dir": "clean/r2/the_landlord/attack/south-west-r5",
+   "grow": 1.02,
+   "move": 0.48
+  },
+  {
+   "dir": "clean/r2/the_landlord/attack/south-west-r4",
+   "grow": 1.12,
+   "move": 0.5
+  }
+ ],
+ "troll_brewer/attack/north-east": [
+  {
+   "dir": "clean/r2/troll_brewer/attack/north-east-r4",
+   "grow": 1.01,
+   "move": 0.41
+  },
+  {
+   "dir": "clean/r2/troll_brewer/attack/north-east-r5",
+   "grow": 1.09,
+   "move": 0.48
+  },
+  {
+   "dir": "clean/r2/troll_brewer/attack/north-east-r6",
+   "grow": 1.11,
+   "move": 0.45
+  }
+ ],
+ "troll_picker/attack/south-west": [
+  {
+   "dir": "clean/r2/troll_picker/attack/south-west-r4",
+   "grow": 1,
+   "move": 0.59
+  },
+  {
+   "dir": "clean/r2/troll_picker/attack/south-west-r6",
+   "grow": 1.01,
+   "move": 0.54
+  },
+  {
+   "dir": "clean/r2/troll_picker/attack/south-west-r5",
+   "grow": 1.02,
+   "move": 0.55
+  }
+ ]
+}

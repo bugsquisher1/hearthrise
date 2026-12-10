@@ -1,0 +1,265 @@
+{
+ "conc": 12,
+ "jobs": {
+  "wagonmaster-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-north-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/south-east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/south-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-north-west-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/north-west-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-east-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/east-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-north-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/north-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  }
+ }
+}

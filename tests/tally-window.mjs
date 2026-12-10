@@ -75,7 +75,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { COACH_TEXT } from '../src/data/text/coach.js';
@@ -471,7 +471,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await page.waitForTimeout(300);
         for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {
           await page.keyboard.press(key);
-          if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }
+          if (!(await waitWin(page, id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }
           await page.waitForTimeout(700);
           const cut = await page.evaluate(() => {
             const t = document.querySelector('[data-hs-widget="tally"]');

@@ -908,6 +908,8 @@
     "node tests/client-boot-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate": "client-guards",
     "node tests/coach-needs.mjs": "client-guards",
+    "node tests/door-aware-waits.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest": "client-guards",
     "node tests/first-minute.mjs": "client-guards",
     "node tests/first-screen.mjs": "client-guards",
     "node tests/flame-client.mjs": "client-guards",

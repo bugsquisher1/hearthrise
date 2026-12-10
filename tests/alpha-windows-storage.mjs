@@ -45,7 +45,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture, winDrawn } from './_client-harness.mjs';
 import { clone, wait, reloadAndPlay, pushEnvelope, openWin, count, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
 
 /* AW-65, every window: each scroll region that shows a row of `id` is stood at its end, and a trim pass (a repaint's), an answer, and the answer's
@@ -381,8 +381,8 @@ async function checks(overrides, shots, opts) {
             else {
               await page.click('.hw-menu.is-on [data-hs-act="m-cook"]');
               await page.waitForTimeout(600);
-              const at = await page.evaluate(() => ({ win: !!document.querySelector('[data-hs-win="skills-trade"] [data-hs-built]'),
-                row: !!document.querySelector('[data-hs-win="skills-trade"] .hw-job[data-id="meal_b0"]') }));
+              const at = { win: await page.evaluate(winDrawn, 'skills-trade'),
+                row: await page.evaluate(() => !!document.querySelector('[data-hs-win="skills-trade"] .hw-job[data-id="meal_b0"]')) };
               if (!at.win || !at.row) fails.push('AW-20 Cook did not open the Work window on its job: ' + JSON.stringify(at));
               if (sent(s, 'hr-accrue', 'set_activity').length) fails.push('AW-20 Cook sent a town intent: ' + JSON.stringify(sent(s, 'hr-accrue', 'set_activity').map((c) => c.body)));
               if (shots) await shot(page, 'alpha-1440x900-cook-job');

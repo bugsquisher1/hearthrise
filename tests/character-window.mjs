@@ -73,7 +73,7 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, UID, serve, SDK_STUB, tradeJobsFixture } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, tradeJobsFixture, waitWin } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
@@ -159,7 +159,7 @@ async function openWin(page, key, id) {
   }
   await page.keyboard.press(key);
   /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
+  return waitWin(page, id, 3000);
 }
 
 /* The visible number lines of the Character tab: { label: value }. */

@@ -24,6 +24,7 @@
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
+import { waitWin } from './_client-harness.mjs';
 /* The words come from their homes, never a pasted copy that drifts: the creation step's line from the text home over the starting outfit's
    row, an outfit's parts and its no-colors line from the outfit rows (src/data/outfits.js), the try-on's frame from the Outfit tab's own
    showsWords (src/shell/windows/character/outfit.js). */
@@ -114,7 +115,7 @@ try {
   if (await page.$('[data-app="play"][data-slot="0"]')) await page.click('[data-app="play"][data-slot="0"]');
   await page.waitForSelector('.hs-launchers');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   const tabs = () => page.evaluate(() => Array.from(document.querySelectorAll('.hw-of-regions .hw-tab')).map((b) => b.textContent));
@@ -189,7 +190,7 @@ try {
   if (await page.$('[data-app="play"][data-slot="0"]')) await page.click('[data-app="play"][data-slot="0"]');
   await page.waitForSelector('.hs-launchers');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   await page.waitForTimeout(300);
@@ -220,7 +221,7 @@ try {
   if (await page.$('[data-app="play"][data-slot="0"]')) await page.click('[data-app="play"][data-slot="0"]');
   await page.waitForSelector('.hs-launchers');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   await page.click('[data-hs-act="of-dye"][data-dye="4"]');
@@ -239,7 +240,7 @@ try {
   await page.waitForTimeout(200);
   await a.enterHunt('mill_cellar');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   await page.click('[data-hs-act="of-dye"][data-dye="12"]');

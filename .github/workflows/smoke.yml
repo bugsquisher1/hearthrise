@@ -5974,6 +5974,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/coach-needs.mjs
+      # tests/door-aware-waits.mjs
+      - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/door-aware-waits.mjs
+          node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest
       # tests/first-minute.mjs
       - name: First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
         if: ${{ !cancelled() }}

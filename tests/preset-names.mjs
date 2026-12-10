@@ -53,7 +53,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { pathToFileURL } from 'node:url';
 import { pinFonts } from './_test-fonts.mjs';
@@ -125,10 +125,9 @@ async function signIn(page, base) {
 }
 async function reload(page) { await page.reload({ waitUntil: BOOTED, timeout: BOOT_MS }); return play(page); }
 /* Hunt prep loads on its first open (src/shell/renderers.js windowDoor): drawn once its door's loading line is gone (tests/_alpha-windows.mjs openWin) */
-const PREP_DRAWN = () => !!document.querySelector('[data-hs-win="hunt-prep"] [data-hs-built]') && !document.querySelector('[data-hs-win="hunt-prep"] [data-hs-body] > [data-hs-door]');
 async function openPrep(page) {
-  if (!(await page.$('[data-hs-win="hunt-prep"] [data-hs-built]'))) await page.keyboard.press('p');
-  return wait(page, PREP_DRAWN, null, 3000);
+  if (!(await page.$('[data-hs-win="hunt-prep"]:not(.is-leaving)'))) await page.keyboard.press('p');
+  return waitWin(page, 'hunt-prep', 3000);
 }
 const ROW = (n) => '[data-hs-win="hunt-prep"] .hw-setup:has([data-preset="' + n + '"])';
 const nameOf = (page, n) => page.evaluate((sel) => { const b = document.querySelector(sel + ' .hs-name-t'); return b ? b.textContent : null; }, ROW(n));

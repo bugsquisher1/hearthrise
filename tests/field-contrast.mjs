@@ -20,7 +20,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
-import { ROOT } from './_client-harness.mjs';
+import { ROOT, waitWin } from './_client-harness.mjs';
 
 const AA = 4.5, FLOOR = 24;
 const WANT = ['.hcl-q', '.hcl-fname', '.hcl-ftag', '.hcl-who', '.hf-link', '.hf-name', '.hc-field', '.st-search', '.rp-text', '.hw-q'];
@@ -86,7 +86,7 @@ async function checks(overrides, shots, opts = {}) {
       const pressed = await page.evaluate((id) => { const b = document.querySelector('[data-hs-open="' + id + '"]'); if (b) b.click(); return !!b; }, w.id);
       if (!pressed && w.key) await page.keyboard.press(w.key.length === 1 ? w.key : w.key === 'enter' ? 'Enter' : 'Escape');
       else if (!pressed) continue;
-      if (!(await wait(page, (id) => document.querySelector('[data-hs-win="' + id + '"] [data-hs-built]'), w.id, 1500))) continue;
+      if (!(await waitWin(page, w.id, 5500))) continue;
       /* a window behind a door is drawn once its code has come */
       await wait(page, (id) => !document.querySelector('[data-hs-win="' + id + '"] [data-hs-door], [data-hs-win="' + id + '"] [data-farm-door]:not([data-farm-built])'), w.id, 4000);
       await read();

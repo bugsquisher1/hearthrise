@@ -105,6 +105,11 @@ const SPEC = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bnew\s+URL\s*\(\s*)(['"`])(\.{1,2}
 const PATH_LIT = /(['"`])((?:src|supabase\/functions|tools)\/[\w./-]+\.m?js)(?:\?[^'"`]*)?\1/g;
 const SCRIPT_SRC = /<script\b[^>]*\bsrc\s*=\s*["']([^"'?#]+)/g;
 
+/* A window behind a door (src/shell/window-door.js) can name its module through a local stamp helper,
+   `windowDoor('shop', at('./windows/shop.js'), …)` (src/shell/renderers.js). The door loads it on the first open, so that path
+   is an edge like an import. A door built on `new URL('./x.js', import.meta.url)` already matches SPEC. */
+const DOOR_URL = /\bwindowDoor\s*\(\s*(['"`])[^'"`]*\1\s*,\s*[A-Za-z_$][\w$]*\s*\(\s*(['"`])(\.{1,2}\/[^'"`]*?)\2/g;
+
 function edgesOf(rel, code) {
   const out = [];
   if (rel.endsWith('.html')) {
@@ -113,6 +118,7 @@ function edgesOf(rel, code) {
   }
   for (const m of code.matchAll(SPEC)) out.push(posix.normalize(posix.join(posix.dirname(rel), m[2].replace(/[?#].*$/, ''))));
   for (const m of code.matchAll(PATH_LIT)) out.push(posix.normalize(m[2]));
+  for (const m of code.matchAll(DOOR_URL)) out.push(posix.normalize(posix.join(posix.dirname(rel), m[3].replace(/[?#].*$/, ''))));
   return out;
 }
 
@@ -318,6 +324,7 @@ function selftest() {
     { name: 'CONTROL an export reached by string key', files: with_('src/session/server.js', `const k = '${P}12';`, with_(live, `export function ${P}12() {}`)), expect: null },
     { name: 'CONTROL an export reached by alias', files: with_('src/session/server.js', `window.__${P}13();`, with_(live, `export function ${P}13() {}`)), expect: null },
     { name: 'CONTROL an export its own file uses', files: with_(live, `export function ${P}14() {}\nconst z = ${P}14();`), expect: null },
+    { name: 'CONTROL a new file only a window door loads', files: with_('src/shell/renderers.js', `const r${P}16 = windowDoor('probe', at('./windows/__probe-door.js'), (m) => m.r);`, with_('src/shell/windows/__probe-door.js', 'export const r = () => 1;')), expect: null },
     { name: 'CONTROL a new file the client imports', files: with_('src/session/server.js', `import { y } from '../core/__probe-live.js${Q}'; y();`, with_('src/core/__probe-live.js', 'export const y = () => 1;')), expect: null },
   ];
   let bad = 0;

@@ -20,7 +20,7 @@
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
-import { tradeJobsFixture } from './_client-harness.mjs';
+import { tradeJobsFixture, waitWin } from './_client-harness.mjs';
 
 const block = (kind) => ({ kind, available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 4, level: 10 });
 const town = (e) => {
@@ -144,7 +144,7 @@ async function checks(overrides, shots, opts = {}) {
         const hunting = clone(s.env);
         await openWin(page, 'q', 'tally');
         await page.keyboard.press('h');
-        await wait(page, () => document.querySelector('[data-hs-win="hunts"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunts', 3000);
         await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
         await page.waitForTimeout(400);
         if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');

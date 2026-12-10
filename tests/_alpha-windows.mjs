@@ -44,7 +44,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -187,7 +187,7 @@ export async function openWin(page, key, id) {
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
   /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
+  return waitWin(page, id, 3000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));

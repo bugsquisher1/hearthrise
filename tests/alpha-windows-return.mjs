@@ -58,7 +58,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture, waitWin } from './_client-harness.mjs';
 import { CROPS } from '../src/data/gathering.js';
 import { barWindows } from './_bar.mjs';
 import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
@@ -83,7 +83,7 @@ async function checks(overrides, shots, opts) {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
-        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunt-summary', 3000);
         await page.waitForTimeout(300);
         const look = () => page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -130,7 +130,7 @@ async function checks(overrides, shots, opts) {
         phone.s.env.hunt = Object.assign({}, phone.s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         phone.s.env.state = Object.assign({}, phone.s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(phone.page, phone.s);
-        await wait(phone.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(phone.page, 'hunt-summary', 3000);
         await phone.page.waitForTimeout(300);
         const sheet = await phone.page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -156,7 +156,7 @@ async function checks(overrides, shots, opts) {
         o.s.env.hunt = Object.assign({}, o.s.env.hunt, { ended: true, session: { end_reason: 'outgrown', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         o.s.env.state = Object.assign({}, o.s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(o.page, o.s);
-        await wait(o.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(o.page, 'hunt-summary', 3000);
         await o.page.waitForTimeout(300);
         const lead = await o.page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -174,7 +174,7 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
         if (tag === '1440x900') {
           await o.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
-          await wait(o.page, () => !!document.querySelector('[data-hs-win="hunts"] [data-hs-built]'), null, 3000);
+          await waitWin(o.page, 'hunts', 3000);
           await o.page.waitForTimeout(200);
           const on = await o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return w ? w.textContent.includes('Meadowbrook Thicket') : false; });
           if (!on) fails.push('AW-105 Go to did not open Hunts on Meadowbrook Thicket');
@@ -229,7 +229,7 @@ async function checks(overrides, shots, opts) {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
-        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunt-summary', 3000);
         await page.waitForTimeout(300);
         const row = await page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -245,7 +245,7 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(page, 'alpha-' + tag + '-back-in-town-buy');
         if (tag === '1440x900') {
           await page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="buy"] button');
-          await wait(page, () => !!document.querySelector('[data-hs-win="shop"] [data-hs-built]'), null, 3000);
+          await waitWin(page, 'shop', 3000);
           await page.waitForTimeout(200);
           const shop = await page.evaluate(() => { const tb = document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'); return tb ? tb.getAttribute('data-tab') : null; });
           if (shop !== 'buy') fails.push('AW-98 Show opened ' + JSON.stringify(shop) + ', want the Shop on its Buy tab');
@@ -402,7 +402,7 @@ async function checks(overrides, shots, opts) {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
-        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunt-summary', 3000);
         await page.waitForTimeout(300);
         const town = await look();
         /* ...and no hunt bar: with the summary open it would hold only a Summary press for it (first-hour playtest 10-29 #10) */
@@ -412,7 +412,7 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(page, 'alpha-1440x900-return-summary');
         /* pressed: the summary goes, the hunt bar leaves with it, and the Shop opens with the card inside it, the Sell tab ringed */
         await page.click('[data-hs-win="hunt-summary"] [data-hs-act="coach-next"]');
-        const inShop = await wait(page, () => document.querySelector('[data-hs-win="shop"] [data-hs-built]') && !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000);
+        const inShop = await (await waitWin(page, 'shop', 3000)) && await wait(page, () => !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000);
         await page.waitForTimeout(400);
         const after = await look();
         const card = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] > .hs-win-coach .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });

@@ -180,7 +180,7 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, serve, SDK_STUB, tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, tradeJobsFixture, quotesAnswer, waitWin } from './_client-harness.mjs';
 import { RING_WORDS, RING_WORDS_WIDEST } from './_bar-probes.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
@@ -596,7 +596,7 @@ async function openKey(page, key, id) {
     await page.waitForTimeout(200);
   }
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 4000);
+  return waitWin(page, id, 4000);
 }
 async function bagByTouch(page, tag, fails) {
   if (!(await openKey(page, 'v', 'shop'))) fails.push('PH-5 [' + tag + '] V did not open the Shop');
@@ -1426,7 +1426,7 @@ async function weighhouse(page, tag, fails) {
 async function sorts(page, tag, fails) {
   for (const win of ['inventory', 'storage']) {
     await pressBar(page, win).catch(() => null);
-    if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), win, 4000))) { fails.push('PH-23 [' + tag + '] ' + win + ' did not open'); continue; }
+    if (!(await waitWin(page, win, 4000))) { fails.push('PH-23 [' + tag + '] ' + win + ' did not open'); continue; }
     await page.waitForTimeout(250);
     const out = (await insideSheet(page, win, '.hw-sort select')).filter((b) => !b.in);
     if (out.length) fails.push('PH-23 [' + tag + '] ' + win + '\'s Sort is cut at the sheet\'s edge');
@@ -1498,7 +1498,7 @@ async function bagReach(page, tag, fails) {
 async function mouseWordsAndTargets(page, tag, fails) {
   for (const win of ['storage', 'friends', 'shop', 'tally', 'hunts', 'hunt-party', 'inventory']) {
     await pressBar(page, win).catch(() => null);
-    if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), win, 4000))) { fails.push('PH-24 [' + tag + '] ' + win + ' did not open'); continue; }
+    if (!(await waitWin(page, win, 4000))) { fails.push('PH-24 [' + tag + '] ' + win + ' did not open'); continue; }
     await page.waitForTimeout(250);
     const f = await page.evaluate((w) => { const root = document.querySelector('[data-hs-win="' + w + '"]');
       /* The paper doll's slots are a figure of 36 px wells, side by side with the bag's grid: its look, not a stray control. */
@@ -1646,7 +1646,7 @@ async function touchMeaning(page, tag, fails) {
   if (tipOff !== 'none') fails.push('PH-14 [' + tag + '] the hover tooltip still waits on the icon for a focus to stick it');
   /* A tap still opens at once, and no sheet shows a keyboard's chip. */
   await pressBar(page, 'shop', { tap: true }).catch(() => null);
-  if (!(await wait(page, () => document.querySelector('[data-hs-win="shop"] [data-hs-built]'), null, 4000))) { fails.push('PH-14 [' + tag + '] a tap on an icon opened nothing'); return; }
+  if (!(await waitWin(page, 'shop', 4000))) { fails.push('PH-14 [' + tag + '] a tap on an icon opened nothing'); return; }
   await page.waitForTimeout(250);
   const chips = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-win-head .hs-key')).filter((k) => k.getClientRects().length).map((k) => k.textContent));
   if (chips.length) fails.push('PH-14 [' + tag + '] a sheet shows the key chip ' + chips.join(' '));
@@ -2143,7 +2143,7 @@ async function placeholdersInTown(page, tag, fails) {
     await page.evaluate(() => { for (const b of document.querySelectorAll('.hs-close')) b.click(); });
     await page.waitForTimeout(150);
     await pressBar(page, id, { tap: true }).catch(() => null);
-    if (!(await wait(page, (w) => { const e = document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') || document.querySelector('[data-hs-win="' + w + '"] input'); return !!e; }, id, 4000))) { fails.push('PH-43 [' + tag + '] CONTROL: ' + id + ' did not open'); continue; }
+    if (!((await waitWin(page, id, 4000)) || await page.$('[data-hs-win="' + id + '"] input'))) { fails.push('PH-43 [' + tag + '] CONTROL: ' + id + ' did not open'); continue; }
     await page.waitForTimeout(250);
     await placeholdersFit(page, tag, id, fails);
   }
@@ -2488,7 +2488,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const o = await open({ width: 1024, height: 768 }, ALPHA, townOnly, { touch: true });
       if (o.up) {
         await pressBar(o.page, 'shop', { tap: true }).catch(() => null);
-        await wait(o.page, () => document.querySelector('[data-hs-win="shop"] [data-hs-built]'), null, 4000);
+        await waitWin(o.page, 'shop', 4000);
         const t = await o.page.evaluate(() => ({ chips: Array.from(document.querySelectorAll('.hs-win-head .hs-key')).filter((k) => k.getClientRects().length).length, heads: document.querySelectorAll('.hs-win-head').length, tip: getComputedStyle(document.querySelector('.hs-launch'), '::before').display }));
         if (!t.heads) fails.push('PH-14 [1024x768 touch] CONTROL: no window opened');
         else if (t.chips || t.tip !== 'none') fails.push('PH-14 [1024x768 touch] a touch screen shows a key chip or keeps the hover tooltip: ' + JSON.stringify(t));

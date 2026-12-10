@@ -124,7 +124,7 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
 import { SHEET_HOLD_MS } from '../src/world/view-sheets.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
@@ -288,7 +288,7 @@ async function openPane(page, key, id) {
     await page.waitForTimeout(160);
   }
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  return waitWin(page, id, 3000);
 }
 /* wait, for a page that reloads itself: a navigation under a waitForFunction answers false at once. */
 const until = async (page, fn, arg, ms = 60000) => {

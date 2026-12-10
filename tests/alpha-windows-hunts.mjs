@@ -62,7 +62,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './_client-harness.mjs';
+import { ROOT, waitWin } from './_client-harness.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { FIXTURE, clone, LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
 
@@ -934,7 +934,7 @@ async function checks(overrides, shots, opts) {
         /* Invite a player: the Party window, its name box on screen; no read is sent (there is no party finder: 1059-no-party-finder.sql). */
         const c0 = s.calls.length;
         await page.click(W + '.hw-invite-here');
-        const opened = await wait(page, () => document.querySelector('[data-hs-win="hunt-party"] [data-hs-built]'), null, 3000);
+        const opened = await waitWin(page, 'hunt-party', 3000);
         const box = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-party"] .hw-invite-name'); return !!b && b.getClientRects().length > 0; });
         const asked = s.calls.slice(c0).map((c) => c.name).filter((n) => /party/.test(n));
         if (!opened || !box || asked.length) fails.push('AW-28 Invite a player opened ' + JSON.stringify({ opened, box, asked }));

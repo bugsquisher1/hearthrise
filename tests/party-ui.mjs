@@ -102,7 +102,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -1912,7 +1912,7 @@ async function openWin(page, key, id) {
   await closeAll(page);
   await page.keyboard.press(key);
   /* drawn: a window that loads on its first open (src/shell/renderers.js windowDoor) once its door's loading line is gone (tests/_alpha-windows.mjs openWin) */
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
+  return waitWin(page, id, 3000);
 }
 const sent = (s, name) => s.calls.filter((c) => c.name === name);
 

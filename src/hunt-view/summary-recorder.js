@@ -25,7 +25,7 @@ import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
 import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
-import { observeSessions } from '../session/character-session.js';
+import { observeSessions } from '../session/session-observers.js';
 
 const ATTACHED = new WeakMap();
 

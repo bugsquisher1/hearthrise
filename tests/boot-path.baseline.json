@@ -671,7 +671,7 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 136748,
+        "gzipBytes": 136749,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-10",
@@ -2049,31 +2049,23 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 840853,
+        "gzipBytes": 840842,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "lane/art-gen-1209-combat: the vfx atlas manifest grew by 15 combat effects (arrows per tier, family death bursts, blunt and pierce sparks, the target ring)"
+        "why": "lane/art-gen-1209-env: 33 story-prop dressing rows across the 11 open grounds (src/data/world/dressing, read by the map index at the town stage); +0.4 KB gzip"
       },
       {
         "modules": 19,
-        "gzipBytes": 841070,
+        "gzipBytes": 841572,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "merge: combat fx manifest +0.4 KB town on top of tally lanes"
+        "why": "merge: story-prop dressing rows on top of camera + fx"
       },
       {
         "modules": 19,
-        "gzipBytes": 841099,
-        "files": 29,
-        "rounds": 3,
-        "on": "2026-12-10",
-        "why": "merge: camera bound (camera.js) on top of combat fx"
-      },
-      {
-        "modules": 19,
-        "gzipBytes": 797605,
+        "gzipBytes": 797586,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",

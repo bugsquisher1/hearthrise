@@ -2433,7 +2433,7 @@ const mutants = [
   { name: 'an open task\'s card reads the board\'s count, not the count it was taken at (TL-1)', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[WOLVES.id]?.target || WOLVES.count', 'WOLVES.count']] },
   { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
-    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45,", "label: 'Gray Wolves', count: 200,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20,", "label: 'Gray Wolves', count: 200,"]] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
     edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 30,", "label: 'Giant Rats', count: 120,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',

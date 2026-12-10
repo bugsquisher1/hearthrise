@@ -7,6 +7,8 @@ import { TALLY_TASKS } from './tally-tasks.js';
 
 export const TALLY_MATERIALS = Object.freeze({
   cellar_giant_rats: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }],
+  thicket_gray_whelps: [{ item: 'bones', qty: 4 }, { item: 'copper_ore', qty: 2 }],
+  thicket_briarcoats: [{ item: 'wolf_pelt', qty: 2 }, { item: 'bones', qty: 8 }],
   thicket_gray_wolves: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }],
   wickstead_turncoats: [{ item: 'silk_thread', qty: 4 }, { item: 'wolf_pelt', qty: 6 }],
   sewer_rat_king: [{ item: 'silk_thread', qty: 3 }, { item: 'copper_ore', qty: 8 }, { item: 'bone_chips', qty: 3 }],

@@ -998,6 +998,11 @@
         "bytes": 3756057,
         "on": "2026-12-09",
         "why": "set/v0.3.7: tally-never-freezes guard (+1.2 KB) on the set"
+      },
+      {
+        "bytes": 3764253,
+        "on": "2026-12-10",
+        "why": "lane/solid-props: every hunt map's grid carries what its props block (blocks runs, 739 tiles over 16 maps) so the server walks round the shed, fences and carts the client draws (Tyler 2026-12-09)"
       }
     ]
   }

@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-09",
+  "generated": "2026-12-10",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-09",
-  "replay_ms": 2806,
+  "replay_ms": 4875,
   "counts": {
     "tracked_names": 1303,
     "entries": 1101
@@ -11848,6 +11848,7 @@
       "touched_by": [
         "1179-saved-bar-untouched.sql",
         "1181-prep-bar-one-rule.sql",
+        "1195-bar-counts-storage.sql",
         "2027-04-13-hunt-preset-read.sql"
       ],
       "live": {
@@ -11857,11 +11858,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "045211870ac4541e9805d3477207a55b",
-        "norm_len": 7686,
+        "md5": "96adfaa44ae455f1b56e8015d1a6cc50",
+        "norm_len": 7908,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.7 release by 1179-saved-bar-untouched.sql, 1181-prep-bar-one-rule.sql, 1195-bar-counts-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1195-bar-counts-storage.sql."
     },
     {
       "sig": "hr_hunt_preset_read(p_slot integer, p_preset integer)",
@@ -12517,6 +12519,7 @@
         "1179-saved-bar-untouched.sql",
         "1180-starter-bar-usable.sql",
         "1181-prep-bar-one-rule.sql",
+        "1195-bar-counts-storage.sql",
         "2026-10-23-hunt-settings-options.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-action-conditions.sql",
@@ -12537,11 +12540,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "39d5144e934d43ea0309cc19958d9bce",
-        "norm_len": 11058,
+        "md5": "8bd93cab8dfe1df051391a52f3751431",
+        "norm_len": 11280,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.7 release by 1062-store-step.sql, 1120-start-food.sql, 1125-drink-own-first.sql, 1179-saved-bar-untouched.sql, 1180-starter-bar-usable.sql, 1181-prep-bar-one-rule.sql, 1195-bar-counts-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1195-bar-counts-storage.sql."
     },
     {
       "sig": "hr_hunt_settle_held(p_instance uuid, p_world_from bigint, p_first jsonb, p_answer jsonb)",
@@ -20708,12 +20712,14 @@
       "sig": "hr_tally_ask_party(p_user uuid, p_slot integer, p_task text)",
       "name": "hr_tally_ask_party",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1177-tally-party.sql",
-        "1182-tally-decline-remembered.sql"
+        "1182-tally-decline-remembered.sql",
+        "1194-tally-own-heroes-take.sql"
       ],
       "live": {
         "md5": "43a68bbe6a0302bb271813aaa668b0a8",
@@ -20722,11 +20728,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "43a68bbe6a0302bb271813aaa668b0a8",
-        "norm_len": 4560,
+        "md5": "5cce9c97801abc1eeb59856a40370274",
+        "norm_len": 4906,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.7 release by 1177-tally-party.sql, 1182-tally-decline-remembered.sql, 1194-tally-own-heroes-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1194-tally-own-heroes-take.sql."
     },
     {
       "sig": "hr_tally_blocker(p_user uuid, p_slot integer, p_task text, p_weight text, p_hunting boolean)",
@@ -24030,6 +24037,7 @@
       "sig": "hr_trade_job_close(p_user uuid, p_slot integer, p_at timestamp with time zone, p_early boolean)",
       "name": "hr_trade_job_close",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],

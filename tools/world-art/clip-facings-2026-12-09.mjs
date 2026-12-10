@@ -7,6 +7,7 @@
 import { withFacings } from './clip-facings-2026-12-06.mjs';
 import { D9_PICKS } from './clip-picks-2026-12-09.mjs';
 import { M9_PICKS } from './clip-picks-2026-12-09-morrow.mjs';
+import { R10_PICKS } from './clip-picks-2026-12-10.mjs';
 export const D9_GEN = 'art/world-src/gen-2026-12-09/m-hits/';
 const FPS = { hit: 12, attack: 10, death: 10 };
 /** The rows with the 2026-12-06 facings, then these. */
@@ -19,6 +20,11 @@ export function withFacings9(tables) {
     const c = row.clips[clip] ? { ...row.clips[clip], dirs: { ...row.clips[clip].dirs } } : { fps: FPS[clip], dirs: {} };
     if (!c.dirs[f]) c.dirs[f] = { dir: D9_GEN + dir, lay };
     row.clips[clip] = c;
+  }
+  /* lane/art-gen-1210: re-rolls that replace a shipped facing */
+  for (const [set, id, clip, f, dir, lay] of R10_PICKS) {
+    const row = rows.find((r) => r.set === set && r.id === id);
+    row.clips[clip] = { ...row.clips[clip], dirs: { ...row.clips[clip].dirs, [f]: { dir: D9_GEN + dir, lay } } };
   }
   return rows;
 }

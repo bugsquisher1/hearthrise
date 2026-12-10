@@ -167,9 +167,9 @@
         "w": "art/world-src/gen-2026-11-18/faction-outfits/flamebearer-b79926f4/hit/west lay 0 1 2 3 4"
       },
       "attack": {
-        "s": "art/world-src/gen-2026-12-05/d4-attacks/flamebearer/south/script lay 0 2 3 4 5 8",
+        "s": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/hero/clean/out/outfit_flamebearer/attack/south-r3 lay 0 2 3 4 6 8",
         "e": "art/world-src/gen-2026-12-05/d3-attacks/flamebearer/east/t1 lay 0 2 3 4 6 8",
-        "n": "art/world-src/gen-2026-12-05/d5-attacks/flamebearer/north/script lay 0 2 3 4 5 8",
+        "n": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/hero/clean/out/outfit_flamebearer/attack/north-r1 lay 0 2 4 5 6 8",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/flamebearer/west/t1 lay 0 2 3 4 6 8"
       },
       "death": {

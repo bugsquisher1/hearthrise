@@ -329,7 +329,7 @@ const SEED = '-4611686018427387904';
    step only). Nothing else in the lane reaches the engine (its other files are the view's: src/hunt-view/scene.js, src/data/hunt-vfx.js). */
 /* RE-PINNED 2026-12-10 (lane/ring-dance, HANDOFFS 2026-12-09 solid-props: a hall's named add and the Melee hero chasing him swapped one
    slot for minutes), A RULE MEANT TO MOVE THEM: muster-steps-4 only, from settle 8 (kills 188 -> 186); the other four held whole. Cause:
-   roles.js closeIn never stops on a tile a monster walks to. Over the whole run it changed two of the tank's walks, at settles 8 and 12,
+   roles.js closeIn never stops on the tile its mark walks to. Over the whole run it changed two of the tank's walks, at settles 8 and 12,
    each to a cairn wight walking at the healer: he had picked the tile it walked to and now takes another beside it. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -306,7 +306,7 @@ export const CALLED_GROUNDS = Object.freeze({
     id: 'coppercap_warrens_called', hunt: 'coppercap_warrens_called', map: 'coppercap_warrens', call: 'chief_coppercap',
     /* in from the gallery on the east side, the Chief in the middle of his hall */
     start: Object.freeze([[12, 31], [12, 30], [12, 32], [13, 31]]),
-    pockets: Object.freeze([{ ...pocket([2, 25, 14, 38], ['chief_coppercap_called', 7, 31]), adds: addRows(['goblin_digger_called', 4, 26], ['goblin_digger_called', 4, 36], ['goblin_digger_called', 9, 26]) }]),
+    pockets: Object.freeze([{ ...pocket([2, 25, 14, 38], ['chief_coppercap_called', 7, 31]), adds: addRows(['goblin_digger_called', 5, 26], ['goblin_digger_called', 5, 36], ['goblin_digger_called', 9, 26]) }]),
     route: Object.freeze([0]),
     respawnMs: 600000, pullDist: 1.5, groupFit: 'party',
   }),

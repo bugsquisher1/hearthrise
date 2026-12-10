@@ -80,11 +80,13 @@
       "fps": 12,
       "loop": false,
       "dirs": {
+        "s": 5,
         "e": 5,
         "n": 5,
         "w": 5,
         "se": 5,
         "sw": 5,
+        "ne": 5,
         "nw": 5
       }
     },
@@ -187,11 +189,13 @@
         "nw": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/death/north-west lay 1 2 3 4 5 6"
       },
       "hit": {
+        "s": "art/world-src/gen-2026-12-09/m-hits/b4/hasks_lookout/south-r1 lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/hit/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/hit/south-east lay 0 1 2 3 4",
         "sw": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/hit/south-west lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b4/hasks_lookout/north-east-r1 lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-11-14/27-hold-bodies-a/hasks_lookout/hit/north-west lay 0 1 2 3 4"
       }
     }

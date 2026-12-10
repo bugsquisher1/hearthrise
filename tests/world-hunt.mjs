@@ -211,8 +211,9 @@ function check(M) {
         const fv = C.frameView(hero, vw, vh, M.map, z, T, { keep: hero });
         const hx = (hero.x + 0.5) * T, hy = (hero.y + 0.5) * T;
         ok('H6', hx >= fv.cam.x && hx <= fv.cam.x + vw && hy >= fv.cam.y && hy <= fv.cam.y + vh, label + ': the hero at ' + hero.x + ',' + hero.y + ' is off screen');
-        for (const [ax, at, p, v] of [['x', fv.cam.x, hx, vw], ['y', fv.cam.y, hy, vh]]) {
-          ok('H6', Math.abs(at + v / 2 - p) <= 0.5, label + ': the hero at ' + hero.x + ',' + hero.y + ' is ' + (p - at - v / 2).toFixed(1) + ' art px off the middle on ' + ax + ': an edge stopped the camera');
+        for (const [ax, at, v, art] of [['x', fv.cam.x, vw, M.map.w * T], ['y', fv.cam.y, vh, M.map.h * T]]) {
+          const good = art >= v ? at >= -0.5 && at + v <= art + 0.5 : Math.abs(at + v / 2 - art / 2) <= 0.5;
+          ok('H6', good, label + ': the hero at ' + hero.x + ',' + hero.y + ': the view on ' + ax + ' starts at ' + at.toFixed(1) + ' over ' + art + ' art px of map (past the edge, or a small map not centred)');
         }
       }
     }
@@ -248,8 +249,8 @@ const MUTANTS = [
   ['H3', 'kills read off the G.stats residue', 'src/world/beat.js', [['kills: n(g.combatKillsThisFoe),', 'kills: n(g.stats && g.stats.kills),']]],
   ['H4', 'the bag names its item', 'src/world/hunt-scene.js', [["units.push({ id: 'loot_bag',", "units.push({ plate: { text: o.itemOf ? o.itemOf() : '', kind: 'ambient' }, id: 'loot_bag',"]]],
   ['H9', 'the bag lands on the corpse', 'src/world/choreo.js', [['const spot = bagSpot(at);', 'const spot = at;']]],
-  ['H6', 'the hunt camera stops at the room\'s edge again: the hero pushed off the middle', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(Math.min(hi - u, Math.max(lo, t - u / 2))) - a;']]],
-  ['H6', 'the hunt camera stops at the art\'s edge again (the old WC-11 clamp)', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, t - u / 2)) : t - u / 2) - a;']]],
+  ['H6', 'the hunt camera unbounded again: half the cellar view past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
+  ['H6', 'a small hunt map no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
   ['H7', 'the scene rolls its own swing', 'src/world/hunt-scene.js', [['    beat(b) { ch.beat(b, b.at); },', '    beat(b) { ch.beat(b, b.at); },\n    roll(r) { return rollAttack(r, 1, 2); },']]],
 ];
 

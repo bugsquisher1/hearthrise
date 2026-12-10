@@ -1,0 +1,60 @@
+{
+ "note": "lane/art-gen-1209-env: one pick per story prop from each 64-slot call (slot i = ids[i % n]); read on the x2 sheets beside this file",
+ "sets": {
+  "stead": {
+   "wk_turncoat_bedroll": { "pick": "fix/wk_turncoat_bedroll.png", "material": "terrain" },
+   "wk_burnt_fence": { "pick": "s1/s1-wickstead/c11.png", "material": "wood" },
+   "wk_gnawed_sack": { "pick": "s1/s1-wickstead/c02.png", "material": "terrain" },
+   "wk_fallen_wasp_nest": { "pick": "s1/s1-wickstead/c13.png", "material": "terrain" },
+   "wk_fallen_sign": { "pick": "s1/s1-wickstead/c04.png", "material": "wood" }
+  },
+  "mill": {
+   "mc_slime_boot": { "pick": "b1/b1-mill/c00.png", "material": "terrain" },
+   "mc_flour_trail": { "pick": "b1/b1-mill/c05.png", "material": "terrain" },
+   "mc_sprung_mousetrap": { "pick": "b1/b1-mill/c02.png", "material": "wood" },
+   "mc_chewed_crate": { "pick": "b1/b1-mill/c15.png", "material": "wood" }
+  },
+  "sewer": {
+   "sw_tosher_sieve": { "pick": "b1/b1-sewer/c00.png", "material": "stone" },
+   "sw_bat_guano": { "pick": "b1/b1-sewer/c01.png", "material": "terrain" },
+   "sw_webbed_rat": { "pick": "b1/b1-sewer/c02.png", "material": "monster" }
+  },
+  "forest": {
+   "mb_poacher_fire": { "pick": "b1/b1-thicket/c00.png", "material": "stone" },
+   "mb_gnawed_haunch": { "pick": "b1/b1-thicket/c01.png", "material": "foliage" },
+   "mb_torn_cloak": { "pick": "b1/b1-thicket/c02.png", "material": "terrain" },
+   "mb_wolf_tracks": { "pick": "b1/b1-thicket/c03.png", "material": "terrain" }
+  },
+  "glade": {
+   "mg_copper_pan": { "pick": "b1/b1-glade/c00.png", "material": "stone" },
+   "mg_vined_bones": { "pick": "b1/b1-glade/c01.png", "material": "foliage" },
+   "mg_moss_lantern": { "pick": "b1/b1-glade/c08.png", "material": "stone" }
+  },
+  "ford": {
+   "hf_pay_ledger": { "pick": "b2/b2-ford-muster/c00.png", "material": "terrain" },
+   "hf_broken_pike": { "pick": "b2/b2-ford-muster/c01.png", "material": "wood" }
+  },
+  "muster": {
+   "mu_emptied_coffin": { "pick": "b2/b2-ford-muster/c02.png", "material": "wood" },
+   "mu_left_shovel": { "pick": "b2/b2-ford-muster/c03.png", "material": "terrain" }
+  },
+  "slake": {
+   "sl_mudlark_basket": { "pick": "b2/b2-slake-pyre/c00.png", "material": "wood" },
+   "sl_greened_helm": { "pick": "b2/b2-slake-pyre/c11.png", "material": "stone" }
+  },
+  "pyre": {
+   "pf_dropped_censer": { "pick": "b2/b2-slake-pyre/c02.png", "material": "stone" },
+   "pf_burnt_roll": { "pick": "b2/b2-slake-pyre/c38.png", "material": "terrain" },
+   "pf_charred_boots": { "pick": "b2/b2-slake-pyre/c04.png", "material": "terrain" }
+  },
+  "hold": {
+   "kh_ration_bowl": { "pick": "b2/b2-hold/c30.png", "material": "wood" },
+   "kh_dropped_halberd": { "pick": "b2/b2-hold/c01.png", "material": "stone" }
+  },
+  "warren": {
+   "cw_pot_heap": { "pick": "b1/b1-warren/c00.png", "material": "stone" },
+   "cw_snapped_pick": { "pick": "b1/b1-warren/c01.png", "material": "wood" },
+   "cw_goblin_supper": { "pick": "b1/b1-warren/c02.png", "material": "stone" }
+  }
+ }
+}

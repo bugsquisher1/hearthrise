@@ -32,6 +32,7 @@ import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { basename } from 'node:path';
 import { wholeViewOrRerun } from './pack/whole.mjs';
+import { HELD, PENDING } from './lib/cut-places.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 /* DEMOLITION REGEN (2026-10-14): the catalogue is emitted into a NEW, LAST-registered
@@ -204,7 +205,12 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* THE OLD INNER FLAME SKILL RETIRES (lane/cloud-retire-flame-skill, 2026-12-05; 09-crafting.md 4.13 row 3, 4.17): 1085 is APPLIED
    history and this file carries it whole. hr_skills loses `inner_flame`, hr_activities the Great Hearth's `fuel_*` runs (the last artisan
    rows). ORDER: after 1162-retire-flame-skill.sql, which deletes every player_skills row of the skill and idles every pointer on a run. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1164-retire-flame-skill-items-catalogue.generated.sql');
+/* THE CUT'S PENDING GOODS (lane/cut-sweep-pending, backend-architect, 2026-12-09; 13-security-list.md S-92): 1164 is APPLIED history and
+   this file carries it whole. No catalogue row moves. A cut item's good also waits where 1085's seven places do not look (a carry and a
+   piece on their way into a hunt, a held tally task's frozen material, an open town job's goods and inputs, the key ring, a Trait piece's
+   base); the pending-goods block (pendingGoodsBlock, from tools/lib/cut-places.mjs) clears each, journalled, before the held-goods block,
+   and its §4 and the post-replace verify prove none is left. ORDER: after every applied file; nothing reads it. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1196-cut-sweep-pending-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -682,7 +688,7 @@ create table if not exists public.hr_catalogue_meta (
   digest       text not null,
   generated_at timestamptz not null default now()
 );
-${heldGoodsBlock()}
+${pendingGoodsBlock()}${heldGoodsBlock()}
 -- ── Replace the contents. Wholesale, so a DELETED item really disappears —
 --    an upsert-only generator leaves ghosts behind, and a ghost item id is a
 --    hole in exactly the allowlist this table exists to be.
@@ -997,7 +1003,7 @@ begin
     end if;
   end loop;
 end $$;
-${witherProbe()}`;
+${pendingStrandedVerify()}${witherProbe()}`;
 
 /* THE CUT'S HELD GOODS LEAVE, EACH ROW JOURNALLED (Tyler 2026-11-29, "Delete, journalled"). Emitted BEFORE the replace: every held row
    whose item the catalogue this file lands does not carry is deleted, one `admin` player_ledger row per deleted row. The kept list is
@@ -1129,6 +1135,203 @@ ${led('', `v_owner, coalesce((select min(s.slot) from public.player_state s wher
     end if;
   end loop;
   raise notice 'bench cut: % held row(s) of a cut item removed, each journalled (%)', v_all, v_held;
+end $$;
+`;
+}
+
+/* THE CUT'S PENDING GOODS LEAVE TOO (lane/cut-sweep-pending, 2026-12-09; tools/lib/cut-places.mjs, 13-security-list.md S-92). Emitted
+   BEFORE the held-goods block: a town job stopped here credits its goods to Storage and the company's stock, and the held-goods block's
+   census, which runs after, removes any of a cut item, journalled there. Each place's statement is bound to one owner (a loop variable),
+   the shape tests/selfcheck-no-global-dml.mjs reads as scoped work. tests/cut-sweep.mjs executes this text and its mutants. */
+function pendingWhere(indent) { return PENDING.map((p) => `${indent}${q(p.table)}, ${q(p.pred)}`).join(',\n'); }
+function cutPlacesDie(msg) { console.error(`cut-places: ${msg}`); process.exit(1); }
+function pendingGoodsBlock() {
+  const ids = [...items].map((r) => r.item_id).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  const lines = [];
+  for (let i = 0; i < ids.length; i += 10) lines.push('    ' + ids.slice(i, i + 10).map(q).join(', '));
+  const sql = `
+-- ── THE CUT'S PENDING GOODS LEAVE TOO, EACH JOURNALLED (lane/cut-sweep-pending, 2026-12-09; Tyler 2026-11-29, "Delete, journalled") ──
+-- A good of a cut item also WAITS where the held-goods block below does not look, and each of these places delivers it later with no
+-- catalogue read: a carry and a piece on their way into a hunt land in its bag and worn set, or come home at its end
+-- (hr_hunt_carry_land); a held tally task's material, frozen at the take, is paid into the bag at the claim (hr_tally_held_pick); an
+-- open town job's goods and its unattempted sets' inputs land in Storage and the company's stock at its settle (hr_trade_job_close,
+-- frozen at the start). The key ring and a Trait piece's base are held places the seven below do not name. Each place is
+-- tools/lib/cut-places.mjs's, in this order, in this file's transaction and before the held-goods census:
+--   (P1) A TOWN JOB naming a cut item, its goods or an input, STOPS NOW through its own settle, as the hero's Stop would (the goods
+--        made so far, every unattempted set's inputs and their fee back, its XP), under the hero's lock; ONE ledger row says why. What
+--        that settle puts in Storage or the company's stock of a cut item leaves in the held-goods block, journalled there.
+--   (P2) A CARRY ON ITS WAY (hunt_bag_pending) and (P3) A PIECE ON ITS WAY (hunt_equip_pending) are deleted under the hero's lock (a
+--        press and a settle take it). The session rides in meta, never session_id (a settle's bounds count a session's rows, 1175's
+--        rule); its carry_at becomes the earliest line still on its way (null when none is) and its version moves, so a settle
+--        proposed before this file is stale.
+--   (P4) THE KEY RING's row of a cut key is deleted.
+--   (P5) A HELD TALLY TASK keeps its count, its target and its gold; its material frozen at the take is cleared when it names a cut
+--        item, so the claim pays the task's pick as the catalogue reads it then (hr_tally_held_pick). The terms trigger refuses every
+--        writer that moves a term (1131, Security E-3), so this one statement runs with it disabled, inside this transaction.
+--   (P6) A TRAIT PIECE whose base is cut is deleted, worn or free, as a sale deletes one (hr_piece_sell); a worn one's base leaves the
+--        worn set in the held-goods block (an unequip, with its triggers).
+-- Each is ONE \`admin\` player_ledger row (intent bench_cut_removed, the place in meta.source); every touched account's heroes move a
+-- version. A retry finds nothing and writes nothing. A MONSTER: no pending row pays out on one. A held tally task names its monster
+-- through hr_tally_tasks, whose foreign key refuses removing a task a hero holds (tools/gen-tally-tasks.mjs, by design), so a done
+-- task of a cut monster is never dropped unpaid. tests/cut-sweep.mjs holds every player table's item, monster and task columns to
+-- tools/lib/cut-places.mjs. The §4 at the end proves nothing waits and each place journalled exactly the rows it cleared.
+do $$
+declare
+  c_keep  constant text[] := array[
+${lines.join(',\n')}
+  ];
+  c_why   constant text := 'a catalogue cut clears every pending good of a cut item, each journalled (Tyler 2026-11-29, Delete, journalled)';
+  c_where constant jsonb := jsonb_build_object(
+${pendingWhere('    ')}
+  );
+  v_t text; v_w text; v_n bigint; v_cut jsonb := '{}'; v_led jsonb := '{}'; v_users uuid[] := '{}'; v_sids uuid[] := '{}';
+  v_job jsonb; r record;
+begin
+  if cardinality(c_keep) <> ${ids.length}
+     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> ${q(KEEP_MD5)} then
+    raise exception 'PRECONDITION: the pending-goods block''s kept list is not the catalogue this file lands (${ids.length} ids, digest ${KEEP_MD5})'; end if;
+  -- what waits now, by place, and what this transaction has journalled under the name already (a retry in one transaction)
+  for v_t, v_w in select e.key, e.value from jsonb_each_text(c_where) e loop
+    if to_regclass('public.' || v_t) is null then
+      raise exception 'PRECONDITION: public.% is missing (every pending place stands at the chain end since 1175)', v_t; end if;
+    execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using c_keep;
+    v_cut := v_cut || jsonb_build_object(v_t, v_n);
+    select count(*) into v_n from public.player_ledger l
+     where l.at = now() and l.kind = 'admin' and l.intent = 'bench_cut_removed' and l.meta->>'source' = v_t;
+    v_led := v_led || jsonb_build_object(v_t, v_n);
+  end loop;
+
+  -- (P1) trade_jobs: A TOWN JOB STOPS through its own settle (the hero's lock first, as every settle runs)
+  for r in select j.user_id, j.slot, j.id, j.recipe, j.face, j.inputs from public.trade_jobs j
+            where j.settled_at is null and (j.face <> all (c_keep) or exists (select 1 from jsonb_object_keys(j.inputs) k where k <> all (c_keep)))
+            order by j.user_id, j.slot loop
+    perform public.hr_hunt_lock(r.user_id, r.slot);
+    v_job := public.hr_trade_job_close(r.user_id, r.slot, now(), true);
+    if coalesce(v_job->>'ok', '') <> 'true' then
+      raise exception 'PRECONDITION: the town job % (%) names a cut item and its own settle refused the stop: %', r.id, r.recipe, v_job; end if;
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, meta)
+    values (r.user_id, r.slot, 'admin', 'bench_cut_removed', r.face,
+            jsonb_build_object('source', 'trade_jobs', 'job', r.id, 'recipe', r.recipe, 'stopped', true,
+                               'cut', (select jsonb_agg(c.x order by c.x) from (select r.face as x union select k from jsonb_object_keys(r.inputs) k) c
+                                        where c.x <> all (c_keep)),
+                               'result', v_job - 'ok', 'why', c_why));
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (P2) hunt_bag_pending: A CARRY ON ITS WAY is deleted, under the hero's lock (a press and a settle take it: carry_at below is theirs)
+  for r in select distinct p.user_id, p.slot from public.hunt_bag_pending p where p.item_id <> all (c_keep) order by 1, 2 loop
+    perform public.hr_hunt_lock(r.user_id, r.slot);
+    v_sids := v_sids || array(select distinct p.session_id from public.hunt_bag_pending p
+                               where p.user_id = r.user_id and p.slot = r.slot and p.item_id <> all (c_keep));
+    with d as (delete from public.hunt_bag_pending p where p.user_id = r.user_id and p.slot = r.slot and p.item_id <> all (c_keep)
+               returning p.id, p.session_id, p.user_id, p.slot, p.item_id, p.qty, p.lands_at)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select d.user_id, d.slot, 'admin', 'bench_cut_removed', d.item_id, -d.qty,
+           jsonb_build_object('source', 'hunt_bag_pending', 'units', d.qty, 'session', d.session_id, 'lands_at', d.lands_at, 'why', c_why)
+      from d order by d.id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (P3) hunt_equip_pending: A PIECE ON ITS WAY is deleted (a take-off, item null, names no item and stays)
+  for r in select distinct e.user_id, e.slot from public.hunt_equip_pending e where e.item_id <> all (c_keep) order by 1, 2 loop
+    perform public.hr_hunt_lock(r.user_id, r.slot);
+    v_sids := v_sids || array(select distinct e.session_id from public.hunt_equip_pending e
+                               where e.user_id = r.user_id and e.slot = r.slot and e.item_id <> all (c_keep));
+    with d as (delete from public.hunt_equip_pending e where e.user_id = r.user_id and e.slot = r.slot and e.item_id <> all (c_keep)
+               returning e.id, e.session_id, e.user_id, e.slot, e.equip_slot, e.item_id, e.lands_at)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select d.user_id, d.slot, 'admin', 'bench_cut_removed', d.item_id, -1,
+           jsonb_build_object('source', 'hunt_equip_pending', 'units', 1, 'equip_slot', d.equip_slot, 'session', d.session_id,
+                              'lands_at', d.lands_at, 'why', c_why)
+      from d order by d.id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- the sessions a line or a piece left (their heroes' locks held): carry_at is the earliest still on its way (1175's rule), and the
+  -- version moves as a press's does
+  update public.hunt_sessions s
+     set carry_at = (select min(x.at) from (select min(p.lands_at) as at from public.hunt_bag_pending p where p.session_id = s.id
+                                            union all select min(e.lands_at) from public.hunt_equip_pending e where e.session_id = s.id) x),
+         version = s.version + 1
+   where s.id = any (v_sids) and s.ended_at is null;
+  -- (P4) player_key_ring: A CUT KEY is deleted
+  for r in select distinct k.user_id from public.player_key_ring k where k.item_id <> all (c_keep) loop
+    with d as (delete from public.player_key_ring k where k.user_id = r.user_id and k.item_id <> all (c_keep)
+               returning k.user_id, k.slot, k.item_id, k.qty)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select d.user_id, d.slot, 'admin', 'bench_cut_removed', d.item_id, -d.qty,
+           jsonb_build_object('source', 'player_key_ring', 'units', d.qty, 'why', c_why)
+      from d order by d.slot, d.item_id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (P5) hero_tally_tasks: A HELD TASK'S FROZEN MATERIAL is cleared; its count, target and gold stay
+  if (v_cut->>'hero_tally_tasks')::bigint > 0 then
+    alter table public.hero_tally_tasks disable trigger hr_tally_task_terms;
+    for r in select distinct t.user_id from public.hero_tally_tasks t where t.reward_item <> all (c_keep) loop
+      with w as (select t.user_id, t.slot, t.place, t.task_id, t.reward_item, t.reward_qty, t.kills, t.target, t.done_at
+                   from public.hero_tally_tasks t where t.user_id = r.user_id and t.reward_item <> all (c_keep)),
+           d as (update public.hero_tally_tasks t set reward_item = null, reward_qty = null
+                   from w where t.user_id = r.user_id and t.slot = w.slot and t.place = w.place
+                 returning w.user_id, w.slot, w.place, w.task_id, w.reward_item, w.reward_qty, w.kills, w.target, w.done_at)
+      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+      select d.user_id, d.slot, 'admin', 'bench_cut_removed', d.reward_item, -d.reward_qty,
+             jsonb_build_object('source', 'hero_tally_tasks', 'units', d.reward_qty, 'task', d.task_id, 'place', d.place,
+                                'kills', d.kills, 'target', d.target, 'done', d.done_at is not null, 'why', c_why)
+        from d order by d.slot, d.place;
+      v_users := v_users || r.user_id;
+    end loop;
+    alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;
+  end if;
+  -- (P6) trait_pieces: A PIECE OF A CUT BASE is deleted, worn or free
+  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop
+    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)
+               returning t.id, t.user_id, t.found_slot, t.worn_slot, t.worn_equip_slot, t.base, t.rarity, t.traits, t.signature, t.hunt_id)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select d.user_id, coalesce(d.worn_slot, d.found_slot), 'admin', 'bench_cut_removed', d.base, -1,
+           jsonb_build_object('source', 'trait_pieces', 'units', 1, 'piece', d.id, 'rarity', d.rarity, 'traits', d.traits,
+                              'signature', d.signature, 'hunt', d.hunt_id, 'worn', d.worn_equip_slot, 'why', c_why)
+      from d order by d.id;
+    v_users := v_users || r.user_id;
+  end loop;
+
+  -- the touched accounts' heroes move a version: a proposal read before this file is stale
+  update public.player_state s set version = s.version + 1, updated_at = now() where s.user_id = any (v_users);
+
+  -- §4: no place still names a cut item, and each journalled exactly the rows it cleared (a job: the one it stopped)
+  for v_t, v_w in select e.key, e.value from jsonb_each_text(c_where) e loop
+    execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using c_keep;
+    if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% still name a cut item after the sweep', v_n, v_t; end if;
+    select count(*) into v_n from public.player_ledger l
+     where l.at = now() and l.kind = 'admin' and l.intent = 'bench_cut_removed' and l.meta->>'source' = v_t;
+    if v_n - (v_led->>v_t)::bigint <> (v_cut->>v_t)::bigint then
+      raise exception 'VERIFY: public.% had % pending row(s) of a cut item and journalled %', v_t, v_cut->>v_t, v_n - (v_led->>v_t)::bigint; end if;
+  end loop;
+  raise notice 'pending cut: a cut item''s pending rows cleared, each journalled (%)', v_cut;
+end $$;
+`;
+  /* FAIL GENERATION, not the apply: every place tools/lib/cut-places.mjs names has its step here, and the held block's seven are its */
+  for (const p of PENDING) {
+    if (!sql.includes(`  -- (${p.step}) ${p.table}: `) || !sql.includes(`'source', '${p.table}'`)) cutPlacesDie(`the pending block has no step (${p.step}) for ${p.table}`);
+  }
+  if (!heldGoodsBlock().includes(`c_tabs constant text[] := array[${HELD.map(q).join(', ')}];`)) cutPlacesDie('the held-goods block\'s seven places are not tools/lib/cut-places.mjs HELD');
+  return sql;
+}
+
+/* NOTHING PENDING STRANDED, VERIFIED: after the replace, no pending place names an item hr_items no longer has (the same predicates). */
+function pendingStrandedVerify() {
+  return `
+-- ── NOTHING PENDING STRANDED, VERIFIED (§4 of THE CUT'S PENDING GOODS above; tools/lib/cut-places.mjs) ──
+-- No pending place names an item hr_items no longer has: a carry or a piece on its way, a key on the ring, a held task's frozen
+-- material, an open town job's goods or inputs, a Trait piece's base. Each predicate is the block's own, read against hr_items.
+do $$
+declare v_t text; v_w text; v_n bigint; v_ids text[];
+begin
+  select array_agg(i.item_id) into v_ids from public.hr_items i;
+  if (select md5(string_agg(x, ',' order by x collate "C")) from unnest(v_ids) x) <> ${q(KEEP_MD5)} then
+    raise exception 'VERIFY: hr_items is not the list the pending-goods block kept (expected digest ${KEEP_MD5})'; end if;
+  for v_t, v_w in select e.key, e.value from jsonb_each_text(jsonb_build_object(
+${pendingWhere('      ')}
+    )) e loop
+    execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using v_ids;
+    if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% name an item this catalogue removes', v_n, v_t; end if;
+  end loop;
 end $$;
 `;
 }

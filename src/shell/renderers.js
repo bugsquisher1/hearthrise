@@ -24,25 +24,18 @@ import { renderInventory } from './windows/inventory/index.js';
 import { renderWork } from './windows/work-door.js';
 import { renderCharacter } from './windows/character/index.js';
 import { renderHunts } from './windows/hunts.js';
-import { renderStorage } from './windows/storage.js';
-import { renderShop } from './windows/shop.js';
 import { renderMarket } from './windows/market-door.js';
-import { renderHuntPrep } from './windows/hunt-prep.js';
 import { renderParty } from './windows/party.js';
-import { renderCharacters } from './windows/characters.js';
 import { renderAlerts } from './widgets/alerts.js';
-import { renderHuntSummary } from './windows/hunt-summary.js';
 import { renderAway } from './windows/away.js';
 import { renderReport } from './windows/report-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
-import { renderDeath } from './windows/death.js';
 import { renderPlayCap } from './windows/play-cap.js';
 import { renderOnline } from './widgets/online.js';
 import { renderChatPeek } from './widgets/chat-peek.js';
 import { renderEventPlate } from './widgets/event-plate.js';
 import { renderHouse } from './windows/house-door.js';
 import { renderFarm } from './windows/farm.js';
-import { renderTally } from './windows/tally.js';
 import { renderHonor } from './windows/honor-door.js';
 import { renderHearth } from './windows/hearth-door.js';
 import { renderHavora } from './windows/havora-door.js';
@@ -55,6 +48,7 @@ import { renderTraining } from './windows/training-door.js';
 import { renderFactionJoin } from './windows/faction-join.js';
 import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';
+import { windowDoor } from './window-door.js';
 
 /* The World's data that a window behind a door reads too, and nothing else of the town: named here so the site keeps it in the chunk the game and
    the World share, instead of a chunk of its own (tools/lib/site-delivery.mjs: one chunk for each set of entries that reach a file). */
@@ -63,6 +57,18 @@ import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
 /* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
 import '../core/hunt/tower.js';
+
+/* Windows no first town screen shows: their code loads on first open (./window-door.js), off the town's boot path (tools/build-site.mjs
+   SITE-10, tests/boot-path-heavy.mjs). */
+const at = (rel) => new URL(rel, import.meta.url).href + new URL(import.meta.url).search;
+const renderHuntSummary = windowDoor('hunt-summary', at('./windows/hunt-summary.js'), (m) => m.renderHuntSummary);
+const renderTally = windowDoor('tally', at('./windows/tally.js'), (m) => m.renderTally);
+const renderStorage = windowDoor('storage', at('./windows/storage.js'), (m) => m.renderStorage);
+const renderShop = windowDoor('shop', at('./windows/shop.js'), (m) => m.renderShop);
+const renderDeath = windowDoor('death', at('./windows/death.js'), (m) => m.renderDeath);
+const renderCharacters = windowDoor('characters', at('./windows/characters.js'), (m) => m.renderCharacters);
+const renderHuntPrep = windowDoor('hunt-prep', at('./windows/hunt-prep.js'), (m) => m.renderHuntPrep);
+// DOORS
 
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,

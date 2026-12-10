@@ -13,12 +13,36 @@ import { countsWords } from '../session/tally-sections.js';
 import { huntName } from '../session/party-sections.js';
 import { refusalWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
+import { nameOf } from '../session/item-sections.js';
 
-/** This hero's party tally cards as alert candidates: [{ id, kind: 'tallyask', session: null, ask, text }]. */
+/**
+ * This hero's party tally cards as alert candidates: [{ id, kind: 'tallyask', session: null, ask, take, hero, why, words, text }].
+ * `take` names the take a card answers (its task and who took it), so the cards of several own heroes for ONE take stand as one line
+ * (widgets/alerts.js shownAlerts; live audit 2026-12-07: a stacked toast each); `hero` and `why` let that line name, once, which hero a
+ * refusal holds back (tallyAskText).
+ */
 export function tallyAskLines(cs) {
+  const hero = (cs && nameOf(cs)) || (cs && Number.isInteger(cs.slot) ? 'Character ' + (cs.slot + 1) : '');
   return (tallyPartyOf(cs) || { asks: [] }).asks.map((k) => {
     const words = { who: k.from || t('tally.ask_someone'), task: countsWords(k.task, huntName(k.hunt)) };
-    return { id: 'tallyask:' + k.id, kind: 'tallyask', session: null, ask: k.id,
-      text: k.reason ? t('tally.ask_why', { ...words, why: refusalWords(k.reason) }) : t('tally.ask', words) };
+    const why = k.reason ? refusalWords(k.reason) : '';
+    return { id: 'tallyask:' + k.id, kind: 'tallyask', session: null, ask: k.id, take: k.task + '|' + (k.from || ''), hero, why, words,
+      text: tallyAskText([{ hero, why, words }]) };
   });
+}
+
+/** The words of one take's cards (one own hero or several): who took what, the heroes asked, and each reason once with the heroes it
+ *  holds back ("Alma, Cole: Pick an armor weight first"). Pure. */
+export function tallyAskText(lines) {
+  const first = lines[0], heroes = [...new Set(lines.map((l) => l.hero).filter(Boolean))];
+  const whys = new Map();
+  for (const l of lines) {
+    if (!l.why) continue;
+    const hs = whys.get(l.why) || [];
+    if (l.hero && !hs.includes(l.hero)) hs.push(l.hero);
+    whys.set(l.why, hs);
+  }
+  const said = heroes.length > 1 ? t('tally.ask_heroes', { ...first.words, heroes: heroes.join(', ') }) : t('tally.ask', first.words);
+  const held = [...whys].map(([why, hs]) => (hs.length ? t('tally.ask_why_heroes', { heroes: hs.join(', '), why }) : why));
+  return held.length ? said + ' (' + held.join(' · ') + ')' : said;
 }

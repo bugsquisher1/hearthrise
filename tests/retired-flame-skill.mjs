@@ -13,7 +13,7 @@
 // ci-run: node tests/retired-flame-skill.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
 //
-// mutant-anchors: src/data/skills.js src/shell/windows/character/sheet.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql supabase/migrations/1171-hearth-burn-note.sql
+// mutant-anchors: src/data/skills.js src/shell/windows/character/sheet.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql supabase/migrations/1171-hearth-burn-note.sql tools/gen-catalogues.mjs
 // mutant-writes-tree: no — a JS defect is planted into a temp copy of src and the edge (tests/_pure-guard.mjs planted), a SQL defect into the replay's own text
 //
 //   RF-1 DATA     src/data/skills.js holds no `inner_flame` row, and the catalogue rows derived from src/data (tools/catalogue-rows.mjs) hold
@@ -37,7 +37,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, planted } from './_pure-guard.mjs';
-import { bootReplay } from './schema-replay.mjs';
+import { bootReplay, chainFiles } from './schema-replay.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 
@@ -45,6 +45,16 @@ const GUARD = 'tests/retired-flame-skill.mjs';
 const F1141 = '1162-retire-flame-skill.sql';
 const F1142 = '1164-retire-flame-skill-items-catalogue.generated.sql';
 const F1171 = '1171-hearth-burn-note.sql';
+/* THE CATALOGUE'S LATER CARRIERS (lane/cut-sweep-pending, 2026-12-09): tools/gen-catalogues.mjs writes each forward items catalogue whole
+   (1193-cut-sweep-pending-items-catalogue carries 1164), so a defect planted in 1164 alone is mended at the chain end by its carrier and
+   the mutant reads clean. A catalogue mutant plants into 1164 AND every later items catalogue holding each anchor once (one-town-work-cut's
+   CARRIERS, the same class). LATER is the replay's own order (a date-named catalogue sorts after 1164 by name and runs before it). */
+const carriersOf = async (file, pairs) => {
+  if (file !== F1142) return [];
+  const order = (await chainFiles()).map(([n]) => n);
+  return order.slice(order.indexOf(F1142) + 1).filter((f) => f.endsWith('-items-catalogue.generated.sql'))
+    .filter((f) => { const x = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n'); return pairs.every(([a]) => x.split(a).length === 2); });
+};
 const SKILL = 'inner_flame';
 /* the temp copy holds the edge beside src: catalogue.js imports src/ by `../../../src` */
 const COPY = ['supabase/functions'];
@@ -189,7 +199,8 @@ async function mutate(argv) {
       const text = readFileSync(join(ROOT, 'supabase', 'migrations', file), 'utf8').replace(/\r\n/g, '\n');
       const missing = from.find(([x]) => !text.includes(x));
       if (missing) { console.log('  ✗ ' + n + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-      console.log(report(n, await judge(() => chain(new Map([[file, from]]))), counts));
+      const carriers = (await carriersOf(file, from)).map((f) => [f, from]);
+      console.log(report(n, await judge(() => chain(new Map([[file, from], ...carriers]))), counts));
     }
   }
   console.log(exitOf(counts) ? 'retired-flame-skill --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'

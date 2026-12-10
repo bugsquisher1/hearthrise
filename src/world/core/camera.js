@@ -148,8 +148,12 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
     /* A HUNT (frameView; Coordinator 2026-12-06, Tyler's "weird angle": the healer stood at the analyzer's edge where the
        art's edge stopped the camera): the viewed hero is the middle of the uncovered part, at every edge. No room or art
        clamp: past the map the backend draws the ground's own edge (canvas-backend.js edgeFill), never flat void. Only a
-       keep-only cover (a phone's sheet) may slide it. */
-    return hold(t - u / 2) - a;
+       keep-only cover (a phone's sheet) may slide it. Then BOUNDED (Coordinator 2026-12-09, the Mill Cellar's half-black
+       screen): art longer than the uncovered part keeps it on the art, the hero held inside it; art no longer than it is
+       centred in it. */
+    const al = art[0], as = art[1] - art[0];
+    if (as <= u) return al + (as - u) / 2 - a;
+    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;
   }
   if (span > u) {
     c = hold(c);

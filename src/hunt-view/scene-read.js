@@ -13,6 +13,15 @@ import { switchOn } from '../session/player-switch.js';
 import { MONSTER_NAMES } from '../data/world/monster-names.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
 import { heroesOf } from './hero-roster.js';
+import { equipmentOf } from '../session/item-sections.js';
+import { ITEMS } from '../data/items.js';
+
+/** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands) and worn ammo id (null: none), as the envelope says. */
+export function wornCombatOf(cs) {
+  const eq = equipmentOf(cs) || {};
+  const w = eq.weapon && ITEMS[eq.weapon];
+  return { weapon: w ? w.weaponType || null : 'neutral', ammo: eq.ammo && ITEMS[eq.ammo] ? eq.ammo : null };
+}
 
 /* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
 const openHeroes = (cs, peers) => {
@@ -49,6 +58,8 @@ export function readHunt(cs, peers) {
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */
+    /* the viewed hero's weapon and ammo, for its own blow's spark and arrow (hunt-vfx.js HIT_FX.weapon, PROJECTILE.ammo): display only */
+    worn: wornCombatOf(cs),
     dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
     /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
     level: (levelOf(cs) || {}).level ?? null,

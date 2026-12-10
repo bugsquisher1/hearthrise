@@ -94,10 +94,11 @@ export const TALLY_TEXT = Object.freeze({
   follow_on: 'Taking the leader\'s tasks',
   follow_off: 'Asking about the leader\'s tasks',
   ask: '{who} took {task}. Take it too?',
-  ask_why: '{who} took {task}. Take it too? ({why})',
   ask_someone: 'Your party',
-  /* the cards of several own heroes as ONE line (src/data/alerts.js merge): {count} heroes; Take answers for each */
-  ask_heroes: 'Party task for {count} heroes · Take for all?',
+  /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
+  ask_heroes: '{who} took {task}. Take it too? {heroes}',
+  /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
+  ask_why_heroes: '{heroes}: {why}',
 
   /* While an ask is out, and what she says when it lands. */
   checking: 'Checking tasks…',

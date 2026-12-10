@@ -48,7 +48,7 @@
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, healFxOf } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
@@ -175,6 +175,7 @@ export function createHuntScene(o) {
     if (floats.length > MAX_FLOATS) floats.splice(0, floats.length - MAX_FLOATS);
   }
   const at = (u) => ({ follow: u });
+  let marked = { t: null, at: -Infinity };   // the viewed hero's last target ring (TARGET_FX)
   /* where a unit is DRAWN (S12: its tile, and the shift it stands aside with), so a spark or a bolt meets the body on screen */
   const fixed = (u, t) => { const p = tl.positionAt(u, t); return p ? { x: p.x + (aside.get(u) || 0), y: p.y } : null; };
 
@@ -186,7 +187,10 @@ export function createHuntScene(o) {
     const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
     const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
     const shot = row && far ? PROJECTILE.kind[kindOf(ev.u)] || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
-    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;
+    /* the viewed hero's own worn weapon and ammo (scene-read.js worn): its arrow by tier, its plain blow's spark by weapon */
+    const worn = ev.u === read.viewed && read.worn ? read.worn : null;
+    const roleBolt = PROJECTILE.role[role] ? (worn && PROJECTILE.ammo[worn.ammo]) || PROJECTILE.role[role] : null;
+    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
@@ -197,8 +201,13 @@ export function createHuntScene(o) {
     /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
     const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
     const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
-      || (ev.dot ? null : (ev.crit ? HIT_FX.crit : HIT_FX.role[role])) || null;
+      || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
+    /* the viewed hero's target: a ring under the monster its blow lands on, set again on a new target or once half spent (TARGET_FX) */
+    if (worn && !ev.dot && !isHero(ev.t) && (marked.t !== ev.t || land > marked.at + TARGET_FX.lifeMs / 2)) {
+      marked = { t: ev.t, at: land };
+      addFx(TARGET_FX.fx, land, at(ev.t), TARGET_FX.lift, TARGET_FX.lifeMs, undefined, ev.u);
+    }
     const chip = chipsOf(ev, isHero(ev.t)); if (chip) fx.push({ chip, start: land, life: SCENE_TIMING.floatMs, show: IMPACT_CHIPS.lifeMs, lift: HIT_FX.lift, follow: ev.t, by: ev.u });
     /* The struck unit flinches as the blow lands (its hit clip, else 1 art px away from the blow). It is never tinted:
        ART_DIRECTION §2, and a white body hid its armor and the miss spark. A status tick is no blow. */

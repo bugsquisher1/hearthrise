@@ -1065,7 +1065,7 @@ const cases = {
     if (!bless || bless.text !== 'Shop → Services → Bless' || bless.title !== 'Bless before Bold') return 'the Blessing card on Bold reads ' + JSON.stringify(bless && [bless.title, bless.text]);
     const tam = said('tamsins_task');
     const wolves = M.tally.tallyTask('thicket_gray_wolves').count;   // her row's (TL-1: an evening's goal, 12-targets 17)
-    if (wolves !== 45 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolves' || tam.text !== 'Tamsin\'s tally (Q) → Take ' + wolves + ' Gray Wolves') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
+    if (wolves !== 20 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolves' || tam.text !== 'Tamsin\'s tally (Q) → Take ' + wolves + ' Gray Wolves') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
     /* a card shown from the first kill until Level 2 never names the Level; words inside a window name the server's slot */
     const lv = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'first_level');
     if (!lv || /\bLevel \d/.test(lv.title + ' ' + lv.text)) return 'the first-Level card (shown at Level 1) names a Level: ' + JSON.stringify(lv && lv.title);
@@ -2433,7 +2433,7 @@ const mutants = [
   { name: 'an open task\'s card reads the board\'s count, not the count it was taken at (TL-1)', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[WOLVES.id]?.target || WOLVES.count', 'WOLVES.count']] },
   { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
-    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45,", "label: 'Gray Wolves', count: 200,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20,", "label: 'Gray Wolves', count: 200,"]] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
     edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 30,", "label: 'Giant Rats', count: 120,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',

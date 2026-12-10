@@ -25,6 +25,7 @@ import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
 import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
+import { observeSessions } from '../session/session-observers.js';
 
 const ATTACHED = new WeakMap();
 
@@ -298,3 +299,7 @@ export function takeFresh(cs) {
   a.fresh = null;
   return f !== null;
 }
+
+/* Every character the account opens is recorded from its first envelope, so no hunt event is played unseen, whether or not the
+   hunt summary window (src/shell/windows/hunt-summary.js, loaded on its first open) has come yet. */
+observeSessions(attach);

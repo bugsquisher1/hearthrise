@@ -1,0 +1,31 @@
+{
+  "id": "fx_death_construct",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_death_construct.png",
+  "frame": [
+    17,
+    15
+  ],
+  "anchor_px": [
+    8,
+    7
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "A Construct death: stone chunks, grit and a little dust. PixelLab vfx_workbench (free). Source art/world-src/gen-2026-12-09/vfx/hr-death-construct, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

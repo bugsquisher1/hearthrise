@@ -1128,9 +1128,9 @@
   .hw-icon-name { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); padding: 0 4px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }
   .hw-icon-name .hs-glyph { flex: none; }
 }
-/* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count at the card's foot, in the
-   room left of its presses (QA pass 11: on the card's top edge it lay on the hero at 844x390). */
-.hw-alerts-more { display: none; position: absolute; bottom: 10px; left: 22px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); pointer-events: none; }
+/* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count on its own line under
+   the card, in flow (QA pass 11: on its top edge it lay on the hero; live audit 2026-12-07: laid in the card it covered No thanks). */
+.hw-alerts-more { display: none; margin: 2px 0 0 10px; font-size: var(--t-micro); color: var(--ink-2); pointer-events: none; }
 .is-alerts[data-shown] .hw-alerts-more:not(:empty) { display: block; }
 
 /* ── Report a problem (src/shell/windows/report.js): one text box, the details ride along ── */

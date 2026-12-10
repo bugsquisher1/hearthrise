@@ -21,8 +21,8 @@
 //   C  ONE pixel density per screen class (x2, x3 above 2400 CSS px wide; no
 //      per-room fit), one-device-pixel camera steps, and the camera inset: a
 //      docked window never covers the hero, a small room centres in the
-//      uncovered part; C9 a hunt shows the void past its art only as far as the
-//      hero's ring needs (the UI audit's N10); C10 the Great Hearth is framed
+//      uncovered part; C9 a hunt camera stays on its map (centred when the map
+//      is smaller than the World; Coordinator 2026-12-09); C10 the Great Hearth is framed
 //      as far up as a new hero allows (the audit's town camera)
 //   L  map lint over every shipped map, and over planted bad rows (whole
 //      tiles, doors, roofs, reachability of walked maps, the wall kit, stations
@@ -321,22 +321,20 @@ async function check(M) {
       }
       ok('C8', !bad && n > 100, stage + ' town_common: with a window docked, the hero on ' + JSON.stringify(bad) + ' shows the void past the map edge');
     }
-    /* A hunt hero is the middle of the uncovered World, not of the whole stage (the docked window's strip counts), even
-       in a room smaller than the stage (Coordinator 2026-12-06: no room or art clamp in a hunt). */
+    /* A hunt map smaller than the uncovered World is centred in that part, not in the whole stage (the docked window's strip counts). */
     const cellar = compiled('mill_cellar');
-    const bo = openOf(M.camera.frameView({ x: 10, y: 6 }, 1680 / 2, 873 / 2, cellar, 2, T, { inset: dock, keep: { x: 10, y: 6 } }), 1680 / 2, 873 / 2);
-    ok('C7', Math.abs(bo.x + bo.w / 2 - 10.5 * T) <= 0.5 && Math.abs(bo.y + bo.h / 2 - 6.5 * T) <= 0.5,
-      'a hunt hero must be the middle of the uncovered World, not of the whole stage: open ' + JSON.stringify(bo));
+    const bo = openOf(M.camera.frameView({ x: 10, y: 6 }, 2400 / 2, 1400 / 2, cellar, 2, T, { inset: dock, keep: { x: 10, y: 6 } }), 2400 / 2, 1400 / 2);
+    ok('C7', Math.abs(bo.x + bo.w / 2 - cellar.w * T / 2) <= 0.5 && Math.abs(bo.y + bo.h / 2 - cellar.h * T / 2) <= 0.5,
+      'a hunt map smaller than the uncovered World must be centred in it, not in the whole stage: open ' + JSON.stringify(bo));
     /* ...and a town room smaller than the uncovered World is centred in that part, not the whole stage (one-sided window) */
     const sr = M.camera.follow({ x: 100, y: 50 }, { w: 600, h: 400 }, { w: 200, h: 100 }, { left: 200, right: 0, top: 0, bottom: 0 }, null, 0);
     ok('C7', Math.abs(sr.x + 200 + 200 - 100) <= 0.5, 'a small room must be centred in the uncovered World: cam ' + JSON.stringify(sr));
 
-    /* C9 THE HUNT HERO IS THE MIDDLE (Coordinator 2026-12-06, Tyler's "weird angle": the art clamp put the healer by the
-       analyzer). Every open tile of every hunt map, on the stages the three sizes measure (local world, 2026-11-19: the
-       World's box and the hunt inset, CSS px at x2; the phone with the coach card's strip and without): the viewed hero
-       stands within half a tile of the middle of the uncovered World, at every edge of the room and the art, so its ring
-       (HUNT_KEEP_TILES) is never under a panel. What shows past the map is the ground's own edge (canvas-backend.js
-       edgeFill; tests/window-camera.mjs WC-11 reads the pixels), never a flat black band. */
+    /* C9 THE HUNT CAMERA IS BOUNDED BY THE MAP (Coordinator 2026-12-09: half the screen black at the Mill Cellar's edge).
+       Every open tile of every hunt map, on the stages the three sizes measure (local world, 2026-11-19: the World's box
+       and the hunt inset, CSS px at x2; the phone with the coach card's strip and without): on an axis where the map's art
+       is longer than the uncovered World, that part stays on the art (no void beside the hero); where it is shorter, the
+       art is centred in that part. The viewed hero always stands inside the uncovered World. */
     const STAGES = [['1440x900', 1422, 828, { left: 272, right: 302, top: 54, bottom: 180 }], ['1280x800', 1262, 728, { left: 272, right: 302, top: 54, bottom: 180 }],
       ['922x423 + coach', 904, 371, { left: 116, right: 325, top: 60, bottom: 93 }], ['922x423', 904, 371, { left: 116, right: 0, top: 60, bottom: 93 }]];
     const KEEP = 1.5 * T;   // the hero's tile and the tiles touching it: 1.5 tiles from its middle (camera.js HUNT_KEEP_TILES)
@@ -352,12 +350,9 @@ async function check(M) {
           const fv = M.camera.frameView({ x, y }, vw, vh, m, 2, T, { inset: ins, keep: { x, y } });
           n++;
           for (const [k, v, a, b, len] of ax) {
-            const c = fv.cam[k], u = v - a - b, hero = ((k === 'x' ? x : y) + 0.5) * T, keep = Math.min(KEEP, u / 2);
-            const at = hero - (c + a);
-            if (at < keep - 0.5 || at > u - keep + 0.5) { bad = [id, x, y, k, 'the hero\'s ring under a panel', Math.round(at), Math.round(u)]; break; }
-            /* the dead zone: within HUNT_DEAD_ZONE of the middle of the uncovered World, at every edge of the room and the art */
-            const off = at - u / 2;
-            if (Math.abs(off) > HUNT_DEAD_ZONE) { bad = [id, x, y, k, 'off the middle of the uncovered World (an edge stopped the camera)', Math.round(off)]; break; }
+            const c = fv.cam[k], u = v - a - b, hero = ((k === 'x' ? x : y) + 0.5) * T, art = m[len] * T, lo = c + a;
+            if (hero < lo || hero > lo + u) { bad = [id, x, y, k, 'the hero outside the uncovered World', Math.round(hero - lo), Math.round(u)]; break; }
+            if (art >= u ? (lo < -0.5 || lo + u > art + 0.5) : Math.abs(lo + u / 2 - art / 2) > 0.5) { bad = [id, x, y, k, art >= u ? 'void beside the hero: the uncovered World past the map' : 'a map smaller than the World not centred', Math.round(lo), Math.round(u), art]; break; }
           }
         }
       }
@@ -1224,8 +1219,8 @@ const MUTANTS = [
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule), o.sinceMs);', 'inset, null, margin, rule), o.sinceMs);']]],
   /* (C9's "a hunt hero held one tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
-  ['C9', 'the hunt camera stops at the art\'s edge again (the old N10 clamp): the hero pushed toward the analyzer', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, t - u / 2)) : t - u / 2) - a;']]],
-  ['C9', 'the hunt camera stops at the room\'s edge again', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(Math.min(hi - u, Math.max(lo, t - u / 2))) - a;']]],
+  ['C9', 'the hunt camera unbounded again: the hero at the middle, half the screen past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
+  ['C7', 'a hunt map smaller than the World no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
   ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }']]],
   ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
   ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],

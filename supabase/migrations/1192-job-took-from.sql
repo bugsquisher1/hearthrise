@@ -3,8 +3,8 @@
 --   (lane/work-storage-supplies, backend-architect, 2026-12-08; the work-bugs lane's finding: a Cook Shrimp job's Raw Shrimp looked lost).
 --
 -- STATUS: supabase/migration-notes/1192-job-took-from.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_trade_job_close over
---   1129-terms-at-start.sql's image (PINNED in §0). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It RESTATES hr_trade_job_close whole
+--   over 1129-terms-at-start.sql's image (PINNED in §0; 1129 spliced it, so a second splice would be a patch on a patch). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
 --   CLAUDE.md §4 self-check (§4 below).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-90 (a changed body of an inventory credit; it moves
 --   nothing new).
@@ -28,7 +28,7 @@
 --            same v_n), and so exactly the trade_return and trade_refund journal rows' items summed. {} when it handed nothing back.
 -- A result settled before this file carries neither key: the client says nothing for it (absent is "the server did not say", never 0).
 -- Nothing else moves: no column, no grant, no new statement (both values are already in hand: the row the settle locked, the loop it ran).
--- One splice pair, marker JOB-TOOK-FROM. The body keeps 1110's mark "MEAL-SET-KIT (1110", so a retry of 1073-k1-job-slice.sql still
+-- One whole restatement (§1); its two changes carry marker JOB-TOOK-FROM. The body keeps 1110's mark "MEAL-SET-KIT (1110", so a retry of 1073-k1-job-slice.sql still
 --   keeps it (1073's keep block reads that mark: §4(a) asserts it is there).
 --
 -- ── CONCURRENCY / IDEMPOTENCY ──────────────────────────────────────────────
@@ -65,38 +65,151 @@ begin
     raise exception 'PIN: hr_trade_job_close prosrc md5 is %, neither 1129-terms-at-start.sql''s image (018330d2) nor this file''s own: another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
--- ── §1 THE SPLICES (marker JOB-TOOK-FROM; one anchor each) ───────────────────
-do $mig$
-declare v_r record; v_def text; v_n int;
+-- ── §1 THE SETTLE, RESTATED WHOLE (marker JOB-TOOK-FROM on its two changes) ──────────────────────────────
+-- 1129-terms-at-start.sql's image, plus: the hand-back loop builds v_back from the very credit it writes to Storage, and the result
+-- carries 'took' (the job row's own) and 'back' ({storage: v_back}). Every other line is 1129's, unchanged. Restated, not spliced: a
+-- second anchored edit over 1129's splice would leave the body that moves Storage in no file (tests/patch-chain-guard.mjs PATCH-3).
+create or replace function public.hr_trade_job_close(p_user uuid, p_slot int, p_at timestamptz, p_early boolean)
+returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
+declare
+  j public.trade_jobs%rowtype; v_stop timestamptz; v_full jsonb; v_end timestamptz; v_at timestamptz; v_reason text; v_ms bigint;
+  v_roll jsonb; v_b jsonb; v_made bigint; v_ret bigint; v_unused bigint; v_back jsonb := '{}'::jsonb; v_retd jsonb := '{}'::jsonb;
+  v_refd jsonb := '{}'::jsonb; l record; v_n bigint; w jsonb; f jsonb; v_kind text; v_intent text; v_res jsonb; v_q int;
+  v_fee_back bigint := 0; v_claim text; v_ver bigint; v_a jsonb; v_out bigint;
 begin
-  for v_r in select * from (values
-    -- what the settle hands back, item by item, as it credits Storage
-    (1, $a$    v_n := l.per * (v_ret + v_unused);
+  -- K1 (1073-k1-job-slice.sql): THE SETTLE (header §3). The caller holds the hero's lock (hr_hunt_lock, or the sweep's try-locks).
+  -- MEAL-SET-KIT (1110-meal-set-makes-a-kit.sql): a made set credits hr_trade_recipes.out goods of its face (a meal-line set is an hour of
+  -- uses); the result's plain, fine and master are the goods, `sets` the sets made.
+  select * into j from public.trade_jobs where user_id = p_user and slot = p_slot and settled_at is null for update;
+  if not found then return null; end if;
+  v_stop := public.hr_trade_work_stop(p_user, p_slot, j.started_at);
+  v_full := public.hr_trade_job_bound(j.kind, j.rung, j.level, false, 0, 1000, j.count, 1000000000000);
+  if v_full is null or v_stop is null then raise exception using errcode = 'HRJ02', message = 'trade job: the catalogue refuses job ' || j.id; end if;
+  v_end := greatest(j.started_at, least(j.started_at + ((v_full->>'spent_ms')::bigint * interval '1 millisecond'), v_stop));
+  if not coalesce(p_early, false) and v_end > p_at then
+    -- NOT DONE YET (bought work lengthened the day under it): the planned end moves up to the true one, never down.
+    update public.trade_jobs set ends_at = greatest(ends_at, v_end) where id = j.id;
+    return jsonb_build_object('ok', false, 'error', 'not_due', 'ends_at', greatest(j.ends_at, v_end));
+  end if;
+  v_at := greatest(j.started_at, least(p_at, v_end));
+  v_reason := case when v_at < v_end then 'stop'
+                   when v_end >= j.started_at + ((v_full->>'spent_ms')::bigint * interval '1 millisecond') then 'done' else 'work_cap' end;
+  v_ms := floor(extract(epoch from (v_at - j.started_at)) * 1000)::bigint;
+  v_roll := public.hr_trade_roll(j.kind, j.rung, j.level, false, 0, 1000, j.count, v_ms, j.seed);
+  v_b := public.hr_trade_job_bound(j.kind, j.rung, j.level, false, 0, 1000, j.count, v_ms);
+  v_made := (v_roll->>'plain')::bigint + (v_roll->>'fine')::bigint + (v_roll->>'master')::bigint;
+  v_ret := (v_roll->>'returned')::bigint;
+  /* THE BOUND, once more (09 6): attempts and XP exact, units and returned sets at most. A roller that ever passed it is a defect */
+  if v_roll is null or v_b is null or (v_roll->>'attempts')::bigint <> (v_b->>'attempts')::bigint or (v_roll->>'xp')::bigint <> (v_b->>'xp')::bigint
+     or v_made > (v_b->>'units_max')::bigint or v_ret > (v_b->>'returned_max')::bigint then
+    raise exception using errcode = 'HRJ03', message = 'trade job: the roll ' || coalesce(v_roll::text, 'null') || ' passes the bound ' || coalesce(v_b::text, 'null'); end if;
+  v_unused := j.count - (v_roll->>'attempts')::bigint;
+  /* A SET'S GOODS (MEAL-SET-KIT), AS THE START FROZE THEM (TERMS-AT-START, 1129-terms-at-start.sql; Security B-1): the job's own `out`,
+     written when its inputs and fee were taken (hr_trade_job_terms), never the catalogue at the settle */
+  v_out := j.out;
+  /* THE ACCOUNT DEPOT, after the hero (the house's order), before any Storage row */
+  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));
+  -- the goods: Plain to Storage, Fine and Master to the company's stock, each made set its `out` goods
+  if (v_roll->>'plain')::bigint > 0 then
+    insert into public.account_bank as b (user_id, item_id, qty) values (p_user, j.face, (v_roll->>'plain')::bigint * v_out)
+      on conflict (user_id, item_id) do update set qty = b.qty + excluded.qty, updated_at = now();
+  end if;
+  foreach v_q in array array[1, 2] loop
+    v_n := (v_roll->>(case v_q when 1 then 'fine' else 'master' end))::bigint * v_out;
     if v_n > 0 then
-      insert into public.account_bank as b (user_id, item_id, qty) values (p_user, l.item, v_n)
-$a$,
-     $b$    v_n := l.per * (v_ret + v_unused);
+      insert into public.company_stock as s (user_id, item_id, quality, qty) values (p_user, j.face, v_q, v_n)
+        on conflict (user_id, item_id, quality) do update set qty = s.qty + excluded.qty, updated_at = now();
+    end if;
+  end loop;
+  -- the sets: returned by a yield over 1000, and the unattempted ones, back to Storage
+  for l in select key as item, value::bigint as per from jsonb_each_text(j.inputs) order by key loop
+    if v_ret > 0 then v_retd := v_retd || jsonb_build_object(l.item, l.per * v_ret); end if;
+    if v_unused > 0 then v_refd := v_refd || jsonb_build_object(l.item, l.per * v_unused); end if;
+    v_n := l.per * (v_ret + v_unused);
     if v_n > 0 then
       -- JOB-TOOK-FROM (1192-job-took-from.sql): the result's `back` is this credit, item by item
       v_back := v_back || jsonb_build_object(l.item, v_n);
       insert into public.account_bank as b (user_id, item_id, qty) values (p_user, l.item, v_n)
-$b$),
-    -- the result says what the start took and from where, and what this settle handed back and where
-    (2, $a$             'fee_refund', v_fee_back, 'xp', (v_roll->>'xp')::bigint, 'worked_ms', v_ms);
-$a$,
-     $b$             'fee_refund', v_fee_back, 'xp', (v_roll->>'xp')::bigint, 'worked_ms', v_ms,
+        on conflict (user_id, item_id) do update set qty = b.qty + excluded.qty, updated_at = now();
+    end if;
+  end loop;
+  v_kind := case when (select stage from public.hr_trade_kinds where kind = j.kind) = 'gather' then 'gather' else 'craft' end;
+  v_intent := 'trade_job:' || j.recipe;
+  -- THE FEE OF EVERY SET NEVER ATTEMPTED comes back (09 4.11 row 5, ONE-TOWN-WORK): fee - ceil(fee x attempted / count), the same instant
+  -- the materials do, through ONE hr_apply gold credit journalled trade_fee_refund under a key derived from the job (a job settles once;
+  -- the key makes a second credit impossible on any path). At most the fee this job burned, never more; the attempted sets keep theirs.
+  -- The purse after the Storage rows (the house's lock order). A refusal (the account's daily budget, a fuse) raises: nothing of the
+  -- settle lands, the sweep retries next minute.
+  if v_unused > 0 and j.fee > 0 then
+    v_fee_back := j.fee - ((j.fee * (j.count - v_unused) + j.count - 1) / j.count);
+  end if;
+  if v_fee_back > 0 then
+    v_claim := current_setting('request.jwt.claim.sub', true);
+    if auth.uid() is distinct from p_user then perform set_config('request.jwt.claim.sub', p_user::text, true); end if;
+    select version into v_ver from public.player_state where user_id = p_user and slot = p_slot;
+    v_a := public.hr_apply(p_user, p_slot, v_ver, md5('trade_fee_refund:' || j.id::text)::uuid, jsonb_build_object(
+             'gold', v_fee_back,
+             'journal', jsonb_build_object('kind', v_kind, 'intent', v_intent,
+                                           'meta', jsonb_build_object('reason', 'trade_fee_refund', 'recipe', j.recipe, 'job', j.id, 'band', j.band,
+                                                                      'fee', j.fee, 'count', j.count, 'sets', v_unused, 'refund', v_fee_back,
+                                                                      'end', v_reason))));
+    perform set_config('request.jwt.claim.sub', coalesce(v_claim, ''), true);
+    if coalesce(v_a->>'ok', 'false') <> 'true' or coalesce(v_a->>'replayed', 'false') = 'true' then
+      raise exception using errcode = 'HRJ04', message = 'trade job: the fee refund was refused: ' || coalesce(v_a::text, 'null'); end if;
+  end if;
+  -- the company's XP, last
+  if (v_roll->>'xp')::bigint > 0 then
+    insert into public.company_trade_xp as x (user_id, trade_id, xp) values (p_user, j.trade, (v_roll->>'xp')::bigint)
+      on conflict (user_id, trade_id) do update set xp = x.xp + excluded.xp, updated_at = now();
+  end if;
+  -- the work day: the job's own span [started, the settle's instant], folded as the town work it was
+  w := public.hr_work_state(p_user, p_slot);
+  f := public.hr_work_fold(nullif(w->>'day', '')::date, (w->>'used_ms')::bigint, j.started_at, v_at, (w->>'base_ms')::bigint,
+                           (w->>'extra_ms')::bigint, (w->>'today')::date);
+  update public.player_state set work_day = (f->>'day')::date, work_ms = least(86400000, greatest(0, (f->>'used_ms')::bigint)),
+         version = version + 1, updated_at = now()
+   where user_id = p_user and slot = p_slot;
+  -- the journal: one row a reason that moved something (the fee refund is hr_apply's own row, above); trade_out counts the goods
+  if v_made > 0 then
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, qty_in, meta)
+    values (p_user, p_slot, v_kind, v_intent, j.face, v_made * v_out, 0, v_made * v_out,
+            jsonb_build_object('reason', 'trade_out', 'recipe', j.recipe, 'job', j.id, 'band', j.band,
+                               'plain', (v_roll->>'plain')::bigint * v_out, 'fine', (v_roll->>'fine')::bigint * v_out,
+                               'master', (v_roll->>'master')::bigint * v_out, 'sets', v_made, 'out', v_out));
+  end if;
+  if v_retd <> '{}'::jsonb then
+    insert into public.player_ledger (user_id, slot, kind, intent, qty, gold, meta)
+    values (p_user, p_slot, v_kind, v_intent, (select sum(value::bigint) from jsonb_each_text(v_retd)), 0,
+            jsonb_build_object('reason', 'trade_return', 'recipe', j.recipe, 'job', j.id, 'sets', v_ret, 'items', v_retd));
+  end if;
+  if v_refd <> '{}'::jsonb then
+    insert into public.player_ledger (user_id, slot, kind, intent, qty, gold, meta)
+    values (p_user, p_slot, v_kind, v_intent, (select sum(value::bigint) from jsonb_each_text(v_refd)), 0,
+            jsonb_build_object('reason', 'trade_refund', 'recipe', j.recipe, 'job', j.id, 'sets', v_unused, 'items', v_refd, 'end', v_reason));
+  end if;
+  if (v_roll->>'xp')::bigint > 0 then
+    insert into public.player_ledger (user_id, slot, kind, intent, gold, meta)
+    values (p_user, p_slot, v_kind, v_intent, 0,
+            jsonb_build_object('reason', 'trade_xp', 'recipe', j.recipe, 'job', j.id, 'trade', j.trade, 'xp', (v_roll->>'xp')::bigint,
+                               'level', j.level, 'worked_ms', v_ms));
+  end if;
+  v_res := jsonb_build_object('job', j.id, 'recipe', j.recipe, 'end', v_reason, 'at', v_at, 'count', j.count,
+             'attempts', (v_roll->>'attempts')::bigint, 'plain', (v_roll->>'plain')::bigint * v_out, 'fine', (v_roll->>'fine')::bigint * v_out,
+             'master', (v_roll->>'master')::bigint * v_out, 'sets', v_made, 'out', v_out, 'returned', v_ret, 'refunded', v_unused,
+             'fee_refund', v_fee_back, 'xp', (v_roll->>'xp')::bigint, 'worked_ms', v_ms,
              /* JOB-TOOK-FROM (1192-job-took-from.sql): the start's take by place (the job's own `took`: the bag first, then Storage),
                 and this settle's hand-back and where it put it (every returned or unattempted set goes to the account's Storage) */
              'took', j.took, 'back', jsonb_build_object('storage', v_back));
-$b$)
-  ) t(n, find, repl)
-    order by n loop
-    v_def := replace(pg_get_functiondef('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)'::regprocedure), chr(13), '');
-    v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
-    -- a second apply: the body already holds the replacement (whose text keeps its anchor's)
-    if strpos(v_def, v_r.repl) > 0 then continue; end if;
-    if v_n <> 1 then raise exception 'JOB-TOOK-FROM splice %: hr_trade_job_close holds its anchor % times, want 1', v_r.n, v_n; end if;
-    execute replace(v_def, v_r.find, v_r.repl);
+  update public.trade_jobs set settled_at = now(), end_reason = v_reason, result = v_res where id = j.id;
+  return jsonb_build_object('ok', true) || v_res;
+end $fn$;
+revoke all on function public.hr_trade_job_close(uuid, integer, timestamp with time zone, boolean) from public, anon, authenticated, service_role;
+do $mig$
+declare v_role text;
+begin
+  foreach v_role in array array['hr_engine', 'hr_tick'] loop
+    if exists (select 1 from pg_roles where rolname = v_role) then
+      execute format('revoke all on function public.hr_trade_job_close(uuid, integer, timestamp with time zone, boolean) from %I', v_role); end if;
   end loop;
 end $mig$;
 

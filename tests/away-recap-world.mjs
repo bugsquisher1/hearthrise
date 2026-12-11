@@ -132,7 +132,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel at work: Catch Shrimp · 1 h \d+ m left/.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel Catch Shrimp 1 h \d+ m left/.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -147,7 +147,7 @@ try {
     await world.wait(180, { away: true });
     const q = await enter('mixer');
     const line = await cardOf(q, 30000);
-    step('AR-2 the line is the job\'s and names no hunt', !!line && /at work: Catch Shrimp/.test(line) && !/hunted|Mill Cellar|hunt has ended/.test(line), line);
+    step('AR-2 the line is the job\'s and names no hunt', !!line && /Mixer Catch Shrimp/.test(line) && !/hunted|Mill Cellar|hunt has ended/.test(line), line);
     await q.close();
   }
 
@@ -160,10 +160,10 @@ try {
     await world.db.query('select public.hr_trade_jobs_sweep()');
     const q = await enter('benchhand');
     const line = await cardOf(q, 30000);
-    await q.page.waitForFunction(() => /Fishing XP/.test(document.querySelector('[data-hs-win="away"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    await q.page.waitForFunction(() => /\+[\d,]+ Fishing/.test(document.querySelector('[data-hs-win="away"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
     const told = await q.page.evaluate(() => document.querySelector('[data-hs-win="away"]')?.innerText.replace(/\s+/g, ' ') || null);
     await q.shot('ar3-job-done');
-    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy at work: Catch Shrimp · Job done · [\d,]+ Raw Shrimp, \+[\d,]+ Fishing XP/.test(told), told);
+    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy Catch Shrimp [\d,]+ Raw Shrimp \+[\d,]+ Fishing/.test(told), told);
     await q.close();
   }
 

@@ -31,6 +31,10 @@
 //   WT-STACK    two floats never print over each other (src/world/core/plates.js stackFloats): the newest keeps its spot, an older one
 //               it touches stands on its top, the oldest of a burst on top of all; touching edges and floats clear of each other stay put;
 //               none is ever pushed down
+//   WT-BUDGET   no more floats than the budget (src/world/core/plates.js budgetFloats, ART_DIRECTION 11; qa-mid-1211 g: a four-hero
+//               fight stood five numbers on one monster): 3 over a unit and 8 on screen, a big one (a Level) kept before a heavy blow and
+//               a heavy blow before a light one, then the latest; a float over no unit counts to the screen alone; the World's canvas
+//               draws six blows over one monster as its three latest
 //   WT-WORLD    the World's canvas draws a name and its title, a foe's name, a hit, a heavy blow, an ability's words, XP and the bleed
 //               badge in the type, each at a whole scale with smoothing off, and none of them with the web face's fillText; the
 //               floats it draws touch none of the others (an ability's words and a heavy blow start a tile apart, 40 ms apart)
@@ -234,6 +238,24 @@ async function pure(base) {
     }
   }
 
+  { // WT-BUDGET
+    const { budgetFloats, FLOATS_PER_UNIT, FLOATS_ON_SCREEN } = await imp('src/world/core/plates.js');
+    if (FLOATS_PER_UNIT !== 3 || FLOATS_ON_SCREEN !== 8) fails.push('WT-BUDGET the budget is ' + FLOATS_PER_UNIT + ' a unit and ' + FLOATS_ON_SCREEN + ' on screen, want ART_DIRECTION 11\'s 3 and 8');
+    const fl = (text, unit, age, more) => Object.assign({ text, unit, age }, more);
+    for (const [what, list, want] of [
+      ['five blows on one monster: its three latest', [fl('a', 1, 400), fl('b', 1, 300), fl('c', 1, 200), fl('d', 1, 100), fl('e', 1, 0)], 'c d e'],
+      ['blows never push a Level out', [fl('Level 6', 9, 900, { big: true }), fl('b', 9, 300), fl('c', 9, 200), fl('d', 9, 100), fl('e', 9, 0)], 'Level 6 d e'],
+      ['a heavy blow is kept before a light one', [fl('128', 1, 500, { heavy: true }), fl('b', 1, 300), fl('c', 1, 200), fl('d', 1, 0)], '128 c d'],
+      ['of two the same age the later one is the newer', [fl('a', 1, 0), fl('b', 1, 0), fl('c', 1, 0), fl('d', 1, 0)], 'b c d'],
+      ['a float over no unit counts to the screen alone', Array.from({ length: 10 }, (_, i) => fl('x' + i, undefined, 900 - i * 100)), 'x2 x3 x4 x5 x6 x7 x8 x9'],
+      ['a four-hero fight: the eight latest of sixteen', Array.from({ length: 16 }, (_, k) => fl('f' + k, k % 4, 1500 - k * 90)), 'f8 f9 f10 f11 f12 f13 f14 f15'],
+      ['five blows on each of two monsters: the three latest of each', [0, 1].flatMap((u) => [0, 1, 2, 3, 4].map((n) => fl(u + '.' + n, u, n * 100 + u * 50))), '0.0 0.1 0.2 1.0 1.1 1.2'],
+    ]) {
+      const got = budgetFloats(list).map((f) => f.text).join(' ');
+      if (got !== want) fails.push('WT-BUDGET ' + what + ': keeps ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
+    }
+  }
+
   { // WT-WORLD
     const CB = await imp('src/world/render/canvas-backend.js');
     const BK = await imp('src/world/core/book.js');
@@ -288,6 +310,18 @@ async function pure(base) {
       for (const [i, p] of rects.entries()) for (const q of rects.slice(i + 1)) {
         if (p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t) fails.push('WT-WORLD the floats ' + JSON.stringify(p.text) + ' and ' + JSON.stringify(q.text) + ' print over each other: ' + JSON.stringify([p, q]));
       }
+      /* WT-BUDGET on the World's canvas: six blows over one monster (no badge) draw its three latest (each a length of its own, so a
+         drawn line's size names it) */
+      const BLOWS = ['1', '22', '333', '4444', '55555', '666666'];
+      const burst = Object.assign({}, state, { units: [Object.assign({}, state.units[0], { badge: 0 })],
+        floats: BLOWS.map((text, k) => ({ text, kind: 'hit', unit: 5, x: 5, y: 3, age: 500 - k * 80, life: 1000 })) });
+      log.draws.length = 0;
+      cb.sync(burst);
+      await new Promise((r) => setTimeout(r, 0));
+      const sizeOf = (text) => T.typeWidth(text, 'bold') + 'x' + T.typeHeight('bold');
+      const drawn = BLOWS.filter((text) => log.draws.some((d) => d.src && d.a.length === 4 && d.src.width + 'x' + d.src.height === sizeOf(text)));
+      if (!log.draws.length) fails.push('WT-BUDGET CONTROL the burst drew nothing');
+      else if (JSON.stringify(drawn) !== JSON.stringify(['4444', '55555', '666666'])) fails.push('WT-BUDGET six blows over one monster draw ' + JSON.stringify(drawn) + ', want its three latest');
     }
   }
 
@@ -355,6 +389,13 @@ const MUTANTS = [
   ['WT-STACK floats print over each other', 'src/world/core/plates.js', '      for (const q of laid) if (b.l < q.r && b.r > q.l && b.t - d < q.b && b.b - d > q.t) { d = b.b - q.t; moved = true; }\n', ''],
   ['WT-STACK the oldest float keeps its spot', 'src/world/core/plates.js', 'ageOf(i) - ageOf(j) || j - i', 'ageOf(j) - ageOf(i) || i - j'],
   ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', '      const y = box.b - rise[i];', '      const y = box.b;'],
+  ['WT-BUDGET the World draws every float (qa-mid-1211 g)', 'src/world/render/canvas-backend.js', 'const floats = budgetFloats(list.floats || []).map((f) => {', 'const floats = (list.floats || []).map((f) => {'],
+  ['WT-BUDGET no budget over one unit', 'src/world/core/plates.js', '    if (n >= perUnit) continue;\n', ''],
+  ['WT-BUDGET no budget on the screen', 'src/world/core/plates.js', '    if (kept.size >= screen) break;\n', ''],
+  ['WT-BUDGET the oldest floats kept', 'src/world/core/plates.js', 'ageOf(floats[i]) - ageOf(floats[j]) || j - i', 'ageOf(floats[j]) - ageOf(floats[i]) || i - j'],
+  ['WT-BUDGET blows push a Level out', 'src/world/core/plates.js', 'rank = (f) => (f.big ? 2 : f.heavy ? 1 : 0);', 'rank = () => 0;'],
+  ['WT-BUDGET a heavy blow counts as a light one', 'src/world/core/plates.js', 'rank = (f) => (f.big ? 2 : f.heavy ? 1 : 0);', 'rank = (f) => (f.big ? 2 : 0);'],
+  ['WT-BUDGET the budget loosened', 'src/world/core/plates.js', 'export const FLOATS_PER_UNIT = 3;', 'export const FLOATS_PER_UNIT = 5;'],
   ['WT-WORLD a heavy blow laid out at its resting size', 'src/world/render/canvas-backend.js', 'room = tf + most;', 'room = tf;'],
   ['WT-PREVIEW a long name runs off the canvas', 'src/app/hero-create.js', "while (text.length > 2 && typeWidth(text, 'plate') * z > width)", 'while (false)'],
   ['WT-PREVIEW a long name drops under the floor', 'src/app/hero-create.js', "const least = typeScale(1, dpr, 'plate');", 'const least = 1;'],

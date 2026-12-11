@@ -4,32 +4,40 @@
 // "super overwhelming", "so hard to understand and read for a first glance"; lane/ux-first-screen-2).
 //
 //   RC-1  the store bill row: the store's gold over the absence summed from every hunt line's `paid`, two heroes or more, the hero with the
-//         largest bill named once it is a tenth of its coins; nothing bought, no row; one hero, no row (its gold is its own row); a town job is no hunt
+//         largest bill named once it is a tenth of its coins, as its share of the sum (qa-mid-1211: "· Mirela 32,541 gp" read as a second
+//         bill); nothing bought, no row; one hero, no row (its gold is its own row); a town job is no hunt
 //   RC-2  ONE Talent line for the party: the heroes whose Spend as suggested placed the Levels they gained, and the points left (the server's
 //         points less spent); its press names the hero with points left first; no talents section, no gain, no line
 //   RC-3  the talent toasts of several heroes stand as ONE line for the party (src/data/alerts.js `merge`, its words a count of heroes)
 //   RC-4  no talent toast for a read the welcome back card tells (its baseline still moves: the next Level is told alone)
-//   RC-5  the skeleton: what ended, how long, the table (Hero, Level, Gold), the best find, can they hunt now, ONE press, then Details holding
-//         the party's lines, what needs the player, the Carry on plan and the heroes; no company switch, no analytics line on the card
-//   RC-6  what ended, ONCE: one hero by name, the party when they share the reason, back when they differ, still hunting while they hunt
-//   RC-7  the table: a hero a row (name, Level before and after, gold), the party's total for two or more; the best find is the dearest
+//   RC-5  the skeleton: how long (the head), what ended, the table (Hero, Level, Gold), the jobs table (Hero, Job, Made, XP), the best find, can
+//         they hunt now, ONE press, then Details holding the party's lines, what needs the player, the Carry on plan and the heroes; no company
+//         switch, no analytics line on the card; the total row is Total and sums no Levels (qa-mid-1211: "Party +20" in the Level column)
+//   RC-6  what ended, ONCE: one hero by name, the party when they share the reason, still hunting while they hunt; nothing when they differ
+//         (each hero's row says its own) and nothing for a day of town work (qa-mid-1211: the viewed hero's job sentence stood as the head)
+//   RC-7  the table: a hero a row (name, Level before and after, gold), the gold's total for two or more, no Levels summed; the best find is
+//         the dearest
 //   RC-8  can they hunt now and for how long: still hunting (the stamina the first runs out of), every hero out (when the last is full: Rest),
 //         every hero able (for how long), some of each
 //   RC-9  the one press: Rest while every hero is out of stamina, else Carry on while the plan sends a hero, else the first hero's own next move
 //   RC-10 TAMSIN PAID WHILE AWAY (Tyler 2026-12-07: four Rat King tallies paid, tally_pay 4,700 gp each, and nothing told him): the pays at or after
 //         each hero's stamp are one line for the party, the tasks once and the gold summed; an older pay and a pay told twice are not counted
 //   RC-11 her pay to several heroes at once is ONE toast for the party with the gold summed (src/data/alerts.js `merge`)
+//   RC-12 A DAY OF TOWN WORK, EVERY HERO AT ONE LEVEL (qa-mid-1211: four heroes at jobs, a day skipped, the card headed with one hero's job in
+//         caps and the other three under Details): a hero at a job a row of the jobs table, in slot order, its job, what it made (the server's
+//         result) or its time left, and its trade XP (a job pays no Level XP); the head is one span for the whole party ("Away 24 h 1 min"),
+//         the shortest when they differ by a minute or more (the player's own absence)
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
 // ci-step: client-guards | Return card - one results screen, one press, the party's lines once
 // ci-run: node tests/return-card.mjs
 // ════════════════════════════════════════════════════════════════════════
-import { storeBillOf, awayTalentOf, resultsOf, bestOf, headlineOf, nextOf, tallyPaidOf, BILL_SHARE } from '../src/shell/away-party.js';
+import { storeBillOf, awayTalentOf, resultsOf, jobsOf, bestOf, endedLineOf, nextOf, tallyPaidOf, BILL_SHARE } from '../src/shell/away-party.js';
 import { ALERT_INDEX } from '../src/data/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
-import { renderAway, leadOf } from '../src/shell/windows/away.js';
+import { renderAway, leadOf, oneSpanOf } from '../src/shell/windows/away.js';
 
 let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
@@ -50,7 +58,7 @@ const hero = (slot, o = {}) => {
 {
   const hale = line(0, 'Hale', { looted: 102161, paid: 30069 }), yeva = line(1, 'Yeva', { looted: 101000, paid: 7165 });
   const two = storeBillOf([hale, yeva]);
-  check('RC-1', two === 'Store supplies: 37,234 gp · Hale 30,069 gp', 'two heroes bought: the sum, and the hero whose bill is a real share (' + two + ')');
+  check('RC-1', two === 'Store supplies: 37,234 gp · Hale\'s share 30,069 gp', 'two heroes bought: the sum, and the hero whose bill is a real share, said as part of it (' + two + ')');
   const small = storeBillOf([line(0, 'Hale', { looted: 102161, paid: 2938 }), line(1, 'Yeva', { looted: 101000, paid: 2000 })]);
   check('RC-1', small === 'Store supplies: 4,938 gp', 'no bill a tenth of its coins: the sum alone (' + small + ')');
   check('RC-1', 2938 < BILL_SHARE * 102161, 'CONTROL: 2,938 of 102,161 is under the share');
@@ -99,8 +107,12 @@ const hero = (slot, o = {}) => {
 {
   const html = renderAway();
   const at = (q) => html.indexOf(q);
-  const order = ['haway-lead"', 'haway-gone"', 'haway-table"', 'haway-tally"', 'haway-find"', 'haway-next"', 'haway-lead-go', 'haway-each"', 'haway-bill', 'haway-talent', 'haway-needs', 'haway-carry', 'haway-heroes', 'haway-foot'];
-  check('RC-5', order.every((q, i) => at(q) > 0 && (i === 0 || at(q) > at(order[i - 1]))), 'what ended, how long, the table, the find, can they hunt, the one press, then Details (' + order.filter((q) => at(q) < 0).join() + ')');
+  const order = ['haway-gone"', 'haway-lead"', 'haway-table"', 'haway-jobs"', 'haway-tally"', 'haway-find"', 'haway-next"', 'haway-lead-go', 'haway-each"', 'haway-bill', 'haway-talent', 'haway-needs', 'haway-carry', 'haway-heroes', 'haway-foot'];
+  check('RC-5', order.every((q, i) => at(q) > 0 && (i === 0 || at(q) > at(order[i - 1]))), 'how long, what ended, the table, the jobs, the find, can they hunt, the one press, then Details (' + order.filter((q) => at(q) < 0).join() + ')');
+  const foot = (html.match(/<tfoot[^]*?<\/tfoot>/) || [''])[0];
+  check('RC-5', /<th scope="row">Total<\/th><td><\/td><td class="is-num haway-t-gold">/.test(foot), 'the total row is Total, its Level cell empty: no Levels summed (' + foot + ')');
+  const jobsHead = (html.match(/haway-jobs"[^]*?<\/thead>/) || [''])[0].replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+  check('RC-5', jobsHead === 'haway-jobs" hidden>|Hero|Job|Made|Trade XP|', 'the jobs table\'s heads (' + jobsHead + ')');
   check('RC-5', at('</details>') > at('haway-heroes') && at('</details>') < at('haway-foot'), 'Details holds the party\'s lines, the plan and the heroes');
   check('RC-5', (html.match(/is-primary/g) || []).length === 1, 'one gold press on the card');
   check('RC-5', !/away-line|haway-cause|haway-ledger|haway-flame|hres-figs/.test(html), 'no company switch and no analytics on the card');
@@ -110,18 +122,21 @@ const hero = (slot, o = {}) => {
 {
   const two = [line(0, 'Hale', {}), line(1, 'Yeva', {})];
   const of = (m) => (a) => m[a.slot];
-  check('RC-6', headlineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina', 'the party shares the reason: said once');
-  check('RC-6', headlineOf([two[0]], of({ 0: hero(0, { reason: 'died' }) })) === 'Hale died', 'one hero by its name');
-  check('RC-6', headlineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === 'Welcome back', 'different reasons: back');
-  check('RC-6', headlineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting', 'still hunting');
-  check('RC-6', headlineOf([two[0]], of({ 0: hero(0, { reason: 'left' }) })) === 'Hale\'s hunt ended', 'a reason with no words of its own: the hunt ended');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina', 'the party shares the reason: said once');
+  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'died' }) })) === 'Hale died', 'one hero by its name');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === '', 'different reasons: no line (each hero\'s row says its own)');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting', 'still hunting');
+  check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'left' }) })) === 'Hale\'s hunt ended', 'a reason with no words of its own: the hunt ended');
+  const work = { slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Corwen', gone: 86460000, body: 'Corwen at work: Cook Shrimp · Job done · 292 Cooked Shrimp, +502 Cooking XP', job: 'Cook Shrimp' } };
+  check('RC-6', endedLineOf([work], () => null) === '', 'a day of town work: no hero\'s job as the card\'s head (' + JSON.stringify(endedLineOf([work], () => null)) + ')');
+  check('RC-6', endedLineOf([work, two[1]], of({ 1: hero(1, { reason: 'died' }) })) === 'Yeva died', 'a job beside a hunt: what ended is the hunt\'s');
 }
 
 /* RC-7 */
 {
   const r = resultsOf([line(1, 'Yeva', { lvFrom: 5, lvTo: 8, gold: 3000 }), line(0, 'Hale', { lvFrom: 5, lvTo: 9, gold: -200 }), { slot: 2, work: true, facts: {} }]);
   check('RC-7', r.rows.map((x) => x.name + ':' + x.from + '>' + x.to + ':' + x.gold).join() === 'Hale:5>9:-200,Yeva:5>8:3000', 'a hero a row in slot order (' + JSON.stringify(r.rows) + ')');
-  check('RC-7', r.total && r.total.levels === 7 && r.total.gold === 2800, 'the party\'s total (' + JSON.stringify(r.total) + ')');
+  check('RC-7', JSON.stringify(r.total) === '{"gold":2800}', 'the total is the gold alone, no Levels summed (' + JSON.stringify(r.total) + ')');
   check('RC-7', resultsOf([line(0, 'Hale', { idle: true })]).rows.length === 0, 'the night after a hunt that ended itself has no row');
   check('RC-7', bestOf([line(0, 'Hale', { best: 'bronze_helm' }), line(1, 'Yeva', { best: 'iron_platebody' })]) === 'iron_platebody', 'the best find is the dearest');
 }
@@ -170,6 +185,19 @@ const hero = (slot, o = {}) => {
 {
   const k = ALERT_INDEX.tally;
   check('RC-11', !!k && k.merge === 'tally.paid_heroes' && t(k.merge, { count: 4, gold: '18,800 gp' }) === 'Tamsin paid 4 heroes for their tallies · 18,800 gp', 'her pays to the party are one toast with the gold summed (' + (k && t(k.merge, { count: 4, gold: '18,800 gp' })) + ')');
+}
+
+/* RC-12 */
+{
+  const job = (slot, name, f) => ({ slot, key: 'w' + slot, work: 'town:job:j' + slot, facts: Object.assign({ name, gone: 86460000, job: 'Cook Shrimp', left: null, made: null, item: '', xp: null }, f) });
+  const day = [job(2, 'Mirela', { job: 'Catch Shrimp', made: 2044, item: 'Raw Shrimp', xp: 35964 }), job(0, 'Corwen', { made: 292, item: 'Cooked Shrimp', xp: 502 }),
+    job(1, 'Hale', { job: 'Smelt Bronze', left: 7800000 }), job(3, 'Yeva', { job: 'Chop Logs' }), line(4, 'Brask', {})];
+  const rows = jobsOf(day).map((r) => [r.name, r.job, r.result, r.xp].join(' | '));
+  const WANT = ['Corwen | Cook Shrimp | 292 Cooked Shrimp | +502', 'Hale | Smelt Bronze | 2 h 10 m left | ', 'Mirela | Catch Shrimp | 2,044 Raw Shrimp | +35,964', 'Yeva | Chop Logs | Job done | '];
+  check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made or time left, the trade XP, a hunt no row (' + JSON.stringify(rows) + ')');
+  const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
+  check('RC-12', JSON.stringify([span(86460000, 86430000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,1800000,1800000,0]',
+    'one head for the party: the span they share, else the player\'s own, the shortest');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

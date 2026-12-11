@@ -40,7 +40,7 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 | Defense training too strong (board line "Defense training is still too strong") | FIX: Defense trains at 15% of the yard rate | `src/data/training.js` TRAINING_RATE_PM, engine `src/core/hunt/training.js`, server 1198 + 1199 STAGED |
 | The Great Hearth nobody levels (board line "The Great Hearth is the one skill nobody levels") | KEEP: it is the company flame now, not a skill | nothing (already live) |
 | Recruits card first among the hunt's tips (CONFLICTS 2026-12-10 a) | KEEP | TO-14 pins it asked once |
-| In town a Got it quiets the rest of the stay (CONFLICTS 2026-12-10 b) | CHANGE: the next window opened or closed releases it | `src/shell/launcher-coach.js` noteCoachWindows, TO-13 |
+| In town a Got it quiets the rest of the stay (CONFLICTS 2026-12-10 b) | CHANGE: the next window opened or closed releases it | `src/shell/coach-rest.js` noteCoachWindows, TO-13 |
 
 **1. Defense training.** How it plays: a night in the yard on Defense pays 4,500 Defense XP an hour (9,000 on its item), and the weapon skills keep 30,000. The yard's panel shows each skill's own rate. Why: Defense acts only through the monster's chance to land, so one Defense level moves a blow about three times as far as a weapon level, and a hero's Defense sits near half its Level, so its levels come cheap. Tyler's NO LEVEL IN COMBAT (11-18) leaves the training side as the place to fix it.
 

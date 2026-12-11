@@ -92,6 +92,8 @@ async function stub(page, s) {
     s.calls.push({ name, body });
     if (s.onCall) s.onCall(name, body);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* a case's own answer for one RPC (`s.answer[name](body)`), as the server would give it: AW-112's hr_piece_sell answers the envelope */
+    if (s.answer && typeof s.answer[name] === 'function') return json(s.answer[name](body));
     /* an account of ONE hero in four slots (o.oneHero): every other slot answers the bare no_character, as the server does for an empty slot */
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next())));

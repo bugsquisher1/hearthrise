@@ -25,6 +25,10 @@
 //   AW-74 A SEED SAYS WHAT THE SERVER STILL NEEDS (coverage bot 2026-11-07; audit 2026-11-29 R-14: the Shop sold seeds no plot would take):
 //         the server's `needs` on a row (1089-shop-seed-gate.sql) reads "Requires plot tier 2" and holds its Buy off with that why; a seed
 //         the server sends no need for (the turnip, and a wheat on the same tier 1 land) names none and can be bought
+//   AW-112 THE SHOP SELLS A RARE (fast-forward round 3: the Sell tab listed only stacks): the account's free pieces lead the Sell tab under
+//         "Rares", in the server's order, each at the `pieces` section's `sell` (a worn or listed one never shows); a press asks, naming the piece
+//         and its Traits, and sends nothing; the yes sends ONE hr_piece_sell at that price and the piece leaves with the answer's envelope; one
+//         the store buys none of, or every one once the day's sales are spent, is off and says why
 //   AW-111 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1): with a purse that holds the server's next hunting block, the Buy tab opens with
 //         "For your gold" above the gear, the next buy and "Hunting block (53,616 gp)" each a Show link (the block's opens Services), and the
 //         Buy lists still hold only the Shop's offers
@@ -368,6 +372,66 @@ async function checks(overrides, shots, opts) {
         }
         if (errors.length) fails.push('AW-111 console errors: ' + errors.join(' | ').slice(0, 300));
       } else fails.push('AW-111 the Shop did not open');
+      await ctx.close();
+    }
+
+    if (runs('AW-112')) { // AW-112 THE SHOP SELLS A RARE (fast-forward round 3: the Sell tab listed only stacks, a found piece could not be sold there)
+      /* The account's pieces as hr_trait_pieces_view sends them: a free Rare, a worn one, a listed one, a free Signature, a free Rare the store
+         buys none of. The Sell tab lists the free ones first, in the server's order, each at the section's `sell`; a press asks, naming the
+         piece; the yes sends ONE hr_piece_sell at that price, and the piece leaves only with the answer's envelope. The day's sales spent,
+         every Sell is off and says so. */
+      const P = (id, o) => Object.assign({ id, base: 'mithril_sword', slot: 'weapon', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 1 }], signature: null, il: 60,
+        ground: 'muster_barrows', depth: 3, found_by: 0, session: null, at_ms: 1_700_000_000_000, worn: null, escrow: null, sell: 15109 }, o);
+      const R1 = 'aaaaaaaa-0000-4000-8000-000000000112', RW = 'aaaaaaaa-0000-4000-8000-000000000113', RE = 'aaaaaaaa-0000-4000-8000-000000000114';
+      const S1 = 'aaaaaaaa-0000-4000-8000-000000000115', N1 = 'aaaaaaaa-0000-4000-8000-000000000116';
+      const pieces = (e) => {
+        e.pieces = { sell_left: 19, pieces: [P(R1), P(RW, { base: 'steel_platebody', slot: 'body', worn: { slot: 0, equip_slot: 'body' } }), P(RE, { escrow: 'market' }),
+          P(S1, { base: 'mithril_belt', slot: 'belt', rarity: 'signature', traits: [], signature: 'cairn_belt', sell: 22000 }), P(N1, { sell: null })] };
+      };
+      const { ctx, page, s, errors, up } = await open({ mutateEnv: pieces });
+      if (up && await openWin(page, 'v', 'shop')) {
+        await page.click('.hw-shop .hw-tab[data-tab="sell"]');
+        await page.waitForTimeout(250);
+        const look = () => page.evaluate(() => {
+          const pane = document.querySelector('.hw-shop [data-pane="sell"]'), on = (q) => { const e = pane.querySelector(q); return !!e && e.classList.contains('is-on'); };
+          const cf = pane.querySelector('.hw-confirm');
+          return { head: on('.hw-sell-pieces-head') ? pane.querySelector('.hw-sell-pieces-head').textContent : null, bag: on('.hw-sell-stacks-head'),
+            rows: Array.from(pane.querySelectorAll('.hw-sell-pieces > li')).map((li) => ({ id: li.getAttribute('data-piece'), name: li.querySelector('b').textContent,
+              words: li.querySelector('small').textContent, press: li.querySelector('button').textContent, off: li.querySelector('button').disabled })),
+            ask: cf.classList.contains('is-on') ? [cf.querySelector('.hw-confirm-q').textContent, cf.querySelector('.hw-confirm-note').textContent, cf.querySelector('[data-hs-act="confirm-yes"]').textContent] : null,
+            line: (document.querySelector('.hw-shop > .hh-intent-msg') || {}).textContent || '' };
+        });
+        const a = await look();
+        const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', 'The store does not buy this', true]];
+        if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
+        if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 60' || a.rows[1].words !== 'Item Level 60') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
+        if (shots) await shot(page, 'alpha-1440x900-shop-rares');
+        /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
+        s.answer = { hr_piece_sell: (body) => {
+          if (body.p_piece === R1 && body.p_gold === 15109) { s.env.pieces = { sell_left: 18, pieces: s.env.pieces.pieces.filter((p) => p.id !== R1) }; return Object.assign({ ok: true }, s.next()); }
+          return { ok: false, error: 'quote_changed' };
+        } };
+        await page.click('.hw-sell-pieces [data-hs-act="sell-piece"][data-piece="' + R1 + '"]');
+        await page.waitForTimeout(200);
+        const b = await look();
+        if (sent(s, 'hr_piece_sell').length) fails.push('AW-112 the first press on a Rare\'s Sell sold it');
+        if (JSON.stringify(b.ask) !== JSON.stringify(['Sell Rare Mithril Sword · File Breaker I?', 'Store sales left today: 19', 'Sell for 15,109 gp'])) fails.push('AW-112 the sale asks ' + JSON.stringify(b.ask));
+        await page.click('.hw-shop [data-pane="sell"] [data-hs-act="confirm-yes"]');
+        await wait(page, (id) => !document.querySelector('.hw-sell-pieces > li[data-piece="' + id + '"]'), R1, 4000);
+        await page.waitForTimeout(200);
+        const sold = sent(s, 'hr_piece_sell'), c = await look();
+        if (sold.length !== 1 || sold[0].body.p_piece !== R1 || sold[0].body.p_gold !== 15109 || sold[0].body.p_slot !== 0 || typeof sold[0].body.p_idem !== 'string')
+          fails.push('AW-112 the yes sent ' + JSON.stringify(sold.map((x) => x.body)));
+        if (c.rows.some((r) => r.id === R1) || c.rows.length !== 2 || c.line !== 'The shop paid 15,109 gp.') fails.push('AW-112 after the sale the Rares read ' + JSON.stringify(c));
+        /* the day's sales spent (the server's sell_left): every Sell is off and says why */
+        s.env.pieces = Object.assign({}, s.env.pieces, { sell_left: 0 });
+        await pushEnvelope(page, s);
+        await page.waitForTimeout(250);
+        const d = await look();
+        if (d.rows.length !== 2 || d.rows.some((r) => !r.off || r.press !== (r.id === N1 ? 'The store does not buy this' : 'No more sales to the store today'))) fails.push('AW-112 with no sales left the Rares read ' + JSON.stringify(d.rows));
+        if (errors.length) fails.push('AW-112 console errors: ' + errors.join(' | ').slice(0, 300));
+      } else fails.push('AW-112 the Shop did not open');
       await ctx.close();
     }
 
@@ -836,6 +900,12 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  /* fast-forward round 3: the Shop sells a Rare */
+  ['AW-112 the Sell tab lists no Rares', 'src/shell/windows/shop.js', '  patchPieceSales(root, st, ctx, sales);\n', ''],
+  ['AW-112 a worn or listed Rare is offered for sale', 'src/shell/windows/shop.js', 'freePiecesOf(cs).map((p) => ({ piece: p,', 'sec.pieces.map((p) => ({ piece: p,'],
+  ['AW-112 a Rare sells on its first press', 'src/shell/windows/shop.js', '    sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;\n', '    if (s && !s.why) sellPiece(ctx.account, cs, s.piece);\n'],
+  ['AW-112 the Sell names a price of its own', 'src/shell/windows/shop.js', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell + 1,'],
+  ['AW-112 the day\'s sales spent, a Rare still sells', 'src/shell/windows/shop.js', "sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null", 'null'],
   /* QA pass 11 B */
   ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],

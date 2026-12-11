@@ -2166,6 +2166,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "visual-alive-1211 screen kick (+0.3 KB) merged onto d-reread-1211's raise"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800933,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "qa-blind-1211 food socket counts Storage (+0.1 KB)"
       }
     ]
   }

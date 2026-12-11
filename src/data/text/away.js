@@ -135,7 +135,7 @@ export const AWAY_TEXT = Object.freeze({
   next_gold: 'Tip: lower the gold reserve or pack supplies',
   next_gold_gone: 'Tip: sell loot or pack supplies',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
-  next_outgrown: 'Tip: Hunts → pick a Recommended ground',
+  next_outgrown: 'Tip: take a party to the Sewer',
   /* gold_out with food or drink in the bag that no slot of the bar uses (after-hunt.js spareSupplyOf): {item} its name. */
   next_bar: 'Tip: put {item} on the bar',
 

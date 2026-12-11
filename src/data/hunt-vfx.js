@@ -157,6 +157,12 @@ export const DEATH_FX = row({
    does (gold, `scale` times a hit's size, a `popMs` pop to `pop` and back). The engine names no crit; the share is the tell. */
 export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
 
+/* THE SCREEN'S KICK (lane/visual-alive-1211, Tyler's visual program item 3, impact): a heavy blow (HIT_WEIGHT) on the viewed
+   hero jolts the World `taken` art px, one the viewed hero deals `dealt`, along `steps` (one per `stepMs`), dying out over
+   `lifeMs`. Whole art px only, so a pixel never lands between two; reduced motion shows none. */
+export const SCREEN_KICK = row({ taken: 2, dealt: 1, stepMs: 40, lifeMs: 200,
+  steps: Object.freeze([[1, 0], [-1, 1], [1, -1], [-1, 0], [0, 1]].map((q) => Object.freeze(q))) });
+
 /* WHAT FLIES OFF A LANDED BLOW: `n` single pixels thrown from the chest, out `reach` art px over `lifeMs` and falling `drop`,
    in the palette tone (--world-chip-*) of the blow's element, else of who was struck (a monster bleeds, a hero's armor sparks). */
 export const IMPACT_CHIPS = row({

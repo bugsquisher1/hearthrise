@@ -4356,6 +4356,9 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   ends above the bar: at 922x423 (274 px) the list keeps a 17 px sliver, at 812x375 (226 px) none and the card is cut under its quote;
   nothing can start there ("Leave the hunt first" reads), but nothing can be browsed either.
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): a recruit's tally card offers Take while the asked heroes hunt, and the refusal is silent.**
+  FIXED 2026-12-11 (backend-architect, lane/tally-own-take): own heroes get no card (a standing take, No thanks only); another player's
+  card lists the server's reason NOW (1199 hr_tally_party_view, hr_tally_blocker) and its Take is held (off) while it says one, a Take
+  answers only heroes free to take it, and any refusal on a merged line is said (tests: tally-party TP-15, party-ui AL-TALLY-HELD).
   P3, owner: lane/tally-own-take (tally-asks.js and the ask SQL). Repro (922x423): a party of four hunts The Sewer; view the leader, Leave;
   Tamsin's tally, Take Gray Wolf Pups; Hunts, Rejoin. The card reads "Wrenna took Gray Wolf Pups… Should Fenn, Liss and Tobin take it too?
   (Tamsin's board is in town)" and still offers Take; a press sends hr_tally_ask_answer, the server answers {"ok":false,"error":
@@ -4382,7 +4385,8 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   criers speak in Global) (owner: game-designer). (b) Shop, Services, 922x423: "Blocks to buy daily" Off, 1, 2 are 39, 25 and 27 px
   wide side by side, on a setting that buys a 2 h block every day (owner: lane/away-card-reads, Services styles). (c) P4: Tamsin's board
   at 922x423, "Level 5 · 0.25–0.5 h (0.25 h party)" (.ht-row-lvl, nowrap, x 535 to 716) runs under the reward box (x 708 to 740)
-  (owner: lane/tally-own-take). (d) "Bless all" touching the Temper head is qa-mid (f), seen at 922x423 too.
+  (owner: lane/tally-own-take; FIXED 2026-12-11 there: each piece of the Level line unbroken, the wrap at its dot, tally-window TW-21).
+  (d) "Bless all" touching the Temper head is qa-mid (f), seen at 922x423 too.
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): small reads and presses, P4.** Presses under 40 px, measured at 922x423 with a mouse: Town
   and Home 56x30, DPS and HPS 97x30, the Party panel's Remove 47x35, "The rest hunt on" 84x38, "All come home" 78x38, Leave party 86x30
   and Disband 69x30, Analyzer rows 30, a hunt's enemy links 98x23, the Book's links 28, Chat's link buttons 32, the summary's Back in town

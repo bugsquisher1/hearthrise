@@ -4,6 +4,11 @@ _Important things agents learn about the codebase, game, or constraints. Append 
 
 ---
 
+## 2026-12-11 · systems-engineer (lane/tower-trait-reads) · shooting Storage or the Market on a fresh local-world hero
+- **DISCOVERY:** (1) A hero just made sees four top-bar windows (the Path, `src/session/path-sections.js`): the T and M keys open nothing, so a shot walk waits out its timeout. (2) The replayed chain keeps the Weighhouse closed (`hr_market_config.enabled` false: Browse hides its search) and `hr_market_listing_gate` refuses a listing below `min_level` 10 (`market_locked`). (3) The 2026-12-10 entry's action for Systems (below) is done: the Lab unions `fixedTraitsOf` per seat (`tools/balance-sim/worn-traits.mjs`).
+- **AFFECTED:** any `tools/qa/local-world.mjs` walk past the first screens (visual gates, QA shots).
+- **REQUIRED ACTION:** In the throwaway world only: `update public.player_state set client_state = client_state || '{"showEveryWindow":{"on":true,"at":1}}'` (the player's own Settings switch) before a reload, and `update public.hr_market_config set enabled = true, min_level = 1` before seeding a listing.
+
 ## 2026-12-10 · game-designer (lane/d-tower-chests) · on a scale ground a +skill only aims, and the Lab never wears a plain item's fixed Trait
 - **DISCOVERY:** (1) `combat.js` reads a weapon's +skill for accuracy only once the step pipeline sets the amount (any hunt with a stance on a ground with a refLevel), so a +skill weapon measures within noise of its twin: the Tower's +1 to +4 was +0.0 to 0.7% of its wearer's damage. (2) A Trait plays only with a stance (`amount.js stepsOn` reads `dangerOn(world)`): a Lab or test hunt with no `risk` plays the old chain and every Trait reads 0, silently. (3) `tools/balance-sim/cell.mjs` hands a seat only `cell.traitsBySeat`, never the Traits its worn plain items always carry (the server unions `hr_piece_fixed` in `hr_worn_traits_of`), so a kit wearing a Tower weapon or the Barrow-King's Mantle under-reads.
 - **AFFECTED:** every balance read of a +skill item or a fixed-Trait item; `tools/balance-sim`, `tools/balance-program/grid-kit.mjs` BIS kits.
@@ -4294,8 +4299,97 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   667x340 Market is not the empty one"; alone exit 0. Cause: tests/alpha-windows-frame.mjs opens the Market, sleeps a fixed 400 ms,
   then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
   instead of the fixed sleep, then run the CLIPPED read.
-- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
+- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** FIXED 2026-12-11 (asset-director, lane/swing-diagonals: berserker sw, dawnward se; HANDOFFS has what is left). P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
 - **2026-12-11 art-director (lane/visual-type): tower-window TW-12 "CONTROL: no end card" went red once in the guards-for pool at 100% CPU, exit 0 alone.** P3,
   owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
   returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
   CONTROL line, or wait on the button as long as the rest of the file waits (8 s).
+- **2026-12-11 qa-engineer (lane/qa-late-1211, local world on set/v0.3.8 b279bbc8da, one account, four heroes, Level 1 to 40 in 10 game
+  days, read from the screen; all four read "→ 40" on the away card and hold Level 40 XP on the server): the v0.3.8 items and the late game.** Info, nothing above P3 found. Held when played, reloaded and played
+  again: Leave takes out only its hero (7 Leaves, the rest hunted on, town at 5.6 to 6.8 s after "Leaving in 4s", Rejoin works); 292
+  Storage Cooked Shrimp read 73, 73, 223 (150 + 73), 221 on the four town bars and the party start drew exactly that; Tamsin's board
+  lists Pups, Gray Wolves, Briarcoats in that order; a leader's Take (Pups, Turncoats) and Carry on's Glade Poachers (4 days, one
+  ledger instant) took for all four; Wear upgrades dressed all four at the Tower door and the Hunts door (company_wear rows, practice
+  and Bronze gear to Iron, a Palisade Sword moved from Hollis's bag to Wren); 28 Tower weapons carry their key's rank in hr_piece_fixed
+  (Bronze 1, Silver 2, Gold and Platinum 3, no miss) and a Bronze Key gave "Palisade Sword · Sword +1 · Worrier I"; names and floats are
+  pixel type and floats stacked in two 3x frames; no unit on, pathing through or cutting the corner of a blocked tile (server samples:
+  Wickstead 2,275 units and 223 path steps, Coppercap 12,142 and 496). Late game: Floor 40 at Level 16 in 11 min, 8 Bronze Keys opened (1 weapon, 1 Signature); Steady fell back 12+ times
+  a day for 5 days with no death (lowest 5%, Wren, Walking Vine and Spore Cloud); Careful fell back 12+ times in Coppercap at Level 20
+  (lowest 44%); Bold killed Wren in Coppercap at Level 20 after 28 s and the card ("Death cost: 75,517 Level XP, 4,209 Defense XP and
+  939 Melee XP · Level 20 to Level 19") equals the ledger's death_xp row (the Hunts window had said "about −75,511"). Not played: the
+  drink half of the Storage share (no drink without a farm and a press; party-storage-draw PD-BOTH exit 0), the coach card ladder on Go
+  on alone (tally-ladder exit 0), a facing turn by eye (hunt-scene SC-35 exit 0), and the Catacombs door: hr_catacomb_section returns
+  null while hr_feature_on('unmarked_catacombs') is off, so the Tower window has no Catacombs tab.
+- **2026-12-11 qa-engineer (lane/qa-late-1211): a fresh party's first Take still asks the recruits.** P3, known (qa-mid-1211's server
+  half, owner backend-architect, lane/tally-own-take in flight). Reproduced on v0.3.8: fresh account, Mill Cellar to Level 5, recruit
+  3, the leader takes Gray Wolves at Tamsin's board: hero_tally_asks rows for slots 1 to 3 with reason weight_needed, three cards "Hollis
+  took Gray Wolves ... Take it too?", and after Wren answered, Ilse's and Corin's asks were re-raised from slot 1 and slot 2. Once each
+  had answered one card, every later leader Take took for all four at the same instant.
+- **2026-12-11 qa-engineer (lane/qa-late-1211): no one press moves or ends a party hunt.** P3, owner: game-designer. Repro: the party
+  hunts The Sewer, Hunts window, Wickstead: "Enter with party" is off ("Party still hunting The Sewer"); a Risk change waits ("Risk saved:
+  Bold (from next hunt)"). Moving four heroes took four tab switches and four Leave presses each time (Sewer to Wickstead, Careful to
+  Bold in Coppercap, Bold back home). The end card already has "Hunt again, all four"; a party move or a "Leave, all four" is the same
+  press the other way.
+- **2026-12-11 qa-engineer (lane/qa-late-1211): small reads, P4.** (a) Floats draw over name plates (owner: art-director, scene.js):
+  in a four-hero Coppercap fight at 3x, "16" covered the H of "Hollis" and "Power Strike" with "15" covered "Corin"; the floats
+  themselves did not touch. (b) The Tower Chest tab reads "Bronze · Held: 1" (this hero's) beside "Keys held 4 / 120" (all four
+  heroes'), the qa-mid (d) class (owner: lane/away-card-reads). (c) Hunt summary per-hero counts carry no unit beside a Level column:
+  "Sell junk for 7,803 gp · Hollis 18 · Wren 16 · Ilse 16 · Corin 17" with all four at Level 16, "Equip 18 better pieces · Wren 5 ·
+  Hollis 3 · Ilse 5 · Corin 5" (owner: art-director). (d) The same summary's "Lowest health 44%" is the viewed hero's and "Fell back 12+
+  times (last Wren at 28%)" the party's, side by side with no scope word.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211, local world on set/v0.3.8 1cac5362be, one account, four heroes, Level 1 to 11, played blind at 922x423, 844x390 and 667x375 touch): the Work sheet's list had no room on a phone.** P2, FIXED in this lane.
+  Repro: Work, Jobs tab, in town: the jobs list kept 20 px at 667x375, 35 px at 844x390 and 68 px at 922x423 (rows are 45 px), and 0 px in
+  a hunt at 922x423 with the picked job's card cut by the sheet's foot; while a job ran its line read "Pull Turnips · Collect in…". Cause:
+  work.css's phone sheet stacked the tabs (48), the day line (56), an empty why line held by a no-break space (22), the categories and the
+  card over the list. Fix (work.css, phone query only): the why is the day line's second line inside its 44 px, the running line wraps to
+  two lines beside Collect and Stop, tighter gaps. The list now holds 48 to 72 px at 667x375, 81 to 87 at 844x390 and 90 (two whole jobs)
+  at 922x423; in a hunt the card fits and "Leave the hunt first" reads. Regression: tests/phone-touch.mjs PH-42 (a whole job under the card,
+  844x390 and 667x375 touch), red on the old work.css, and its mutant "PH-42 the day line and the why each keep a row over the jobs".
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): the Work sheet on a phone, still open.** P3, owner: art-director (work.css) with the game-designer
+  for which line gives way. (a) 667x375: the category strip cuts "Crafting" and hides "Runes" past the sheet's edge with no scroll cue
+  (overflow-x auto, scrollbar none). (b) Every phone size, after a first job: the idle day line holds the work left and the last job side
+  by side, each cut ("Town work left today: …" and "Last job: 2,044 Turnips in Storage …"), so the hours left are lost. (c) In a hunt the sheet
+  ends above the bar: at 922x423 (274 px) the list keeps a 17 px sliver, at 812x375 (226 px) none and the card is cut under its quote;
+  nothing can start there ("Leave the hunt first" reads), but nothing can be browsed either.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): a recruit's tally card offers Take while the asked heroes hunt, and the refusal is silent.**
+  P3, owner: lane/tally-own-take (tally-asks.js and the ask SQL). Repro (922x423): a party of four hunts The Sewer; view the leader, Leave;
+  Tamsin's tally, Take Gray Wolf Pups; Hunts, Rejoin. The card reads "Wrenna took Gray Wolf Pups… Should Fenn, Liss and Tobin take it too?
+  (Tamsin's board is in town)" and still offers Take; a press sends hr_tally_ask_answer, the server answers {"ok":false,"error":
+  "tally_in_town"}, and the button goes "Sending…" then back to Take with no words. The card should hold Take until they are in town, or say why.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): the hero strip on a phone.** P3, owner: art-director (the strip's CSS). (a) 667x375 in a
+  hunt with four heroes: Fenn's tab (x 320 to 364) lies under the window icon row, a press there lands on the icon, and Liss's is half
+  hidden; only Heroes reaches Fenn (PH-36 holds four tabs from 844x390 up). (b) Every phone size: recruit tabs are 44x38 icons with no
+  hunting or in-town mark (only the aria-label says it), so after the leader's Leave nothing on screen says the other three hunt on
+  without their healer.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): Storage tips are hover only.** P3, owner: systems-engineer (storage.js; item-tip.js is
+  lane/tower-trait-reads'). storage.js act shows the tip on mouseover alone; on touch a tap moves one and a hold asks the amount, so a phone
+  player cannot read a stack in Storage without moving it (the Bag window still opens it). Repro: 667x375 touch, Town, Storage, press a stack.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): the Tower on a phone.** (a) P3, owner art-director (hunt-topbar): at 667x375 the Tower's
+  hunt bar reads "THE …" for The Burning Tower (63 of 192 px) and "Floor 16" and "3:00 left" each wrap to two lines (PH-37 holds a
+  ground's name at 844x390 only). (b) P4, owner art-director (tower.css): the Climb tab's Start Floor select is 36 px tall and draws
+  "Floor1" at 922x423. (c) P4: the Tower sheet scrolls in two nested regions at 922x423 (its body 329 of 813 px, the climb stage 270 of
+  392), so a swipe on the stage moves the stage, not the sheet.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): a back-line hero's camera on a phone.** P3, owner: art-director (camera; the floats are
+  lane/away-card-reads'). Repro: 922x423, view a Staff healer at Distance 5 in The Sewer with a party of four: the fight is often off the
+  view or under the hunt bar, the Party panel and the action bar, and name plates ("Liss") and floats ("Cooked Shrimp", "Greater Mend")
+  are cut by the top strip and the hunt bar.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): words and money presses, P3 unless said.** (a) Settings, Interface: "Show tips: Coach cards
+  under the icons and criers' calls in Local chat" names a Local chat the game does not have (tabs Global, Party, System, Combat; the
+  criers speak in Global) (owner: game-designer). (b) Shop, Services, 922x423: "Blocks to buy daily" Off, 1, 2 are 39, 25 and 27 px
+  wide side by side, on a setting that buys a 2 h block every day (owner: lane/away-card-reads, Services styles). (c) P4: Tamsin's board
+  at 922x423, "Level 5 · 0.25–0.5 h (0.25 h party)" (.ht-row-lvl, nowrap, x 535 to 716) runs under the reward box (x 708 to 740)
+  (owner: lane/tally-own-take). (d) "Bless all" touching the Temper head is qa-mid (f), seen at 922x423 too.
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): small reads and presses, P4.** Presses under 40 px, measured at 922x423 with a mouse: Town
+  and Home 56x30, DPS and HPS 97x30, the Party panel's Remove 47x35, "The rest hunt on" 84x38, "All come home" 78x38, Leave party 86x30
+  and Disband 69x30, Analyzer rows 30, a hunt's enemy links 98x23, the Book's links 28, Chat's link buttons 32, the summary's Back in town
+  presses 36, Tally Abandon 69x36 (owner: art-director). Words (owner: game-designer): "Fixed green, colors kept for other outfits" over
+  a Staff hero's empty Pick colors, "Fires automatically, set when below", "Blocks damage up to 143% of Max Hit", "Sell all junk: keeps 1
+  Material stack (6 gp)", "Show the chat, small panel", "Tip: take a party to the Sewer" (colon-joined). Layout (owner: art-director):
+  hero creation at 922x423 hides "You start with 3,200 gold." and its Name field scrolls away with the weapon list; the Town menu shows
+  the hunt bar and the What next card through its items at 667x375 in a hunt; "Party of 3" stood a moment before "Party of 4" after the
+  third recruit; Hunt summary's head carries a check mark while the hunt runs; in a hunt the bag's foot (gold, Dispatch loot) is the
+  scroll's end (PH-35 pins it in town only).
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): tests/work-board-world.mjs (a manual walk) is stale.** P4, owner: qa-engineer. It exits 2
+  (HARNESS) on the base and on this lane alike: G on a brand-new hero opens no Work window (Work joins the Path after the party's first
+  10 minutes), so the walk never reaches WB-FIT, WB-KEEP or WB-PLAY. Repro: node tests/work-board-world.mjs. Fix: hunt the first 10
+  minutes in the walk, or open Work after Settings, Show every window.

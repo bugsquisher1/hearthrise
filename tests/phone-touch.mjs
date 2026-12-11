@@ -3226,7 +3226,7 @@ const MUTANTS = [
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
   ['PH-42 a strip past its edge has no more press', 'src/shell/windows/work-jobs.js', '  catsCue(pane);\n', ''],
   ['PH-42 no back press once the strip is scrolled', 'src/shell/windows/work-jobs.js', " prop(back, 'hidden', !(strip.scrollLeft > 1));", ''],
-  ['PH-42 the more press is a sliver', 'src/styles/work.css', 'min-width: 40px; min-height: 40px; padding: 0; background: var(--bg-1);', 'min-width: 16px; min-height: 40px; padding: 0; background: var(--bg-1);'],
+  ['PH-42 the more press is a sliver', 'src/styles/work.css', 'z-index: 1; min-width: 40px; min-height: 40px; padding: 0;', 'z-index: 1; min-width: 16px; min-height: 40px; padding: 0;'],
   ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }\n', ''],
   ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }\n', ''],
   ['PH-42 the last job cuts the work day', 'src/styles/work.css', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }\n', ''],

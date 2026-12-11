@@ -76,13 +76,12 @@
   .hs-win .hw-jobs-cats.hw-cats { display: flex; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .hs-win .hw-jobs-cat.hw-cat { flex: 1 0 auto; justify-content: center; min-height: 40px; padding: 0 8px; border-left: 0; border-bottom: 2px solid transparent; }
   .hs-win .hw-jobs-cat.hw-cat[aria-pressed="true"] { border-bottom-color: var(--gold); }
-  /* THE STRIP'S MORE PRESS (work-jobs.js catsCue): over the strip's right end while it runs past the edge, a gold arrow on the sheet's own ground,
-     a thumb's 40 px, gone once the strip's end is in view. Its back press stands over
+  /* THE STRIP'S MORE PRESS (work-jobs.js catsCue): over the strip's right end while it runs past the edge, an arrow in
+     the window's framed press (shell.css, tests/button-system.mjs), a thumb's 40 px, gone once the strip's end is in view. Its back press stands over
      the start once the strip is scrolled (over what scrolled away) */
   .hs-win .hw-jobs-board { position: relative; }
-  .hs-win .hw-jobs-cats-more { position: absolute; top: 0; right: 0; z-index: 1; min-width: 40px; min-height: 40px; padding: 0; background: var(--bg-1);
-    box-shadow: -2px 0 0 var(--steel-sep); color: var(--gold-2); font-family: var(--f-display); font-size: var(--t-h2); line-height: 1; }
-  .hs-win .hw-jobs-cats-more.is-back { right: auto; left: 0; box-shadow: 2px 0 0 var(--steel-sep); }
+  .hs-win .hw-jobs-cats-more { position: absolute; top: 0; right: 0; z-index: 1; min-width: 40px; min-height: 40px; padding: 0; font-size: var(--t-h2); line-height: 1; }
+  .hs-win .hw-jobs-cats-more.is-back { right: auto; left: 0; }
   .hs-win .hw-jobs-cats-more[hidden] { display: none; }
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */

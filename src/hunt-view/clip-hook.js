@@ -25,8 +25,9 @@
 //   H7 ONE FACING A CLIP (art director 2026-12-11): a one-shot reads its facing at the instant of the event
 //      that caused it (heldAt: a swing, a cast or a skill at its blow; a flinch where its blow landed) and
 //      keeps it to its last frame, so a foe walking across an octant line never turns it mid-clip. Its
-//      strike frame meets the foe where the blow lands. A strike on several foes at once (a ring) faces
-//      the first of them throughout. Walks, idles and the guard stance follow the foe.
+//      strike frame meets the foe where the blow lands. A strike on several foes at once (a ring) keeps
+//      the swing it wound up as, the first foe unless another's wind-up began sooner. Walks, idles and
+//      the guard stance follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 

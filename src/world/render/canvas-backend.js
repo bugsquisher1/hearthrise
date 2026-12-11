@@ -528,8 +528,7 @@ export function createCanvasBackend(o) {
     followAt = ft;
     return kicked(cam === fv.cam ? fv : viewAt(cam, W / z, H / z, z, T, cleanInset(ins)), state.kick);
   }
-  /* THE SCREEN'S KICK (hunt-view/combat-juice.js kickOf): the World's one copy to the screen moves whole art px (x z, so a
-     whole number of device px); the camera (lastCam) never moves with it, and a tile of overscan covers the edge it bares */
+  /* THE SCREEN'S KICK (combat-juice.js kickOf): the World's copy moves whole art px (x z); the camera (lastCam) stays, overscan covers the edge */
   function kicked(fv, k) {
     if (!k || (!k.x && !k.y)) return fv;
     return Object.assign({}, fv, { plan: Object.assign({}, fv.plan, { dx: fv.plan.dx + k.x * z, dy: fv.plan.dy + k.y * z }) });

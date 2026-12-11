@@ -21,7 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_KINDS } from '../../data/alerts.js';
 import { summaryOf } from '../command-model.js';
-import { alertShown, setAlertShown } from '../alerts.js';
+import { alertShown, setAlertShown } from '../alert-prefs.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { PARTY } from '../../data/party.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';

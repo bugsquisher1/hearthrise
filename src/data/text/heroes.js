@@ -17,6 +17,8 @@ export const HEROES_TEXT = Object.freeze({
     other: 'New titles for {name}: {title} +{count} more · Claim in Character → Titles' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
   title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
+  /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
+  slot_name: 'Character {n}',
   /* The phone's routes. */
   icons_head: 'What the icons open',
   character_list: 'Character list',

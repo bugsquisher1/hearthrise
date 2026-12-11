@@ -30,7 +30,7 @@ const askWeightOf = (cs) => preferredWeight((tallyOf(cs) || {}).weight, equipmen
  * refusal holds back (tallyAskText). A missing weight is no reason once one suits: the card's Take sets it (answerTallyAsk).
  */
 export function tallyAskLines(cs) {
-  const hero = (cs && nameOf(cs)) || (cs && Number.isInteger(cs.slot) ? t('tally.ask_hero_n', { n: cs.slot + 1 }) : '');
+  const hero = (cs && nameOf(cs)) || (cs && Number.isInteger(cs.slot) ? t('heroes.slot_name', { n: cs.slot + 1 }) : '');
   const asks = (tallyPartyOf(cs) || { asks: [] }).asks, suits = asks.some((k) => k.reason === 'weight_needed') && !!askWeightOf(cs);
   return asks.map((k) => {
     const words = { who: k.from || t('tally.ask_someone'), task: countsWords(k.task, huntName(k.hunt)) };

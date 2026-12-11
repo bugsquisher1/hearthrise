@@ -4299,3 +4299,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
   returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
   CONTROL line, or wait on the button as long as the rest of the file waits (8 s).
+- **2026-12-11 backend-architect (lane/tally-own-take): the qa-mid tally cards, server half, STAGED.** 1199-tally-own-take.sql (S-93)
+  closes qa-mid (2)'s server half and the second own hero's card: the first take owns a card (never re-worded or re-timed), an own hero
+  that can't take it yet keeps a standing take with no clock that lands at its next start or a freed place, and the server picks and
+  keeps the armor weight (1198 hr_role_weights). The client's answerTallyAsk weight step is gone (AL-TALLY-WEIGHT, AL-TALLY-OWN).

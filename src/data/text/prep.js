@@ -172,6 +172,8 @@ export const PREP_TEXT = Object.freeze({
   /* How long the gold lasts (readiness.js): the gold, and the analyzer's supply spend an hour on the running hunt or, in town, the last one. */
   /* BEFORE YOU GO's own lines (src/shell/hunt-go.js). {left} "2 h 5 min"; {gold} "500 gp"; {setup} a setup's name. */
   go_bare_food: 'HP returns only between fights',
+  /* the store buys the food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2) */
+  go_cook: 'Cook {n} {item} in Work',
   go_bare_drink: 'Mana returns only between fights',
   go_no_cast: 'Nothing to cast',
   go_no_tamsin: 'Tamsin tasks count elsewhere: {counts}',

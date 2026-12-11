@@ -27,6 +27,10 @@
 //         caps and the other three under Details): a hero at a job a row of the jobs table, in slot order, its job, what it made (the server's
 //         result) or its time left, and its trade XP (a job pays no Level XP); the head is one span for the whole party ("Away 24 h 1 min"),
 //         the shortest when they differ by a minute or more (the player's own absence)
+//   RC-13 RAW FOOD A COOK JOB TAKES, WHILE THE BAR BUYS THE STORE'S (critic audit 2026-12-11 P1-2: the starting Cooked Shrimp ran out, the
+//         bar bought Salted Shrimp all night, 292 Raw Shrimp sat in the bag and nothing said so): the card stands a line "Bar buys Salted
+//         Shrimp · Cook 292 Raw Shrimp", its press Work on the job the catalogue names (src/shell/cook-next.js); Before you go's food line says
+//         the same; own food on the bar, own food idle beside it, raw short of one try or no store food on the bar: no line
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -38,6 +42,10 @@ import { ALERT_INDEX } from '../src/data/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
 import { renderAway, leadOf, oneSpanOf } from '../src/shell/windows/away.js';
+import { cookNextOf, cookLink } from '../src/shell/cook-next.js';
+import { supplyWords } from '../src/shell/hunt-go.js';
+import { settingsOf } from '../src/session/hunt-sections.js';
+import { jobRecipes } from '../src/core/trades.js';
 
 let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
@@ -201,6 +209,35 @@ const hero = (slot, o = {}) => {
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
   check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',
     'one head for the party: the span they share (stamps one pace apart are one), else the player\'s own, the shortest');
+}
+
+/* RC-13 */
+{
+  const slot = (id) => ({ action: { type: 'consume', id }, conditions: [], join: 'and', usable: true });
+  const bar = (ids) => ({ preset: 0, presets: [], slots: ids.map(slot), store: [{ id: 'salted_shrimp', kind: 'heal', heals: 72, price: 4 }] });
+  const heroAt = (inv, ids = ['cooked_shrimp', 'salted_shrimp']) => {
+    const sec = { hunt_settings: bar(ids), inventory: inv, bank: {}, now: '2026-12-07T10:00:00.000Z' };
+    return { slot: 0, read: (k) => sec[k], record: { residue: {} }, serverNow: () => Date.parse('2026-12-07T10:00:00.000Z') };
+  };
+  const cook = jobRecipes().find((r) => r.trade === 'cooking' && r.face === 'cooked_shrimp' && r.inputs.shrimp > 0);
+  check('RC-13', !!cook, 'CONTROL: the catalogue has a Cook job that turns Raw Shrimp into Cooked Shrimp (' + (cook && cook.id) + ')');
+  const out = heroAt({ shrimp: 292 }), next = cookNextOf(out);
+  check('RC-13', !!next && next.job === cook.id && next.raw === 'shrimp' && next.n === 292 && next.store === 'salted_shrimp',
+    'the bar buys Salted Shrimp, 292 Raw Shrimp in the bag: Cook that job (' + JSON.stringify(next) + ')');
+  const link = next ? cookLink(next) : null;
+  check('RC-13', !!link && link.words === 'Cook 292 Raw Shrimp' && link.target && link.target.win === 'skills-trade' && link.target.find === cook.id,
+    'its press reads Cook 292 Raw Shrimp and opens Work on the job (' + JSON.stringify(link) + ')');
+  check('RC-13', t('hud.food_cook_why', { item: 'Salted Shrimp' }) === 'Bar buys Salted Shrimp', 'the line it stands on names what the bar buys');
+  check('RC-13', cookNextOf(heroAt({ shrimp: 292, cooked_shrimp: 5 })) === null, 'own food left on the bar: no line');
+  check('RC-13', cookNextOf(heroAt({ shrimp: 292, cooked_shrimp: 5 }, ['salted_shrimp'])) === null, 'own food idle beside the bar (its own put-on-the-bar line): no line');
+  check('RC-13', cookNextOf(heroAt({ shrimp: cook.inputs.shrimp - 1 })) === null || cook.inputs.shrimp === 1, 'raw short of one try: no line');
+  check('RC-13', cookNextOf(heroAt({ shrimp: 292 }, ['cooked_shrimp'])) === null, 'no store food on the bar: no line');
+  check('RC-13', cookNextOf(heroAt({})) === null, 'no raw food: no line');
+  const html = renderAway();
+  check('RC-13', /class="haway-cook" hidden><span><\/span><button type="button" class="hh-tool is-link" data-hs-act="away-cook">/.test(html)
+    && html.indexOf('haway-cook') < html.indexOf('haway-each'), 'the card holds the Cook line and its press above Details');
+  const food = supplyWords(settingsOf(out), out, [{ id: 'shrimp', qty: 292 }]).lines.find((l) => l.id === 'food');
+  check('RC-13', !!food && food.cook === cook.id && /Salted Shrimp \(4 gp\)\. Cook 292 Raw Shrimp in Work$/.test(food.text), 'Before you go\'s food line says it too (' + (food && food.text) + ')');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

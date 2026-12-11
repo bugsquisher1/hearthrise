@@ -97,12 +97,6 @@ export function createClipHook(o) {
     swings.set(key, v);
     return v;
   }
-  /* sprite id -> how long its flinch runs (ms), 0 without one: read once from the book (H7) */
-  const flinches = new Map();
-  function flinchMs(id) {
-    if (!flinches.has(id)) { const c = clipOf(id, 'hit'); flinches.set(id, c ? spanOf(book, id, c, 'hit') : 0); }
-    return flinches.get(id);
-  }
   /* A swing's clip window [start, end) for sprite `id`: its wind-up ends on the blow. */
   function windowOf(id, x) {
     const s = swingOf(id, x.seq || null);
@@ -161,8 +155,8 @@ export function createClipHook(o) {
      */
     heldAt(u, id, now, act) {
       if (act) return act.at;
-      const h = struck.get(u);
-      return h && now >= h.at && now < h.at + flinchMs(id) ? h.at : null;
+      const h = struck.get(u), c = h && now >= h.at && clipOf(id, 'hit');
+      return c && now < h.at + spanOf(book, id, c, 'hit') ? h.at : null;
     },
     /** The last unit `u` acted on (it keeps facing it between swings), or undefined. */
     last: (u) => faced.get(u),

@@ -13,6 +13,9 @@
 //   DC-8 the top bar's depth sits in its own quiet mark (.ht-mark, the body face), never inside the ground's Cinzel name
 //   DC-12 a saved Risk says "from next hunt" only while the hero is hunting (audit 2026-11-30 P4-c)
 //   DC-14 the Risk pick stands in the Hunts page's foot with Enter, never below the scrolled page's fold (newcomer audit 2026-12-05)
+//   DC-15 a leader home while its own heroes hunt on: the saved Risk says "(from next hunt)" and the pick reads the party's hunt now
+//   DC-16 the leader's one press: another ground is Move party here, another Risk on the hunted ground is Restart on Bold, off while
+//        another account's seat hunts; the press sends one Leave per own hero out and reads them home (newcomer audit 2026-12-11 #3)
 //   DC-9 a plan with no Risk shows the server's default (Steady) pressed with its line, never "Pick a Risk"; the server's own stance wins
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Danger client - Risk pick and depth on the band"):
@@ -122,10 +125,10 @@ check('DC-8', /\.ht-mark \{[^}]*font-family: var\(--f-ui\)/.test(huntCss), 'the 
 // so the pick shows Steady pressed with Steady's line, never "Pick a Risk"; the server's own stance still wins
 const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,
   getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
-const pickOf = (danger) => {
+const pickOf = (danger, extra = {}) => {
   const btns = STANCE_IDS.map((id) => el({ 'data-risk': id })), note = el(), depth = el();
   const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
-  pane.patchStance({ querySelector: () => box }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false });
+  pane.patchStance({ querySelector: () => box }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
   return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']), note: note.textContent, depth: depth.textContent };
 };
 const none = pickOf({ risk: null, held: {}, playing: null });
@@ -152,6 +155,58 @@ check('DC-12', savedTown === 'Risk saved: Bold' && /from next hunt/.test(savedOu
 const notched = pickOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 590, step: 590 } });
 check('DC-13', notched.pressed.join() === 'steady' && / · Safer after a death, this hunt only · Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
   'the hunted ground reads the server current Risk and depth: ' + JSON.stringify(notched));
+
+// DC-15 / DC-16 (newcomer audit 2026-12-11 #3, played: a leader of four own heroes left the Sewer alone, picked Bold and read "Risk saved:
+// Bold", the only press was Rejoin and it went back on Steady; another ground read "Party still hunting The Sewer" with Enter off, four
+// tabs and four Leaves). Four own heroes (seat 0 leads) and, for the off case, a seat another account holds.
+const { partyOutOf, bringPartyHome } = await import('../src/session/party-home.js');
+const { moveOf } = await import('../src/shell/party-move.js');
+const PID = '0e1d2c3b-4a59-4687-9a6b-5c4d3e2f1a00';
+const partyOf = (heroes, foreign) => () => heroes.map((h) => ({ seat: h.seat, name: h.name, hunting: h.out })).concat(foreign ? [{ seat: 4, name: 'Odo', hunting: true }] : []);
+const heroOf = (seat, out, members) => {
+  const h = { seat, slot: seat, name: 'H' + seat, out, home: false, leaves: 0, loads: 0, status: 'ready' };
+  h.read = (k) => (k === 'party' ? { id: PID, hunt: M, leader_seat: 0, self_seat: seat, members: members() }
+    : k === 'hunt' ? { session_id: 's' + seat, hunt_id: M, ended: !h.out }
+    : k === 'danger' ? { risk: 'bold', held: {}, playing: h.out ? { hunt: M, from: 'steady', risk: 'steady', start: 590, step: 590 } : null }
+    : k === 'now' ? '2026-12-11T10:00:00Z' : undefined);
+  h.leaveAt = () => null;
+  h.leaveHunt = async () => { h.leaves++; h.home = true; return { ok: true }; };
+  h.load = async () => { h.loads++; if (h.home) h.out = false; return true; };
+  return h;
+};
+const companyOf = (foreign) => {
+  const heroes = [];
+  const members = () => partyOf(heroes, foreign)();
+  heroes.push(heroOf(0, false, members), heroOf(1, true, members), heroOf(2, true, members), heroOf(3, true, members));
+  return { heroes, acct: { characters: () => heroes } };
+};
+{
+  const { heroes, acct } = companyOf(false), lead = heroes[0], out = partyOutOf(acct, lead);
+  check('DC-15', !!out && out.own.length === 3 && out.others.length === 0 && out.risk === 'steady' && out.hunt === M, 'the leader reads its party out: ' + JSON.stringify(out && { own: out.own.length, risk: out.risk }));
+  const saved = pane.stanceSavedWords(dangerOf(lead), 'bold', out);
+  check('DC-15', saved === 'Risk saved: Bold (from next hunt)', 'a leader home beside its hunting party reads ' + JSON.stringify(saved));
+  const pick = (() => {
+    const btns = STANCE_IDS.map((id) => el({ 'data-risk': id })), note = el(), depth = el();
+    const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
+    pane.patchStance({ querySelector: () => box }, { character: lead }, { hunt: M, pending: false, follower: false, out });
+    return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-risk']).join(), note: note.textContent };
+  })();
+  check('DC-15', pick.pressed === 'steady' && / · Next hunt: Bold$/.test(pick.note), 'the pick reads the party\'s hunt now and the plan next: ' + JSON.stringify(pick));
+  const party = { isLeader: true, seats: [{}, {}, {}, {}] };
+  const restart = moveOf({ party, follower: false, out, hunt: M, risk: 'bold' });
+  const there = moveOf({ party, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });
+  check('DC-16', restart && restart.words === 'Restart on Bold' && restart.off === '' && there && there.words === 'Move party here' && there.off === ''
+    && moveOf({ party, follower: false, out, hunt: M, risk: 'steady' }) === null && moveOf({ party, follower: true, out, hunt: 'meadowbrook_thicket' }) === null,
+    'the leader\'s press reads ' + JSON.stringify([restart, there]));
+  const r = await bringPartyHome(acct, lead, { pause: async () => {}, tries: 3 });
+  check('DC-16', r.ok === true && heroes.map((h) => h.leaves).join() === '0,1,1,1' && heroes.every((h) => !h.out) && partyOutOf(acct, lead) === null,
+    'one press sends one Leave per own hero out and reads them home: ' + JSON.stringify([r, heroes.map((h) => h.leaves)]));
+}
+{
+  const { heroes, acct } = companyOf(true), out = partyOutOf(acct, heroes[0]);
+  const m = moveOf({ party: { isLeader: true }, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });
+  check('DC-16', !!m && /^Odo still hunting /.test(m.off), 'another account\'s seat out keeps the move off, named: ' + JSON.stringify(m));
+}
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');
 process.exit(fails ? 1 : 0);

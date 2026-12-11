@@ -9,6 +9,12 @@
 
 export const HUD_TEXT = Object.freeze({
   /* THE VITALS HUB. {rate} "0.6/s"; {level}, {next} Levels; {pct} a whole percent. */
+  /* THE HUD SETTINGS (src/shell/hud-settings.js). {name} a panel's label. */
+  hudset_note: 'Show, hide or fade any part of the screen.',
+  hudset_drag: 'Drag a panel title to move it.',
+  hudset_put_back: 'Put back',
+  hudset_put_back_label: 'Put the {name} back',
+  hudset_reset: 'Reset layout',
   hp: 'Health',
   hp_k: 'HP',
   hp_rate: 'Health regen per second',
@@ -30,9 +36,8 @@ export const HUD_TEXT = Object.freeze({
      hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */
   food_store: 'Food: {price}',
   food_n: 'Food ×{n}',
-  /* the socket's tooltip: {where} is where_hunt or where_bag */
+  /* the socket's tooltip: {where} is where_hunt or where_town */
   where_hunt: 'hunt bag',
-  where_bag: 'bag',
   where_town: 'bag and Storage',
   food_title: 'Food in {where}: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',

@@ -277,5 +277,5 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 3. The floor 40 Keeper falls | Every hero standing gets a Bronze Key (`tower_key_bronze`, `hr_tower_key_mint`: each landing a run clears) | Yes |
 | 4. Open it at the Hearth Chest | The Chest tab, Use (`great_hearth`). The key's tip says Sword Trait: Worrier I for a hero holding a sword. 16% a key, warmer each dry key, the opener's own type half the time (`src/data/chests.js`) | Yes |
 | 5. A weapon comes out | The loot line reads Palisade Sword, Sword +1 · Worrier I. Its card: Worrier I, +1.5% damage vs bleeding targets | Yes |
-| 6. Wear it | Iron's Level, 10 (`gear-tiers.js` MATERIAL_TIERS) | Yes |
+| 6. Wear it | Item Level 20, worn from Level 10 (`gear-steps.js` wearAhead 10), so a Level 15 hero wears it at once | Yes |
 | 7. Hunt beside an axe user | Rend and Gash bleed (`abilities.js`, dual_axe). The sword's blows on a bleeding monster land harder and name Worrier | Yes |

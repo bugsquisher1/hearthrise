@@ -250,8 +250,10 @@ const sell = (item, kind, basic, price) => Object.freeze({ offer: 'supply.' + it
 export const SHOP_ARMORY = Object.freeze({
   hoursPm: 1500,
   tier: 2,
-  /* one per weapon family (gear-tiers.js WEAPON_FAMILIES: sword, warhammer, bow, staff, wand, hatchets, crossbow) */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_wand', 'iron_hatchets', 'oak_crossbow']),
+  /* one per weapon family (gear-tiers.js WEAPON_FAMILIES: sword, warhammer, bow, staff, wand, crossbow). NOT YET the hatchets: the Iron
+     Hatchets' only plain drop is a Rare reveal (the Glade Poacher, one in about 25 hours) and the Shop never sells what a Rare reveals
+     (tests/hunt-core/drop-tables.mjs loot-structure). Handed to the drop lane: that row to `scarce` like its siblings, then one id here. */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_wand', 'oak_crossbow']),
 });
 /** An armory weapon's price: its hours of wage at its own item Level, as a list price (never typed). */
 export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);

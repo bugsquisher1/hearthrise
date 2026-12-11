@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodePNG, encodePNG, createImage, blit, scaleNearest } from './png.mjs';
+import { encodePNG, createImage, blit, scaleNearest } from './png.mjs';
+import { readPages, pageImage } from './build.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const [out, k, ...ids0] = process.argv.slice(2);
 // `--terrain`: the interior tile (1111) of every terrain of every atlas, 3 per row group, x2, with mean luma/sat printed.
@@ -13,8 +14,9 @@ if (ids0[0] === '--terrain') {
   for (const f of readdirSync(join(ROOT, 'assets/world')).filter((n) => /^atlas-.*\.json$/.test(n))) {
     const a = JSON.parse(readFileSync(join(ROOT, 'assets/world', f), 'utf8'));
     if (!a.terrain) continue;
-    const img = decodePNG(readFileSync(join(ROOT, 'assets/world', a.image)));
+    const pages = readPages(ROOT, a);   // a set on several pages: each terrain on its own page's sheet
     for (const [id, t] of Object.entries(a.terrain)) {
+      const img = pageImage(pages, t);
       const list = t.tiles['1111'] || Object.values(t.tiles)[0];
       const seen = new Set();
       for (const [x, y] of list) { const key = `${x},${y}`; if (seen.has(key) || seen.size >= 3) continue; seen.add(key); const c = createImage(32, 32); blit(c, img, x, y, 32, 32, 0, 0, false); tiles.push({ id: `${a.set}:${id}`, img: c }); }
@@ -40,7 +42,7 @@ const items = ids.map((s) => {
   const sp = a.sprites[id]; if (!sp) throw new Error(`no ${s}`);
   const an = sp.anims.idle || Object.values(sp.anims)[0];
   const [x, y] = (an.dirs.s || Object.values(an.dirs)[0])[0];
-  const img = decodePNG(readFileSync(join(ROOT, 'assets/world', a.image)));
+  const img = pageImage(readPages(ROOT, a), sp);
   const c = createImage(sp.frame[0], sp.frame[1]);
   blit(c, img, x, y, sp.frame[0], sp.frame[1], 0, 0, false);
   return scaleNearest(c, SET ? (Math.max(sp.frame[0], sp.frame[1]) <= 64 ? 2 : 1) : +k);

@@ -11,6 +11,8 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG, createImage, blit, scaleNearest } from './png.mjs';
+import { readPages, pageImage } from './build.mjs';
+import { sheetOf } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'art/review/style-audit');
@@ -83,8 +85,10 @@ const dir = join(ROOT, 'assets/world');
 const rows = [];
 for (const f of readdirSync(dir).filter((x) => /^atlas-.*\.json$/.test(x))) {
   const a = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-  const img = decodePNG(readFileSync(join(dir, a.image)));
+  /* a set on several pages (pack.mjs): each sprite is measured on its own page's sheet */
+  const pages = readPages(ROOT, a);
   for (const [id, s] of Object.entries(a.sprites)) {
+    const img = pageImage(pages, s);
     if (s.layer === 'fx' || /^(fx_|hearth_(burn|fire|flare))/.test(id)) continue;
     const idle = s.anims.idle || Object.values(s.anims)[0];
     const d = idle.dirs.s || Object.values(idle.dirs)[0];
@@ -92,7 +96,7 @@ for (const f of readdirSync(dir).filter((x) => /^atlas-.*\.json$/.test(x))) {
     const [x, y] = d[0];
     const m = measure(img, x, y, s.frame[0], s.frame[1]);
     if (!m) continue;
-    rows.push({ set: a.set, id, class: s.class, layer: s.layer, frame: s.frame, at: [x, y], placed: placedIn(id), ...m });
+    rows.push({ set: a.set, sheet: sheetOf(a.set, s.page), id, class: s.class, layer: s.layer, frame: s.frame, at: [x, y], placed: placedIn(id), ...m });
   }
 }
 
@@ -114,7 +118,7 @@ console.log(`${rows.length} sprites measured, ${ranked.length} placed; wrote ${O
 
 if (CROPS) {
   const atlasImg = {}; const get = (set) => (atlasImg[set] ||= decodePNG(readFileSync(join(dir, `atlas-${set}.png`))));
-  const crop = (r) => { const im = createImage(r.frame[0], r.frame[1]); blit(im, get(r.set), r.at[0], r.at[1], r.frame[0], r.frame[1], 0, 0, false); return im; };
+  const crop = (r) => { const im = createImage(r.frame[0], r.frame[1]); blit(im, get(r.sheet), r.at[0], r.at[1], r.frame[0], r.frame[1], 0, 0, false); return im; };
   const N = +(args[args.indexOf('--top') + 1] || 40);
   const sheet = (list, name, k = 3) => {
     const cell = 128 * 1, cols = 6, rowsN = Math.ceil(list.length / cols);

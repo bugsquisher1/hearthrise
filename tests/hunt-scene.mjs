@@ -97,7 +97,7 @@
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
 //         drops it; a hero the live view knows first is drawn, and an unnamed one wears no "Hero"
-//   SC-35 EVERY CLIP IS DRAWN FROM A SHEET ITS GROUND LOADS (lane/atlas-split 2026-12-06: the Glade's art spilled onto a second page):
+//   SC-36 EVERY CLIP IS DRAWN FROM A SHEET ITS GROUND LOADS (lane/atlas-split 2026-12-06: the Glade's art spilled onto a second page):
 //         on every hunting ground's map, every frame of every clip of every monster it spawns (and every hunt effect) is drawn from
 //         the sheet of its sprite's own page (art-budget.js sheetOf), that sheet is one the scene fetches (src/world/scene-sets.js),
 //         and the frame's rect lies inside that sheet. A paged sprite drawn from page 1, or a page the scene never fetches, is a
@@ -1152,7 +1152,7 @@ async function rules(M) {
     ok('SC-20', text(late, 2) === null, 'a member the prediction alone still runs goes when the screen reaches the server\'s word');
     ok('SC-20', text(late, 9) === '', 'a hero the live view knows first is drawn with no made-up name, got ' + text(late, 9));
   }
-  { // SC-35: every clip of a ground's monsters, and every effect, from its own page's sheet, a sheet the scene fetches, inside it
+  { // SC-36: every clip of a ground's monsters, and every effect, from its own page's sheet, a sheet the scene fetches, inside it
     const size = new Map(), home = new Map();
     for (const [set, m] of Object.entries(M.manifests)) {
       [m, ...(m.pages || [])].forEach((sheet, i) => size.set(M.AB.sheetOf(set, i + 1), sheet.size));
@@ -1182,15 +1182,15 @@ async function rules(M) {
         }
       }
     }
-    ok('SC-35', frames > 1000 && paged > 0, 'the rule read ' + frames + ' frames, ' + paged + ' of them on a later page: it must reach the paged grounds (the Glade)');
-    ok('SC-35', !bad.length, bad.length + ' clip frame(s) a ground cannot draw: ' + bad.slice(0, 4).join(' | '));
+    ok('SC-36', frames > 1000 && paged > 0, 'the rule read ' + frames + ' frames, ' + paged + ' of them on a later page: it must reach the paged grounds (the Glade)');
+    ok('SC-36', !bad.length, bad.length + ' clip frame(s) a ground cannot draw: ' + bad.slice(0, 4).join(' | '));
   }
   return fails;
 }
 
 const MUTANTS = [
-  ['a paged sprite is drawn from page 1 (SC-35)', 'src/world/core/book.js', 'home[id] = sheetOf(set, s.page);', 'home[id] = set;'],
-  ['a later page is never fetched for its scene (SC-35)', 'src/world/scene-sets.js', '  const note = (s) => { if (s) sets.add(s); return s; };', "  const note = (s) => { if (s) sets.add(s.split('.')[0]); return s; };"],
+  ['a paged sprite is drawn from page 1 (SC-36)', 'src/world/core/book.js', 'home[id] = sheetOf(set, s.page);', 'home[id] = set;'],
+  ['a later page is never fetched for its scene (SC-36)', 'src/world/scene-sets.js', '  const note = (s) => { if (s) sets.add(s); return s; };', "  const note = (s) => { if (s) sets.add(s.split('.')[0]); return s; };"],
   /* SC-20 (QA pass 10 F5: a member who left stood as "Hero" in the default outfit) */
   ['a member who left is drawn on (SC-20)', 'src/hunt-view/scene.js', '      if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11\n', ''],
   ['a member who left goes before the screen is there (SC-20)', 'src/hunt-view/scene.js', "    && shownAt >= read.poseAtMs && Array.from", '    && Array.from'],

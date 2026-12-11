@@ -728,6 +728,8 @@ async function selftest() {
     hole('a basic supply icon is missing', 'SITE-5', 'supply'),
     hole('an ability tile is missing', 'SITE-5', 'ability'),
     hole('an atlas file is missing', 'SITE-5', 'atlas'),
+    /* a set that outgrew one sheet (lane/atlas-split): its later page is asked for by its manifest, so a page left out is red */
+    ...[facts.atlas.find((p) => /\.\d+\.png$/.test(p))].map((page) => ['a later page of a paged atlas set is missing' + (page ? ': ' + page : ''), page && without(page), facts, undefined, 'SITE-5', page]),
     ['a module wires the painted item set back', grown(host, "\nimport { wiredIconMap } from '" + toArt + "';\n"), facts, undefined, 'SITE-6', 'wiredIconMap'],
     ['the item art switch is flipped to painted', { ...plan, read }, { ...facts, artSet: 'painted' }, undefined, 'SITE-6', 'ITEM_ART_SET'],
     ['the site is a byte over its budget', { ...plan, read }, facts, clean.bytes - 1, 'SITE-7', 'budget'],

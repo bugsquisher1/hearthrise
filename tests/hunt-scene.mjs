@@ -106,6 +106,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { withoutFacings } from './_art-without.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -209,14 +210,7 @@ const strip = (f) => JSON.stringify({ h: f.hero, u: f.units, fl: f.floats, fx: f
 
 /* The world with sprite `id`'s flinch taken off `faces`: the recoil (clip-hook.js H2) read on art that lacks one, whatever the atlas draws since. */
 function withoutFlinch(M, id, faces) {
-  const manifests = {};
-  for (const [set, m] of Object.entries(M.manifests)) {
-    const s = m.sprites && m.sprites[id];
-    if (!s || !s.anims.hit) { manifests[set] = m; continue; }
-    const dirs = Object.fromEntries(Object.entries(s.anims.hit.dirs).filter(([f]) => !faces.includes(f)));
-    const hit = Object.assign({}, s.anims.hit, { dirs });
-    manifests[set] = Object.assign({}, m, { sprites: Object.assign({}, m.sprites, { [id]: Object.assign({}, s, { anims: Object.assign({}, s.anims, { hit }) }) }) });
-  }
+  const manifests = withoutFacings(M.manifests, id, 'hit', faces);
   const book = M.B.createBook(manifests);
   const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || M.B.STUB_SPRITE });
   return Object.assign({}, M, { manifests, book, tables: Object.assign({}, M.tables, { sprites }) });

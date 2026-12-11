@@ -94,7 +94,7 @@ export function foodStockOf(bag, bank, set) {
 }
 
 /* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. */
-function storeFoodOf(settings) {
+export function storeFoodOf(settings) {
   if (!settings) return null;
   for (const s of settings.slots) {
     if (s.empty || s.enabled === false || s.action.type !== 'consume') continue;

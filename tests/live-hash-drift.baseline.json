@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 5174,
+  "replay_ms": 64532,
   "counts": {
     "tracked_names": 1307,
     "entries": 1104
@@ -25009,10 +25009,12 @@
       "sig": "hr_training_quote(p_user uuid, p_slot integer, p_skill text, p_place text)",
       "name": "hr_training_quote",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1201-defense-yard-rate.sql",
         "2027-04-16-combat-training.sql",
         "2027-04-23-training-gear.sql"
       ],
@@ -25023,20 +25025,23 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "96f6ff5050f6b80466ca802da5f1ec7c",
+        "md5": "d7cd10247f1c2995683a5cd6f00fff44",
         "norm_len": 2326,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1201-defense-yard-rate.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1201-defense-yard-rate.sql."
     },
     {
       "sig": "hr_training_section(p_user uuid, p_slot integer)",
       "name": "hr_training_section",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1201-defense-yard-rate.sql",
         "2027-04-16-combat-training.sql",
         "2027-04-23-training-gear.sql"
       ],
@@ -25047,11 +25052,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3dcb331da76367e7f571ccacb822f8ce",
-        "norm_len": 7668,
+        "md5": "a374917b622cc2d7e4995483a9bb70bb",
+        "norm_len": 7870,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1201-defense-yard-rate.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1201-defense-yard-rate.sql."
     },
     {
       "sig": "hr_training_start(p_slot integer, p_skill text, p_where text, p_fee_seen bigint, p_idem uuid)",
@@ -25080,10 +25086,12 @@
       "sig": "hr_training_window(p_user uuid, p_slot integer, p_hunt text, p_from timestamp with time zone, p_to timestamp with time zone, p_delta jsonb)",
       "name": "hr_training_window",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1201-defense-yard-rate.sql",
         "2027-04-16-combat-training.sql",
         "2027-04-23-training-gear.sql"
       ],
@@ -25094,11 +25102,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a18bad4f4a26d4243b4e2c6e712f0b5a",
-        "norm_len": 4530,
+        "md5": "c639a027c987c15afc34c24a23541a25",
+        "norm_len": 4582,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1201-defense-yard-rate.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1201-defense-yard-rate.sql."
     },
     {
       "sig": "hr_trait_buy(p_trait_id text, p_slot integer, p_idem uuid)",

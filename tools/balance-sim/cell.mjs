@@ -38,6 +38,8 @@ import { loadLines, skillsAt, restateSkills } from './skill-lines.mjs';
 import { sourceQuery } from '../lib/version-stamp.mjs';
 /* the sustain reads of a settled window, shared with the browser twin (tools/balance-lab/lab-core.mjs) */
 import { sustainTotals, noteSustainEvent, readSustainWindow, sustainSummary } from './sustain-reads.mjs';
+/* the worn Traits as the server projects them (a named piece's own with the pieces'), shared with the browser twin */
+import { seatTraitsOf } from './worn-traits.mjs';
 
 /* the settle's cut: 10 s alone, 30 s for a party (the tracked HP is re-anchored on the engine's at every cut; a
    party pays for every cut: about +40% an hour at 10 s, measured) */
@@ -83,6 +85,8 @@ export async function loadCellRunner(root) {
   const { START_BAR } = await import(u('src/data/start-kit.js'));
   const { startBarAt } = await import(u('src/core/store-food.js') + v);
   const { BAG_GUIDE_BY_HUNT } = await import(u('src/data/supplies.js'));
+  /* the Trait rows the engine reads (trait-rules.js imports them so): a named piece's own Traits, fixedTraitsOf */
+  const GS = await import(u('src/data/gear-steps.js'));
   const SB = await import(u('src/data/supply-basics.js'));
   const BL = await import(u('src/data/blessings.js'));
   const WG = await import(u('src/core/wage.js') + v);
@@ -203,6 +207,9 @@ export async function loadCellRunner(root) {
     const skillLv = (i, k) => (cell.startBySeat ? XP.skillLevelFromXp(k, (cell.startBySeat[i].skills || {})[k] || 0) : cell.skillsBySeat ? (cell.skillsBySeat[i] || {})[k] || 1 : levels[i]);
     const dress = (style, i) => (asPlayed ? { accessories: true, ammoSkill: skillLv(i, STYLES[style].role === 'ranger' ? 'ranged' : 'melee') } : {});
     const kits = seats ? seats.map((s, i) => (s.equipment ? { ...s.equipment } : gear.kitOf(s.style, levels[i], { ground: cell.ground, ...dress(s.style, i), ...(cell.gear || {}) }))) : party.map((s, i) => gear.kitOf(s, levels[i], { ground: cell.ground, ...dress(s, i), ...((cell.gearBySeat && cell.gearBySeat[i]) || cell.gear || {}) }));
+    /* THE WORN TRAITS (worn-traits.mjs, the server's hr_worn_traits_of): each seat's named pieces' Traits (a Tower chest weapon's one) with
+       the Traits its pieces carry (cell.traitsBySeat), less a piece Trait whose slot a named piece fills; null where a seat wears none */
+    const worn = kits.map((k, i) => seatTraitsOf(k, Array.isArray(cell.traitsBySeat) ? cell.traitsBySeat[i] : null, GS));
     const spends = (id) => !!id && ITEMS[id] && (ITEMS[id].ammoPerShot || 0) > 0;
     /* cell.addSlots { role: { after: ability id, slots: [slot] } }: slots a player added to the role's played bar, right after that ability's
        slot (the bar's end when it holds none): a what-if on the played hero, the rest of its bar as recorded (the tank rune spells' A/B). */
@@ -271,7 +278,7 @@ export async function loadCellRunner(root) {
       /* the damage taken by the blow's element (a dmg event's `element`, 'none' for a plain blow): the share a Ward's condition touches (21 section 3.2) */
       takenEl: {},
       /* THE WORN TRAITS (cell.traitsBySeat): the hero's blows, the blows at it and its heals, and on how many each Trait held (an event's `tr`) */
-      tr: { offense: 0, defense: 0, heal: 0, held: {} },
+      tr: { offense: 0, defense: 0, heal: 0, held: {}, worn: worn[i] || [] },
       /* the engine's sustain block summed over the cell (TALLY), the hunted ms whose regeneration the answer cannot close (a hunt that ended
          another way than a death in that window), and the party deaths this hero was short of mana at: { the waiting rule's action: n } */
       ...sustainTotals(TALLY) }));
@@ -544,9 +551,9 @@ export async function loadCellRunner(root) {
            weapon's blow and 17 section 3's rules, talent-rows.js lend; at full power, or at the price handed: lane/e5-borrowing), handed as
            play-ground.mjs opts.borrowed */
         if (Array.isArray(cell.borrowedBySeat)) opts.borrowed = (role, i) => cell.borrowedBySeat[i] || null;
-        /* cell.traitsBySeat [[{ id, rank }] | null]: the Traits each seat's pieces carry (tools/balance-program/trait-kits.mjs; the engine plays them,
-           src/core/hunt/trait-rules.js, dark in the game), handed as play-ground.mjs opts.traits */
-        if (Array.isArray(cell.traitsBySeat)) opts.traits = (role, i) => cell.traitsBySeat[i] || null;
+        /* the worn Traits (above): cell.traitsBySeat [[{ id, rank }] | null], the Traits each seat's pieces carry (tools/balance-program/
+           trait-kits.mjs), with every named piece's own, handed as play-ground.mjs opts.traits (the engine plays them, src/core/hunt/trait-rules.js) */
+        if (worn.some(Boolean)) opts.traits = (role, i) => worn[i];
         /* cell.signatureBySeat [Signature id | null]: the Signature each seat plays (src/data/signatures.js; the engine plays it,
            src/core/hunt/signature-rules.js, dark in the game), handed as play-ground.mjs opts.signature */
         if (Array.isArray(cell.signatureBySeat)) opts.signature = (role, i) => cell.signatureBySeat[i] || null;
@@ -648,9 +655,10 @@ export async function loadCellRunner(root) {
            cell (so seeds add), the hunted hours whose regeneration could not be closed, the party deaths this hero was short of mana at
            (by the waiting rule's action), and the close calls (encounters under 25% HP) as a count */
         sustain: sustainSummary(h, h.close, h.enc.length),
-        /* THE WORN TRAITS' HOLDS (cell.traitsBySeat): the events of each channel (its blows, the blows at it, its heals) and, by
-           'channel:traitId', how many of them each Trait held on, as totals over the cell (so seeds add): the census trait-kits.mjs reads */
-        ...(Array.isArray(cell.traitsBySeat) ? { traits: { worn: cell.traitsBySeat[H.indexOf(h)] || [], events: { offense: h.tr.offense, defense: h.tr.defense, heal: h.tr.heal }, held: h.tr.held } } : {}),
+        /* THE WORN TRAITS' HOLDS (cell.traitsBySeat): the list the engine was handed (`worn`, above), the events of each channel (its blows,
+           the blows at it, its heals) and, by 'channel:traitId', how many of them each Trait held on, as totals over the cell (so seeds add):
+           the census trait-kits.mjs reads */
+        ...(Array.isArray(cell.traitsBySeat) ? { traits: { worn: h.tr.worn, events: { offense: h.tr.offense, defense: h.tr.defense, heal: h.tr.heal }, held: h.tr.held } } : {}),
       };
     });
     const hours = P.hours || 1e-9;

@@ -4,6 +4,11 @@ _Important things agents learn about the codebase, game, or constraints. Append 
 
 ---
 
+## 2026-12-11 · systems-engineer (lane/tower-trait-reads) · shooting Storage or the Market on a fresh local-world hero
+- **DISCOVERY:** (1) A hero just made sees four top-bar windows (the Path, `src/session/path-sections.js`): the T and M keys open nothing, so a shot walk waits out its timeout. (2) The replayed chain keeps the Weighhouse closed (`hr_market_config.enabled` false: Browse hides its search) and `hr_market_listing_gate` refuses a listing below `min_level` 10 (`market_locked`). (3) The 2026-12-10 entry's action for Systems (below) is done: the Lab unions `fixedTraitsOf` per seat (`tools/balance-sim/worn-traits.mjs`).
+- **AFFECTED:** any `tools/qa/local-world.mjs` walk past the first screens (visual gates, QA shots).
+- **REQUIRED ACTION:** In the throwaway world only: `update public.player_state set client_state = client_state || '{"showEveryWindow":{"on":true,"at":1}}'` (the player's own Settings switch) before a reload, and `update public.hr_market_config set enabled = true, min_level = 1` before seeding a listing.
+
 ## 2026-12-10 · game-designer (lane/d-tower-chests) · on a scale ground a +skill only aims, and the Lab never wears a plain item's fixed Trait
 - **DISCOVERY:** (1) `combat.js` reads a weapon's +skill for accuracy only once the step pipeline sets the amount (any hunt with a stance on a ground with a refLevel), so a +skill weapon measures within noise of its twin: the Tower's +1 to +4 was +0.0 to 0.7% of its wearer's damage. (2) A Trait plays only with a stance (`amount.js stepsOn` reads `dangerOn(world)`): a Lab or test hunt with no `risk` plays the old chain and every Trait reads 0, silently. (3) `tools/balance-sim/cell.mjs` hands a seat only `cell.traitsBySeat`, never the Traits its worn plain items always carry (the server unions `hr_piece_fixed` in `hr_worn_traits_of`), so a kit wearing a Tower weapon or the Barrow-King's Mantle under-reads.
 - **AFFECTED:** every balance read of a +skill item or a fixed-Trait item; `tools/balance-sim`, `tools/balance-program/grid-kit.mjs` BIS kits.

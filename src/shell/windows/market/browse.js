@@ -17,6 +17,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -204,7 +205,8 @@ function patchPage(root, v) {
   if (!id) return;
   const ico = root.querySelector('.hw-mk-ico');
   if (ico.getAttribute('data-item') !== id) { attr(ico, 'data-item', id); ico.innerHTML = itemIconHtml(ctx.glyphs, id); }
-  text(root.querySelector('.hw-mk-name'), itemName(id));
+  /* its name, and a named piece's Trait (a Tower weapon: piece-words.js nameWithTraits); its row's hover card says what the Trait does */
+  text(root.querySelector('.hw-mk-name'), nameWithTraits(id));
   text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
   text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;
@@ -266,7 +268,10 @@ export function patchBrowse(v) {
       const on = sc.pick === s.id;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
-      text(li.querySelector('small'), withNeed(cs, s.id, rowWords(s, now)));
+      /* a named piece's Trait and rank lead the line under its name, which a narrow row cuts short (a Tower weapon: piece-words.js
+         traitWords), as the bag's picked line says them; its page names it whole */
+      const lead = traitWords(s.id);
+      text(li.querySelector('small'), (lead ? lead + ' · ' : '') + withNeed(cs, s.id, rowWords(s, now)));
     },
   });
   cls(pane, 'is-paged', sc.paged && !!sc.pick);

@@ -76,6 +76,9 @@ const OPEN_CASES = Object.freeze([
   ['mill_cellar', 1, [4, 4], 'the cellar\'s north-west corner', 4],
   ['millrace_sewer', 2, [33, 24], 'the channel room\'s corner pocket (six walls)', 3],
   ['coppercap_warrens', 3, [55, 36], 'the Coal Gallery\'s south-east corner (five walls)', 3],
+  /* lane/ring-dance: with one claim a tile the slime room's pull no longer walks him past better ground, so "he steps to the best tile in
+     reach even when it is worse than his own" is read here (it walks him out to room 51 and a box of 2) */
+  ['millrace_sewer', 2, [26, 32], 'the channel room, engaged by its wall (room 51)', 6],
 ]);
 
 const cases = {
@@ -328,6 +331,42 @@ const cases = {
     run(M, i2, 20, sc2(M, 1));
     return (d2.x !== 8 || d2.y !== 8) && k2.x === 8 && k2.y === 8 ? null : 'a Melee DPS standing on the tank\'s tile stayed: it is at ' + d2.x + ',' + d2.y + ', the tank at ' + k2.x + ',' + k2.y;
   },
+  /* ONE CLAIM A TILE (lane/ring-dance, movement.js): the tile a walker walks to is its own, whichever side it is on. One sub-step's choices,
+     a tank holding at 12,5 with a monster coming from 14,3 whose nearest slot is 13,4. (a) The Melee hero chasing it stops beside it, never
+     on 13,4 (its nearest tile beside the monster from 12,4); (b) a monster never takes the slot a hero walks to, (c) nor the slot another
+     monster walks to, (d) nor, queued round a full ring, the queue tile another walks to. Before it each took the other's tile, and the
+     one that arrived second turned to the tile the first had left (the fixture hall's named add and its Melee hero, ring-dance.mjs). */
+  'one-claim-a-tile': (M) => {
+    const tank = () => H(M, 1, 12, 5, 'tank', { chase: false });
+    const coming = () => E(M, 3, 0, 14, 3, 1, { hp: 9999, maxHp: 9999 });
+    const walking = (u, path) => Object.assign(u, { goal: path[path.length - 1], path, aiMs: 400 });
+    const at = (u, x, y) => !!u.goal && u.goal[0] === x && u.goal[1] === y;
+    let m = coming(); let d = H(M, 2, 12, 4, 'melee_dps', { tmode: 'nearest' });
+    const inst = fight(M, [tank(), d, m]);
+    place(M, inst);
+    if (!at(m, 13, 4)) return 'fixture: the monster coming in should walk to 13,4, it walks to ' + JSON.stringify(m.goal);
+    if (d.target !== 3 || !d.goal || Math.max(Math.abs(d.goal[0] - 14), Math.abs(d.goal[1] - 3)) !== 1) return 'fixture: the Melee hero should walk beside the monster, its goal ' + JSON.stringify(d.goal);
+    if (at(d, 13, 4)) return '(a) the Melee hero chasing the monster chose 13,4, the slot the monster is walking to';
+    /* ...and a tile search (a ranged spot, a kite) lists what standable answers, tile for tile: never 13,4 while the monster walks there */
+    const listed = M.movement.candidateTiles(inst, d, 0, 13, 4, 1).map(String);
+    const plain = []; for (let y = 3; y <= 5; y++) for (let x = 12; x <= 14; x++) if (M.movement.standable(inst, d, 0, x, y)) plain.push(x + ',' + y);
+    if (listed.includes('13,4') || listed.join(' ') !== plain.join(' ')) return '(a) a tile search lists ' + listed.join(' ') + ', standable answers ' + plain.join(' ');
+    m = coming(); d = walking(H(M, 2, 12, 3, 'melee_dps', { tmode: 'nearest', target: 3 }), [[13, 4]]);
+    place(M, fight(M, [tank(), d, m]));
+    if (!m.goal || at(m, 13, 4)) return '(b) the monster took 13,4, the tile a hero walks to (goal ' + JSON.stringify(m.goal) + ')';
+    m = coming(); const a = walking(E(M, 4, 0, 14, 5, 1, { hp: 9999, maxHp: 9999 }), [[13, 4]]);
+    place(M, fight(M, [tank(), m, a]));
+    if (!m.goal || at(m, 13, 4)) return '(c) the monster took 13,4, the slot another monster walks to (goal ' + JSON.stringify(m.goal) + ')';
+    /* (d) a tank in the east room's north-west corner, his three slots held: the queue ring's nearest tile to 14,3 is 12,3 */
+    const ring = () => [H(M, 1, 10, 1, 'tank', { chase: false }), ...[[11, 1], [10, 2], [11, 2]].map(([x, y], i) => E(M, 4 + i, 0, x, y, 1, { hp: 9999, maxHp: 9999 }))];
+    m = coming(); let w = E(M, 7, 0, 17, 6, 1, { hp: 9999, maxHp: 9999 });
+    place(M, fight(M, [...ring(), m, w]));
+    if (!m.queued || !at(m, 12, 3)) return 'fixture: a full ring should queue the monster to 12,3, it walks to ' + JSON.stringify(m.goal) + (m.queued ? '' : ', not queued');
+    if (at(w, 12, 3)) return '(d) two queued monsters were sent to one queue tile, 12,3';
+    m = coming(); w = walking(E(M, 7, 0, 13, 5, 1, { hp: 9999, maxHp: 9999 }), [[12, 4], [12, 3]]);
+    place(M, fight(M, [...ring(), m, w]));
+    return m.queued && m.goal && !at(m, 12, 3) ? null : '(d) the queued monster took 12,3, the queue tile another walks to (goal ' + JSON.stringify(m.goal) + ')';
+  },
   /* RO-14 / RO-15 / a solo hunt is a party of one: per-role defaults; no Melee → the ranged kite; alone, follow is nearest. */
   'defaults-per-role': (M) => {
     const d = M.roles.defaultSettings;
@@ -483,10 +522,23 @@ const mutants = [
   { name: 'a step off is re-aimed every sub-step (QA #1)', case: 'kiter-walks-its-step-off-to-the-end',
     edits: [[R, '  if (walkingToSpot(h)) {\n    const [sx, sy] = h.spot;', '  if (false) {\n    const [sx, sy] = h.spot;']] },
   { name: 'a hero may stop on a tile another hero holds (QA #4)', case: 'melee-never-stops-on-a-hero',
-    edits: [['src/core/hunt/movement.js', 'const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(inst, hero, x, y);', 'const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y);'],
+    edits: [['src/core/hunt/movement.js', 'const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(inst, hero, x, y) || walkedTo(inst, hero, x, y);', 'const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y);'],
       ['src/core/hunt/movement.js', '  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));\n', '']] },
   { name: 'a melee hero beside its mark stands on a tile another hero holds (QA #4)', case: 'melee-never-stops-on-a-hero',
     edits: [[R, '  if (cheb(h, tgt) <= 1 && atRest(h) && !heroHolds(inst, h, h.x, h.y)) { clearGoal(h); return; }', '  if (cheb(h, tgt) <= 1 && atRest(h)) { clearGoal(h); return; }']] },
+  /* ONE CLAIM A TILE (lane/ring-dance): each door of the rule off alone */
+  { name: 'a hero may stop on the tile a monster walks to (the ring dance)', case: 'one-claim-a-tile',
+    edits: [['src/core/hunt/movement.js', ' || heroHolds(inst, hero, x, y) || walkedTo(inst, hero, x, y);', ' || heroHolds(inst, hero, x, y);']] },
+  { name: 'a tile search lists the tile a monster walks to', case: 'one-claim-a-tile',
+    edits: [['src/core/hunt/movement.js', '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v, hero)) out.push(v.goal);\n', '']] },
+  { name: 'a monster takes the slot another unit walks to', case: 'one-claim-a-tile',
+    edits: [[R, '      if ((o.mon && o.mon !== m) || o.heroes || walkedTo(inst, m, x, y)) continue;', '      if ((o.mon && o.mon !== m) || o.heroes) continue;']] },
+  { name: 'a claim is a hero\'s only: a monster\'s walk claims nothing', case: 'one-claim-a-tile',
+    edits: [['src/core/hunt/movement.js', '    if (v === u || !v.alive) continue;\n    const b = boundFor(v, u);', '    if (v === u || !v.alive || v.side === \'mon\') continue;\n    const b = boundFor(v, u);']] },
+  { name: 'a monster\'s walk binds the hero it comes for (the tank cannot plant)', case: 'tank-plants-on-open-ground',
+    edits: [['src/core/hunt/movement.js', ' && !(isMonster(v) && v.target === u.id) ? v.goal : null);', ' ? v.goal : null);']] },
+  { name: 'a queued monster takes the queue tile another walks to', case: 'one-claim-a-tile',
+    edits: [[R, '      return (o.mon && o.mon !== m) || o.heroes > 0 || walkedTo(inst, m, x, y) || !inArea(inst, m.pocket, x, y);', '      return (o.mon && o.mon !== m) || o.heroes > 0 || !inArea(inst, m.pocket, x, y);']] },
   { name: 'no Melee does not change chase', case: 'defaults-per-role', edits: [[R, '    chase: HUNT_ROLES[role].melee ? d.chase : (noMelee ? false : d.chase),', '    chase: d.chase,']] },
   { name: 'the party\'s defaults beat the player\'s own settings', case: 'settings-read-the-party-standing',
     edits: [[R, '  if (own && typeof own === \'object\') for (const k of SETTING_KEYS)', '  if (false) for (const k of SETTING_KEYS)']] },

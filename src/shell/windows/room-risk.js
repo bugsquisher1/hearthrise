@@ -29,8 +29,9 @@ const stanceName = (id) => t('hunts.stance_' + id);
 /** The lines, then one row: the pick with its name beside it and the panel's `press`, so the hall's head, its food line and its press stand in view
     together on a 423 px phone (PH-32). `label`: the ROOM's name for its pick ("Hall risk"), so it never reads as the ground's own Risk under Enter
     (fast-forward round 3, pass H: two rows both called Risk, and Bold pressed on the hall's left the ground on Steady). */
-export function riskHtml(press, label = t('hunts.head_stance')) {
-  return '<ul class="hw-before hw-room-die"></ul><div class="hw-room-row"><div class="hw-room-risk"><span class="hw-tiers is-on" role="group" aria-label="' + label + '"><b class="hw-risk-l">' + label + '</b><span class="hh-segs">'
+export function riskHtml(press, label) {
+  const named = label || t('hunts.head_stance');
+  return '<ul class="hw-before hw-room-die"></ul><div class="hw-room-row"><div class="hw-room-risk"><span class="hw-tiers is-on" role="group" aria-label="' + named + '"><b class="hw-risk-l">' + named + '</b><span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="room-risk" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
     + '</span></span><p class="hw-stance-note" role="status"></p></div>' + press + '</div>';
 }

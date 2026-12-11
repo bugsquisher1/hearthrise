@@ -13,7 +13,8 @@
 //   TP-1 ASK      A takes the Cellar task: C is asked (a card in its envelope's tally_party, read by the client reader and raised as a
 //                 Take / No thanks alert), A is not, C holds nothing until it answers; C's Take holds it and the card goes.
 //   TP-2 FOLLOW   B, set to "Auto-accept the party leader's choices", holds A's task with NO call of its own (the browser closed),
-//                 journalled via follow, and gets no card. A hero set to follow that is hunting gets the card with the reason.
+//                 journalled via follow, and gets no card. With no armor weight chosen it takes the next one in the weight that suits it
+//                 and keeps it (1199); a follower that cannot take it (a full tally) gets the card with the reason.
 //   TP-3 DECLINE  C's No thanks: the card goes, nothing is held, a second answer refuses ask_gone.
 //   TP-4 NON-LEAD C (not the leader) takes a task: A and B are asked, B is NOT auto-taken (it follows the leader only).
 //   TP-5 GONE     the party changes (the taker leaves): the card is gone from the section and its answer refuses ask_gone.
@@ -25,7 +26,8 @@
 //                 hr_party_lead_of names C: C's take only ASKS the follower B (a card naming C); A's take, the crown's, lands on B.
 //                 The window's leader seat is the one B follows. (CONFIRMED before the fix: C's take landed on B, A's only asked.)
 //   TP-8 HELD     a card stands for a task, then the hero holds that task through another door (the Start's entry take,
-//                 hr_tally_take_on_entry): the section lists no card a Take could only have refused already_held.
+//                 hr_tally_take_on_entry): the section lists no card a Take could only have refused already_held. The entry take clears
+//                 the row (1199), and a card a take in flight leaves after it (planted) is never listed either.
 //   THE NO IS REMEMBERED (1182-tally-decline-remembered.sql, lane/prep-bar-tally, 2026-12-07):
 //   TP-9 DECLINED C (no crown) takes a task, B says No thanks: the crown's take of it from its own card neither lands on B (who
 //                 follows the crown) nor asks B; C dropping it and taking it again does not ask B; a day on (the No 25 hours old) the
@@ -40,6 +42,15 @@
 //   TP-12 MID-ASK a No that lands between the ask's read and what it does next, planted at that door (one backend here): (a) at the
 //                 crown's follow take: the take re-reads it under B's lock and takes nothing; (b) between the ask's read and its card
 //                 upsert (B not following): the upsert leaves the No, no card is listed. tests/tally-party-race.mjs R5 races (b) on PG 17.
+//   TALLY-OWN-TAKE (1199-tally-own-take.sql, game-designer 2026-12-11):
+//   TP-13 OWN     one account's four heroes in one party (Mirela wears the crown); Tobin wears leather and chose no weight, Mirela is
+//                 hunting. Corwen takes Glade Poachers: Tobin holds it in Medium, kept and journalled (weight_set suits), with no card;
+//                 Mirela keeps ONE standing take naming Corwen (no Take: the client reads "It goes to Mirela on the next hunt."). Tobin
+//                 abandons it and takes it again:
+//                 her row still names Corwen at its first time (the first take owns it). 25 hours on, her hunt over, it is still listed
+//                 (no clock), and her next start lands it (via own, standing, by Corwen).
+//   TP-14 WEIGHT  the weight the server picks (hr_tally_weight_suits) is the client's rule (src/core/upgrade-pick.js preferredWeight) over
+//                 the real catalogue and role: chosen, else the most worn (a tie to the heavier), else the role's.
 //   The races (a leave or an answer at the leader's take) need two backends: tests/tally-party-race.mjs, PostgreSQL 17.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, rmSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
@@ -50,11 +61,15 @@ import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict, harnessFail } from './_mutant-verdict.mjs';
 
 const CELLAR = 'cellar_giant_rats';
+const GLADE = 'glade_poachers';
 const idem = () => crypto.randomUUID();
 
 /* The bodies 1182-tally-decline-remembered.sql restates, and the SEC-S84 lines (Security 2026-12-07) the mutants below take out. */
 const ASK_PARTY_FN = 'public.hr_tally_ask_party(uuid,integer,text)';
 const TAKE_FN = 'public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)';
+const BLOCKER_FN = 'public.hr_tally_blocker(uuid,integer,text,text,boolean)';
+const SUITS_FN = 'public.hr_tally_weight_suits(uuid,integer)';
+const ASK_LIVE_FN = 'public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)';
 const RECHECK = "  if not p_wait and exists (select 1 from public.hero_tally_asks d where d.user_id = p_user and d.slot = p_slot and d.task_id = p_task\n"
   + "                              and d.declined_at > now() - interval '24 hours') then\n    return jsonb_build_object('ok', false, 'error', 'declined'); end if;\n";
 const UPSERT_GUARDED = 'reason = excluded.reason, at = now()\n          where a.declined_at is null;';
@@ -115,9 +130,30 @@ export const MUTANTS = {
       'select l.user_id = p_user and l.slot = p_slot into v_is_lead from public.hr_party_lead_of(v_party) l;'] },
   follow_unsigned: { arm: 'TP-2', why: 'the follower\'s journal row does not say whose take landed on it',
     db: ['public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', "\n    || coalesce(p_by, '{}'::jsonb));", ');'] },
+  entry_keeps_card: { arm: 'TP-8', why: 'the entry take leaves the card\'s row of the task it took standing',
+    db: ['public.hr_tally_take_on_entry(uuid,integer,text)', '  delete from public.hero_tally_asks a where a.user_id = p_uid and a.slot = p_slot and a.task_id = v_t.task_id;\n', ''] },
   held_card_shown: { arm: 'TP-8', why: 'a card is listed for a task the hero already holds (its Take can only be refused already_held)',
     db: ['public.hr_tally_party_view(uuid,integer)',
       '\n           and not exists (select 1 from public.hero_tally_tasks t where t.user_id = a.user_id and t.slot = a.slot and t.task_id = a.task_id)', ''] },
+  /* TALLY-OWN-TAKE (1199-tally-own-take.sql, game-designer 2026-12-11) */
+  weight_stops_take: { arm: 'TP-13', why: 'a take stops at armor weight again: a hero with none chosen is refused weight_needed, though its leather suits',
+    db: [BLOCKER_FN, '  if p_weight is null and public.hr_tally_weight_suits(p_user, p_slot) is null then',
+      '  if p_weight is null and not exists (select 1 from public.hero_tally h where h.user_id = p_user and h.slot = p_slot and h.weight is not null) then'] },
+  weight_not_kept: { arm: 'TP-13', why: 'the weight a take picks is used once and not kept on the hero',
+    db: [TAKE_FN, '    v_suits := true;\n    insert into public.hero_tally as h (user_id, slot, weight) values (p_user, p_slot, v_w)\n      on conflict (user_id, slot) do update set weight = excluded.weight, updated_at = now();\n',
+      '    v_suits := true;\n'] },
+  weight_role_only: { arm: 'TP-14', why: 'the server\'s weight ignores the armor worn and reads the role\'s alone (the client\'s rule reads the worn first)',
+    db: [SUITS_FN, "e.equip_slot in ('helmet', 'body', 'pants', 'boots') and i.armour_weight is not null", "e.equip_slot in ('helmet', 'body', 'pants', 'boots') and false"] },
+  weight_tie_lighter: { arm: 'TP-14', why: 'a tie in the armor worn goes to the lighter weight (the client\'s rule: the heavier)',
+    db: [SUITS_FN, "array['heavy', 'medium', 'light']", "array['light', 'medium', 'heavy']"] },
+  retake_rewords: { arm: 'TP-13', why: 'a later take re-words and re-times a standing take (the first take no longer owns it)',
+    db: [ASK_PARTY_FN, '      continue when found;\n', ''] },
+  standing_take_clocked: { arm: 'TP-13', why: 'a standing take keeps a card\'s 24 hour clock: gone before the hero\'s next start',
+    db: [ASK_LIVE_FN, 'return case when p_from_user = p_user then true', 'return case when false then true'] },
+  start_lands_nothing: { arm: 'TP-13', why: 'the hero\'s start never lands its standing take',
+    db: ['public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  perform public.hr_tally_own_land(v_uid, p_slot);\n', ''] },
+  own_lines_as_cards: { arm: 'TP-13', why: 'the reader drops the standing take\'s mark: it reads as a card with a Take',
+    js: ['src/session/tally-party.js', [['own: a.own === true }));', 'own: false }));']]] },
 };
 
 async function q(db, sql, p) { return (await db.query(sql, p)).rows; }
@@ -128,7 +164,7 @@ const take = (db, uid, task) => rpc(db, uid, 'select public.hr_tally_accept(0, $
 const answer = (db, uid, ask, yes) => rpc(db, uid, 'select public.hr_tally_ask_answer(0, $1::uuid, $2, $3::uuid)', [ask, yes, idem()]);
 const follow = (db, uid, on) => rpc(db, uid, 'select public.hr_party_follow_set(0, $1, $2::uuid)', [on, idem()]);
 const holds = async (db, uid, task) => !!(await one(db, 'select exists (select 1 from public.hero_tally_tasks where user_id = $1 and slot = 0 and task_id = $2)', [uid, task]));
-const section = (db, uid) => one(db, "select public.hr_state_of($1::uuid, 0)->'tally_party'", [uid]);
+const section = (db, uid, slot = 0) => one(db, "select public.hr_state_of($1::uuid, $2)->'tally_party'", [uid, slot]);
 const asks = async (db, uid) => ((await section(db, uid)) || {}).asks || [];
 
 /* A party of three in town, opened by A (A wears the crown: no pin, which no verb sets on a party with another account's hero), every
@@ -182,14 +218,30 @@ const ARMS = {
     if (!meta || meta.via !== 'follow') out.push('the follower\'s take is journalled ' + JSON.stringify(meta));
     /* SEC-TALLY: whose take it was, in the follower's own row (a write onto another account's hero is attributable and reversible) */
     else if (meta.by_user !== P.A || meta.by_slot !== 0 || meta.party !== P.party) out.push('the follower\'s journal row does not name the leader and the party: ' + JSON.stringify(meta));
-    /* a follower who cannot take it now gets the card with the reason (here: no armor weight chosen yet) */
-    if (P.task2) {
-      await db.query('update public.hero_tally set weight = null where user_id = $1', [P.B]);
-      const r2 = await take(db, P.A, P.task2);
-      if (!r2 || r2.ok !== true) out.push('CONTROL: the leader\'s second take answered ' + JSON.stringify(r2));
-      const c = (await asks(db, P.B)).find((a) => a.task === P.task2);
-      if (await holds(db, P.B, P.task2) || !c || c.reason !== 'weight_needed') out.push('a follower who could not take it reads ' + JSON.stringify(c));
+    if (!P.task2) return out.concat('CONTROL: no second task');
+    /* a follower with no armor weight chosen takes it in the one that suits it, and keeps it (1199-tally-own-take.sql: no take stops at
+       the weight) */
+    await db.query('update public.hero_tally set weight = null where user_id = $1', [P.B]);
+    const suits = await one(db, 'select public.hr_tally_weight_suits($1::uuid, 0)', [P.B]);
+    const r2 = await take(db, P.A, P.task2);
+    if (!r2 || r2.ok !== true || !suits) return out.concat('CONTROL: the leader\'s second take answered ' + JSON.stringify(r2) + ', the weight that suits ' + suits);
+    const kept = await one(db, 'select weight from public.hero_tally where user_id = $1 and slot = 0', [P.B]);
+    if (!(await holds(db, P.B, P.task2)) || kept !== suits || (await asks(db, P.B)).some((a) => a.task === P.task2)) {
+      out.push('a follower with no weight chosen did not take it in the one that suits (' + suits + '): holds ' + (await holds(db, P.B, P.task2)) + ', kept ' + kept);
     }
+    /* a follower who cannot take it now gets the card with the reason (here: a full tally) */
+    const max = await one(db, 'select held_max from public.hr_tally_config where only_row');
+    const more = (await q(db, `select t.task_id, t.target from public.hr_tally_tasks t join public.hr_hunt_grounds g on g.hunt_id = t.hunt_id
+      where g.ends_at_level is null and not t.party and t.task_id <> all($1::text[]) order by t.ord, t.task_id`, [[CELLAR, P.task2]]));
+    for (let place = 3; place <= max; place++) {
+      const f = more.shift();
+      await db.query('insert into public.hero_tally_tasks (user_id, slot, place, task_id, target) values ($1, 0, $2, $3, $4)', [P.B, place, f.task_id, f.target]);
+    }
+    const task3 = more.shift();
+    const r3 = task3 && await take(db, P.A, task3.task_id);
+    if (!r3 || r3.ok !== true) return out.concat('CONTROL: the leader\'s third take answered ' + JSON.stringify(r3));
+    const c = (await asks(db, P.B)).find((a) => a.task === task3.task_id);
+    if (await holds(db, P.B, task3.task_id) || !c || c.reason !== 'tally_full') out.push('a follower who could not take it reads ' + JSON.stringify(c));
     return out;
   },
   'TP-3': async (db, M, X) => {
@@ -286,6 +338,11 @@ const ARMS = {
     if (got !== CELLAR || !(await holds(db, P.C, CELLAR))) return ['CONTROL: the entry take took ' + JSON.stringify(got)];
     const left = (await asks(db, P.C)).filter((a) => a.task === CELLAR);
     if (left.length) out.push('a card stands for a task the hero holds (its Take could only be refused already_held): ' + JSON.stringify(left));
+    /* the entry take clears the card's row itself (1199-tally-own-take.sql), so none is left to stand again once the task is paid */
+    if ((await one(db, 'select count(*)::int from public.hero_tally_asks where user_id = $1 and slot = 0 and task_id = $2', [P.C, CELLAR])) !== 0) return out.concat('the entry take left the card\'s row standing');
+    /* a card a take in flight wrote just after this hero's own take landed (two backends; its end state planted here): still never listed */
+    await db.query('insert into public.hero_tally_asks (user_id, slot, task_id, party_id, from_user, from_slot, reason) values ($1, 0, $2, $3, $4, 0, null)', [P.C, CELLAR, P.party, P.A]);
+    if ((await asks(db, P.C)).some((a) => a.task === CELLAR)) out.push('a card a take in flight left is listed for a task the hero holds');
     return out;
   },
   'TP-9': async (db, M, X) => {
@@ -419,6 +476,81 @@ const ARMS = {
         || (await asks(db, P.B)).some((a) => a.task === P.task2)) out.push('THE RE-ASK OVER A NO: a No that landed mid-ask was written over, and the card is listed again');
     return out;
   },
+  'TP-13': async (db, M, X) => {
+    const out = [];
+    const W = await ownParty(db, M, X);
+    const { A, party, sid } = W;
+    /* Corwen (the crown) takes Glade Poachers */
+    const rc = await rpc(db, A, 'select public.hr_tally_accept(0, $1, null, $2::uuid)', [GLADE, idem()]);
+    if (!rc || rc.ok !== true) return ['CONTROL: Corwen\'s take answered ' + JSON.stringify(rc)];
+    /* Tobin: no weight chosen, a leather body: he holds it in Medium, kept and journalled, with no card */
+    const hold = async (slot) => !!(await one(db, 'select exists (select 1 from public.hero_tally_tasks where user_id = $1 and slot = $2 and task_id = $3)', [A, slot, GLADE]));
+    const rowsOf = (slot) => q(db, 'select from_user, from_slot, reason, at, declined_at from public.hero_tally_asks where user_id = $1 and slot = $2 and task_id = $3', [A, slot, GLADE]);
+    if (!(await hold(1))) out.push('Tobin (no weight chosen) does not hold Corwen\'s task: ' + JSON.stringify(await rowsOf(1)));
+    const tw = await one(db, 'select weight from public.hero_tally where user_id = $1 and slot = 1', [A]);
+    if (tw !== 'medium') out.push('Tobin, in a leather body, took it in ' + JSON.stringify(tw) + ', not Medium (kept)');
+    const meta = await one(db, 'select meta from public.player_ledger where user_id = $1 and slot = 1 and intent = $2', [A, 'tally_accept:' + GLADE]);
+    if (!meta || meta.via !== 'own' || meta.weight !== 'medium' || meta.weight_set !== 'suits' || meta.by_slot !== 0) out.push('Tobin\'s journal row reads ' + JSON.stringify(meta));
+    if ((await rowsOf(1)).length || (await section(db, A, 1)).asks.length) out.push('Tobin has a card for a task he holds');
+    if (!(await hold(3))) out.push('Brask does not hold his own account\'s task');
+    /* Mirela is hunting: ONE standing take, naming Corwen, no Take, no clock */
+    const first = await rowsOf(2);
+    if (await hold(2)) out.push('Mirela, hunting, holds it');
+    if (first.length !== 1 || first[0].from_user !== A || first[0].from_slot !== 0 || first[0].reason !== 'tally_in_town' || first[0].declined_at !== null) {
+      return out.concat('Mirela\'s rows read ' + JSON.stringify(first) + ' (want one standing take from Corwen, tally_in_town)');
+    }
+    const sec = await section(db, A, 2);
+    const cs = { slot: 2, read: (k) => (k === 'tally_party' ? sec : k === 'name' ? 'Mirela' : undefined) };
+    const line = X.TA.tallyAskLines(cs)[0];
+    const words = line ? line.words : null;
+    if (!sec || sec.asks.length !== 1 || sec.asks[0].own !== true || !line || line.button !== ''
+        || line.text !== X.PT.t('tally.own_wait', { who: 'Corwen', task: words.task, heroes: 'Mirela' }) || !line.text.endsWith('. It goes to Mirela on the next hunt.')) {
+      out.push('Mirela reads ' + JSON.stringify({ sec, line: line && { text: line.text, button: line.button } }));
+    }
+    /* FIRST TAKE OWNS THE CARD: an hour on, Tobin abandons it and takes it again; Mirela's one row still names Corwen, at its first time */
+    await db.query("update public.hero_tally_asks set at = at - interval '1 hour' where user_id = $1 and slot = 2 and task_id = $2", [A, GLADE]);
+    const at = (await rowsOf(2))[0].at;
+    const dr = await rpc(db, A, 'select public.hr_tally_drop(1, $1, $2::uuid)', [GLADE, idem()]);
+    const re = await rpc(db, A, 'select public.hr_tally_accept(1, $1, null, $2::uuid)', [GLADE, idem()]);
+    if (!dr || dr.ok !== true || !re || re.ok !== true) return out.concat('CONTROL: Tobin\'s abandon and retake answered ' + JSON.stringify([dr, re]));
+    const again = await rowsOf(2);
+    if (again.length !== 1 || again[0].from_slot !== 0 || String(again[0].at) !== String(at)) out.push('a retake re-worded or re-timed Mirela\'s row: ' + JSON.stringify({ was: first[0], at, now: again }));
+    /* 25 hours on, her hunt over, the standing take is still listed (no clock); her next start lands it */
+    await db.query("update public.hero_tally_asks set at = now() - interval '25 hours' where user_id = $1 and slot = 2 and task_id = $2", [A, GLADE]);
+    await db.query("select public.hr_hunt_close($1::uuid, 'left', now(), true)", [sid]);
+    if ((await section(db, A, 2)).asks.length !== 1) out.push('Mirela\'s standing take is gone 25 hours on, before her start');
+    const st = await rpc(db, A, 'select public.hr_hunt_enter(2, $1, $2::jsonb, 0, null, $3::uuid)', [W.ground, '[]', idem()]);
+    if (!st || st.ok !== true) return out.concat('CONTROL: Mirela\'s start answered ' + JSON.stringify(st));
+    const landed = await one(db, 'select meta from public.player_ledger where user_id = $1 and slot = 2 and intent = $2', [A, 'tally_accept:' + GLADE]);
+    if (!(await hold(2)) || !landed || landed.via !== 'own' || landed.standing !== true || landed.by_slot !== 0 || landed.party !== party) {
+      out.push('her start 25 hours on did not land it as Corwen\'s: ' + JSON.stringify({ holds: await hold(2), landed }));
+    }
+    if ((await rowsOf(2)).length) out.push('the standing take outlived its landing');
+    return out;
+  },
+  'TP-14': async (db, M, X) => {
+    const out = [];
+    const U = X.H.UIDS[0];
+    await X.H.character(db, M, U, { inv: {} });
+    await db.query('delete from public.hero_tally where user_id = $1', [U]);
+    /* hr_tally_weight_suits against src/core/upgrade-pick.js preferredWeight, the client's rule, over the real catalogue and role */
+    const cases = [
+      [null, {}], [null, { weapon: 'practice_wand' }], [null, { helmet: 'bronze_helm', body: 'leather_body' }], [null, { body: 'leather_body' }],
+      [null, { boots: 'apprentice_boots', pants: 'apprentice_pants', body: 'bronze_platebody' }], ['light', { body: 'bronze_platebody' }],
+      [null, { weapon: 'practice_wand', helmet: 'leather_helmet', body: 'leather_body', pants: 'leather_pants', boots: 'leather_boots' }],
+    ];
+    for (const [chosen, eq] of cases) {
+      await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [U]);
+      for (const [s, item] of Object.entries(eq)) await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [U, s, item]);
+      await db.query('delete from public.hero_tally where user_id = $1', [U]);
+      if (chosen) await db.query('insert into public.hero_tally (user_id, slot, weight) values ($1, 0, $2)', [U, chosen]);
+      const role = await one(db, 'select public.hr_hunt_role_of($1::uuid, 0)', [U]);
+      const srv = await one(db, 'select public.hr_tally_weight_suits($1::uuid, 0)', [U]);
+      const js = X.UP.preferredWeight(chosen, eq, role);
+      if (!role || !srv || srv !== js) out.push(`chosen ${chosen}, worn ${JSON.stringify(eq)}, role ${role}: the server picks ${srv}, the client's rule ${js}`);
+    }
+    return out;
+  },
 };
 
 /* `fn` with a statement in front of its body that writes the probe hero's No when `cond` holds (the door a concurrent No would land at);
@@ -429,6 +561,36 @@ async function hooked(db, fn, cond) {
   const at = def.indexOf('\nbegin\n');
   if (at < 0) throw Object.assign(new Error('HARNESS: no begin in ' + fn), { harness: true });
   return def.slice(0, at) + '\nbegin\n  if ' + cond + ' then\n    update public.hero_tally_asks set declined_at = now() where user_id = p_user and slot = p_slot and task_id = p_task;\n  end if;\n' + def.slice(at + 7);
+}
+
+/* TP-13's party: ONE account's four heroes in one party (Corwen 0, Tobin 1, Mirela 2, Brask 3), each named and in town; Tobin chose no armor
+   weight and wears a leather body, the rest chose light. Mirela opens it and wears the crown, so she alone can start a hunt (a seat that is
+   not the crown is refused not_party_leader), and does: the crown does not matter to an own take, which lands on every own hero. */
+async function ownParty(db, M, X) {
+  const A = X.H.UIDS[0], ground = 'mill_cellar';
+  await X.H.character(db, M, A, { inv: {} });
+  await db.query('update public.hr_hunt_config set enabled = true where id');
+  for (const [slot, name] of [[0, 'Corwen'], [1, 'Tobin'], [2, 'Mirela'], [3, 'Brask']]) {
+    if (slot) {
+      const c = await rpc(db, A, 'select public.hr_create_character($1)', [slot]);
+      if (!c || c.ok !== true) throw new Error('hero ' + slot + ' refused: ' + JSON.stringify(c));
+    }
+    const n = await rpc(db, A, 'select public.hr_character_name_set($1, $2, $3::uuid)', [slot, name, idem()]);
+    if (!n || n.ok !== true) throw new Error('name ' + name + ' refused: ' + JSON.stringify(n));
+  }
+  await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1", [A]);
+  await db.query("insert into public.hero_tally (user_id, slot, weight) select $1, s, 'light' from unnest(array[0, 2, 3]) s on conflict (user_id, slot) do update set weight = 'light'", [A]);
+  await db.query('delete from public.hero_tally where user_id = $1 and slot = 1', [A]);
+  await db.query("delete from public.player_equipment where user_id = $1 and slot = 1 and equip_slot in ('helmet', 'body', 'pants', 'boots', 'weapon', 'shield')", [A]);
+  await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 1, 'body', 'leather_body')", [A]);
+  const party = await one(db, 'select public.hr_party_open($1::uuid, 2)::text', [A]);
+  for (const s of [0, 1, 3]) await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, $3)', [party, A, s]);
+  await db.query('update public.hunt_parties set hunt_id = $2 where id = $1', [party, ground]);
+  const e = await rpc(db, A, 'select public.hr_hunt_enter(2, $1, $2::jsonb, 0, null, $3::uuid)', [ground, '[]', idem()]);
+  if (!e || e.ok !== true) throw new Error('Mirela\'s start refused: ' + JSON.stringify(e));
+  const sid = await one(db, 'select id::text from public.hunt_sessions where user_id = $1 and slot = 2 and ended_at is null', [A]);
+  if (!sid || (await one(db, 'select count(*)::int from public.hunt_party_members where party_id = $1', [party])) !== 4) throw new Error('HARNESS: no party of four with Mirela hunting');
+  return { A, party, sid, ground };
 }
 
 /* A party built through the real doors (2026-10-28-party-flow.sql, 1059-no-party-finder.sql): A invites B and C by account, each
@@ -476,7 +638,11 @@ async function main() {
   const reader = async (root) => import(pathToFileURL(join(root, 'src', 'session', 'tally-party.js')).href);
   /* the alert line's widget (src/shell/widgets/alerts.js): the card's box, TP-10 */
   const widget = async (root) => import(pathToFileURL(join(root, 'src', 'shell', 'widgets', 'alerts.js')).href);
-  const X = { H, R: await reader(H.ROOT), W: await widget(H.ROOT) };
+  /* the card's words (src/shell/tally-asks.js), the player text and the client's weight rule (src/core/upgrade-pick.js preferredWeight): TP-13, TP-14 */
+  const lines = async (root) => import(pathToFileURL(join(root, 'src', 'shell', 'tally-asks.js')).href);
+  const X = { H, R: await reader(H.ROOT), W: await widget(H.ROOT), TA: await lines(H.ROOT),
+    PT: await import(pathToFileURL(join(H.ROOT, 'src', 'render', 'player-text.js')).href),
+    UP: await import(pathToFileURL(join(H.ROOT, 'src', 'core', 'upgrade-pick.js')).href) };
   const pick = (process.argv.find((a) => a.startsWith('--mutate=')) || '').slice(9);
   const selftest = process.argv.includes('--selftest') || process.argv.includes('--mutate') || !!pick;
   if (!selftest) {
@@ -509,7 +675,7 @@ async function main() {
             src = src.replace(find, () => repl);
           }
           writeFileSync(f, src);
-          p = await runArm(db, M, { ...X, R: await reader(dir), W: await widget(dir) }, m.arm, null);
+          p = await runArm(db, M, { ...X, R: await reader(dir), W: await widget(dir), TA: await lines(dir) }, m.arm, null);
         } finally { rmSync(dir, { recursive: true, force: true }); }
       } else p = await runArm(db, M, X, m.arm, m);
       return p.map((x) => (/^CONTROL:/.test(x) ? 'HARNESS ' + x : x));

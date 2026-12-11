@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -528,47 +528,49 @@ async function pureRules(M, base) {
   });
 
   /* AL-TALLY-NAMES (live audit 2026-12-07): "Bram Oakley took the Rat King in The Sewer. Take it too? (Pick an armor weight first)" on each
-     recruit's toast, no hero named. One take's cards are ONE line listing the heroes, the armor-weight ask names its hero once; a card for
-     ANOTHER take stays its own line (its Take is another choice). */
+     recruit's toast, no hero named. One take's cards are ONE line listing the heroes, a reason names its hero once; a card for ANOTHER take
+     stays its own line (its Take is another choice). The reason here is a full tally: since 1199-tally-own-take.sql the server picks the
+     armor weight, so a card no longer says to pick one. */
   await t('AL-TALLY-NAMES', async () => {
     const id = (n) => '00000000-0000-4000-8000-00000000010' + n;
     const card = (n, task, reason) => ({ id: id(n), task, hunt: null, from: 'Bram Oakley', reason, at: null });
     const hero = (slot, name, asks) => { const sec = { follow: false, asks }; return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : undefined) }; };
-    const heroes = [hero(0, 'Alma', [card(0, 'sewer_rat_king')]), hero(1, 'Cole', [card(1, 'sewer_rat_king', 'weight_needed'), card(2, 'cellar_giant_rats', 'weight_needed')])];
+    const heroes = [hero(0, 'Alma', [card(0, 'sewer_rat_king')]), hero(1, 'Cole', [card(1, 'sewer_rat_king', 'tally_full'), card(2, 'cellar_giant_rats', 'tally_full')])];
     const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ ...l, key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take' })));
     const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, wm: {}, alerts: { list: () => lines } };
     const shown = M.WA.shownAlerts(ctx).filter((a) => a.kind === 'tallyask');
-    const one = shown.find((a) => (a.keys || []).length === 2), why = M.IW.refusalWords('weight_needed');
+    const one = shown.find((a) => (a.keys || []).length === 2), why = M.IW.refusalWords('tally_full');
     if (shown.length !== 2 || !one) return 'one take\'s cards and another take\'s should be 2 lines, got ' + JSON.stringify(shown.map((a) => a.text));
     const n = one.text.split(why).length - 1;
     return (one.text.includes('Alma') && one.text.includes('Cole can\'t take it yet. ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
   });
 
-  /* AL-TALLY-WEIGHT (QA mid 12-11): three recruits who never met Tamsin had no armor weight. The party's card read "Take it too? Brask, Tobin,
-     Mirela (Brask, Tobin, Mirela: Pick an armor weight first)", its Take was refused in those words (said twice on the line), and the reason
-     stood once a weight was set. A weight that suits (worn armor, else the role's) is no reason: the card's Take sets it (hr_tally_set) and
-     then answers; a hero with a weight just answers; a reason that holds back every hero listed names none of them again. */
+  /* AL-TALLY-WEIGHT (QA mid 12-11; game-designer 2026-12-11, 1199-tally-own-take.sql): three recruits who never met Tamsin had no armor weight,
+     and the party's card read "Take it too? Brask, Tobin, Mirela (Brask, Tobin, Mirela: Pick an armor weight first)". THE SERVER PICKS THE
+     WEIGHT a take goes in (the one worn most, else the role's) and keeps it, so a card carries no weight reason and its Take sends the answer
+     alone: one hr_tally_ask_answer a hero, never hr_tally_set. A reason that holds back every hero listed names none of them again, and a
+     refusal the line already says is not said twice. */
   await t('AL-TALLY-WEIGHT', async () => {
     const id = (n) => '00000000-0000-4000-8000-00000000030' + n;
-    const hero = (slot, name, eq, role, weight) => {
-      const sec = { follow: false, asks: [{ id: id(slot), task: 'sewer_rat_king', hunt: null, from: 'Corwen', reason: 'weight_needed', at: null }] };
-      const tally = { per_day: 6, held_max: 3, paid_today: 0, held: [], weight: weight || null, order: [], recent: [] };
-      const set = { preset: 0, slots: [], store: [], role: role || null };
-      return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : k === 'tally' ? tally : k === 'equipment' ? eq : k === 'hunt_settings' ? set : undefined) };
+    const hero = (slot, name, reason) => {
+      const sec = { follow: false, asks: [{ id: id(slot), task: 'sewer_rat_king', hunt: null, from: 'Corwen', reason: reason || null, at: null }] };
+      const tally = { per_day: 6, held_max: 3, paid_today: 0, held: [], weight: null, order: [], recent: [] };
+      return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : k === 'tally' ? tally : k === 'equipment' ? {} : undefined) };
     };
-    const why = M.IW.refusalWords('weight_needed');
+    const why = M.IW.refusalWords('tally_full');
+    /* the alert centre's own order (src/shell/alerts.js fire): the kind's defaults, then the line's fields over them */
     const lineOf = (heroes) => {
-      const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ ...l, key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take' })));
+      const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take', ...l })));
       return { lines, shown: M.WA.shownAlerts({ character: heroes[0], peers: () => heroes, wm: {}, alerts: { list: () => lines } }).filter((a) => a.kind === 'tallyask') };
     };
-    const party = [hero(0, 'Brask', { body: 'bronze_platebody', weapon: 'practice_club' }), hero(1, 'Tobin', { weapon: 'practice_bow' }, 'ranger'),
-      hero(2, 'Mirela', { body: 'apprentice_body' }), hero(3, 'Ada', {}, null, 'heavy'), hero(4, 'Wren', {})];
+    const party = [hero(0, 'Brask'), hero(1, 'Tobin'), hero(2, 'Mirela'), hero(3, 'Wren', 'tally_full')];
     const { lines, shown } = lineOf(party);
     const one = shown.length === 1 ? shown[0] : null;
     if (!one) return 'one take\'s cards should be one line, got ' + JSON.stringify(shown.map((a) => a.text));
     const said = (name) => one.text.split(name).length - 1;
-    if (said('Brask') !== 1 || said('Ada') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren can\'t take it yet. ' + why) || said(why) !== 1) return 'the line said ' + JSON.stringify(one.text) + ' (want the weight reason for Wren alone, whom nothing suits)';
-    const both = lineOf([hero(5, 'Vale', {}), hero(6, 'Wren', {})]).shown[0];
+    if (said('Brask') !== 1 || said('Tobin') !== 1 || said('Mirela') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren can\'t take it yet. ' + why)
+        || said(why) !== 1 || one.text.includes(M.IW.refusalWords('weight_needed'))) return 'the line said ' + JSON.stringify(one.text) + ' (want the full tally\'s reason for Wren alone, and no weight)';
+    const both = lineOf([hero(5, 'Vale', 'tally_full'), hero(6, 'Wren', 'tally_full')]).shown[0];
     if (!both || both.text.split('Wren').length - 1 !== 1 || !both.text.endsWith('(' + why + ')')) return 'a reason for every hero listed said ' + JSON.stringify(both && both.text);
     if (M.IW.withNote(one.text, why) !== one.text || M.IW.withNote('A', 'B') !== 'A B' || M.IW.withNote('A', '') !== 'A') return 'a refusal the line already says is said again: ' + M.IW.withNote(one.text, why);
     const calls = [];
@@ -577,8 +579,45 @@ async function pureRules(M, base) {
     const keep = M.WA.renderAlerts.patch;
     M.WA.renderAlerts.patch = () => {};
     try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => one.key }); } finally { M.WA.renderAlerts.patch = keep; }
-    const want = 'set:0:heavy,ask_answer:0,set:1:medium,ask_answer:1,set:2:light,ask_answer:2,ask_answer:3,ask_answer:4';
-    return calls.join() === want || 'the card\'s Take sent ' + calls.join() + ', want ' + want;
+    const want = 'ask_answer:0,ask_answer:1,ask_answer:2,ask_answer:3';
+    return calls.join() === want || 'the card\'s Take sent ' + calls.join() + ', want ' + want + ' (the answer alone: the server picks the weight)';
+  });
+
+  /* AL-TALLY-OWN (game-designer 2026-12-11, 1199-tally-own-take.sql): one of the player's own heroes took the task, and these heroes could not
+     take it yet. That is no card but a STANDING TAKE: the line says when it lands ("Corwen took the Rat King. It goes to Mirela and Brask on
+     the next hunt.", "... It goes to Tobin when there is room."), ONE line for the heroes it waits for in the same words, with No thanks only:
+     no Take (the server lands it by itself, so a press of the line sends nothing) and no "Auto-accept the party leader's choices" box. Its No
+     thanks answers each hero's row. Another account's card for the same task stays its own line, with its Take and its box. */
+  await t('AL-TALLY-OWN', async () => {
+    const id = (n) => '00000000-0000-4000-8000-00000000040' + n;
+    const row = (n, reason, own) => ({ id: id(n), task: 'sewer_rat_king', hunt: null, from: 'Corwen', reason, at: null, own });
+    const hero = (slot, name, asks) => { const sec = { follow: false, asks }; return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : undefined) }; };
+    const heroes = [hero(1, 'Mirela', [row(1, 'tally_in_town', true)]), hero(2, 'Brask', [row(2, null, true)]), hero(3, 'Tobin', [row(3, 'tally_full', true)]),
+      hero(4, 'Ada', [row(4, null, false)])];
+    const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take', ...l })));
+    const calls = [];
+    const account = { server: { rpc: async (name, args) => { calls.push(name.replace('hr_tally_', '') + ':' + args.p_slot + ':' + args.p_take); return { ok: true, body: { ok: true } }; } }, characters: () => heroes };
+    const ctx = { character: heroes[0], account, peers: () => heroes, wm: {}, alerts: { list: () => lines, dismiss: () => {}, mark: () => {} } };
+    const shown = M.WA.shownAlerts(ctx).filter((a) => a.kind === 'tallyask');
+    const task = lines[0] && lines[0].words ? lines[0].words.task : '';
+    const wait = shown.find((a) => a.text === M.PT.t('tally.own_wait', { who: 'Corwen', task, heroes: 'Mirela and Brask' }));
+    const full = shown.find((a) => a.text === M.PT.t('tally.own_full', { who: 'Corwen', task, heroes: 'Tobin' }));
+    const card = shown.find((a) => a.slot === 4);
+    if (shown.length !== 3 || !wait || !full || !card) return 'want a waiting line for Mirela and Brask, a full one for Tobin and Ada\'s card, got ' + JSON.stringify(shown.map((a) => a.text));
+    if (!wait.text.endsWith('. It goes to Mirela and Brask on the next hunt.') || !full.text.endsWith('. It goes to Tobin when there is room.') || !wait.text.startsWith('Corwen took '))
+      return 'the standing takes read ' + JSON.stringify([wait.text, full.text]);
+    if (wait.button !== '' || full.button !== '' || card.button !== 'Take') return 'the Take reads ' + JSON.stringify([wait.button, full.button, card.button]) + ' (want none on a standing take, Take on the card)';
+    if (M.WA.followBox(ctx, wait).shown || M.WA.followBox(ctx, full).shown || !M.WA.followBox(ctx, card).shown) return 'the auto-accept box stands on a standing take, or not on the card';
+    const press = async (act, a) => {
+      const from = calls.length, keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};
+      try { await M.WA.renderAlerts.act(ctx, {}, act, { type: 'click' }, { getAttribute: () => a.key }); } finally { M.WA.renderAlerts.patch = keep; }
+      return calls.slice(from).join();
+    };
+    const did = await press('alert-do', wait);
+    if (did) return 'a press of a standing take sent ' + did;
+    const no = await press('alert-no', wait);
+    return no === 'ask_answer:1:false,ask_answer:2:false' || 'a standing take\'s No thanks sent ' + no + ', want ask_answer:1:false,ask_answer:2:false';
   });
 
   /* UI-NAMES (QA pass 16: a reader heard every seat as "Party leader", and "Not in a party" beside them): the crown is the leader's seat's alone to a
@@ -2394,10 +2433,17 @@ const PURE_MUTANTS = [
   /* AL-MERGE, UI-NAMES (QA pass 16) */
   ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
   ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],
-  /* AL-TALLY-WEIGHT (QA mid 12-11) */
-  ['a card\'s Take never sets the weight that suits (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', '  if (w) { const r = await setTally(account, cs, { weight: w }); if (!r.ok) return r; }\n', ''],
-  ['a weight that suits still reads as the reason (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', "k.reason && !(k.reason === 'weight_needed' && suits) ?", 'k.reason ?'],
+  /* AL-TALLY-WEIGHT (QA mid 12-11; 1199-tally-own-take.sql: the server picks the weight) */
+  ['a card\'s Take sets an armor weight before its answer (AL-TALLY-WEIGHT)', 'src/shell/widgets/alerts.js', "(cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));",
+    "(cs) => ctx.account.server.rpc('hr_tally_set', { p_slot: cs.slot, p_weight: 'heavy' }).then(() => answerAsk(ctx.account, cs, x.ask, action === 'alert-do')));"],
   ['a reason for every hero listed names them all again (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', 'hs.length && !all(hs) ?', 'hs.length ?'],
+  /* AL-TALLY-OWN (game-designer 2026-12-11, 1199-tally-own-take.sql) */
+  ['a standing take reads as a card (AL-TALLY-OWN)', 'src/shell/tally-asks.js', '    if (k.own) {\n', '    if (false) {\n'],
+  ['the reader drops the standing take\'s mark (AL-TALLY-OWN)', 'src/session/tally-party.js', 'own: a.own === true }));', 'own: false }));'],
+  ['a standing take offers a Take (AL-TALLY-OWN)', 'src/shell/tally-asks.js', 'ownTake, button: \'\', text:', 'ownTake, text:'],
+  ['a hero with no room reads as waiting for the next hunt (AL-TALLY-OWN)', 'src/shell/tally-asks.js', "(reason === 'tally_full' ? 'own_full' : 'own_wait')", "'own_wait'"],
+  ['a standing take offers the auto-accept box (AL-TALLY-OWN)', 'src/shell/widgets/alerts.js', "a.action === 'tallytake' && !a.ownTake && ctx", "a.action === 'tallytake' && ctx"],
+  ['a press of a standing take\'s line sends a Take (AL-TALLY-OWN)', 'src/shell/widgets/alerts.js', "    if (action === 'alert-do' && !a.button) return;\n", ''],
   ['a refusal the line already says is said twice (AL-TALLY-WEIGHT)', 'src/shell/intent-words.js', 'note && !String(words).includes(note) ?', 'note ?'],
   ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],

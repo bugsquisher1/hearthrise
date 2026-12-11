@@ -898,7 +898,7 @@ begin
     delete from public.hero_tally where user_id = c_a and slot = 1;
     -- (b) Tobin: bare skin, then a heavy helmet and a medium body (a tie), then the medium body alone; Corwen chose light
     delete from public.player_equipment where user_id = c_a and slot = 1 and equip_slot in ('helmet', 'body', 'pants', 'boots');
-    if public.hr_tally_weight_suits(c_a, 1) is distinct from
+    if public.hr_tally_weight_suits(c_a, 1) is null or public.hr_tally_weight_suits(c_a, 1) is distinct from
        (select rw.weight from public.hr_role_weights rw where rw.role = public.hr_hunt_role_of(c_a, 1)) then
       raise exception 'tally-own-take §4(b): bare skin reads % for role %', public.hr_tally_weight_suits(c_a, 1), public.hr_hunt_role_of(c_a, 1); end if;
     insert into public.player_equipment (user_id, slot, equip_slot, item_id) values (c_a, 1, 'helmet', v_helm), (c_a, 1, 'body', v_body);

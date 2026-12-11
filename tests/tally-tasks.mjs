@@ -48,8 +48,10 @@
 //                    board's released says it), and a second visit lets nothing go.
 //   TT-8  OWN        no verb takes a target hero; a stranger's drop / set touches only its own
 //                    rows; no client may write a tally table.
-//   TT-9  REFUSE     the refusals in words: weight_needed, tally_full, tally_in_town (taking a
-//                    task while hunting), tally_pays_in_town, bad_order, unknown_task, not_held.
+//   TT-9  REFUSE     the refusals in words: tally_full, tally_in_town (taking a task while
+//                    hunting), tally_pays_in_town, bad_order, unknown_task, not_held. A first take with no
+//                    armor weight is no refusal (1199-tally-own-take.sql): it goes in the weight that suits
+//                    the hero (hr_tally_weight_suits), which is kept and journalled.
 //   TT-10 PROJECTION the client's reader (src/session/tally-sections.js) reads the real section
 //                    and is REPLACED by the next envelope, never merged.
 //   TT-11 REAPPLY    a second apply of both files is byte-identical (bodies, rows, constraints).
@@ -695,8 +697,13 @@ const ARMS = {
     const U = H.UIDS[0];
     const words = X.W.REFUSAL_WORDS;
     const h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 4, beforeEnter: async () => {
+      const suits = await one(db, 'select public.hr_tally_weight_suits($1::uuid, 0)', [U]);
       const w = await take(db, U, CELLAR, null);
-      if (!w || w.error !== 'weight_needed') problems.push('a first take with no weight answered ' + JSON.stringify(w));
+      const kept = await one(db, 'select weight from public.hero_tally where user_id = $1 and slot = 0', [U]);
+      const meta = await one(db, 'select meta from public.player_ledger where user_id = $1 and intent = $2', [U, 'tally_accept:' + CELLAR]);
+      if (!w || w.ok !== true || !suits || kept !== suits || !meta || meta.weight !== suits || meta.weight_set !== 'suits') {
+        problems.push('a first take with no weight answered ' + JSON.stringify(w) + ', kept ' + kept + ' (suits ' + suits + '), journalled ' + JSON.stringify(meta));
+      }
       for (const t of [CELLAR, THICKET, 'sewer_rat_king']) await take(db, U, t, 'light');
       const full = await take(db, U, 'glade_poachers', null);
       if (!full || full.error !== 'tally_full') problems.push('a fourth take answered ' + JSON.stringify(full));

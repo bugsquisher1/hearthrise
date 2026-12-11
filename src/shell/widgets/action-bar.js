@@ -47,6 +47,7 @@ import { resetConfigureView } from '../windows/configure-action-door.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { DRAG_TYPE } from '../windows/inventory/actions.js';
 import { refusalWords } from '../intent-words.js';
+import { t } from '../../render/player-text.js';
 import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, patchControls, sendOption } from './settings-intent.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name.js';
@@ -150,7 +151,7 @@ export function renderActionBar(ctx) {
     + firstTargetHtml()
     + goldReserveHtml()
     + effectsDoorHtml() + '</div></div>'
-    + '<div class="hb-pl-row is-stance"><span class="hh-segs hb-stance" role="group" aria-label="Stance" data-coach-hook="stance">' + stanceButtonsHtml() + '</span></div>'
+    + '<div class="hb-pl-row is-stance"><span class="hh-segs hb-stance" role="group" aria-label="' + t('prep.stance') + '" data-coach-hook="stance">' + stanceButtonsHtml() + '</span></div>'
     + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" aria-pressed="false" data-coach-hook="chase" title="With chase off, the hero keeps its distance">Chase</button>'
     + '<span class="hb-dist" data-coach-hook="distance"><span class="hb-label">Distance</span>' + distanceHtml() + '</span></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'

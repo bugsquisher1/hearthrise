@@ -27,6 +27,9 @@
 //   double-space  two spaces between words         → one
 //   spelling      a British form (armour, colour, centre, grey, favourite, defence, cancelled, -ise…): player copy is
 //                 American (Tyler 2026-10-28); one-word labels are read too, and so is the CHANGELOG
+//   stance        the word "stance" in player copy (Steam EA fit bar B5: a newcomer met two "stances", the bar's Offensive /
+//                 Balanced / Defensive and Risk Careful / Steady / Bold): the fight setting is "Fighting style", Risk is
+//                 "Risk". Read like spelling (a prose line, or a capitalized label); ids, classes and selectors stay silent
 //   filler-name   a SHRINK-ONLY RATCHET on filler fantasy words in NAMES (DESIGN_STANDARDS §2): Shadow, Void, Ancient,
 //                 Eternal, Dark, Forgotten (whole word, any case) in the `name`/`label`/`title`/`n` field of a data row
 //                 under src/data/**. Prose fields ("it's dark") are not names. Today's hits are pinned in
@@ -177,6 +180,7 @@ export function lintText(text, pluralRe) {
   if (segs.some((seg) => !/\n/.test(seg) && /[A-Za-z0-9.,!?;:’']  +[A-Za-z0-9(]/.test(seg))) hits.push('double-space');
   if (pluralRe && pluralRe.test(t)) hits.push('article');
   if (britishWords(t).length) hits.push('spelling');
+  if (stanceWords(t).length) hits.push('stance');
   return hits;
 }
 
@@ -199,6 +203,14 @@ export const BRITISH_RE = new RegExp('(?<![-\\w/.$])(?:'
 export function britishWords(text) {
   const t = String(text).replace(/<[^>]*>/g, ' ').replace(/\[[^\]]*\]/g, ' ');
   return [...t.matchAll(BRITISH_RE)].map((m) => m[0]);
+}
+
+/* ONE WORD FOR EACH IDEA (Steam EA fit bar B5): "stance" named two choices, so no player line says it. A whole word, not part of an
+   id, a class or a selector, read as britishWords reads (tags and [attribute] selectors are not copy). */
+export const STANCE_RE = /(?<![-\w/.$"'=])stances?(?![-\w/"'])/gi;
+export function stanceWords(text) {
+  const t = String(text).replace(/<[^>]*>/g, ' ').replace(/\[[^\]]*\]/g, ' ');
+  return [...t.matchAll(STANCE_RE)].map((m) => m[0]);
 }
 
 /* THE CHANGELOG IS PLAYER TEXT TOO (the welcome modal reads it; the Discord note is cut from it): every entry from
@@ -270,7 +282,7 @@ export async function scan(root, opts = {}) {
       /* A one-word label ("Armour", ' colour ') is copy too for spelling: a capitalized word or one with a space round it.
          A bare lower-case token ('armour', 'armour/helm') is an id, never read. */
       const rules = prose(text) ? lintText(text, pluralRe)
-        : (/^[A-Z]|\s/.test(text) && britishWords(text).length ? ['spelling'] : []);
+        : (/^[A-Z]|\s/.test(text) ? [...(britishWords(text).length ? ['spelling'] : []), ...(stanceWords(text).length ? ['stance'] : [])] : []);
       if (!rules.length) continue;
       const line = src.slice(0, at).split('\n').length;
       for (const rule of rules) findings.push({ file: rel, line, rule, text: text.replace(/\s+/g, ' ').slice(0, 110) });
@@ -382,6 +394,9 @@ async function selftest() {
       ['spelling', "export const a = r + ' colour ' + i;"],
       ['spelling', "export const a = 'Pick your favourite grey cloak from the centre rack';"],
       ['spelling', "export const a = 'Organise the bag: it was cancelled while travelling';"],
+      ['stance', "export const T = Object.freeze({ stance: 'Stance' });"],
+      ['stance', "export const a = 'Set the stance on your bar to Defensive';"],
+      ['stance', "export const a = `No kills: ${n} min · Try an easier ground or stance`;"],
     ];
     for (const [rule, body] of cases) {
       writeFileSync(plant, '// planted\n' + body + '\n');
@@ -407,6 +422,8 @@ async function selftest() {
     // Code names are not copy: an id, an import path, a selector, a class.
     writeFileSync(plant, "import { W } from './armour-weights.js';\nexport const a = ['armour', 'armour/helm', '[data-combat=\"defence\"] b', '<i class=\"hw-tip-flavour\">Gray wool</i>', 'Hearthrise rises at sunrise'];\n");
     say(!(await scan(HERE_ROOT, { files: [plant] })).findings.some((f) => f.rule === 'spelling'), 'spelling in ids / paths / selectors / classes', ['ignored', 'FALSE-POSITIVE']);
+    writeFileSync(plant, "export const a = ['stance', '.hpb-stance .hh-seg', '.hb-plaque [data-opt=\"stance\"] b', 'Risk ' + stanceName(id), '<span class=\"hb-stance\" data-coach-hook=\"stance\">Offensive</span>', 'Keep your distance'];\n");
+    say(!(await scan(HERE_ROOT, { files: [plant] })).findings.some((f) => f.rule === 'stance'), 'stance in ids / selectors / classes / distance', ['ignored', 'FALSE-POSITIVE']);
     // THE VOICE IS READ, NOT LINTED (Tyler 2026-11-16): the shapes the dropped rules flagged (a semicolon, an em dash, a colon
     // join, a dot, two sentences, a long line, "you", an aside in brackets, a control phrase) are no slip here, in a window, a
     // text table row or the CHANGELOG. A reader judges them.

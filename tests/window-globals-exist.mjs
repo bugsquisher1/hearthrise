@@ -65,6 +65,16 @@ const PLATFORM = new Set([
 /* Globals a <script> in src/vendor/** publishes (UMD builds; their minified
    assignment shapes are not worth parsing). Each is loaded by a root page. */
 const VENDOR = new Set(['supabase', 'Sentry', 'posthog']);
+/* Globals a desktop shell's preload publishes (contextBridge.exposeInMainWorld, outside src/**): each counts as assigned
+   only while the named file still exposes it, so a bridge renamed or dropped in the shell is red here, not a dead seam. */
+const SHELL = { hrSteam: 'desktop/preload.cjs' };
+const exposes = (overlay, name) => {
+  const rel = SHELL[name];
+  let raw;
+  try { raw = Object.prototype.hasOwnProperty.call(overlay, rel) ? overlay[rel] : readFileSync(join(ROOT, rel), 'utf8'); } catch (e) { return false; }
+  const code = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');   // comments out, the string kept
+  return new RegExp("exposeInMainWorld\\(\\s*'" + name + "'").test(code);
+};
 
 const PREFIXED = /(?:^|[^\w$])(Hearthrise[A-Z][A-Za-z0-9_]*)/g;
 const RECEIVER = /\b(?:window|win|globalThis)\.([A-Za-z_$][\w$]*)/g;
@@ -133,6 +143,7 @@ export function dangling(overlay = {}) {
   const out = [];
   for (const [name, sites] of reads) {
     if (assigns.has(name) || KNOWN_ABSENT[name]) continue;
+    if (Object.prototype.hasOwnProperty.call(SHELL, name) && exposes(overlay, name)) continue;
     if (!name.startsWith('Hearthrise') && (PLATFORM.has(name) || VENDOR.has(name))) continue;
     out.push({ name, sites });
   }
@@ -156,10 +167,14 @@ if (argv.includes('--selftest')) {
     ['an unprefixed scrapped global, win.ROOMS', 'src/world/world-boot.js', 'const __p = win.ROOMS;', 'ROOMS', true],
     ['an unprefixed scrapped global, globalThis.DUNGEONS', 'src/data/item-authority.js', 'const __p = globalThis.DUNGEONS;', 'DUNGEONS', true],
     ['CONTROL: a platform read, win.requestAnimationFrame', 'src/world/world-boot.js', 'const __p = win.requestAnimationFrame;', 'requestAnimationFrame', false],
+    ['the shell stops exposing hrSteam (desktop/preload.cjs)', 'desktop/preload.cjs', null, 'hrSteam', true],
+    ['a shell name the preload never exposes, win.hrSteamX', 'src/net/steam.js', 'const __p = win.hrSteamX;', 'hrSteamX', true],
+    ['CONTROL: the shell bridge read, win.hrSteam', 'src/net/steam.js', 'const __p = win.hrSteam;', 'hrSteam', false],
   ];
+  const unexpose = (rel) => ({ [rel]: readFileSync(join(ROOT, rel), 'utf8').replace(/exposeInMainWorld\('hrSteam'/g, "exposeInMainWorld('hrBridge'") });
   let ok = true;
   for (const [what, rel, line, name, red] of cases) {
-    const hit = dangling(plant(rel, line)).dangling.some((d) => d.name === name);
+    const hit = dangling(line === null ? unexpose(rel) : plant(rel, line)).dangling.some((d) => d.name === name);
     const pass = hit === red;
     ok = ok && pass;
     console.log((pass ? '  ok ' : '  x  ') + what + ': ' + (hit ? 'RED' : 'green') + (pass ? '' : ' (expected ' + (red ? 'RED' : 'green') + ')'));

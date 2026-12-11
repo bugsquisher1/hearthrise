@@ -31,7 +31,10 @@ export const BATCHES = {
   h3: missing('hit').slice(40),
   a1: missing('attack').slice(0, 20),
   a2: missing('attack').slice(20, 40),
-  a3: missing('attack').slice(40),
+  /* the faction coats' last swing facings, and a1's misses re-rolled (the berserker's and dawnward's lost the weapon or burst) */
+  a3: [...[['factionwear', 'emberkeeper', 'nw'], ['factionwear', 'flamebearer', 'se'], ['factionwear', 'flamebearer', 'sw'], ['factionwear', 'flamebearer', 'ne'],
+    ['factionwear', 'flamebearer', 'nw'], ['heroes', 'berserker', 'ne'], ['heroes', 'berserker', 'se'], ['heroes', 'berserker', 'sw'],
+    ['heroes', 'dawnward', 'ne'], ['heroes', 'dawnward', 'se']].map(([set, o, f]) => [set, 'outfit_' + o, 'attack', f])],
   /* after h1 and h2 landed: the flinches still missing (misses re-rolled), plus the two monsters' refused north flinches */
   h3: [...missing('hit'), ['hunt', 'rat', 'hit', 'n'], ['vaultdead', 'bone_wall', 'hit', 'n']],
 };

@@ -6,7 +6,7 @@
 //   node tests/services-window.mjs --mutate   every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a plant
 //                                             that does not parse or a line with no SV id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/shell/windows/services.js src/session/item-sections.js src/shell/windows/shop.js src/shell/bless-all.js
+// mutant-anchors: src/shell/windows/services.js src/session/item-sections.js src/shell/windows/shop.js src/shell/bless-all.js src/styles/windows.css
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs);
 // the character is tests/fixtures/alpha-envelope.json plus the two S2 sections.
@@ -29,6 +29,9 @@
 //   SV-7 to SV-10 (the smith's old Tempering rungs, their material, the phone answer, where a salt's input drops) retired with the rungs
 //         (lane/tp-im-steps, 2026-11-26): Temper on steps has its own verbs, and its tab is the client follow-up (HANDOFFS)
 //   SV-12 A PAID BLESSING ASKS FIRST (audit 2026-11-29b B-10): Bless and Bless all open a confirmation with the server's price; nothing is sent until it
+//   SV-13 TEMPER KEEPS ITS ROOM (qa-mid-1211 f): at 1440x900 the Temper section stands 12 px or more under Bless all
+//   SV-14 THE DAILY BLOCKS ARE WHOLE PRESSES (qa-phone-1211 b: Off, 1 and 2 were 39, 25 and 27 px wide at 922x423): each 40 px or more
+//         wide at the desk, 40 by 40 or more at 922x423
 //   SV-11 BLESS ALL (designer re-read 2026-11-11: three presses to bless again after every death): one press sends one hr_blessing_buy per
 //         missing tier, in order, each at the price the envelope its last purchase brought back quotes; no client total; the button goes
 //         once nothing is missing
@@ -97,8 +100,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   if (stopAtFirst) stopAtFirstRed(fails);   // a mutant needs ONE red rule (tests/_mutant-verdict.mjs)
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (sections, phone) => {
-    const ctx = await browser.newContext(phone ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+  /* `phone`: a phone's viewport ({ width, height }, a touch screen), else the desk's 1440x900 */
+  const open = async (sections, phone = null) => {
+    const ctx = await browser.newContext(phone ? { viewport: phone, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     const errors = [];
@@ -124,7 +128,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (errors.length) fails.push('SV-1 console errors: ' + errors.join(' | ').slice(0, 300));
         // SV-2
         const quote = await txt(page, '.hw-stam-quote');
-        if (!/^\+2 h for 1,400/.test(quote || '') || !/Blocks today: 1 of 2/.test(quote || '')) fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
+        if (!/^\+2 h for 1,400/.test(quote || '') || !/Blocks\u00a0today:\u00a01\u00a0of\u00a02/.test(quote || '')) fails.push('SV-2 the quote line reads ' + JSON.stringify(quote));
         /* the quote stands under its stamina line on the tab's 8 px rhythm (visual pass 2: a bare paragraph, the browser's 16 px above and below) */
         const gap = await page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', a = document.querySelector(p + '.hw-stam-now'), b = document.querySelector(p + '.hw-stam-quote');
           return a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
@@ -194,6 +198,38 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await sv.ctx.close();
     }
+    { // SV-13
+      /* TEMPER KEEPS ITS ROOM (qa-mid-1211 f: at 1440x900 "Bless all" sat on the TEMPER head): the Temper section stands 12 px or more under
+         Bless all, the room every head of the tab has over it */
+      const tv = await open(Object.assign(clone(SECTIONS), { temper_steps: { weapon: { rank: 0, cap: 10, seated: false, item_level: 5, next_at: 40 } } }));
+      if (!tv.opened) fails.push('SV-13 the Services tab did not open');
+      else {
+        const shown = await wait(tv.page, () => { const h = document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-temper-host'); return !!h && !h.hidden && h.getClientRects().length > 0; }, null, 4000);
+        const gap = await tv.page.evaluate(() => { const p = '[data-hs-win="shop"] [data-pane="services"] ', a = document.querySelector(p + '[data-hs-act="bless-all"]'), h = document.querySelector(p + '.hw-temper-host');
+          return a && h && a.getClientRects().length && h.getClientRects().length ? Math.round(h.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null; });
+        if (!shown || gap === null || gap < 12) fails.push('SV-13 the Temper section stands ' + gap + ' px under Bless all' + (shown ? '' : ' (not shown)'));
+      }
+      await tv.ctx.close();
+    }
+    { // SV-14
+      /* THE DAILY BLOCKS ARE WHOLE PRESSES (qa-phone-1211 b: at 922x423 "Blocks to buy daily" Off, 1 and 2 were 39, 25 and 27 px wide side
+         by side, on a setting that buys a 2 h block every day): each shown press 40 px or more wide at the desk, 40 by 40 or more at 922x423 */
+      const rule = clone(SECTIONS);
+      rule.time_blocks.hunt.auto = null;
+      for (const phone of [null, { width: 922, height: 423 }]) {
+        const at = phone ? '922x423' : '1440x900';
+        const rv = await open(clone(rule), phone);
+        if (!rv.opened) fails.push('SV-14 the Services tab did not open at ' + at);
+        else {
+          const shown = await wait(rv.page, () => { const l = document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule'); return !!l && !l.hidden; }, null, 4000);
+          const segs = await rv.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule .hh-seg'))
+            .filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return [b.textContent, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }));
+          const small = segs.filter(([, w, h]) => w < 40 || (phone && h < 40));
+          if (!shown || segs.map((x) => x[0]).join(' ') !== 'Off 1 2' || small.length) fails.push('SV-14 the daily block presses at ' + at + ' read ' + JSON.stringify(segs) + (shown ? '' : ' (not shown)'));
+        }
+        await rv.ctx.close();
+      }
+    }
     {
       const { ctx, page, opened } = await open({});
       if (!opened) fails.push('SV-5 the Services tab did not open without the sections');
@@ -221,6 +257,9 @@ const MUTANTS = [
   ['Bless all buys on one press (SV-12)', 'src/shell/windows/services.js', "if (want.some((w) => w.next.price > 0) || want.length > 1) { sc.blessAsk =", "if (false) { sc.blessAsk ="],
   ['Bless all buys one tier (SV-11)', 'src/shell/bless-all.js', '    r = got;\n', '    return got;\n'],
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
+  ['the Temper head sits on Bless all again (SV-13)', 'src/styles/windows.css', '.hw-services > .hw-temper-host { margin-top: 12px; }\n', ''],
+  ['the daily block presses are slivers again (SV-14)', 'src/styles/windows.css', '.hw-time-rule .hh-seg { min-width: 40px; }\n', ''],
+  ['the daily block presses stand 30 px tall on a phone (SV-14)', 'src/styles/windows.css', '  .hw-time-rule .hh-seg { min-height: 40px; }\n', ''],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',
     "text(root.querySelector(':scope > .hh-intent-msg'), st.sc.msgAt", "text(root.querySelector('.hh-intent-msg'), st.sc.msgAt"],
   ['the reader invents a quote', 'src/session/item-sections.js', '  const q = isObj(all) ? all.hunt : null;\n', "  const q = isObj(all) ? all.hunt : { available: true, bought: 0, per_day: 2, price: 1, block_ms: 60000 };\n"],

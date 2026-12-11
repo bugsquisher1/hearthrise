@@ -28,6 +28,7 @@
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
 //         always, F12): its button is the Hunt summary; a lone hero's is the restart still
+//   AL-RUN (qa-mid-1211 c) a run's end line (Tower, Catacombs: no session to restart) is that hero's Hunt summary, on, alone or in a party
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   PI-1  PARTY CONTROLS ARE INTENT-ONLY: each party verb is ONE rpc naming only the slot,
@@ -489,6 +490,33 @@ async function pureRules(M, base) {
       await press([at(0, X), at(1, X), at(2, null)], 0, ended), await press([at(0, X), at(1, null), at(2, null)], 0, ended)];
     const want = ['0:hunt-party | 1 | 000', '1:hunt-party | 1 | 000', '1:hunt-summary | 1 | 000', ' | 1 | 010'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the presses did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
+  /* AL-RUN (qa-mid-1211 c: four knocked-out heroes off screen each showed an off "Hunt summary" and no reason). A run's end line (the Tower's,
+     the Catacombs': alerts.js gives it no session to restart) is that hero's Hunt summary, on, alone or in a party, and its press opens it;
+     a hunt's own end line for a lone hero is still Start again. Off only while a press is in flight. */
+  await t('AL-RUN', async () => {
+    const X = '11111111-0000-4000-8000-0000000000b7', SID = '22222222-0000-4000-8000-0000000000b7';
+    const at = (slot, id) => ({ slot, status: 'ready', restarts: [], read: (k) => (k === 'party' && id ? { id, hunt: 'the_burning_tower', max: 4, leader_seat: 0, self_seat: slot,
+      members: [0, 1].map((seat) => ({ seat, name: 'H' + seat, weapon: 'sword', hunting: false })) } : undefined),
+    restartHunt(session) { this.restarts.push(session); return Promise.resolve({ ok: true }); } });
+    const run = { key: 'k', kind: 'ended', action: 'restart', button: 'Start again', slot: 1, session: null, text: 'H1: knocked out in the Burning Tower' };
+    const own = Object.assign({}, run, { session: SID, text: 'H1: hunt ended' });
+    const door = (heroes, a) => { const d = M.WA.alertDoor({ peers: () => heroes }, a, false); return d.words + (d.off ? ' (off)' : ''); };
+    const press = async (heroes, alert) => {
+      const went = [];
+      const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
+        alerts: { list: () => [alert], dismiss: () => {}, mark: () => {} } };
+      const keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};
+      try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => alert.key }); } finally { M.WA.renderAlerts.patch = keep; }
+      return went.join() + ' | ' + heroes.map((h) => h.restarts.length).join('');
+    };
+    const party = () => [at(0, X), at(1, X)], alone = () => [at(0, null), at(1, null)];
+    const got = [door(party(), run), door(alone(), run), door(alone(), own), door(party(), Object.assign({}, run, { pending: true })),
+      await press(party(), run), await press(alone(), run)];
+    const want = ['Hunt summary', 'Hunt summary', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
+    return JSON.stringify(got) === JSON.stringify(want) || 'a run\'s end line reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
   /* AL-MERGE (QA pass 16: four heroes earning the Warden at once stood four title lines over the fight). A kind that merges (data/alerts.js `merge`)
@@ -2408,6 +2436,9 @@ const PURE_MUTANTS = [
   ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],
   ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) {\n    const at = a.fold", "  if (false) {\n    const at = a.fold"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
+  /* AL-RUN (qa-mid-1211 c) */
+  ['a run\'s end line has no door (AL-RUN)', 'src/shell/widgets/alerts.js', "  if (a.action === 'restart' && !a.session) return true;\n", ''],
+  ['a run\'s Hunt summary stands off (AL-RUN)', 'src/shell/widgets/alerts.js', "off: !!a.pending };", "off: !!a.pending || (a.action === 'restart' && !a.session) };"],
   /* AL-QA12 (QA pass 12) */
   ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (roomOfHunt(h.huntId) &&', '|| (false &&'],
   ['every ground\'s shared end is one line (AL-QA12)', 'src/shell/party-end-lines.js', '(roomOfHunt(h.huntId) && h.endReason', '(h.endReason'],

@@ -20,11 +20,16 @@ import { nameOf } from '../session/item-sections.js';
 import { piecesFoundIn } from '../session/piece-sections.js';
 import { SALES_PER_PRESS, alwaysSell, depositPlanned } from './back-in-town.js';
 import { runIntent } from './intent-words.js';
-import { gold } from '../render/format.js';
+import { gold, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 /* The rows every hero of the company does in one press: each hero's own step, the counts and values summed. */
 const FOLD = Object.freeze(['equip', 'sell', 'always', 'deposit']);
+/* ...and the unit each hero's count is said in (qa-late-1211 c: "Hollis 18" beside a Level column read as a Level): Equip puts on pieces,
+   Sell and Deposit move stacks, Always sell plans items */
+const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', sell: 'summary.crew_stacks', always: 'summary.crew_items', deposit: 'summary.crew_stacks' });
+/* ...each hero's count kept whole on its line (a wrap never parts "Mirela" from "6 pieces"), the house's dot between them (format.js sepHtml) */
+const NBSP = ' ';
 
 /** THE ACCOUNT'S OTHER HEROES HOME FROM `cs`'S PARTY: open heroes (`peers`, the account's sessions) seated in the same party, with no hunt
     open, in slot order; [] for a hero in no party. Pure over the sections. */
@@ -64,7 +69,7 @@ function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
   const solo = open.length === 1;
   const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
-    : open.map((p) => t('summary.crew_each', { name: p.name, count: p.step.count })).join(' · ');
+    : open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)).join(NBSP + '· ');
   const title = id === 'equip' ? t('summary.equip_n', { count })
     : id === 'sell' ? (open.every((p) => p.step.junk) ? t('summary.sell_junk', { total: gold(worth) }) : t('summary.sell_n', { count, total: gold(worth) }))
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })

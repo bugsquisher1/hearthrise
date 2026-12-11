@@ -2,13 +2,15 @@
 // src/shell/away-party.js — THE WELCOME BACK CARD AS ONE RESULTS SCREEN (02-architecture.md 8b.2 item 5, 8b.4; Tyler 2026-12-07: "this is so
 // hard to understand and read for a first glance", "I would like that to be an obvious 'hey here is what happened' thing").
 //
-// The return is ONE card with ONE press (windows/away.js): what ended and why, said once for the party; a small table, a hero a row (name, Level
-// before and after, gold); the best find; whether the heroes can hunt now and for how long; then the one next step. Everything else waits under
-// Details. Each fact here is read only from what the server said (the away lines' facts, each a difference of two server answers,
+// The return is ONE card with ONE press (windows/away.js): how long the player was away, its head ("Away 24 h", qa-mid-1211: never one hero's
+// news); what ended and why, said once for the party; a small table, a hero a row (name, Level before and after, gold), and beside it a hero at
+// a job a row (the job, what it made, its trade XP); the best find; whether the heroes can hunt now and for how long; then the one next step.
+// Everything else waits under Details. Each fact here is read only from what the server said (the away lines' facts, each a difference of two server answers,
 // ./away-recap.js; the heroes' own sections). Pure: nothing here counts a number the server did not say.
-//   resultsOf(list)            the table: { rows: [{ slot, key, name, from, to, gold }], total: { levels, gold } | null }
+//   resultsOf(list)            the table: { rows: [{ slot, key, name, from, to, gold }], total: { gold } | null }
+//   jobsOf(list)               the jobs table: [{ slot, key, name, job, result, xp }], a hero at a job a row, its cells' words
 //   bestOf(list)               the best find of the absence over every hero (the dearest by its book value), or null
-//   headlineOf(list, heroOf)   what ended and why, once: "Your party ran out of stamina", "Marlow died", "Your party is still hunting"
+//   endedLineOf(list, heroOf)  what ended and why, once: "Your party ran out of stamina", "Marlow died", "Your party is still hunting"
 //   nextOf(list, heroOf)       can they hunt now and for how long: { text, rest } (`rest`: every hero is out of stamina)
 //   storeBillOf(list)          the gold the store took for supplies, two heroes or more (one hero's row says its own gold), and the hero
 //                              whose bill is a real share of its coins (at least BILL_SHARE of them)
@@ -17,7 +19,7 @@
 //   awayTalentOf(list, heroOf) ONE Talent line for the party: the heroes whose Spend as suggested placed the Levels they gained, and the
 //                              points still to spend (each hero's `talents` section: its points and spent)
 // ════════════════════════════════════════════════════════════════════════
-import { whole, gold } from '../render/format.js';
+import { whole, gold, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { talentsSectionOf } from '../session/talent-sections.js';
 import { huntOf, staminaOf } from '../session/hunt-sections.js';
@@ -38,14 +40,26 @@ const huntLines = (list) => (list || []).filter((a) => a && !a.work && a.facts);
 const toldLines = (list) => huntLines(list).filter((a) => a.facts.idle !== true);
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
 
-/** THE TABLE: one row a hero whose absence has numbers, in slot order, and the party's total row once two or more hunted. Pure. */
+/** THE TABLE: one row a hero whose absence has numbers, in slot order, and the Total row once two or more hunted: the gold summed. No Levels
+    summed (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has). Pure. */
 export function resultsOf(list) {
   const rows = toldLines(list).map((a) => ({ slot: a.slot, key: a.key, name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo), gold: int(a.facts.gold) }))
     .sort((x, y) => x.slot - y.slot);
   if (rows.length < 2) return { rows, total: null };
-  const levels = rows.reduce((n, r) => n + (r.from !== null && r.to !== null ? Math.max(0, r.to - r.from) : 0), 0);
   const told = rows.filter((r) => r.gold !== null);
-  return { rows, total: { levels, gold: told.length ? told.reduce((n, r) => n + r.gold, 0) : null } };
+  return { rows, total: { gold: told.length ? told.reduce((n, r) => n + r.gold, 0) : null } };
+}
+
+/** THE JOBS TABLE (qa-mid-1211: a day of town work headed the card with the viewed hero's job sentence, the other three under Details): one row
+    a hero at a job, in slot order, at the same level as the hunters' table: the job, what it made (the server's result, ./away-work.js) or its
+    time left while it runs, and the trade XP it paid (its head says Trade XP: a job pays no Level XP). Pure. */
+export function jobsOf(list) {
+  return (list || []).filter((a) => a && a.work && a.facts).map((a) => {
+    const f = a.facts;
+    const result = Number.isFinite(f.left) ? t('work.away_job_left', { left: hoursWords(f.left) })
+      : Number.isSafeInteger(f.made) ? t('away.card_job_made', { made: whole(f.made), item: f.item || '' }).trim() : t('work.away_job_done');
+    return { slot: a.slot, key: a.key, name: f.name || '', job: f.job || '', result, xp: Number.isSafeInteger(f.xp) ? '+' + whole(f.xp) : '' };
+  }).sort((x, y) => x.slot - y.slot);
 }
 
 /** THE BEST FIND of the absence: each hero's own best (its line's `best`), the dearest at its book value, else the first. Pure. */
@@ -65,16 +79,17 @@ function stateOf(a, cs) {
 const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
 
 /**
- * WHAT ENDED AND WHY, ONCE (Tyler 2026-12-07: "Your party ran out of stamina", the shared end reason said once): one hero by its name, two or
- * more as the party when they share it; heroes whose hunts ended for different reasons read as back. A town job alone says its own line. Pure.
+ * WHAT ENDED AND WHY, ONCE, under the card's "Away 24 h" (Tyler 2026-12-07: "Your party ran out of stamina", the shared end reason said once):
+ * one hero by its name, two or more as the party when they share it; '' when their hunts ended for different reasons (each hero's row under
+ * Details says its own) or no hunt is told (a town job is its own row in the jobs table, never the card's head: qa-mid-1211). Pure.
  * `heroOf(a)` answers the line's hero (its CharacterSession).
  */
-export function headlineOf(list, heroOf) {
+export function endedLineOf(list, heroOf) {
   const hunts = huntLines(list);
-  if (!hunts.length) { const w = (list || []).find((a) => a && a.work); return w ? (w.facts && w.facts.body) || w.text || t('away.lead_back') : t('away.lead_back'); }
+  if (!hunts.length) return '';
   const states = hunts.map((a) => stateOf(a, heroOf(a)));
   const one = states.every((s) => s === states[0]) ? states[0] : null;
-  if (one === null && states.some((s) => s !== null)) return t('away.lead_back');
+  if (one === null && states.some((s) => s !== null)) return '';
   const key = SAID.includes(one) ? one : 'ended';
   return hunts.length === 1 ? t('away.lead_' + key + '_one', { name: hunts[0].facts.name || t('away.your_hero') }) : t('away.lead_' + key + '_party');
 }
@@ -126,7 +141,8 @@ export function tallyPaidOf(list, heroOf) {
 /**
  * THE STORE BILL ROW: the gold the store took for food, drink, runes and shot while the player was away, summed over the heroes whose line says
  * it (`paid`, two server answers). Two heroes or more: one hero's row is its own. The hero with the largest bill is named when that bill is at
- * least BILL_SHARE of its coins. '' when nothing was bought.
+ * least BILL_SHARE of its coins, as its share of the sum ("Mirela's share 33,733 gp": qa-mid-1211, "· Mirela 32,541 gp" never said it was part
+ * of the first figure). '' when nothing was bought.
  */
 export function storeBillOf(list) {
   const told = toldLines(list);
@@ -136,7 +152,7 @@ export function storeBillOf(list) {
   if (!total) return '';
   const top = paid.reduce((b, a) => (!b || a.facts.paid > b.facts.paid ? a : b), null);
   const share = paid.length > 1 && top.facts.name && Number.isSafeInteger(top.facts.looted) && top.facts.paid >= BILL_SHARE * top.facts.looted;
-  return t('away.card_bill', { gold: gold(total) }) + (share ? ' · ' + t('away.card_bill_most', { name: top.facts.name, gold: gold(top.facts.paid) }) : '');
+  return t('away.card_bill', { gold: gold(total) }) + (share ? ' · ' + t('away.card_bill_share', { name: top.facts.name, gold: gold(top.facts.paid) }) : '');
 }
 
 /**

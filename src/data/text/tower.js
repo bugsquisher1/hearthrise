@@ -88,7 +88,9 @@ export const TOWER_TEXT = Object.freeze({
   /* a key slot's count, labelled (audit 2026-11-29 R-26: a bare "x0" under the metal named nothing) */
   key_held: 'Held: {count}',
   opens_left: 'Opens left',
-  held_head: 'Keys held',
+  /* a family's keys on every hero and in Storage against the account's limit (hr_chest_family_held), beside a key slot's own "Held: 1",
+     this hero's (qa-late-1211 b: "Held: 1" beside "Keys held 4 / 120" named no scope) */
+  held_head: 'Keys held (all heroes)',
   of: '{count} / {max}',
   stoke_head: 'Stoke',
   stoke_none: 'None',

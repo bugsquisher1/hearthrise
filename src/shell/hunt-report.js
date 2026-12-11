@@ -51,12 +51,15 @@ export function blowLine(swing, spell, low, o) {
   return low.blow === 'basic' ? t(swing, v) : t(spell, Object.assign(v, { blow: abilityName(low.blow) }));
 }
 
-/** The risk block's lines, the word first. `xpH`: the hunt's Level XP an hour (the server's), for a death's hunting time. */
-export function riskLines(r, xpH, rates) {
+/** The risk block's lines, the word first. `xpH`: the hunt's Level XP an hour (the server's), for a death's hunting time. `who`: on a
+    party's card the viewed hero's name, so its own lowest health is named and the falls read as the party's (qa-late-1211 d); else ''. */
+export function riskLines(r, xpH, rates, who = '') {
   if (!r) return [];
   /** @type {{ word?: boolean, text: string }[]} */
   const out = [{ word: true, text: t('report.word_' + r.word) }];
-  out.push({ text: r.low ? blowLine('report.low', 'report.low_spell', { pm: r.low[0], by: r.low[1], blow: r.low[2] }) : t('report.low_none') });
+  const low = r.low ? { pm: r.low[0], by: r.low[1], blow: r.low[2] } : null;
+  out.push({ text: who ? (low ? blowLine('report.low_who', 'report.low_spell_who', low, { name: who }) : t('report.low_none_who', { name: who }))
+    : low ? blowLine('report.low', 'report.low_spell', low) : t('report.low_none') });
   /* never "Never under 25% health" beside a party's death (QA pass 14): the deaths are said by name instead */
   const died = Array.isArray(r.died) && r.died.length ? t('report.party_died', { names: listWords(r.died.map((n) => n || t('report.fell_hero'))) }) : '';
   out.push({ text: r.close > 0 ? t('report.close', { count: r.close, n: whole(r.close) }) : died || t('report.close_none') });
@@ -70,7 +73,7 @@ export function riskLines(r, xpH, rates) {
     if (saved > 0) out.push({ text: t('report.death_saved', { xp: deathXp(saved, (skills & 2) > 0) }) });
     else if (blessings === 0) out.push({ text: t('report.death_unblessed') });
   }
-  const cause = causeLine(r.depth);
+  const cause = causeLine(r.depth, !!who);
   if (cause) out.push({ text: cause });
   const earned = cause ? earnedLine(rates, r.depth) : '';
   if (earned) out.push({ text: earned });
@@ -93,23 +96,29 @@ export function ledgerLines(d) {
   return out;
 }
 
+/* THE FALL WORDS, [hurt, died] by how many falls; a party's card says the falls are the party's (qa-late-1211 d) */
+const FELL = Object.freeze({
+  one: ['report.fell_one', 'report.fell_one_died'], many: ['report.fell_many', 'report.fell_many_died'], more: ['report.fell_many_more', 'report.fell_many_more_died'],
+  one_party: ['report.fell_one_party', 'report.fell_one_died'], many_party: ['report.fell_many_party', 'report.fell_many_died_party'],
+  more_party: ['report.fell_many_more_party', 'report.fell_many_more_died_party'],
+});
+
 /** THE CAUSE LINE (lane R5) from the report's depth facts (src/hunt-view/hunt-report.js depthFacts): where the hunt held and on which Risk,
     the deepest it went, and why it fell back: "Held Depth 12 of 20 on Steady. Fell back once: Bran at 23% to a Brute." Depths only, never a
-    step. '' off the scale. */
-export function causeLine(d) {
+    step. '' off the scale. `party`: a party's card, whose falls are the party's ("Party fell back"). */
+export function causeLine(d, party = false) {
   if (!d) return '';
   const parts = [];
   const stance = d.risk && STANCE_IDS.includes(d.risk) ? t('hunts.stance_' + d.risk) : null;
   /* a death settles the Risk one notch safer for that hunt (12-targets 2.4): the Risk it ended on says why it is not the one picked (QA pass 11 A12) */
   if (d.held !== null && stance) parts.push(t(d.deep !== null && d.deep <= d.held ?'report.depth_held_top' : 'report.depth_held', { depth: d.held, of: d.of, stance: d.after && d.risk !== 'bold' ? t('report.stance_after', { stance }) : stance }));
   if (d.deep !== null && (d.held === null || !stance || d.deep > d.held)) parts.push(t('report.depth_deep', { deep: d.deep, of: d.of }));
-  if (!d.n || !d.last) parts.push(t('report.fell_none'));
+  if (!d.n || !d.last) parts.push(t(party ? 'report.fell_none_party' : 'report.fell_none'));
   else {
     const [name, pm, monster] = d.last;
     const v = { count: d.n, name: name || t('report.fell_hero'), pct: pct(pm), monster: monster === 'unknown' ? t('report.fell_monster') : monsterName(monster) };
     /* [hurt, died]: a fall at some health, and one where the hero died (pm 0) */
-    const keys = d.n === 1 ? ['report.fell_one', 'report.fell_one_died'] : d.n >= HUNT_REPORT.fallsMax ? ['report.fell_many_more', 'report.fell_many_more_died']
-      : ['report.fell_many', 'report.fell_many_died'];
+    const keys = FELL[(d.n === 1 ? 'one' : d.n >= HUNT_REPORT.fallsMax ? 'more' : 'many') + (party ? '_party' : '')];
     parts.push(t(keys[pm === 0 ? 1 : 0], v));
   }
   return parts.join(' · ');
@@ -190,10 +199,18 @@ function lineRows(host, doc, lines) {
   });
 }
 
-/** Both blocks for the card `cur` (a stored or live summary), `prev` the hunt before it on the same ground (the change line), or null. */
-export function patchReport(root, doc, cur, prev) {
+/** THE CARD'S SCOPE NAME (qa-late-1211 d): the viewed hero's `name` on a party's card, '' on a hero alone's. A party's card is one the
+    window's party rows call so (`party`), or one whose own report took damage on two seats or more (the ledger's "Party healing" test
+    above), so a live card, which stands no party table, names its scope too. Pure. */
+export function partyScopeName(r, name, party = false) {
+  return name && (party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1)) ? name : '';
+}
+
+/** Both blocks for the card `cur` (a stored or live summary), `prev` the hunt before it on the same ground (the change line), or null;
+    `name` the viewed hero's and `party` the window's party rows standing, for the risk block's scope (partyScopeName). */
+export function patchReport(root, doc, cur, prev, name = '', party = false) {
   const r = cur && !cur.train ? cur.report || null : null;
-  const risk = riskLines(r, cur ? cur.xpH : null, cur), rules = rulesLines(r, prev ? prev.report : null, cur ? cur.supplies : null);
+  const risk = riskLines(r, cur ? cur.xpH : null, cur, partyScopeName(r, name, party)), rules = rulesLines(r, prev ? prev.report : null, cur ? cur.supplies : null);
   cls(root.querySelector('.hsum-report-risk .hw-ledger-head'), 'is-on', risk.length > 0);
   lineRows(root.querySelector('.hsum-risk'), doc, risk);
   cls(root.querySelector('.hsum-report-rules .hw-ledger-head'), 'is-on', rules.length > 0);

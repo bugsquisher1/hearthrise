@@ -18,7 +18,7 @@ import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZ
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
-import { layPlates, stackFloats } from '../core/plates.js';
+import { layPlates, stackFloats, budgetFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
@@ -492,8 +492,11 @@ export function createCanvasBackend(o) {
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
     aims(list, at, nameTop);
     /* Two floats never print over each other (core/plates.js stackFloats): each is measured where it would stand, a heavy one at the
-       size its pop reaches (so nothing over it twitches as the pop comes and goes), and one a newer one would touch rises clear of it. */
-    const floats = (list.floats || []).map((f) => {
+       size its pop reaches (so nothing over it twitches as the pop comes and goes), and one a newer one would touch rises clear of it.
+       Nor over any name (qa-late-1211 a: a blow over a monster beside Hollis printed on "Hollis"): every laid plate stands first, its
+       top 2 px higher, the gap a float keeps over its own unit's name. No more stand than the budget (budgetFloats, ART_DIRECTION 11:
+       3 over a unit, 8 on screen), the latest kept. */
+    const floats = budgetFloats(list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
       /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, larger, popping larger still and back in its first popMs.
          In the type: the big figures, a whole type px or more larger while the pop is past its half (never a fractional scale);
@@ -516,7 +519,7 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
-    const rise = stackFloats(floats.map((d) => d.box));
+    const rise = stackFloats(floats.map((d) => d.box), laid.map(({ box }) => ({ l: box.l, r: box.r, t: box.t - 2, b: box.b })));
     floats.forEach(({ f, face, x, k, px, box }, i) => {
       const y = box.b - rise[i];
       ctx.globalAlpha = f.alpha;

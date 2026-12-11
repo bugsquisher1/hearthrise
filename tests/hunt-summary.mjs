@@ -1219,9 +1219,20 @@ async function runTests(M) {
     const list = [{ slot: 0, name: 'Brannoc', town: brannoc }, { slot: 1, name: 'Hollis', town: hollis }, { slot: 2, name: 'Wren', town: wren }];
     const all = CC.companyTown(list);
     const sell = row(all, 'sell'), dep = row(all, 'deposit');
+    /* (the words read with their kept spaces as plain ones: each hero's count stays whole on its line, below) */
+    const plain = (s) => String(s).replace(/ /g, ' ');
     /* Brannoc 31 Rat Tail at 6 and 5 Goblin Ear at 3 (201), Wren 10 Rat Tail and 3 Bat Wing at 4 (72): 273, all junk, each named with its stacks */
-    eq(sell && [sell.title, sell.words, sell.count, sell.per.map((p) => p.slot)], ['Sell junk for 273 gp', 'Brannoc 2 · Wren 2', 4, [0, 2]], 'the company\'s sale');
-    eq(dep && [dep.title, dep.words, dep.per.map((p) => [p.slot, p.step.lines])], ['Deposit 2 stacks worth 27 gp', 'Brannoc 1 · Wren 1', [[0, [{ item: 'troll_hide', qty: 1 }]], [2, [{ item: 'troll_hide', qty: 2 }]]]], 'the company\'s Deposit');
+    eq(sell && [sell.title, plain(sell.words), sell.count, sell.per.map((p) => p.slot)], ['Sell junk for 273 gp', 'Brannoc 2 stacks · Wren 2 stacks', 4, [0, 2]], 'the company\'s sale');
+    eq(dep && [dep.title, plain(dep.words), dep.per.map((p) => [p.slot, p.step.lines])], ['Deposit 2 stacks worth 27 gp', 'Brannoc 1 stack · Wren 1 stack', [[0, [{ item: 'troll_hide', qty: 1 }]], [2, [{ item: 'troll_hide', qty: 2 }]]]], 'the company\'s Deposit');
+    /* EACH HERO'S COUNT IN ITS UNIT (qa-late-1211 c: "Sell junk for 7,803 gp · Hollis 18 · Wren 16" beside a Level column read as Levels):
+       Equip in pieces, Sell and Deposit in stacks, Always sell in items, one and many; and a wrap never parts a hero from its count (the
+       2026-12-11 render: "Mirela" at a line's end, "6 pieces" on the next): no plain space inside a hero's part, the line breaks after a dot */
+    const chore = (id, count) => ({ id, count, title: id, words: id, gold: 0, done: false });
+    const mix = CC.companyTown([{ slot: 0, name: 'Hollis', town: { steps: [chore('equip', 3), chore('sell', 18), chore('always', 1), chore('deposit', 1)], primary: 'equip' } },
+      { slot: 1, name: 'Wren', town: { steps: [chore('equip', 1), chore('sell', 1), chore('always', 2), chore('deposit', 1200)], primary: 'equip' } }]);
+    const mixed = ['equip', 'sell', 'always', 'deposit'].map((id) => row(mix, id).words);
+    eq(mixed.map(plain), ['Hollis 3 pieces · Wren 1 piece', 'Hollis 18 stacks · Wren 1 stack', 'Hollis 1 item · Wren 2 items', 'Hollis 1 stack · Wren 1,200 stacks'], 'each hero\'s count with its unit');
+    eq(mixed.map((w) => w.split(' · ').map((p) => p.includes(' '))), [[false, false], [false, false], [false, false], [false, false]], 'a hero\'s part breaks inside: ' + JSON.stringify(mixed));
     eq([all.primary, all.steps.map((s) => s.id)], ['sell', brannoc.steps.map((s) => s.id)], 'the gold press and the rows\' order are the card\'s own');
     /* one hero alone with a row: that hero's own words, named; the viewed hero alone: its own words, unchanged */
     const onlyWren = CC.companyTown([{ slot: 0, name: 'Brannoc', town: hollis }, { slot: 2, name: 'Wren', town: wren }]);
@@ -1313,6 +1324,10 @@ const MUTANTS = [
   { test: 'T10', file: CHORES, from: 'worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);', to: 'worth = Number(open[0].step.gold) || 0;' },
   { test: 'T10', file: CHORES, from: '  const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);', to: '  const per = s.per.slice(0, 1).map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);' },
   { test: 'T10', file: CHORES, from: "      if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };", to: '      if (!a) continue;' },
+  /* ...and each hero's count said bare again, or every count in one unit (qa-late-1211 c) */
+  { test: 'T10', file: 'src/data/text/summary.js', from: "  crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },", to: "  crew_stacks: '{name} {n}'," },
+  { test: 'T10', file: CHORES, from: "{ equip: 'summary.crew_pieces', sell: 'summary.crew_stacks',", to: "{ equip: 'summary.crew_stacks', sell: 'summary.crew_stacks'," },
+  { test: 'T10', file: CHORES, from: 'n: whole(p.step.count) }).replace(/ /g, NBSP)).join(', to: 'n: whole(p.step.count) })).join(' },
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
   { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },

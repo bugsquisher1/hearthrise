@@ -44,6 +44,9 @@ index.html text eol=lf
 tests/fixtures/fonts/*.ttf binary
 docs/planning/PRIORITY_BOARD.md merge=union
 CHANGELOG.md merge=union
+# The boot path's ceilings are one move per line, summed (tools/build-site.mjs THE MERGE RULE): two lanes' raises are two appended lines,
+# and union keeps both, as the merged tree's ceiling needs. tests/boot-path-merge.mjs merges two raising branches through this line.
+tests/boot-path.baseline.jsonl merge=union
 art/world/hunt-masks/*.json text eol=lf
 # OM-4 compares a mask sidecar to a fresh run byte for byte: every mask set keeps LF (factionwear-masks: lane/c-faction-outfit-path).
 art/world/factionwear-masks/*.json text eol=lf

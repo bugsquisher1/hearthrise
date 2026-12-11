@@ -470,7 +470,7 @@ export function createAlertCenter(account, opts) {
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
     /* points "Spend as suggested" placed at a level-up (talent-news.js), never on a load, nor beside the welcome back card that says them (away-party.js) */
-    const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs), !!away);
+    const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs), !!away, alerts.find((a) => a.kind === 'talent' && a.slot === cs.slot) || null);
     if (tal) now.push(tal);
     /* Before it fires (its writes re-enter no scan of this hero): the card's id, so a young leave un-sees only it (cardUnread) */
     if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });

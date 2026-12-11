@@ -76,13 +76,10 @@ export function sharedPieces(board) {
 }
 
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
-    beside 200 wolves read as random sizes), alone, from the quickest way to fight to the slowest, and in a four (tally-tasks.js soloPm, fourPm; QA pass 12). Pure. */
-export function rowLevelWords(r) {
-  return levelParts(r).join(' · ');
-}
-/* ...as its pieces, each drawn unbroken (windows.css .ht-row-lvl): on a narrow sheet the line wraps only at the dot between them, which
-   goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). */
-function levelParts(r) {
+    beside 200 wolves read as random sizes), alone, from the quickest way to fight to the slowest, and in a four (tally-tasks.js soloPm, fourPm; QA pass 12).
+    As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
+    goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
+export function rowLevelParts(r) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
@@ -237,7 +234,7 @@ function patchEntry(li, h, st) {
 function patchRow(li, r, st) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
-  const lvl = levelParts(r);
+  const lvl = rowLevelParts(r);
   patchParts(li.querySelector('.ht-row-lvl'), withSeps(lvl));
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */

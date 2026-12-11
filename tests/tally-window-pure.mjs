@@ -217,7 +217,7 @@ async function pure(base) {
        so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
     const once = M.TW.onceWords(new Set(['adept_helmet']));
     if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
-    const rats = M.TW.rowLevelWords({ task: 'cellar_giant_rats', bandMin: 1 }), poachers = M.TW.rowLevelWords({ task: 'glade_poachers', bandMin: 16 });
+    const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · ');
     if (rats !== 'Level 1 · 10 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
   }
 

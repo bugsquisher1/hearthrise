@@ -85,13 +85,13 @@ async function pure(base) {
   { // QW-TALLY
     const { TALLY_TASKS } = await imp('src/data/tally-tasks.js'), TW = await imp('src/shell/windows/tally.js'), { HUNT_INDEX } = await imp('src/data/hunts.js');
     for (const t of TALLY_TASKS) {
-      const words = TW.rowLevelWords({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] });
+      const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
       if (t.hunt === 'mill_cellar') { if (!/ · 10 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
       if (!/^Level \d+ · [\d.]+–[\d.]+ h \([\d.]+ h party\)$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
     }
-    const wolves = TW.rowLevelWords({ task: 'thicket_gray_wolves', bandMin: 5 });
+    const wolves = TW.rowLevelParts({ task: 'thicket_gray_wolves', bandMin: 5 }).join(' · ');
     if (wolves !== 'Level 5 · 0.5–1 h (0.5 h party)') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */

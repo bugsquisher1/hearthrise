@@ -16,8 +16,8 @@ import { rows, text, cls, attr, prop, style, element } from '../../../render/pai
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
-import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
-import { nameWithTraits } from '../../piece-words.js';
+import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -70,7 +70,7 @@ function buyHtml() {
 
 function rowLi(ctx, id) {
   return element(ctx.doc, '<li class="hw-mk-row" role="option" data-hs-act="mk-pick" data-item="' + esc(id) + '" tabindex="-1"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, id) + '</span>'
-    + '<span class="hw-line-name"><b>' + esc(nameWithTraits(id)) + '</b><small></small></span></li>');
+    + '<span class="hw-line-name"><b>' + esc(itemName(id)) + '</b><small></small></span></li>');
 }
 
 /* The rows the list shows: the search's, or what is for sale now, in one category and one sort. */
@@ -268,7 +268,10 @@ export function patchBrowse(v) {
       const on = sc.pick === s.id;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
-      text(li.querySelector('small'), withNeed(cs, s.id, rowWords(s, now)));
+      /* a named piece's Trait and rank lead the line under its name, which a narrow row cuts short (a Tower weapon: piece-words.js
+         traitWords), as the bag's picked line says them; its page names it whole */
+      const lead = traitWords(s.id);
+      text(li.querySelector('small'), (lead ? lead + ' · ' : '') + withNeed(cs, s.id, rowWords(s, now)));
     },
   });
   cls(pane, 'is-paged', sc.paged && !!sc.pick);

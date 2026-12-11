@@ -11,7 +11,7 @@
 // ci-run: node tests/item-standing.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate
 //
-// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js src/shell/piece-words.js src/shell/windows/inventory/grid.js
+// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js src/shell/piece-words.js src/shell/windows/inventory/grid.js src/shell/windows/market/browse.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // Plain gear is the floor; a Rare carries a Trait, a Signature is a named piece (06-comparison.md 2c). The step is the PIECE's (the
@@ -64,7 +64,7 @@ const NAMED_LINES = Object.freeze({
   'src/shell/windows/inventory/grid.js': [2, 'the bag pocket\'s name and the picked line\'s Trait'],
   'src/shell/windows/inventory/doll.js': [3, 'the worn line, a bag stack\'s fit row and a piece\'s fit row'],
   'src/shell/windows/storage.js': [1, 'Storage\'s pockets'],
-  'src/shell/windows/market/browse.js': [2, 'the Market\'s rows and its page'],
+  'src/shell/windows/market/browse.js': [2, 'the Market\'s rows\' Trait and its page'],
   'src/shell/windows/item-tip.js': [1, 'the compare\'s worn side'],
 });
 /* Files that still write an item's art path themselves, and how many times, with why. A new one is red; a count that falls is a stale row. */
@@ -239,6 +239,7 @@ const MUTANTS = [
   ['a named piece is named without its Trait', 'src/shell/piece-words.js', "return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');", "return typeof p === 'string' ? itemName(p) : pieceName(p);"],
   ['the compare names a worn Tower weapon bare', 'src/shell/windows/item-tip.js', "'vs ' + esc(nameWithTraits(opt.worn))", "'vs ' + esc(itemName(opt.worn))"],
   ['the picked line names a Tower weapon bare', 'src/shell/windows/inventory/grid.js', "const traitLead = cur ? traitWords(cur) : '';", "const traitLead = '';"],
+  ['the Market\'s rows name a Tower weapon bare', 'src/shell/windows/market/browse.js', 'const lead = traitWords(s.id);', "const lead = '';"],
   ['a worn Tower weapon\'s slot says no step', 'src/shell/piece-words.js', "const std = typeof p === 'string' ? standingOf(p) :", "const std = typeof p === 'string' ? null :"],
   ['a Trait does not make a Rare', 'src/shell/item-standing.js', '(Array.isArray(item.traits) && item.traits.length > 0)', 'false'],
   ['a forged Signature name stands', 'src/shell/item-standing.js', "if (typeof item.signature === 'string' && own(SIGNATURES, item.signature)) return 'signature';", "if (typeof item.signature === 'string') return 'signature';"],

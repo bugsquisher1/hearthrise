@@ -838,8 +838,8 @@ const MUTANTS = [
   /* QA pass 11 B */
   ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
-  ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/windows/away.js', 'return most - least < 60000 ? most : least;', 'return most;'],
-  ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= 60000 ? awayFor(goneOf(a)) : '']", '[b.place]'],
+  ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/windows/away.js', 'return most - least < ONE_SPAN_MS ? most : least;', 'return most;'],
+  ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],
   ['AW-109 a day of town work heads the card with one hero\'s job (qa-mid-1211)', 'src/shell/away-party.js', "  if (!hunts.length) return '';", "  if (!hunts.length) { const w = (list || []).find((a) => a && a.work); return w ? w.facts.body : ''; }"],
   ['AW-109 the jobs are no table, each job said under Details (qa-mid-1211)', 'src/shell/windows/away.js', "text(li.querySelector('.haway-why'), a.work || shared ? '' : b.why);", "text(li.querySelector('.haway-why'), shared ? '' : b.why); prop(jobTable, 'hidden', true);"],
   ['AW-109 the head is set in Cinzel again (qa-mid-1211)', 'src/styles/summary.css', '.haway-gone { margin: 2px 2px 10px; font-weight: 800;', '.haway-gone { margin: 2px 2px 10px; font-family: var(--f-display); font-weight: 800;'],

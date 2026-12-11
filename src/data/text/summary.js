@@ -110,9 +110,12 @@ export const SUMMARY_TEXT = Object.freeze({
   sold: 'Sold for {gold}',
   sold_plain: 'Sold',
   deposited: { one: 'Deposited 1 stack', other: 'Deposited {count} stacks' },
-  /* THE COMPANY'S ROWS (src/shell/back-in-town.js companyTown, lane/bag-full-party): one row for every hero home from the party. Its
-     words name each hero with its count ("Wren 31 · Hollis 22"), or the one hero with something to do and that hero's own words. */
-  crew_each: '{name} {count}',
+  /* THE COMPANY'S ROWS (src/shell/company-chores.js companyTown, lane/bag-full-party): one row for every hero home from the party. Its
+     words name each hero with its count in the row's own unit ("Wren 31 stacks · Hollis 22 stacks"; qa-late-1211 c: a bare "Hollis 18"
+     beside the party's Level column read as a Level), or the one hero with something to do and that hero's own words. {n} the count. */
+  crew_pieces: { one: '{name} 1 piece', other: '{name} {n} pieces' },
+  crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },
+  crew_items: { one: '{name} 1 item', other: '{name} {n} items' },
   crew_one: '{name}: {words}',
   equipping: 'Putting it on…',
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },

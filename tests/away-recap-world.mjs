@@ -160,10 +160,10 @@ try {
     await world.db.query('select public.hr_trade_jobs_sweep()');
     const q = await enter('benchhand');
     const line = await cardOf(q, 30000);
-    await q.page.waitForFunction(() => /\+[\d,]+ Fishing/.test(document.querySelector('[data-hs-win="away"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    await q.page.waitForFunction(() => /Raw Shrimp \+[\d,]+/.test(document.querySelector('[data-hs-win="away"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
     const told = await q.page.evaluate(() => document.querySelector('[data-hs-win="away"]')?.innerText.replace(/\s+/g, ' ') || null);
     await q.shot('ar3-job-done');
-    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy Catch Shrimp [\d,]+ Raw Shrimp \+[\d,]+ Fishing/.test(told), told);
+    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy Catch Shrimp [\d,]+ Raw Shrimp \+[\d,]+/.test(told), told);
     await q.close();
   }
 

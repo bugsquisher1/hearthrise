@@ -942,10 +942,11 @@ async function runTests(mods) {
     const COMMA = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
     ok(lost && lost.facts.xp === XP_LOW - XP_WAS && lost.text.includes('Level 9 to 8, −' + COMMA(XP_WAS - XP_LOW) + ' Level XP'), 'a losing absence says its loss: ' + JSON.stringify(lost && lost.text));
     eq(lostFig, { key: 'xp', label: 'Level XP', value: '−' + COMMA(XP_WAS - XP_LOW), sub: 'after a death cost of ' + COMMA(COST) }, 'the card\'s Level XP is the loss, the death\'s cost under it');
-    /* ONE SPAN A CARD (QA pass 11, qa-mid-1211): stamps moments apart are one; half an hour beside ten is the shorter, the player's own, and the
-       longer hero's line says its own */
+    /* ONE SPAN A CARD (QA pass 11, qa-mid-1211): stamps moments apart are one, and so are stamps one pace apart (the viewed hero's 12 h 13 min
+       beside the party's 12 h 16 min, the 2026-12-11 render); half an hour beside ten is the shorter, the player's own, and the longer hero's
+       line says its own */
     const span = (...g) => AW.oneSpanOf(g.map((gone) => ({ facts: { gone } })));
-    eq([span(36000000, 35970000), span(37380000, 1800000), span(1800000), span()], [36000000, 1800000, 1800000, 0], 'the span the card\'s head says for every hero');
+    eq([span(36000000, 35970000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()], [36000000, 44160000, 1800000, 1800000, 0], 'the span the card\'s head says for every hero');
     /* a stamp from a build that kept no Level says the XP and names no Levels: never a Level worked out from the stamped XP */
     const old = env(T0 + H2); old.record = { residue: { awaySeen: { s: 's-1', at: T0, xp: stamp.xp, gold: 814, kills: 100 } } };
     const oldLine = AR.awayRecapOf(old);
@@ -2156,8 +2157,9 @@ const MUTANTS = [
   { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > 0 && standout(l.item))', to: 'rows' },
   { test: 'R3', file: 'src/session/residue.js', from: 'return isObj(v.b) && b.length <= AWAY_FINDS ?', to: 'return isObj(v.b) ?' },
   { test: 'R3', file: 'src/session/residue.js', from: 'b: Object.fromEntries(b.sort())', to: 'b: Object.fromEntries(b)' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < 60000 ? most : least;', to: 'return most;' },
-  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < 60000 ? most : least;', to: 'return most - least < 60000 ? most : 0;' },
+  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most;' },
+  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
+  { test: 'R3', file: 'src/shell/windows/away.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: 'AWAY_READ_MS' },

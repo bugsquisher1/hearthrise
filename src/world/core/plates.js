@@ -11,8 +11,10 @@
 // for, each over its own monster, never a tower of them; it is laid after every plate that does not yield. A plate whose owner is (even half) on the canvas slides in from the edge rather
 // than being cut. The box is the press area too: a right-click on a name, or on its title, picks its owner.
 // Floats never print over each other either (stackFloats): the newest keeps its spot and an older one it would touch is pushed
-// up clear of it, so a burst reads as a column with the newest at the foot. And no more stand at once than the budget
-// (budgetFloats, ART_DIRECTION 11): a four-hero fight keeps its latest numbers, never a tower of them over one monster.
+// up clear of it, so a burst reads as a column with the newest at the foot. Nor over a name: the laid plates stand first, and a
+// float that would touch one rises to stand on it (qa-late-1211 a: a blow over a monster beside Hollis printed on the H of
+// "Hollis"). And no more stand at once than the budget (budgetFloats, ART_DIRECTION 11): a four-hero fight keeps its latest
+// numbers, never a tower of them over one monster.
 // PURE: the canvas backend measures the text and draws what this returns (render/canvas-backend.js overlay).
 // ════════════════════════════════════════════════════════════════════════
 
@@ -76,15 +78,18 @@ export function budgetFloats(floats, perUnit = FLOATS_PER_UNIT, screen = FLOATS_
 
 /**
  * Floats, newest first (the least age; of two the same age, the later one): each stands where it would and, while it touches
- * one already laid, rises until its foot is on that one's top. Every float rises at one speed, so one pushed keeps its place
- * over the newer one for the rest of its life, and nothing jumps when the oldest fades (nothing is laid over it).
+ * a name plate or a float already laid, rises until its foot is on that one's top. The plates are laid before any float and
+ * never move, so a number never prints on a name: one that starts on a name stands on it, one that rises into a name from under
+ * it steps over it. Every float rises at one speed, so one pushed keeps its place over the newer one for the rest of its life,
+ * and nothing jumps when the oldest fades (nothing is laid over it).
  * @param {{l:number, r:number, t:number, b:number, age?:number}[]} boxes  each float's box in screen px where it would stand
+ * @param {{l:number, r:number, t:number, b:number}[]} [plates]  the laid name plates' boxes (layPlates `box`), in screen px
  * @returns {number[]} how far up each one is pushed (screen px, 0 or more), in the boxes' order
  */
-export function stackFloats(boxes) {
+export function stackFloats(boxes, plates = []) {
   const ageOf = (i) => (Number.isFinite(boxes[i].age) ? boxes[i].age : 0);
   const order = boxes.map((_, i) => i).sort((i, j) => ageOf(i) - ageOf(j) || j - i);
-  const laid = [], up = boxes.map(() => 0);
+  const laid = plates.map((q) => ({ l: q.l, r: q.r, t: q.t, b: q.b })), up = boxes.map(() => 0);
   for (const i of order) {
     const b = boxes[i];
     let d = 0;

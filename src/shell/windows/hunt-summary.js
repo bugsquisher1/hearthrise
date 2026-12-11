@@ -308,11 +308,11 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* A lost called fight: where it was lost and what answers it (hunt-view/boss-loss.js). */
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
-    /* A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js) */
-    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf), partySpotHead(cur.hunt));
+    const crew = cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf);   // A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js)
+    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, crew, partySpotHead(cur.hunt));
     patchResult(root.querySelector('.hres'), resultOf(cur));
-    /* the hunt report, and the hunt before this one on the same ground for its change line (the list runs newest first) */
-    patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null);
+    /* the hunt report, the hunt before this one on the same ground for its change line (the list runs newest first); a party's names this hero (qa-late-1211 d) */
+    patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null, crew.length > 1 ? nameOf(cs) || '' : '');
     /* the details: each only when the server sent it, and none on a training card */
     for (const [k, , fmt] of STATS) {
       const dd = root.querySelector('[data-stat="' + k + '"]');

@@ -196,8 +196,8 @@ const hero = (slot, o = {}) => {
   const WANT = ['Corwen | Cook Shrimp | 292 Cooked Shrimp | +502', 'Hale | Smelt Bronze | 2 h 10 m left | ', 'Mirela | Catch Shrimp | 2,044 Raw Shrimp | +35,964', 'Yeva | Chop Logs | Job done | '];
   check('RC-12', JSON.stringify(rows) === JSON.stringify(WANT), 'a hero at a job a row in slot order: made or time left, the trade XP, a hunt no row (' + JSON.stringify(rows) + ')');
   const span = (...g) => oneSpanOf(g.map((gone) => ({ facts: { gone } })));
-  check('RC-12', JSON.stringify([span(86460000, 86430000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,1800000,1800000,0]',
-    'one head for the party: the span they share, else the player\'s own, the shortest');
+  check('RC-12', JSON.stringify([span(86460000, 86430000), span(44160000, 43980000), span(37380000, 1800000), span(1800000), span()]) === '[86460000,44160000,1800000,1800000,0]',
+    'one head for the party: the span they share (stamps one pace apart are one), else the player\'s own, the shortest');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

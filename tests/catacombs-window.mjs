@@ -290,7 +290,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!v || v.starts.join() !== 'Room 1,Room 11*,Room 21' || v.go !== 'on' || v.why) fails.push('CT-2 the Start Room and Enter read ' + JSON.stringify(v && [v.starts, v.go, v.why]));
       /* the column: the boards, each family's week, the keys held, the last descent, the party, the rules */
       if (!v || v.best !== '23' || v.ranks.join() !== 'Rank #7,Party Rank #1,000+') fails.push('CT-2 Deepest Room and the boards read ' + JSON.stringify(v && [v.best, v.ranks]));
-      if (!v || v.fams.join(' || ') !== 'Catacomb Keys | Opens left 4 / 6 | Keys held 5 / 120 || Tower Keys | Opens left 5 / 6 | Keys held 0 / 30')
+      if (!v || v.fams.join(' || ') !== 'Catacomb Keys | Opens left 4 / 6 | Keys held (all heroes) 5 / 120 || Tower Keys | Opens left 5 / 6 | Keys held (all heroes) 0 / 30')
         fails.push('CT-2 the key families read ' + JSON.stringify(v && v.fams));
       if (!v || v.keys.join(' || ') !== 'Bronze Bone Key x3 Open chest || Gold Bone Key x1 Armor coming soon Open chest') fails.push('CT-2 the keys held read ' + JSON.stringify(v && v.keys));
       if (!v || v.last.join(' | ') !== 'Wing: Bone Wing | Rooms cleared: 11 to 23 | Keys earned: Bronze Bone Key x1 | Key limit reached: 1 not dropped | Rank: #7')

@@ -29,7 +29,7 @@ import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
 import { goldFig } from '../result-block.js';
 import { withNeed } from '../gear-gate.js';
-import { awayNowOf } from '../away-recap.js';
+import { awayNowOf, STAMP_EVERY_MS, LEAVE_EVERY_MS } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -77,14 +77,17 @@ const builtLine = (n) => { const name = n === null ? null : workName(n); return 
 
 const goneOf = (a) => (a.facts && a.facts.gone) || 0;
 const awayFor = (ms) => (ms ? t('away.card_gone', { time: spanWords(ms) }) : '');
+/* Two absences closer than one stamp's pace are one (away-recap.js: a hero in view is stamped every STAMP_EVERY_MS, a leave at most every
+   LEAVE_EVERY_MS, so the viewed hero's stamp and the rest's can stand minutes apart: "Away 12 h 13 min" over three lines of 12 h 16 min) */
+const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;
 /** THE CARD'S HEAD, ONE SPAN FOR THE PARTY (QA pass 11: "Away 10 h 23 min" over a hero's 30 min; qa-mid-1211: a day of town work headed the
-    card with one hero's job, in caps): the absence every line tells (under a minute apart is one: the heroes open, and are stamped, moments
-    apart), else the shortest, the player's own, and a hero's line a minute or more longer says its own on its row. 0 with no line. Pure. */
+    card with one hero's job, in caps): the absence every line tells (stamps within ONE_SPAN_MS are one), else the shortest, the player's
+    own, and a hero's line longer than that by ONE_SPAN_MS or more says its own on its row. 0 with no line. Pure. */
 export function oneSpanOf(list) {
   const all = list.map(goneOf).filter((n) => n > 0);
   if (!all.length) return 0;
   const most = Math.max(...all), least = Math.min(...all);
-  return most - least < 60000 ? most : least;
+  return most - least < ONE_SPAN_MS ? most : least;
 }
 
 const linesOf = (ctx) => (ctx.alerts ? ctx.alerts.list().filter((a) => a.kind === 'away') : []).sort((a, b) => a.slot - b.slot);
@@ -329,7 +332,7 @@ renderAway.patch = function patchAway(body, ctx) {
     patch: (li, a) => {
       const b = blocks.get(a);
       text(li.querySelector('.haway-name'), b.name);
-      text(li.querySelector('.haway-place'), [b.place, goneOf(a) - one >= 60000 ? awayFor(goneOf(a)) : ''].filter(Boolean).join(' · '));
+      text(li.querySelector('.haway-place'), [b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : ''].filter(Boolean).join(' · '));
       rows(li.querySelector('.haway-pieces'), b.pieces, {
         key: (p) => p.id,
         build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),

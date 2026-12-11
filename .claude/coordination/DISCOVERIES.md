@@ -4307,7 +4307,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 backend-architect (lane/tally-own-take): the qa-mid tally cards, server half, STAGED.** 1203-tally-own-take.sql (S-93)
   closes qa-mid (2)'s server half and the second own hero's card: the first take owns a card (never re-worded or re-timed), an own hero
   that can't take it yet keeps a standing take with no clock that lands at its next start or a freed place, and the server picks and
-  keeps the armor weight (1198 hr_role_weights). The client's answerTallyAsk weight step is gone (AL-TALLY-WEIGHT, AL-TALLY-OWN).
+  keeps the armor weight (1202 hr_role_weights). The client's answerTallyAsk weight step is gone (AL-TALLY-WEIGHT, AL-TALLY-OWN).
 - **2026-12-11 qa-engineer (lane/qa-late-1211, local world on set/v0.3.8 b279bbc8da, one account, four heroes, Level 1 to 40 in 10 game
   days, read from the screen; all four read "→ 40" on the away card and hold Level 40 XP on the server): the v0.3.8 items and the late game.** Info, nothing above P3 found. Held when played, reloaded and played
   again: Leave takes out only its hero (7 Leaves, the rest hunted on, town at 5.6 to 6.8 s after "Leaving in 4s", Rejoin works); 292

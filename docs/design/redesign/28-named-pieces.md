@@ -222,3 +222,60 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 - `tests/gear-stats.mjs` GSF-2: no item module states a `statPlus` and no loaded row carries one. `src/core/gear-stats.js` refuses a row that does, and `tools/gen-gear.mjs --selftest` proves the refusal.
 - `tests/gear-stats.mjs` GSF-8: a `fixedTrait` names a real Trait made for its row's slot, at rank 1 to 3, and this table's (b) rows and the rows that carry one are the same.
 - `tests/style-gear.mjs` SG-7: Klappa's Klub sits between the Practice Club and the Iron Warhammer.
+- `tests/hunt-core/tower-weapons-play.mjs` `trait`: every Tower weapon carries its family's one Trait at its key's rank (section 7), and on the real settle the Trait it carries is the one that lands harder.
+
+## 7. The Tower weapons (b), 2026-12-10
+
+`lane/d-tower-chests`, game designer, on `set/v0.3.7`. Tyler 2026-11-18: Burning Tower chest weapons "should be pretty major upgrades" and keep their +skill. The board's C6 said a chest weapon was +0.1% to 3.1% over its twin and the Tower had no reason to exist.
+
+**How it plays:** every weapon in the Hearth Chest carries a Trait, the one that suits its type. The better the key, the higher the rank: Bronze I, Silver II, Gold and Platinum III. The Trait shows on the card, in the chest's loot and on the key, and it names itself on the blows it lands. No hunting ground drops these Traits on these weapons at these ranks, so the Tower is where a weapon Trait comes from.
+
+**Measured, not assumed** (`tools/balance-sim` pool, the real engine, Steady from the held start, MID kits, two fours, paired dice; the board's 2026-12-10 decision has the tables). Before: a Tower weapon over its twin was +0.0% to 0.7% of its wearer's damage (se 0.1 to 0.5), Level XP an hour inside noise at every key. On a scale ground a +skill only aims (`combat.js` reads it for accuracy; the amount is the step pipeline's). After, with the Traits below: +1.0% to 2.3% of the wearer's damage at Gold and Platinum for the hammer, mage, tank and axes (se 0.1 to 0.5), the size of one weapon tier (a tier measured +0.9% to 1.8% on Krell's Hold). That is the most one piece may give inside the gear slice, and it is the doctrine's own shape: a rank 3 Trait outweighs its slot's next base, so a good weapon lives several tiers (`src/data/gear-steps.js` conditionalStepsMax).
+
+**The rule.** A Tower weapon is its slot's plain piece of its key's tier, its +skill, and ONE fixed Trait:
+- **The Trait is its family's**, picked by what that family's own play switches on (hold share, the same runs): the hatchets' own Rend and Gash bleed, so Worrier holds on 70 to 74% of their blows; a tank's sword finishes what the axes start (Worrier 38 to 49%); File Breaker holds on 33 to 50% of a warhammer's, a wand's and a crossbow's area blows; the bow keeps the ranger's own Soft Scale (11 to 26%); the staff carries Snuffed, the one party Trait, so a healer's weapon helps everyone hit a chilled pack. Ram's Head never held on a hammer and is left out.
+- **The rank is the one its key's first landing rolls**, the rule every ground follows (`19` section 2, `maxRankAt`): a floor's Level is its number, so floor 40 rolls rank I, floor 80 rank II, floors 120 and 140 rank III. The gate is on what drops, never on who wears it (gear-steps.js header, Tyler 2026-11-22).
+- **Bands.** The gear slice's cap (20 steps a channel, `src/core/power-ledger.js`) holds a fixed Trait like any other. The item Level and wear-ahead do not move. A whole kit a tier up still beats a kit a tier down. One Trait a weapon (a Rare's), never two: Very Rare is the next patch. A fixed-Trait weapon is never a carry-over base (`1144-carry-over.sql` refuses it), and its Trait never leaves it.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `palisade_sword` | Palisade Sword | weapon, 20 | Hearth Chest, Bronze Key | (b) | Worrier I |
+| 2 | `millwrights_mallet` | Millwright's Mallet | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
+| 3 | `fowling_bow` | Fowling Bow | weapon, 20 | Hearth Chest, Bronze Key | (b) | Soft Scale I |
+| 4 | `bonesetters_staff` | Bonesetter's Staff | weapon, 20 | Hearth Chest, Bronze Key | (b) | Snuffed I |
+| 5 | `lamplighters_wand` | Lamplighter's Wand | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
+| 6 | `westwood_hatchets` | Westwood Hatchets | weapon, 20 | Hearth Chest, Bronze Key | (b) | Worrier I |
+| 7 | `orchard_keepers_crossbow` | Orchard-Keeper's Crossbow | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
+| 8 | `tollkeepers_sword` | Toll-Keeper's Sword | weapon, 60 | Hearth Chest, Silver Key | (b) | Worrier II |
+| 9 | `quarry_maul` | Quarry Maul | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
+| 10 | `ferrymans_bow` | Ferryman's Bow | weapon, 60 | Hearth Chest, Silver Key | (b) | Soft Scale II |
+| 11 | `old_ash_rake` | Old Ash Rake | weapon, 60 | Hearth Chest, Silver Key | (b) | Snuffed II |
+| 12 | `chandlers_wand` | Chandler's Wand | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
+| 13 | `raftwright_hatchets` | Raftwright Hatchets | weapon, 60 | Hearth Chest, Silver Key | (b) | Worrier II |
+| 14 | `drovers_crossbow` | Drover's Crossbow | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
+| 15 | `bierguard_sword` | Bierguard Sword | weapon, 100 | Hearth Chest, Gold Key | (b) | Worrier III |
+| 16 | `passing_bell_hammer` | Passing-Bell Hammer | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
+| 17 | `vigil_bow` | Vigil Bow | weapon, 100 | Hearth Chest, Gold Key | (b) | Soft Scale III |
+| 18 | `mourners_staff` | Mourner's Staff | weapon, 100 | Hearth Chest, Gold Key | (b) | Snuffed III |
+| 19 | `sextons_wand` | Sexton's Wand | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
+| 20 | `cordwood_hatchets` | Cordwood Hatchets | weapon, 100 | Hearth Chest, Gold Key | (b) | Worrier III |
+| 21 | `lychgate_crossbow` | Lychgate Crossbow | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
+| 22 | `coalbearers_sword` | Coalbearer's Sword | weapon, 120 | Hearth Chest, Platinum Key | (b) | Worrier III |
+| 23 | `hearth_masons_maul` | Hearth-Mason's Maul | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
+| 24 | `steeplejacks_bow` | Steeplejack's Bow | weapon, 120 | Hearth Chest, Platinum Key | (b) | Soft Scale III |
+| 25 | `first_keepers_staff` | First Keeper's Staff | weapon, 120 | Hearth Chest, Platinum Key | (b) | Snuffed III |
+| 26 | `kindling_wand` | Kindling Wand | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
+| 27 | `firstfell_hatchets` | Firstfell Hatchets | weapon, 120 | Hearth Chest, Platinum Key | (b) | Worrier III |
+| 28 | `flue_watch_crossbow` | Flue-Watch Crossbow | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
+
+**The walk-through** (a new hero, only the steps before each one and the real data; every name grepped in `src/data`):
+
+| Step | What the player holds or can reach | Doable? |
+|---|---|---|
+| 1. Reach Level 10 | The first grounds; the Tower's door asks Level 10 (`src/data/tower.js` TOWER_RULES.minLevel) | Yes |
+| 2. Climb the Burning Tower past floor 40 | Havora's Hearth tab, Burning Tower (`text/tower.js` havora_open). A company first holds floor 40 at about Level 15 (`tests/tower-climb.mjs` TC-CURVE) | Yes |
+| 3. The floor 40 Keeper falls | Every hero standing gets a Bronze Key (`tower_key_bronze`, `hr_tower_key_mint`: each landing a run clears) | Yes |
+| 4. Open it at the Hearth Chest | The Chest tab, Use (`great_hearth`). The key's tip says Sword Trait: Worrier I for a hero holding a sword. 16% a key, warmer each dry key, the opener's own type half the time (`src/data/chests.js`) | Yes |
+| 5. A weapon comes out | The loot line reads Palisade Sword, Sword +1 · Worrier I. Its card: Worrier I, +1.5% damage vs bleeding targets | Yes |
+| 6. Wear it | Iron's Level, 10 (`gear-tiers.js` MATERIAL_TIERS) | Yes |
+| 7. Hunt beside an axe user | Rend and Gash bleed (`abilities.js`, dual_axe). The sword's blows on a bleeding monster land harder and name Worrier | Yes |

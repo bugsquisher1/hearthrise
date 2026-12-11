@@ -42,8 +42,10 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1137 (lane/traits-live) is applied history. lane/personal-loot-live (2026-12-05) moved it to 1139: personal loot's pityBasePm moved to 341
-   (src/data/party.js, 21 section 9.4), so every ground's pity step (pityStep, the most one honest miss adds) shrinks with it. */
-export const OUT_NAME = '1139-pity-margin-trait-pieces-catalogue.generated.sql';
+   (src/data/party.js, 21 section 9.4), so every ground's pity step (pityStep, the most one honest miss adds) shrinks with it. 1139 is
+   applied history too: lane/d-tower-chests (2026-12-10) moved it to 1198, hr_piece_fixed gaining the 28 Tower weapons' Traits (traits.js
+   fixedOn, 28-named-pieces.md section 7). */
+export const OUT_NAME = '1198-tower-weapon-traits-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

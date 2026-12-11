@@ -144,6 +144,10 @@ async function pure(base) {
     if (/hw-tip-trait/.test(TIP.tipHtml('steel_sword', {})) || /hw-tip-trait/.test(TIP.tipHtml(sig, {})) || /hw-tip-trait/.test(TIP.tipHtml('iron_sword', { piece: { base: 'iron_sword', signature: sig } }))) {
       out.push('IS-2 a plain piece or a Signature carries a Trait line');
     }
+    /* (lane/d-tower-chests 2026-12-10) a plain item that always carries a Trait (a Tower weapon, traits.js fixedOn) names it on its card
+       like a Rare does, so the chest's best find says what it is for */
+    const fixed = (TIP.tipHtml('bierguard_sword', {}).match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || []);
+    if (fixed.length !== 1 || !fixed[0].includes('<small>Worrier III</small>+3.5% damage vs bleeding targets')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
   }
   const sigCard = C.cardLayout(Object.assign(C.cardFacts({ kind: 'rare', item: sig }), { icon: 'assets/icons-bundle/pixel/items/' + sig + '.png' }));
   const plainCard = C.cardLayout(C.cardFacts({ kind: 'rare', item: 'steel_sword' }));
@@ -201,7 +205,9 @@ const MUTANTS = [
   ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id))", 'esc(itemName(id))'],
   ['a Signature\'s card never says one plays a hero', 'src/shell/windows/item-tip.js', "  if (rule) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))", "  if (false) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))"],
   ['a Signature\'s tooltip names no rule', 'src/shell/windows/item-tip.js', '  if (rule) h += \'<p class="hw-tip-line hw-tip-rule">', '  if (false) h += \'<p class="hw-tip-line hw-tip-rule">'],
-  ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece)) h +=", "  for (const tr of []) h +="],
+  ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of []) h +="],
+  ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],
+  ['a plain item reads as no piece', 'src/shell/piece-words.js', "(typeof p === 'string' ? itemTraits(p) : ", "(typeof p === 'string' ? [] : "],
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
   ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', String(shown.tradeGain[i]))", ''],
   ['a Signature reads as unsellable stock', 'src/shell/item-lore.js', '  if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {', '  if (false) {'],

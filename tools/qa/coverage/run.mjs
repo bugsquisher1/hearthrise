@@ -253,6 +253,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
       case 'burn': ans = await c.hero.burn(a.item); break;
       /* the server's own next buys, quoted at the server's price (home-intents.js, account-session.js, farm-intents.js) */
       case 'chest': ans = await c.hero.chest(a.chest, a.price); if (ans.ok) c.mem.bought.add('chest.' + a.chest); a.offer = 'chest.' + a.chest; break;
+      case 'dummy': ans = await c.hero.dummy(a.skill, a.price); a.offer = 'sink.house_dummy'; if (ans.ok) c.mem.bought.add(a.offer); break;
       case 'slot': ans = await c.acct.buySlot(a.slotId, 0); a.offer = 'character_slot.' + a.slotId; break;
       case 'land': ans = await c.acct.rpc('hr_farm_upgrade_plot', { p_slot: 0, p_idem: randomUUID(), p_expect_level: a.level }); a.offer = 'land.' + a.level; break;
       case 'hunt': {

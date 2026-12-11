@@ -120,6 +120,8 @@ export async function openAccount(world, name, onAnswer = () => {}) {
     burn: (item) => rpc('hr_hearth_burn', { p_slot: slot, p_item: item, p_idem: idem() }),
     title: (title, price) => rpc('hr_title_buy', { p_slot: slot, p_title: title, p_price: price, p_idem: idem() }),
     chest: (chest, price) => rpc('hr_storage_chest_build', { p_slot: slot, p_chest: chest, p_price: price, p_idem: idem() }),
+    /* src/session/training-intents.js unlockDummy: one skill on the house dummy at the price the Training window shows */
+    dummy: (skill, price) => rpc('hr_house_dummy_unlock', { p_slot: slot, p_skill: skill, p_price: price, p_idem: idem() }),
     tallyAccept: (task, weight = null) => rpc('hr_tally_accept', { p_slot: slot, p_task: task, p_weight: weight, p_idem: idem() }),
     tallyCollect: () => rpc('hr_tally_collect', { p_slot: slot, p_idem: idem() }),
     /* src/social/social-session.js: an open page polls the social state, which is what says "online" (a party's

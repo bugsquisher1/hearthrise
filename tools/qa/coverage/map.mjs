@@ -24,7 +24,7 @@ import { SHOP_OFFERS } from '../../../src/data/shops.js';
 import { SHOP_LISTED_OFFER_IDS } from '../../../src/data/supply-basics.js';
 import { HALLMARK_OFFERS } from '../../../src/data/jewelry.js';
 import { SINK_RULES } from '../../../src/data/gold-sinks.js';
-import { STORAGE_CHESTS } from '../../../src/data/homestead-tiers.js';
+import { STORAGE_CHESTS, HELD_HOME_ROOMS, HELD_HOME_OFFERS } from '../../../src/data/homestead-tiers.js';
 import { BLESSING } from '../../../src/data/blessings.js';
 import { TITLES } from '../../../src/data/titles.js';
 import { BOSS_CALLS } from '../../../src/data/boss-calls.js';
@@ -99,15 +99,23 @@ export function coverageMap() {
   const items = Object.keys(ITEMS).sort().map((id) => ({ id, name: ITEMS[id].n || id, type: ITEMS[id].type || null,
     sources: sources.get(id) || [], uses: uses.get(id) || [], paper: reach.get(id) || null, fate: reach.has(id) ? null : paperFate(id) }));
 
-  /* EVERY WAY GOLD LEAVES BY CHOICE, each with the verb that buys it. A row's `verb` is what hands.mjs sends. */
+  /* EVERY WAY GOLD LEAVES BY CHOICE, each with the verb that buys it. A row's `verb` is what hands.mjs sends. A House row carries its
+     ladder (`ladder`, `rung`: the room's unlock id, or 'property' for the house tiers, and the grant's amount), so the build rule asks for a rung only once the one under it is bought
+     (the server refuses a skipped rung `rung_skipped`). A room held whole (homestead-tiers.js HELD_HOME_ROOMS, HELD_HOME_OFFERS) sells no
+     rung and the House lists it nowhere, so it is no way gold leaves: not a sink here (run 48822780971 asked the Shrine, the Trophy Room,
+     the Forge and the Kitchen and was refused `offer_unsupported`, held, as the server is built to) */
   const sinks = [];
+  const heldUnlocks = new Set(HELD_HOME_ROOMS.map((r) => 'room:' + r));
   for (const o of SHOP_OFFERS) {
     if (!o || !o.id) continue;
+    const ladder = (o.grant || []).find((g) => g && g.kind === 'unlock') || null;
+    if (HELD_HOME_OFFERS.includes(o.id) || (ladder && heldUnlocks.has(ladder.id))) continue;
     const gold = (o.cost || []).filter((c) => c.kind === 'currency' && c.id === 'gold').reduce((s, c) => s + c.amount, 0);
     const items = (o.cost || []).filter((c) => c.kind === 'item').map((c) => ({ id: c.id, qty: c.amount }));
     const verb = o.table === 'supply' || o.table === 'seed' || o.table === 'equip' ? 'shop_buy' : o.table === 'character_slot' ? 'hr_buy_hero_slot' : 'unlock_buy';
     const grants = (o.grant || []).filter((g) => g && g.kind === 'item').map((g) => g.id);
-    sinks.push({ id: o.id, table: o.table, name: o.name || o.id, gold, items, grants, verb, listed: o.table === 'supply' ? SHOP_LISTED_OFFER_IDS.has(o.id) : null });
+    sinks.push({ id: o.id, table: o.table, name: o.name || o.id, gold, items, grants, verb, listed: o.table === 'supply' ? SHOP_LISTED_OFFER_IDS.has(o.id) : null,
+      ...(ladder && (o.table === 'room' || o.table === 'property') ? { ladder: o.table === 'property' ? 'property' : ladder.id, rung: Number(ladder.amount) || 1 } : {}) });
   }
   for (const o of HALLMARK_OFFERS) sinks.push({ id: 'hallmark.' + o.from, table: 'hallmark', name: 'Hallmark ' + o.from, gold: o.gold || 0, items: [{ id: o.from, qty: 1 }, { id: o.gem, qty: 1 }], verb: 'hr_hallmark' });
   for (const c of STORAGE_CHESTS) {

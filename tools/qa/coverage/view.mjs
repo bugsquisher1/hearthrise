@@ -66,6 +66,11 @@ export function viewOf(env, clockMin = 0) {
     heroSlot: isObj(env.account) && isObj(env.account.hero_slot_offer) ? { slotId: env.account.hero_slot_offer.slot_id, gold: num(env.account.hero_slot_offer.cost_gold) } : null,
     farmUpgrade: isObj(land.upgrade) ? { level: num(land.upgrade.level), gold: num(land.upgrade.gold), deeds: num(land.upgrade.deeds), farming: num(land.upgrade.farming) } : null,
     deeds: num(land.deeds),
+    /* the gold-alone rungs Back in town's shelf names (src/shell/next-buy.js bagRows, dummyRows): the bag's next rung (hr_bag_expand_view,
+       item-sections.js bagExpandOf) and the house dummy's next skill (the `training` section, training-sections.js dummyOf) */
+    bagNext: isObj(env.bag_expand) && isObj(env.bag_expand.next) && typeof env.bag_expand.next.offer === 'string' ? { offer: env.bag_expand.next.offer, gold: num(env.bag_expand.next.gold) } : null,
+    dummy: isObj(env.training) && isObj(env.training.dummy) ? { hasHome: env.training.dummy.has_home === true, price: num(env.training.dummy.next_price), busy: !!env.training.dummy.busy,
+      skill: (Array.isArray(env.training.skills) ? env.training.skills : []).find((s) => typeof s === 'string' && !(env.training.dummy.owned || []).includes(s)) || null } : null,
     /* the company's jobs as the server holds them ({ trades, job }: the `trade_jobs` section, read by the client's own reader), or null while
        the server sends none (the Work window hides its Jobs list then). The quotes are the runner's read (hands.mjs jobQuotes) */
     jobs: tradeJobsOf({ read: (k) => env[k] }),

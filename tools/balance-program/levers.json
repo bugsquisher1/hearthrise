@@ -622,7 +622,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 308,
+     "line": 314,
      "text": "export const MAX_BANE_MULT = 1.40;",
      "binding": "MAX_BANE_MULT"
     }
@@ -840,7 +840,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 193,
+     "line": 199,
      "text": "export const SKILL_CURVE = Object.freeze({ pacePm: 1000, xpPerHealthHour: 120, top: 10000 });",
      "binding": "SKILL_CURVE"
     }
@@ -900,7 +900,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 214,
+     "line": 220,
      "text": "export const SUPPLY_GATES = Object.freeze({",
      "binding": "SUPPLY_GATES"
     }
@@ -1001,7 +1001,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 276,
+     "line": 282,
      "text": "hitXpPerDamage: 1.5,",
      "binding": "COMBAT_XP"
     }
@@ -1062,7 +1062,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 277,
+     "line": 283,
      "text": "defenseXpPerLevelPermille: 200,",
      "binding": "COMBAT_XP"
     }
@@ -1659,8 +1659,8 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 119,
-     "text": "export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 36, pauseAt: 5 });",
+     "line": 125,
+     "text": "export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 20, pauseAt: 5 });",
      "binding": "LEVEL_HOURS"
     }
    ],
@@ -1736,13 +1736,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 224,
+     "line": 230,
      "text": "hpBase: 150,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 225,
+     "line": 231,
      "text": "hpPerLevel: 10,",
      "binding": "VITALS"
     }
@@ -1818,13 +1818,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 226,
+     "line": 232,
      "text": "manaBase: 100,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 227,
+     "line": 233,
      "text": "manaPerLevel: 10,   // Tyler 2026-10-19: \"10 and 10\"",
      "binding": "VITALS"
     }
@@ -3975,19 +3975,19 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 258,
+     "line": 264,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 259,
+     "line": 265,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 260,
+     "line": 266,
      "text": "ward: Object.freeze({ perPointPm: 1500 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4051,13 +4051,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 258,
+     "line": 264,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 259,
+     "line": 265,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4121,7 +4121,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 261,
+     "line": 267,
      "text": "capPm: 600,",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4201,13 +4201,13 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 228,
+     "line": 234,
      "text": "heavyHpPermille: 280,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 229,
+     "line": 235,
      "text": "lightManaPermille: 350,",
      "binding": "VITALS"
     }
@@ -4965,7 +4965,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 233,
+     "line": 239,
      "text": "inFightRegenPermillePerS: 3,",
      "binding": "VITALS"
     },
@@ -6305,7 +6305,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 283,
+     "line": 289,
      "text": "export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });",
      "binding": "MONSTER_LEVEL_BY_TIER"
     }
@@ -7747,7 +7747,7 @@
      "tests/hunt-core/forest-cave.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 17,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13532,7 +13532,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 292,
+     "line": 298,
      "text": "export const FOOD_HEAL_SCALE = 12;",
      "binding": "FOOD_HEAL_SCALE"
     }
@@ -14937,7 +14937,7 @@
      "tests/hunt-summary.mjs",
      "tests/item-standing.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14992,7 +14992,7 @@
      "tests/hunt-summary.mjs",
      "tests/item-standing.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16502,6 +16502,7 @@
      }
     ],
     "mentions": [
+     "tests/alpha-windows-pure.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/needs-you.mjs",
      "tests/qa15-words.mjs",
@@ -16509,7 +16510,7 @@
      "tests/recruits.mjs",
      "tests/tutorial-once.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {

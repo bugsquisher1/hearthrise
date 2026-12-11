@@ -14,7 +14,8 @@
 //   3  wear          a better piece for a slot, that this hero's way of fighting wears and its Level allows
 //   4  sell          loot the hero has no use for (trash, worse gear, a pile past what its crafts need)
 //   5  buy           a listed Shop row that opens something (gear for an empty slot, a seed for an empty plot)
-//   6  build         a house tier, a room rung, a plot or a chest the purse and the bag can pay
+//   6  build         a house tier, a room rung, a plot or a chest the purse and the bag can pay; then the shelf's gold-alone rungs
+//                    (next-buy.js: the bag's next rung, the house dummy's next skill), the cheaper first
 //   (the craft rule, a run of fuel into the Great Hearth, left with the old Inner Flame skill and its fuel runs, 2026-12-05)
 //   8  hunt          stamina left: the game's own advice for this Level (src/shell/hunt-list.js), a ground
 //                    in band not yet visited first, a harder tier once Normal is held twice
@@ -172,6 +173,9 @@ const RULES = [
     if (v.hunting) return null;
     for (const s of map.sinks) {
       if (s.verb !== 'unlock_buy' || !['property', 'plot', 'room'].includes(s.table) || mem.bought.has(s.id) || tried(mem, 'build:' + s.id)) continue;
+      /* a ladder is climbed a rung at a time: the server refuses a rung over an unbought one `rung_skipped`, so the bot never asks it
+         (run 48822780971 asked the Cellar's second rung six times with the first never bought) */
+      if (s.ladder && s.rung > 1 && !map.sinks.some((x) => x.ladder === s.ladder && x.rung === s.rung - 1 && mem.bought.has(x.id))) continue;
       if (v.gold - s.gold < PACE.keepGold * 2) continue;
       if (!s.items.every((c) => owned(v, c.id) >= c.qty)) continue;
       return { type: 'unlock', offer: s.id, price: s.gold, key: 'build:' + s.id, why: s.name + ': the purse and the bag can pay it' };
@@ -190,7 +194,14 @@ const RULES = [
     if (f && (v.gold - f.gold >= PACE.keepGold || v.deeds >= f.deeds) && (v.skills.farming || 1) >= f.farming && !tried(mem, 'land:' + f.level)) {
       return { type: 'land', level: f.level, key: 'land:' + f.level, why: 'the land\'s tier ' + f.level + ' opens the next crops' };
     }
-    return null;
+    /* the shelf's gold-alone rungs, as Back in town names them (src/shell/next-buy.js bagRows, dummyRows), the cheaper first, with a
+       hunting day's spend kept back: run 48822780971's heroes banked 500k to 918k because the bot never bought what gold alone buys */
+    const shelf = [];
+    const b = v.bagNext;
+    if (b && b.gold > 0 && !tried(mem, 'bag:' + b.offer)) shelf.push({ type: 'unlock', offer: b.offer, price: b.gold, key: 'bag:' + b.offer, why: 'the bag\'s next rung, gold alone' });
+    const d = v.dummy;
+    if (d && d.hasHome && !d.busy && d.skill && d.price > 0 && !tried(mem, 'dummy:' + d.skill)) shelf.push({ type: 'dummy', skill: d.skill, price: d.price, key: 'dummy:' + d.skill, why: 'the house dummy\'s next skill, gold alone' });
+    return shelf.filter((x) => v.gold - x.price >= PACE.keepGold * 10).sort((x, y) => x.price - y.price)[0] || null;
   } },
 
   { id: 'hunt', pick: ({ v, map, mem }) => {

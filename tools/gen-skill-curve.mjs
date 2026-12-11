@@ -42,9 +42,16 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { GEOMETRIC_CURVE, geometricWalk } from './lib/geometric-curve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1069-skill-time-parity (lane/skills-time-parity, 2026-11-23): the first cut. A new curve after this file is applied is a new file
-   (tools/new-migration.mjs <slug> --generated), this one history. */
-export const OUT_NAME = '1069-skill-time-parity.generated.sql';
+/* 1069-skill-time-parity (lane/skills-time-parity, 2026-11-23): the first cut, applied history. A new curve after an applied file is a
+   new file (tools/new-migration.mjs <slug> --generated). 1207 (lane/newcomer-pace, 2026-12-11): core-model.js LEVEL_HOURS.firstS 36 -> 20
+   re-cuts the combat skills' first rows (levels 1-9 ride the first Levels' ramp); the rows move, the functions do not. */
+export const OUT_NAME = '1207-newcomer-pace-skill-time-parity.generated.sql';
+/* The file whose image the two function bodies are (their PLAN-CACHE line names it). A forward file that moves only the rows restates
+   nothing: it pins the bodies to this image (no live-hash move, and 1046's §0 still names it as a known one) */
+const BODY_NAME = '1069-skill-time-parity.generated.sql';
+const FORWARD = OUT_NAME === BODY_NAME ? '' : `-- FORWARD (${OUT_NAME.slice(0, 4)}, lane/newcomer-pace, 2026-12-11): core-model.js LEVEL_HOURS.firstS 36 -> 20, the first Levels' ramp
+-- (12-targets section 30). hr_skill_curve's first rows are re-cut on it; both functions stay ${BODY_NAME.slice(0, 4)}'s bodies (not restated).
+`;
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS (§0): md5 of each function's prosrc, carriage returns removed. PRE is the body this file was written against: hr_skill_level
@@ -104,6 +111,20 @@ function probes(top, flameTop) {
   return [...s].filter((l) => l >= 1).sort((a, b) => a - b);
 }
 
+/* hr_skill_curve's rows, computed in Postgres from the same whole levers in exact numeric (div truncates, as the browser's BigInt floors) */
+function rowsInsert(C) {
+  const { S, H, V } = C;
+  const ramp = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.firstS);
+  const num = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.ceiling);
+  return `delete from public.hr_skill_curve;
+insert into public.hr_skill_curve (level, xp)
+select n, coalesce(sum(step) over (order by n rows between unbounded preceding and 1 preceding), 0)::bigint
+  from (select n, (case when n <= ${C.rampTop} then least(div(${num}::numeric * n * n * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 1000::numeric * (n + ${H.half}) * (n + ${H.early})),
+                                               div(${ramp}::numeric * power(2::numeric, n - (case when n >= ${H.pauseAt} then 2 else 1 end)) * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 3600000::numeric))
+                       else div(${num}::numeric * n * n * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 1000::numeric * (n + ${H.half}) * (n + ${H.early})) end)::bigint as step
+          from generate_series(1, ${S.top}) n) s;`;
+}
+
 /** The SQL, from `curvesOf`'s answer and the walk (`XP`, for the probes' expected values). */
 export function buildSql(C, XP) {
   const { S, H, V, F, time, flame } = C;
@@ -111,8 +132,6 @@ export function buildSql(C, XP) {
   /* the walk a probe reads: Inner Flame's from the history above, every other skill's from src/core/xp.js */
   const xpOf = (skill, l) => (skill === F.skill ? FW.xpFor(l) : XP.skillXpForLevel(skill, l));
   const lvOf = (skill, x) => (skill === F.skill ? FW.levelOf(x) : XP.skillLevelFromXp(skill, x));
-  const ramp = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.firstS);
-  const num = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.ceiling);
   const levels = probes(S.top, flame.length);
   const want = [];
   for (const skill of ['melee', 'defense', F.skill]) {
@@ -155,7 +174,7 @@ export function buildSql(C, XP) {
  cost 100
  set search_path = public, pg_catalog
 as $plc$
--- PLAN-CACHE (${OUT_NAME}): the SQL body below, verbatim, planned once per backend.
+-- PLAN-CACHE (${BODY_NAME}): the SQL body below, verbatim, planned once per backend.
 #variable_conflict use_column
 begin
   return (select hr_q.v from (
@@ -163,7 +182,7 @@ ${body}  ) as hr_q(v) limit 1);
 end
 $plc$;`;
   const prosrc = (body) => `
--- PLAN-CACHE (${OUT_NAME}): the SQL body below, verbatim, planned once per backend.
+-- PLAN-CACHE (${BODY_NAME}): the SQL body below, verbatim, planned once per backend.
 #variable_conflict use_column
 begin
   return (select hr_q.v from (
@@ -178,7 +197,7 @@ end
 --   through src/core/xp.js. Any hand edit FAILS \`node tools/gen-skill-curve.mjs --check\`.
 --
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (STAGED until the Coordinator applies it).
--- WHAT (lane/skills-time-parity, 2026-11-23; docs/design/redesign/04-math-strategy.md section 4, 27-formula-overhaul.md row P-3,
+${FORWARD}-- WHAT (lane/skills-time-parity, 2026-11-23; docs/design/redesign/04-math-strategy.md section 4, 27-formula-overhaul.md row P-3,
 -- stage 7): THE COMBAT SKILLS ON THE LEVEL CLOCK. Melee, Ranged, Magic and Defense cost a set ratio of the hours a Level takes:
 --   XP from skill level n to n + 1 = floor(${S.pacePm} x ${S.xpPerHealthHour} x ${H.ceiling} x n^2 x (${V.hpBase} + ${V.hpPerLevel} (n - 1)) / (1000 (n + ${H.half}) (n + ${H.early})))
 --   and through level ${C.rampTop} the smaller of that and floor(${S.pacePm} x ${S.xpPerHealthHour} x ${H.firstS} x 2^(n-1) x (${V.hpBase} + ${V.hpPerLevel} (n - 1)) / 3,600,000),
@@ -243,13 +262,7 @@ delete from public.hr_flame_skill_curve;
 insert into public.hr_flame_skill_curve (level, xp) values
 ${flameValues};
 
-delete from public.hr_skill_curve;
-insert into public.hr_skill_curve (level, xp)
-select n, coalesce(sum(step) over (order by n rows between unbounded preceding and 1 preceding), 0)::bigint
-  from (select n, (case when n <= ${C.rampTop} then least(div(${num}::numeric * n * n * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 1000::numeric * (n + ${H.half}) * (n + ${H.early})),
-                                               div(${ramp}::numeric * power(2::numeric, n - (case when n >= ${H.pauseAt} then 2 else 1 end)) * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 3600000::numeric))
-                       else div(${num}::numeric * n * n * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 1000::numeric * (n + ${H.half}) * (n + ${H.early})) end)::bigint as step
-          from generate_series(1, ${S.top}) n) s;
+${rowsInsert(C)}
 
 -- ── §2 THE FUNCTIONS ─────────────────────────────────────────────────────────
 ${wrap('hr_skill_level', 'p_skill text, p_xp bigint', 'integer', levelBody)}
@@ -312,6 +325,87 @@ end $chk$;
 ` };
 }
 
+/**
+ * A FORWARD FILE (OUT_NAME is not BODY_NAME): the rows only. BODY_NAME wrote both functions and Inner Flame's table, and its §0 holds a
+ * precondition (Inner Flame an uncapped skill in hr_skills) that the flame's retirement (2026-12-05) made false, so it is never restated:
+ * this file pins both bodies to BODY_NAME's images, rewrites hr_skill_curve's rows from the levers and holds them to the browser's walk.
+ */
+export function buildRowsSql(C, XP) {
+  const { S, H, time } = C;
+  const { post } = buildSql(C, XP);
+  const want = [];
+  for (const skill of ['melee', 'defense']) {
+    for (const l of probes(S.top, 0)) {
+      const x = XP.skillXpForLevel(skill, l);
+      want.push(`('${skill}', ${l}, ${x}, ${XP.skillLevelFromXp(skill, x)}, ${XP.skillLevelFromXp(skill, x - 1)}, ${XP.skillLevelFromXp(skill, x + 1)})`);
+    }
+  }
+  return { post, sql: `-- ════════════════════════════════════════════════════════════════════════
+-- Hearthrise — THE COMBAT SKILLS' CURVE, RE-CUT  (GENERATED — DO NOT EDIT)
+--
+--   Generated by tools/gen-skill-curve.mjs from src/data/core-model.js SKILL_CURVE, LEVEL_HOURS and VITALS through src/core/xp.js.
+--   Any hand edit FAILS \`node tools/gen-skill-curve.mjs --check\`.
+--
+-- STATUS: supabase/migration-notes/${OUT_NAME}.json (STAGED until the Coordinator applies it).
+${FORWARD}-- WHAT: hr_skill_curve's ${S.top} rows on the Level clock (${BODY_NAME} section 1's formula, its levers now LEVEL_HOURS
+--   ceiling ${H.ceiling}, half ${H.half}, early ${H.early}, firstS ${H.firstS}, pauseAt ${H.pauseAt}). Skill 10 at ${time[9]} XP, 60 at ${time[59]},
+--   100 at ${time[99]}, ${S.top} at ${time[S.top - 1]}. Only the first Levels' ramp moves (skill levels 1-9 cost less).
+-- FUNCTIONS: none written. hr_skill_level and hr_skill_xp_for_level are ${BODY_NAME}'s bodies (pinned below), which read these rows.
+-- LIVE CHARACTERS (CLAUDE.md §1: no save migration): a combat skill keeps its XP and reads its level on the new rows (a low skill may
+--   read a level or so higher). Nothing is stored per level.
+-- EDGE: the hr-accrue deploy that carries src/data/core-model.js and this file go out in one sitting, either order (a skill level-up read
+--   on two curves for minutes; nothing is paid by it).
+-- EXPLOIT SURFACE: none added. Catalogue rows only, readable as they always were. No XP is granted or taken.
+-- No begin/commit (CLAUDE.md §2). Safe to re-run: rows rewritten whole, a second apply is byte-identical.
+-- ════════════════════════════════════════════════════════════════════════
+
+-- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
+do $mig$
+declare v_r record; v_md5 text;
+begin
+  if to_regclass('public.hr_skill_curve') is null then raise exception 'PRECONDITION: hr_skill_curve is missing'; end if;
+  for v_r in select * from (values
+    ('public.hr_skill_level(text,bigint)', '${post.level}'),
+    ('public.hr_skill_xp_for_level(text,integer)', '${post.xpFor}')) t(fn, img) loop
+    select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
+    if v_md5 is distinct from v_r.img then
+      raise exception 'PIN: % is not ${BODY_NAME}''s body (%): md5 % - another file moved it; re-derive this file', v_r.fn, v_r.img, v_md5;
+    end if;
+  end loop;
+end $mig$;
+
+-- ── §1 THE ROWS ──────────────────────────────────────────────────────────────
+${rowsInsert(C)}
+
+-- ── §2 SELF-CHECK (CLAUDE.md §4) ──────────────────────────────────────────────
+-- (a) the table is exactly the browser's walk: its row count and the md5 of every row
+-- (b) both functions answer the browser's values for Melee and Defense at the ends, the milestones and past the top, and read each
+--     boundary back (x - 1, x, x + 1); a null or negative XP is level 1
+do $chk$
+declare v_bad text;
+begin
+  if (select count(*) from public.hr_skill_curve) <> ${S.top}
+     or (select md5(string_agg(level || ':' || xp, ',' order by level)) from public.hr_skill_curve) <> '${sumOf(time)}' then
+    raise exception 'skill-curve §2(a): hr_skill_curve is not the browser''s ${S.top}-row time curve'; end if;
+  select string_agg(w.s || ' ' || w.l, ', ') into v_bad
+    from (values
+  ${want.join(',\n  ')}) w(s, l, x, lv, below, above)
+   where public.hr_skill_xp_for_level(w.s, w.l) <> w.x
+      or public.hr_skill_level(w.s, w.x) <> w.lv
+      or public.hr_skill_level(w.s, w.x - 1) <> w.below
+      or public.hr_skill_level(w.s, w.x + 1) <> w.above;
+  if v_bad is not null then raise exception 'skill-curve §2(b): the functions disagree with src/core/xp.js at %', v_bad; end if;
+  if public.hr_skill_level('melee', null) <> 1 or public.hr_skill_level('melee', -5) <> 1 or public.hr_skill_xp_for_level('melee', null) <> 0 then
+    raise exception 'skill-curve §2(b): a null or negative read is not what the browser reads'; end if;
+end $chk$;
+` };
+}
+
+/** The file OUT_NAME holds: the whole cut (OUT_NAME is BODY_NAME) or a forward file's rows. */
+export function outSql(C, XP) {
+  return OUT_NAME === BODY_NAME ? buildSql(C, XP) : buildRowsSql(C, XP);
+}
+
 async function load(root) {
   const q = sourceQuery(root);
   return {
@@ -345,6 +439,11 @@ async function selftest() {
   if ((sql.match(/ language plpgsql\n/g) || []).length !== 2 || !/revoke execute on function public\.hr_skill_level\(text, bigint\) from public, anon, authenticated, service_role/.test(sql)
       || !/revoke execute on function public\.hr_skill_xp_for_level\(text, integer\) from public, anon, authenticated, service_role/.test(sql)) { console.error('  MISSED  a curve function as SQL or client-reachable'); bad++; }
   else console.log('  caught  a curve function as SQL or client-reachable');
+  /* a forward file (rows only): pins the walk, writes no function, and pins both bodies to the image 1046's §0 names */
+  const rows = buildRowsSql(C, M.XP).sql;
+  if (!rows.includes(`'${sumOf(C.time)}'`) || /create or replace function/i.test(rows) || !rows.includes(`'${post.level}'`) || !rows.includes(`'${post.xpFor}'`)
+      || /hr_flame_skill_curve|hr_skills/.test(rows)) { console.error('  MISSED  a forward file that writes a body, leaves the walk unpinned or reads the retired flame'); bad++; }
+  else console.log('  caught  a forward file that writes a body, leaves the walk unpinned or reads the retired flame');
   if (bad) { console.error('gen-skill-curve --selftest: ' + bad + ' refusal(s) did not bite'); process.exit(1); }
   console.log('gen-skill-curve --selftest: every refusal bites');
 }
@@ -352,7 +451,7 @@ async function selftest() {
 async function main() {
   if (process.argv.includes('--selftest')) return selftest();
   const M = await load(ROOT);
-  const wanted = buildSql(curvesOf(M), M.XP).sql;
+  const wanted = outSql(curvesOf(M), M.XP).sql;
   if (process.argv.includes('--check')) {
     const have = await readFile(OUT, 'utf8').catch(() => '');
     if (have.replace(/\r\n/g, '\n') !== wanted) {

@@ -18,6 +18,9 @@
 // C6  a run stops itself with its report (lane/coppercap-tune, 2026-12-11; journal.mjs stopWhy): a wait that leaves an open hunt at the
 //     settle loop's bar is a stuck world (the 220 h party job that hit GitHub's limit at 595 s a step); a hunt forfeited on the store's
 //     day cap ends the run (a wait never moves the server's day); a spent wall budget ends it; anything else goes on
+// C7  the House as the server sells it: a room held whole (homestead-tiers.js HELD_HOME_ROOMS) is no sink, and the build rule asks a
+//     ladder's rung only once the one under it is bought (the server refuses a skipped rung `rung_skipped`); the shelf's gold-alone
+//     rungs (next-buy.js: the bag's next rung, the dummy's next skill) are bought the cheaper first, a day's spend kept back
 // Each check runs a planted twin that must FAIL it (the check bites), so a check that can't go red is caught here.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -26,6 +29,7 @@ import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
 import { jobFaces } from '../../../src/data/trades.js';
+import { HELD_HOME_ROOMS } from '../../../src/data/homestead-tiers.js';
 import { coverageMap, jobPressOf } from './map.mjs';
 import { nextAction, newMemory, RULE_IDS, PACE, stallWhy, wantsJobQuotes, TOWN_NOT_WIRED } from './brain.mjs';
 import { jobHands } from './hands.mjs';
@@ -86,6 +90,38 @@ export async function selftest() {
   check('C2 (twin) a hero in town with stamina gets a step', nextAction({ v: base(), map, mem: newMemory(null) }) !== null);
   check('C2 a crafter never hunts', (nextAction({ v: base(), map, mem: newMemory(null, 'crafter') }) || {}).type !== 'hunt');
   check('C2 a refused key is not asked again', (() => { const m = newMemory(null); m.refused.add('hunt:mill_cellar:normal'); const a = nextAction({ v: base(), map, mem: m }); return !a || a.key !== 'hunt:mill_cellar:normal'; })());
+
+  // ── C7 the House as the server sells it (lane/newcomer-pace, run 48822780971's refusals): a room held whole is no sink, a ladder climbs in order ──
+  const heldSink = (m) => m.sinks.filter((s) => HELD_HOME_ROOMS.some((r) => s.id.startsWith('room.' + r + '.') || s.ladder === 'room:' + r)).map((s) => s.id);
+  check('C7 a room held whole is no sink', heldSink(map).length === 0, heldSink(map));
+  check('C7 (twin) a planted held rung is seen', heldSink({ sinks: [...map.sinks, { id: 'room.' + HELD_HOME_ROOMS[0] + '.1', ladder: 'room:' + HELD_HOME_ROOMS[0], rung: 1 }] }).length === 1);
+  const rung2 = map.sinks.find((s) => s.ladder && s.table === 'room' && s.rung === 2);
+  const rung1 = rung2 && map.sinks.find((s) => s.ladder === rung2.ladder && s.rung === 1);
+  const climb = (under) => {
+    const v = base(), mem = newMemory(null);
+    v.gold = rung2.gold * 4;
+    for (const c of rung2.items) v.bag[c.id] = c.qty;
+    for (const s of map.sinks) if (s.verb === 'shop_buy' || s.table === 'property') mem.bought.add(s.id);
+    if (under) mem.bought.add(rung1.id);
+    return nextAction({ v, map, mem }) || {};
+  };
+  check('C7 a rung over an unbought one is never asked', !!rung1 && climb(false).key !== 'build:' + rung2.id, climb(false));
+  check('C7 (twin) the rung over a bought one is asked', !!rung1 && climb(true).key === 'build:' + rung2.id, climb(true));
+  /* the shelf's gold-alone rungs (next-buy.js bagRows, dummyRows): bought the cheaper first, a day's spend kept back */
+  const shelfHero = (gold, dummy) => {
+    const v = base(), mem = newMemory(null);
+    v.gold = gold;
+    v.bagNext = { offer: 'bag.1', gold: 5000 };
+    if (dummy) v.dummy = { hasHome: true, price: 150000, busy: false, skill: 'melee' };
+    for (const s of map.sinks) if (s.verb === 'shop_buy' || s.table === 'property' || s.table === 'room') mem.bought.add(s.id);
+    return nextAction({ v, map, mem }) || {};
+  };
+  check('C7 the bag\'s next rung is bought, the cheaper first', shelfHero(400000, true).key === 'bag:bag.1', shelfHero(400000, true));
+  check('C7 the dummy\'s next skill is bought once the bag is', (() => { const v = base(), mem = newMemory(null); v.gold = 400000;
+    v.dummy = { hasHome: true, price: 150000, busy: false, skill: 'melee' };
+    for (const s of map.sinks) if (s.verb === 'shop_buy' || s.table === 'property' || s.table === 'room') mem.bought.add(s.id);
+    const a = nextAction({ v, map, mem }) || {}; return a.type === 'dummy' && a.skill === 'melee' && a.price === 150000; })());
+  check('C7 (twin) a purse under the day kept back buys no rung', shelfHero(5000 + PACE.keepGold * 10 - 1, false).key !== 'bag:bag.1');
 
   // ── C3 the journal ──
   const j = newJournal();

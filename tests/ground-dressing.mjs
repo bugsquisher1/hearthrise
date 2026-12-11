@@ -171,7 +171,9 @@ async function pure(base) {
 
 const MUTANTS = [
   ['Pyre Field strewn like confetti', 'src/data/world/dressing/pyre_field.js', 'export default Object.freeze([', "export default Object.freeze([\n  { ids: ['bones', 'skull'], where: 'floor', clusters: 150, per: [1, 1], spread: 1, gap: 4, seed: 99 },"],
-  ['Pyre Field props scattered one by one', 'src/data/world/dressing/pyre_field.js', 'export default Object.freeze([', "export default Object.freeze([\n  { ids: ['bones', 'skull'], where: 'floor', clusters: 30, per: [1, 1], spread: 1, gap: 11, seed: 98 },"],
+  /* the ground's own rows set aside, so its growth cannot hide the strays (12 added to art-gen-1210b's 45 pieces stood alone 12.5%);
+     30 lone pieces, under BIG, so the stand-alone share is the one rule that reads them */
+  ['Pyre Field props scattered one by one', 'src/data/world/dressing/pyre_field.js', 'export default Object.freeze([', "export default Object.freeze([\n  { ids: ['bones', 'skull', 'bone_pile'], where: 'floor', clusters: 30, per: [1, 1], spread: 1, gap: 6, seed: 98 },\n]);\nconst SET_ASIDE = Object.freeze(["],
   ['an edge row lays anywhere', 'src/data/world/dressing/dress.js', "edge: (x, y) => floor(x, y) && N4.some(([dx, dy]) => wallish(x + dx, y + dy)),", 'edge: (x, y) => floor(x, y),'],
   ['a shore row lays away from the water', 'src/data/world/dressing/dress.js', 'shore: (x, y) => floor(x, y) && N4.some(([dx, dy]) => flat(x + dx, y + dy)),', 'shore: (x, y) => floor(x, y),'],
   ['a lane row lays in the open', 'src/data/world/dressing/dress.js', 'lane: (x, y) => floor(x, y) &&', 'lane: (x, y) => floor(x, y) || false &&'],

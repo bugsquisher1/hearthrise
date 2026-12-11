@@ -5,8 +5,9 @@
  * to a "REVIEW <date>" placeholder; this keeps a backup, writes, restores each old why whose sig and replay md5 are
  * unchanged, writes a STAGED why from `touched_by` for a new divergence, then runs the guard and apply-order-honesty.
  *
- *   node tools/live-hash-reseed.local.mjs [--release v0.2.144]
+ *   node tools/live-hash-reseed.local.mjs [--release vX.Y.Z]
  *
+ * The release defaults to the set branch's own name (set/vX.Y.Z); off a set branch, --release is required.
  * Exit 0 only when the guard and apply-order-honesty both exit 0. Never touches production (--no-live only).
  */
 import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
@@ -18,7 +19,10 @@ import { tmpdir } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = join(ROOT, 'tests', 'live-hash-drift.baseline.json');
 const at = process.argv.indexOf('--release');
-const release = at > 0 ? process.argv[at + 1] : 'v0.2.144';
+const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() || '';
+const onSet = /^set\/(v\d+\.\d+\.\d+)$/.exec(branch);
+const release = at > 0 ? process.argv[at + 1] : onSet ? onSet[1] : null;
+if (!release) { console.error(`live-hash-reseed: name the release with --release vX.Y.Z (branch "${branch}" is not set/vX.Y.Z)`); process.exit(2); }
 const run = (args) => spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
 
 const backup = join(tmpdir(), `live-hash-backup-${Date.now()}.json`);

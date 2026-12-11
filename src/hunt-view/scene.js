@@ -49,7 +49,8 @@
 //      clip has; no clip ever plays without the event that caused it.
 //   S14 ONE FACING A CLIP (clip-hook.js H7): a one-shot (a swing, a cast or skill at a foe, a flinch)
 //      is drawn on the facing of its event's instant from its first frame to its last, read from
-//      the tile the unit stood on or stepped to then; a walk, an idle and a guard follow the foe.
+//      the tile the unit stood on or stepped to then, at the first foe of a strike that lands on several;
+//      a walk, an idle and a guard follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';

@@ -25,7 +25,8 @@
 //   H7 ONE FACING A CLIP (art director 2026-12-11): a one-shot reads its facing at the instant of the event
 //      that caused it (heldAt: a swing, a cast or a skill at its blow; a flinch where its blow landed) and
 //      keeps it to its last frame, so a foe walking across an octant line never turns it mid-clip. Its
-//      strike frame meets the foe where the blow lands. Walks, idles and the guard stance follow the foe.
+//      strike frame meets the foe where the blow lands. A strike on several foes at once (a ring) faces
+//      the first of them throughout. Walks, idles and the guard stance follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 
@@ -110,7 +111,8 @@ export function createClipHook(o) {
       if (!ev || !Number.isInteger(ev.u) || !Number.isInteger(ev.t) || ev.u === ev.t) return;
       if (ev.type === 'dmg' || ev.type === 'miss' || ev.type === 'cast') faced.set(ev.u, { t: ev.t, at });
       const u = swingerOf(ev, o.foes);
-      if (u !== null) swung.set(u, { t: ev.t, at, seq: seqOf(u, ev) });
+      /* H7: the blows of one strike share its instant (a ring's every foe): its swing keeps the first one's foe, the one it wound up at */
+      if (u !== null && (swung.get(u) || {}).at !== at) swung.set(u, { t: ev.t, at, seq: seqOf(u, ev) });
     },
     /** A blow landed on `u` at client time `at`, coming from (dx, dy) (whole art px away from the blow). */
     hit(u, at, dx, dy) { struck.set(u, { at, dx, dy }); },

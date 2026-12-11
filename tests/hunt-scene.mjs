@@ -49,7 +49,8 @@
 //         its walk heading, never the body it walked away from (standing still by its kill, it keeps facing it: SC-10)
 //   SC-35 ONE FACING A CLIP (scene.js S14, clip-hook.js H7; art director 2026-12-11): a swing at a rat walking across an octant line
 //         faces where its blow lands for the whole clip; a flinch keeps the facing it was struck in to its last frame, then the
-//         tank turns with its foe again; a swing struck from one tile keeps that facing as its striker walks on to the next
+//         tank turns with its foe again; a swing struck from one tile keeps that facing as its striker walks on to the next;
+//         a strike that lands on two foes at once (a ring) faces the first from its first frame to its last
 //   SC-13 A SNAPSHOT AHEAD OF THE SCREEN NEVER CUTS A DEATH SHORT (scene.js S9): a monster the
 //         pose lists dead stands until its kill plays in the window behind it, then lies as its corpse
 //   SC-12 THE LEVEL-UP MOMENT: "Level N" rises over the viewed hero once when the
@@ -604,6 +605,10 @@ async function rules(M) {
     const T = S0 + 1000;
     const walked = facings(await fight([[11, 9, T - 624], [12, 9, T - 312], [13, 9, T], [14, 9, T + 312]], [[14, 8, S0 - 1000]], [blow('c:1', T + 200, 1, 101)]), T - 100, T + 500, ['attack']);
     ok('SC-35', walked.length === 1 && walked[0] === 'n/ne', 'a swing struck from 13,9 must keep facing the rat north-east of it as the tank walks on to 14,9, drew ' + JSON.stringify(walked));
+    /* a ring: one strike lands on the rat east of the tank and the rat south of it at once; the clip faces the first, all of it */
+    const D = S0 + 1000;
+    const ring = facings(await fight([[13, 9, S0 - 1000]], [[14, 9, S0 - 1000]], [blow('d:1', D, 1, 101), blow('d:2', D, 1, 106)], [[106, 13, 10]]), D - 300, D + 300, ['attack']);
+    ok('SC-35', ring.length === 1 && ring[0] === 'e/null', 'a strike on the rats east and south of the tank at once must face the first (east) from its first frame to its last, drew ' + JSON.stringify(ring));
   }
 
   { // SC-30 (lane/combat-actions, Tyler 12-07): a heal sized to the heal, and the archer looses with the bow raised
@@ -1169,7 +1174,8 @@ const MUTANTS = [
   ['a swing turns with its own next step (SC-35)', 'src/hunt-view/scene.js', 'const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);', 'const stood = p.moving ? p : null;'],
   ['a swing faces where its foe stood at its wind-up, not where its blow lands (SC-35)', 'src/hunt-view/clip-hook.js', 'if (act) return act.at;', 'if (act) return act.w.start;'],
   ['a flinch turns with a foe that walks (SC-35)', 'src/hunt-view/clip-hook.js', 'return c && now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'return null;'],
-  ['a flinch holds its facing past its last frame (SC-35)', 'src/hunt-view/clip-hook.js', 'now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'true ? h.at : null;'],
+  ['a strike on two foes at once turns to the last one at its blow (SC-35)', 'src/hunt-view/clip-hook.js', 'if (u !== null && (swung.get(u) || {}).at !== at) swung.set(', 'if (u !== null) swung.set('],
+  ['a flinch holds its facing past its last frame (SC-35)', 'src/hunt-view/clip-hook.js','now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'true ? h.at : null;'],
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
   ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
   ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],

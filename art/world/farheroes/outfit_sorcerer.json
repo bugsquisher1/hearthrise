@@ -52,6 +52,9 @@
         "e": 5,
         "n": 5,
         "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
         "nw": 5
       }
     },
@@ -166,6 +169,9 @@
         "e": "art/world-src/gen-2026-11-08b/outfit_sorcerer-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/outfit_sorcerer-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/outfit_sorcerer-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sorcerer/hit/south-east-r2 lay 0 1 4 5 6",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sorcerer/hit/south-west-r1 lay 0 2 3 4 5",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sorcerer/hit/north-east-r2 lay 0 3 4 5 6",
         "nw": "art/world-src/gen-2026-11-09/h1d-hero-flinch-diagonals-sample/outfit_sorcerer/h1d/hit/north-west lay 0 1 2 3 4"
       },
       "attack": {

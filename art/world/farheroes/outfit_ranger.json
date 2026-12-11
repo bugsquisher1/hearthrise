@@ -52,7 +52,9 @@
         "e": 5,
         "n": 5,
         "w": 5,
-        "sw": 5
+        "se": 5,
+        "sw": 5,
+        "nw": 5
       }
     },
     {
@@ -154,7 +156,9 @@
         "e": "art/world-src/gen-2026-11-08b/outfit_ranger-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/outfit_ranger-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/outfit_ranger-hit/hit/west lay 0 1 2 3 4",
-        "sw": "art/world-src/gen-2026-11-09/h1d-hero-flinch-diagonals-sample/outfit_ranger/h1d/hit/south-west lay 0 1 2 3 4"
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_ranger/hit/south-east-r1 lay 0 2 3 4 5",
+        "sw": "art/world-src/gen-2026-11-09/h1d-hero-flinch-diagonals-sample/outfit_ranger/h1d/hit/south-west lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_ranger/hit/north-west-r1 lay 0 3 4 5 6"
       },
       "attack": {
         "s": "art/world-src/gen-2026-12-07/combat-anim/ranger-aim2/south lay 0 2 3 5 6 8",

@@ -51,7 +51,11 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -164,7 +168,11 @@
         "s": "art/world-src/gen-2026-11-08b/outfit_witch-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/outfit_witch-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/outfit_witch-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/outfit_witch-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/outfit_witch-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_witch/hit/south-east-r2 lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_witch/hit/south-west-r1 lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_witch/hit/north-east-r2 lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_witch/hit/north-west-r2 lay 0 1 2 3 4"
       },
       "attack": {
         "s": "art/world-src/gen-2026-12-05/b40-batch/witch-attack/south lay 0 1 3 4 6 8",

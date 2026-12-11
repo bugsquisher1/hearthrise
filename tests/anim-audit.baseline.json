@@ -3,11 +3,9 @@
  "accepted": {
   "common/npc_smith/idle/ne [frames]": "a town NPC's still diagonal: the smith works at his anvil facing south, this facing is never held long",
   "factionwear/outfit_emberkeeper/idle/se [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
-  "factionwear/outfit_emberkeeper/hit/n [facing]": "NEEDS NEW ART: this facing's flinch was refused on the read (hunt-clips.mjs) and never re-rolled; the renderer shows the nearest drawn facing (world/core/facing.js)",
   "factionwear/outfit_flamebearer/idle/n [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "factionwear/outfit_flamebearer/idle/se [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "factionwear/outfit_flamebearer/idle/ne [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
-  "factionwear/outfit_flamebearer/hit/n [facing]": "NEEDS NEW ART: this facing's flinch was refused on the read (hunt-clips.mjs) and never re-rolled; the renderer shows the nearest drawn facing (world/core/facing.js)",
   "farheroes/outfit_druid/idle/se [frames]": "NEEDS NEW ART: brief 40 rolled the druid idle in s e n w only; the diagonals stand on their still (s and n now breathe, lane/anim-audit)",
   "farheroes/outfit_druid/idle/sw [frames]": "NEEDS NEW ART: brief 40 rolled the druid idle in s e n w only; the diagonals stand on their still (s and n now breathe, lane/anim-audit)",
   "farheroes/outfit_druid/idle/nw [frames]": "NEEDS NEW ART: brief 40 rolled the druid idle in s e n w only; the diagonals stand on their still (s and n now breathe, lane/anim-audit)",

@@ -51,7 +51,10 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -145,7 +148,10 @@
         "s": "art/world-src/gen-2026-11-08b/outfit_druid-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-12-07/combat-anim/druid-hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-12-07/combat-anim/druid-hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/outfit_druid-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/outfit_druid-hit/hit/west lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_druid/hit/south-west-r2 lay 0 2 4 5 6",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_druid/hit/north-east-r1 lay 0 3 4 5 6",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_druid/hit/north-west-r2 lay 0 3 4 5 6"
       },
       "attack": {
         "e": "art/world-src/gen-2026-12-05/b40-batch/druid-attack/east lay 0 2 3 5 6 8",

@@ -19,4 +19,16 @@ export const R10C_PICKS = Object.freeze([
   row('heroes', 'knight', 'hit', 'sw', 2, [0, 2, 3, 4, 5]),
   row('heroes', 'sweeps_coat', 'hit', 'ne', 2, L), row('heroes', 'sweeps_coat', 'hit', 'nw', 2, L),
   row('heroes', 'sweeps_coat', 'hit', 'se', 2, L), row('heroes', 'sweeps_coat', 'hit', 'sw', 1, L),
+  /* batch h2: the far heroes and the faction coats (and the coats' north). Miss: the ranger's north-east (both rolls turned or burst). */
+  row('farheroes', 'druid', 'hit', 'ne', 1, [0, 3, 4, 5, 6]), row('farheroes', 'druid', 'hit', 'nw', 2, [0, 3, 4, 5, 6]),
+  row('farheroes', 'druid', 'hit', 'sw', 2, [0, 2, 4, 5, 6]),
+  row('farheroes', 'ranger', 'hit', 'nw', 1, [0, 3, 4, 5, 6]), row('farheroes', 'ranger', 'hit', 'se', 1, [0, 2, 3, 4, 5]),
+  row('farheroes', 'sorcerer', 'hit', 'ne', 2, [0, 3, 4, 5, 6]), row('farheroes', 'sorcerer', 'hit', 'se', 2, [0, 1, 4, 5, 6]),
+  row('farheroes', 'sorcerer', 'hit', 'sw', 1, [0, 2, 3, 4, 5]),
+  row('farheroes', 'witch', 'hit', 'ne', 2, L), row('farheroes', 'witch', 'hit', 'nw', 2, L),
+  row('farheroes', 'witch', 'hit', 'se', 2, L), row('farheroes', 'witch', 'hit', 'sw', 1, L),
+  row('factionwear', 'emberkeeper', 'hit', 'n', 1, L), row('factionwear', 'emberkeeper', 'hit', 'ne', 1, L),
+  row('factionwear', 'emberkeeper', 'hit', 'nw', 1, L), row('factionwear', 'emberkeeper', 'hit', 'se', 1, L),
+  row('factionwear', 'emberkeeper', 'hit', 'sw', 2, [0, 1, 3, 4, 5]),
+  row('factionwear', 'flamebearer', 'hit', 'n', 1, L), row('factionwear', 'flamebearer', 'hit', 'se', 1, L),
 ]);

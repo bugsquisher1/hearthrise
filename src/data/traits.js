@@ -29,9 +29,10 @@
 //   fixedOn  optional: { itemId: rank } for a named piece that always carries this Trait in place of a roll (the designer, lane/named-pieces
 //            2026-11-23, docs/design/redesign/28-named-pieces.md outcome (b)); the item is its slot's plain piece. tests/gear-stats.mjs GSF-8
 //            THE TOWER WEAPONS (the designer, lane/d-tower-chests 2026-12-10, 28-named-pieces.md section 7): every Hearth Chest weapon
-//            carries its family's Trait (sword and hatchets Worrier, warhammer, bow, crossbow and wand File Breaker, staff Snuffed; the
-//            bow moved off Soft Scale, which held on 10 to 13% of its blows on Krell's Hold: lane/d-tower-dials 2026-12-11) at the rank its key's first landing rolls (gear-steps.js maxRankAt(key.from): Bronze I, Silver II, Gold and Platinum
-//            III; the floor's Level is its number). tests/hunt-core/tower-weapons-play.mjs `trait` holds the rule on every row
+//            carries its family's Trait (sword and hatchets Worrier, warhammer, bow, crossbow and wand File Breaker, staff Snuffed) at the
+//            rank its key's first landing rolls (gear-steps.js maxRankAt(key.from): Bronze I, Silver II, Gold and Platinum III; the floor's
+//            Level is its number). tests/hunt-core/tower-weapons-play.mjs `trait` holds the rule on every row. The bow moved off Soft Scale
+//            (lane/d-tower-dials 2026-12-11): it held on 10 to 13% of a bow's blows at Krell's Hold, the blows the weakness answer fills
 //   startMin a floor on the stock the hero STARTED THE HUNT with, for a Trait whose `when` reads running low (#36): a Trait that pays
 //            for few arrows left counts only when the hunt began with at least twice that many, so packing 50 arrows never keeps it on
 //

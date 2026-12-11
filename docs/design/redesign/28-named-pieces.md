@@ -279,3 +279,25 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 5. A weapon comes out | The loot line reads Palisade Sword, Sword +1 · Worrier I. Its card: Worrier I, +1.5% damage vs bleeding targets | Yes |
 | 6. Wear it | Item Level 20, worn from Level 10 (`gear-steps.js` wearAhead 10), so a Level 15 hero wears it at once | Yes |
 | 7. Hunt beside an axe user | Rend and Gash bleed (`abilities.js`, dual_axe). The sword's blows on a bleeding monster land harder and name Worrier | Yes |
+
+### 7.1 The bow and crossbow, and the Hall Fire Wand, 2026-12-11
+
+`lane/d-tower-dials`, game designer, on `set/v0.3.8`. The board's 2026-12-11 decision has the tables and the method.
+
+**How it plays:** a Tower bow carries File Breaker like the warhammer, crossbow and wand, so a Raking Shot or a Flame Volley through three or more monsters lands harder and names File Breaker. A ranger's crit stops crowding it out once crit holds its own cap (Systems, CONFLICTS 2026-12-11). A mage who holds both keeps the Hall Fire Wand for packed grounds and the Sexton's Wand for a boss room.
+
+- **Why section 7's bow and crossbow read nothing.** A ranger's leather crit filled the gear slice (a bow's 22 steps at Krell's Hold and 33 on the Ox Road, against a cap of 20), so no Trait got in. Today a Tower bow or crossbow reads 0.0% over its twin at Gold and Platinum and -0.4% to +0.2% at Silver. With crit on its own cap, File Breaker reads +1.2% to 1.9% on the bow and +0.9% to 2.1% on the crossbow at Gold and Platinum and +0.5% to 1.6% at Silver, about the tier the other types read (one tier: +0.9% to 1.8%).
+- **Why File Breaker on the bow.** Soft Scale held on 10% to 13% of a bow's blows at Gold, all basic blows on a weak target, where the weapon answer already fills the slice, so it read +0.0% to 0.4% even with crit on its own cap. File Breaker holds on 24% to 37%.
+- **The Hall Fire Wand (Lord Krell's Signature on the yew) against the Sexton's Wand (row 19): both kept.** On Krell's Hold the Hall Fire Wand adds +3.7% to 7.4% to its mage's damage over the plain yew, the Sexton's +2.5% to 2.8%. In Krell's Hall the burst has no neighbor: the Hall Fire Wand kills Lord Krell in 254 s like the plain yew, the Sexton's in 234 s, and it leaves the hero's one Signature free.
+
+**The walk-through for the bow** (a new hero, only the steps before each one and the real data; every name grepped in `src/data`):
+
+| Step | What the player holds or can reach | Doable? |
+|---|---|---|
+| 1. Reach Level 10 with a bow | The first grounds; the Tower's door asks Level 10 (`src/data/tower.js` TOWER_RULES.minLevel) | Yes |
+| 2. Climb the Burning Tower past floor 40 | As section 7 step 2 (`tests/tower-climb.mjs` TC-CURVE: floor 40 at about Level 15) | Yes |
+| 3. The floor 40 Keeper falls | Every hero standing gets a Bronze Key (`tower_key_bronze`) | Yes |
+| 4. Open it at the Hearth Chest | The key's tip reads "Bow Trait: File Breaker I" for a hero holding a bow (`text/tower.js` own_trait; `tests/tower-window.mjs` TW-4 pins the line) | Yes |
+| 5. The Fowling Bow comes out | `src/data/tower-weapons.js` fowling_bow, item Level 20, +1, File Breaker I (`traits.js` fixedOn). Its card: +1.5% area damage when hitting 3+ enemies (`gear-steps.js` shownPct rank I) | Yes |
+| 6. Wear it | Item Level 20 is worn from Level 10 (`gear-steps.js` wearAhead 10) | Yes |
+| 7. Shoot into a pack | Raking Shot (`abilities.js`, from Ranged 5, a 4-tile line) and Flame Volley (an area) are the bow's area moves. A hit on 3 or more monsters lands harder and names File Breaker: on Mosslight Glade at Level 23 it holds on 33% to 37% of the bow's blows (the Lab, 6 seeds) | Yes |

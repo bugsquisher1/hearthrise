@@ -4,6 +4,11 @@ _Important things agents learn about the codebase, game, or constraints. Append 
 
 ---
 
+## 2026-12-11 · game-designer (lane/d-tower-dials) · a ranger's crit fills the gear slice from leather of item Level 80, and the weapon answer fills it on any weak target's basic blow
+- **DISCOVERY:** (1) `src/core/hunt/amount.js heroRows` counts crit's mean as gear-slice steps, and leather's crit reaches the slice's 20 at item Level 80, so from about Level 70 every offense Trait, a Signature's step and the weakness answer add 0 to a bow or crossbow user (Krell's Hold: 92,840 an hour bare and with each of five Traits). (2) The weapon answer is 52 steps, so on a weak target's basic blow it fills the slice alone for every seat, and a Trait that holds only there (Soft Scale) reads about 0. (3) `tools/balance-sim/pool.mjs` holds new jobs while the PC is over `cpuMax` (85% by default) for up to 40 tries of 4 s each, so on a shared PC at 96 to 100% a run crawls unless it passes `cpuMax: 100`.
+- **AFFECTED:** every ranger Trait or Signature read, Soft Scale, the 12-10 Tower read, Lab runs on a busy PC.
+- **REQUIRED ACTION:** Systems: CONFLICTS 2026-12-11 (crit's own cap). Designer: the weapon answer's place, measured before Wyvern Roost opens. Anyone reading a Trait on a ranger: read the slice (`ledgerSteps`) first.
+
 ## 2026-12-10 · game-designer (lane/d-tower-chests) · on a scale ground a +skill only aims, and the Lab never wears a plain item's fixed Trait
 - **DISCOVERY:** (1) `combat.js` reads a weapon's +skill for accuracy only once the step pipeline sets the amount (any hunt with a stance on a ground with a refLevel), so a +skill weapon measures within noise of its twin: the Tower's +1 to +4 was +0.0 to 0.7% of its wearer's damage. (2) A Trait plays only with a stance (`amount.js stepsOn` reads `dangerOn(world)`): a Lab or test hunt with no `risk` plays the old chain and every Trait reads 0, silently. (3) `tools/balance-sim/cell.mjs` hands a seat only `cell.traitsBySeat`, never the Traits its worn plain items always carry (the server unions `hr_piece_fixed` in `hr_worn_traits_of`), so a kit wearing a Tower weapon or the Barrow-King's Mantle under-reads.
 - **AFFECTED:** every balance read of a +skill item or a fixed-Trait item; `tools/balance-sim`, `tools/balance-program/grid-kit.mjs` BIS kits.

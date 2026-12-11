@@ -33,6 +33,40 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-11 Tower bow and crossbow, the Hall Fire Wand, the party rule's label (game-designer, lane/d-tower-dials, on set/v0.3.8 b279bbc8da): RULED; the bow rows and the label BUILT, `1198` re-STAGED; crit's own cap HANDED to Systems
+
+**How it plays.** A Tower bow now carries File Breaker like the warhammer, crossbow and wand, so a Raking Shot or a Flame Volley through three or more monsters lands harder. Once crit counts on its own cap (Systems), a ranger's Traits and Signature work like everyone else's. A mage who holds both wands keeps the Hall Fire Wand for packed grounds and the Sexton's Wand for a boss room. The party's switch reads "Out of stamina or supplies", then The rest hunt on or All come home.
+
+**1. Why the bow and crossbow gained nothing.** Not light blows. A ranger's crit counts in the gear slice beside the Traits (27 D-8), and leather carries crit, so the slice is full before a Trait gets in. Measured with the Lab (`tools/balance-sim` pool, MID kits, Steady from the held start, paired dice, 6 seeds x 1 h, the fours hammer-bow-mage-healer, tank-axes-crossbow-healer and tank-bow-crossbow-healer, se 0.2 to 0.9), a seat's damage an hour with the Tower weapon and File Breaker against the same seat with the twin, on the real engine and on a copy with one change, crit on its own cap:
+
+| Key, ground, Level | Crit on MID kits, bow / crossbow (the slice holds 20) | Today, bow / crossbow | Crit on its own cap, bow / crossbow |
+|---|---|---|---|
+| Bronze, Mosslight Glade, 23 | 6 / 4 | +0.6% / +0.3% to 0.7% | +0.4% to 0.8% / +0.1% to 0.4% (the slice has room on both) |
+| Silver, Muster Barrows, 60 | 15 / 13 | -0.4% to 0.0% / -0.4% to +0.2% (the same as Soft Scale to the tenth) | +0.9% to 1.6% / +0.5% to 0.7% |
+| Gold, Krell's Hold, 97 | 22 / 20 | 0.0%, exact (bare and five Traits deal 92,840 an hour) | +1.2% to 1.6% / +0.9% to 1.4% |
+| Platinum, Ox Road, 120 | 33 / 31 | 0.0% (the slice is full) | +1.7% to 1.9% / +1.1% to 2.1% |
+
+One tier is +0.9% to 1.8%. **The rule: crit holds its own cap** of 20 steps, as a mark, a slow and an element answer already do, and the gear slice keeps its 20 for what a hero finds (CONFLICTS 2026-12-11, 27 D-8 amended). It is two lines in `src/core/hunt/amount.js`, so it goes to Systems after lane/ring-dance (HANDOFFS 2026-12-11). Its band effect on the plain fours, all four keys: the bow +0.1% to 1.4% and the crossbow +0.3% to 1.9% (its weakness answer stops being eaten; three of Krell's Hold's five monsters are weak to ranged), every other seat -1.1% to +2.2%, the party's Level XP an hour -2.3% to +3.4% (se 0.4 to 4.7; Silver's three fours +2.4% to 3.0%). No dial moves here: Systems re-reads the bands on the set with the change and sets the dial that owns any band it leaves (§3.5). The ranger is the lowest damage seat in those fours, so the rule moves it toward the rest.
+
+**The Trait: File Breaker on the bow too.** Screened under the rule: Soft Scale +0.0% to 0.4% at Gold, because it holds on 10% to 13% of a bow's blows and those are basic blows on a weak target, which the weapon answer already fills. A Mark Trait (a scratch row, "+% damage while your target is Marked") read +0.2% to 1.5% at Gold and holds on 35% to 43%, not worth a 41st Trait and a forward carry-over file. File Breaker holds on 24% to 37% of a bow's blows (its area moves). Rows: `fowling_bow` I, `ferrymans_bow` II, `vigil_bow` III, `steeplejacks_bow` III. So the Tower's types: sword and hatchets Worrier, warhammer, bow, crossbow and wand File Breaker, staff Snuffed.
+
+**2. The Hall Fire Wand against the Sexton's Wand: KEEP both, no number moves.** Each is best somewhere (Tyler 11-18):
+
+| The mage's wand, Level 97 | Krell's Hold, mage damage an hour over the plain yew (hammer-bow-mage-healer / tank-crossbow-mage-healer / tank-axes-mage-healer) | Krell's Hall, median kill (tank-healer-hammer-mage, the door's bar, 12 seeds, every try won) |
+|---|---|---|
+| Yew (the MID wand) | 0 | 254 s |
+| Hall Fire Wand (the yew and Lord Krell's Signature: a Fireball kill bursts on its neighbors) | +3.7% / +7.4% / +4.9% | 254 s |
+| Runewood (the plain twin) | +1.2% / +0.9% / +1.2% | 240 s |
+| Sexton's Wand (Gold key: runewood, +3, File Breaker III) | +2.8% / +2.5% / +2.6% | 234 s |
+
+(Krell's Hold: 6 seeds x 2 h, se 0.2 to 0.8.) The burst needs a neighbor, so the Hall Fire Wand wins where monsters stand together and is the plain yew in a boss room. The Sexton's Wand wins the boss room and leaves the hero's one Signature free for a ring, hood or robe.
+
+**3. The party switch reads "Out of stamina or supplies".** "If one comes home" (the QA build) and "If one runs out" (the set) both read as a hero leaving. The label now names the two ends a company meets every day, in the seat's own end words, and its picks say who goes home. Its tip: "Also a gold reserve reached, a stop rule met or a ground outgrown · Leaving, dying or a full bag sends only that hero home". Rows: `away.line_falls`, `away.next_party`, `party.rule_read`, `party.rule_tip`, `share.part_if_one_falls`.
+
+**Flags.** (a) The weapon answer (x1.20, 52 steps) fills the gear slice alone on any weak target's basic blow, for every seat, so Soft Scale adds only on ability blows. The designer measures moving the answer out the same way before Wyvern Roost, Soft Scale's home, opens. (b) Leather's crit past 20 steps (item Level 80 and up) adds nothing under either rule, a dead line on those pieces. (c) The wand a mage wants differs by ground. If the company plan does not remember a hero's weapon for each hunt, every Hall visit is a swap by hand (the first principle; package 9). Not checked here.
+
+**Built.** `traits.js` fixedOn (the four bows on File Breaker), `1198` regenerated (four rows) and its note, `28-named-pieces.md` sections 7 and 7.1 (the bow's walk-through), 27 D-8, the five text rows. Tests: `gear-stats` GSF-8 (the four rows), `tower-window` TW-4 (the Bronze key's tip), `party-ui`, `shell-core` R3p and `say-why` (the label). The engine change and its test are Systems' (HANDOFFS 2026-12-11).
+
 ### 2026-12-10 Tower chest weapons carry their type's Trait (game-designer, lane/d-tower-chests, on set/v0.3.7 1cea4e9b86): MEASURED, BUILT, `1198` STAGED (drop-table class, on the pre-EA Security list)
 
 **How it plays.** Every weapon the Hearth Chest finds carries the Trait that suits its type, and a better key gives a higher rank: Bronze I, Silver II, Gold and Platinum III. The key's tip names it before the open (Sword Trait: Worrier III), the loot line and the card name it after, and the combat log names it on every blow it lifts. At Gold and Platinum it is the only rank III File Breaker, Worrier or Snuffed in the game, and on the Emberforged and Dawnsteel tiers the Tower's are the only weapons with a Trait at all.

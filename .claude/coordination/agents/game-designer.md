@@ -2,6 +2,14 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-11 lane/d-tower-dials (the Tower bow and crossbow, the Hall Fire Wand, the party rule's label)
+- A Trait that reads 0 is a full slice before it is a weak Trait. Read the hero's `ledgerSteps` first: a ranger's leather crit sat in the gear slice and filled its 20 from item Level 80, so bare and five Traits read the same 92,840 an hour. The 12-10 "light blows" was a guess I should have checked the same way.
+- A what-if engine is a scratch copy of the tree with one line moved (never the worktree's src/core, which is another lane's). Pair its plain fours against the live ones by seed (`|base#s`) to price the rule's own band effect before handing it off.
+- The weapon answer is 52 steps, so it fills the slice alone on a weak target's basic blow. Any "vs weak" Trait reads about 0 for that reason, for every seat.
+- A kill-keyed Signature (the Hall Fire Wand's burst) is the plain base in a boss room: measure a named weapon against a Tower one on its home ground AND in its hall before ruling "both good".
+- The Lab pool holds jobs while the PC is over 85% CPU. On a shared PC pass `cpuMax: 100` or a 2 h run takes all afternoon.
+- A switch's label names what it answers in the words the screen already uses for those ends ("Out of stamina or supplies"), never a hero's act ("If one runs out" reads as running off).
+
 ## 2026-12-10 lane/d-tower-chests (Tower chest weapons carry a Trait)
 - Before calling a +skill an upgrade, read where it lands: on a scale ground `combat.js` reads it for accuracy only, the amount is the step pipeline's. That is why the 11-16 "+0.1 to 3.1%" never showed on the redesign's grounds.
 - A Trait plays only on a hunt with a stance (`amount.js stepsOn` reads `dangerOn(world)`). A harness run with no `risk` plays the old chain and every Trait reads 0, silently.

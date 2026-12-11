@@ -16,9 +16,10 @@
 --   about three times as far as a weapon-skill level, and a hero's Defense sits near half its Level, so its levels came cheap: a yard night of
 --   Defense was worth 3x to 7x a night of the weapon skill an hour, and more a gold piece (its fee follows its lower level), Level 24 to 200,
 --   the reference hero. At 15%: 0.6x to 1.6x, the hour and the gold piece together (tests/combat-training.mjs CT-WORTH, the engine's own formulas).
--- ORDER: after 1200 (the column), then the hr-accrue carrying the same src/core and src/data (the engine pays the ground's rate: src/core/hunt/
---   training.js trainingTick). Before that deploy the old engine pays Defense 30,000 an hour and this bound refuses it (value_over): a Defense
---   yard session settles nothing until the deploy, so the two go back to back. Idempotent: bodies restated, a second apply is byte-identical.
+-- ORDER: after 1200 (the column). EDGE FIRST: the hr-accrue carrying the same src/core and src/data (the engine pays the ground's rate:
+--   src/core/hunt/training.js trainingTick) deploys BEFORE this file applies (its note: EDGE-ORDER after). The new engine pays Defense 4,500
+--   an hour, under the old bound's 30,000, so nothing is refused in between. The other way round, the old engine's Defense 30,000 would be
+--   refused (value_over) until the deploy. Idempotent: bodies restated, a second apply is byte-identical.
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- EXPLOIT SURFACE: none added. No client grant moves (the three are owner-only, §4 a); the bound only tightens (Defense 30,000 -> 4,500 an hour).
 -- PRE-EA SECURITY LIST: the yard's skill XP bound per skill (CLAUDE.md §2: XP credit).

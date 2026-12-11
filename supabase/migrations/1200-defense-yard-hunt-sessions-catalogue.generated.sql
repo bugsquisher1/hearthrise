@@ -19,7 +19,7 @@
 --   4500). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
 --   flame_regen_k (1155-retire-old-flame-regen.sql deleted them with their one reader), skill_base and skill_growth_permille (the old
 --   geometric curve, read by nothing since 1069). No ground, spawn, kill bound, bid, end reason or world shape moves. ORDER: the sequence in its name,
---   right before 1201-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1201.
+--   right before 1201-defense-yard-rate.sql (the bodies that read the column). EDGE: none of its own (the engine reads none of these rows), either side of the deploy, which goes before 1201 (its note).
 -- CARRIED FROM 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
 --   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end

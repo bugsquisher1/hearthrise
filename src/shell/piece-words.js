@@ -7,9 +7,12 @@
 //   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
 //                         Both take a piece or a PLAIN ITEM'S ID: a named piece that always carries a Trait (a Tower weapon, the Barrow-King's
 //                         Mantle: source-names.js itemTraits, the server's hr_piece_fixed) reads as one
+//   nameWithTraits(p)     its name and then its Traits, "<name> · <Trait> III" (a piece or an item id; its name alone with none):
+//                         the words every list names a named piece by (the bag and Storage pockets, the picked line, the worn line and its
+//                         fits, the compare, the Market), lane/tower-trait-reads
 //   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1163-chest-signatures.sql: its
 //                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
-//   standingWord(p)       "Rare" / "Very Rare" / "Signature"
+//   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id)
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
@@ -18,6 +21,7 @@ import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { itemName } from './widgets/bits.js';
+import { standingOf } from './item-standing.js';
 import { huntName } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { piecesOf, foundNowOf } from '../session/piece-sections.js';
@@ -33,11 +37,18 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'signature']);
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
 
 export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
-export const standingWord = (p) => (p && STANDING.includes(p.rarity) ? t('item.rarity_' + p.rarity) : '');
+export function standingWord(p) {
+  const std = typeof p === 'string' ? standingOf(p) : p && STANDING.includes(p.rarity) ? p.rarity : null;
+  return std ? t('item.rarity_' + std) : '';
+}
 /* a piece's Traits, or a plain item's own (an item id) */
 const traitsOf = (p) => (typeof p === 'string' ? itemTraits(p) : p && p.traits ? p.traits : []);
 export function traitWords(p) {
   return traitsOf(p).map((tr) => (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : '')).join(' · ');
+}
+export function nameWithTraits(p) {
+  const words = traitWords(p);
+  return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');
 }
 export function traitRules(p) {
   return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));

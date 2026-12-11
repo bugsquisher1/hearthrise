@@ -5,8 +5,10 @@
 // 36 px square holding the item's 32 px pixel icon at ×1 (a whole-number scale:
 // Tyler 10-18, "the items are far too big"), the count in the corner, gear in
 // a quiet rim (a Rare or Signature piece in the standout frame its icon
-// carries, src/shell/item-standing.js), and the marks a grid adds (new,
-// locked, the bar key). Built once per stack, patched in place. Display only.
+// carries, src/shell/item-standing.js; a named piece that always carries a
+// Trait, a Tower weapon, in the Rare frame and named with its Trait), and the
+// marks a grid adds (new, locked, the bar key). Built once per stack, patched
+// in place. Display only.
 // ════════════════════════════════════════════════════════════════════════
 import { kindOf } from '../../bag-model.js';
 import { text, cls } from '../../../render/paint.js';
@@ -14,7 +16,8 @@ import { whole, short } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
-import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { itemIconHtml } from '../../widgets/bits.js';
+import { nameWithTraits } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
 import { ITEMS } from '../../../data/items.js';
 
@@ -25,9 +28,9 @@ export function cornerCount(qty) {
   return (v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)) + (qty < 1e6 ? 'k' : 'kk');
 }
 
-/** A pocket's markup for item `id`; `act` is its [data-hs-act]. */
+/** A pocket's markup for item `id`; `act` is its [data-hs-act]. Its name carries a named piece's Trait (piece-words.js nameWithTraits). */
 export function pocketHtml(id, glyphs, act) {
-  return '<li class="hw-pocket is-' + kindOf(id) + '" role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(itemName(id)) + '">'
+  return '<li class="hw-pocket is-' + kindOf(id) + '" role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(nameWithTraits(id)) + '">'
     + '<span class="hw-ico">' + itemIconHtml(glyphs, id) + '</span>'
     + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small><small class="hw-barkey hw-need"></small></li>';
 }

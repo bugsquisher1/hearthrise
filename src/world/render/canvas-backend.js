@@ -43,6 +43,26 @@ const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers 
 /* A held picture is painted again this often, whatever the list says: a canvas a browser blanked without telling (no
    contextrestored) heals itself rather than staying blank. A tenth of a percent of what a still town used to paint. */
 const HEAL_MS = 5000;
+/* A map's edge (edgeIn) and veil tiles (veilTile) follow from its art alone, so they outlive the pane a hero switch remounts (perf run 48700821277: a 110 ms switch frame) */
+const VEIL_MAPS = 2;
+const PAGE = new WeakMap();   // document -> { edges: Map(map key -> edges), veils: Map(map key -> Map(tile -> canvas)), least recent first }
+function pageArt(doc) {
+  let p = PAGE.get(doc);
+  if (!p) PAGE.set(doc, (p = { edges: new Map(), veils: new Map() }));
+  return p;
+}
+/** The veil tiles of map `key`, made the most recent; past VEIL_MAPS the least recent map's tiles give their pixels back. */
+function veilsOf(page, key) {
+  const tiles = page.veils.get(key) || new Map();
+  page.veils.delete(key);
+  page.veils.set(key, tiles);
+  for (const [k, old] of page.veils) {
+    if (page.veils.size <= VEIL_MAPS) break;
+    for (const c of old.values()) { c.width = 0; c.height = 0; }
+    page.veils.delete(k);
+  }
+  return tiles;
+}
 
 /**
  * @param {{win: Window, doc: Document, book: object, images: object, tables: object,
@@ -70,10 +90,9 @@ export function createCanvasBackend(o) {
   comp.c.addEventListener('contextrestored', repaint);
   const stubs = new Map();
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
-  let map = null;
-  const veils = new WeakMap();   // veilTile's tiles, by map then tile
+  let map = null, mapKey = '', veils = null;
+  const page = pageArt(doc);
   const rocks = new WeakMap();   // rockRuns per map (the light's pools stop there)
-  const edgeOf = new WeakMap();   // edgeIn: where each edge's art begins, per map
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
@@ -599,7 +618,7 @@ export function createCanvasBackend(o) {
     s.begin();
     s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
     s.add(decals);
-    s.add(edgeOf.has(map));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
+    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
     if (s.end()) { floorGood = false; groundOn(g, decals, view); return; }
     if (!floorGood) {
       sizeTo(floor.c, view.w, view.h);
@@ -624,7 +643,7 @@ export function createCanvasBackend(o) {
     const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
     if (tx0 >= 0 && ty0 >= 0 && tx1 <= mw && ty1 <= mh) return;
     const e = edgeIn();
-    if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads edgeOf)
+    if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads page.edges)
     const fold = (t, n, lo, hi) => {
       if (t >= 0 && t < n) return t;
       const d = t < 0 ? -1 - t : t - n, b = Math.max(1, Math.min(EDGE_BAND, n - lo - hi)), i = d % (2 * b), k = i < b ? i : 2 * b - 1 - i;
@@ -645,7 +664,7 @@ export function createCanvasBackend(o) {
      mostly lit (over EDGE_LIT of its px brighter than EDGE_DARK), at most EDGE_SEEK in; read once per map from the baked
      ground, only once every chunk holds its art (before that the edge itself, not kept). */
   function edgeIn() {
-    const kept = edgeOf.get(map);
+    const kept = page.edges.get(mapKey);
     if (kept) return kept;
     const all = [];
     for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
@@ -667,7 +686,7 @@ export function createCanvasBackend(o) {
       l: seek((k) => lit(k * T + mid, 0, 1, H0)), r: seek((k) => lit(W0 - k * T - mid - 1, 0, 1, H0)),
       t: seek((k) => lit(0, k * T + mid, W0, 1)), b: seek((k) => lit(0, H0 - k * T - mid - 1, W0, 1)),
     };
-    edgeOf.set(map, e);
+    page.edges.set(mapKey, e);
     return e;
   }
   /* THE RAGGED VEIL past the map (core/hunt-light.js veilDensity): stepped flat darkness of --world-void, each art px one of
@@ -675,8 +694,8 @@ export function createCanvasBackend(o) {
      once per map and kept; further out every tile is one flat step at the cap, so the ground past it still reads faintly */
   function veilTile(tx, ty, d) {
     if (d > EDGE_VEIL_TILES + 1) d = EDGE_VEIL_TILES + 1;
-    let byMap = veils.get(map);
-    if (!byMap) veils.set(map, (byMap = new Map()));
+    if (page.veils.get(mapKey) !== veils) veils = veilsOf(page, mapKey);
+    const byMap = veils;
     const key = d > EDGE_VEIL_TILES ? 'far@' + T : tx + ',' + ty + '@' + T;
     let c = byMap.get(key);
     if (c) return c;
@@ -780,6 +799,7 @@ export function createCanvasBackend(o) {
       map = m;
       if (art) ({ book, images, tables } = art); else ({ book, images, tables } = o);
       T = m.T || 32; CHUNK = 16 * T;
+      mapKey = m.id + '@' + T;
       dirty = true;
       /* another grid's art is whole before it shows; only this art's sheets can still be on their way */
       ground.use(m, { book, tables, images, arrived: art ? null : o.arrived });

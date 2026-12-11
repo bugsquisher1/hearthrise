@@ -228,3 +228,4 @@
 {"id":"58bd65df","on":"2026-12-11","move":{"town":{"gzipBytes":126}},"why":"qa-blind-1211 food socket counts Storage (+0.1 KB)"}
 {"id":"1c87903d","on":"2026-12-11","move":{"town":{"gzipBytes":286}},"why":"hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read"}
 {"id":"0b1c9862","on":"2026-12-11","move":{"town":{"gzipBytes":269}},"why":"merge boot-path-merge onto set (qa-ui, talent, art raises)"}
+{"id":"faba470b","on":"2026-12-11","move":{"town":{"gzipBytes":129}},"why":"solo-town-2 away card + scene-fx split"}

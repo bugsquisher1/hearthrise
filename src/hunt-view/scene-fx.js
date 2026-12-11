@@ -1,0 +1,47 @@
+// src/hunt-view/scene-fx.js - the live hunt's effects as one frame draws them (split from scene.js, lane/solo-town-2, to keep scene.js
+// under its module-size cap). Pure: the scene's live effects and the units it drew in, the records the World pane draws out.
+
+import { spin } from './combat-juice.js';
+
+/** How long a one-shot effect plays (its frames at its fps, the world's sprite book); a loop shows for its row's lifeMs. */
+export function fxLifeOf(book, id, lifeMs) {
+  const s = book.sprite(id);
+  const clip = s.anims && s.anims.play;
+  if (!clip || !clip.fps) return lifeMs || 500;
+  if (clip.loop) return lifeMs || 1000;
+  return Math.round((book.frames(id, 'play', 's') * 1000) / clip.fps);
+}
+
+/** Where effect `e` stands at `now`: a free one at its own spot; one that follows a unit, at that unit as DRAWN this frame (`drawn`: unit ->
+    its draw record, so scene.js S12's shift and a corpse where it fell carry it), else at its track's place (`tl.positionAt`), else nowhere. */
+function placeOfFx(e, drawn, tl, now) {
+  if (e.follow === undefined) return { x: e.x, y: e.y };
+  const d = drawn.get(e.follow);
+  if (d) return { x: d.x, y: d.y };
+  const p = tl.positionAt(e.follow, now);
+  return p ? { x: p.x, y: p.y } : null;
+}
+
+/**
+ * The effects to draw at `now`, after `first` (the shield): each live one past its start at its owner's opacity (`alphaOf(by)`, fx-prefs.js;
+ * none at 0), as a chip spray while it shows, a bolt along its flight turned to its heading, or a sprite where it stands (placeOfFx).
+ * Two shapes, as the backend draws them apart.
+ * @param {any[]} fx  @param {number} now  @param {{ first: any[], drawn: Map<number, any>, tl: any, alphaOf: (by: any) => number }} o
+ */
+export function effectsAt(fx, now, o) {
+  const out = o.first.slice();
+  for (const e of fx) {
+    if (now < e.start) continue;
+    const age = now - e.start, alpha = o.alphaOf(e.by);
+    if (alpha <= 0) continue;
+    if (e.chip) { const p = age < e.show && placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
+    if (e.tx !== undefined) {
+      const k = Math.min(1, age / e.life);
+      out.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });
+      continue;
+    }
+    const p = placeOfFx(e, o.drawn, o.tl, now);
+    if (p) out.push({ id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha });
+  }
+  return out;
+}

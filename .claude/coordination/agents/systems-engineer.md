@@ -5905,3 +5905,8 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *Replay the reporter's exact habit after the fix.* With the Level-keyed quiet alone, the Got-it-on-everything replay walked Depth (L6), food (L7), drink (L8): the recruits card sat four tips deep, one Level each. Its rank was the other half of "never ranked"; it now leads the hunt's tips (TO-11 proven red on the old order).
 5. *Close into town, don't open Hunts.* The coach is not drawn while a window is open (coachCovered), so a town card cannot show over Hunts. Go on alone closes the card when the held card's window is not Hunts (back-in-town.js aloneWay), and opens Hunts as before with tips off or when the card is the ground's own Enter.
 6. *Handoffs:* CONFLICTS 2026-12-10 lane/solo-town-recruit (a Got it in town quiets the rest of the town walk; more_heroes now ahead of Depth; the away card's outgrown Go to; Cook your catch waits for THICKET_BEHIND).
+
+## 2026-12-10 lane/solo-town-2: the away card's Go to through town; scene.js under its cap
+1. *One rule, two doors.* The away card's outgrown press asks the same aloneWay over that hero's held card (another hero's read on a copy of ctx), so both ways out of a Cellar end route alike. TO-12 drives renderAway.act with a stub wm in node; no browser needed.
+2. *Split where the anchors are fewest.* `mutant-anchors --for <file> --list` shows every anchor patching a file; the frame's effect composition (effectsAt, placeOfFx, fxLifeOf) carried 3 of 94, re-aimed to scene-fx.js and re-proved (hunt-scene --mutate 92/92). A block with player text (standIn) would have moved text-home debt into a new file.
+3. *A module boundary costs gzip.* +65 B to town with the away fix; raised with the tool and its reason.

@@ -22,11 +22,12 @@
 //   TO-11 a lone hero's hunt in the Thicket opens on the recruits card, ahead of Depth; a Got it keeps the card it raises quiet until something
 //         changes, and a new Level is a change (Depth shows at the next Level of the same hunt); home from the Cellar's end a town card leads,
 //         never the recruits card (the designer's 2026-12-10 re-read)
+//   TO-12 the away card's outgrown Go to closes on town while the coach holds a town card, as Go on alone does; tips off, Hunts on the ground
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
 //
-// mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js
+// mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js src/shell/windows/away.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -251,6 +252,23 @@ export async function rules(base) {
     /* home from the outgrown Cellar at Level 5: a town card leads (Go on alone closes into town for it), never the recruits card */
     const town = L.heldCard(ctxAt(solo(false), 1000));
     if (!town || town.id === 'more_heroes' || T.coachWindow(town) === 'hunts') fails.push('TO-11 home from the Cellar\'s end the coach shows ' + JSON.stringify(town && town.id) + ', want a town card');
+    /* TO-12 THE AWAY CARD'S GO TO PASSES THROUGH TOWN TOO (the re-read's follow-up): the outgrown Cellar told on the away card, its "Go to Meadowbrook
+       Thicket" closes the card on town while the coach holds a town card, as the end card's Go on alone does; with tips off it opens Hunts on the ground */
+    const A = await imp('src/shell/windows/away.js');
+    const press = (cs) => {
+      const calls = [], line = { kind: 'away', key: 'to12', slot: 0, facts: {} };
+      const ctx = Object.assign(ctxAt(cs, 5000), { peers: () => [cs], alerts: { list: () => [line], dismiss() {}, mark() {} }, goTo: (slot, win) => calls.push('hero:' + slot + ':' + win),
+        wm: { close: (id) => calls.push('close:' + id), goTo: (id, o) => { calls.push('goTo:' + id + ':' + (o && o.tab)); return true; }, openTab() {}, isOpen: () => false, openIds: () => [] } });
+      const attrs = { 'data-alert': 'to12', 'data-go': 'ground', 'data-hunt': 'meadowbrook_thicket' };
+      A.renderAway.act(ctx, null, 'away-go', { type: 'click' }, { getAttribute: (k) => (k in attrs ? attrs[k] : null) });
+      return calls.join();
+    };
+    const viaTown = press(solo(false));
+    if (viaTown !== 'close:away') fails.push('TO-12 the away card\'s Go to, a town card up, does ' + JSON.stringify(viaTown) + ', want the card closed on town');
+    const off = solo(false);
+    L.actCoach(ctxAt(off, 6000), {}, 'coach-off', { type: 'click', target: null });
+    const viaHunts = press(off);
+    if (viaHunts !== 'close:away,goTo:hunts:meadowbrook_thicket') fails.push('TO-12 CONTROL: with tips off the away card\'s Go to does ' + JSON.stringify(viaHunts) + ', want Hunts on the Thicket');
   }
   return fails;
 }
@@ -285,6 +303,9 @@ const MUTANTS = [
   ['a Got it keeps its card quiet the whole visit, whatever the Level (TO-11)', 'src/shell/launcher-coach.js', "return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64);", 'return visitOf(cs);', 'TO-11'],
   ['a Got it raises the next card at once (TO-11)', 'src/shell/launcher-coach.js', 'next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r', 'r', 'TO-11'],
   ['the recruits card stands over the town walk (TO-11)', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'recruits_ready' }]", "when: [{ kind: 'recruits_ready' }]", 'TO-11'],
+  /* the away card's outgrown Go to straight to Hunts over a town card, or never to Hunts */
+  ['the away card\'s Go to skips town (TO-12)', 'src/shell/windows/away.js', "if (go === 'ground' && groundWay(ctx, slot, own) === 'town')", 'if (false)', 'TO-12'],
+  ['the away card\'s Go to never opens Hunts (TO-12)', 'src/shell/windows/away.js', "return cs ? aloneWay(heldCard(own ? ctx : Object.assign({}, ctx, { character: cs }))) : 'hunts';", "return 'town';", 'TO-12'],
 ];
 
 async function main() {

@@ -5,6 +5,7 @@
 # fresh accounts through the real engine on the replayed chain (tools/qa/local-world.mjs, PGlite, nothing
 # leaves the runner), for HOURS in-game hours each, and reports coverage, stalls, refusals and pace.
 # Its 7 solo units (each way, the crafter) run one per job, the party of four in its own job (PARTY_HOURS); the merge job writes one report.
+# A push of more than 300 changed files starts no run (GitHub), so a big merge needs one more small push to start it.
 # Not a gate: it never blocks a push. It runs on every release branch and by hand (workflow_dispatch).
 # Read the result: the job summary, the merge job's log (between the COVERAGE REPORT lines), or the `coverage-report` artifact.
 # ============================================================

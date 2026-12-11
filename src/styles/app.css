@@ -274,9 +274,16 @@
 .char-tab:hover { color: var(--ink); background: var(--bg-2); }
 .char-tab:focus-visible, .char-tool:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .char-tab.is-shown { color: var(--gold-2); border-bottom-color: var(--gold); }
+.char-role { position: relative; display: grid; flex: none; }
 .char-roleglyph { width: 22px; height: 22px; flex: none; display: grid; place-items: center; color: var(--ink-3); }
 .char-tab.is-shown .char-roleglyph { color: var(--gold-2); }
 .char-roleglyph .hs-glyph { width: 18px; height: 18px; fill: currentColor; }
+/* WHERE A HERO IS (character-strip.js patchWhere; QA phone pass 2026-12-11): a pip on the role glyph's foot, a sword for a fight and the
+   Town icon's castle for town, in a sunk well that parts it from the glyph. Only where the doing line is not: a phone's tabs, two-line names. */
+.char-where { display: none; position: absolute; right: -5px; bottom: -4px; box-sizing: border-box; width: 14px; height: 14px; place-items: center;
+  color: var(--ink-2); background: var(--bg-0); }
+.char-where .hs-glyph { width: 12px; height: 12px; fill: currentColor; }
+.is-names .char-where:not([hidden]) { display: grid; }
 .char-tab-main { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .char-tab-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .char-tab-doing { font-size: var(--t-micro); font-size-adjust: var(--f-ui-aspect); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -377,6 +384,16 @@
   /* the hero on screen reads whole beside its badge (v0.2.141 gate: "Bre…" with room to spare); the others stay a thumb's glyph */
   .char-tab.is-shown { max-width: 180px; }
   .char-tab:not(.is-shown) .char-tab-main, .char-tab-doing, .char-bars { display: none; }
+  /* ...so every tab says where its hero is on its glyph (the sword or the castle, above) */
+  .char-where:not([hidden]) { display: grid; }
+  /* THE TABS BEFORE THE WORDS (character-strip.js fitDoing; QA phone pass 2026-12-11: at 667x375 in a hunt a party of four laid its fourth
+     hero under the icon row): where the tabs overrun their box the party's head gives way, then the viewed hero's name: every tab its glyph,
+     the viewed one lit, and the press to every hero names the hero on screen over its word, as it does where no tab fits (below) */
+  .char-strip.is-headless .char-unit-head { display: none; }
+  .char-strip.is-glyphs .char-tab.is-shown .char-tab-main { display: none; }
+  .char-strip.is-glyphs .char-tab-row:has(.is-shown) { flex: none; }
+  .char-strip.is-glyphs .char-tool-now { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; color: var(--gold-2); }
+  .char-strip.is-glyphs .char-tool-short { display: block; line-height: 18px; font-weight: 400; }
   /* a hero not open here: its name over Play (no status: the row has no room), thumb-wide like the others; a glyph alone,
      like an open hero's, could not say which of several it opens */
   .char-unopened { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 6px; justify-content: center; }

@@ -56,6 +56,9 @@
 //   WC-12 THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (the UI audit's town camera): on hearth_square's
 //         first stand, at 1440x900 the camera looks up the Hearth until its top shows or the hero
 //         stands one tile over the action bar; at 1920x1080 its whole top shows
+//   WC-13 THE FIGHT IN VIEW ON A PHONE (QA phone pass 2026-12-11: a healer at Distance 5 watched an empty
+//         corridor at 922x423): the Mill Cellar, a rat four tiles north of the hero, its figure in the World
+//         the panels leave; a 1280x800 desktop keeps the WC-7 rules with a rat seven tiles north
 //   WC-8  THE TOWN ZOOM: its steps, its presses at each zoom, the phone (see townZoom below)
 //   WC-9  THE TOWN ZOOM IS THE VIEWER'S, NOT THE HERO'S (Andy's report #75: "Apollo's screen is very zoomed out after a hunt, but the others
 //         aren't"): one hero's old bare `townZoom: 1` draws no hero zoomed out; a press on one hero shows on the other and goes into both
@@ -476,6 +479,46 @@ async function huntVoid(browser, base) {
   return fails;
 }
 
+/* ── WC-13: THE FIGHT IN VIEW ON A PHONE (QA phone pass 2026-12-11: at 922x423 a Staff healer at Distance 5 watched an empty corridor, its
+   fight under the hunt bar, the Party panel or the action bar). The Mill Cellar, a hero with a rat four tiles north, more than the phone's
+   World between its panels holds with the hero (3.4 tiles): at 922x423 the rat's figure (half a tile across, a tile up and half a tile down
+   from its tile's middle) stands in the uncovered World. On a 1280x800 desktop a rat seven tiles north leaves the WC-7 rules whole: a
+   desktop's World holds a fight with the hero, so its camera never drops the hero for one (camera.js fightFit is the phone's). */
+/* [viewport, the hero's tile, the rat's, a phone?, the least it stands off the hero on y]: the desktop's rat inside the fight's reach (fight-framing.js
+   FIGHT_RADIUS_TILES, 7), so a fit asked there would have a monster to frame */
+const FAR_RAT = [[{ width: 922, height: 423 }, [10, 7], [10, 3], true, 3], [{ width: 1280, height: 800 }, [10, 11], [10, 4], false, 5]];
+async function fightInView(browser, base) {
+  const fails = [];
+  for (const [vp, at, rat, phone, apart] of FAR_RAT) {
+    const tag = 'WC-13 [' + vp.width + 'x' + vp.height + ']';
+    const env = cellarEnv(at);
+    env.hunt.pose.units[1] = { u: 101, side: 'monster', kind: 'rat', x: rat[0], y: rat[1] };
+    const { ctx, page, errors, up } = await playOne(browser, base, vp, env);
+    try {
+      const ok = up && await wait(page, (h) => { const t = window.__world.stats();
+        return t.kind === 'hunt' && t.scene === 'mill_cellar' && t.hunt && t.hunt.hero && t.hunt.hero.x === h[0] && t.hunt.hero.y === h[1]
+          && document.querySelector('[data-hs-widget="party"]'); }, at);
+      if (!ok) { fails.push(tag + ' the Mill Cellar hunt did not mount with the hero on ' + at); continue; }
+      await page.waitForTimeout(800);   // the eased follow settles (camera.js FOLLOW_TAU_MS)
+      /* where the scene draws the rat now (it may have stepped toward the hero): too near, and the hero's own camera holds it, so nothing is proved */
+      const r = await page.evaluate(() => { const u = ((window.__world.stats().hunt || {}).units || []).find((q) => q && q.unit === 101); return u ? [u.x, u.y] : null; });
+      if (!r || Math.abs(r[1] - at[1]) < apart) { fails.push(tag + ' HARNESS: the rat stands at ' + JSON.stringify(r) + ', under ' + apart + ' tiles from the hero on ' + at); continue; }
+      const v = await huntView(page, at, CELLAR);
+      if (!phone) { fails.push(...framed(v, tag + ' a rat ' + Math.abs(r[1] - at[1]) + ' tiles north:')); continue; }
+      const q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), r);
+      for (const [ax, i, before, after] of [['x', 0, 0.5, 0.5], ['y', 1, 1, 0.5]]) {
+        const lo = Math.max(v.open[i], v.canvas[i] + v.inset[i ? 'top' : 'left']), hi = Math.min(v.open[i + 2], v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right']);
+        const c = i ? q.y : q.x, lo2 = c - before * v.tile, hi2 = c + after * v.tile;
+        if (lo2 < lo - 2 || hi2 > hi + 2) fails.push(tag + ' the rat ' + Math.abs(r[1] - at[1]) + ' tiles north is off the World the panels leave on ' + ax + ': its figure ' + [lo2, hi2].map(Math.round) + ', the World ' + [lo, hi].map(Math.round));
+      }
+    } finally {
+      if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+  }
+  return fails;
+}
+
 /* ── WC-12: THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (Tyler's UI audit 2026-11-18: the camera centred the hero, so a
    fresh login never showed the Hearth's chimney, banner and crest) ──
    The hero on hearth_square's first stand (the server's `me`). At 1440x900 the camera looks up the Hearth until its top
@@ -510,8 +553,8 @@ async function hearthFrame(browser, base) {
    all of them: every mutant ran every page, about 37 s each on CI, 17 of in-page-2's 28 minutes (run 42096671527), so the job's full
    sweep never finished and the next run swept in full again. */
 const PAGES_OF = { 'WC-1': ['wide'], 'WC-2': ['wide'], 'WC-5': ['wide'], 'WC-5b': ['wide'], 'WC-3': ['desk'], 'WC-4': ['desk'], 'WC-6': ['desk', 'bar'],
-  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'] };
-const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth'];
+  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'] };
+const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight'];
 /** The pages a mutant's tagged rules read; null when a name tags none, or one no page reads (main refuses those as HARNESS). */
 function pagesOf(name) {
   const tags = String(name).match(/\bWC-\d+b?\b/g) || [];
@@ -724,6 +767,7 @@ async function checks(overrides, pages = null) {
     if (on('box')) fails.push(...(await canvasBox(browser, base)));       // WC-10
     if (on('void')) fails.push(...(await huntVoid(browser, base)));       // WC-11
     if (on('hearth')) fails.push(...(await hearthFrame(browser, base)));  // WC-12
+    if (on('fight')) fails.push(...(await fightInView(browser, base)));   // WC-13
   } catch (e) {
     /* a step that threw is HARNESS, never a rule (2026-10-22, tests/_mutant-verdict.mjs) */
     fails.push(harnessFail('a page step', e));
@@ -933,6 +977,9 @@ const MUTANTS = [
   ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
   ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
+  ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
+  ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
+  ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 
 async function main() {

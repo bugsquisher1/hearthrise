@@ -39,6 +39,7 @@ import { stripUnits } from './party-unit.js';
 import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
+import { MOBILE_QUERY } from '../render/mobile-query.js';
 
 /** The menu target under a strip event: one of this account's own characters (its tab), or null. */
 export function stripTargetOf(e) {
@@ -55,8 +56,13 @@ const STRIP_HTML = '<ol class="char-tabs"></ol>'
   + '<span class="char-strip-tools">'
   + '<button type="button" class="char-tool is-all" data-app="all" aria-label="' + t('heroes.strip_all') + '" title="' + t('heroes.strip_all_title') + '"><span class="char-tool-now"></span><span class="char-tool-wide">' + t('heroes.strip_all') + '</span><span class="char-tool-short">' + t('heroes.strip_all_short') + '</span><span class="char-badge char-all-badge"></span></button></span>';
 
+/* WHERE A HERO IS, ON ITS ROLE GLYPH (QA phone pass 2026-12-11: a phone's tabs are glyphs alone, so after the leader's Leave nothing on screen
+   said the other three hunt on): a sword pip for a fight, the Town group's castle for town; drawn where the doing line is not (app.css). */
+const ROLE_HTML = '<span class="char-role" aria-hidden="true"><span class="char-roleglyph"></span><i class="char-where" hidden></i></span>';
+const WHERE_GLYPH = Object.freeze({ hunting: 'attack', idle: 'uiCastle', busy: 'uiCastle' });
+
 const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab" data-app="show">'
-  + '<span class="char-roleglyph" aria-hidden="true"></span>'
+  + ROLE_HTML
   + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small>'
   + '<span class="char-bars" aria-hidden="true"><i class="char-bar is-hp"><i></i></i><i class="char-bar is-mana"><i></i></i><i class="char-bar is-stamina"><i></i></i></span></span>'
   + '<span class="char-badge"></span></button></li>';
@@ -72,14 +78,25 @@ const UNOPENED_HTML = '<li class="char-tab-row is-unopened"><button type="button
    press, no bars, a hollow foot. */
 const UNIT_HTML = '<li class="char-unit"><span class="char-unit-head" hidden></span><ol class="char-unit-heroes"></ol></li>';
 const ALLY_HTML = '<li class="char-tab-row is-ally"><span class="char-ally">'
-  + '<span class="char-roleglyph" aria-hidden="true"></span>'
+  + ROLE_HTML
   + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small></span></span></li>';
 
 /* How long the strip's line stays up, and how far it keeps from the screen's edge. */
 const NOTE_MS = 7000;
 const EDGE_PX = 8;
+/* What a phone's strip gives up, in turn, where its tabs overrun their box (fitDoing): the party's head, then the viewed hero's name. */
+const PHONE_STEPS = Object.freeze(['is-headless', 'is-glyphs']);
 
 const fill = (cur, max) => (Number.isFinite(cur) && Number.isFinite(max) && max > 0 ? Math.round(Math.max(0, Math.min(1, cur / max)) * 1000) / 10 + '%' : '0%');
+
+/** The pip on a hero's role glyph: what the server says it is doing (assignmentOf's kind), none while that is not read yet. */
+function patchWhere(el, kind, glyphs) {
+  const key = WHERE_GLYPH[kind] || '';
+  if (el.getAttribute('data-where') === key) return;
+  el.innerHTML = key ? glyphSvg(glyphs, key) : '';
+  attr(el, 'data-where', key);
+  el.hidden = !key;
+}
 
 function patchTab(li, x, viewed, glyphs, uid) {
   const b = li.querySelector('.char-tab');
@@ -89,6 +106,7 @@ function patchTab(li, x, viewed, glyphs, uid) {
   cls(b, 'is-shown', x.slot === viewed);
   cls(b, 'is-hunting', x.doing.kind === 'hunting');
   patchRoleGlyph(li.querySelector('.char-roleglyph'), x.role, glyphs);
+  patchWhere(li.querySelector('.char-where'), x.doing.kind, glyphs);
   const name = li.querySelector('.char-tab-name');
   text(name, x.name);
   attr(name, 'title', x.name);
@@ -116,6 +134,7 @@ function patchLead(li, lead, glyphs) {
 /** Another player's hero in this account's party: the server's name, role and whether it hunts. Not a press: it is not yours. */
 function patchAlly(li, m, glyphs) {
   patchRoleGlyph(li.querySelector('.char-roleglyph'), m.role, glyphs);
+  patchWhere(li.querySelector('.char-where'), m.hunting ? 'hunting' : 'idle', glyphs);
   text(li.querySelector('.char-tab-name'), m.name);
   const doing = m.hunting ? t('heroes.strip_ally_hunting') : t('heroes.strip_ally_town');
   text(li.querySelector('.char-tab-doing'), m.level === null ? doing : t('heroes.strip_level_doing', { level: m.level, doing: lowerFirst(doing) }));
@@ -220,14 +239,16 @@ export function mountCharacterStrip(host, o) {
      (.is-names): each stands over two lines in the line's room, the viewed hero's whole before any other's. Judged again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
      too (a hunt takes the place away, the launchers come), hence the observer. */
   const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
+  const phone = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null;
   let fitKey = '';
   function fitDoing() {
     const tabs = Array.from(list.querySelectorAll('.char-tab')), line = (b) => b.querySelector('.char-tab-doing');
-    const key = () => [host.clientWidth, host.style.paddingRight, list.childElementCount, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
+    const key = () => [host.clientWidth, host.style.paddingRight, list.childElementCount, list.querySelectorAll('.char-tab-row').length, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
     if (key() === fitKey) return;
     const read = Array.from(list.querySelectorAll('.char-tab-name, .char-tab .char-tab-doing'));
     const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")
     cls(host, 'is-names', false);
+    for (const step of PHONE_STEPS) cls(host, step, false);
     for (const tight of [false, true]) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);
@@ -236,6 +257,16 @@ export function mountCharacterStrip(host, o) {
       for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
       cls(host, 'is-names', tight);
+    }
+    /* A PHONE KEEPS EVERY HERO A THUMB'S PRESS (QA phone pass 2026-12-11: at 667x375 in a hunt a party of four laid its fourth tab under the
+       icon row, the viewed hero's name taking the room): where the tabs overrun their box, the party's head gives way first (the frame and the
+       Party panel still say it), then the viewed hero's name, which the press to every hero says instead (app.css .is-glyphs) */
+    if (phone && phone.matches) {
+      for (const step of PHONE_STEPS) {
+        if (list.scrollWidth <= list.clientWidth + 1) break;
+        if (step === 'is-glyphs') cls(host, 'is-names', false);
+        cls(host, step, true);
+      }
     }
     fitKey = key();
   }

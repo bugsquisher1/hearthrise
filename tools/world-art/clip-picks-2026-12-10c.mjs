@@ -36,7 +36,6 @@ export const R10C_PICKS = Object.freeze([
   ...[['heroes', 'brute', 'sw', 3, L], ['farheroes', 'druid', 'se', 1, [0, 1, 3, 4, 5]], ['farheroes', 'ranger', 'ne', 3, [0, 1, 3, 4, 5]],
     ['factionwear', 'flamebearer', 'ne', 1, L], ['factionwear', 'flamebearer', 'nw', 1, L], ['factionwear', 'flamebearer', 'sw', 1, [0, 2, 3, 4, 5]]]
     .map(([set, o, f, k, lay]) => [set, 'outfit_' + o, 'hit', f, `${C3}outfit_${o}/hit/${NAME[f]}-r${k}`, lay]),
-  ['hunt', 'rat', 'hit', 'n', `${C3}rat/hit/north-r2`, L],
   /* batch a1: swing diagonals, six of the nine raw frames, the blow on index 3 (HERO_SWING). Misses: the dawnward's north-east (bursts); the berserker's ne, se, sw and the dawnward's se lose the weapon mid-swing (anim-audit [weapon]). */
   ...[['brute', 'ne', 2, [0, 2, 3, 5, 6, 8]], ['brute', 'nw', 2, [0, 1, 4, 5, 6, 8]], ['brute', 'se', 1, [0, 2, 3, 4, 6, 8]], ['brute', 'sw', 1, [0, 2, 3, 4, 7, 8]],
     ['berserker', 'nw', 2, [0, 2, 4, 5, 6, 8]],

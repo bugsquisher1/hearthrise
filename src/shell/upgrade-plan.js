@@ -135,7 +135,7 @@ function gainsOf(before, after, cost = false) {
   return out;
 }
 /* The Traits a picked item always carries that the one it replaces does not, named last (lane/tower-weapon-keep: the pick puts a Tower
-   weapon on over its plain twin at the same numbers, so its Trait is the gain: "Palisade Sword (adds Worrier I)") */
+   weapon on over its plain twin at the same numbers, so its Trait is the gain: "Palisade Sword (adds <its Trait> I)", tests/piece-client.mjs PC-12) */
 const traitGains = (id, was) => { const w = traitWords(id); return w && w !== traitWords(was) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: w }) }] : []; };
 
 

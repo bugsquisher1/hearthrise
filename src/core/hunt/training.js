@@ -10,7 +10,8 @@
 //   ITS BLOW NEVER TAKES A HERO UNDER THE FLOOR (damage.js hurt -> dummyBlow): TRAINING_RULES.hpFloorPm of the hero's max HP.
 //     Nobody dies in the yard, so nobody pays a death's price there.
 //   THE PAY IS THE SETTLED TIME (combat-sim.js -> trainingTick, Tyler 2026-11-14: "the same RATE for every skill/level"): every
-//     paid swing interval pays the trained skill TRAINING_RULES.xpPerHour for its share of the hour, and TRAINING_GEAR.boostPermille
+//     paid swing interval pays the trained skill its rate (data/training.js trainingXpPerHour: TRAINING_RULES.xpPerHour, Defense 15% of
+//     it, TRAINING_RATE_PM) for its share of the hour, and TRAINING_GEAR.boostPermille
 //     of it while the hero's training-item hours last (the server's read, trainBoostMs), whatever the blows. The blows, casts and
 //     hits taken stay for the look and pay nothing (hunt-rewards.js -> trainingSwing answers only a death). EXACT: the pay of
 //     interval i is K(i) - K(i - 1) units of the carry (progression.js XP_FRAC_SCALE), K(i) = floor(i x rate x interval x SCALE /
@@ -28,7 +29,7 @@
 // Draws nothing. PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { TRAINING_RULES, TRAINING_GEAR } from '../../data/training.js';
+import { TRAINING_RULES, TRAINING_GEAR, trainingXpPerHour } from '../../data/training.js';
 import { XP_FRAC_SCALE } from '../progression.js';
 import { DEFAULT_ATTACK_ROW } from './conditions.js';
 import { isHero, isMonster } from './sides.js';
@@ -112,9 +113,11 @@ export function trainingTick(m, train, tickMs) {
   const hs = m && m.hs;
   if (!hs || !train || !(tickMs > 0)) return;
   const i = Math.max(1, Math.floor(Number(hs.swingIndex) || 0));
-  let units = sliceOf(TRAINING_RULES.xpPerHour, tickMs)(i);
+  const rate = trainingXpPerHour(false, train.skill);
+  if (!(rate > 0)) return;
+  let units = sliceOf(rate, tickMs)(i);
   if (Math.floor(Number(hs.trainBoostMs) || 0) >= tickMs) {
-    units += sliceOf(TRAINING_RULES.xpPerHour * (TRAINING_GEAR.boostPermille - 1000) / 1000, tickMs)(i);
+    units += sliceOf(rate * (TRAINING_GEAR.boostPermille - 1000) / 1000, tickMs)(i);
     hs.trainBoostMs -= tickMs;
     hs.tally.boostMs = (Number(hs.tally.boostMs) || 0) + tickMs;
   }

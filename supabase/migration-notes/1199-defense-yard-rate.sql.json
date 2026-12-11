@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/d-skill-dials, game-designer, 2026-12-10): hr_training_window, hr_training_section and hr_training_quote read each training ground's own rate (hr_training_grounds.xp_per_hour, 1198; Defense 4,500 an hour): the window's exact time bound, the yard's quotes (each with its item flag, the item time read once a skill) and the quote's rate. Pre-EA Security list: the yard's skill XP bound per skill moves (it only tightens). ORDER: right after 1198, then the hr-accrue carrying the same src/core and src/data at once (until it deploys, a Defense yard settle is refused value_over)."
+}

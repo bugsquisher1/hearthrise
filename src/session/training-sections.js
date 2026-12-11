@@ -7,7 +7,8 @@
 //   null / absent   the server does not offer training to this hero: the Training window is hidden and the yard opens Hunts
 //   { skills: ['melee', ...],                         the skills the yard trains
 //     max_hours,                                       a session ends `hours` after this many
-//     quotes: [{ skill, level, fee_h, xp_h, hours_to_next }],   the yard's price and pace for each skill at the hero's level
+//     quotes: [{ skill, level, fee_h, xp_h, item, hours_to_next }],   the yard's price and pace for each skill at the hero's level: xp_h its
+//                                                       own rate (1199: Defense 15%), the item's while `item` (that skill's item time runs)
 //     run: { skill, where, since, fee_h, paid } | null,           the session now (a hunt on the `training_yard` ground)
 //     last_stop: { reason, skill, at, session, xp, paid, level, from } | null,   the last ended session and what it came to
 //     dummy: { needs, has_home, owned: [skill], ladder: [gold], next_price, busy },   the account's house dummy
@@ -46,7 +47,7 @@ export const PLACES = Object.freeze(['yard', 'house']);
 
 function quoteOf(q) {
   if (!isObj(q) || !word(q.skill) || nat(q.fee_h) === null) return null;
-  return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), hoursToNext: nat(q.hours_to_next) });
+  return Object.freeze({ skill: q.skill, level: nat(q.level), feeH: q.fee_h, xpH: nat(q.xp_h), item: q.item === true, hoursToNext: nat(q.hours_to_next) });
 }
 
 function runOf(r) {

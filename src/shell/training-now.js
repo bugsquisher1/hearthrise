@@ -30,7 +30,9 @@ export function trainingNowOf(cs, serverNowMs) {
   const q = run ? quoteFor(tr, run.skill) : null;
   const leftMs = run && tr.maxHours && Number.isFinite(serverNowMs)
     ? Math.max(0, run.since + tr.maxHours * TRAINING_RULES.hourMs - serverNowMs) : null;
-  const xpH = q && q.xpH !== null ? q.xpH : run && tr.rate ? (run.boosted ? tr.rate.xpHItem : tr.rate.xpH) : null;
+  /* the skill's own rate, the server's quote (1199: each skill its own, Defense 15%; the section's top rate is the weapon skills', so it
+     is never this skill's stand-in): no quote, no figure */
+  const xpH = q && q.xpH !== null ? q.xpH : null;
   return Object.freeze({
     skill: train.skill, place: train.place, ...trainingPhrase(h.huntId),
     leftMs, feeH: run && run.where === 'yard' ? run.feeH : null, paid: run && run.where === 'yard' ? run.paid : null,

@@ -142,7 +142,7 @@ import { dirname, join } from 'node:path';
 import { HUNTS, OPEN_HUNTS, CALLED_HUNTS, OPEN_HALL_HUNTS, TRAINING_HUNTS, TOWER_HUNTS, trainingHunt } from '../src/data/hunts.js';
 import { OPEN_BOSS_HALLS, BOSS_HALL_RULES } from '../src/data/boss-halls.js';
 import { REVEAL_BANDS } from '../src/data/loot-bands.js';
-import { TRAINING_RULES, TRAINING_PLACES, TRAINING_SKILLS, TRAINING_GEAR, TRAINING_GEAR_ITEMS, trainingHuntId } from '../src/data/training.js';
+import { TRAINING_RULES, TRAINING_PLACES, TRAINING_SKILLS, TRAINING_GEAR, TRAINING_GEAR_ITEMS, TRAINING_RATE_PM, trainingHuntId } from '../src/data/training.js';
 import { PROPERTY_TIERS } from '../src/data/homestead-tiers.js';
 import { BOSS_CALLS, BOSS_CALL_RULES } from '../src/data/boss-calls.js';
 import { MONSTERS } from '../src/data/monsters.js';
@@ -432,7 +432,9 @@ const RETIRING_LIMITS = Object.freeze({ flame_regen_max_permille: 1000, flame_re
    cut into the alone rule): 1138 is APPLIED history and this forward file carries it whole. Only hr_hunt_abilities moves: undertow leaves (a slot
    naming it is refused by hr_hunt_slot_check, so a stored bar reads without it: 1150-undertow-cut.sql proves it). Green Sickness's alone rule
    (abilities.js aloneHitPm) is the engine's alone and no column here. EDGE: the hr-accrue carrying the same src/core and src/data after 1150. */
-export const OUT_NAME = '1148-undertow-cut-hunt-sessions-catalogue.generated.sql';
+/* 1198-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18): 1148 carried whole. Only
+   hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1199-defense-yard-rate.sql reads it. */
+export const OUT_NAME = '1198-defense-yard-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -542,7 +544,7 @@ export function catalogueRows(src = {}) {
     resumable: RESUMABLE_KINDS, resumeAfter: RESUME_AFTER_END,
     consumableLaneMs: CONSUMABLE_RULES.laneMs, abilityLanes: ABILITY_LANES, abilities: ABILITIES,
     grounds: OPEN_GROUNDS, worldMaxBytes: HUNT_TUNING.worldMaxBytes, calledHunts: CALLED_HUNTS, calledGrounds: CALLED_GROUNDS, calls: BOSS_CALLS, callRules: BOSS_CALL_RULES, partyMax: PARTY.maxSize,
-    trainingHunts: TRAINING_HUNTS, trainingGrounds: TRAINING_GROUNDS, training: { rules: TRAINING_RULES, places: TRAINING_PLACES, skills: TRAINING_SKILLS, homes: PROPERTY_TIERS, gear: TRAINING_GEAR, gearItems: TRAINING_GEAR_ITEMS },
+    trainingHunts: TRAINING_HUNTS, trainingGrounds: TRAINING_GROUNDS, training: { rules: TRAINING_RULES, places: TRAINING_PLACES, skills: TRAINING_SKILLS, homes: PROPERTY_TIERS, gear: TRAINING_GEAR, gearItems: TRAINING_GEAR_ITEMS, ratePm: TRAINING_RATE_PM },
     towerHunts: TOWER_HUNTS, towerGrounds: TOWER_GROUNDS,
     /* the OPEN halls only (a staged pack's hall is served nowhere); everyHall, staged too, is where a named add may stand (hallRows) */
     hallHunts: OPEN_HALL_HUNTS, hallGrounds: OPEN_HALL_GROUNDS, halls: OPEN_BOSS_HALLS, hallRules: BOSS_HALL_RULES, everyHall: HALL_GROUNDS,
@@ -1100,6 +1102,11 @@ function trainingRows(S, groundRowsOut) {
   if (!(whole(R.xpPerHour) && R.xpPerHour >= 1 && R.xpPerHour <= 1000000)) throw new Error(`training: xpPerHour ${R.xpPerHour} is not 1..1000000`);
   if (!(whole(R.minLevel) && R.minLevel >= 1 && R.minLevel <= 200)) throw new Error(`training: minLevel ${R.minLevel} is not 1..200`);
   if ('xpPermille' in R) throw new Error('training: a per-skill XP share is back (the pay is the time, Tyler 2026-11-14)');
+  /* EACH SKILL'S RATE (the designer, lane/d-skill-dials 2026-12-10: Defense 15%): a whole permille of the rate, 1..1000, for every skill the
+     rules list and no other, and a whole XP an hour, plain and on an item (the server's hr_training_grounds.xp_per_hour; the engine's trainingXpPerHour) */
+  const PM = T.ratePm || {};
+  if (JSON.stringify(Object.keys(PM).sort()) !== JSON.stringify([...skills].sort())) throw new Error(`training: the skills' rates name ${Object.keys(PM).join(',')}, the rules ${skills.join(',')}`);
+  const skillRate = (k) => { const pm = PM[k]; if (!(whole(pm) && pm >= 1 && pm <= 1000) || !whole(R.xpPerHour * pm / 1000)) throw new Error(`training: ${k}'s rate ${pm} permille is not 1..1000 of a whole XP an hour`); return R.xpPerHour * pm / 1000; };
   if (!(whole(R.hpFloorPm) && R.hpFloorPm >= 1 && R.hpFloorPm < 1000)) throw new Error(`training: hpFloorPm ${R.hpFloorPm} is not 1..999`);
   if (!(whole(R.feeBase) && R.feeBase >= 0 && whole(R.feePerLevel) && R.feePerLevel >= 0 && R.feeBase + R.feePerLevel > 0)) throw new Error('training: the fee is not whole gold, or is nothing');
   if (!(whole(R.maxHours) && R.maxHours >= 1 && R.maxHours <= S.sessionLimits.hours.max)) throw new Error(`training: maxHours ${R.maxHours} is not 1..${S.sessionLimits.hours.max} (a session's hours limit)`);
@@ -1119,7 +1126,7 @@ function trainingRows(S, groundRowsOut) {
       if (!g.train || g.train.place !== place || g.train.skill !== skill || !h.train || h.train.place !== place || h.train.skill !== skill) throw new Error(`training ground ${id} does not name ${place} ${skill}`);
       const mons = g.pockets.flatMap((p) => (p.pack || []).concat(p.spawns, p.adds || [])).map((x) => x.monster);
       if (gr.seats !== 1 || g.pockets.length !== 1 || gr.spawns !== 1 || mons.some((m) => m !== dummy)) throw new Error(`training ground ${id} is not one seat, one pocket and the dummy alone`);
-      rows.push({ hunt: id, place, skill, ord: skills.indexOf(skill), fee: T.places[place].fee === true });
+      rows.push({ hunt: id, place, skill, ord: skills.indexOf(skill), fee: T.places[place].fee === true, xpPerHour: skillRate(skill) });
     }
   }
   for (const g of Object.values(S.grounds)) {
@@ -1133,6 +1140,7 @@ function trainingRows(S, groundRowsOut) {
   const GR = T.gear;
   if (!(whole(GR.boostPermille) && GR.boostPermille > 1000 && GR.boostPermille <= 10000)) throw new Error(`training: boostPermille ${GR.boostPermille} is not 1001..10000`);
   if (!whole(R.xpPerHour * GR.boostPermille / 1000)) throw new Error('training: the item\'s rate is not a whole XP an hour');
+  for (const r of rows) if (!whole(r.xpPerHour * GR.boostPermille / 1000)) throw new Error(`training: ${r.hunt}'s item rate is not a whole XP an hour`);
   if (!(whole(GR.buyPerDay) && GR.buyPerDay >= 1 && GR.buyPerDay <= 100)) throw new Error(`training: buyPerDay ${GR.buyPerDay} is not 1..100`);
   if (!(whole(GR.bidShare) && GR.bidShare >= 2)) throw new Error(`training: bidShare ${GR.bidShare} would let the shop bid over half the price`);
   const gear = [];
@@ -1194,7 +1202,7 @@ export function render(src) {
   const resumableValues = r.resumable.map((k) => `  (${sq(k)})`).join(',\n');
   const endList = r.ends.map((e) => sq(e.r)).join(', ');
   const vendorValues = r.vendor.map((v) => `  (${sq(v.id)}, ${v.unit})`).join(',\n');
-  const trainValues = r.training.grounds.map((t) => `  (${sq(t.hunt)}, ${sq(t.place)}, ${sq(t.skill)}, ${t.ord}, ${t.fee})`).join(',\n');
+  const trainValues = r.training.grounds.map((t) => `  (${sq(t.hunt)}, ${sq(t.place)}, ${sq(t.skill)}, ${t.ord}, ${t.fee}, ${t.xpPerHour})`).join(',\n');
   const gearValues = r.training.gear.map((g) => `  (${sq(g.id)}, ${sq(g.skill)}, ${g.ms}, ${g.bound}, ${g.price === null ? 'null' : g.price})`).join(',\n');
   const trainRule = r.training.rules;
   const callValues = r.bossCalls.map((c) => `  (${sq(c.id)}, ${sq(c.hunt)}, ${sq(c.from)}, ${sq(c.monster)}, ${c.limitMs}, ${c.fightFee}, ${c.fightStaminaMs}, ${c.maxFights}, ${sq(JSON.stringify(c.drops))}::jsonb, ${c.level}, ${sq(c.bossId)}, ${c.wins})`).join(',\n');
@@ -1221,7 +1229,12 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
--- NEW IN THIS FILE (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
+-- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
+--   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole. Only hr_training_grounds moves: it gains xp_per_hour, the skill XP an
+--   hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
+--   ${r.training.grounds.find((t) => t.skill === 'defense').xpPerHour}). No ground, spawn, kill bound, limit, bid, end reason or world shape moves. ORDER: the sequence in its name,
+--   right before 1199-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1199.
+-- CARRIED FROM 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
 --   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end
 --   reason or world shape moves. ORDER: the sequence in its name, before 1149-undertow-cut-rune-spells (its self-check compares hr_hunt_abilities'
@@ -1892,6 +1905,9 @@ create table if not exists public.hr_training_grounds (
 );
 -- THE PAY IS THE TIME (Tyler 2026-11-14): the per-skill share of a blow is gone (2027-04-23-training-gear.sql restates the bodies that read it).
 alter table public.hr_training_grounds drop column if exists xp_permille;
+-- EACH GROUND'S RATE (lane/d-skill-dials, the game designer, 2026-12-10): the skill XP an hour of settled time pays there, the rules' rate x the
+-- skill's share (training.js TRAINING_RATE_PM: Defense 15%). Read by the window's bound, the quotes and the panel (1199-defense-yard-rate.sql).
+alter table public.hr_training_grounds add column if not exists xp_per_hour int check (xp_per_hour between 1 and 1000000);
 -- THE TRAINING ITEMS (training.js TRAINING_GEAR): each item's skill, its hours (ms), whether it is the Crowns store's bound copy, and the Arms
 -- Master's gold price (null for a bound row: no gold door sells it). The items themselves are hr_items rows (tools/gen-catalogues.mjs).
 create table if not exists public.hr_training_gear (
@@ -1907,7 +1923,7 @@ comment on table public.hr_training_gear is
 comment on table public.hr_training_rules is
   'tools/gen-hunt-sessions.mjs from src/data/training.js: the training rate and the Level it starts at, an item''s rate, the yard''s fee, the dummy''s floor, the longest session, the house dummy''s property tier, the Arms Master''s day clamp (lane/c-combat-training, lane/c-training-gear). Names no player; character wipe c_no_player.';
 comment on table public.hr_training_grounds is
-  'tools/gen-hunt-sessions.mjs from src/data/training.js and hunt-grounds.js TRAINING_GROUNDS: each training ground''s place, trained skill and hourly fee (lane/c-combat-training). Names no player; character wipe c_no_player.';
+  'tools/gen-hunt-sessions.mjs from src/data/training.js and hunt-grounds.js TRAINING_GROUNDS: each training ground''s place, trained skill, hourly fee and skill XP an hour (lane/c-combat-training, lane/d-skill-dials). Names no player; character wipe c_no_player.';
 -- KEYED HALLS (boss-halls.js): which room a Hall Key opens, the boss whose kill ends it, the key it spends and its limit. Read by hr_hunt_admit,
 -- hr_boss_hall_enter and the settle's proof of the room's ends (2027-04-20-boss-hall.sql). A hall's room is its ground's id and _hall.
 create table if not exists public.hr_boss_halls (
@@ -2039,8 +2055,9 @@ insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, 
   (true, ${trainRule.feeBase}, ${trainRule.feePerLevel}, ${trainRule.hpFloorPm}, ${trainRule.maxHours}, ${trainRule.houseTier}, ${sq(trainRule.houseTierId)}, ${trainRule.xpPerHour}, ${trainRule.minLevel}, ${trainRule.boostPm}, ${trainRule.buyPerDay});
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
-insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee) values
+insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee, xp_per_hour) values
 ${trainValues};
+alter table public.hr_training_grounds alter column xp_per_hour set not null;
 delete from public.hr_training_gear;
 insert into public.hr_training_gear (item_id, skill, hours_ms, bound, price) values
 ${gearValues};
@@ -2301,7 +2318,7 @@ function S_BID(id) { return vendorPriceOf(ITEMS, id); }
 /* --selftest: every refusal bites, and the shipped data passes. */
 function selftest() {
   catalogueRows();
-  const S_TRAINING = { rules: TRAINING_RULES, places: TRAINING_PLACES, skills: TRAINING_SKILLS, homes: PROPERTY_TIERS };
+  const S_TRAINING = { rules: TRAINING_RULES, places: TRAINING_PLACES, skills: TRAINING_SKILLS, homes: PROPERTY_TIERS, ratePm: TRAINING_RATE_PM };
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const S = { supplies: clone(SUPPLIES), hunts: clone(HUNTS) };
   const fixtureGround = { g1: { id: 'g1', hunt: HUNTS[0].id, map: 'x', start: [[1, 1]], route: [0], respawnMs: 60000, pullDist: 2,
@@ -2395,6 +2412,8 @@ function selftest() {
     'a training ground fielding a monster': () => ({ trainingGrounds: { ...TRAINING_GROUNDS, training_yard_melee: { ...TRAINING_GROUNDS.training_yard_melee,
       pockets: [{ room: [64, 64, 68, 68], spawns: [{ monster: 'yard_dummy', x: 66, y: 66 }, { monster: 'rat', x: 67, y: 66 }] }] } } }),
     'a training share over the whole': () => ({ training: { ...S_TRAINING, rules: { ...S_TRAINING.rules, xpPermille: { ...S_TRAINING.rules.xpPermille, melee: 1001 } } } }),
+    'a skill\'s rate over the whole': () => ({ training: { ...S_TRAINING, ratePm: { ...S_TRAINING.ratePm, defense: 1001 } } }),
+    'a skill with no rate': () => ({ training: { ...S_TRAINING, ratePm: { melee: 1000, ranged: 1000, magic: 1000 } } }),
     'a free yard': () => ({ training: { ...S_TRAINING, places: { ...S_TRAINING.places, yard: { fee: false } } } }),
     'a session longer than an hours limit': () => ({ training: { ...S_TRAINING, rules: { ...S_TRAINING.rules, maxHours: 25 } } }),
   };

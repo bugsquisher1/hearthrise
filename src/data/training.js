@@ -47,9 +47,10 @@ export const TRAINING_SKILLS = Object.freeze(['melee', 'ranged', 'magic', 'defen
 const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });
 
 export const TRAINING_RULES = Object.freeze({
-  /* THE RATE: skill XP an hour of settled training, the same for every skill, skill level and Level, at the yard and the house dummy
-     (Tyler 2026-11-14). No XP perk, buff or pace dial moves it. The gate: tools/balance-sim/yard-table.mjs (one settled hour on the
-     real engine pays exactly this, and boostPermille of it while an item's hours last). */
+  /* THE RATE: skill XP an hour of settled training, the same for every skill level and Level, at the yard and the house dummy
+     (Tyler 2026-11-14), each skill its TRAINING_RATE_PM share of it (Defense 15%, below). No XP perk, buff or pace dial moves it. The
+     gate: tools/balance-sim/yard-table.mjs (one settled hour on the real engine pays exactly the skill's rate, and boostPermille of it
+     while an item's hours last). */
   xpPerHour: 30000,
   /* A hero trains from this Level on (the designer's 11-10 gate: the first hour stays a hunting hour). */
   minLevel: 10,
@@ -163,7 +164,21 @@ export const TRAINING_GEAR_ITEM_ROWS = Object.freeze(Object.fromEntries(TRAINING
 /** One flavour line an item (src/data/item-descriptions.js spreads it). */
 export const TRAINING_GEAR_DESC = Object.freeze(Object.fromEntries(TRAINING_GEAR_ITEMS.map((g) => [g.id, TRAINING_GEAR.flavour[g.skill][g.hours + (g.bound ? 'b' : '')]])));
 
-/** The skill XP one settled hour of training pays: the rate, or boostPermille of it while a training item's hours last. */
-export function trainingXpPerHour(boosted) {
-  return boosted ? TRAINING_RULES.xpPerHour * TRAINING_GEAR.boostPermille / 1000 : TRAINING_RULES.xpPerHour;
+/* DEFENSE TRAINS AT 15% OF THE RATE (the designer, lane/d-skill-dials 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard at
+   Level 24 was "definitely NOT" intended, and NO LEVEL IN COMBAT: the fix is on the training side). Defense acts through the monster's landed
+   chance, so one Defense level moves a blow about three times as far as a level of a weapon skill (to-hit.js; its worth is pinned by
+   tests/balance-sheet.mjs defense-worth), and a hero's Defense sits near half its Level, so its levels came cheap: at the full rate a yard
+   night of Defense was worth 3x to 7x a night of the weapon skill an hour, and more a gold piece (its fee follows its lower level), for the
+   reference hero from Level 24 to 200 (the danger scale's steps, the engine's own formulas). A night's price is its hours AND its gold, so
+   the dial sits where the two read about even: at 15% a Defense night is worth 0.6x to 1.6x a weapon night from Level 24 to 200 (the
+   geometric mean of the hour and the gold piece; tests/combat-training.mjs CT-WORTH). Each skill's share of xpPerHour, permille: the yard,
+   the house dummy and a training item's boostPermille alike. A whole number of XP an hour each (the server's hr_training_grounds.xp_per_hour). */
+export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });
+
+/** The skill XP one settled hour of training `skill` pays: its share of the rate (no skill: the full rate), or boostPermille of that while a
+    training item's hours last. */
+export function trainingXpPerHour(boosted, skill) {
+  const pm = skill === undefined ? 1000 : TRAINING_RATE_PM[skill];
+  const rate = Math.floor(TRAINING_RULES.xpPerHour * (Number.isInteger(pm) ? pm : 0) / 1000);
+  return boosted ? rate * TRAINING_GEAR.boostPermille / 1000 : rate;
 }

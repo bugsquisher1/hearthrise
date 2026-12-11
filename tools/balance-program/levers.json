@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "2e6605d0fcc15c0b",
+ "authored": "d9bf4acbe1f14cc5",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 791,
-  "typed": 23555,
+  "bindings": 792,
+  "typed": 23593,
   "files": 294,
-  "lever": 303,
+  "lever": 304,
   "notLever": 488,
   "unclaimed": 0
  },
@@ -1465,12 +1465,13 @@
     ],
     "mentions": [
      "tests/balance-sheet.mjs",
+     "tests/combat-training.mjs",
      "tests/core-purity.mjs",
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/to-hit-ratio.mjs",
      "tests/wiki-window.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7379,10 +7380,10 @@
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/combat-training.mjs",
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7458,10 +7459,10 @@
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/combat-training.mjs",
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7534,10 +7535,10 @@
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/combat-training.mjs",
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7604,10 +7605,10 @@
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/combat-training.mjs",
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7673,10 +7674,10 @@
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
-     "tests/danger-client.mjs",
-     "tests/danger-db.mjs"
+     "tests/combat-training.mjs",
+     "tests/danger-client.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8563,14 +8564,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/combat-training.mjs",
      "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9394,14 +9395,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/combat-training.mjs",
      "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9471,14 +9472,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/combat-training.mjs",
      "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9540,14 +9541,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/combat-training.mjs",
      "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13321,7 +13322,7 @@
      "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16504,9 +16505,10 @@
      "tests/needs-you.mjs",
      "tests/qa15-words.mjs",
      "tests/recruits-world.mjs",
-     "tests/recruits.mjs"
+     "tests/recruits.mjs",
+     "tests/tutorial-once.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16734,7 +16736,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 53,
+     "line": 54,
      "text": "xpPerHour: 30000,",
      "binding": "TRAINING_RULES"
     },
@@ -16743,10 +16745,16 @@
      "line": 47,
      "text": "const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });",
      "binding": "FEE_HOURS_PM"
+    },
+    {
+     "file": "src/data/training.js",
+     "line": 176,
+     "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
+     "binding": "TRAINING_RATE_PM"
     }
    ],
-   "definition": "30,000 skill XP a settled hour for any skill at any level (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
-   "range": "whole. SQL twins hr_training_rules, hr_training_fee",
+   "definition": "30,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (4,500; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
+   "range": "whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1198), hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
    "formulas": [
@@ -16814,7 +16822,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 110,
+     "line": 111,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }
@@ -21150,6 +21158,14 @@
     "perLevel"
    ],
    "typed": 2,
+   "bindings": 1
+  },
+  "src/data/training.js#TRAINING_RATE_PM": {
+   "pin": "count",
+   "keys": [
+    "defense"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/training.js#TRAINING_GEAR": {

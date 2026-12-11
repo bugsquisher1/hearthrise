@@ -47,8 +47,9 @@
 //         of his tiles held by his pack (7 before); viewed, every commit matches the prediction (same tiles, same seed).
 //   LV-RING THE RING'S ROOMY SIDE (Andy #64, "tank would have wanted to stand 1 sqm above"): at the Warrens' second
 //         pocket a full ring (density 8) closes round its centre and the west edge, where the party walks in, feeds 7
-//         box slots; the holder walks on to an edge that feeds 8 and pulls there. Browser closed: every server commit with
-//         5+ of the pull on him at rest has all of them beside him (one or two queued before). Viewed: every commit matches.
+//         box slots; the holder walks on to an edge that feeds 8 and pulls there; the fourth pocket (the Coal Gallery) walls him
+//         on a 7-slot edge too. Browser closed: at each pocket, every server commit with 5+ of the pull on him at rest has all
+//         of them beside him (one or two queued before). Viewed: every commit matches.
 //   LV-KITE A KITER'S PULL IS FOUGHT (Tyler 10-17: kiters never kite outside the area): a lone bow at the Warrens, pull 8, runs
 //         round its pack to the area's edge and stays in it. Browser closed: no pack ever resets (seven in 120 s before, the
 //         first 15 s in, each healing the pack to full). Viewed: every commit matches.
@@ -778,6 +779,13 @@ function rules(M) {
     // that finds five or more of the pull on the holder at rest finds every one of them beside him (the duo kills slowly
     // enough for the whole eight to stand on him for several commits: 7 of 8 beside him at each before). Viewed: every
     // commit matches.
+    // THE FOURTH POCKET HOLDS THE PREMISE TOO (lane/lv-ring-premise, 2026-12-11). Since lane/solid-props (e5cff20551) the props
+    // at (34, 4) and (35, 4) block the nook north-west of the second pocket's ring: without the rule the tank walled there
+    // steps on (roles.js plantOpen) to the ring's roomy side mid-pull instead of into the nook, so its pull ends fully
+    // boxed at rest and this pocket alone no longer tells the rule from its absence. The Coal Gallery (index 3), walked
+    // into from the north, walls him at (53, 32), where the rock at (52, 31) leaves 7 slots and nothing roomier is in
+    // plantOpen's reach: without the rule 7 of 8 stand beside him at rest; with it he pulls from (51, 34), all 8. Both
+    // pockets are judged, each on at least 3 commits, so a run that stops reaching either is red, not a quiet pass.
     const roles = ['tank', 'healer'];
     const gear = { tank: { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' },
       ranger: { weapon: 'maple_bow', ammo: 'bronze_arrows', helmet: 'boarhide_helmet', body: 'boarhide_body', pants: 'boarhide_pants', boots: 'boarhide_boots' },
@@ -793,19 +801,21 @@ function rules(M) {
       mi.hero = Object.assign({}, mi.hero, { density: 8 });
       return mi;
     });
-    const boxes = [];
-    /* 160 s: since 2026-11-08 the pair's packs carry their rows' whole HP (was 70%), so the second pocket's pull comes later */
-    const r = run(M, mis, 160000, { server: { hunt: 'coppercap_warrens' }, commitMs: 2000, onCommit: ({ srv }) => {
+    /* the judged pockets, by index: the second (Andy's) and the fourth (the Coal Gallery) */
+    const boxes = { 1: [], 3: [] };
+    /* 320 s: since 2026-11-08 the pair's packs carry their rows' whole HP (was 70%), and the fourth pocket's pull comes at about 256 s */
+    const r = run(M, mis, 320000, { server: { hunt: 'coppercap_warrens' }, commitMs: 2000, onCommit: ({ srv }) => {
       if (!srv.inst.world) return;
       const w = M.WS.decode(JSON.parse(srv.inst.world));
       const pk = w.packs.find((p) => p.aggro && Number.isInteger(p.holder));
       const k = pk && w.units.find((u) => u.id === pk.holder);
       const on = k ? w.units.filter((u) => u.side === 'mon' && u.alive && u.target === k.id) : [];
-      if (w.packs.indexOf(pk) !== 1 || on.length < 5 || on.some((u) => u.path.length)) return;
-      boxes.push(on.filter((u) => Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) <= 1).length + '/' + on.length);
+      const at = boxes[w.packs.indexOf(pk)];
+      if (!at || on.length < 5 || on.some((u) => u.path.length)) return;
+      at.push(on.filter((u) => Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) <= 1).length + '/' + on.length);
     } });
-    console.log(`  LV-RING Warrens pocket 2 (index 1), a tank and a healer at density 8: the server's commits with the pull at rest on the holder held ${JSON.stringify(boxes)} beside him; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
-    ok('LV-RING', boxes.length >= 3 && boxes.every((b) => b.split('/')[0] === b.split('/')[1]), `browser closed: the server's commits held ${JSON.stringify(boxes)} (beside / on him) of the pull at rest on the holder, want every one beside him (none queued out of reach; at least 3 commits with 5 or more on him)`);
+    console.log(`  LV-RING Warrens pockets 2 and 4 (index 1, 3), a tank and a healer at density 8: the server's commits with the pull at rest on the holder held ${JSON.stringify(boxes)} beside him; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
+    ok('LV-RING', Object.values(boxes).every((b) => b.length >= 3 && b.every((x) => x.split('/')[0] === x.split('/')[1])), `browser closed: the server's commits held ${JSON.stringify(boxes)} (beside / on him, by pocket index) of the pull at rest on the holder, want every one beside him (none queued out of reach; at least 3 commits with 5 or more on him at each pocket)`);
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-RING', r.verdicts.length >= 30 && bad.length === 0, `viewed: the browser's prediction of the ring's pull diverged at ${bad.length} of ${r.verdicts.length} commits`);
   }

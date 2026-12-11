@@ -24,7 +24,7 @@
 //       or (combat) an engine reads its level;
 //   C5  every engine-coded source/use/consumer row still points at code that
 //       names it (a row cannot outlive the code it describes);
-//   C6  the Local Shop sells STARTER gear only (no tier >= 2 equippable for gold
+//   C6  the Local Shop sells STARTER gear only, the armory's plain iron weapons at their hours of wage aside (no tier >= 2 equippable for gold
 //       — top-10 #2: the first upgrade a player wears is one they made), on the
 //       legacy equip table AND the outfitter's rows; the one exception is a plain
 //       jewelry piece at its shop price (Tyler 2026-11-05, call 5: plain pieces stay in the Shop; since K-3
@@ -144,6 +144,7 @@ import { jobFaces, STREAM_FACES, IMBUE_JOBS, KIT_FACES } from '../src/data/trade
 import { jobRecipes, perInputCap } from '../src/core/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
+import { SHOP_ARMORY, armoryPrice } from '../src/data/supply-basics.js';
 import { START_CURRENCY, START_INVENTORY } from '../src/data/start-kit.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { CROPS } from '../src/data/gathering.js';
@@ -495,6 +496,9 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
       /* a plain jewel at its shop price (src/data/jewelry.js JEWEL_SHOP_PRICE, the store's one ceiling over its book, K-3): the Shop
          never sells it under its book */
       if (o.table === 'supply' && Object.prototype.hasOwnProperty.call(JEWEL_SHOP_PRICE, g.id) && gold === JEWEL_SHOP_PRICE[g.id] && gold > (Number(it.v) || 0)) continue;
+      /* THE ARMORY (designer 2026-12-11, lane/gold-sink; supply-basics.js SHOP_ARMORY): the plain iron weapon of a way at its hours of wage (no bench
+         makes a weapon since the bench cut, so it undercuts no crafter); at any other price it is loud */
+      if (o.table === 'supply' && SHOP_ARMORY.items.includes(g.id) && gold === armoryPrice(g.id)) continue;
       if (EQUIP_TYPES[it.type] && Number(it.tier) >= 2) loud.push(`${o.id} (tier ${it.tier})`);
       if (EQUIP_TYPES[it.type] && Number(it.reqLv) > 1) loud.push(`${o.id} (req ${it.reqSkill} ${it.reqLv})`);
     }
@@ -851,6 +855,11 @@ async function mutate() {
   run('the shop sells Iron again', 'C6', () => {
     SHOP_OFFERS.push({ id: 'equip.iron_platebody', table: 'equip', cost: [{ kind: 'currency', id: 'gold', amount: 800 }],
       grant: [{ kind: 'item', id: 'iron_platebody', amount: 1 }], repeatable: true });
+    return { restore: () => { SHOP_OFFERS.pop(); } };
+  });
+  run('the armory sells the Iron Sword at its book price', 'C6', () => {
+    SHOP_OFFERS.push({ id: 'supply.iron_sword', table: 'supply', cost: [{ kind: 'currency', id: 'gold', amount: 300 }],
+      grant: [{ kind: 'item', id: 'iron_sword', amount: 1 }], repeatable: true });
     return { restore: () => { SHOP_OFFERS.pop(); } };
   });
   run('the outfitter sells Iron plate', 'C6', () => {

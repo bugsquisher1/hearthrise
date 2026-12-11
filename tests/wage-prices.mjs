@@ -11,7 +11,8 @@
 //   WP-UNIT    wagePrice is the server's div(hours_pm * hr_wage(step) + 999, 1000) (an independent BigInt), wageListPrice its two figures
 //   WP-HOUSE   every room rung and chest: its gold is the list price of its hours at its property tier's step (the rung's gate)
 //   WP-SHOP    every SHOP_OFFERS row: a deed its PROPERTY_HOURS_PM at its tier's step, a room its rung's, a good (equip, seed, tool,
-//              gear, jewel) the store's ask for its book x count; the companions are the one named holdout (UNCONVERTED)
+//              gear, jewel) the store's ask for its book x count, an armory weapon (supply-basics.js SHOP_ARMORY, designer 2026-12-11)
+//              its hours of wage at its own item Level; the companions are the one named holdout (UNCONVERTED)
 //   WP-SINKS   every gold-sink ladder is its hours at step 1; the bank's rungs and the key ring are theirs
 //   WP-START   the starting purse, the training items and the plot tiers are their hours at step 1
 //   WP-TALLY   every task of Tamsin's on a Danger-scale ground pays sharePm of its hours of wage at the ground's refLevel
@@ -35,7 +36,7 @@ import { isMain } from './_is-main.mjs';
 import { wage, wagePrice, wageListPrice, twoFigures } from '../src/data/wage.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
 import { SHOP_OFFERS, PROPERTY_HOURS_PM } from '../src/data/shops.js';
-import { SUPPLY_SHOP_OFFERS, SHOP_SOLD_KINDS } from '../src/data/supply-basics.js';
+import { SUPPLY_SHOP_OFFERS, SHOP_SOLD_KINDS, SHOP_ARMORY } from '../src/data/supply-basics.js';
 import { storeAsk, STORE_KIT } from '../src/data/store-kit.js';
 import { SINK_RULES } from '../src/data/gold-sinks.js';
 import { BANK_LADDER, BANK_BASE_HOURS_PM, BANK_GROWTH, KEY_RING_GOLD, KEY_RING_HOURS_PM } from '../src/data/gold-ladders.js';
@@ -114,6 +115,12 @@ export function check({
       const it = line && ITEMS[line.id];
       const sold = o.table !== 'supply' || SHOP_SOLD_KINDS.includes((supply.find((s) => s.offer === o.id) || {}).kind);
       if (!sold) continue;
+      /* THE ARMORY (designer 2026-12-11, lane/gold-sink): a plain iron weapon a way, priced in hours of wage at its own item Level, never typed */
+      if (it && SHOP_ARMORY.items.includes(line.id)) {
+        const want = listFn(SHOP_ARMORY.hoursPm, Number(it.iL) || 1);
+        if (g !== want) f('WP-SHOP', `${o.id} costs ${g} g, its ${SHOP_ARMORY.hoursPm} milli-hours of wage at item Level ${it.iL} list at ${want}: a typed price`);
+        continue;
+      }
       if (!it || g !== storeAsk(it.v, line.amount)) f('WP-SHOP', `${o.id} costs ${g} g, the store's ask for its book is ${it ? storeAsk(it.v, line.amount) : '(no item)'}: a typed price or a second premium`);
     }
   }
@@ -174,6 +181,7 @@ function mutants() {
   const chests = clone(STORAGE_CHESTS); chests[0].cost.gold = 1500 + 1;
   const deed = clone(SHOP_OFFERS); deed.find((o) => o.id === 'property.castle').cost[0].amount = 2600000;
   const premium = clone(SHOP_OFFERS); { const o = premium.find((x) => x.id === 'supply.leather_gloves'); o.cost[0].amount = 2 * ITEMS.leather_gloves.v; }
+  const armory = clone(SHOP_OFFERS); armory.find((o) => o.id === 'supply.iron_warhammer').cost[0].amount = 20000;
   const roomTwo = clone(SHOP_OFFERS); roomTwo.find((o) => o.id === 'room.kitchen.1').cost[0].amount = 41000;
   const sinks = clone(SINK_RULES); sinks.powder.prices[0] = 2100;
   const bank = clone(BANK_LADDER); bank[3].gold = 6900 + 100;
@@ -193,6 +201,7 @@ function mutants() {
     ['WP-SHOP', 'the Castle deed typed at 2,600,000', { offers: deed }],
     ['WP-SHOP', 'SHOP_PREMIUM 2 back on the Bronze Axe', { offers: premium }],
     ['WP-SHOP', 'a room offer priced apart from its rung (two homes)', { offers: roomTwo }],
+    ['WP-SHOP', 'an armory weapon typed at 20,000 g', { offers: armory }],
     ['WP-SINKS', 'a powder rung typed', { sinks }],
     ['WP-SINKS', 'a bank rung typed', { bank }],
     ['WP-SINKS', 'the key ring typed', { keyRing: 25001 }],

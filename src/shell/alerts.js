@@ -209,6 +209,11 @@ function ownUnitOf(h, known) {
 const JOB_RESULT_MS = 8000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
 const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
+/* THE LINES THAT WAIT FOR AN ANSWER THE SERVER STILL HOLDS (fast-forward round 3, pass I: a friend request and a party invite made before
+   Level 5 were saved as seen on their first showing, and after a reload nothing pointed to them while the Friends and Party windows were still
+   hidden): told once on a page, NEVER saved as seen, so every load raises the line again for as long as the server lists the ask. The ask
+   answered (anywhere) takes the line down (social-watch.js, the invite's own retire below). */
+const WAITS = new Set(['friend', 'invite']);
 
 /** The rare-drop alert for one arriving timeline event, or null. */
 function rareOf(cs, ev, known) {
@@ -304,7 +309,8 @@ export function createAlertCenter(account, opts) {
     c.id = alertSeenId(c.id); if (Array.isArray(c.also)) c.also = c.also.map(alertSeenId);
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
-    if (wasSeen(cs, c.id)) return false;
+    /* (a line that waits is judged on this page only: an id an older page saved is no answer, WAITS above) */
+    if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;
     /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
        hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
     if (DEDUPE.has(c.kind) && account.characters().some((o) => wasSeen(o, c.id))) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
@@ -339,8 +345,8 @@ export function createAlertCenter(account, opts) {
       /* a fade never holds a process open (Node's tests; a browser's timer has no unref) */
       if (fade && typeof fade.unref === 'function') fade.unref();
     }
-    /* `transient`: live news a reload never raises again, so it takes no place in the saved list */
-    if (!c.transient) keepSeenByAll(cs, stored, ids);
+    /* `transient`: live news a reload never raises again, so it takes no place in the saved list; nor does a line that waits (WAITS) */
+    if (!c.transient && !WAITS.has(c.kind)) keepSeenByAll(cs, stored, ids);
     return true;
   }
   /* the ids a line stood for, added to this character's saved `alerts.seen` */

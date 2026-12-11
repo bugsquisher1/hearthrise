@@ -105,10 +105,13 @@ const key = (id, family, item, name, from, weaponPm, weaponTier, skillPlus, cind
 
 /* THE KEY FORMULAS (lane/tower-boss-formula, 2026-11-22; 02-architecture.md package 7: the Tower's chest; 12-targets.md section 7: its weapons
    are the top chase). A Tower key's two numbers that follow the climb are GENERATED, never typed:
-     from      THE LANDING WHERE ITS WEAPONS ARE AN UPGRADE: the first landing whose floor Level (src/data/tower.js towerLevelAt) reaches the item
-               Level of its weapons' tier (src/data/gear-steps.js tierLevel, through danger.js). A company that holds that floor stands about 25 Levels under it
-               (tests/tower-climb.mjs TC-CURVE), so a key's weapons are a tier or more over what it wears: "pretty major upgrades" (Tyler
-               2026-11-18). One row moves when the floors' Level formula moves
+     from      THE KEY'S FIRST LANDING: the first landing whose floor Level (src/data/tower.js towerLevelAt) reaches tierLevel(weaponTier)
+               (src/data/gear-steps.js, through danger.js). weaponTier is gear-tiers.js's tier, one past the 0-based step tierLevel reads,
+               so the floor stands a tier over its weapons' item Level: a company that holds it (about 25 Levels under it, tests/tower-climb.mjs
+               TC-CURVE) wears what it finds at once. MEASURED (the designer, lane/d-tower-chests 2026-12-10): the tier is the one the
+               grounds drop at that Level and on a scale ground the +skill only aims, so the weapons' edge, Tyler's "pretty major upgrades"
+               (2026-11-18), is their Trait: each carries its family's at the rank this landing rolls (src/data/traits.js fixedOn,
+               maxRankAt(from)). One row moves when the floors' Level formula moves
      weaponPm  THE ODDS FALL AS KEYS RISE (Tyler 2026-11-14's reversal, 16 / 8 / 4.5 / 2%): KEY_ODDS.firstPm, halved for each metal above the
                first (160 / 80 / 40 / 20)
    What a key always holds (Cinders, salts, food) stays the designer's row: none is measured in play. Platinum: the coherence pass's C4 says

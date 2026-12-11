@@ -752,7 +752,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* each stoke's price names its unit (audit 2026-11-18 A5: "150 / 350 / 600" said nothing) */
       if (c.warm !== 'x1.2' || c.stokes.join() !== 'None,x1 150 Cinders*,x2 350 Cinders,x3 600 Cinders' || c.stokeHead !== 'Stoke' || c.chance !== 'Chance: 33%')
         fails.push('TW-4 the odds read ' + JSON.stringify([c.warm, c.stokes, c.stokeHead, c.chance]));
-      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon bonus: +1 combat skill\nKey Warden: 0.2%')
+      /* (lane/d-tower-chests) the Trait the key's weapon of the hero's own type always carries (traits.js fixedOn), after its bonus */
+      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon bonus: +1 combat skill\nBow Trait: Soft Scale I\nKey Warden: 0.2%')
         fails.push('TW-4 the key\'s inside reads ' + JSON.stringify(c.tip));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-4 Use/Use all with keys in town read ' + JSON.stringify([c.use, c.all]));
       if (shots) { await page.waitForTimeout(700); await page.screenshot({ path: join(shots, 'tower-chest-desktop-1440x900.png') }); }
@@ -769,7 +770,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         || sent[0].body.p_stokes !== null || sent[0].body.p_count !== 1 || sent[0].body.p_key !== 'bronze' || sent[0].body.p_chest !== 'great_hearth') fails.push('TW-4 Use sent ' + JSON.stringify(sent));
       c = await chestView(page);
       /* a piece the hero is under says what it asks after its line (qa13-ui, gear-gate.js withNeed), as every row that lists it does */
-      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
+      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Worrier I · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
         fails.push('TW-4 the answer reads ' + JSON.stringify([c.result, c.keysShown, c.hand]));
       /* THE REVEAL, WHERE THE CHEST SITS: the opened key's own strip, its box over the shut chest's place (2 CSS px an art px), the weapon the
          server named rising in its column; a repaint never replays it */
@@ -1199,6 +1200,7 @@ const MUTANTS = [
   /* TW-4c, the Key Warden (lane/c-sweeps-coat-drop) */
   ['TW-4 a super-rare find is drawn as plain loot', 'src/shell/windows/tower-chest.js', '  const finds = r.opens.filter((o) => o.bundle);', '  const finds = [];'],
   ['TW-4 a found piece never says the Level it asks (qa13-ui)', 'src/shell/windows/tower-chest.js', 'esc(withNeed(cs, id, sub))', 'esc(sub)'],
+  ['TW-4 the key tip hides the equipped type\'s Trait', 'src/shell/windows/tower-chest.js', '      ownTrait(k, c.ownFamily),\n', ''],
   ['TW-4 the reveal ignores the outfit', 'src/shell/windows/tower-chest.js', '  const bundle = r.opens.map((o) => o.bundle).find(Boolean) || null;', '  const bundle = null;'],
   ['TW-4 the open\'s answer drops the outfit', 'src/session/tower-intents.js', '    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,', '    outfit: null, bundle: null,'],
   ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],

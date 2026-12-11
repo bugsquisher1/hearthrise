@@ -487,3 +487,6 @@ A red that names a note is not always a lying note: read the evidence before rew
 
 ### 2026-12-11 · lane/next-reds-1211b
 A proof pinned to live data dies when the data moves. open-ground-flinches' stale-entry selftest leaned on the one OWED entry an art lane then drew, and ground-dressing's scattered mutant added 12 strays to a Pyre Field that grew to 45 pieces (12.5% alone, under the 20% line). Plant the defect whole (owe a facing the sheet draws; set the ground's own rows aside), never on top of data that only grows or only shrinks. Prove the re-aim by switching the rule off and watching the mutant escape. Type a data table's rows once (a JSDoc typedef) rather than casting at each reader.
+
+### 2026-12-11 · lane/qa-mid-1211
+A mid-game bug hides behind a working first hour: three of the four fixes here only show with recruits, Storage or a second day. Play a party of four past one reload and one day skip before calling a loop done, and read each socket and card for every hero, not the viewed one. A setting a player turns on in one window (Wear upgrades) must act at every door that starts the same thing (Hunts, Tower, Catacombs, One Start); grep for each start intent when a setting claims to cover "starts". A page-guard mutant needs its rule id in the page block's runs() list, or the block never runs and the mutant reads as missed.

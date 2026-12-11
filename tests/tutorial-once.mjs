@@ -196,6 +196,11 @@ export async function rules(base) {
     /* one beat a step of the hunt's clock: nothing at 10 s or 5 min, the analyzer once its per-hour rows show (10 min) */
     const want = ['0:sewer_party', '31:sewer_target', '61:sewer_distance', '121:sewer_bar', '181:sewer_bars', '241:sewer_aggro', '601:sewer_analyzer', '721:sewer_away'];
     if (walked.join() !== want.join()) fails.push('TO-10 the first Sewer hunt teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
+    /* QA mid 12-11: "Kobolds shoot the farthest hero" stood over the party's first fall back in Wickstead, where no kobold lives: the card speaks in the Sewer only */
+    read.clear();
+    for (const id of ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars']) read.add(id);
+    const wick = T.currentCard(at(241, { huntId: 'wickstead', sessionId: 's10w', targetMode: 'nearest', distance: 2, falls: 1 }));
+    if (wick && wick.id === 'sewer_aggro') fails.push('TO-10 a party falling back in Wickstead is told about the Sewer\'s kobolds');
     read.clear();
     const solo = lessonAt(900, { inParty: false, partySeats: [] });
     if (solo) fails.push('TO-10 a lone hero in the Sewer is taught ' + solo.id);
@@ -296,6 +301,7 @@ const MUTANTS = [
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
   /* lane/teach-first-hunt: the first Sewer hunt's lessons, for a party only, on the hunt's own clock, naming the real heroes */
   ['the Sewer lessons teach a lone hero (TO-10)', 'src/data/hunt-tutorial.js', "const SEWER_AT = (s) => [{ kind: 'in_party' }, ", 'const SEWER_AT = (s) => [', 'TO-10'],
+  ['the kobolds card speaks off the Sewer (TO-10, QA mid 12-11)', 'src/data/hunt-tutorial.js', "when: [...AT_MOMENT({ kind: 'fell_back' }), { kind: 'in_hunt', hunt: SEWER }]", "when: AT_MOMENT({ kind: 'fell_back' })", 'TO-10'],
   ['the Sewer lessons ignore the hunt clock (TO-10)', 'src/data/hunt-tutorial.js', "hunt_for: (p, f) => f.huntId === p.hunt && known(f.huntMs, (ms) => ms >= p.min),", 'hunt_for: (p, f) => f.huntId === p.hunt,', 'TO-10'],
   ['the coach reads no party seats (TO-10)', 'src/session/tutorial-sections.js', "partySeats: party ? party.seats.filter((s) => !!s.name).map((s) => ({ name: s.name, role: s.role })) : [],", 'partySeats: [],', 'TO-10'],
   ['Follow the tank ignores the Target picked (TO-10)', 'src/data/hunt-tutorial.js', " && f.targetMode === 'follow' && f.role !== 'tank'", '', 'TO-10'],

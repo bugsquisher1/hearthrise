@@ -52,8 +52,8 @@ export function tipHtml(id, o) {
   /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
-     which Trait, so a player could not tell what the piece was for) */
-  for (const tr of traitRules(opt.piece)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
+     which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */
+  for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
   /* a made imbuement: what it does for THIS hero, its card's {pct} at its band (shell/imbue-words.js, 21 11.6.3) */
   const imb = imbueOfItem(id);
   const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';

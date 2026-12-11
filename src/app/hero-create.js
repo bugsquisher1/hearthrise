@@ -31,7 +31,8 @@ import { sepHtml } from '../render/format.js';
 import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS } from '../data/outfits.js';
 import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
-import { outfitArt, outfitMasks, drawOutfit, drawFigure } from '../render/outfit-sprite.js';
+import { outfitArt, outfitMasks, drawOutfit, drawFigure, outfitHead } from '../render/outfit-sprite.js';
+import { createWorldType, typeCovers, typeWidth, typeScale } from '../render/world-type.js';
 import { loadAtlasSet } from '../world/atlas.js';
 import { focusOffTouch } from './sign-in.js';
 import { t } from '../render/player-text.js';
@@ -174,13 +175,31 @@ function watchHowMore(card) {
   return () => { ro.disconnect(); body.removeEventListener('scroll', sync); };
 }
 
+/* THE NAME OVER THE PREVIEW (visual program #5, type; lane/visual-type 2026-12-10): the name typed stands over the preview hero's head in the
+   World's own letters (src/render/world-type.js), where the World puts a name (PLATE_LIFT art px over the head, canvas-backend.js overlay), so
+   the player sees the hero as it will stand in town. At the preview's scale, or the largest whole scale under it a long name fits in, never
+   under the type's floor (`dpr`: the canvas's px per CSS px as shown); a name too long even there ends in an ellipsis. Null: no name, no head
+   yet, or a letter the type lacks (the server's name rule refuses those, and says why). Pure. */
+const PLATE_LIFT = 3;
+export function previewPlate(name, { width, scale, head, dpr = 1 }) {
+  let text = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!text || !head || !typeCovers(text, 'plate')) return null;
+  const least = typeScale(1, dpr, 'plate');
+  let z = Math.max(least, Math.floor(scale));
+  while (z > least && typeWidth(text, 'plate') * z > width) z--;
+  while (text.length > 2 && typeWidth(text, 'plate') * z > width) text = text.replace(/.…?$/u, '').trimEnd() + '…';
+  return { text, z, x: Math.round(head.cx * scale), y: Math.round((head.top - PLATE_LIFT) * scale) };
+}
+
 /* THE PREVIEW IS THE REAL HERO (newcomer panel 2026-11-01: a picked blue never showed): the outfit a new hero starts in and three others, each in the World's own
-   recolour, once the art and the masks have landed. Returns the repaint. Nothing it draws is authority. */
-function previewer(card, colors, colorOf, pickedOf) {
+   recolour, once the art and the masks have landed, and the name typed over it (previewPlate). Returns the repaint. Nothing it draws is authority. */
+function previewer(card, colors, colorOf, pickedOf, nameOf) {
   let art = null, masks = null;
   const doc = card.ownerDocument;
   const version = new URL(import.meta.url).searchParams.get('v') || '';
   const big = card.querySelector('.hero-preview');
+  const shown = () => (big && big.clientWidth > 0 ? big.width / big.clientWidth : 1);   // the canvas's px per CSS px as laid out
+  const type = createWorldType({ doc, keep: 8, dpr: shown });
   let cut = null;
   const repaint = () => {
     if (!art) return;
@@ -188,6 +207,9 @@ function previewer(card, colors, colorOf, pickedOf) {
     const look = previewLook(pickedOf());
     if (look.blank) drawFigure(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, cut, fill: String(colorOf('ink-3') || '').trim() || undefined, alpha: BLANK_ALPHA });
     else drawOutfit(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, dyes, masks });
+    const plate = previewPlate(nameOf(), { width: big.width, scale: PREVIEW_SCALE, head: outfitHead(art, look.sprite), dpr: shown() });
+    const fill = String(colorOf('world-plate-self') || '').trim(), line = String(colorOf('world-plate-line') || '').trim();
+    if (plate && fill && line) type.draw(big.getContext('2d'), plate.text, plate.x, plate.y, { face: 'plate', fill, line, z: plate.z });
     for (const c of card.querySelectorAll('[data-hero-outfit]')) drawOutfit(c, art, OUTFITS[c.getAttribute('data-hero-outfit')], { dir: 's', scale: 1, dyes, masks });
   };
   if (big) {
@@ -244,7 +266,7 @@ export function renderHeroCreate(card, o) {
     release();
     msg.textContent = t('heroes.enter_failed');
   }
-  const repaint = previewer(card, colors, o.colorOf, () => picked);
+  const repaint = previewer(card, colors, o.colorOf, () => picked, () => input.value);
   const paintColors = () => {
     for (const b of card.querySelectorAll('[data-hero-dye]')) {
       const on = colors[b.getAttribute('data-hero-region')] === Number(b.getAttribute('data-hero-dye'));
@@ -327,11 +349,12 @@ export function renderHeroCreate(card, o) {
   };
   card.addEventListener('click', onClick);
   card.addEventListener('keydown', onKey);
+  input.addEventListener('input', repaint);
   focusOffTouch(input);
   const unwatchHow = watchHowMore(card);
   return {
     colors: () => Object.assign({}, colors),
     picked: () => picked,
-    destroy() { gone = true; unwatchHow(); card.removeEventListener('click', onClick); card.removeEventListener('keydown', onKey); },
+    destroy() { gone = true; unwatchHow(); card.removeEventListener('click', onClick); card.removeEventListener('keydown', onKey); input.removeEventListener('input', repaint); },
   };
 }

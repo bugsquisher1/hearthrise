@@ -1010,14 +1010,14 @@
         "why": "lane/solid-props: a frozen peer's rolls include each boss wave's adds (hunt-settle.js kindsOf), so the browser lands a peer's blow on an add as the server does"
       },
       {
-        "bytes": 3766132,
+        "bytes": 3767543,
         "on": "2026-12-11",
-        "why": "lane/ring-dance: one claim a tile (movement.js walkedTo, claimsOf lists monsters' goals; roles.js ring slot and queue, shooters.js tile skip a tile another walker is bound for), so no two walkers trade one tile; +1642 B with its rule comment"
+        "why": "lane/d-tower-chests: the 28 Tower weapons' fixed Traits (src/data/traits.js fixedOn, the server's hr_piece_fixed) and gear-steps.js fixedTraitsOf, plus the corrected Tower key and weapon comments in chests.js and tower-weapons.js (+3,053 B)"
       },
       {
-        "bytes": 3766424,
+        "bytes": 3769486,
         "on": "2026-12-11",
-        "why": "lane/ring-dance: a monster's walk never binds the hero it comes for (movement.js boundFor), so a tank plants on open ground among his own pack's slots (roles.mjs tank-plants-on-open-ground); +292 B"
+        "why": "lane/ring-dance, re-measured on set/v0.3.8: one claim a tile (movement.js walkedTo and claimsOf; roles.js ring slot and queue tile, shooters.js shooter tile skip a tile another walker is bound for, and a monster's walk never binds the hero it comes for), so no two walkers trade one tile; +1,943 B with the rule's comment"
       }
     ]
   }

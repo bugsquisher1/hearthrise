@@ -186,8 +186,10 @@ export function patchSlotLine(root, st, ctx) {
     attr(wr, 'data-item', worn || ''); attr(wr, 'data-piece', wornPiece ? wornPiece.id : null);
     wr.querySelector('.hw-ico').innerHTML = worn ? itemIconHtml(ctx.glyphs, wornPiece || worn) : '';
   }
-  /* a worn piece reads as itself: its name and its Traits (Unequip frees it to the account's pieces, never a plain copy: 1072) */
-  text(wr.querySelector('.hw-worn-name'), wornPiece ? pieceName(wornPiece) + (traitWords(wornPiece) ? ' · ' + traitWords(wornPiece) : '') : worn ? itemName(worn) : '');
+  /* a worn piece reads as itself: its name and its Traits (Unequip frees it to the account's pieces, never a plain copy: 1072); a worn
+     plain item that always carries a Trait (a Tower weapon) names it the same way */
+  const wornIs = wornPiece || worn;
+  text(wr.querySelector('.hw-worn-name'), wornIs ? (wornPiece ? pieceName(wornPiece) : itemName(worn)) + (traitWords(wornIs) ? ' · ' + traitWords(wornIs) : '') : '');
   /* The Training Yard turns every gear press here off (gear-gate.js: the server refuses it), and the line says why (training-words.js
      busyWords, post-140 audit C7). IN A HUNT (Tyler 2026-12-06) each press stands by the hunt's rules (gear-gate.js huntWearWhy: armor
      freely, the weapon only for one of its type, nothing off alone): an off one says its rule; a Rare goes on in town. Else the line

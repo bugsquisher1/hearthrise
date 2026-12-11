@@ -70,7 +70,7 @@ export const HEROES_TEXT = Object.freeze({
   invite_failed: 'Invite failed, try again',
   alerts_from: 'Alerts from {name}',
   /* each Alerts checkbox's screen-reader name (characters.js alertBoxName) */
-  alert_box: '{alert} from {name}',
+  alert_box: '{name}\'s alerts: {alert}',
 
   /* The character strip's heroes this tab has not open (src/app/character-strip.js): each is listed, so none seems missing,
      with its Level and what it was last doing, and one press plays it. Tyler's voice (11-11): what the player can do, plain words. */

@@ -12,8 +12,14 @@
 // peers            the browser's copy of a party member (member.js frozenOf / frozenSide) carries the +skill, so its spells grow there too,
 //                  while its frozen `lv` stays the BASE level (a rune's version and an ability's unlock read only that).
 // defense          a +Defense piece raises the to-hit defence a monster swings against (the snapshot's `def`), and nothing else does.
+// trait            THE TOWER'S TRAIT (the designer, lane/d-tower-chests 2026-12-10; src/data/traits.js fixedOn, docs/design/redesign/
+//                  28-named-pieces.md section 7): every key's weapon carries ONE Trait, its family's (the same at every key), at the rank
+//                  its key's first landing rolls (gear-steps.js maxRankAt of the floor's Level). On the real settle the Silver four,
+//                  handed those Traits as the server projects them (hr_piece_fixed through hr_worn_traits_of), first parts from the same
+//                  four with none on a blow one of them held on, and it lands harder. The gap over the twin is the Trait: with it gone
+//                  the weapon is its twin plus a +skill that, on a scale ground, only aims (the board's 2026-12-10 measurement).
 //
-// mutant-anchors: src/core/combat.js src/core/combat-sim.js src/core/member.js src/core/hunt/abilities.js src/data/chests.js
+// mutant-anchors: src/core/combat.js src/core/combat-sim.js src/core/member.js src/core/hunt/abilities.js src/data/chests.js src/data/traits.js src/data/gear-steps.js src/core/hunt/trait-rules.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -42,6 +48,10 @@ function play(P, X, roles, o) {
   const r = P.run(WARRENS, L, roles, { spanMs: o.spanMs || HOUR / 4, secret: o.secret || '-4611686018427387904', windowMs: o.windowMs || 600000,
     equipment: (role) => Object.assign(P.kitFor(L, role), { weapon: o.weapon(role) }),
     ...(o.lv ? { start: (role) => ({ skills: Object.fromEntries(SKILLS.map((k) => [k, X.XP.skillXpForLevel(k, o.lv(role, k))])) }) } : {}),
+    /* the Traits each hero wears, as the server projects them (the fixture's opts.traits), and the hunt's stance (a Trait is a step of the
+       Danger scale's pipeline, amount.js stepsOn: it plays only on a hunt with one) */
+    ...(o.traits ? { traits: (role) => o.traits(role) } : {}),
+    ...(o.options ? { options: o.options } : {}),
     onWindow: (out) => {
       for (const p of out.members) if (p.hunt && p.hunt.unit_id) ids.add(p.hunt.unit_id);
       for (const e of out.events || []) events.push(e);
@@ -145,6 +155,41 @@ const cases = {
     if (b.acc !== a.acc || b.maxHit !== a.maxHit) return 'a +Defense piece moved the blow';
     return null;
   },
+  'trait': (P, X) => {
+    const { CH, GS, TW } = X;
+    const famTrait = {};
+    let n = 0;
+    for (const k of CH.CHEST_KEYS) {
+      const rank = GS.maxRankAt(TW.towerLevelAt(k.from));
+      if (!(rank >= 1)) return k.id + '\'s first landing, floor ' + k.from + ', rolls no Trait rank';
+      for (const [fam, id] of Object.entries(k.weapons)) {
+        const fx = GS.fixedTraitsOf(id);
+        if (fx.length !== 1) return id + ' carries ' + fx.length + ' Traits, not one';
+        const [{ id: tid, rank: r }] = fx;
+        if (!GS.TRAITS[tid] || GS.TRAITS[tid].slot !== 'weapon') return id + '\'s ' + tid + ' is no weapon Trait';
+        if ((famTrait[fam] ||= tid) !== tid) return id + ' carries ' + tid + ', the other ' + fam + ' weapons ' + famTrait[fam];
+        if (r !== rank) return id + ' carries ' + tid + ' at rank ' + r + ', its key\'s first landing rolls rank ' + rank;
+        n++;
+      }
+    }
+    if (n !== 28) return n + ' tower weapons carry a Trait, not 28';
+    /* the settle: the same four, the same dice, with and without the Traits; the events agree (a Trait's own mark `tr` aside) until a blow
+       a worn Trait held on, which lands harder */
+    const roles = ['tank', 'ranger', 'healer', 'mage'];
+    const fixed = (role) => GS.fixedTraitsOf(TOWER[role]);
+    const worn = new Set(roles.flatMap((r) => fixed(r).map((t) => t.id)));
+    /* Steady, from the held start (the Lab's own: the ground's reference step less the start margin) */
+    const stance = () => ({ risk: 'steady', danger: Math.max(0, X.DG.DANGER_GROUNDS[WARRENS].refStep - X.DG.DANGER.startMargin) });
+    const a = play(P, X, roles, { weapon: (r) => TOWER[r], traits: fixed, options: stance });
+    const b = play(P, X, roles, { weapon: (r) => TOWER[r], options: stance });
+    const bare = (e) => { const { tr, ...rest } = e || {}; void tr; return JSON.stringify(rest); };
+    const i = a.events.findIndex((e, j) => bare(e) !== bare(b.events[j]));
+    if (i < 0) return 'the Silver four\'s Traits never moved a blow on the Warrens';
+    const ea = a.events[i], eb = b.events[i] || {};
+    const held = typeof ea.tr === 'string' && ea.tr ? ea.tr.split(',') : [];
+    if (ea.type !== 'dmg' || !held.some((t) => worn.has(t)) || !(ea.amount > eb.amount)) return 'the four first parted on ' + JSON.stringify([ea, eb]);
+    return null;
+  },
 };
 
 const mutants = [
@@ -161,6 +206,15 @@ const mutants = [
     'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);', 'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k) + ((m.skillPlus || {})[k] || 0);']] },
   { name: 'a +Defense piece never reaches the to-hit roll', case: 'defense', edits: [['src/core/member.js',
     "(Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)", '(Number(levelsOf(state.skills).defense) || 1) + (Number(c.eq.guardB) || 0)']] },
+  /* THE TOWER'S TRAIT drifting back: a weapon that lost its Trait, a rank that slipped, a family split, the projection that reads none */
+  { name: 'a Tower weapon is its twin again (no Trait)', case: 'trait', edits: [['src/data/traits.js', 'lamplighters_wand: 1, chandlers_wand: 2, ', 'lamplighters_wand: 1, ']] },
+  { name: 'a Gold weapon\'s Trait slips a rank', case: 'trait', edits: [['src/data/traits.js', 'sextons_wand: 3', 'sextons_wand: 2']] },
+  { name: 'a family carries two Traits', case: 'trait', edits: [['src/data/traits.js', 'vigil_bow: 3, steeplejacks_bow: 3', 'vigil_bow: 3'],
+    ['src/data/traits.js', 'westwood_hatchets: 1,', 'westwood_hatchets: 1, steeplejacks_bow: 3,']] },
+  { name: 'the server\'s projection drops a named piece\'s Trait', case: 'trait', edits: [['src/data/gear-steps.js',
+    "(typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS)", 'NO_TRAITS']] },
+  { name: 'the settle never plays a worn Trait', case: 'trait', edits: [['src/core/hunt/trait-rules.js',
+    '  if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length)) u.traitRules = r;', '  if (false) u.traitRules = r;']] },
 ];
 
 const R = makeReport('hunt-core/tower-weapons-play');
@@ -168,6 +222,7 @@ const load = async (root) => {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   return { P: await loadPlay(root), X: { C: await imp('src/core/combat.js'), MB: await imp('src/core/member.js'), XP: await imp('src/core/xp.js'),
     CH: await imp('src/data/chests.js'), GT: await imp('src/data/gear-tiers.js'), G: await imp('src/data/hunt-grounds.js'),
+    GS: await imp('src/data/gear-steps.js'), TW: await imp('src/data/tower.js'), DG: await imp('src/data/danger.js'),
     ITEMS: (await imp('src/data/items.js')).ITEMS, MONSTERS: (await imp('src/data/monsters.js')).MONSTERS } };
 };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;

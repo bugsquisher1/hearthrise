@@ -351,9 +351,10 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('sewer_bars', t('coach.sewer_bars_title'), t('coach.sewer_bars_any'),
     'strip', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(180), hooks: ['.char-tab[data-slot="{other}"]'] }),
   /* WHO THE MONSTERS GO AFTER (Tyler 2026-12-06: "mobs are always going after the healer, players need to understand WHY"): no threat meter
-     (targeting.js), a shooter on the farthest hero (shooters.js), so the healer at Distance 5 is the kobolds' mark. The options, on the real controls. */
+     (targeting.js), a shooter on the farthest hero (shooters.js), so the healer at Distance 5 is the kobolds' mark. The options, on the real controls.
+     It names the Sewer's kobolds, so it speaks in the Sewer only (QA mid 12-11: a first fall back in Wickstead raised it, with no kobold there). */
   step('sewer_aggro', t('coach.sewer_aggro_title'), t('coach.sewer_aggro'),
-    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'fell_back' }), hooks: ['[data-coach-hook="distance"]'] }),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [...AT_MOMENT({ kind: 'fell_back' }), { kind: 'in_hunt', hunt: SEWER }], hooks: ['[data-coach-hook="distance"]'] }),
   /* the per-hour rows wait 10 minutes (hud.an_later), so the card does too: it speaks once the numbers it names are on screen */
   step('sewer_analyzer', t('coach.sewer_analyzer_title'), t('coach.sewer_analyzer'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),

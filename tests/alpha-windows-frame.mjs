@@ -565,8 +565,11 @@ async function checks(overrides, shots, opts) {
         if (!up) fails.push('AW-93 the 667x340 screen did not mount');
         else if (!(await openWin(page, 'm', 'market'))) fails.push('AW-93 the M key did not open market at 667x340');
         else {
+          /* the empty invite is waited for, not read once after a fixed 400 ms (QA mid 12-11: red under a busy PC, exit 0 alone); the 400 ms
+             after it is the window-fit trim pass's, before CLIPPED measures */
+          const empty = await page.waitForSelector('[data-hs-win="market"] .hw-mk-invite.is-on', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
           await page.waitForTimeout(400);
-          if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="market"] .hw-mk-invite.is-on')))) fails.push('AW-93 CONTROL: the 667x340 Market is not the empty one');
+          if (!empty) fails.push('AW-93 CONTROL: the 667x340 Market is not the empty one');
           const lost = await page.evaluate(CLIPPED, 'market');
           if (lost.length) fails.push('AW-93 at 667x340 the empty market opens cut off: ' + lost.slice(0, 3).join(' | '));
           if (shots) await shot(page, 'whole-667x340-market');

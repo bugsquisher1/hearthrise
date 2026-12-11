@@ -5,6 +5,8 @@
 //   traitWords(p)         each Trait's name and rank in Roman numerals, joined by " · "; '' for a Signature (the piece is its rule). The
 //                         names are the hunt view's own resolver's (src/render/source-names.js), so no screen file reads the Trait table
 //   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
+//                         Both take a piece or a PLAIN ITEM'S ID: a named piece that always carries a Trait (a Tower weapon, the Barrow-King's
+//                         Mantle: source-names.js itemTraits, the server's hr_piece_fixed) reads as one
 //   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1163-chest-signatures.sql: its
 //                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"
@@ -12,7 +14,7 @@
 //                         or the section's newest finds of its open hunt), each once (`told` by id)
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
-import { nameOf, traitRule } from '../render/source-names.js';
+import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { itemName } from './widgets/bits.js';
@@ -32,11 +34,13 @@ export const PIECE_NEWS_MS = 10 * 60 * 1000;
 
 export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
 export const standingWord = (p) => (p && STANDING.includes(p.rarity) ? t('item.rarity_' + p.rarity) : '');
+/* a piece's Traits, or a plain item's own (an item id) */
+const traitsOf = (p) => (typeof p === 'string' ? itemTraits(p) : p && p.traits ? p.traits : []);
 export function traitWords(p) {
-  return (p && p.traits ? p.traits : []).map((tr) => (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : '')).join(' · ');
+  return traitsOf(p).map((tr) => (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : '')).join(' · ');
 }
 export function traitRules(p) {
-  return (p && p.traits ? p.traits : []).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
+  return traitsOf(p).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
 /* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);

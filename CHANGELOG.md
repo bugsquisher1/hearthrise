@@ -5,6 +5,24 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.7 — 2026-12-11 (Solid Ground)
+
+**Solid ground.** Sheds, crates and barrels are solid now, so heroes and monsters walk around them. Many hunting grounds have new details to spot, and some tell a story. The camera stays on the map, so the Mill Cellar's edge no longer shows half a black screen.
+
+**Better moves.** Heroes swing and flinch in every direction, and monsters got their missing moves. A heavy blow shakes the screen, unless your device is set to reduce motion.
+
+**Storage counts.** Food and drink in Storage now count on your bar, in town and when you start a hunt. Your heroes who use the same food or drink share it evenly.
+
+**Town work and leaving.** A town job tells you what it took and where it came from. Leave now takes just one hero out of a party's hunt, and they're back in town in about five seconds.
+
+**Clearer tips.** The recruit tip comes first. Go on alone now walks you through town to your next ground. Got it hides a tip until your next Level. The kobold tip only shows in the Sewer.
+
+**Kill tasks.** The Thicket's tasks come in order, Pups first, then Gray Wolves, then Briarcoat Wolves. When one of your heroes takes a task, your other heroes in the party take it too. Take now picks a recruit's armor weight for them instead of getting stuck.
+
+**Wear upgrades everywhere.** With Wear upgrades on, your heroes put on their best gear before every hunt, from Hunts, the Tower or the Catacombs.
+
+**Smoother screens.** Town loads a little faster. The character sheet shows up at once, and switching heroes is smoother. When you set up a bar slot, the drink you picked now shows under Mana, not Heals. The Talent card goes away once you spend your point. Hero creation shows a plain figure until you pick a weapon.
+
 ## v0.3.6 — 2026-12-08 (A Clearer Start)
 
 **A quicker first hunt.** Your first kills in the Mill Cellar come a lot faster, and new heroes reach Level 5 at a steady pace.

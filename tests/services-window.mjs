@@ -30,6 +30,8 @@
 //         (lane/tp-im-steps, 2026-11-26): Temper on steps has its own verbs, and its tab is the client follow-up (HANDOFFS)
 //   SV-12 A PAID BLESSING ASKS FIRST (audit 2026-11-29b B-10): Bless and Bless all open a confirmation with the server's price; nothing is sent until it
 //   SV-13 TEMPER KEEPS ITS ROOM (qa-mid-1211 f): at 1440x900 the Temper section stands 12 px or more under Bless all
+//   SV-14 THE DAILY BLOCKS ARE WHOLE PRESSES (qa-phone-1211 b: Off, 1 and 2 were 39, 25 and 27 px wide at 922x423): each 40 px or more
+//         wide at the desk, 40 by 40 or more at 922x423
 //   SV-11 BLESS ALL (designer re-read 2026-11-11: three presses to bless again after every death): one press sends one hr_blessing_buy per
 //         missing tier, in order, each at the price the envelope its last purchase brought back quotes; no client total; the button goes
 //         once nothing is missing
@@ -98,8 +100,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   if (stopAtFirst) stopAtFirstRed(fails);   // a mutant needs ONE red rule (tests/_mutant-verdict.mjs)
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (sections, phone) => {
-    const ctx = await browser.newContext(phone ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+  /* `phone`: a phone's viewport ({ width, height }, a touch screen), else the desk's 1440x900 */
+  const open = async (sections, phone = null) => {
+    const ctx = await browser.newContext(phone ? { viewport: phone, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     const errors = [];
@@ -208,6 +211,25 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await tv.ctx.close();
     }
+    { // SV-14
+      /* THE DAILY BLOCKS ARE WHOLE PRESSES (qa-phone-1211 b: at 922x423 "Blocks to buy daily" Off, 1 and 2 were 39, 25 and 27 px wide side
+         by side, on a setting that buys a 2 h block every day): each shown press 40 px or more wide at the desk, 40 by 40 or more at 922x423 */
+      const rule = clone(SECTIONS);
+      rule.time_blocks.hunt.auto = null;
+      for (const phone of [null, { width: 922, height: 423 }]) {
+        const at = phone ? '922x423' : '1440x900';
+        const rv = await open(clone(rule), phone);
+        if (!rv.opened) fails.push('SV-14 the Services tab did not open at ' + at);
+        else {
+          const shown = await wait(rv.page, () => { const l = document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule'); return !!l && !l.hidden; }, null, 4000);
+          const segs = await rv.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="shop"] [data-pane="services"] .hw-time-rule .hh-seg'))
+            .filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return [b.textContent, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }));
+          const small = segs.filter(([, w, h]) => w < 40 || (phone && h < 40));
+          if (!shown || segs.map((x) => x[0]).join(' ') !== 'Off 1 2' || small.length) fails.push('SV-14 the daily block presses at ' + at + ' read ' + JSON.stringify(segs) + (shown ? '' : ' (not shown)'));
+        }
+        await rv.ctx.close();
+      }
+    }
     {
       const { ctx, page, opened } = await open({});
       if (!opened) fails.push('SV-5 the Services tab did not open without the sections');
@@ -236,6 +258,8 @@ const MUTANTS = [
   ['Bless all buys one tier (SV-11)', 'src/shell/bless-all.js', '    r = got;\n', '    return got;\n'],
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
   ['the Temper head sits on Bless all again (SV-13)', 'src/styles/windows.css', '.hw-services > .hw-temper-host { margin-top: 12px; }\n', ''],
+  ['the daily block presses are slivers again (SV-14)', 'src/styles/windows.css', '.hw-time-rule .hh-seg { min-width: 40px; }\n', ''],
+  ['the daily block presses stand 30 px tall on a phone (SV-14)', 'src/styles/windows.css', '  .hw-time-rule .hh-seg { min-height: 40px; }\n', ''],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',
     "text(root.querySelector(':scope > .hh-intent-msg'), st.sc.msgAt", "text(root.querySelector('.hh-intent-msg'), st.sc.msgAt"],
   ['the reader invents a quote', 'src/session/item-sections.js', '  const q = isObj(all) ? all.hunt : null;\n', "  const q = isObj(all) ? all.hunt : { available: true, bought: 0, per_day: 2, price: 1, block_ms: 60000 };\n"],

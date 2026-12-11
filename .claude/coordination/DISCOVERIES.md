@@ -4390,6 +4390,9 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   wide side by side, on a setting that buys a 2 h block every day (owner: lane/away-card-reads, Services styles). (c) P4: Tamsin's board
   at 922x423, "Level 5 · 0.25–0.5 h (0.25 h party)" (.ht-row-lvl, nowrap, x 535 to 716) runs under the reward box (x 708 to 740)
   (owner: lane/tally-own-take). (d) "Bless all" touching the Temper head is qa-mid (f), seen at 922x423 too.
+  (b) and (d) FIXED 2026-12-11 (art-director, lane/away-card-reads): the daily block presses are 44, 40 and 40 px wide (30 tall at the
+  desk, 40 at 922x423; services-window SV-14, 2 mutants); the same rule styles the Work window's line (not shot); Temper stands 12 px under Bless all at
+  922x423 (shot 40-services-phone-after; SV-13 holds it at 1440x900).
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): small reads and presses, P4.** Presses under 40 px, measured at 922x423 with a mouse: Town
   and Home 56x30, DPS and HPS 97x30, the Party panel's Remove 47x35, "The rest hunt on" 84x38, "All come home" 78x38, Leave party 86x30
   and Disband 69x30, Analyzer rows 30, a hunt's enemy links 98x23, the Book's links 28, Chat's link buttons 32, the summary's Back in town

@@ -103,6 +103,12 @@
 .hw-plancopy-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 /* The Services tab's stamina quote: the tab's 8 px rhythm under its stamina line, not a bare paragraph's 16 px (visual pass 2). */
 .hw-stam-quote { margin: 0 0 8px; font-size: var(--t-small); color: var(--ink); }
+/* "Blocks to buy daily" (time-rule-pane.js, Services and Work): each count a whole press, never a sliver beside its word (qa-phone-1211 b:
+   Off, 1 and 2 were 39, 25 and 27 px wide at 922x423, on a setting that buys a 2 h block every day); 40 px tall where a finger presses */
+.hw-time-rule .hh-seg { min-width: 40px; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .hw-time-rule .hh-seg { min-height: 40px; }
+}
 /* Its well and gold bar are the Forged Steel confirmation's (shell.css). */
 .hw-confirm, .hw-plancopy-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
 .hw-confirm.is-on, .hw-plancopy-confirm.is-on { display: block; }

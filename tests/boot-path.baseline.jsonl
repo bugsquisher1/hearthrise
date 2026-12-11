@@ -233,3 +233,4 @@
 {"id":"d1e5ccca","on":"2026-12-11","move":{"town":{"gzipBytes":361}},"why":"art-gen-1210b decals p2"}
 {"id":"2d8ede18","on":"2026-12-11","move":{"town":{"gzipBytes":361}},"why":"lane/art-gen-1210b: 45 ground decal rows in nine dressing files and their region-kit ids (p2)"}
 {"id":"866fd946","on":"2026-12-11","move":{"sign-in":{"gzipBytes":-3},"town":{"gzipBytes":-317}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -3; town gzipBytes -317"}
+{"id":"7bcd279a","on":"2026-12-11","move":{"town":{"gzipBytes":425}},"why":"lane/d-tower-chests: the 28 Tower weapons' fixed Traits (src/data/traits.js fixedOn) and the readers that name them on the item card, the paper doll, the chest's loot line and the key's tip (+0.4 KB gzip to the town stage)"}

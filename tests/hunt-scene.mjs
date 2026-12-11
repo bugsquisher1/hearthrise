@@ -609,6 +609,11 @@ async function rules(M) {
     const D = S0 + 1000;
     const ring = facings(await fight([[13, 9, S0 - 1000]], [[14, 9, S0 - 1000]], [blow('d:1', D, 1, 101), blow('d:2', D, 1, 106)], [[106, 13, 10]]), D - 300, D + 300, ['attack']);
     ok('SC-35', ring.length === 1 && ring[0] === 'e/null', 'a strike on the rats east and south of the tank at once must face the first (east) from its first frame to its last, drew ' + JSON.stringify(ring));
+    /* the swing it wound up as: a basic blow on the east rat and a skill on the south one land at once; the skill's longer wind-up
+       started first, so the clip is the skill's, facing south, to its last frame */
+    const skill = Object.assign(blow('e:2', D, 1, 106), { ability: 'power_strike' });
+    const mixed = facings(await fight([[13, 9, S0 - 1000]], [[14, 9, S0 - 1000]], [blow('e:1', D, 1, 101), skill], [[106, 13, 10]]), D - 600, D + 300, ['attack']);
+    ok('SC-35', mixed.length === 1 && mixed[0] === 's/null', 'a basic blow east and a skill south at once must play the skill it wound up as, facing south, to its last frame, drew ' + JSON.stringify(mixed));
   }
 
   { // SC-30 (lane/combat-actions, Tyler 12-07): a heal sized to the heal, and the archer looses with the bow raised
@@ -1174,7 +1179,8 @@ const MUTANTS = [
   ['a swing turns with its own next step (SC-35)', 'src/hunt-view/scene.js', 'const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);', 'const stood = p.moving ? p : null;'],
   ['a swing faces where its foe stood at its wind-up, not where its blow lands (SC-35)', 'src/hunt-view/clip-hook.js', 'if (act) return act.at;', 'if (act) return act.w.start;'],
   ['a flinch turns with a foe that walks (SC-35)', 'src/hunt-view/clip-hook.js', 'return c && now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'return null;'],
-  ['a strike on two foes at once turns to the last one at its blow (SC-35)', 'src/hunt-view/clip-hook.js', 'if (u !== null && (swung.get(u) || {}).at !== at) swung.set(', 'if (u !== null) swung.set('],
+  ['a strike on two foes at once turns to the last one at its blow (SC-35)', 'src/hunt-view/clip-hook.js', 'if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);', 'swung.set(u, [x]);'],
+  ['a strike on two foes at once keeps its first blow, not the swing it wound up as (SC-35)', 'src/hunt-view/clip-hook.js', 'if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);', 'if (!s || s[0].at !== at) swung.set(u, [x]);'],
   ['a flinch holds its facing past its last frame (SC-35)', 'src/hunt-view/clip-hook.js','now < h.at + spanOf(book, id, c, \'hit\') ? h.at : null;', 'true ? h.at : null;'],
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
   ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],

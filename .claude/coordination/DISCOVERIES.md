@@ -4275,7 +4275,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   start. A swing, cast or skill faces its foe where its blow lands, from the tile it struck from; a flinch keeps the facing it was
   struck in (clip-hook.js H7 heldAt, scene.js S14). Latched at the window start, a rat stepping across the line during the wind-up
   drew the strike frame 45 degrees off its own spark. Not latched: the knight's guard (a held stance; it keeps the shield on its foe
-  like an idle), walks and idles. Death was already latched (S6). SC-35 is red on the base in all three cases, 5 mutants.
+  like an idle), walks and idles. Death was already latched (S6). SC-35 is red on the base in all three cases, 5 mutants. Found in the pane (Thicket, per-frame draw log): a second cause of the same turn, a ring (Turning Cut) hitting two wolves at once turned to the last one at its strike frame, 3 of 52 skills in 90 s. Fixed in the same lane (H7: a strike keeps its first foe), SC-35 ring case red without it, 1 mutant.
 - **2026-12-11 systems-engineer: every shipped combatant now has a flinch within one 45 degree step of every facing.** P4, info. The
   recoil (clip-hook.js H2, ART_DIRECTION §11) plays for no shipped sprite and stays for new art. SC-15 proves it on a rat whose north
   three flinches are taken out (tests/hunt-scene.mjs withoutFlinch), so the rule holds whatever the atlas draws next.

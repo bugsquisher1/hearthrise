@@ -72,7 +72,7 @@ function spanOf(book, id, clip, name) {
  */
 export function createClipHook(o) {
   const { book } = o, tl = o.timeline;
-  const swung = new Map();     // unit -> { t, at }: its last blow PLAYED (client ms of the blow)
+  const swung = new Map();     // unit -> [{ t, at, seq }]: the blows of its last strike PLAYED (client ms of the blow; a ring's every foe)
   const faced = new Map();     // unit -> { t, at }: the last unit it acted on, a friend it healed too (what it faces)
   const struck = new Map();    // unit -> { at, dx, dy }: the last blow that landed on it
   let ahead = new Map();       // unit -> [{ t, at }]: its blows still queued within leadCapMs (this frame's look)
@@ -111,8 +111,10 @@ export function createClipHook(o) {
       if (!ev || !Number.isInteger(ev.u) || !Number.isInteger(ev.t) || ev.u === ev.t) return;
       if (ev.type === 'dmg' || ev.type === 'miss' || ev.type === 'cast') faced.set(ev.u, { t: ev.t, at });
       const u = swingerOf(ev, o.foes);
-      /* H7: the blows of one strike share its instant (a ring's every foe): its swing keeps the first one's foe, the one it wound up at */
-      if (u !== null && (swung.get(u) || {}).at !== at) swung.set(u, { t: ev.t, at, seq: seqOf(u, ev) });
+      if (u === null) return;
+      /* H7: the blows of one strike share its instant (a ring's every foe): all of them stay, so it plays the swing it wound up as */
+      const s = swung.get(u), x = { t: ev.t, at, seq: seqOf(u, ev) };
+      if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);
     },
     /** A blow landed on `u` at client time `at`, coming from (dx, dy) (whole art px away from the blow). */
     hit(u, at, dx, dy) { struck.set(u, { at, dx, dy }); },
@@ -140,10 +142,7 @@ export function createClipHook(o) {
      * (H3), with its window; else null. `last` is the unit's last played blow (what a standing unit faces).
      */
     swingAt(u, id, now) {
-      const list = [];
-      const s = swung.get(u);
-      if (s) list.push(s);
-      for (const x of ahead.get(u) || []) list.push(x);
+      const list = (swung.get(u) || []).concat(ahead.get(u) || []);
       let best = null;
       for (const x of list) {
         const w = windowOf(id, x);

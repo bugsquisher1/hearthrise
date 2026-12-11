@@ -2166,6 +2166,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "visual-alive-1211 screen kick (+0.3 KB) merged onto d-reread-1211's raise"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800815,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "a pinned drink's own Mana head and the Alerts boxes' screen-reader names (blind QA 2026-12-11)"
       }
     ]
   }

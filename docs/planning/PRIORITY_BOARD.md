@@ -33,6 +33,28 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-11 Gold is worth earning: the goal line walks the bands (game-designer, lane/gold-economy, on 82969ec084): RULED and BUILT (client only, no price moved, no migration)
+
+**How it plays.** The Shop's "For your gold" opens with two rows. **Next buy** is what the purse should buy now. **Saving for** is the next thing it cannot buy yet, with "Need N more". At Level 7 with 21,590 it reads "Next buy: Iron Warhammer (21,000 gp, Level 10)" and "Saving for: House (26,000 gp)". On day two with 341,000 it no longer says a 3,000 gp bag rung: it names the dummy's skill or a Cellar rung, and saves for the Manor. By week two, with a full House, it saves for the hero's Ember Glow and the hall's next work. A Key Ring is named the day a key lands in the bag.
+
+**What was wrong (measured).** Not too few sinks: too few the player meets. Priced from `src/data` on this set: the House's eight rooms hold about 8.0M of rungs (Kitchen 940k, Forge 1.27M, Library 1.03M, Garden 820k, Trophy 556k, Cellar 1.53M, Workshop 1.27M, Shrine 538k), the deeds 26k / 270k / 440k, the dummy 150k to 600k a skill (1.4M), the Key Ring 25k a hero, the Ember Glow 150 h of a hero's wage (2.01M at 10, 2.27M at 40) and Steel 300 h, the hall's works 40 h x 1.25^n of the top hero's wage (536k at 10, 604k at 40). The playtests met none of the dear ones: critic 2026-12-11 saw "Leather Gloves (120 gp)" at 341,023; the bot bought 9 of 109; QA 13 sat on 4.7M with no House. The causes, in `src/shell/next-buy.js`: (1) the line named the CHEAPEST covered rung, so a big purse read a 3,000 gp bag rung (the reward that doesn't matter); (2) it named one row, so nothing past the purse was ever a goal while anything was covered; (3) the glow, the works and the Key Ring were not on the shelf at all.
+
+**The rule.** (1) **Small change never holds the line:** a covered rung under a twentieth of the purse is passed over while a dearer covered rung exists (`SMALL_CHANGE = 20`); it is still bought where it lives. (2) **Saving for:** the Shop's goal line adds the cheapest rung on the whole shelf the purse does not cover, with "Need N more" (`shopGoals`, row kind `save`), unless the Next buy row is already that goal. (3) **The shelf reaches the late sinks:** the hero's next weapon glow tier (Show opens the Character window's Outfit tab), the hall's next work once the hall is complete (`open`), and the Key Ring while a key sits in the bag. Back in town stays one buy. Every price, gate and purse is the server's section; Show only opens the window where the server prices it again.
+
+**The bands, as the line now reads them** (prices from `src/data` on this set; purses measured: critic 2026-12-11 first day, bot run 4, QA 13; pay: a four nets about 30,000 gp an hour of hunting, bot run 4 coin less store bill 7,084 to 8,556 a head, so about 300,000 a 10 h day):
+
+| Band | Purse | Next buy | Saving for | Time to save at a four's pay |
+|---|---|---|---|---|
+| Hour, Level 7 | 21,590 | the armory weapon, 21,000 | House 26,000 | under 15 min |
+| Day 1, Level 11 | about 175,000 | a room's first rung (Garden 13,000 to Forge 72,000, with goods), the dummy 150,000 | Farmstead 270,000 | about 3 h |
+| Day 2, Level 15 | 341,000 | dummy 150,000, Farmstead 270,000, Cellar 78,000 to 160,000 | Manor 440,000, then the dummy's second skill | 1 to 3 h |
+| Week 1, Level 20 to 40 | 500,000 to 2.4M | room rungs 110,000 to 490,000, dummy to 600,000, Manor | the next rung (410,000 to 730,000), then the Ember Glow 2.1M a hero | 3 h to 1 day |
+| Week 2 on | | the glow a hero, the hall's works from 540,000 rising 1.25x, the Keep, Temper from 40 | the next glow or work | about 1 day each |
+
+**Ledger.** No price, gate or rung moved, so EL-SINK and EL-WEEK read as before (the ledger already assumes a plan that buys the cheapest next look, work or glow, 12-targets 9.5): this lane makes the screen offer what the ledger assumed the player buys.
+
+**Not here, ranked plan.** (1) **A steel armory at 30** stays unruled: Tyler 2026-11-18 puts paying for power in Temper and its kin from Steel, so the next power sink is Temper at 40, already on the shelf's Services; read again after the grounds-pacing lane moves the Warrens (fit bar D1). (2) **Hours to save on the row** ("about 3 h"): needs the server's per-ground gold estimate (board backlog "Estimated gold an hour on each ground"). (3) **More looks for gold** (outfits, dyes past the hero colors): blocked on art; premium outfits are a money call, never sold for gold here. (4) The Arms Master's training items (250,000 / 450,000) stay off the shelf: a repeat buy, not a goal.
+
 ### 2026-12-11 What gold buys: the Shop's armory, and Next buy saves for it (game-designer, lane/gold-sink, on set/v0.3.8): RULED and BUILT, `1206` STAGED, Security S-98
 
 **How it plays.** At Level 7 your club has about 21,000 gold and the Shop's "For your gold" line and the end card read "Next buy: Iron Warhammer (21,000 gp, Level 10)". You buy it, or save the last of it, and put it on at 10. Each of your three recruits wants their own (sword, bow, staff or crossbow), so the first day's purse has a real buy at every hero. After the weapons the same line walks on to the House (26,000), the rooms, then on day two the Farmstead and a bought hunting block. At the Glade (20) the plain twin drops free and a Rare or a Tower weapon with a Trait beats it.

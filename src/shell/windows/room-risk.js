@@ -3,7 +3,8 @@
 // (./boss-call-pane.js, ./boss-hall-pane.js): Careful, Steady, Bold, the pick remembered per room by the server (session/room-risk.js), and what
 // it means over it (../room-death.js: "Falls back under 25% health (tank 17.5%) · No deaths", or what a death takes on Bold).
 //
-//   riskHtml(press)                 the panel's death lines, then the pick and its press in one row (built once)
+//   riskHtml(press, label)          the panel's death lines, then the pick (named `label`: the room's, never the ground's bare Risk) and its
+//                                   press in one row (built once)
 //   patchRisk(box, ctx, o)          { room: the room's hunt, sc, party, now, off }: draws the pick and the lines, answers { risk, lines, safe }; a
 //                                   member of a party picks nothing (its leader's Risk plays) and reads whose it is
 //   riskPress(action, el, hall)     is it this panel's pick that was pressed?
@@ -26,9 +27,10 @@ import { roomDeathLines } from '../room-death.js';
 const stanceName = (id) => t('hunts.stance_' + id);
 
 /** The lines, then one row: the pick with its name beside it and the panel's `press`, so the hall's head, its food line and its press stand in view
-    together on a 423 px phone (PH-32). */
-export function riskHtml(press) {
-  return '<ul class="hw-before hw-room-die"></ul><div class="hw-room-row"><div class="hw-room-risk"><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '"><b class="hw-risk-l">' + t('hunts.head_stance') + '</b><span class="hh-segs">'
+    together on a 423 px phone (PH-32). `label`: the ROOM's name for its pick ("Hall risk"), so it never reads as the ground's own Risk under Enter
+    (fast-forward round 3, pass H: two rows both called Risk, and Bold pressed on the hall's left the ground on Steady). */
+export function riskHtml(press, label = t('hunts.head_stance')) {
+  return '<ul class="hw-before hw-room-die"></ul><div class="hw-room-row"><div class="hw-room-risk"><span class="hw-tiers is-on" role="group" aria-label="' + label + '"><b class="hw-risk-l">' + label + '</b><span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="room-risk" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
     + '</span></span><p class="hw-stance-note" role="status"></p></div>' + press + '</div>';
 }

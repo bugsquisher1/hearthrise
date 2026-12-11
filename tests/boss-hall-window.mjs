@@ -21,6 +21,7 @@
 //   BH-6  THE DAILY PRIZE: one label line (claimed today and the wait on the server's clock, or available, and the party's count); nothing with
 //         no word from the server; the confirm says the key is still used when nobody walking in can take today's
 //   BH-8  THE FIRST WIN'S TABLE IS THIS HERO'S (lane/ff-round3): a tank's sure roll reads its own pieces' shares, another way's piece 0%
+//   BH-9  THE HALL'S RISK PICK IS NAMED THE HALL'S ("Hall risk"), never the ground's bare Risk under Enter (lane/ff-round3)
 //   BH-4  THE NAMED ADD (piece 6): while his wave stands, the named add's name and HP, "Enraged" under his own line; a fallen one, or one
 //         before the wave, shows nothing
 //
@@ -114,7 +115,8 @@ async function checks(overrides) {
             alone: q('.hw-hall-note-alone').hidden ? null : q('.hw-hall-note-alone').textContent, a: q('.hw-hall-note-a').textContent, b: q('.hw-hall-note-b').textContent,
             go: q('[data-hs-act="hall-go"]').textContent, loot: Array.from(det.querySelectorAll('.hw-hall-loot li'), (li) => li.textContent).join('|'),
             lootNote: q('.hw-hall-note-loot').hidden ? null : q('.hw-hall-note-loot').textContent,
-            tableHead: q('.hw-hall-table').hidden ? null : q('.hw-hall-table summary').textContent, table: Array.from(det.querySelectorAll('.hw-hall-drops li'), (li) => li.textContent) });
+            tableHead: q('.hw-hall-table').hidden ? null : q('.hw-hall-table summary').textContent, table: Array.from(det.querySelectorAll('.hw-hall-drops li'), (li) => li.textContent),
+            riskLabel: q('.hw-risk-l') ? q('.hw-risk-l').textContent : null, riskGroup: q('.hw-room-risk [role="group"]') ? q('.hw-room-risk [role="group"]').getAttribute('aria-label') : null });
           return { det, ctx, vv, read, h };
         };
         const leader = { id: 'p', isLeader: true, seats: [{ seat: 0 }, { seat: 1 }] }, member = { id: 'p', isLeader: false, seats: [{ seat: 0 }, { seat: 1 }] };
@@ -309,6 +311,9 @@ async function checks(overrides) {
     const ktank = r.krellTable.tank;
     if (ktank.length !== 16 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[14]) || !/: 3%$/.test(ktank[14])
       || r.krellTable.tankLater.join('|') !== r.krellTable.plain.join('|') || r.krellTable.page.tank.table.join('|') !== ktank.join('|')) fails.push('BH-8 a Level 100 tank\'s first-win table reads ' + JSON.stringify(ktank));
+    /* BH-9 (lane/ff-round3, pass H: Krell's Hold showed two rows both called Risk, the hall's first, and Bold pressed there left the ground on Steady):
+       the hall's pick is named the hall's, never the ground's bare Risk under Enter */
+    if (pn.one.riskLabel !== 'Hall risk' || pn.one.riskGroup !== 'Hall risk') fails.push('BH-9 the hall\'s Risk pick is named ' + JSON.stringify([pn.one.riskLabel, pn.one.riskGroup]));
     const kp = r.krellTable.page;
     if (kp.ahead.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
     if (kp.behind.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
@@ -362,6 +367,7 @@ const MUTANTS = [
   { name: 'the table shows the first win\'s numbers as every day\'s', file: 'src/shell/windows/boss-hall-pane.js', from: 'const every = prizeSlices(rowsOf, false), sure', to: 'const every = prizeSlices(rowsOf, true), sure', want: /BH-7/ },
   /* BH-8 (lane/ff-round3): the first win's numbers are the hero's own fit */
   { name: 'the first win\'s table ignores the hero\'s way', file: 'src/shell/windows/boss-hall-pane.js', from: 'prizeSlices(rowsOf, true, first && hero ? prizeFitOf(rowsOf, hero) : null)', to: 'prizeSlices(rowsOf, true)', want: /BH-8/ },
+  { name: 'the hall\'s Risk pick reads as the ground\'s (pass H)', file: 'src/shell/windows/boss-hall-pane.js', from: 'data-hs-act="hall-warn"></button>\', t(\'hunts.hall_risk\'))', to: 'data-hs-act="hall-warn"></button>\')', want: /BH-9/ },
   { name: 'the page hands the table no hero', file: 'src/shell/windows/boss-hall-pane.js', from: 'const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });', to: 'const table = prizeLines(hall, !!st && st.first);', want: /BH-8|BH-7/ },
   { name: 'nobody is told the key is still used with no loot to take', file: 'src/shell/windows/boss-hall-pane.js', from: 'const none = !!st && st.left === 0;', to: 'const none = false;', want: /BH-6/ },
   { name: 'a party is told it walks in alone', file: 'src/shell/windows/boss-hall-pane.js', from: "prop(a, 'hidden', !alone);", to: "prop(a, 'hidden', false);", want: /BH-2|BH-1/ },

@@ -526,7 +526,13 @@ export function createCanvasBackend(o) {
     if (!hunt || reduceMotion()) { followAt = ft; return fv; }
     const cam = followCam(lastCam, fv.cam, ft - followAt, T);
     followAt = ft;
-    return cam === fv.cam ? fv : viewAt(cam, W / z, H / z, z, T, cleanInset(ins));
+    return kicked(cam === fv.cam ? fv : viewAt(cam, W / z, H / z, z, T, cleanInset(ins)), state.kick);
+  }
+  /* THE SCREEN'S KICK (hunt-view/combat-juice.js kickOf): the World's one copy to the screen moves whole art px (x z, so a
+     whole number of device px); the camera (lastCam) never moves with it, and a tile of overscan covers the edge it bares */
+  function kicked(fv, k) {
+    if (!k || (!k.x && !k.y)) return fv;
+    return Object.assign({}, fv, { plan: Object.assign({}, fv.plan, { dx: fv.plan.dx + k.x * z, dy: fv.plan.dy + k.y * z }) });
   }
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
      only after it has been wanted for ZOOM_HOLD_MS, under a short fade of the World (a cut, never a scale between steps) */

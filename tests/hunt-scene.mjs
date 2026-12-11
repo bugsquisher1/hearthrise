@@ -71,6 +71,7 @@
 //   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
+//   SC-34 THE SCREEN'S KICK (lane/visual-alive-1211): a heavy blow on or by the viewed hero jolts the World whole art px, then rests
 //   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): torch halos on the map's own lights, drips off a wall's foot, the
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
@@ -397,6 +398,28 @@ async function rules(M) {
       ok('SC-6', seen.has(want), 'a ' + weapon + "'s basic hit must draw " + want + ' on the rat, drew ' + JSON.stringify(Array.from(seen)));
       ok('SC-6', seen.has(bolt), 'a ' + weapon + "'s basic attack must fly " + bolt + ' to the rat, drew ' + JSON.stringify(Array.from(seen)));
     }
+  }
+
+  { // SC-34 (lane/visual-alive-1211, visual program #3 impact): a heavy blow on or by the viewed hero kicks the World whole art
+    // px and the kick dies out; a light blow kicks nothing
+    const body = envelope(7, S0);
+    body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 106, side: 'monster', kind: 'rat', x: 8, y: 11, hp: 30, hp_max: 30 }]);
+    body.hunt_track = body.hunt_track.concat([{ u: 106, x: 8, y: 11, atMs: S0 - 1000 }]);
+    body.hunt_events = body.hunt_events.concat([
+      { id: 'q:1', type: 'dmg', atMs: S0 + 1000, u: 1, t: 106, amount: 2, ability: 'basic', element: null },
+      { id: 'q:2', type: 'dmg', atMs: S0 + 3000, u: 1, t: 106, amount: 12, ability: 'basic', element: null }]);
+    const cs = session(M, { t: C0 }, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const kicks = (a, b) => { const out = []; for (let t = a; t <= b; t += 10) out.push(v.at(at(t)).kick || { x: 0, y: 0 }); return out; };
+    const light = kicks(S0 + 900, S0 + 1900), heavy = kicks(S0 + 2900, S0 + 3900), after = kicks(S0 + 4500, S0 + 4600);
+    const moved = (l) => l.filter((k) => k.x || k.y);
+    ok('SC-34', moved(light).length === 0, 'a light blow kicks nothing, drew ' + JSON.stringify(moved(light).slice(0, 3)));
+    ok('SC-34', moved(heavy).length > 0, 'a heavy blow by the viewed hero kicks the World');
+    ok('SC-34', heavy.every((k) => Number.isInteger(k.x) && Number.isInteger(k.y) && Math.abs(k.x) <= M.X.SCREEN_KICK.dealt && Math.abs(k.y) <= M.X.SCREEN_KICK.dealt), 'a dealt kick is whole art px within its size');
+    ok('SC-34', moved(after).length === 0, 'the kick dies out');
+    const K = M.CJ.kickOf, L = M.X.SCREEN_KICK.lifeMs, one = [{ at: 0, amp: 2 }];
+    ok('SC-34', K(one, 0).x === 2 && (K(one, L - 1).x || K(one, L - 1).y) && !K(one, L).x && !K(one, -1).x, 'kickOf: full at the landing, live to its last ms, none before or after');
   }
 
   { // SC-33 (lane/art-gen-1209-combat, visual program #3): the viewed hero's plain blow sparks by its worn weapon, its arrow flies
@@ -1146,6 +1169,7 @@ const MUTANTS = [
   ['a monster aims at its own guess (SC-30)', 'src/hunt-view/scene.js', '(u) => target.get(u) ?? (read.units.get(u) || {}).target', '() => 1'],
   ['a spear flies unturned (SC-30)', 'src/hunt-view/combat-juice.js', 'return h === null ? 0 : angle - h;', 'return angle;'],
   ['a death burst ignores the family (SC-30)', 'src/hunt-view/combat-juice.js', '|| (row && DEATH_FX.family[row.family])', ''],
+  ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
   ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', 'amount >= HIT_WEIGHT.heavyShare * hpMax', 'false'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],

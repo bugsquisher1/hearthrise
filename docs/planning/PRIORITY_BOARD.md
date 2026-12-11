@@ -33,6 +33,41 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-10 Post-batch re-read, sign-in to Level 10 (game-designer, lane/d-reread-1211, on set/v0.3.7 fe4dc4f70): PLAYED on the local world twice (a fresh club hero, Cellar to Level 5, Go on alone, Thicket to Level 10 in 3 h; the second walk pressed Got it on every card), two text rows BUILT, the rest handed off
+
+**What the walk showed.** Sign-in to Level 5 reads well: the hero lands hunting, Fights on its own, Talent point, Rats done, then the outgrown end card with Recruit your party as its gold press. Past it, the solo path is silent. Go on alone goes from the end card straight to Hunts and Enter, so the hero never stands in town, and every town card (Tamsin's wolves, Cook your catch, Sell junk, Decide once, Bless) is passed by. From Level 5 to 10 (2 h 45 min) the second walk met two cards (Depth, Food running low) and never Your recruits are ready, while the party panel showed three recruits waiting the whole time.
+
+| First-hour system | Ruling | Why |
+|---|---|---|
+| Hero creation | FIX | the preview shows a sword-and-shield knight while nothing is picked and Club says Good first hero |
+| Landing hunting in the Cellar | KEEP | a hunt in the first second, the first cards land on time |
+| Outgrown end card | FIX (built) | its tip said Hunts and a Recommended ground under a gold Recruit your party press |
+| Coach cards, party path | KEEP | the Sewer lessons and Send one to cook teach the game |
+| Coach cards, solo path | FIX | Go on alone skips town, so Tamsin, cooking and selling are never met |
+| Tamsin's tally | FIX | Take is town-only, so a solo hero misses the wolves and their pay |
+| Talents (Spend as suggested) | MERGE | the card and the toast say the same thing, and the Level 5 toast is still pinned at Level 10 |
+| Recruits | FIX | the three Recruit rows in the party panel can't be pressed, and the solo card never showed |
+| Depth and Risk | KEEP | one card, clear |
+| Food running low | FIX (built) | it named no place to cook |
+| Hunt analyzer | KEEP | |
+
+**Top 5 by first-hour value.**
+1. Go on alone stops in town first (systems-engineer, shell): the end card's row should open Hunts from town with the town cards live, or the Thicket's Hunts page should carry Tamsin's wolves card before Enter. The walk lost Tamsin's pay and never learned cooking.
+2. The outgrown tip agrees with the gold press. BUILT: `away.next_outgrown` reads "Tip: take a party to the Sewer" (the only ground with `endsAtLevel` is the Cellar at 5, the recruits' Level, and the Sewer opens at 5).
+3. The recruits get a press while hunting solo (systems-engineer): make the party panel's Recruit rows open All characters, and find why `more_heroes` never ranked in 2 h 45 min.
+4. The food card names where to cook. BUILT: `coach.first_eat` reads "Cook more {item} in town · Work → Jobs".
+5. One message per Talent point, and toasts clear on the next Level (art-director: the card and toast merge).
+
+**Walk-through of the two built rows (real data).**
+| Step | Holds / can reach from steps before plus the kit | Doable |
+|---|---|---|
+| Cellar ends at Level 5 (`hunt-grounds.js` `endsAtLevel: 5`) | Level 5, recruits ready (end card showed "3 recruits ready") | yes |
+| Tip: take a party to the Sewer | Recruit your party press on the same card, The Sewer (`millrace_sewer`) Levels 5-19, In range on Hunts | yes |
+| Food running low, hunting | kit `shrimp: 292` raw and `cooked_shrimp: 150` (`start-kit.js`) | yes |
+| Cook more Cooked Shrimp in town · Work → Jobs | Leave hunt, Work icon, Jobs, Cook Shrimp (`meal_b0`, `trades.js` KIT_RECIPES) | yes |
+
+Tests: `tests/shell-core.mjs` (new: an outgrown end points at the party), `tests/hunt-core/sewer.mjs` (the food card's words).
+
 ### 2026-11-20 Levels 7-9 re-cut for the new player as played (game-designer, lane/c-levels-7-9; balance plan row L05, Tyler ruled 27-2 "recommended"; recalibrated on the plan audit's B2, then the designer's 6-hour route): BUILT, MEASURED on the real engine, PLAYED on the local world, guards red on the old curve, one staged curve file
 **Which hero.** The first cut was sized on `life.mjs --policy idle`, whose hero walks to Wickstead at Level 8. The plan audit (`31-plan-audit.md` B2) showed that isn't the hero a new player is. The retention dive's blind play stayed in the Thicket with Wickstead open, and the real light player P3 pressed Hunt again six times. A hunt runs until stamina ends, and Hunt again repeats the ground. `life.mjs --policy new` plays that hero: the start kit and start bar, the Cellar until it ends, then the end card's ground (the Thicket) with Hunt again. **Calibrated:** at Levels 8 and 9 it earns 19,300 and 20,100 Level XP an hour. The dive read 17,200 on the analyzer's no-bonus line, which is 19,800 with the solo bonus every lone hero gets (`party-class-xp.js` SOLO_XP_PM 1150). So Levels 8 and 9 take 3.53 and 4.16 h against the dive's 3.4 and 4.2, and Level 10 comes at 10.6 h against the dive's "about 11". That's within 4%. The production read (`10-real-players.md` §2) has 12 heroes at Level 10 in 5.6 h median, but they are the two heavy players' heroes, partied. P3's Level 9 at 12 h was played when the Cellar still held a hero for 6 hours (THIN, one person, not today's game).
 

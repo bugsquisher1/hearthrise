@@ -33,7 +33,7 @@ const BOTTOM_BAR = 'bc';
 const HUNT_BAR = 'hunt-topbar';
 /* The Party panel's head and pads, a seat of four lines with its gap, the party's rule and presses under the seats (hunt.css .hp-*). */
 const PARTY_FRAME_PX = 54, SEAT_PX = 105, SEAT_TIGHT_PX = 58, PARTY_FOOT_PX = 110;
-/* On a phone the analyzer ends this far over the action bar (hunt.css's phone cap, 100vh - 219px under a 103 px hunt bar foot) */
+/* On a phone a panel stacked under the hunt bar ends this far over the action bar, or over the World's foot (an overBar row) */
 const PHONE_BAR_GAP = 2;
 /* The least room the hunt's coach card docks into (its title, three lines and its foot), and a tip's width (shell.css .hs-pointer) when the
    card's own is not measured (the block offer stands wider). */
@@ -146,7 +146,9 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
          at 667x375 the room left was under the analyzer's 120 px floor, so the floor stepped it down below the bar, off the screen
          (lane/a-training-leftovers). Its floor yields to this room on a phone (shell.js paintWidgets). The Party panel and the rest
          keep no room here (HR-8). */
-      if (phone && stackedUnderHuntBar(e)) { take(e, panelRoom(rel(e), bars, height, PHONE_BAR_GAP)); continue; }
+      /* An overBar row (the analyzer: critic audit 2026-12-11, 34 px of numbers at 750x342) runs on to the World's foot instead; the bar
+         steps beside it (hunt.css). */
+      if (phone && stackedUnderHuntBar(e)) { take(e, panelRoom(rel(e), hud.row(idOf(e)).overBar ? [] : bars, height, PHONE_BAR_GAP)); continue; }
       if (phone) { if (!room.has(e)) room.set(e, null); continue; }
       const L = hud.layoutOf(idOf(e)), moved = hud.isMoved(idOf(e));
       if (L.anchor === BOTTOM_BAR || (!moved && (L.anchor[0] !== 't' || L.anchor[1] === 'c'))) continue;

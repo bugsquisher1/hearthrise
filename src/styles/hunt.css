@@ -832,22 +832,25 @@ label.st-line { cursor: pointer; }
   .hb-chase { grid-area: chase; }
   .hb-dist { grid-area: dist; gap: 2px; margin-left: 0; }
   .hb-plaque .hh-tool, .hb-plaque .hh-seg { min-height: 36px; }
-  /* BESIDE A TOWN SHEET THE BAR IS ITS TWENTY SLOTS, WHOLE (audit 2026-11-15 F27: a town sheet is full height, so the bar ran under
+  /* BESIDE A SHEET THE BAR IS ITS TWENTY SLOTS, WHOLE (audit 2026-11-15 F27: a town sheet is full height, so the bar ran under
      it and slots 9, 10, 19 and 20 could not be seen or pressed at 922x423, four columns of ten at 667x375, with the bag's "Put on
      the bar" open beside them). The band ends short of the sheet (its own min(400px, 48vw), then 40 px: the World's 9 px edge twice, the dock's 12 px
      gap), and the shell stands it clear (hud.js clearOfEdges: a centred widget takes the left that clears the dock once one
-     exists). Its hub and fight panel wait for the sheet to close: neither changes in town, and with them ten columns never fit.
-     Where ten still do not (667 px), the slots page as they always have (.hb-page). In a hunt the sheet ends above the bar instead (shell.js capDock). */
-  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }
-  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }
-  /* THE HUNT SUMMARY IS A TOWN SHEET IN ANY SCENE (phone audit 2026-11-29 PH2: it opened full height while the World still said hunt, and
-     the bar's stance and Preset rows ran on under it, beside Recruit your party): the hunt is over, so the bar steps clear of it as in town. */
-  #panel-world:has(.hs-win[data-hs-win="hunt-summary"]:not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }
-  #panel-world:has(.hs-win[data-hs-win="hunt-summary"]:not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }
-  #panel-world:has(.hs-win[data-hs-win="hunt-summary"]:not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }
+     exists). Its hub and fight panel wait for the sheet to close, and with them ten columns never fit.
+     Where ten still do not (667 px), the slots page as they always have (.hb-page). IN A HUNT TOO (critic audit 2026-12-11, 750x342: a sheet
+     that ended above the bar kept 53 px for the Shop's list, 45 for Talents, 248 of the bag's 519): the sheet is a task, full height in any
+     scene; the hunt bar's Leave stays over it, and stance, Chase and the setup come back as it closes. The Hunt summary is one such sheet. */
+  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }
+  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }
   /* The widget's own floor (320 px, its HUD row's --hs-min-w from shell.js) is 3 px wider than the room a 667 px screen
      leaves beside the sheet, and the band would stay under it: beside a sheet the band's width above is the floor. */
-  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }
+  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }
+  /* OPEN HUNT DETAILS IS A COLUMN TO THE WORLD'S FOOT (critic audit 2026-12-11: over the action bar's top it had 123 px at 750x342, and its
+     numbers 34 of them, no row): it runs over the bar's column (its HUD row's overBar, hud-room.js), and the bar steps left of it as it does
+     beside a sheet, its slots alone; the fight panel and the hub come back as Details closes or folds. */
+  #panel-world:not(:has(.hs-win:not(.is-modal):not(.is-leaving))):has(.hs-widget.is-analyzer:not(.is-folded)) .hb-bar { max-width: calc(100vw - min(376px, calc(100vw - 232px)) - 40px); }
+  #panel-world:has(.hs-widget.is-analyzer:not(.is-folded)) :is(.hb-hub, .hb-plaque) { display: none; }
+  #panel-world:has(.hs-widget.is-analyzer:not(.is-folded)) .hs-widget.is-action-bar { min-width: 0; }
   .hb-stance .hh-seg { flex: 1 0 auto; padding: 0 clamp(2px, calc((100vw - 667px) / 30), 6px); }
   .hb-dist .hb-label { letter-spacing: 0; }
   .hb-dist .hh-step .hh-seg { min-width: 30px; }
@@ -990,11 +993,10 @@ label.st-line { cursor: pointer; }
      and the hero / party switch share the second, and the numbers scroll under them. The head, the body and the
      main box lend their children to the panel's own grid (display: contents); the desktop panel is unchanged. */
   .ha-analyzer { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    align-items: center; column-gap: 2px; width: min(376px, calc(100vw - 232px)); max-height: min(calc(100vh - 219px), var(--hs-room, 100vh)); padding: 0 6px 4px; }
-  /* Over the town or home (a training session, a hunt the World has no map for) the World's title row stands over the stage too, so
-     the hunt bar's foot is 48 px lower (151 px, not 103): the cap is that much shorter, or the panel ran into the action bar and was stepped down
-     below it, off the screen (lane/a-training-display, 922x423 and 667x375). */
-  #panel-world:not([data-scene="hunt"]) .ha-analyzer { max-height: min(calc(100vh - 267px), var(--hs-room, 100vh)); }
+    align-items: center; column-gap: 2px; width: min(376px, calc(100vw - 232px)); max-height: var(--hs-room, calc(100vh - 219px)); padding: 0 6px 4px; }
+  /* Open, it is the height of its room (hud-room.js: from under the hunt bar to the World's foot, in a hunt and over the town alike), so the
+     bar beside it always has its column to step into and the numbers get what the tabs and the hero line leave. */
+  .hs-widget:not(.is-folded) > .ha-analyzer { height: var(--hs-room, auto); }
   .ha-analyzer .hh-panel-head, .ha-analyzer .hh-panel-body, .ha-analyzer .ha-main { display: contents; }
   .ha-analyzer .hh-panel-title { display: none; }
   /* a training session has no tabs: its name heads the row instead */

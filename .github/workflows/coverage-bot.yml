@@ -49,7 +49,8 @@ jobs:
       - name: Install node modules and the headless browser
         run: |
           npm ci --no-audit --no-fund
-          npx playwright install --with-deps --only-shell chromium
+          # apt on a runner fails now and then (exit 100, run 48807739464 lost the tank): three tries, a minute apart
+          for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
       - name: Play shard ${{ matrix.shard }}/7 for ${{ env.HOURS }} in-game hours
         run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/7 --no-party --hours "$HOURS" --out out
       - uses: actions/upload-artifact@v4
@@ -74,7 +75,8 @@ jobs:
       - name: Install node modules and the headless browser
         run: |
           npm ci --no-audit --no-fund
-          npx playwright install --with-deps --only-shell chromium
+          # apt on a runner fails now and then (exit 100, run 48807739464 lost the tank): three tries, a minute apart
+          for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
       - name: Play the party of four for ${{ env.PARTY_HOURS }} in-game hours
         run: node tools/qa/coverage/run.mjs --ways none --no-crafter --party --shard 1/1 --hours "$PARTY_HOURS" --out out
       - uses: actions/upload-artifact@v4

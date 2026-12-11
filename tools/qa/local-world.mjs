@@ -25,6 +25,7 @@
 //   import { openWorld } from './tools/qa/local-world.mjs';
 //   const world = await openWorld();                     // { url, db, skip, wait, days, now, tick, play, close }; one world per process
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
+//   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });
 //   await world.days(1);  world.now();                   // a day skip (0 < n <= 31, fractions too); the server's clock, ms (tests/day-skip-world.mjs)
@@ -66,7 +67,10 @@
 // process.env; postgres.js resolves to the shim, so no socket can open; every non-local fetch in this process
 // and every non-local browser request is refused and listed. It never reads ~/.supabase-token.
 //
-// NOT COVERED: a minute skip or wait never crosses a UTC day key (use a day skip). A WORK-DAY READING: a wait that moves an open
+// A DAY TURN (openWorld({ dayTurns: true }), world.turnDay(); 2026-12-11): a wait whose time carries the world past a UTC midnight stops
+// there, then the server's clock moves on by every minute the waits have passed and every stamp they moved moves forward by as much, so
+// ages hold and only the day keys turn. The coverage bot plays with it (its store day cap forfeited every hunt from 173 h, run 47651478045).
+// NOT COVERED: without dayTurns a minute skip or wait never crosses a UTC day key (use a day skip). A WORK-DAY READING: a wait that moves an open
 // job's start back past UTC midnight puts that much of its work on the day before, so the Work window's day then reads only today's
 // share (QA pass 18 P2-9: a 10 h job started at 00:07, then `wait 540`, read "8 h 55 m of 10 h" left); check a work day with a day
 // skip, which runs the job on the server's clock as production does. Also not covered: the pg_cron jobs other than the tick, the
@@ -718,6 +722,8 @@ export async function openWorld(o = {}) {
   const tickMs = o.tickMs === undefined ? 10000 : o.tickMs;
   const ticker = tickMs ? setInterval(() => { tick().catch((e) => console.error('[local-world] tick: ' + e.message)); }, tickMs) : null;
 
+  /* the ms the waits have moved the rows back since the last day turn (dayTurns only) */
+  let waited = 0;
   const world = {
     url: origin + '/play.html', origin, db, offsite, reports, tick, pushed: () => push.pushed(),
     /** The client files this world was asked for: `served` (a Set of paths) and `missed` (every request answered 404). */
@@ -732,8 +738,39 @@ export async function openWorld(o = {}) {
       jobsAt = 0;   // minutes passed: the trade jobs' sweep is due on the next fire, as pg_cron's would be
       return settleUp({ moved, minutes });
     },
-    /** `minutes` pass for everyone: every open hunt as skip() moves it, and town time too (rest, crops, a bench job). */
-    wait(minutes, how = {}) { return world.skip(minutes, { ...how, town: true }); },
+    /** `minutes` pass for everyone: every open hunt as skip() moves it, and town time too (rest, crops, a bench job).
+        With openWorld({ dayTurns: true }) a wait that carries the world past a UTC midnight also TURNS THE DAY (below). */
+    async wait(minutes, how = {}) {
+      if (!o.dayTurns) return world.skip(minutes, { ...how, town: true });
+      let left = Math.round(minutes * 60000), out = null;
+      while (left > 0) {
+        /* the world's time is the server clock plus what the waits moved the rows back; a part never runs past its midnight */
+        const lived = Date.now() + waited;
+        const part = Math.min(left, DAY_MS - (lived % DAY_MS) + 1);
+        out = await world.skip(part / 60000, { ...how, town: true });
+        waited += part;
+        left -= part;
+        if (Math.floor((Date.now() + waited) / DAY_MS) > Math.floor(Date.now() / DAY_MS)) await world.turnDay();
+      }
+      return out;
+    },
+    /** THE DAY TURN (dayTurns; 2026-12-11, the coverage bot's frozen day): the server's clock catches up with the time the waits
+        passed, and every stamp a wait moves moves forward by as much, so no age changes and nothing is settled twice: only the day
+        keys (the store's day cap, bought hours, Tamsin's day, the Works' day, the ledger's day) read the new day, as production's do
+        at midnight. A row no wait moves (the ledger's own created_at, a Trait's found_at) keeps its instant and reads as that much older. */
+    async turnDay() {
+      const ms = waited;
+      if (!(ms > 0)) return { turned: 0 };
+      serverClock.install();
+      if (ticking) await ticking.catch(() => {});
+      await db.transaction((tx) => moveClocks(tx, -ms, { town: true, away: true }));
+      const pages = [...driver.contexts].flatMap((c) => c.pages());
+      await Promise.all(pages.map((pg) => pg.evaluate(pageClock, clock.aheadMs + ms).catch(() => {})));
+      serverClock.forward(ms);
+      waited = 0;
+      for (const c of driver.contexts) await c.addInitScript(pageClock, clock.aheadMs);
+      return { turned: ms, now: new Date().toISOString() };
+    },
     /** `n` days pass for everyone ON THE SERVER'S CLOCK (skip --days N): the clock the engine and the database read moves on a
         step at a time (a driven page's with it, first), and the world tick settles every step as production's does, so each
         settle, journal row and day key lands on the server time it would live. No row is moved. */

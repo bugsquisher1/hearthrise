@@ -73,7 +73,7 @@ export function waysFromData() {
  */
 export async function play({ world, map, heroes, hours, log = console.log, pageCheck = true, openAccount, wallBudgetMs = 0 }) {
   const j = newJournal();
-  const t0 = Date.now();
+  const t0 = performance.now(); /* the real clock: day turns move Date.now() */
   /* the hunts the server forfeited since the last step, with their ledger code (stopWhy reads them) */
   let forfeits = [];
   const crew = [];
@@ -173,10 +173,10 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     clock += step;
     for (const c of crew) if (c.doing && c.doing.type === 'hunt') await watchHunt(c);
     /* a stuck world, the run's one server day spent, or the wall budget: stop here with the report (journal.mjs stopWhy) */
-    const why = stopWhy({ answer, wallMs: Date.now() - t0, wallBudgetMs, forfeits });
+    const why = stopWhy({ answer, wallMs: performance.now() - t0, wallBudgetMs, forfeits });
     forfeits = [];
     if (why) throw Object.assign(new Error(why.error), { kind: why.kind });
-    if (log) log('  ' + (clock / 60).toFixed(2) + ' h  ' + crew.map((c) => c.name + ': ' + (c.doing ? c.doing.type + ' ' + (c.doing.ground || c.doing.id || '') : 'idle')).join(' | ') + '  (' + Math.round((Date.now() - t0) / 1000) + ' s wall)');
+    if (log) log('  ' + (clock / 60).toFixed(2) + ' h  ' + crew.map((c) => c.name + ': ' + (c.doing ? c.doing.type + ' ' + (c.doing.ground || c.doing.id || '') : 'idle')).join(' | ') + '  (' + Math.round((performance.now() - t0) / 1000) + ' s wall)');
   }
   } catch (e) {
     /* a harness failure hours in keeps what was played: the report says where it stopped and why (two 20 h shards were lost whole) */
@@ -194,7 +194,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     } catch (e) { stopped = stopped || { hour: clock / 60, error: String(e && e.message || e).slice(0, 300) }; }
   }
   for (const c of crew) if (c.page) await c.page.close().catch(() => {});
-  return { journal: j, wallMs: Date.now() - t0, gameHours: clock / 60, finals, stopped,
+  return { journal: j, wallMs: performance.now() - t0, gameHours: clock / 60, finals, stopped,
     crew: crew.map((c) => ({ name: c.name, way: c.way.id, focus: c.focus, uid: c.acct.uid })) };
 
   /** A party whose members are all free in town goes hunting together: the leader picks (the party's advice), sets the tier, starts. */
@@ -492,15 +492,16 @@ if (isMain(import.meta.url)) {
   const ways = opt('--ways', quick ? 'tank' : 'all');
   const heroes = crewFromData({ ways, crafter: !has('--no-crafter'), party: !has('--no-party') && (has('--party') || ways === 'all'), shard });
   if (!heroes.length) { console.error('coverage: no hero in this pick (ways from data: ' + waysFromData().map((w) => w.id).join(', ') + ')'); process.exit(2); }
-  const t0 = Date.now();
+  const t0 = performance.now(); /* the real clock: day turns move Date.now() */
   /* the map is read BEFORE any plant (it keeps the paper doors a plant closes), the data plant before the engine loads */
   const map = coverageMap();
   const plantName = opt('--plant', null);
   const plants = plantName ? await import('./mutate.mjs') : null;
   if (plants) await plants.plant(plantName, map, 'data');
-  const world = await openWorld({ tickMs: false });
+  /* dayTurns: the waits turn the server's day at each midnight they cross (local-world.mjs), so the store's day cap resets as in production */
+  const world = await openWorld({ tickMs: false, dayTurns: !has('--no-day-turns') });
   if (plants) console.log('coverage: planted ' + plantName + ' ' + JSON.stringify(await plants.plant(plantName, map, 'world', world), (k, v) => (k === 'items' || k === 'grants' ? undefined : v)));
-  const bootMs = Date.now() - t0;
+  const bootMs = performance.now() - t0;
   console.log('coverage: world up in ' + Math.round(bootMs / 1000) + ' s; ' + heroes.map((h) => h.name).join(', ') + ' for ' + hours + ' in-game hours');
   let code = 0;
   try {
@@ -513,7 +514,7 @@ if (isMain(import.meta.url)) {
     else say(R);
     console.log(reportText(R).split('\n').slice(0, 60).join('\n'));
     console.log('coverage: ' + (shard ? 'shard ' + shard.join('/') + ' written to ' + out + ' (merge with --merge)' : 'wrote ' + join(out, 'coverage.md'))
-      + ' (' + Math.round((Date.now() - t0) / 1000) + ' s wall, ' + run.gameHours.toFixed(1) + ' in-game hours)');
+      + ' (' + Math.round((performance.now() - t0) / 1000) + ' s wall, ' + run.gameHours.toFixed(1) + ' in-game hours)');
     /* a planned end (the wall budget, the run's one server day spent) says so and exits 0; a stuck world or a thrown fault is the harness's (2) */
     if (run.stopped) {
       const planned = run.stopped.kind === 'wall' || run.stopped.kind === 'day';

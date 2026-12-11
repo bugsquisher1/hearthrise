@@ -29,7 +29,7 @@ concurrency:
 
 env:
   HOURS: ${{ github.event.inputs.hours || '220' }}
-  PARTY_HOURS: '120'
+  PARTY_HOURS: '220'
 
 jobs:
   shard:
@@ -52,7 +52,7 @@ jobs:
           # apt on a runner fails now and then (exit 100, run 48807739464 lost the tank): three tries, a minute apart
           for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
       - name: Play shard ${{ matrix.shard }}/7 for ${{ env.HOURS }} in-game hours
-        run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/7 --no-party --hours "$HOURS" --out out
+        run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/7 --no-party --hours "$HOURS" --wall-min 320 --out out
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -61,10 +61,10 @@ jobs:
           if-no-files-found: warn
 
   # THE PARTY OF FOUR, its own job: four open pages on one world play about 3x slower than a solo hero, so 220 h hit the
-  # 340-minute limit (run 47651478045). It plays PARTY_HOURS instead.
+  # 340-minute limit (run 47651478045); its slowness was the store day-cap, fixed by local-world day turns. --wall-min ends it with a report.
   party:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,7 +78,7 @@ jobs:
           # apt on a runner fails now and then (exit 100, run 48807739464 lost the tank): three tries, a minute apart
           for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
       - name: Play the party of four for ${{ env.PARTY_HOURS }} in-game hours
-        run: node tools/qa/coverage/run.mjs --ways none --no-crafter --party --shard 1/1 --hours "$PARTY_HOURS" --out out
+        run: node tools/qa/coverage/run.mjs --ways none --no-crafter --party --shard 1/1 --hours "$PARTY_HOURS" --wall-min 225 --out out
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

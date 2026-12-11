@@ -42,8 +42,7 @@ const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has 
 const ZOOM_FADE_MS = 140;    // the World fades out this long, takes the step, and fades back (world.css .is-zoom-cut)       // a new map's first view: ground baked per frame while the last frame stays
 const AHEAD_MS = 6;      // the chunks just off screen: baked per idle slice, so walking onto one bakes nothing
 const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers whole: the browser copies it, never blends it
-/* A held picture is painted again this often, whatever the list says: a canvas a browser blanked without telling (no
-   contextrestored) heals itself rather than staying blank. A tenth of a percent of what a still town used to paint. */
+/* A held picture is painted again this often, whatever the list says: a canvas a browser blanked unannounced (no contextrestored) heals. */
 const HEAL_MS = 5000;
 /* A map's edge (edgeIn) and veil tiles (veilTile) follow from its art alone, so they outlive the pane a hero switch remounts (perf run 48700821277: a 110 ms switch frame) */
 const VEIL_MAPS = 2;
@@ -118,10 +117,9 @@ export function createCanvasBackend(o) {
     z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick);
     zs = (z * T) / 32;
     /* THE BITMAP IS THE BOX IT IS SHOWN IN, device px for device px, so no browser resample ever touches the art: the canvas's
-       own box (the stage's border is outside it; a bitmap 2 px over was squeezed back nearest-neighbour, dropping whole columns
-       and rows), from its edges, as the browser snaps them (a 1 px border is 0.8 CSS px at DPR 1.25). Its size never moves the stage.
-       MEASURED here, GIVEN to the bitmap only by a frame that paints (draw): a canvas given a new size is cleared, and this one is
-       opaque, so a resize met while a frame is held (ready, missing) showed BLACK until the hold ended (report #81). */
+       own box (the stage's border is outside it: a bitmap 2 px over is squeezed back, dropping whole columns and rows), from its
+       edges as the browser snaps them. Its size never moves the stage. MEASURED here, GIVEN to the bitmap only by a frame that
+       paints (draw): a canvas given a new size is cleared, and this one is opaque, so a resize under a held frame shows BLACK. */
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));
     H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));
@@ -151,9 +149,8 @@ export function createCanvasBackend(o) {
     if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
 
-  /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto
-     the --world-corpse-0..4 ramp (VW-05). Palette colours from tokens, so the
-     art never leaves the palette; never smoothed. */
+  /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto the --world-corpse-0..4
+     ramp (VW-05), colours from tokens, so the art never leaves the palette; never smoothed. */
   const variants = new Map();
   function corpseOf(set) {
     if (variants.has(set)) return variants.get(set);
@@ -929,8 +926,7 @@ export function createCanvasBackend(o) {
       if (aheadId) unlater(aheadId);
       aheadId = 0; ring = [];
       ground.clear();
-      /* every layer's pixels back at once, the atlas-sized variants above all (ground-chunks.js release: the pane's canvases
-         left to the collector came due as one long pause in a later frame) */
+      /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
       for (const c of [comp.c, floor.c, shade.c, lit.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
       variants.clear(); stubs.clear();
     },

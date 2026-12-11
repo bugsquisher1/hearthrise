@@ -160,7 +160,9 @@ export function createWorldType({ doc, keep = 256, dpr = 1 }) {
     scale: (face, z) => typeScale(z, dprNow(), face),
     /** `text` at (x, y) in the context's px: `align` left | center | right of x, `base` top | middle | bottom at y, each art px
         scale(face, z) whole px of the context (`z` the World's zoom). Returns the box painted, or null (not covered: draw it
-        another way). */
+        another way). `fill` and `line` are token colours.
+        @param {CanvasRenderingContext2D} ctx  @param {string} text  @param {number} x  @param {number} y
+        @param {{face?: string, fill?: string, line?: string, z?: number, align?: string, base?: string}} [o] */
     draw(ctx, text, x, y, { face = 'plate', fill, line, z = 1, align = 'center', base = 'bottom' } = {}) {
       const c = lineOf(String(text), face, fill, line);
       if (!c) return null;

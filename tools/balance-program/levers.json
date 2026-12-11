@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b370bf904056c183",
+ "authored": "3fd766a9c9ed4a25",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -6259,7 +6259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6645,7 +6645,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6938,9 +6938,10 @@
      "tests/boss-hall-db.mjs",
      "tests/boss-hall.mjs",
      "tests/entry-gates.mjs",
-     "tests/envelope-contract.mjs"
+     "tests/envelope-contract.mjs",
+     "tests/hunt-core/ring-dance.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7000,7 +7001,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7088,7 +7089,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10265,7 +10266,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10335,7 +10336,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10449,7 +10450,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10568,7 +10569,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11989,7 +11990,7 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the 40 Traits (when values, slot, source, key; lane/traits-20)",
+    "what": "the 40 Traits (when values, slot, source, key; lane/traits-20), and `fixedOn`: the rank a named piece always carries, keyed by its item id (the Barrow-King's Mantle, lane/named-pieces; the 28 Tower weapons, lane/d-tower-chests), so a named piece at a typed rank is a new key",
     "homes": [
      "src/data/traits.js#TRAITS"
     ]

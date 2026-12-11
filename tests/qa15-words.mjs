@@ -80,9 +80,9 @@ async function pure(base) {
     const WJ = await imp('src/shell/windows/work-jobs.js');
     const nb = (s) => s.replace(/ /g, ' ');
     is('QW-UNIT', [WJ.quoteWords({ ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0 }, '9 h', 1, 'turnip'), WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 0, ruleMs: 0 }, '1 h', 1, 'copper_ore')],
-      ['Makes about 20,878 Turnips · ' + nb('9 h'), 'Makes 20 Copper Ore · ' + nb('1 h')], 'a quote\'s goods');
+      ['Makes about 20,878 Turnips · Time ' + nb('9 h'), 'Makes 20 Copper Ore · Time ' + nb('1 h')], 'a quote\'s goods');
     const row = { id: 'qa15_turnips', face: 'turnip', quote: { ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0, lenMs: 9 * H } };
-    is('QW-UNIT', WJ.quoteLine({ read: () => undefined }, row, { job: null, purse: 0 }), 'Makes about 20,878 Turnips · ' + nb('9 h'), 'a Jobs row\'s line');
+    is('QW-UNIT', WJ.quoteLine({ read: () => undefined }, row, { job: null, purse: 0 }), 'Makes about 20,878 Turnips · Time ' + nb('9 h'), 'a Jobs row\'s line');
   }
 
   { // QW-MINUS

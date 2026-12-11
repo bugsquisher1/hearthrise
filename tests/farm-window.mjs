@@ -375,8 +375,10 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await wait(page, () => document.querySelector('[data-hs-win="farm"] .hw-sow.is-on'), null, 2000);
       const said = await txt(page, W + '.hw-seeds li[data-crop="carrot"] small');
       const link = W + '.hw-seeds li[data-crop="carrot"] small .hs-goto';
-      if (!/^Grows in 6 h · No seeds · Shop: 10 gp$/.test(said || '') || (await txt(page, link)) !== 'Shop: 10 gp')
-        fails.push('FW-10 the carrot row reads ' + JSON.stringify(said) + ' with the link ' + JSON.stringify(await txt(page, link)));
+      /* the dot before the link is the line's own (format.js sepHtml), never a word left at a line's end when the link wraps (qa-mid-1211 b) */
+      const dot = await page.evaluate((q) => { const a = document.querySelector(q), d = a && a.previousElementSibling; return !!d && d.classList.contains('hh-sep'); }, link);
+      if (!/^Grows in 6 h · No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
+        fails.push('FW-10 the carrot row reads ' + JSON.stringify(said) + ' with the link ' + JSON.stringify(await txt(page, link)) + (dot ? '' : ', its dot a word'));
       else if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] [data-hs-act="sow"]').disabled)))
         fails.push('FW-10 a crop with no seed can be planted');
       else {
@@ -535,7 +537,8 @@ const MUTANTS = [
   ['the picker hides while a plant is in flight (0.2.95)', 'src/shell/windows/farm-body.js', '(st.sc.pending || !st.land.plots.has(st.sc.pick))', '!st.land.plots.has(st.sc.pick)'],
   ['the picker is left off screen (0.2.95)', 'src/shell/windows/farm-body.js', "if (sow && typeof sow.scrollIntoView === 'function')", 'if (false)'],
   /* Tyler 2026-11-08: "there should be a direct line to click from here and get to the shop" */
-  ['the no-seed row has no link to the Shop (11-08)', 'src/shell/windows/farm-body.js', ".concat(r.buy ? [' · ', r.buy] : []));", '.concat([]));'],
+  ['the no-seed row has no link to the Shop (11-08)', 'src/shell/windows/farm-body.js', '.concat(r.buy ? [SEP_PART, r.buy] : []));', '.concat([]));'],
+  ['the no-seed row\'s dot is a word that can end a line (qa-mid-1211 b)', 'src/shell/windows/farm-body.js', '.concat(r.buy ? [SEP_PART, r.buy] : []));', ".concat(r.buy ? [' · ', r.buy] : []));"],
   ['the link opens the Shop with the seed row out of view (11-08)', 'src/shell/goto.js', '    revealInWindow(row);\n', ''],
   ['the link opens the Shop without asking for the row (11-08)', 'src/shell/shell.js', '    seekRow(wm, id, body);', '    void seekRow;'],
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit

@@ -111,6 +111,9 @@
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
 :is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
 /* Temper under Services (temper-pane.js): a row's lines wrap; why its press is off reads in the cost colour, where the salts are made under it. */
+/* Its head keeps the room every head of the tab has over it (qa-mid-1211 f: "Bless all" sat on TEMPER at 1440x900; the head is its host's first
+   child, so hunt.css .hs-sub:first-child took its 12 px) */
+.hw-services > .hw-temper-host { margin-top: 12px; }
 .hw-temper-row .hw-line-name small { white-space: normal; }
 .hw-temper-row .hw-temper-why { color: var(--red); }
 :is(.hw-temper-next, .hw-temper-cost, .hw-temper-why, .hw-temper-where):empty { display: none; }

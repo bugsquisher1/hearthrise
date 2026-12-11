@@ -20,7 +20,8 @@
 //         heroes of the party follow, never another player's
 //   PU-3  ONE PARTY, ONE END LINE: four own heroes' ended lines of one party stand as ONE line in the party's words ("Party ended: out of
 //         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone
-//   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone
+//   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone;
+//         a climb (qa-mid-1211 e) lists every hero of the party, each with the floor its own run ended on, "Climbing" while it still climbs
 //   PU-5  THE YARD IN A PARTY says what to do ("Leave the party to train"), never "Training is solo"
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
@@ -111,6 +112,24 @@ async function pure(base) {
     const said = rows.map((r) => [r.name, r.self ? 'me' : r.own ? 'own' : 'ally', r.xp, r.gold].join(':')).join(' ');
     if (said !== 'Brenna:me:1000:120 Ferrin:own:900:100 Wen:ally::') fails.push('PU-4 the rows read ' + said);
     if (M.PR.partyResultRows(hero(5, { now: NOW, name: 'Solo' }), cur, [], () => []).length) fails.push('PU-4 a hero alone has party rows');
+    if (M.PR.partySpotHead('millrace_sewer') !== '' || rows.some((r) => r.spot !== null)) fails.push('PU-4 a hunting ground has a floor column');
+  }
+
+  { // PU-4 a climb (qa-mid-1211 e: Corwen and Brask out at Floor 30, Mirela and Tobin climbed on, and the card listed only the first two)
+    const T0 = Date.parse(NOW), MIN = 60000, TOWER = 'the_burning_tower', sid = (n) => '5555555' + n + '-0000-4000-8000-000000000000';
+    const rules = { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 };
+    const tower = (last, run = null) => ({ hunt: TOWER, rules, best_floor: 34, record: 34, checkpoints: [0], run, last, party: [] });
+    const out = (n, top) => ({ session: sid(n), start: 1, top, floors: top });
+    const climbing = { session_id: sid(3), hunt_id: TOWER, ended: false, session: { end_reason: null, ended_at: null } };
+    const heroes = [partyHero(0, [0, 1, 2, 3], [], { tower: tower(out(0, 29)) }), partyHero(1, [0, 1, 2, 3], [], { tower: tower(out(1, 29)) }),
+      partyHero(2, [0, 1, 2, 3], [], { tower: tower(out(2, 33)) }), partyHero(3, [0, 1, 2, 3], [], { tower: tower(out(9, 12), { session: sid(3), start: 1, top: 33, floor: 34 }), hunt: climbing })];
+    const card = (n, end) => ({ id: sid(n), hunt: TOWER, at: T0 + end, ms: end, lvFrom: 13, lvTo: 13, xp: 2841, gold: 0, loot: [], supplies: [], deaths: [] });
+    /* Brask out with Corwen; Mirela four minutes later on her own floor; an older climb of Mirela's never counts */
+    const cards = { 1: [card(1, 10 * MIN + 20000)], 2: [card(2, 14 * MIN), Object.assign(card(8, 5 * MIN), { at: T0 - 30 * MIN })] };
+    const rows = M.PR.partyResultRows(heroes[0], card(0, 10 * MIN), heroes, (o) => cards[o.slot] || []);
+    const said = rows.map((r) => [r.name, r.spot, r.xp === null ? '–' : r.xp].join(':')).join(' ');
+    if (said !== 'Brenna:30:2841 Ferrin:30:2841 Alma:34:2841 Rhea:on:–') fails.push('PU-4 a climb\'s rows read ' + said + ', want every hero with its own floor (Rhea still climbing)');
+    if (M.PR.partySpotHead(TOWER) !== 'Floor' || M.PR.partySpotHead('unmarked_bone_wing') !== 'Room') fails.push('PU-4 the run column heads read ' + M.PR.partySpotHead(TOWER) + ' / ' + M.PR.partySpotHead('unmarked_bone_wing'));
   }
 
   { // PU-5 the yard in a party
@@ -132,6 +151,9 @@ const MUTANTS = [
   ['the party line\'s press opens the first hero, not the one on screen', 'src/shell/widgets/alerts.js', 'const at = a.fold && ctx.character', 'const at = false && ctx.character'],
   ['the summary rows invent another player\'s figures', 'src/shell/party-result.js', 'xp: card ? card.xp : null', 'xp: card ? card.xp : 0'],
   ['the summary rows drop the mates', 'src/shell/party-result.js', '  return out.length > 1 ? out : [];', '  return out.filter((r) => r.self);'],
+  ['a climb lists only the heroes out at the same moment (qa-mid-1211 e)', 'src/shell/party-result.js', '(near(c.at, cur.at) || near(startOf(c), startOf(cur)))', 'near(c.at, cur.at)'],
+  ['a hero still climbing is left out (qa-mid-1211 e)', 'src/shell/party-result.js', '    if (o && !card && !on) continue;', '    if (o && !card) continue;'],
+  ['every hero reads the floor of the hero on screen (qa-mid-1211 e)', 'src/shell/party-result.js', "spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });", "spot: on ? 'on' : o ? spotOf(cs, cur, cur.hunt) : null });"],
   ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train',", "  train_party: 'Training is solo',"],
 ];
 

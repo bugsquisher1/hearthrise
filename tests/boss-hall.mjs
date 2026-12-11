@@ -7,7 +7,7 @@
 //   node tests/boss-hall.mjs            the guard
 //   node tests/boss-hall.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/core/hunt/boss-room.js src/core/hunt/leash.js src/core/combat-sim.js src/core/hunt/boss-phases.js src/core/hunt/monster-spells.js supabase/functions/hr-accrue/accrue-hunt.js tools/gen-hunt-sessions.mjs src/data/boss-halls.js src/data/hunts.js src/data/grounds/krells_hold/pack.js src/core/hunt-rewards.js src/core/member.js src/core/drops.js
+// mutant-anchors: src/core/hunt/boss-room.js src/core/hunt/leash.js src/core/combat-sim.js src/core/hunt/boss-phases.js src/core/hunt/monster-spells.js supabase/functions/hr-accrue/accrue-hunt.js tools/gen-hunt-sessions.mjs src/data/boss-halls.js src/data/hunts.js src/data/grounds/krells_hold/pack.js src/core/hunt-rewards.js src/core/member.js src/core/drops.js src/core/prize-fit.js
 //
 // The data holds no hall yet (a ground pack's `hall` folds in later), so the arms play a FIXTURE hall: the Rat King's hall on the Millrace map,
 // its boss, a named add and two plain adds written below as paying rows, with real spells (Slag Rain stands in for the Hall Fire).
@@ -21,6 +21,9 @@
 //              own piece and sends its own claim beside the kill; a hero who took it today gets none, sends none, and takes the same Level XP
 //              and coin; never the party's rare roll; the same pieces however the windows are cut; the roll is one draw over exclusive slices;
 //              every hall's rows make at most one roll, Krell's 40% over 14 pieces. The generator refuses a boss row that is no slice (HL-ROW)
+//   HL-FIT     (lane/ff-round3) a hero's FIRST win lands a piece its way wears (src/core/prize-fit.js: weapon discipline, shield, armor
+//              weight), at its Level when one is, over Krell's real rows on six seeds, the same pieces the hunt viewed and the browser
+//              closed; the slices still make one whole roll and the everyday roll never reads the fit
 //   HL-FELLED  his kill ends the fight `boss_felled` for everyone on one instant, however the windows are cut (the hunt viewed, the browser closed)
 //   HL-DEATH   a death ends it for everyone, box ticked or not
 //   HL-TIME    the limit ends a fight nobody can finish, for everyone, on the limit's instant
@@ -77,6 +80,7 @@ async function loadAll(root) {
     L: await import(u('src/core/hunt/leash.js') + V),
     R: await import(u('src/core/hunt/boss-room.js') + V),
     DR: await import(u('src/core/drops.js') + V),
+    PF: await import(u('src/core/prize-fit.js') + V),
     GEN: await import(u('tools/gen-hunt-sessions.mjs')),
   };
   X.ground = hallGround(X.S.pocket);
@@ -400,6 +404,70 @@ const ARMS = {
     return bad;
   },
 
+  /* HL-FIT (lane/ff-round3; fast-forward playtest round 3 pass H, P1: Krell's first win gave the tank a crossbow, the ranger plate legs, the club a
+     cloth hat and the Level 100 healer the mage's Level 110 codex): A HERO'S SURE ROLL LANDS A PIECE ITS WAY WEARS (src/core/prize-fit.js,
+     drops.js prizeSlices `fits`, hunt-rewards.js payPrize), at its Level when one is, and still always lands. The everyday roll is untouched. */
+  fit(X) {
+    const bad = [];
+    const krell = X.M.MONSTERS.lord_krell;
+    if (!krell) return ['HL-FIT CONTROL: Lord Krell is not in the data'];
+    const roles = ['tank', 'healer', 'melee_dps', 'mage'];
+    /* each kit's own pieces among his rows, written out (never read back from prize-fit.js): the fight's kits (fight()) are a sword and shield in
+       plate, a staff in nothing (the healer's role wears cloth), a warhammer in plate, a wand in nothing (the mage's role wears cloth) */
+    const WAY = {
+      tank: ['dawn_sword', 'dawn_platebody', 'dawn_helm', 'krells_tollgate', 'banded_legguards'],
+      healer: ['duskwood_staff', 'duskweave_body', 'duskweave_helmet'],
+      melee_dps: ['dawn_warhammer', 'dawn_platebody', 'dawn_helm', 'banded_legguards'],
+      mage: ['duskwood_wand', 'duskwood_codex', 'duskweave_body', 'duskweave_helmet'],
+    };
+    const ids = new Set(krell.drops.map((d) => d.id));
+    /* (1) THE ENGINE: his real rows on the fixture boss, every hero's first win, over seeds and both paths (the hunt viewed, the browser closed) */
+    X.setRow(BOSS, { drops: krell.drops.map((d) => ({ ...d })) });
+    try {
+      const SEEDS = ['-4611686018427387904', '123456789', '987654321987', '-31337', '4242424242', '-77777777'];
+      for (const secret of SEEDS) {
+        const sig = [];
+        for (const cut of [10000, 4 * MINUTE]) {
+          const f = fight(X, roles, { secret, cut, prizeFirst: true });
+          const got = {};
+          for (const m of f.members) for (const [id, n] of Object.entries(m.delta.items || {})) if (ids.has(id) && n > 0) (got[m.key] = got[m.key] || []).push(id);
+          roles.forEach((role, seat) => {
+            const key = X.play.memberKey(role, seat), pieces = got[key] || [];
+            if (pieces.length !== 1) bad.push('HL-FIT seed ' + secret + ' cut ' + cut + ': ' + role + ' took ' + JSON.stringify(pieces) + ' on its first win (one piece, always)');
+            else if (!WAY[role].includes(pieces[0])) bad.push('HL-FIT seed ' + secret + ' cut ' + cut + ': the ' + role + '\'s first win landed ' + pieces[0] + ', not its way (' + WAY[role].join(', ') + ')');
+          });
+          sig.push(JSON.stringify(got));
+        }
+        if (sig[0] !== sig[1]) bad.push('HL-FIT seed ' + secret + ': the hunt viewed and the browser closed hand ' + sig.join(' against '));
+      }
+    } finally { X.restore(); }
+    /* (2) THE FIT (prize-fit.js): way, then Level, then nothing narrows. A ranger in leather with a bow at 100 (every piece of his is 110) takes
+       its way's pieces; a hero of no weapon reads no way; a weapon-only staff reads cloth from its role */
+    const PF = X.PF;
+    const rows = krell.drops;
+    const fitOf = (equipment, level) => { const fn = PF.prizeFitOf(rows, { equipment, level }); return fn ? rows.filter(fn).map((d) => d.id).sort().join() : null; };
+    const ranger = { weapon: 'duskwood_bow', helmet: 'dawnhide_helmet', body: 'dawnhide_body' };
+    if (fitOf(ranger, 100) !== ['dawnhide_body', 'dawnhide_helmet', 'duskwood_bow', 'duskwood_crossbow'].sort().join()) bad.push('HL-FIT a Level 100 ranger fits ' + fitOf(ranger, 100));
+    if (fitOf({}, 100) !== null || fitOf(null, 100) !== null) bad.push('HL-FIT a hero with no weapon reads a way: ' + fitOf({}, 100));
+    if (fitOf({ weapon: 'oak_staff' }, 50) !== ['duskweave_body', 'duskweave_helmet', 'duskwood_staff'].sort().join()) bad.push('HL-FIT a staff with no armor fits ' + fitOf({ weapon: 'oak_staff' }, 50));
+    /* the Level narrows when a piece of the way is worn now: a fixture table with a Level 30 piece beside his Level 110 ones */
+    const lowRows = [{ id: 'steel_sword', ch: 0.1, band: 'rare', first: true }, { id: 'dawn_sword', ch: 0.1, band: 'rare', first: true }, { id: 'duskwood_bow', ch: 0.1, band: 'rare', first: true }];
+    const lowFit = PF.prizeFitOf(lowRows, { equipment: { weapon: 'iron_sword' }, level: X.I.ITEMS.steel_sword.reqLv });
+    if (!lowFit || lowRows.filter(lowFit).map((d) => d.id).join() !== 'steel_sword') bad.push('HL-FIT a sword hero at the steel Level fits ' + (lowFit ? lowRows.filter(lowFit).map((d) => d.id).join() : 'nothing narrowed'));
+    /* (3) THE SLICES (drops.js prizeSlices with a fit): the whole roll lands on the way's rows, uniques that fit keep their 3%, the rest read 0 */
+    const tankFit = PF.prizeFitOf(rows, { equipment: SHIELDED, level: 100 });
+    const sl = X.DR.prizeSlices(rows, true, tankFit);
+    const sum = sl.reduce((t, d) => t + d.ch, 0);
+    if (Math.abs(sum - 1) > 1e-9 || sl.some((d) => (d.ch > 0) !== WAY.tank.includes(d.id))) bad.push('HL-FIT the tank\'s sure roll reads ' + JSON.stringify(sl.filter((d) => d.ch > 0).map((d) => [d.id, Math.round(d.ch * 1000) / 1000])));
+    if (sl.some((d) => ['krells_tollgate', 'banded_legguards'].includes(d.id) && Math.abs(d.ch - 0.03) > 1e-9)) bad.push('HL-FIT a unique piece the tank wears left its 3%');
+    for (const u of [0, 0.3, 0.6, 0.9, 0.9999999999]) { const ev = X.DR.rollPrize(rows, { next: () => u }, true, tankFit); if (!ev || !WAY.tank.includes(ev.id)) bad.push('HL-FIT the tank\'s first roll of ' + u + ' lands ' + (ev && ev.id)); }
+    /* a fit no first row passes narrows nothing; the everyday roll never reads one */
+    const none = () => false;
+    if (X.DR.prizeSlices(rows, true, none).map((d) => d.ch).join() !== X.DR.prizeSlices(rows, true).map((d) => d.ch).join()) bad.push('HL-FIT a fit nothing passes emptied the sure roll');
+    if (X.DR.prizeSlices(rows, false, tankFit).map((d) => d.ch).join() !== X.DR.prizeSlices(rows, false).map((d) => d.ch).join()) bad.push('HL-FIT the everyday roll read the hero\'s fit');
+    return bad;
+  },
+
   /* HL-DEATH and HL-TIME. */
   ends(X) {
     const bad = [];
@@ -554,7 +622,7 @@ async function guard(root) {
     const bad = [];
     const only = (process.argv.find((a) => a.startsWith('--arm=')) || '').slice(6);
     /* an arm that throws is that arm red (a planted engine that crashes on a hall is as broken as one that pays nothing) */
-    const TAG = { row: 'HL-ROW', win: 'HL-FELLED', daily: 'HL-DAILY', ends: 'HL-TIME', risk: 'HL-RISK', reset: 'HL-RESET', named: 'HL-NAMED', haste: 'HL-HASTE' };
+    const TAG = { row: 'HL-ROW', win: 'HL-FELLED', daily: 'HL-DAILY', fit: 'HL-FIT', ends: 'HL-TIME', risk: 'HL-RISK', reset: 'HL-RESET', named: 'HL-NAMED', haste: 'HL-HASTE' };
     for (const [name, arm] of Object.entries(ARMS)) {
       if (only && name !== only) continue;
       try { bad.push(...await arm(X)); } catch (e) { bad.push(TAG[name] + ' threw: ' + String(e && e.message).slice(0, 160)); }
@@ -581,11 +649,18 @@ const MUTANTS = [
   { name: 'Krell\'s unique pieces are off his prize roll', edits: [['src/data/grounds/krells_hold/pack.js', "          ...UNIQUES.map((id) => ({ id, ch: SPECIAL_SAMPLE[id].source.pm / 1000, band: 'rare' }))],", '          ],']], want: /HL-DAILY Krell's unique pieces read/ },
   { name: 'Krell\'s unique pieces roll at 30% each', edits: [['src/data/grounds/krells_hold/pack.js', 'ch: SPECIAL_SAMPLE[id].source.pm / 1000,', 'ch: SPECIAL_SAMPLE[id].source.pm / 100,']], want: /HL-DAILY Krell's unique pieces read|HL-ROW|prize slices/ },
   { name: 'a unique piece takes a standard piece\'s share (the 14 make 34%)', edits: [['src/data/grounds/krells_hold/pack.js', ".map((id) => ({ id, ch: 0.4 / 14, band: 'rare', first: true })),", ".map((id) => ({ id, ch: 0.34 / 14, band: 'rare', first: true })),"]], want: /HL-DAILY Krell's standard prize reads/ },
-  { name: 'a first win rolls the plain odds (the audit\'s 174 gold)', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, m.prizeFirst === true);', 'const ev = rollPrize(row.drops, ctx.rng, false);']], want: /HL-DAILY first win/ },
-  { name: 'every roll is a sure one', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, m.prizeFirst === true);', 'const ev = rollPrize(row.drops, ctx.rng, true);']], want: /HL-DAILY/ },
+  { name: 'a first win rolls the plain odds (the audit\'s 174 gold)', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, first, fits);', 'const ev = rollPrize(row.drops, ctx.rng, false, fits);']], want: /HL-DAILY first win/ },
+  { name: 'every roll is a sure one', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, first, fits);', 'const ev = rollPrize(row.drops, ctx.rng, true, fits);']], want: /HL-DAILY/ },
   { name: 'the engine calls a roll first that the read never did', edits: [['src/core/member.js', '      prizeFirst: mi.prizeFirst === true,', '      prizeFirst: mi.prizeFirst !== false,']], want: /HL-DAILY .* took a sure piece on a read that never said first/ },
-  { name: 'the sure roll lifts the unique pieces too', edits: [['src/core/drops.js', "ch: d.sure && empty ? d.ch + (empty * d.ch) / sure : d.ch }));", "ch: empty ? d.ch + (empty * d.ch) / sum : d.ch }));"]], want: /HL-DAILY/ },
-  { name: 'the sure roll can land nothing', edits: [['src/core/drops.js', "  const empty = first === true && sure > 0 ? Math.max(0, 1 - sum) : 0;", "  const empty = 0;"], ['src/core/drops.js', "  if (first === true) for (let i = list.length - 1; i >= 0; i--) if (list[i] && list[i].first === true) return hit(list[i]);\n", '']], want: /HL-DAILY/ },
+  { name: 'the sure roll lifts the unique pieces too', edits: [['src/core/drops.js', "d.sure && empty ? d.ch + (empty * d.ch) / sure : d.ch }));", "empty ? d.ch + (empty * d.ch) / sum : d.ch }));"]], want: /HL-DAILY/ },
+  { name: 'the sure roll can land nothing', edits: [['src/core/drops.js', "  const empty = first === true && sure > 0 ? Math.max(0, 1 - sum) : 0;", "  const empty = 0;"], ['src/core/drops.js', "  if (first === true) for (let i = list.length - 1; i >= 0; i--) if (list[i] && list[i].first === true && slices[i].ch > 0) return hit(list[i]);\n", '']], want: /HL-DAILY/ },
+  /* THE SURE ROLL FITS THE HERO (lane/ff-round3, HL-FIT) */
+  { name: 'the sure roll ignores the hero\'s way (the tank\'s crossbow)', edits: [['src/core/hunt-rewards.js', 'const ev = rollPrize(row.drops, ctx.rng, first, fits);', 'const ev = rollPrize(row.drops, ctx.rng, first, null);']], want: /HL-FIT seed/ },
+  { name: 'a row the hero cannot wear keeps its slice', edits: [['src/core/drops.js', 'ok: !fit || fit(d) === true }));', 'ok: true }));']], want: /HL-FIT/ },
+  { name: 'a fit nothing passes empties the sure roll', edits: [['src/core/drops.js', '  if (fit && !list.some((d) => d.sure && d.ok)) for (const d of list) d.ok = true;\n', '']], want: /HL-FIT a fit nothing passes/ },
+  { name: 'the Level never narrows', edits: [['src/core/prize-fit.js', 'for (const fit of [byBoth, byWay])', 'for (const fit of [byWay])']], want: /HL-FIT a sword hero at the steel Level/ },
+  { name: 'armor fits every way (the ranger\'s plate legs)', edits: [['src/core/prize-fit.js', '  return w ? w === way.weight : true;', '  return true;']], want: /HL-FIT/ },
+  { name: 'a weapon fits on its weapon type (the healer\'s wand)', edits: [['src/core/prize-fit.js', "  if (it.type === 'weapon' || it.slot === 'weapon') return weaponDiscipline(it) === way.discipline;", "  if (it.type === 'weapon' || it.slot === 'weapon') return it.weaponType === (way.weaponType || it.weaponType);"]], want: /HL-FIT/ },
   { name: 'Krell\'s standard pieces are not marked for the first win', edits: [['src/data/grounds/krells_hold/pack.js', "ch: 0.4 / 14, band: 'rare', first: true })),", "ch: 0.4 / 14, band: 'rare' })),"]], want: /HL-DAILY Krell's first-win roll reads/ },
   { name: 'every prize row rolls for itself', edits: [['src/core/drops.js', '    if (u < edge) return hit(list[i]);', '    if (rng.next() < Number(list[i].ch)) return hit(list[i]);']], want: /HL-DAILY/ },
   { name: 'a hall boss may drop every kill', edits: [['tools/gen-hunt-sessions.mjs', '    if (!REVEAL_BANDS.includes(d.band)) throw', '    if (false) throw']], want: /HL-ROW took a boss with an every-kill drop/ },

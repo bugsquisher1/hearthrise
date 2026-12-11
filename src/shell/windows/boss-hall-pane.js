@@ -15,7 +15,7 @@ import { isGuarded, BOSS_CALL_WORDS } from '../../data/boss-calls.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';
-import { bagOf, nameOf } from '../../session/item-sections.js';
+import { bagOf, nameOf, equipmentOf } from '../../session/item-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { hallStateOf } from '../../session/boss-quote.js';
@@ -26,6 +26,7 @@ import { storeName } from '../bar-draft.js';
 import { openHall } from '../../session/boss-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { prizeSlices } from '../../core/drops.js';
+import { prizeFitOf } from '../../core/prize-fit.js';
 import { partyNote } from '../hunt-list.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
@@ -86,12 +87,13 @@ const pctWords = (ch) => String(Math.round(ch * 1000) / 10);
 /**
  * THE PRIZE TABLE of `hall`, one label a piece, in the rows' order: the numbers the server rolls (drops.js prizeSlices over the boss's own
  * rows, the data the engine is built from), never a number typed here. `first`: the server says this hero's first win is ahead, so each
- * line carries that roll's number too.
+ * line carries that roll's number too. `hero` ({ equipment, level }, the server's): the first win's numbers are this hero's own (prize-fit.js:
+ * the pieces its way wears share the sure roll, a piece it cannot use reads 0).
  */
-export function prizeLines(hall, first) {
+export function prizeLines(hall, first, hero) {
   const room = hall ? roomOfHunt(hall.hunt) : null;
   const rowsOf = room && MONSTERS[room.monster] ? MONSTERS[room.monster].drops || [] : [];
-  const every = prizeSlices(rowsOf, false), sure = prizeSlices(rowsOf, true);
+  const every = prizeSlices(rowsOf, false), sure = prizeSlices(rowsOf, true, first && hero ? prizeFitOf(rowsOf, hero) : null);
   const W = BOSS_HALL_WORDS.loot;
   return every.map((d, i) => (first && sure[i].ch !== d.ch ? W.rowFirst.replace('{first}', pctWords(sure[i].ch)) : W.row).replace('{item}', itemName(d.id)).replace('{pct}', pctWords(d.ch)));
 }
@@ -139,7 +141,8 @@ export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   const said = (v.now ? W.hunting : member ? (keys > 0 ? W.memberKey : held || W.refused.hall_leader) : keys === 0 ? held || W.have.none : keys === 1 ? W.have.one : W.have.other).replace('{n}', String(keys));
   text(box.querySelector('.hw-call-line'), hallWords(said, hall));
   rows(box.querySelector('.hw-hall-loot'), lootLines(cs, st), { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
-  const table = prizeLines(hall, !!st && st.first);
+  const lv = heroVitalsOf(cs).level;
+  const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });
   prop(box.querySelector('.hw-hall-table'), 'hidden', !table.length);
   text(box.querySelector('.hw-hall-table summary'), W.loot.table.replace('{n}', String(table.length)));
   rows(box.querySelector('.hw-hall-drops'), table, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });

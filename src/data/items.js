@@ -95,8 +95,10 @@ export const ITEMS={
      the copper seams and pocket, so the Goblin Digger carries it as a Rare. A gem roll, the Hallmark step and a reforge to tier 3 spend it. */
   seam_jasper:{n:'Seam Jasper',icon:'🟤',v:500},
   rat_tail:{n:'Rat Tail',icon:'🐀',v:6},
-  /* The Rat King's shard (15%, ~3 an hour for a full party): sold, the sewer's profit. */
-  crown_shard:{n:'Crown Shard',icon:'👑',v:150},small_fang:{n:'Small Fang',icon:'🦷',v:15},
+  /* The Rat King's shard (15%, ~3 an hour for a full party): sold, the sewer's profit. Its NAME holds no "Crown" (fast-forward round 3, pass H:
+     a Crown Shard would read as a piece of the paid Crowns, docs/design/redesign/10-premium.md); a sliver of his drain-grate crown, as the
+     Kingsgrate is his grate (shields.js). The id stays: a name is display only. */
+  crown_shard:{n:'Grate-Iron Sliver',icon:'👑',v:150},small_fang:{n:'Small Fang',icon:'🦷',v:15},
   bone_chips:{n:'Bone Chips',icon:'🦴',v:10},goblin_totem:{n:'Goblin Totem',icon:'🗿',v:120},
   night_fang:{n:'Night Fang',icon:'🦇',v:90},dark_sigil:{n:'Dark Sigil',icon:'🔯',v:180},venom_sac:{n:'Venom Sac',icon:'🟣',v:75},
   silk_thread:{n:'Silk Thread',icon:'🧵',v:55},spider_eye:{n:'Spider Eye',icon:'👁️',v:220},brute_plate:{n:'Brute Plate',icon:'🛡️',v:130},

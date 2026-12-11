@@ -20,6 +20,7 @@
 //         whose; a member holding one is told it counts; a lone hero never reads another seat's; all of it from the server's boss_halls section
 //   BH-6  THE DAILY PRIZE: one label line (claimed today and the wait on the server's clock, or available, and the party's count); nothing with
 //         no word from the server; the confirm says the key is still used when nobody walking in can take today's
+//   BH-8  THE FIRST WIN'S TABLE IS THIS HERO'S (lane/ff-round3): a tank's sure roll reads its own pieces' shares, another way's piece 0%
 //   BH-4  THE NAMED ADD (piece 6): while his wave stands, the named add's name and HP, "Enraged" under his own line; a fallen one, or one
 //         before the wave, shows nothing
 //
@@ -93,9 +94,11 @@ async function checks(overrides) {
         let barNow = null;
         /* the hero's Level (the server's `level` section): none by default */
         let levelNow = null;
+        /* the hero's worn set (the server's `equipment` section): none by default */
+        let equipNow = null;
         /* `sec` the server's `boss_halls` section, `partySec` its `party` section, `now` its clock (CharacterSession.serverNow): none unless the pane says */
         const csOf = (keys, sec, partySec, now, hh = hall) => ({ slot: 0, status: 'open', serverNow: () => (now === undefined ? null : now),
-          read: (k) => (k === 'inventory' ? (keys ? { [(hh || hall).key]: keys } : {}) : k === 'state' ? { active_kind: 'idle' } : k === 'level' ? levelNow : k === 'hunt_settings' ? barNow
+          read: (k) => (k === 'inventory' ? (keys ? { [(hh || hall).key]: keys } : {}) : k === 'state' ? { active_kind: 'idle' } : k === 'level' ? levelNow : k === 'equipment' ? equipNow : k === 'hunt_settings' ? barNow
             : k === 'boss_halls' ? (sec ? { [(hh || hall).id]: sec } : null) : k === 'party' ? (partySec || null) : null), load: async () => {} });
         const pane = (keys, v = {}, h = hall) => {
           const det = document.createElement('div');
@@ -171,12 +174,19 @@ async function checks(overrides) {
           firstAhead: pane(1, { sec: { ...takenSec, taken: false, next_at: null, left: 1, first: true }, serverNow: NOW }).read(),
         };
         /* BH-7: Krell's own prize table as the page words it (the real rows), on a plain day and with the first win ahead */
-        const krellTable = { plain: P.prizeLines({ hunt: 'krells_hold_hall' }, false), first: P.prizeLines({ hunt: 'krells_hold_hall' }, true) };
+        const krellTable = { plain: P.prizeLines({ hunt: 'krells_hold_hall' }, false), first: P.prizeLines({ hunt: 'krells_hold_hall' }, true),
+          /* BH-8: a Level 100 tank's own first win (sword and shield in plate): the numbers the server's sure roll gives THIS hero (src/core/prize-fit.js) */
+          tank: P.prizeLines({ hunt: 'krells_hold_hall' }, true, { equipment: { weapon: 'steel_sword', shield: 'coppercap_shield', body: 'steel_platebody' }, level: 100 }),
+          tankLater: P.prizeLines({ hunt: 'krells_hold_hall' }, false, { equipment: { weapon: 'steel_sword', shield: 'coppercap_shield', body: 'steel_platebody' }, level: 100 }) };
         /* ...and on the page itself: Krell's real hall (the data's own row), the first win ahead and behind */
         const realHall = (await import(hrefOf('/data/boss-halls.js').href)).hallFromGround('krells_hold');
         const firstSec = { ...takenSec, taken: false, next_at: null, left: 1, first: true };
         krellTable.page = { ahead: pane(1, { hunt: 'krells_hold', sec: firstSec, serverNow: NOW }, realHall).read(), behind: pane(1, { hunt: 'krells_hold', sec: { ...firstSec, first: false }, serverNow: NOW }, realHall).read(),
           fixture: pane(1).read() };
+        /* BH-8 on the page: a Level 100 tank whose first win is ahead reads its own shares */
+        equipNow = { weapon: 'steel_sword', shield: 'coppercap_shield', body: 'steel_platebody' }; levelNow = { xp: 1, level: 100, into: 0, need: 1 };
+        krellTable.page.tank = pane(1, { hunt: 'krells_hold', sec: firstSec, serverNow: NOW }, realHall).read();
+        equipNow = null; levelNow = null;
         /* ONCE PER SLOT, IN THE HALL'S BAND (the 139 audit's B2: the Hold's page said "Pick Salted Trout" and "Pick Salted Swordfish" for slot 4 at
            once, and at Level 5): Krell's real hall on his ground, the hero's bar on one store food at Level 85 and at 5 */
         const holdFood = (food, level) => {
@@ -245,7 +255,7 @@ async function checks(overrides) {
     if (pn.leader.off) fails.push('BH-1 a party\'s leader with a key is off');
     if (!pn.noHall.hidden) fails.push('BH-1 a ground with no hall shows the section');
     /* Labels (lane/d-labels-sweep, Tyler 2026-11-14 "Those are much better"): the food floor, then the "What wins" label over the tips. */
-    if (pn.shrimp.bars !== 'Requires Salted Lobster or better on every bar What wins'
+    if (pn.shrimp.bars !== 'Bring Salted Lobster or better on every bar What wins'
       || pn.shrimp.tips !== 'Healer: Greater Mend under 85%|Everyone: Eat under 75%' || pn.shrimp.food !== 'Slot 1: Salted Shrimp too weak here · Use Salted Lobster') fails.push('BH-1 the hall\'s food and bar lines read ' + JSON.stringify(pn.shrimp));
     /* QA pass 5: the hall's measured four reads as advice, and the party it would take is named from each seat's own kit (a ranger is a Ranger) */
     {
@@ -292,8 +302,13 @@ async function checks(overrides) {
       fails.push('BH-1 Krell\'s hall food line reads ' + JSON.stringify(kf));
     /* BH-1 one food a hero: the door names the stronger of the hall's floor and the hero's Level's food, and a party hero under it is told */
     const kd = r.krellTable.door;
-    if (kd.card85 !== 'Requires Salted Swordfish or better on every bar What wins' || !/^Mender's slot 1: Salted Lobster .* Use Salted Swordfish$/.test(kd.food85 || '')
-      || kd.card5 !== 'Requires Salted Lobster or better on every bar What wins') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+    if (kd.card85 !== 'Bring Salted Swordfish or better on every bar What wins' || !/^Mender's slot 1: Salted Lobster .* Use Salted Swordfish$/.test(kd.food85 || '')
+      || kd.card5 !== 'Bring Salted Lobster or better on every bar What wins') fails.push('BH-1 Krell\'s door at 85 and at 5 reads ' + JSON.stringify(kd));
+    /* BH-8 (lane/ff-round3, pass H P1): the first win's numbers are this hero's: the tank's sure roll lands its sword, plate and helm (31.3% each)
+       and its two uniques (3% each), and a crossbow or a codex reads 0; a later roll's table is everyone's */
+    const ktank = r.krellTable.tank;
+    if (ktank.length !== 16 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[14]) || !/: 3%$/.test(ktank[14])
+      || r.krellTable.tankLater.join('|') !== r.krellTable.plain.join('|') || r.krellTable.page.tank.table.join('|') !== ktank.join('|')) fails.push('BH-8 a Level 100 tank\'s first-win table reads ' + JSON.stringify(ktank));
     const kp = r.krellTable.page;
     if (kp.ahead.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
     if (kp.behind.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
@@ -345,6 +360,9 @@ const MUTANTS = [
   { name: 'the prize table is never shown', file: 'src/shell/windows/boss-hall-pane.js', from: "rows(box.querySelector('.hw-hall-drops'), table,", to: "rows(box.querySelector('.hw-hall-drops'), [],", want: /BH-7/ },
   { name: 'the table never shows the first win\'s numbers', file: 'src/shell/windows/boss-hall-pane.js', from: 'first && sure[i].ch !== d.ch ? W.rowFirst', to: 'false ? W.rowFirst', want: /BH-7/ },
   { name: 'the table shows the first win\'s numbers as every day\'s', file: 'src/shell/windows/boss-hall-pane.js', from: 'const every = prizeSlices(rowsOf, false), sure', to: 'const every = prizeSlices(rowsOf, true), sure', want: /BH-7/ },
+  /* BH-8 (lane/ff-round3): the first win's numbers are the hero's own fit */
+  { name: 'the first win\'s table ignores the hero\'s way', file: 'src/shell/windows/boss-hall-pane.js', from: 'prizeSlices(rowsOf, true, first && hero ? prizeFitOf(rowsOf, hero) : null)', to: 'prizeSlices(rowsOf, true)', want: /BH-8/ },
+  { name: 'the page hands the table no hero', file: 'src/shell/windows/boss-hall-pane.js', from: 'const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });', to: 'const table = prizeLines(hall, !!st && st.first);', want: /BH-8|BH-7/ },
   { name: 'nobody is told the key is still used with no loot to take', file: 'src/shell/windows/boss-hall-pane.js', from: 'const none = !!st && st.left === 0;', to: 'const none = false;', want: /BH-6/ },
   { name: 'a party is told it walks in alone', file: 'src/shell/windows/boss-hall-pane.js', from: "prop(a, 'hidden', !alone);", to: "prop(a, 'hidden', false);", want: /BH-2|BH-1/ },
 ];

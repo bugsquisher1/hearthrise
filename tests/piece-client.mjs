@@ -47,6 +47,10 @@
 //         the server refuses it; a Rare's row keeps all three
 //   PC-11 A WORN TOWER WEAPON SAYS ITS STEP (doll.js patchDoll; lane/tower-trait-reads): its slot reads "Weapon: <name>, Rare", the step its
 //         row's fixed Trait gives it (item-standing.js), as a worn Rare piece's does; a plain body's says none
+//   PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (src/core/upgrade-pick.js; lane/tower-weapon-keep): PC-5's two paths agree
+//         that a worn one stays for a plain weapon of exactly its steps and goes for one of more (CONTROL), one in the bag goes on over its
+//         plain twin and over a Rare of fewer steps, never over better numbers, a plain weapon of better numbers and fewer steps is the
+//         player's call, and a piece on such a base counts both Traits (hr_worn_traits_of)
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -174,6 +178,23 @@ async function pure(base) {
   const two = CW.wearLinesFor([{ slot: 0, env: heroEnv({ rune_platebody: 1 }, [['body', { traits: R1 }]]) },
     { slot: 1, env: Object.assign(heroEnv({}, [], { slot: 1 }), { equipment: Object.assign({}, KIT, { body: 'bronze_platebody' }) }) }]);
   if (two.some((l) => l.item === 'steel_platebody')) out.push('PC-5 the Start passed a freed Rare\'s base to a hero: ' + JSON.stringify(two));
+
+  /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
+     Worrier I (4 steps: iron 20 x 200 + 4000 = the Steel Sword's 40 x 200), the Toll-Keeper's Sword the Mithril one's and Worrier II */
+  const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want);
+  tw('a worn Palisade Sword against a Steel Sword of exactly its steps (a tie keeps its Trait)', { steel_sword: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Mithril Sword of more steps (CONTROL)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
+  tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);
+  tw('a worn Iron Sword against the Palisade Sword (its numbers and a Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword');
+  tw('a worn Bronze Sword with an Iron Sword and the Palisade Sword in the bag', { iron_sword: 1, palisade_sword: 1 }, 'bronze_sword', 'palisade_sword');
+  tw('a Rare steel sword (File Breaker I) against the Toll-Keeper\'s Sword (more steps with its Trait)', { tollkeepers_sword: 1 }, 'steel_sword', 'tollkeepers_sword',
+    [['weapon', { traits: [{ id: 'file_breaker', rank: 1 }] }]]);
+  tw('a worn Steel Sword against the Palisade Sword (fewer numbers)', { palisade_sword: 1 }, 'steel_sword', null);
+  tw('a worn Steel Sword with a Rune Sword and the Toll-Keeper\'s Sword in the bag (each better at something: the player\'s call)',
+    { rune_sword: 1, tollkeepers_sword: 1 }, 'steel_sword', null);
+  /* a piece on a base that always carries a Trait plays both (hr_worn_traits_of, 1071-trait-pieces.sql): 20 x 200 + 4000 + 4000 = Mithril's */
+  tw('a Rare Palisade Sword (File Breaker I) against a Mithril Sword of exactly its steps', { mithril_sword: 1 }, 'palisade_sword', null,
+    [['weapon', { base: 'palisade_sword', traits: [{ id: 'file_breaker', rank: 1 }] }]]);
 
   /* PC-6 */
   const older = csOf({ pieces: SECTION, now: '2026-11-27T10:00:00Z', bank: {} });
@@ -322,9 +343,17 @@ const MUTANTS = [
   ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],', 'pieces: [],'],
   ['the whole hunt\'s pieces are the absence\'s', 'src/session/piece-sections.js', ' && (since === undefined || p.atMs > since)', ''],
   ['the share card stands the base', 'src/shell/share-card.js', "standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item)", 'standing: standingOf(a.item)'],
-  ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (piece && !(plainStepsPm(slot, id) > pieceAt)) continue;', 'if (false) continue;'],
+  ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (its === null || ((traited || carries(id)) && !(its > wornAt))) continue;', 'if (its === null) continue;'],
   ['a Trait is worth no steps', 'src/core/upgrade-pick.js', 'steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];', 'steps += 0;'],
-  ['a tie strips the Rare', 'src/core/upgrade-pick.js', '!(plainStepsPm(slot, id) > pieceAt)', '!(plainStepsPm(slot, id) >= pieceAt)'],
+  ['a tie strips the Rare', 'src/core/upgrade-pick.js', '!(its > wornAt)', '!(its >= wornAt)'],
+  /* (lane/tower-weapon-keep) an item that always carries a Trait, worn or in the bag (PC-12) */
+  ['a worn Tower weapon is weighed as plain', 'src/core/upgrade-pick.js', 'const traited = !!piece || carries(cur);', 'const traited = !!piece;'],
+  ['a worn Tower weapon is priced without its Trait', 'src/core/upgrade-pick.js', ': itemStepsPm(slot, cur);', ': plainStepsPm(slot, cur);'],
+  ['a Tower weapon in the bag is priced without its Trait', 'src/core/upgrade-pick.js', 'const its = itemStepsPm(slot, id);', 'const its = plainStepsPm(slot, id);'],
+  ['a Trait at the worn numbers is no gain', 'src/core/upgrade-pick.js', ' || (carries(id) && same(after, now))', ''],
+  ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && same(x.after, c.after))', ''],
+  ['better numbers drop a Trait of more steps', 'src/core/upgrade-pick.js', '(dominates(x.after, c.after) && x.at >= c.at)', 'dominates(x.after, c.after)'],
+  ['a piece forgets its base\'s Trait', 'src/core/upgrade-pick.js', ', ...fixedTraitsOf(piece.base)]', ']'],
   ['a Signature is priced as its base', 'src/core/upgrade-pick.js', "if (!piece || piece.rarity === 'signature' || piece.signature || !ITEMS[piece.base]) return null;", 'if (!piece || !ITEMS[piece.base]) return null;'],
   ['a piece reads as worn by every hero', 'src/core/upgrade-pick.js', 'if (!w || w.slot !== slot ||', 'if (!w ||'],
   ['the Start reads no pieces', 'supabase/functions/hr-accrue/company-wear.js', 'wearInputOf((k) => h.env[k], h.slot)', 'wearInputOf((k) => h.env[k])'],

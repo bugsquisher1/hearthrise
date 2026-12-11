@@ -19,7 +19,7 @@ const out = (h) => { const x = huntOf(h); return !!x && !x.ended; };
 /**
  * WHO IS OUT in `cs`'s party, by the server's sections: this account's heroes seated in it with a hunt open (`own`), and the names of the
  * seats another account holds that the party view says are hunting (`others`); `risk` the Risk the party's open hunt plays (an own
- * hero's `danger.playing`), or null. Null outside a party or with nobody out. Pure over the sections.
+ * hero's `danger.playing`, whole as `playing`), or null. Null outside a party or with nobody out. Pure over the sections.
  */
 export function partyOutOf(account, cs) {
   const p = partyMembershipOf(cs);
@@ -30,19 +30,18 @@ export function partyOutOf(account, cs) {
   const others = p.seats.filter((s) => s.hunting && !seats.has(s.seat)).map((s) => s.name);
   if (!own.length && !others.length) return null;
   const playing = own.map((o) => (dangerOf(o) || {}).playing).find(Boolean) || null;
-  return { own, others, hunt: playing ? playing.hunt : p.hunt, risk: playing ? playing.risk : null };
+  return { own, others, hunt: playing ? playing.hunt : p.hunt, risk: playing ? playing.risk : null, playing };
 }
 
 /**
  * THE PRESS: a Leave for each own seated hero out hunting, in seat order, then the heroes read again (`o.pause` between reads, at most
  * `o.tries` reads) until none is out. A refused Leave stops there with the server's word; heroes still out after the reads say
- * `still_hunting`. Another account's seat is never touched (its own player leaves it).
+ * `still_hunting`. Another account's seat is never touched (its own player leaves it; a Move stays off while one is out, party-move.js).
  * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
  */
 export async function bringPartyHome(account, cs, o = {}) {
   const was = partyOutOf(account, cs);
   if (!was) return { ok: true, none: true };
-  if (was.others.length) return { ok: false, error: 'party_hunting' };
   for (const h of was.own) {
     if (!out(h) || (typeof h.leaveAt === 'function' && h.leaveAt() !== null)) continue;
     const r = await h.leaveHunt();

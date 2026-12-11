@@ -18,7 +18,7 @@
 // ci-step: client-guards | Steam shell - desktop window locked, one bridge, game origin in the CORS allowlist
 // ci-run: node tests/steam-shell.mjs
 // ci-step: client-guards | Steam shell - mutation proof
-// ci-run: node tests/steam-shell.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tests/steam-shell.mjs --selftest
 import { readFileSync } from 'node:fs';
 import { steamShell } from '../src/net/steam.js';
 import { ALLOWED_ORIGINS } from '../supabase/functions/hr-accrue/cors.js';

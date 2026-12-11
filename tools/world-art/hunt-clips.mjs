@@ -54,13 +54,14 @@ const HERO_SWING = Object.freeze({
   knight: { s: [0, 2, 3, 5, 6, 8], e: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 6, 7, 8], w: [0, 1, 3, 4, 6, 8] },
   ranger: { e: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 6, 7, 8] },
   sorcerer: { s: [0, 1, 2, 3, 6, 8], e: [0, 1, 3, 4, 6, 8], n: [0, 2, 3, 5, 6, 8] },
-  witch: { s: [0, 1, 3, 4, 6, 8], e: [0, 2, 4, 6, 7, 8], n: [0, 2, 5, 7, 8, 8] },
-  brute: { s: [0, 1, 3, 4, 6, 8], e: [0, 2, 4, 6, 7, 8], n: [0, 2, 4, 6, 7, 8] },
+  witch: { s: [0, 1, 3, 4, 6, 8], n: [0, 2, 5, 7, 8, 8] },                             // e cut 12-11: sparks off the wand at f3 and f6
+  brute: { s: [0, 1, 3, 4, 6, 8] },                                                    // e and n cut 12-11: e turns to three-quarter at f3, n draws dark strokes beside the boots
   berserker: { e: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 6, 7, 8] },
   dawnward: { s: [0, 1, 3, 4, 6, 8], n: [0, 1, 3, 4, 6, 8] },
   druid: { e: [0, 2, 3, 5, 6, 8], n: [0, 1, 3, 4, 6, 8], w: [0, 2, 4, 6, 7, 8] },
 });
-const HERO_FALL = [0, 2, 4, 6, 7, 8];
+/* the tumble's frame 5 is in: without it the fall popped from upright to flat in play (first in-game watch, 2026-12-11) */
+const HERO_FALL = [0, 2, 4, 5, 6, 8];
 /* brief 40 day 2 (2026-12-06): the falls of the three outfits whose PixelLab objects are gone, rolled from their own stills on a 64 px canvas,
    the same lay. Their swings were refused on the read (the body turns to the viewer, empty hands, sparks), so they keep the engine's lunge. */
 const B40_D2 = 'art/world-src/gen-2026-12-05/d2-b40';
@@ -229,7 +230,7 @@ const BASE_CLIPS = [
     /* brief 40: six of the nine raw frames a facing, the blow on index 3 (HERO_SWING: the frame furthest from the stance); a facing the read
        refused is absent and keeps the engine's lunge: the berserker's and the druid's south (no swing, a green flash), and the eight where the
        body turned to the viewer mid-swing (ranger s w, sorcerer w, witch w, brute w, berserker w, dawnward e w). The fall plays every other frame to the dead pose, which is its corpse. */
-    attack: { fps: 10, hit: 3, dirs: { ...Object.fromEntries(Object.entries(HERO_SWING[o]).map(([f, lay]) => [f, { dir: `${B40}/${o}-attack/${NAME[f]}`, lay }])), ...heroSwing3(o), ...heroSwing4(o) } },
+    attack: { fps: 10, hit: 3, replace: true, dirs: { ...Object.fromEntries(Object.entries(HERO_SWING[o]).map(([f, lay]) => [f, { dir: `${B40}/${o}-attack/${NAME[f]}`, lay }])), ...heroSwing3(o), ...heroSwing4(o) } },
     death: { fps: 10, dirs: Object.fromEntries(CARD.map((f) => [f, { dir: `${B40}/deaths/${o}-death-${NAME[f]}/${NAME[f]}`, lay: HERO_FALL }])) },
   } })),
   /* the Sweep's Coat (the Hearth Chest's super-rare, lane/a-tower-art-gen 2026-11-16; round 6 redrew it as Tyler's hooded keeper): H1's recipe
@@ -284,6 +285,7 @@ for (const row of BASE_CLIPS) {
 }
 /* the 2026-12-06 flinch facings (hit-facings-2026-12-06.mjs) join each body's row: frames 0-4 at 12 fps as every flinch; a facing the row
    already draws keeps its shipped clip, and a body with no row here gets one */
+const HIT_CUTS = [['forest', 'orchard_boar'], ['glade', 'glade_poacher'], ['glade', 'goblin_sluicer']];
 function withHits(base, hits) {
   const rows = base.map((r) => ({ ...r, clips: { ...r.clips } }));
   for (const [set, id, f, dir] of hits) {
@@ -292,6 +294,11 @@ function withHits(base, hits) {
     const hit = row.clips.hit ? { ...row.clips.hit, dirs: { ...row.clips.hit.dirs } } : { fps: 12, dirs: {} };
     if (!hit.dirs[f]) hit.dirs[f] = { dir: GEN + dir, lay: HIT5 };
     row.clips.hit = hit;
+  }
+  /* a body with a facing cut after it shipped is laid whole, so the cut facing leaves its sheet (every hit facing it keeps is listed here) */
+  for (const [set, id] of HIT_CUTS) {
+    const row = rows.find((r) => r.set === set && r.id === id);
+    row.clips.hit = { ...row.clips.hit, replace: true };
   }
   return rows;
 }

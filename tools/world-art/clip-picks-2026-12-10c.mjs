@@ -36,10 +36,11 @@ export const R10C_PICKS = Object.freeze([
   ...[['heroes', 'brute', 'sw', 3, L], ['farheroes', 'druid', 'se', 1, [0, 1, 3, 4, 5]], ['farheroes', 'ranger', 'ne', 3, [0, 1, 3, 4, 5]],
     ['factionwear', 'flamebearer', 'ne', 1, L], ['factionwear', 'flamebearer', 'nw', 1, L], ['factionwear', 'flamebearer', 'sw', 1, [0, 2, 3, 4, 5]]]
     .map(([set, o, f, k, lay]) => [set, 'outfit_' + o, 'hit', f, `${C3}outfit_${o}/hit/${NAME[f]}-r${k}`, lay]),
+  /* cut after the first in-game watch (2026-12-11): the brute's se (the maul head is cut off at the blow), the dawnward's sw (the shield grows) and ne (a painted swoosh) */
   /* batch a1: swing diagonals, six of the nine raw frames, the blow on index 3 (HERO_SWING). Misses: the dawnward's north-east (bursts); the berserker's ne, se, sw and the dawnward's se lose the weapon mid-swing (anim-audit [weapon]). */
-  ...[['brute', 'ne', 2, [0, 2, 3, 5, 6, 8]], ['brute', 'nw', 2, [0, 1, 4, 5, 6, 8]], ['brute', 'se', 1, [0, 2, 3, 4, 6, 8]], ['brute', 'sw', 1, [0, 2, 3, 4, 7, 8]],
+  ...[['brute', 'ne', 2, [0, 2, 3, 5, 6, 8]], ['brute', 'nw', 2, [0, 1, 4, 5, 6, 8]], ['brute', 'sw', 1, [0, 2, 3, 4, 7, 8]],
     ['berserker', 'nw', 2, [0, 2, 4, 5, 6, 8]],
-    ['dawnward', 'nw', 1, [0, 2, 3, 5, 6, 8]], ['dawnward', 'sw', 2, [0, 2, 3, 5, 7, 8]],
+    ['dawnward', 'nw', 1, [0, 2, 3, 5, 6, 8]],
     ['knight', 'ne', 2, [0, 1, 5, 6, 7, 8]], ['knight', 'nw', 2, [0, 2, 5, 6, 7, 8]], ['knight', 'se', 2, [0, 2, 4, 5, 6, 8]], ['knight', 'sw', 2, [0, 2, 3, 4, 6, 8]],
     ['sweeps_coat', 'ne', 2, [0, 2, 3, 4, 6, 8]], ['sweeps_coat', 'nw', 1, [0, 2, 3, 4, 6, 8]], ['sweeps_coat', 'se', 1, [0, 2, 4, 5, 6, 8]], ['sweeps_coat', 'sw', 2, [0, 2, 3, 5, 6, 8]]]
     .map(([o, f, k, lay]) => row('heroes', o, 'attack', f, k, lay)),
@@ -57,8 +58,7 @@ export const R10C_PICKS = Object.freeze([
   ...[['factionwear', 'flamebearer', 'ne', 2, [0, 2, 3, 4, 5, 8]], ['factionwear', 'flamebearer', 'nw', 2, [0, 2, 3, 4, 6, 8]],
     ['factionwear', 'flamebearer', 'se', 2, [0, 2, 3, 4, 6, 8]], ['factionwear', 'flamebearer', 'sw', 3, [0, 2, 3, 4, 5, 8]],
     ['factionwear', 'emberkeeper', 'nw', 1, [0, 2, 3, 4, 6, 8]],
-    ['heroes', 'berserker', 'se', 3, [0, 2, 3, 4, 5, 8]],
-    ['heroes', 'dawnward', 'ne', 2, [0, 3, 4, 5, 6, 8]]]
+    ['heroes', 'berserker', 'se', 3, [0, 2, 3, 4, 5, 8]]]
     .map(([set, o, f, k, lay]) => [set, 'outfit_' + o, 'attack', f, `${A3}outfit_${o}/attack/${NAME[f]}-r${k}`, lay]),
   /* batch a4 (three rolls): a2's misses re-rolled. Miss: the sorcerer's south-west a third time (the staff grows or bursts). */
   ...[['druid', 'se', 1], ['witch', 'nw', 1], ['witch', 'se', 1], ['witch', 'sw', 1]]

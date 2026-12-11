@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-factionwear.png",
   "size": [2048,716],
-  "pixels": "dee58cca0e6f352892b59c1c770f6990f569ffc3a5f06258c2e0e5712961c35b",
+  "pixels": "e4c91a3583c5b274111136d6a9a5793d6f715ae07a39fd02e8078d62aec8630f",
   "sprites": {
     "outfit_emberkeeper": {
       "class": "character",

@@ -177,10 +177,10 @@
         "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-a2/outfit_ranger/attack/north-west-r2 lay 0 2 4 5 6 8"
       },
       "death": {
-        "s": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-south/south lay 0 2 4 6 7 8",
-        "e": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-east/east lay 0 2 4 6 7 8",
-        "n": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-north/north lay 0 2 4 6 7 8",
-        "w": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-west/west lay 0 2 4 6 7 8"
+        "s": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-south/south lay 0 2 4 5 6 8",
+        "e": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-east/east lay 0 2 4 5 6 8",
+        "n": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-north/north lay 0 2 4 5 6 8",
+        "w": "art/world-src/gen-2026-12-05/b40-batch/deaths/ranger-death-west/west lay 0 2 4 5 6 8"
       }
     }
   }

@@ -5,6 +5,8 @@
 // The Glade's 20 passing facings came in once a set could spill onto a second sheet (lane/atlas-split: build.mjs places them on the
 // glade's pages; nothing here names a page). Left out: the rat's scripted north flinch (hunt-scene SC-15 stands on the rat having no
 // north clip: the engine's recoil).
+// Cut after the first in-game watch (2026-12-11): orchard_boar se (the tusk grows), glade_poacher nw (the quiver jumps), goblin_sluicer sw
+// (the head turns to the viewer).
 export const GEN = 'art/world-src/gen-2026-12-05/';
 export const D6_HITS = Object.freeze([
   ['hunt', 'cistern_spider', 'ne', 'd5-sx/cistern_spider/hit/north-east'],
@@ -32,7 +34,6 @@ export const D6_HITS = Object.freeze([
   ['forest', 'gray_whelp', 'ne', 'd5-hits/gray_whelp/north-east'],
   ['forest', 'gray_wolf', 'ne', 'd5-hits/gray_wolf/north-east'],
   ['forest', 'gray_wolf', 'nw', 'd5-hits/gray_wolf/north-west'],
-  ['forest', 'orchard_boar', 'se', 'd5-hits/orchard_boar/south-east'],
   ['glade', 'brook_bear', 'ne', 'd5-hits/brook_bear/north-east'],
   ['glade', 'brook_bear', 'nw', 'd5-hits/brook_bear/north-west'],
   ['glade', 'brook_bear', 'se', 'd5-hits/brook_bear/south-east'],
@@ -41,11 +42,9 @@ export const D6_HITS = Object.freeze([
   ['glade', 'carrion_crow', 'se', 'd5-hits/carrion_crow/south-east'],
   ['glade', 'carrion_crow', 'sw', 'd5-hits/carrion_crow/south-west'],
   ['glade', 'glade_poacher', 'ne', 'd5-hits/glade_poacher/north-east'],
-  ['glade', 'glade_poacher', 'nw', 'd5-hits/glade_poacher/north-west'],
   ['glade', 'goblin_sluicer', 'ne', 'd5-hits/goblin_sluicer/north-east'],
   ['glade', 'goblin_sluicer', 'nw', 'd5-hits/goblin_sluicer/north-west'],
   ['glade', 'goblin_sluicer', 'se', 'd5-hits/goblin_sluicer/south-east'],
-  ['glade', 'goblin_sluicer', 'sw', 'd5-hits/goblin_sluicer/south-west'],
   ['glade', 'rook_poacher', 'ne', 'd5-hits/rook_poacher/north-east'],
   ['glade', 'rook_poacher', 'nw', 'd5-hits/rook_poacher/north-west'],
   ['glade', 'rook_poacher', 'sw', 'd5-hits/rook_poacher/south-west'],

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-factionwear-masks.png",
   "size": [2048,716],
-  "pixels": "20c629159a208b3e3e5cb22ca03b76b58a2b4dd97f5fe6eb8ab1ec05863793d3",
+  "pixels": "cd9eec3ad0b6a5af2185d675de9e12bde50335b21988c84609ccd0222e6d06a9",
   "sprites": {
     "outfit_emberkeeper_mask": {
       "class": "character",

@@ -31,7 +31,7 @@ export const PARTY_TEXT = Object.freeze({
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
-  rule_read: 'If one comes home, {name} picks',
+  rule_read: 'If one runs out, {name} picks',
   /* a Leave, a death or a full bag sends only that hero home under either line (src/data/hunt-sessions.js LEAVES_ALONE, ENDS_ALONE) */
   rule_tip: 'When a hero runs out of stamina or supplies · A Leave, a death or a full bag sends only that hero home',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */

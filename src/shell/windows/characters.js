@@ -24,7 +24,7 @@ import { summaryOf } from '../command-model.js';
 import { alertShown, setAlertShown } from '../alerts.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { PARTY } from '../../data/party.js';
-import { rows, text, cls, prop, element } from '../../render/paint.js';
+import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { gold, whole, hoursMinutes } from '../../render/format.js';
 import { renameOf, goldOf } from '../../session/item-sections.js';
 import { gmOf } from '../../session/character-sections.js';
@@ -67,6 +67,12 @@ function inviteEntry(ctx, x) {
 /** The skeleton (built once per opening). */
 /** A hero's party label: "Party leader: Mill Cellar" / "Party: Mill Cellar" with the ground a seat hunts now, the bare label with none picked
     (QA pass 9: "Party leader: a hunt") or all home (the server's `hunt` is the ground it LAST took: QA pass 11), "No party" outside one. Pure. */
+/** An Alerts checkbox's screen-reader name, its alert and its hero: "Rare drops from Wren" (blind QA 2026-12-11: each read "on"). Pure. */
+export function alertBoxName(kind, hero) {
+  const k = ALERT_KINDS.find((x) => x.id === kind);
+  return t('heroes.alert_box', { alert: k ? k.label : kind, name: hero || '' });
+}
+
 export function partyRowWords(party) {
   if (!party) return t('heroes.no_party');
   if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');
@@ -204,7 +210,11 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);
   text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from', { name: summaryOf(ctx.character).name }));
-  for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) prop(box, 'checked', alertShown(ctx.character, box.getAttribute('data-kind')));
+  const hero = summaryOf(ctx.character).name;
+  for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
+    prop(box, 'checked', alertShown(ctx.character, box.getAttribute('data-kind')));
+    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));
+  }
 };
 
 renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {

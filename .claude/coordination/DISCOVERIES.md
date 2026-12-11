@@ -4247,3 +4247,8 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 systems-engineer: every shipped combatant now has a flinch within one 45 degree step of every facing.** P4, info. The
   recoil (clip-hook.js H2, ART_DIRECTION §11) plays for no shipped sprite and stays for new art. SC-15 proves it on a rat whose north
   three flinches are taken out (tests/hunt-scene.mjs withoutFlinch), so the rule holds whatever the atlas draws next.
+- **2026-12-11 qa-engineer (lane/next-reds-1211b): ground-dressing DR-7 one-kind rule has never been red, and spacing and density have no mutant of their own.** P3,
+  owner: qa-engineer (hardening, not a fix lane). Per mutant, the DR-7 sub-rules that fire (a scratch copy printing each planted run):
+  no mutant trips MAX_ONE_KIND, spacing and density always fire beside another rule; only the re-aimed scattered mutant proves the
+  stand-alone share alone (it escapes with that rule off). Fixed here: that mutant and the open-ground-flinches stale selftest no
+  longer lean on live data that only grows or shrinks. Left: one mutant each for a field of one prop, a grid, and a dense ground.

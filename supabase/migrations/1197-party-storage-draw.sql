@@ -6,9 +6,13 @@
 -- STATUS: supabase/migration-notes/1197-party-storage-draw.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It restates hr_hunt_storage_draw
 --   (1132-storage-share.sql's image) and hr_hunt_draw_wants (1132's), splices hr_hunt_depot_topup (1176-hunt-restock-storage.sql's) and
---   hr_hunt_settings_view and hr_hunt_preset_project (1195-bar-counts-storage.sql's), all PINNED in §0. 1195-bar-counts-storage.sql
---   (STAGED) is AMENDED IN PLACE so its second apply accepts this file's images. Applied as ONE transaction by the apply tool; never
---   begin/commit here. Ends with its §4 self-check (§8 below).
+--   hr_hunt_settings_view (1195-bar-counts-storage.sql's), and restates hr_hunt_preset_project (1181-prep-bar-one-rule.sql's image, 1195's
+--   line folded in), all PINNED in §0. 1195-bar-counts-storage.sql (STAGED) is AMENDED IN PLACE so its second apply accepts this file's
+--   images and it leaves the projector to §6b. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4
+--   self-check (§8 below).
+-- AMENDED IN PLACE (lane/patch-chain-restate, 2026-12-10, while STAGED): hr_hunt_preset_project is RESTATED WHOLE (§6b) instead of
+--   spliced over 1195's splice (a 2-deep chain, tests/patch-chain-guard.mjs PATCH-3). The body is byte for byte the splices' (prosrc md5
+--   146bdcbd; the replay's pg_get_functiondef, grants and every other public function unchanged).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): it moves items (the account's own Storage into its own heroes' hunts), beside S-68 and S-81.
 --
 -- ── THE BUG (the 12-11 blind QA) ─────────────────────────────────────────────
@@ -39,8 +43,9 @@
 --   (hr_carry_on_plan_of, unchanged) asks hr_hunt_draw_wants (RESTATED: the hero's share) and so takes the same. The start's top-up
 --   (hr_hunt_depot_topup, SPLICED) keeps runes, arrows and whetstones and leaves food and drink to the share (a top-up past the share took
 --   Storage another hero's bar counts on).
--- THE BAR: hr_hunt_settings_view and hr_hunt_preset_project (SPLICED, 1195's line) count an own food or drink slot in town as the bag plus
---   this hero's share (with the bar they place); any other own item (ammo) stays the bag plus all of Storage, as 1195 has it.
+-- THE BAR: hr_hunt_settings_view (SPLICED, 1195's line) and hr_hunt_preset_project (RESTATED WHOLE, the same lines) count an own food or
+--   drink slot in town as the bag plus this hero's share (with the bar they place); any other own item (ammo) stays the bag plus all of
+--   Storage, as 1195 has it.
 -- REFUSAL CODES NEW: none.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
@@ -75,8 +80,9 @@
 -- EDGE: none. CLIENT: src/shell/hunt-go.js reads the town count as the bag plus this share (Before you go: "12 Cooked Shrimp (73 in Storage)").
 -- GUARDS: tests/party-storage-draw.mjs (PD-EVEN, PD-QA, PD-SOLO, PD-CARRY, PD-BOTH both paths; --mutate); tests/storage-first.mjs,
 --   tests/hunt-restock-storage.mjs, tests/carry-on.mjs and tests/hunt-preset-read.mjs restated to the share; this file's §8.
--- REVERSIBLE: restate hr_hunt_storage_draw (md5 3afefad3) and hr_hunt_draw_wants (5cc9c8fe) from the replay of 1132, splice the three
---   bodies back (drop the PARTY-STORAGE-DRAW lines: 1195's line for the two bar reads), drop the four helpers, restate hr_hunt_draw_items
+-- REVERSIBLE: restate hr_hunt_storage_draw (md5 3afefad3) and hr_hunt_draw_wants (5cc9c8fe) from the replay of 1132, splice the top-up
+--   and the view back (drop the PARTY-STORAGE-DRAW lines: 1195's line for the view), restate hr_hunt_preset_project as 1181's image with
+--   1195's line (the view's twin, ae7bcbd1), drop the four helpers, restate hr_hunt_draw_items
 --   from 1127-storage-first.sql (§5c drops it: no caller is left). Post images: draw 7d6eef3c,
 --   wants 3e8f60a4, top-up b007500a, view 7ce1334e, Setup read 146bdcbd. Drawn goods stay where they lie (a bag or a hunt bag,
 --   journalled). No begin/commit. No cron.* write.
@@ -100,7 +106,7 @@ begin
     ('public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', '5cc9c8fe2756eafa2fccfb8b4a06747e', '3e8f60a4d2c64aec78778cf4a2a3302e'),
     ('public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', 'fe8b43accd9e63d7e812be0689b4eae2', 'b007500a2c61320b6565588b9b8ce7a9'),
     ('public.hr_hunt_settings_view(uuid,integer)', 'c63e199bb197791ab1af85a7de4248b0', '7ce1334ea2c4d5de9cdc8cdfe5901be5'),
-    ('public.hr_hunt_preset_project(uuid,integer,integer)', 'ae7bcbd1e7123cd93c1fb64f6a780e05', '146bdcbd37a50c64d27862fb9c8b7fa0')) t(fn, pre, post) loop
+    ('public.hr_hunt_preset_project(uuid,integer,integer)', '5ec96bfb7f3c76dcc4fe6355b63224f5', '146bdcbd37a50c64d27862fb9c8b7fa0')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null or v_md5 not in (v_r.pre, v_r.post) then
       raise exception 'PIN: % is md5 %, neither the chain end this file was written against (%) nor its own (%). Re-derive this file.',
@@ -388,7 +394,7 @@ $a$,
     continue when exists (select 1 from public.hr_hunt_supplies q where q.item_id = v_r.item_id and q.kind in ('heal', 'mana'));
     v_have := coalesce((v_held->>v_r.item_id)::bigint, 0);
 $b$),
-    -- (2..4) the town bar, in the view and in the Setup read alike: a local, the share once, the count
+    -- (2..4) the town bar in the view: a local, the share once, the count (the Setup read holds the same three, restated in §6b)
     (2, 'public.hr_hunt_settings_view(uuid,integer)',
      $a$
 begin
@@ -411,29 +417,6 @@ $a$,
                        -- (1197-party-storage-draw.sql) of a food or drink this hero's share (v_share, every door's draw), of any other item all of it
                        + case when v_e->'action'->>'type' = 'consume' then coalesce((v_share->>(v_e->'action'->>'id'))::bigint, 0)
                               else coalesce((select ab.qty from public.account_bank ab where ab.user_id = p_user and ab.item_id = v_e->'action'->>'id'), 0) end end;
-$b$),
-    (5, 'public.hr_hunt_preset_project(uuid,integer,integer)',
-     $a$
-begin
-$a$,
-     $b$
-  v_share  jsonb;   -- PARTY-STORAGE-DRAW (1197-party-storage-draw.sql): in town, this hero's share of Storage on this Setup's bar
-begin
-$b$),
-    (6, 'public.hr_hunt_preset_project(uuid,integer,integer)',
-     $a$  for v_e in select value from jsonb_array_elements(v_list) loop
-$a$,
-     $b$  v_share := case when s.id is null then public.hr_hunt_draw_share(p_user, p_slot, v_list) end;
-  for v_e in select value from jsonb_array_elements(v_list) loop
-$b$),
-    (7, 'public.hr_hunt_preset_project(uuid,integer,integer)',
-     $a$                       -- BAR-COUNTS-STORAGE (1195-bar-counts-storage.sql): in town, Storage too (a start draws it first)
-                       + coalesce((select ab.qty from public.account_bank ab where ab.user_id = p_user and ab.item_id = v_e->'action'->>'id'), 0) end;
-$a$,
-     $b$                       -- BAR-COUNTS-STORAGE (1195-bar-counts-storage.sql): in town, Storage too, as a start draws it: PARTY-STORAGE-DRAW
-                       -- (1197-party-storage-draw.sql) of a food or drink this hero's share (v_share, every door's draw), of any other item all of it
-                       + case when v_e->'action'->>'type' = 'consume' then coalesce((v_share->>(v_e->'action'->>'id'))::bigint, 0)
-                              else coalesce((select ab.qty from public.account_bank ab where ab.user_id = p_user and ab.item_id = v_e->'action'->>'id'), 0) end end;
 $b$)) t(n, fn, find, repl)
     order by n loop
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
@@ -445,13 +428,146 @@ $b$)) t(n, fn, find, repl)
   end loop;
 end $mig$;
 
+-- ── §6b THE SETUP READ'S PROJECTOR, RESTATED WHOLE (1181-prep-bar-one-rule.sql's image, 1195's line folded in) ──
+-- 1195-bar-counts-storage.sql spliced the view's town count into this body too, and §6's three splices on top of it left the read Hunt
+-- prep answers from in no file (tests/patch-chain-guard.mjs PATCH-3). So 1195 splices only the view and the projector is written out
+-- here: 1181's body with the same lines the view holds after §6 (BAR-COUNTS-STORAGE's count of Storage in town; PARTY-STORAGE-DRAW's
+-- v_share local, the share read once, a food or drink counted at this hero's share), byte for byte what the splices made (prosrc md5
+-- 146bdcbd, §8(a)).
+create or replace function public.hr_hunt_preset_project(p_user uuid, p_slot integer, p_preset integer)
+ returns jsonb
+ language plpgsql
+ stable security definer
+ set search_path to 'public', 'pg_catalog'
+as $function$
+declare
+  s        public.hunt_sessions%rowtype;
+  a        public.player_action_sets%rowtype;
+  hp       public.player_hunt_presets%rowtype;
+  v_opt    jsonb;
+  v_wpn    text;     -- the item the setup fights with: its snapshot's, else the worn one
+  v_shd    text;
+  v_wtype  text;
+  v_from   text;
+  v_role   text;
+  v_disc   text;
+  v_party  text[];
+  v_rdef   jsonb;
+  v_eff    jsonb := '{}'::jsonb;
+  v_o      record;
+  v_val    jsonb;
+  v_list   jsonb := '[]'::jsonb;
+  v_slots  jsonb := '[]'::jsonb;
+  v_e      jsonb;
+  v_ab     public.hr_hunt_abilities%rowtype;
+  v_n      bigint;
+  v_own    boolean;
+  v_on     boolean;
+  v_rune   text;
+  v_store  text;
+  v_can    boolean;
+  v_rs     jsonb;    -- RUNE-SUPPLY (2027-03-24-rune-supply.sql): the slot's rune supply (hr_hunt_rune_supply), as the view projects it
+  v_share  jsonb;   -- PARTY-STORAGE-DRAW (1197-party-storage-draw.sql): in town, this hero's share of Storage on this Setup's bar
+begin
+  if not exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot) then return null; end if;
+  select * into s from public.hunt_sessions h where h.user_id = p_user and h.slot = p_slot and h.ended_at is null
+   order by h.entered_at desc limit 1;
+  select * into a from public.player_action_sets x where x.user_id = p_user and x.slot = p_slot and x.preset = p_preset;
+  select * into hp from public.player_hunt_presets x where x.user_id = p_user and x.slot = p_slot and x.preset = p_preset;
+  v_opt := coalesce(a.options, '{}'::jsonb);
+  -- THE SETUP'S WEAPON KEY (hr_hunt_weapon_of's rule over the setup's own gear): the snapshot's weapon and shield where it
+  -- names them, the worn ones where it does not (hr_hunt_preset_apply wears only the named slots and leaves the rest on).
+  v_wpn := coalesce(case when hp.user_id is not null and jsonb_typeof(hp.gear->'weapon') = 'string' then hp.gear->>'weapon' end,
+                    (select pe.item_id from public.player_equipment pe where pe.user_id = p_user and pe.slot = p_slot and pe.equip_slot = 'weapon'));
+  v_shd := coalesce(case when hp.user_id is not null and jsonb_typeof(hp.gear->'shield') = 'string' then hp.gear->>'shield' end,
+                    (select pe.item_id from public.player_equipment pe where pe.user_id = p_user and pe.slot = p_slot and pe.equip_slot = 'shield'));
+  v_from := case when hp.user_id is not null and jsonb_typeof(hp.gear->'weapon') = 'string' then 'gear' else 'worn' end;
+  v_wtype := coalesce((select w.weapon_type from public.hr_hunt_weapons w where w.item_id = v_wpn), 'neutral');
+  v_wtype := coalesce((select r.with_shield from public.hr_hunt_weapon_roles r
+                        where r.weapon_type = v_wtype and r.with_shield is not null
+                          and exists (select 1 from public.hr_hunt_shields sh where sh.item_id = v_shd)), v_wtype);
+  select case when v_opt->>'role' = any (w.roles) then v_opt->>'role' else w.roles[1] end, w.discipline
+    into v_role, v_disc
+    from public.hr_hunt_weapon_roles w where w.weapon_type = v_wtype;
+  -- TOWN-DEFAULTS (2027-01-25-town-defaults.sql): the role default for the hero's party, the view's own rule.
+  v_party := case when s.id is not null
+                  then array(select public.hr_hunt_role_of(h.user_id, h.slot) from public.hunt_sessions h
+                              where h.instance_id = s.instance_id and h.ended_at is null order by h.user_id, h.slot)
+                  else array(select public.hr_hunt_role_of(m.user_id, m.slot) from public.hunt_party_members m
+                              where m.party_id = public.hr_hunt_party_of(p_user, p_slot) order by m.seat) end;
+  v_rdef := coalesce(public.hr_hunt_role_default(v_role, v_party), '{}'::jsonb)
+            || jsonb_build_object('gold_floor', public.hr_hunt_limit('gold_floor_default'));
+  for v_o in select o.opt, o.dflt from public.hr_hunt_set_options o order by o.opt loop
+    v_val := coalesce(nullif(v_opt->v_o.opt, 'null'::jsonb), v_o.dflt, v_rdef->v_o.opt);
+    v_eff := v_eff || jsonb_build_object(v_o.opt, v_val);
+  end loop;
+  -- THE BAR (PREP-BAR-ONE-RULE, 1181-prep-bar-one-rule.sql): the view's own rule, hr_hunt_place_bar, never a copy of it (the copy kept
+  -- 2026-11-07's starter bar while the view moved on: 1120, 1125, 1180), with THIS SETUP's role and discipline (its gear snapshot's key).
+  v_list := public.hr_hunt_place_bar(p_user, p_slot, a.slots, v_role, v_disc);
+  -- THE DISPLAY FIELDS, the server's struck state (the view's rules, verbatim).
+  v_on := v_eff->>'supply_source' = 'store' or v_eff->>'on_empty' = 'switch';
+  v_share := case when s.id is null then public.hr_hunt_draw_share(p_user, p_slot, v_list) end;
+  for v_e in select value from jsonb_array_elements(v_list) loop
+    if jsonb_typeof(v_e) = 'null' then v_slots := v_slots || jsonb_build_array(v_e); continue; end if;
+    if v_e->'action'->>'type' = 'ability' then
+      select * into v_ab from public.hr_hunt_abilities ab where ab.ability_id = v_e->'action'->>'id';
+      -- RUNE-SUPPLY (the view's four splices, verbatim): only the runes the slot ticked count, the store only when the slot buys on
+      -- empty, and a rune spell's slot projects its supply whole (own, onEmpty, store), a default slot's too.
+      v_rs := public.hr_hunt_rune_supply(v_e->'action');
+      if v_rs is not null then v_e := jsonb_set(v_e, '{action}', (v_e->'action') || jsonb_strip_nulls(jsonb_build_object('own', v_rs->'own', 'onEmpty', v_rs->'onEmpty', 'store', v_rs->'store'))); end if;
+      v_rune := case when v_ab.rune is null then 'ready' else public.hr_hunt_rune_state(p_user, p_slot, s.id, v_ab.ability_id, v_rs->'own') end;
+      v_store := case when v_rune <> 'ready' and v_on and v_rs->>'onEmpty' = 'store' and v_e->'action' ? 'store'
+                      then public.hr_hunt_rune_store_state(p_user, p_slot, v_ab.ability_id, v_e->'action'->>'store') else 'none' end;
+      v_can := coalesce(v_ab.active, false) and v_disc = any (v_ab.disciplines) and (v_rune = 'ready' or v_store = 'ready');
+      v_slots := v_slots || jsonb_build_array(v_e || jsonb_build_object('mana', v_ab.mana, 'usable', v_can,
+        'why', case when v_can is false and v_rune = 'none' and v_rs->>'onEmpty' = 'leave' then 'runes_out'
+                    when v_can is false and v_store = 'locked' then 'store_level' when v_can is false and v_rune = 'locked' then 'rune_level' end));
+    elsif v_e->'action'->>'type' = 'consume'
+          and exists (select 1 from public.hr_hunt_basic_supplies q where q.basic_id = v_e->'action'->>'id') then
+      v_slots := v_slots || jsonb_build_array(v_e || jsonb_build_object('usable', v_on, 'count', null,
+        'why', case when v_on then null else 'store_off' end));
+    else
+      v_n := case when s.id is not null
+                  then (select coalesce(sum(b.qty_left), 0) from public.hunt_bag b where b.session_id = s.id and b.item_id = v_e->'action'->>'id')
+                  else (select coalesce(sum(pi.qty), 0) from public.player_inventory pi
+                         where pi.user_id = p_user and pi.slot = p_slot and pi.item_id = v_e->'action'->>'id')
+                       -- BAR-COUNTS-STORAGE (1195-bar-counts-storage.sql): in town, Storage too, as a start draws it: PARTY-STORAGE-DRAW
+                       -- (1197-party-storage-draw.sql) of a food or drink this hero's share (v_share, every door's draw), of any other item all of it
+                       + case when v_e->'action'->>'type' = 'consume' then coalesce((v_share->>(v_e->'action'->>'id'))::bigint, 0)
+                              else coalesce((select ab.qty from public.account_bank ab where ab.user_id = p_user and ab.item_id = v_e->'action'->>'id'), 0) end end;
+      v_own := v_e->'action'->>'type' = 'consume';
+      v_slots := v_slots || jsonb_build_array(v_e || jsonb_build_object('usable', not v_own or v_n > 0, 'count', v_n,
+        'why', case when v_own and v_n = 0 then 'none_left' end));
+    end if;
+  end loop;
+  return jsonb_build_object(
+    'preset', p_preset,
+    'saved', (a.user_id is not null or hp.user_id is not null),
+    'name', coalesce(hp.name, a.name),
+    'in_use', p_preset = public.hr_hunt_active_set(p_user, p_slot),
+    'hunt_open', (s.id is not null and s.preset = p_preset),
+    'locked', public.hr_setup_locked(p_user, p_slot, p_preset) is not null,
+    'role', v_role, 'discipline', v_disc, 'weapon_type', v_wtype, 'role_from', v_from,
+    'gear', case when hp.user_id is null then null else hp.gear end,
+    'target_mode', v_eff->'target_mode', 'stance', v_eff->'stance', 'distance', v_eff->'distance', 'chase', v_eff->'chase',
+    'gold_floor', v_eff->'gold_floor',
+    'supply_source', v_eff->'supply_source', 'on_empty', v_eff->'on_empty', 'action_set', v_eff->'action_set',
+    'gather_share', v_eff->'gather_share',
+    'defaults', v_rdef,
+    'stop_rules', coalesce(v_opt->'stop_rules', '[]'::jsonb), 'grounds', coalesce(v_opt->'grounds', '[]'::jsonb),
+    'slots', v_slots,
+    'bar', a.slots, 'options', a.options);
+end $function$;
+
 -- ── §7 PRIVILEGES: internal helpers, never a client's or the engine's ────────
+-- (the restated projector too, as 1181-prep-bar-one-rule.sql revoked it: a SECURITY DEFINER read of any p_user)
 do $mig$
 declare v_f text; v_r text;
 begin
   foreach v_f in array array['public.hr_hunt_draw_bar(uuid,integer)', 'public.hr_hunt_draw_claim(uuid,integer,jsonb,text[])',
                              'public.hr_hunt_draw_even(jsonb,bigint)', 'public.hr_hunt_draw_share(uuid,integer,jsonb)',
-                             'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)'] loop
+                             'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)',
+                             'public.hr_hunt_preset_project(uuid,integer,integer)'] loop
     execute format('revoke all on function %s from public', v_f);
     foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_r) then execute format('revoke all on function %s from %I', v_f, v_r); end if;
@@ -460,14 +576,15 @@ begin
 end $mig$;
 
 -- ── §8 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
--- (a) the shape: every restated and spliced body is this file's; the helpers run for no client role and no engine; the two bar reads
---     still reach no anon; hygiene STRICT green
+-- (a) the shape: every restated and spliced body is this file's; the helpers and the restated Setup read run for no client role and no
+--     engine, and the Setup read is still a stable SECURITY DEFINER read; the two bar reads still reach no anon; hygiene STRICT green
 -- (b) THE EVEN SPLIT: wants that fit are taken whole; a short stock is split evenly, capped by each want, the units left over to the lowest
 --     slots; a hero that draws its share leaves the others' as they were
 -- (c) ★ THE QA REPRO through the real verbs: Brenna (slot 0, the leader; her newest hunt ate no food), Sol (300 an hour), Mab (30 an hour)
 --     and Wren (no hunt yet), one party, 292 Cooked Shrimp in Storage and none in a bag: each one's town bar counts its share, Brenna's
 --     above 0; the party's Start gives each exactly its bar's count, Storage ends at what no bar counted, one bank_withdraw a hero
--- (d) ★ THE SOLO START: Brenna alone in town (the other three out hunting), 150 back in Storage: her bar counts 150 and her Enter carries 150
+-- (d) ★ THE SOLO START: Brenna alone in town (the other three out hunting), 150 back in Storage: her bar and her Setup read count 150 and
+--     her Enter carries 150
 -- (e) CARRY ON: home again, 292 in Storage: the card's lines are each hero's bar count, and the press withdraws exactly them
 do $chk$
 declare
@@ -486,12 +603,17 @@ begin
   end loop;
   foreach v_f in array array['public.hr_hunt_draw_bar(uuid,integer)', 'public.hr_hunt_draw_claim(uuid,integer,jsonb,text[])',
                              'public.hr_hunt_draw_even(jsonb,bigint)', 'public.hr_hunt_draw_share(uuid,integer,jsonb)',
-                             'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)'] loop
+                             'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)',
+                             'public.hr_hunt_preset_project(uuid,integer,integer)'] loop
     foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_r) and has_function_privilege(v_r, v_f, 'execute') then
         raise exception 'party-storage-draw §8(a): % is executable by %', v_f, v_r; end if;
     end loop;
   end loop;
+  -- the restated projector kept its shape (§6b): a stable SECURITY DEFINER read on the house search_path
+  if (select not p.prosecdef or p.provolatile <> 's' or p.proconfig is distinct from array['search_path=public, pg_catalog']
+        from pg_proc p where p.oid = 'public.hr_hunt_preset_project(uuid,integer,integer)'::regprocedure) then
+    raise exception 'party-storage-draw §8(a): the restated Setup read lost its shape (stable, SECURITY DEFINER, search_path public, pg_catalog)'; end if;
   if has_function_privilege('anon', 'public.hr_hunt_settings_view(uuid,integer)', 'execute')
      or has_function_privilege('anon', 'public.hr_hunt_preset_project(uuid,integer,integer)', 'execute') then
     raise exception 'party-storage-draw §8(a): anon reaches a bar read'; end if;
@@ -579,6 +701,10 @@ begin
     select (e->>'count')::bigint into v_sum from jsonb_array_elements(public.hr_hunt_settings_view(c_a, 0)->'slots') e
      where e->>'id' = 'd_food';
     if v_sum is distinct from 150 then raise exception 'party-storage-draw §8(d): alone in town Brenna''s bar counts %, want all 150', v_sum; end if;
+    -- the Setup read (§6b) says the same: 1195's town count of Storage, folded into the restatement
+    select (e->>'count')::bigint into v_sum from jsonb_array_elements(public.hr_hunt_preset_project(c_a, 0, public.hr_hunt_active_set(c_a, 0))->'slots') e
+     where e->>'id' = 'd_food';
+    if v_sum is distinct from 150 then raise exception 'party-storage-draw §8(d): alone in town Brenna''s Setup read counts %, want all 150', v_sum; end if;
     delete from public.hr_rate_counters where user_id = c_a;
     update public.player_state set active_kind = 'idle', active_id = null where user_id = c_a and slot = 0;
     v := public.hr_hunt_enter(0, v_hunt, '[]'::jsonb, 0, null, (k || '0000e1c0')::uuid);

@@ -27,4 +27,6 @@ export default Object.freeze([
   { id: 'sw_tosher_sieve', where: 'shore', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 21 },
   { id: 'sw_bat_guano', where: 'corner', clusters: 3, per: [1, 1], spread: 1, gap: 9, seed: 22 },
   { id: 'sw_webbed_rat', where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 23 },
+  /* the leavings of who came before (lane/art-gen-1210b, p2) */
+  { ids: ['sw_rat_bones', 'sw_lost_coins', 'sw_sludge_pool', 'sw_bent_grate', 'sw_tosher_boot'], where: 'open', clusters: 1, per: [1, 2], spread: 2, gap: 6, seed: 41 },
 ]);

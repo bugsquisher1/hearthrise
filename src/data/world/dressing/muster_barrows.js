@@ -18,4 +18,6 @@ export default Object.freeze([
   /* Krell's diggers (lane/art-gen-1209-env): he dug his officers up out of these barrows; an emptied coffin and a shovel left by the mounds */
   { id: 'mu_emptied_coffin', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 14, seed: 21 },
   { id: 'mu_left_shovel', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 14, seed: 22 },
+  /* the leavings of who came before (lane/art-gen-1210b, p2) */
+  { ids: ['mu_grave_lantern', 'mu_bone_scatter', 'mu_torn_shroud', 'mu_rusted_sword', 'mu_dug_earth'], where: 'open', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 41 },
 ]);

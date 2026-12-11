@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-sewer.png",
   "size": [2048,720],
-  "pixels": "f6f73f7dbbabd58473ec846165b3195d9ed9482dc5666aec383eff656946e007",
+  "pixels": "4662eac4d40c138fadb2784d0316c78b1788b7e6c963d6a3e25e9ca72223d060",
   "sprites": {
     "barrel_stack": {
       "class": "bulky",
@@ -599,7 +599,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1382,687]]
+            "s": [[1537,687]]
+          }
+        }
+      }
+    },
+    "sw_bent_grate": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,25],
+      "anchor": [13,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [0,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1475,687]]
           }
         }
       }
@@ -620,7 +641,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1343,687]]
+            "s": [[1405,687]]
           }
         }
       }
@@ -910,6 +931,27 @@
         }
       }
     },
+    "sw_lost_coins": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,26],
+      "anchor": [15,25],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [9,24],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1374,687]]
+          }
+        }
+      }
+    },
     "sw_mill_sacks_wet": {
       "class": "fixture",
       "layer": "prop",
@@ -952,6 +994,27 @@
           "loop": false,
           "dirs": {
             "s": [[686,506]]
+          }
+        }
+      }
+    },
+    "sw_rat_bones": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,25],
+      "anchor": [15,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 23,
+      "contact": [5,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1444,687]]
           }
         }
       }
@@ -1132,6 +1195,27 @@
         }
       }
     },
+    "sw_sludge_pool": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,23],
+      "anchor": [17,22],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 23,
+      "contact": [2,31],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1502,687]]
+          }
+        }
+      }
+    },
     "sw_sludge_puddle": {
       "class": "decal",
       "layer": "decal",
@@ -1148,7 +1232,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1308,687]]
+            "s": [[1339,687]]
           }
         }
       }
@@ -1203,6 +1287,27 @@
         }
       }
     },
+    "sw_tosher_boot": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,27],
+      "anchor": [15,26],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [1,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1308,687]]
+          }
+        }
+      }
+    },
     "sw_tosher_sieve": {
       "class": "decal",
       "layer": "decal",
@@ -1240,7 +1345,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1411,687]]
+            "s": [[1566,687]]
           }
         }
       }

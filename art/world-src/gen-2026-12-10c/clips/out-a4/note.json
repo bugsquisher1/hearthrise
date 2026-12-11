@@ -1,0 +1,245 @@
+{
+ "calls": {
+  "outfit_sorcerer-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e9e0aaca-fdc8-4651-8847-25c03a630b14"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 188
+  },
+  "outfit_witch-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9631cefb-ca0d-440e-9273-5470c4865965"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 178
+  },
+  "outfit_witch-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b8d53c02-da7f-44eb-901a-b86256abb2ef"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 188
+  },
+  "outfit_witch-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b741a776-d548-41d8-b3af-bac29c61e240"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 183
+  },
+  "outfit_sorcerer-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e1577121-abb2-4710-8404-ed5dc1aec0be"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 179
+  },
+  "outfit_witch-attack-north-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "84dbb6ce-bee3-4f4e-a0cd-31f2ce59f89f"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 179
+  },
+  "outfit_druid-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cd3f6733-8666-4906-b056-5a4cc1ae5285"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 185
+  },
+  "outfit_sorcerer-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "51d36fc9-fa19-44a9-8471-a8a1613d3bac"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 179
+  },
+  "outfit_druid-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "53e48941-f5db-4bde-9944-ca6da7b78925"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 186
+  },
+  "outfit_witch-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f0538a1a-9896-4cb8-841e-8dcd24ddb074"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 186
+  },
+  "outfit_druid-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "047da843-ec51-4a94-b862-b51cb345f408"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 179
+  },
+  "outfit_witch-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "894abfc2-67c1-4aca-8627-e84475ca65c9"
+    ]
+   ],
+   "balance_before": 190,
+   "balance_after_submit": 190,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 183
+  },
+  "outfit_witch-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2596f828-f906-4fb7-b1fe-2503739e199f"
+    ]
+   ],
+   "balance_before": 188,
+   "balance_after_submit": 188,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 175
+  },
+  "outfit_witch-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9e633ed0-ee0f-4605-9945-a84d21505244"
+    ]
+   ],
+   "balance_before": 188,
+   "balance_after_submit": 188,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 175
+  },
+  "outfit_witch-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1642a844-b8b4-470e-9b70-174f0aec1a72"
+    ]
+   ],
+   "balance_before": 186,
+   "balance_after_submit": 186,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 177
+  }
+ },
+ "balance_after_all": 175
+}

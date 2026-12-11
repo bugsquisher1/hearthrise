@@ -708,6 +708,14 @@
         "rounds": 2,
         "on": "2026-12-10",
         "why": "lane/art-gen-1210: eight Morrow decals placed on ox_road and carters_rest maps (+0.1 KB map data)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136753,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-11",
+        "why": "45 new ground decal rows in nine dressing files and their region-kit ids (lane/art-gen-1210b p2)"
       }
     ],
     "town": [
@@ -2158,6 +2166,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "lane/art-gen-1210b: 19 story decal ids in region-kits.js and the atlas manifests (+0.2 KB), the kit lists are read at boot"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 801022,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "45 new ground decal rows in nine dressing files and their region-kit ids (lane/art-gen-1210b p2)"
       }
     ]
   }

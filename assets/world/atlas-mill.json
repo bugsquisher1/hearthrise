@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-mill.png",
   "size": [1024,704],
-  "pixels": "6c103a447798a82f16a8da82dcf8592b3d47b62f1d9d6eb938749653fe69ff05",
+  "pixels": "4bd7d20ab52827a0422d2a3e781e30e061d142250f7196e0ea7b72dd3b59365a",
   "sprites": {
     "banner": {
       "class": "hanging",
@@ -23,7 +23,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[40,674]]
+            "s": [[175,674]]
           }
         }
       }
@@ -71,7 +71,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[319,674]]
+            "s": [[483,674]]
           }
         }
       }
@@ -92,7 +92,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[342,674]]
+            "s": [[506,674]]
           }
         }
       }
@@ -119,7 +119,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[994,641]]
+            "s": [[56,674]]
           }
         }
       }
@@ -146,7 +146,7 @@
           "fps": 8,
           "loop": true,
           "dirs": {
-            "s": [[142,674],[157,674],[172,674],[187,674],[202,674],[217,674],[232,674],[247,674],[262,674]]
+            "s": [[306,674],[321,674],[336,674],[351,674],[366,674],[381,674],[396,674],[411,674],[426,674]]
           }
         }
       }
@@ -167,7 +167,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[380,674]]
+            "s": [[544,674]]
           }
         }
       }
@@ -188,7 +188,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[59,674]]
+            "s": [[194,674]]
           }
         }
       }
@@ -215,7 +215,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[17,674]]
+            "s": [[152,674]]
           }
         }
       }
@@ -236,7 +236,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[0,674]]
+            "s": [[75,674]]
           }
         }
       }
@@ -368,7 +368,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[123,674]]
+            "s": [[287,674]]
           }
         }
       }
@@ -389,7 +389,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[971,641]]
+            "s": [[33,674]]
           }
         }
       }
@@ -416,7 +416,49 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[277,674]]
+            "s": [[441,674]]
+          }
+        }
+      }
+    },
+    "mc_broken_lamp": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,22],
+      "anchor": [14,21],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 22,
+      "contact": [1,26],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[237,674]]
+          }
+        }
+      }
+    },
+    "mc_burst_sack": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,26],
+      "anchor": [16,25],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [2,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[969,641]]
           }
         }
       }
@@ -431,6 +473,27 @@
       "hover": 0,
       "height": 27,
       "contact": [2,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[872,641]]
+          }
+        }
+      }
+    },
+    "mc_dropped_sieve": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,28],
+      "anchor": [15,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 28,
+      "contact": [0,28],
       "shadow": null,
       "anims": {
         "idle": {
@@ -538,6 +601,27 @@
         }
       }
     },
+    "mc_rat_nest": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,25],
+      "anchor": [15,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [1,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[92,674]]
+          }
+        }
+      }
+    },
     "mc_sack_hook": {
       "class": "decal",
       "layer": "decal",
@@ -575,7 +659,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[938,641]]
+            "s": [[0,674]]
+          }
+        }
+      }
+    },
+    "mc_slime_trail": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,25],
+      "anchor": [14,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [0,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[123,674]]
           }
         }
       }
@@ -621,7 +726,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[872,641]]
+            "s": [[903,641]]
           }
         }
       }
@@ -642,7 +747,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[901,641]]
+            "s": [[932,641]]
           }
         }
       }
@@ -663,7 +768,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[102,674]]
+            "s": [[266,674]]
           }
         }
       }
@@ -684,7 +789,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[399,674]]
+            "s": [[563,674]]
           }
         }
       }
@@ -759,7 +864,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[363,674]]
+            "s": [[527,674]]
           }
         }
       }
@@ -853,7 +958,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[292,674]]
+            "s": [[456,674]]
           }
         }
       }

@@ -119,6 +119,12 @@ export const WEAPON_MASKS = Object.freeze({
       n: [BOX(39, 45, 47, 53)],
       w: [BOX(17, 42, 28, 53)],
       se: [BOX(40, 46, 50, 54)],
+      /* the se swing (gen-2026-12-11 pm2, laid 0 1 3 4 6 8): the mace is tucked behind the cape and shield in the stance and the cross-arm frames
+         (0, 1, 5: no pixels), raised over the head (2), chopped down low-right (3) and held low in front of the leg (4) */
+      'attack.se.0': null, 'attack.se.1': null, 'attack.se.5': null,
+      'attack.se.2': [BOX(40, 27, 45, 33), SEG(41, 33, 41.5, 37, 1)],
+      'attack.se.3': [BOX(40, 45, 47, 51)],
+      'attack.se.4': [BOX(35, 47, 40, 51)],
       sw: [BOX(18, 44, 27, 54)],
       ne: [BOX(40, 44, 49, 54)],
       nw: null,

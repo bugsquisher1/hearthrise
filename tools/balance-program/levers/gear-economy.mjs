@@ -108,7 +108,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7)'),
     ev: 'STATED (04 section 10: 6 steps of spread on a 20-step tier)' }),
   L('gear.traits', 'equipment', 'content', 'Traits: the rule, its condition and its source', {
-    rows: rows('the 40 Traits (when values, slot, source, key; lane/traits-20) and fixedOn, the Tower weapons that carry one at a fixed rank (lane/d-tower-chests, lane/d-tower-dials)', [home(TR + '#TRAITS', 'keys')]),
+    rows: rows('the 40 Traits (when values, slot, source, key; lane/traits-20), and `fixedOn`: the rank a named piece always carries, keyed by its item id (the Barrow-King\'s Mantle, lane/named-pieces; the 28 Tower weapons, lane/d-tower-chests), so a named piece at a typed rank is a new key', [home(TR + '#TRAITS', 'keys')]),
     def: 'each Trait raises offense, defense or heal by its rank\'s steps while its `when` (a bar condition) holds; it rolls on its source ground',
     range: 'a `when` value inside its condition\'s picker (GS-4); never the always-true condition',
     touches: 'which hero wants which Rare on which ground (live in v0.3.0: the 15 of the open grounds)', out: [...KILL, ...SURVIVE], f: [],

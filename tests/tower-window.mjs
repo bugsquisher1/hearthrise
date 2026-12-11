@@ -242,13 +242,16 @@ const chestView = (page) => page.evaluate(() => {
   const picks = Array.from(w.querySelectorAll('.tc-pick')).map((b) => b.querySelector('.tc-pick-name').textContent + ' ' + b.querySelector('.tc-pick-n').textContent
     + ' ' + b.querySelector('.tc-pick-pct').textContent + (b.disabled ? ' off' : '') + (b.getAttribute('aria-checked') === 'true' ? '*' : ''));
   const embers = (e) => Array.from(e.querySelectorAll('.tc-ember')).map((x) => (x.classList.contains('is-lit') ? 1 : 0)).join('');
+  /* a loot item's words are its text column, as tower.css addresses it: a piece that stands out (a Tower weapon's fixed Trait,
+     item-standing.js standingOf) draws its icon in a span frame too, and that frame holds no words */
+  const lootWords = (e) => words(e.querySelector(':scope > span:not(.hh-icon)'));
   return { cinders: words(w.querySelector('.tc-cinders')), picks, icons: Array.from(w.querySelectorAll('.tc-pick-ico')).map((i) => i.getAttribute('src').split('/').pop()),
     tip: (w.querySelector('.tc-pick[aria-checked="true"]') || {}).title || '', warm: tx('.tc-warm .tt-v'),
     stokes: Array.from(w.querySelectorAll('.tc-stoke')).map((b) => words(b) + (b.getAttribute('aria-checked') === 'true' ? '*' : '')),
     stokeHead: tx('.tc-stoke-box .tt-hd'), chance: 'Chance: ' + tx('.tc-chance-v'),
     resets: tx('.tc-resets'), fams: Array.from(w.querySelectorAll('.tc-fam')).map((d) => [d.querySelector('.tc-fam-name')].concat(Array.from(d.querySelectorAll('.tc-fam-week, .tc-fam-held')))
       .filter((e) => !e.hidden && e.textContent).map((e) => (e.tagName === 'H4' ? e.textContent : words(e)) + (e.querySelector('.tc-embers') ? ' [' + embers(e) + ']' : '')).join(' | ')),
-    result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-used:not([hidden]), .tt-result .tc-loot-item')).map((e) => (e.tagName === 'P' ? e.textContent : words(e.querySelector('span')))).join(' | '),
+    result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-used:not([hidden]), .tt-result .tc-loot-item')).map((e) => (e.tagName === 'P' ? e.textContent : lootWords(e))).join(' | '),
     keysShown: !!w.querySelector('.tc-keys').getClientRects().length, hand: w.querySelector('.tc-hand').getClientRects().length ? tx('.tc-hand') : null,
     scene: { chest: box('.tc-chest'), fire: box('.tc-fire'), reveal: box('.tc-reveal'), frame: box('.tc-scene') },
     use: st('.tc-use'), all: st('.tc-use-all'), why: tx('.tc-off-why') };

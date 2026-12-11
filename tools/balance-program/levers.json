@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "99516293021cfff0",
+ "authored": "3fd766a9c9ed4a25",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -7824,11 +7824,11 @@
      "tests/boss-call.mjs",
      "tests/confirm-press.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/no-kills.mjs",
-     "tests/hunt-floor-warning.mjs",
-     "tests/party-ui.mjs"
+     "tests/hunt-floor-warning.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7964,7 +7964,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8032,7 +8032,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8094,7 +8094,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8263,7 +8263,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8350,7 +8350,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8492,7 +8492,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9610,7 +9610,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9678,7 +9678,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9745,7 +9745,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9811,7 +9811,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11990,7 +11990,7 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the 40 Traits (when values, slot, source, key; lane/traits-20) and fixedOn, the Tower weapons that carry one at a fixed rank (lane/d-tower-chests, lane/d-tower-dials)",
+    "what": "the 40 Traits (when values, slot, source, key; lane/traits-20), and `fixedOn`: the rank a named piece always carries, keyed by its item id (the Barrow-King's Mantle, lane/named-pieces; the 28 Tower weapons, lane/d-tower-chests), so a named piece at a typed rank is a new key",
     "homes": [
      "src/data/traits.js#TRAITS"
     ]
@@ -12301,7 +12301,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12376,7 +12376,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12452,7 +12452,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {

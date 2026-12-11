@@ -15,8 +15,8 @@
 //         the eight facings: the answer is the unit's own facing when the clip has it, else a facing the clip HAS no more
 //         than `reach` 45° steps round, else none. Never the south clip for a missing north, never a facing the clip lacks.
 //   HC-2  NO CLIP ON A FACING THE SPRITE LACKS: every unit drawn in a one-shot clip at every instant of a fight draws a facing
-//         that clip has, exactly (no book fallback reached); the rat facing north (no flinch drawn there or one step round)
-//         gives the 1 art px recoil instead, and the rat king facing south swings in its own drawn south (its swing came with batch 7, 2026-12-06; a neighbour stood in until then).
+//         that clip has, exactly (no book fallback reached); the rat facing north with its north three flinches taken out
+//         (tests/_art-without.mjs: every shipped combatant has one near every facing now) gives the 1 art px recoil instead, and the rat king facing south swings in its own drawn south (its swing came with batch 7, 2026-12-06; a neighbour stood in until then).
 //   HC-3  NO CLIP WITHOUT ITS EVENT: with no events nobody swings, flinches or falls; a blow's swing shows its `hit` frame at
 //         the blow's own instant, winds up only while the blow is queued, and ends with its frames; a blow a rebase drops
 //         takes its wind-up with it; a status tick and a heal on a friend move nobody, a follow-through swings nobody; a
@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { withoutFacings } from './_art-without.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -96,7 +97,7 @@ async function rules(M) {
       }
     }
     ok('HC-1', n > 1000 && !bad, 'the facing rule broke on ' + JSON.stringify(bad) + ' (' + n + ' cases)');
-    const ratHit = M.book.sprite('rat').anims.hit;
+    const ratHit = M.B.createBook(withoutFacings(M.manifests, 'rat', 'hit', ['n', 'ne', 'nw'])).sprite('rat').anims.hit;
     ok('HC-1', ratHit && !ratHit.dirs.n && M.F.clipFacing(ratHit.dirs, 'n', null, M.H.CLIP_RULES.reach, 0, -1) === null,
       'the rat facing north has no flinch within reach: the rule must answer none, never its south clip');
     ok('HC-1', M.F.clipFacing({ s: [1], e: [1] }, 's', 'se', 1, 1, 0.9) === 'e' && M.F.clipFacing({ s: [1], e: [1] }, 's', 'se', 1, 0.9, 1) === 's',
@@ -118,7 +119,8 @@ async function rules(M) {
       { type: 'dmg', atMs: S0 + 3500, u: 1, t: 102, amount: 7, ability: 'basic', element: null },
       { type: 'kill', atMs: S0 + 4000, u: 1, t: 102 },
     ];
-    const f = fight(M, mons, ev);
+    const N = Object.assign({}, M, { book: M.B.createBook(withoutFacings(M.manifests, 'rat', 'hit', ['n', 'ne', 'nw'])) });
+    const f = fight(N, mons, ev);
     let bad = null, recoiled = false, ratHit = false, kingSwing = null;
     for (let now = S0 + 500; now <= S0 + 7000 && !bad; now += 7) {
       for (const d of f.at(now)) {
@@ -126,7 +128,7 @@ async function rules(M) {
         if (d.unit === 101 && d.recoil) recoiled = true;
         if (d.unit === 102 && d.anim === 'attack') kingSwing = drawn(d);
         if (!SHOTS.includes(d.anim)) continue;
-        const dirs = M.book.sprite(d.id).anims[d.anim].dirs;
+        const dirs = N.book.sprite(d.id).anims[d.anim].dirs;
         if (!dirs[drawn(d)]) bad = { now, unit: d.unit, id: d.id, anim: d.anim, facing: drawn(d), has: Object.keys(dirs) };
       }
     }

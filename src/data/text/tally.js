@@ -95,8 +95,6 @@ export const TALLY_TEXT = Object.freeze({
   follow_off: 'Asking about the leader\'s tasks',
   ask: '{who} took {task}. Take it too?',
   ask_someone: 'Your party',
-  /* a hero with no name yet, by its slot: {n} 1-4 */
-  ask_hero_n: 'Character {n}',
   /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
   ask_heroes: '{who} took {task}. Take it too? {heroes}',
   /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */

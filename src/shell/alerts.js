@@ -52,6 +52,8 @@
 // intent (CharacterSession.restartHunt) like every other.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
+import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
+export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
@@ -86,10 +88,6 @@ import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 
-const residueOf = (cs) => {
-  const r = cs?.record?.residue?.alerts;
-  return r && typeof r === 'object' ? r : {};
-};
 const who = (cs) => nameOf(cs) || 'Character ' + (cs.slot + 1);
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
@@ -116,21 +114,6 @@ function huntGearOf(cs) {
   const h = huntOf(cs), loot = huntLootOf(cs);
   if (!h || h.ended || !loot) return null;
   return loot.filter((l) => l.count > 0 && ITEMS[l.item] && GEAR_TYPES.has(ITEMS[l.item].type)).map((l) => l.item);
-}
-
-/** Which kinds this character shows (every kind unless its residue switched it off). */
-export function alertShown(cs, kind) {
-  const off = residueOf(cs).off;
-  return !(Array.isArray(off) && off.includes(kind));
-}
-
-/** The record's residue with one kind switched on or off (display state only). */
-export function setAlertShown(cs, kind, on) {
-  if (!ALERT_INDEX[kind]) return false;
-  const r = residueOf(cs);
-  const off = new Set(Array.isArray(r.off) ? r.off : []);
-  if (on) off.delete(kind); else off.add(kind);
-  return cs.setResidue('alerts', { off: Array.from(off), seen: Array.isArray(r.seen) ? r.seen : [] });
 }
 
 /**

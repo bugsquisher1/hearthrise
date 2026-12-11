@@ -159,9 +159,9 @@ async function pure(base) {
      the envelope, hr-accrue/company-wear.js: the browser closed) */
   const viewed = (e) => UL.upgradeOf(Object.assign(csOf(e), { slot: 0 })).ops;
   const closed = (e) => Object.fromEntries(CW.wearLinesFor([{ slot: 0, env: e }]).filter((l) => l.slot === 0).map((l) => [l.equip_slot, l.item]));
-  const both = (label, e, slot, want) => {
+  const both = (label, e, slot, want, rule = 'PC-5') => {
     for (const [path, ops] of [['viewed', viewed(e)], ['closed', closed(e)]]) {
-      if ((ops[slot] || null) !== want) out.push('PC-5 (' + path + ') ' + label + ': ' + slot + ' takes ' + JSON.stringify(ops[slot] || null) + ', want ' + JSON.stringify(want));
+      if ((ops[slot] || null) !== want) out.push(rule + ' (' + path + ') ' + label + ': ' + slot + ' takes ' + JSON.stringify(ops[slot] || null) + ', want ' + JSON.stringify(want));
     }
   };
   const R1 = [{ id: 'first_rank', rank: 1 }], R3 = [{ id: 'first_rank', rank: 3 }];
@@ -181,7 +181,7 @@ async function pure(base) {
 
   /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
      Worrier I (4 steps: iron 20 x 200 + 4000 = the Steel Sword's 40 x 200), the Toll-Keeper's Sword the Mithril one's and Worrier II */
-  const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want);
+  const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of exactly its steps (a tie keeps its Trait)', { steel_sword: 1 }, 'palisade_sword', null);
   tw('a worn Palisade Sword against a Mithril Sword of more steps (CONTROL)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);

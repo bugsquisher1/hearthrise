@@ -32,10 +32,8 @@ import { itemLevelOf } from './hunt/danger.js';
    plain = item Level x the slot's weight (GEAR_STEPS.slotPm, twoHand's for a two-handed weapon: danger.js gearPartPm); piece = its base's
    + 1000 x each Trait's steps by rank (a trade: tradeSteps), capped at conditionalStepsMax (power-ledger.js). It must still beat the base
    on the numbers below; a Trait is counted whole, so the pick keeps the Rare. A Signature or an unknown Trait is the player's call.
-   A PLAIN ITEM THAT ALWAYS CARRIES A TRAIT (lane/tower-weapon-keep, 2026-12-11: the Tower weapons and the Barrow-King's Mantle, traits.js
-   fixedOn, gear-steps.js fixedTraitsOf) is priced the same way, worn or in the bag (itemStepsPm), as the server plays it: hr_worn_traits_of
-   (1071-trait-pieces.sql) hands the engine every worn piece's Traits AND hr_piece_fixed's for every worn item, so a piece on such a base
-   counts both (pieceStepsPm). Where a Trait is on either side, steps decide (bestFor). */
+   An item that always carries a Trait (a Tower weapon: fixedTraitsOf) is priced so, worn or in the bag, as hr_worn_traits_of (1071) plays
+   it: a piece's Traits plus hr_piece_fixed's of every worn item. */
 const slotWeightPm = (slot, it) => (slot === 'weapon' && it && it.twoHanded === true
   ? GEAR_STEPS.twoHand.reduce((a, s) => a + (GEAR_STEPS.slotPm[s] || 0), 0) : GEAR_STEPS.slotPm[slot] || 0);
 /** A plain piece's gear part in equip slot `slot`, thousandths of a step (0 for a row the catalogue does not hold). */
@@ -43,7 +41,7 @@ export function plainStepsPm(slot, id) {
   const it = ITEMS[id];
   return it ? itemLevelOf(it) * slotWeightPm(slot, it) : 0;
 }
-/* Traits' steps by rank, capped, in thousandths of a step; null for one the steps do not price */
+/* Traits' steps, capped, x 1000; null for one the steps do not price */
 function traitsPm(list) {
   let steps = 0;
   for (const x of list) {
@@ -53,10 +51,8 @@ function traitsPm(list) {
   }
   return Math.min(steps, GEAR_STEPS.conditionalStepsMax) * 1000;
 }
-/* A plain item always carrying a Trait (fixedTraitsOf). */
 const carries = (id) => fixedTraitsOf(id).length > 0;
-/* A plain item's worth in equip slot `slot`: its gear part and the Traits it always carries (the header), thousandths of a step; null where
-   the steps do not price it. 0 for a bare slot. */
+/* a plain item's (or a bare slot's, 0) worth with the Traits it always carries */
 const itemStepsPm = (slot, id) => { const t = traitsPm(fixedTraitsOf(id)); return t === null ? null : plainStepsPm(slot, id) + t; };
 /** A worn piece's worth in equip slot `slot`, thousandths of a step (the header), or null where the steps do not price it. */
 export function pieceStepsPm(slot, piece) {
@@ -267,8 +263,7 @@ function tradeOf(slot, cur, now, fits, worn, o, set) {
   return { choice: front.map((c) => c.id), keeps: cur, lost: front[0].lost, ...(gain || {}) };
 }
 
-/* One bag piece over another for a slot: its numbers dominate, and where either always carries a Trait its steps are no fewer, or it is
-   worth more at the same numbers. Plain against plain: the numbers alone, as ever. */
+/* one bag piece over another: better numbers (and, a Trait on either, no fewer steps), or more steps at the same numbers */
 const beats = (x, c) => (x.carries || c.carries
   ? (dominates(x.after, c.after) && x.at >= c.at) || (x.at > c.at && same(x.after, c.after)) : dominates(x.after, c.after));
 
@@ -278,8 +273,7 @@ function bestFor(slot, worn, left, o) {
   const cur = worn[slot] || null;
   const curIt = cur ? ITEMS[cur] : null;
   if (curIt && unpriced(curIt)) return null;
-  /* a worn Trait piece, or a worn item that always carries a Trait: only a piece of more steps may take its slot (the header); one the
-     steps do not price stays on */
+  /* a worn Trait piece or Tower weapon: only a piece of more steps may take its slot (the header); one the steps do not price stays on */
   const piece = pieceIn(o, slot, cur);
   const wornAt = piece ? pieceStepsPm(slot, piece) : itemStepsPm(slot, cur);
   if (wornAt === null) return null;
@@ -293,7 +287,7 @@ function bestFor(slot, worn, left, o) {
     if (!weightFits(curIt, it, o.chosen)) continue;
     if (slot === 'weapon' && !sameHands(id, cur, worn)) continue;
     if (STYLE_SLOTS.has(slot) && !sameOffhand(id, cur, worn)) continue;
-    /* a Trait on either side: the bag's piece is priced with the Traits it always carries, and must be worth more than the worn one */
+    /* a Trait on either side: more steps than the worn one, the bag's own fixed Traits counted */
     const its = itemStepsPm(slot, id);
     if (its === null || ((traited || carries(id)) && !(its > wornAt))) continue;
     at.set(id, its);
@@ -305,8 +299,8 @@ function bestFor(slot, worn, left, o) {
   const better = [];
   for (const id of fits) {
     const after = numbersOf(Object.assign({}, worn, { [slot]: id }), o.level, set, o.skills);
-    /* the move, like every swap here, never trades away a resistance where it plays (the header); a piece that always carries a Trait
-       goes on at the worn one's numbers, its Trait the gain (its steps passed above) */
+    /* the move, like every swap here, never trades away a resistance where it plays (the header); a Tower weapon goes on at the worn
+       numbers, its Trait the gain */
     if (move ? !resistsLost(now, after).length : dominates(after, now) || (carries(id) && same(after, now))) better.push({ id, after, at: at.get(id), carries: carries(id) });
   }
   let front = better.filter((c) => !better.some((x) => x !== c && beats(x, c)));

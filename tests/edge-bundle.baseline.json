@@ -1013,6 +1013,11 @@
         "bytes": 3767543,
         "on": "2026-12-11",
         "why": "lane/d-tower-chests: the 28 Tower weapons' fixed Traits (src/data/traits.js fixedOn, the server's hr_piece_fixed) and gear-steps.js fixedTraitsOf, plus the corrected Tower key and weapon comments in chests.js and tower-weapons.js (+3,053 B)"
+      },
+      {
+        "bytes": 3768948,
+        "on": "2026-12-11",
+        "why": "lane/tower-weapon-keep: src/core/upgrade-pick.js prices an item's fixed Traits (fixedTraitsOf through the danger.js door) worn and in the bag, so the company Start (company-wear.js) never strips a Tower weapon's Trait; +1405 B of pick logic, no new file reached"
       }
     ]
   }

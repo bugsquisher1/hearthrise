@@ -78,7 +78,6 @@
   "stead/barn_spider/idle/ne [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
   "townsfolk/folk_carter/idle/ne [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "vaultdead/bone_wall/idle/n [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
-  "vaultdead/bone_wall/hit/n [facing]": "NEEDS NEW ART: this facing's flinch was refused on the read (hunt-clips.mjs) and never re-rolled; the renderer shows the nearest drawn facing (world/core/facing.js)",
   "vaultliving/vault_leech/attack/sw [pop]": "a leech lunges: the whole body whips from coil to strike in one step (contact sheet read), the strike itself",
   "warren/goblin_digger/idle/n [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "warren/goblin_digger/idle/ne [feet]": "a 48 px vermin body (not the 64 px biped idle-legs.mjs holds): the paws shift with the breath, the contact row holds, reads as weight at 1x",

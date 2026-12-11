@@ -1513,7 +1513,8 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Ruling (b) fixed:** the called Warrens' diggers move from rock (4,26) and (4,36) to floor (5,26) and (5,36).
 - engine-parity re-pinned (glade-1-kite moved: two Glade props moved).
 
-## 2026-12-11 · OPEN (art-director -> asset-director, `lane/swing-latch`) · two hero attack clips miss one diagonal
+## 2026-12-11 · FIXED (art-director -> asset-director, `lane/swing-latch`; fixed in `lane/swing-diagonals`) · two hero attack clips miss one diagonal
+- FIXED 2026-12-11 (asset-director, lane/swing-diagonals): berserker sw from pixminimax `berserker-attack-sw-pm1` lay 0 2 4 1 1 0; dawnward se from `dawnward-attack-se-pm2` lay 0 1 3 4 6 8 (pm1 refused, it swings away from the foe; kept as a record). Frames under art/world-src/gen-2026-12-11. Left: dawnward's idle se is still the mirrored rotation (anim-audit idle/sesw [hand], NEEDS NEW ART) so the stance shows a shield-side flip against it, and the se mace is tucked behind the cape in frames 0, 1 and 5 (baselined with a reason).
 - `heroes/outfit_berserker` attack has no `sw` facing and `heroes/outfit_dawnward` attack has no `se` (every other hero one-shot has all 8 or the 4 cardinals). A foe in that octant is struck on the nearest facing the clip has (clip-hook.js reach 1), 45 degrees off it. Seen in the pane: 1 of 113 berserker swings in the Thicket started one step off its foe.
 - Ask: draw the missing facing from the clip's own frames (no mirroring, ART_DIRECTION), then let anim-audit read it. No code change needed; clipFacing picks it up from the manifest.
 ## 2026-12-10 lane/visual-type: the World draws its words in its own pixel type; windows held to the type scale (art-director)

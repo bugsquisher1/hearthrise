@@ -76,6 +76,14 @@
   .hs-win .hw-jobs-cats.hw-cats { display: flex; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .hs-win .hw-jobs-cat.hw-cat { flex: 1 0 auto; justify-content: center; min-height: 40px; padding: 0 8px; border-left: 0; border-bottom: 2px solid transparent; }
   .hs-win .hw-jobs-cat.hw-cat[aria-pressed="true"] { border-bottom-color: var(--gold); }
+  /* THE STRIP'S MORE PRESS (work-jobs.js catsCue): over the strip's right end while it runs past the edge, a gold arrow on the sheet's own ground,
+     a thumb's 40 px, gone once the strip's end is in view. Its back press stands over
+     the start once the strip is scrolled (over what scrolled away) */
+  .hs-win .hw-jobs-board { position: relative; }
+  .hs-win .hw-jobs-cats-more { position: absolute; top: 0; right: 0; z-index: 1; min-width: 40px; min-height: 40px; padding: 0; background: var(--bg-1);
+    box-shadow: -2px 0 0 var(--steel-sep); color: var(--gold-2); font-family: var(--f-display); font-size: var(--t-h2); line-height: 1; }
+  .hs-win .hw-jobs-cats-more.is-back { right: auto; left: 0; box-shadow: 2px 0 0 var(--steel-sep); }
+  .hs-win .hw-jobs-cats-more[hidden] { display: none; }
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
   .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
@@ -90,7 +98,18 @@
   .hs-win .hw-jobs { position: relative; }
   .hs-win .hw-jobs > .hw-jobs-now:not(.is-on) { align-items: flex-start; }
   .hs-win .hw-jobs:has(> .hw-jobs-now.is-on) > .hw-jobs-why { visibility: hidden; }
+  /* ...and while none runs the work left stands whole, the last job's result taking what is left beside it (QA phone pass 2026-12-11, every phone
+     size after a first job: "Town work left today: …" and "Last job: 2,044 Turnips in Storage …" each cut, the hours lost) */
+  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }
   .hs-win .hw-jobs-now.is-on > .hw-burying-q { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 18px; }
+  /* NOTHING CAN START (out hunting, or at other work; the why line under the day says so): the card, its quote and its off Start give their room
+     to the list, which is what there is to do (QA phone pass 2026-12-11 in a hunt: at 922x423 a 17 px sliver of list, at 812x375 none and the
+     card cut under its quote) */
+  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }
+  /* ...and the day line gives its row to the why alone ("Leave the hunt first"): at 812x375 the sheet over a hunt's action bar holds the strip and one
+     whole job under it only so */
+  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }
+  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-why { position: static; margin: 0 0 4px; }
   /* a spent day: the bought work's question takes the sheet, the list (nothing starts) gives its room */
   .hs-win .hw-jobs.is-spent :is(.hw-jobs-listcol, .hw-jobs-cats, .hw-job-quote, .hw-job-inputs) { display: none; }
   .hs-win .hw-jobs.is-spent .hw-jobs-side { overflow-y: auto; min-height: 0; }

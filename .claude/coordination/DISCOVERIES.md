@@ -4345,7 +4345,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   two lines beside Collect and Stop, tighter gaps. The list now holds 48 to 72 px at 667x375, 81 to 87 at 844x390 and 90 (two whole jobs)
   at 922x423; in a hunt the card fits and "Leave the hunt first" reads. Regression: tests/phone-touch.mjs PH-42 (a whole job under the card,
   844x390 and 667x375 touch), red on the old work.css, and its mutant "PH-42 the day line and the why each keep a row over the jobs".
-- **2026-12-11 qa-engineer (lane/qa-phone-1211): the Work sheet on a phone, still open.** P3, owner: art-director (work.css) with the game-designer
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): the Work sheet on a phone, still open.** FIXED 2026-12-11 (art-director, lane/phone-reads): (a) a sheet's strip past its edge carries a 40 px more press at its end and a back press at its start (work-jobs.js catsCue); (b) the work left stands whole, the last job takes what is left; (c) while nothing can start and no job runs (.hw-jobs.is-out) a sheet hides the card and the day row, the why alone over the strip: one whole job at 812x375 in a hunt. PH-42 cases + 6 mutants. P3, owner: art-director (work.css) with the game-designer
   for which line gives way. (a) 667x375: the category strip cuts "Crafting" and hides "Runes" past the sheet's edge with no scroll cue
   (overflow-x auto, scrollbar none). (b) Every phone size, after a first job: the idle day line holds the work left and the last job side
   by side, each cut ("Town work left today: …" and "Last job: 2,044 Turnips in Storage …"), so the hours left are lost. (c) In a hunt the sheet
@@ -4356,7 +4356,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   Tamsin's tally, Take Gray Wolf Pups; Hunts, Rejoin. The card reads "Wrenna took Gray Wolf Pups… Should Fenn, Liss and Tobin take it too?
   (Tamsin's board is in town)" and still offers Take; a press sends hr_tally_ask_answer, the server answers {"ok":false,"error":
   "tally_in_town"}, and the button goes "Sending…" then back to Take with no words. The card should hold Take until they are in town, or say why.
-- **2026-12-11 qa-engineer (lane/qa-phone-1211): the hero strip on a phone.** P3, owner: art-director (the strip's CSS). (a) 667x375 in a
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): the hero strip on a phone.** FIXED 2026-12-11 (art-director, lane/phone-reads 1bea330283: four tabs in reach at 667x375, each marked hunting or in town; PH-36). P3, owner: art-director (the strip's CSS). (a) 667x375 in a
   hunt with four heroes: Fenn's tab (x 320 to 364) lies under the window icon row, a press there lands on the icon, and Liss's is half
   hidden; only Heroes reaches Fenn (PH-36 holds four tabs from 844x390 up). (b) Every phone size: recruit tabs are 44x38 icons with no
   hunting or in-town mark (only the aria-label says it), so after the leader's Leave nothing on screen says the other three hunt on
@@ -4364,12 +4364,12 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): Storage tips are hover only.** P3, owner: systems-engineer (storage.js; item-tip.js is
   lane/tower-trait-reads'). storage.js act shows the tip on mouseover alone; on touch a tap moves one and a hold asks the amount, so a phone
   player cannot read a stack in Storage without moving it (the Bag window still opens it). Repro: 667x375 touch, Town, Storage, press a stack.
-- **2026-12-11 qa-engineer (lane/qa-phone-1211): the Tower on a phone.** (a) P3, owner art-director (hunt-topbar): at 667x375 the Tower's
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): the Tower on a phone.** FIXED 2026-12-11 (art-director, lane/phone-reads): (a) the floor and its time stand under the name, the hunt clock gives way in a climb, and beside the open Party panel under 690 px the floor stands over its time while the name gives way; the phone bar now clears the 240 px panel (100% - 252px, was cut for a 200 px one) and a folded one (100% - 132px); PH-37 climb cases + mutants. (b) the start pick is 40 px on a phone (the "Floor1" draw not reproduced in the harness); (c) the stage passes a swipe on at its ends (overscroll auto); TW-5 + 2 mutants. (a) P3, owner art-director (hunt-topbar): at 667x375 the Tower's
   hunt bar reads "THE …" for The Burning Tower (63 of 192 px) and "Floor 16" and "3:00 left" each wrap to two lines (PH-37 holds a
   ground's name at 844x390 only). (b) P4, owner art-director (tower.css): the Climb tab's Start Floor select is 36 px tall and draws
   "Floor1" at 922x423. (c) P4: the Tower sheet scrolls in two nested regions at 922x423 (its body 329 of 813 px, the climb stage 270 of
   392), so a swipe on the stage moves the stage, not the sheet.
-- **2026-12-11 qa-engineer (lane/qa-phone-1211): a back-line hero's camera on a phone.** P3, owner: art-director (camera; the floats are
+- **2026-12-11 qa-engineer (lane/qa-phone-1211): a back-line hero's camera on a phone.** FIXED (camera) 2026-12-11 (art-director, lane/phone-reads 4ab9a74992: camera.js fightFit; world-core C12, WC-13); the floats stay lane/away-card-reads'. P3, owner: art-director (camera; the floats are
   lane/away-card-reads'). Repro: 922x423, view a Staff healer at Distance 5 in The Sewer with a party of four: the fight is often off the
   view or under the hunt bar, the Party panel and the action bar, and name plates ("Liss") and floats ("Cooked Shrimp", "Greater Mend")
   are cut by the top strip and the hunt bar.

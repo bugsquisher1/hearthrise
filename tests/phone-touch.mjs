@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -2195,6 +2195,8 @@ const workCase = (spent) => (env) => {
   env.work_day = { cap_ms: 36000000, today_ms: spent ? 36000000 : 0, left_ms: spent ? 0 : 36000000, premium: false };
   env.time_blocks = { work: { kind: 'work', available: true, why: null, block_ms: 7200000, price: 13894, n: 1, bought: 0, per_day: 4, cap_ms: 36000000, used_ms: 0, left_ms: 36000000, room_ms: 7200000, auto: { up_to: 0, max_price: null, bought: 0 } } };
   env.trade_jobs = tradeJobsFixture(env.now, { cooking: 3 });
+  /* a first job done: its result stands beside the work left (QA phone pass 2026-12-11: each cut, the hours lost) */
+  env.trade_jobs.last = { id: '22222222-2222-4222-8222-222222222222', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', settled_at: env.now, result: { end: 'done', attempts: 2044, plain: 2044, fine: 0, master: 0, xp: 20440 } };
 };
 async function workFirstPress(page, tag, spent, fails) {
   await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
@@ -2209,15 +2211,59 @@ async function workFirstPress(page, tag, spent, fails) {
     const foot = rr ? Math.min(rr.top + rows.clientTop + rows.clientHeight, document.querySelector(w).getBoundingClientRect().bottom, innerHeight) : 0;
     const lines = rows ? Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length : 0;
     return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-work-go')),
-      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent,
+      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent, dayWhole: ((d) => d.scrollWidth <= d.clientWidth + 1)(document.querySelector(w + ' .hw-work-day')), last: document.querySelector(w + ' .hw-jobs-last').textContent,
       win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')),
       rows: box(rows), rowsScroll: rows ? rows.scrollTop : null, lines, line: box(rows && rows.querySelector('.hw-jobs-line')) };
   }, W);
   const whole = (b) => !!b && b.top >= m.list.top - 0.5 && b.bottom <= Math.min(m.H, m.list.bottom) + 0.5;
   if (m.scroll) fails.push('PH-42 [' + tag + '] CONTROL: the sheet opened scrolled ' + m.scroll + ' px');
+  if (!/Last job/.test(m.last)) fails.push('PH-42 [' + tag + '] CONTROL: no last job beside the work day: ' + JSON.stringify(m.last));
+  if (!spent && !m.dayWhole) fails.push('PH-42 [' + tag + '] the work day is cut beside the last job: ' + JSON.stringify([m.day, m.last]));
   if (!spent && !whole(m.start)) fails.push('PH-42 [' + tag + '] with work left the first job\'s Start is not in the sheet unscrolled: ' + JSON.stringify(m));
   if (!spent && (m.rowsScroll !== 0 || m.lines < 1)) fails.push('PH-42 [' + tag + '] with work left the Jobs list shows no whole job under the card unscrolled: ' + JSON.stringify(m));
+  if (!spent) await workCatsReach(page, tag, fails);
   if (spent && (!whole(m.buy) || !m.start || m.buy.bottom > m.start.top)) fails.push('PH-42 [' + tag + '] with the day spent the block\'s Buy is not in the sheet above the jobs: ' + JSON.stringify(m));
+}
+/* ...and every category is in reach (QA phone pass 2026-12-11 at 667x375: "Crafting" cut and "Runes" past the strip's edge, no cue): each one
+   whole in the strip, or the strip's more press up at its end (40 px, pressable), and pressed until it goes, the last category whole and pressable, a back press up at its start */
+async function workCatsReach(page, tag, fails) {
+  const W = '[data-hs-win="skills-trade"]';
+  const read = () => page.evaluate((w) => {
+    const strip = document.querySelector(w + ' .hw-jobs-cats'), sb = strip.getBoundingClientRect(), more = document.querySelector(w + ' .hw-jobs-cats-more:not(.is-back)');
+    const mb = more && !more.hidden && !more.classList.contains('is-back') ? more.getBoundingClientRect() : null;
+    const cats = Array.from(strip.querySelectorAll('.hw-jobs-cat')).map((b) => { const r = b.getBoundingClientRect(); return r.left >= sb.left - 0.5 && r.right <= (mb ? mb.left : sb.right) + 0.5; });
+    const back = document.querySelector(w + ' .hw-jobs-cats-more.is-back');
+    return { cats, back: !!back && !back.hidden && window.__hits(back) && back.getBoundingClientRect().height >= 40, more: mb && { w: Math.round(mb.width), h: Math.round(mb.height), hits: window.__hits(more) }, lastHits: window.__hits(strip.querySelector('.hw-jobs-cat:last-of-type')) };
+  }, W);
+  let m = await read();
+  if (m.cats.every(Boolean)) { if (m.more) fails.push('PH-42 [' + tag + '] the strip\'s more press stands with every category in view: ' + JSON.stringify(m)); return; }
+  if (!m.more || m.more.h < 40 || m.more.w < 40 || !m.more.hits) { fails.push('PH-42 [' + tag + '] categories past the strip\'s edge and no more press to reach them: ' + JSON.stringify(m)); return; }
+  for (let i = 0; i < 4 && m.more; i++) { await page.tap(W + ' .hw-jobs-cats-more').catch(() => null); await page.waitForTimeout(500); m = await read(); }
+  if (!m.back) fails.push('PH-42 [' + tag + '] the strip scrolled to its end shows no back press to its first categories: ' + JSON.stringify(m));
+  if (m.more || !m.cats[m.cats.length - 1] || !m.lastHits) fails.push('PH-42 [' + tag + '] the more press never brought the last category whole into reach: ' + JSON.stringify(m));
+}
+/* ...and OUT HUNTING (QA phone pass 2026-12-11: at 922x423 the list kept a 17 px sliver under the card, at 812x375 none): nothing starts, so the
+   list has the sheet's room, whole jobs in view, and the why says it */
+const workHunting = (env) => {
+  const kept = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'].map((k) => [k, env[k]]), kind = env.state && env.state.active_kind;
+  workCase(false)(env);
+  for (const [k, v] of kept) if (v !== undefined) env[k] = v;
+  env.state = Object.assign({}, env.state, { active_kind: kind });
+};
+async function workOutHunting(page, tag, fails) {
+  await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
+  const W = '[data-hs-win="skills-trade"]';
+  if (!(await wait(page, (w) => document.querySelector(w + ' .hw-jobs-line'), W, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no job in the Work sheet out hunting'); return; }
+  await page.waitForTimeout(400);
+  const m = await page.evaluate((w) => {
+    const rows = document.querySelector(w + ' .hw-jobs-rows'), rr = rows.getBoundingClientRect(), win = document.querySelector(w).getBoundingClientRect();
+    const foot = Math.min(rr.top + rows.clientTop + rows.clientHeight, win.bottom, innerHeight);
+    const lines = Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length;
+    const why = document.querySelector(w + ' .hw-jobs-why');
+    return { lines, why: why.textContent, whyUp: why.getClientRects().length > 0 && why.getBoundingClientRect().bottom <= win.bottom, out: document.querySelector(w + ' .hw-jobs').classList.contains('is-out') };
+  }, W);
+  if (!/hunt/i.test(m.why)) fails.push('PH-42 [' + tag + '] CONTROL: the hero is not out hunting for the sheet: ' + JSON.stringify(m));
+  if (m.lines < 1 || !m.whyUp) fails.push('PH-42 [' + tag + '] out hunting the Work sheet shows no whole job, or not why none starts: ' + JSON.stringify(m));
 }
 /* ...and a press on a Start that is off (a job runs) puts its why on the window's line, never an older "Job started" (QA pass 14) */
 const workRunning = (env) => {
@@ -2647,6 +2693,14 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (!o.up) { fails.push('PH-42 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
       await workFirstPress(o.page, tag, spent, fails);
       await shot(o.page, 'work-first-' + tag.replace(' ', '-'));
+      await done(o, tag);
+    }
+    for (const vp of run('workfold') ? [{ width: 922, height: 423 }, { width: 812, height: 375 }] : []) { // PH-42: out hunting
+      const tag = tagOf(vp) + ' hunting';
+      const o = await open(vp, HUNT, workHunting, { touch: true, settle: 1500 });
+      if (!o.up) { fails.push('PH-42 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
+      await workOutHunting(o.page, tag, fails);
+      await shot(o.page, 'work-hunting-' + tagOf(vp));
       await done(o, tag);
     }
     if (run('workfold')) { // PH-42: an off Start's press
@@ -3170,6 +3224,12 @@ const MUTANTS = [
   ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', false);"],
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
+  ['PH-42 a strip past its edge has no more press', 'src/shell/windows/work-jobs.js', '  catsCue(pane);\n', ''],
+  ['PH-42 no back press once the strip is scrolled', 'src/shell/windows/work-jobs.js', " prop(back, 'hidden', !(strip.scrollLeft > 1));", ''],
+  ['PH-42 the more press is a sliver', 'src/styles/work.css', 'min-width: 40px; min-height: 40px; padding: 0; background: var(--bg-1);', 'min-width: 16px; min-height: 40px; padding: 0; background: var(--bg-1);'],
+  ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }\n', ''],
+  ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }\n', ''],
+  ['PH-42 the last job cuts the work day', 'src/styles/work.css', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }\n', ''],
   ['PH-42 the day line and the why each keep a row over the jobs', 'src/styles/work.css', '  .hs-win .hw-trade-list > .hw-tabs { margin-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-now { height: 44px; box-sizing: border-box; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: absolute; top: 23px;', '  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: static; top: 23px;'],
   ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
   ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],

@@ -154,6 +154,10 @@ export function jobsPaneHtml(aside = '', railFoot = '', dayHtml = '') {
     /* every Start off, said once over the rows: the hero is out, at the Hearth or at a job (QA pass 10), or the last read was refused or lost */
     + '<p class="hw-why hw-jobs-why" role="status"></p>'
     + '<div class="hw-jobs-board"><div class="hw-cats hw-jobs-cats" role="toolbar">' + WORK_CATEGORIES.map(cat).join('') + railFoot + '</div>'
+    /* a sheet's strip runs past its edge (5 categories in 288 px at 667x375): this press at its end says there are more and shows them, and one at its start goes back (QA phone
+       pass 2026-12-11: "Crafting" cut, "Runes" past the edge with no cue); off once the strip's end is in view, never on the desktop's rail */
+    + '<button type="button" class="hh-tool hw-jobs-cats-more" data-hs-act="tjob-cats-more" aria-label="' + esc(t('work.cats_more')) + '" hidden>\u203a</button>'
+    + '<button type="button" class="hh-tool hw-jobs-cats-more is-back" data-hs-act="tjob-cats-back" aria-label="' + esc(t('work.cats_back')) + '" hidden>\u2039</button>'
     + '<div class="hw-jobs-listcol"><ul class="hw-ledger hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>'
     + '<div class="hw-jobs-side"><div class="hw-jobs-detail"></div>' + aside + '</div></div></div>';
 }
@@ -404,6 +408,8 @@ export function patchJobsPane(root, ctx, sc) {
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {}, offWhy: listWhyOf(list) };
+  /* nothing can start (the hero is out, or at other work) and no job runs: a sheet gives the card's room to the list (work.css) */
+  cls(pane, 'is-out', !!v.why && !job);
   text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : v.offWhy) || '\u00a0');   // a no-break space holds its line
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
@@ -428,6 +434,7 @@ export function patchJobsPane(root, ctx, sc) {
     text(b.querySelector('.hw-jobs-cat-n'), n > 0 ? whole(n) : '');
     cls(b, 'is-empty', !order.some((r) => catOf(r) === id));
   }
+  catsCue(pane);
   const shown = order.filter((r) => catOf(r) === cat);
   const folded = fold.hidden > 0 ? list.rows.filter((r) => catOf(r) === cat).length - shown.length : 0;
   text(pane.querySelector('.hw-jobs-more'), folded > 0 ? t('work.jobs_more', { n: whole(folded) }) : '');
@@ -481,6 +488,16 @@ export function holdTyped(ctx, el, sc) {
   if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
 }
 
+/* The strip's more press stands while the strip runs past its edge, its end out of view, and its back press while its start is (read each
+   paint and each scroll of the strip). */
+function catsCue(pane) {
+  const strip = pane.querySelector('.hw-jobs-cats'), more = pane.querySelector('.hw-jobs-cats-more:not(.is-back)'), back = pane.querySelector('.hw-jobs-cats-more.is-back');
+  if (!strip || !more || !back) return;
+  const read = () => { prop(more, 'hidden', !(strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1)); prop(back, 'hidden', !(strip.scrollLeft > 1)); };
+  if (!strip.hasAttribute('data-cue')) { strip.setAttribute('data-cue', ''); strip.addEventListener('scroll', read, { passive: true }); }
+  read();
+}
+
 /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
 export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
@@ -488,6 +505,11 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   if (!s) return true;
   /* a category or a job picked: display only, nothing sent */
   if (action === 'tjob-cat') { sc.cat = el.getAttribute('data-cat'); repaint(); return true; }
+  if (action === 'tjob-cats-more' || action === 'tjob-cats-back') {
+    const strip = el.parentElement.querySelector('.hw-jobs-cats');
+    if (strip) strip.scrollBy({ left: Math.round(strip.clientWidth * 0.75) * (action === 'tjob-cats-back' ? -1 : 1), behavior: 'smooth' });
+    return true;
+  }
   if (action === 'tjob-pick') { sc.pick = el.getAttribute('data-id'); repaint(); return true; }
   if (action === 'work-go') {
     const id = el.getAttribute('data-id'), w = jobListOf(cs).rows.find((x) => x.id === id);

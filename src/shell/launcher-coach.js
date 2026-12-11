@@ -75,8 +75,9 @@ export function coachCovered(wm) {
   return open.some((id) => !beside.has(id));
 }
 
-/* THE COACH STANDS ASIDE IN A HUNT, and how long a card is read: coach-rest.js (re-exported here, one door for the coach) */
-export { restsNow, readMs, COACH_HUNT_OPEN_MS } from './coach-rest.js';
+/* THE COACH STANDS ASIDE IN A HUNT, how long a card is read, and in town the window that lets a quiet tip show: coach-rest.js (re-exported
+   here, one door for the coach) */
+export { restsNow, readMs, COACH_HUNT_OPEN_MS, noteCoachWindows } from './coach-rest.js';
 
 /* ── LONG ENOUGH TO READ (designer playtest 2026-10-24: "Your hero fights alone" and "That's a level" were never on
    screen; the first kill lands 3 s in) ── A card the SERVER finishes on its own (AUTO_KINDS: the first kill, a level)
@@ -197,31 +198,6 @@ export function markCoachQuiet(cs, account) {
   const next = pointerCardOf(cs, coachFactsOf(cs, account || null)), r = Object.assign({}, (cs.record.residue && cs.record.residue.coach) || {});
   delete r.quiet; delete r.quietIn;
   return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r);
-}
-
-/* IN TOWN, A WINDOW OPENED OR CLOSED IS A CHANGE (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call b): a Level never moves in town,
-   so one Got it on Better gear found kept Sell junk, Tamsin's wolves and Into the Thicket quiet for the whole stay, and her wolves are taken only in
-   town. The quiet still gives the screen back (panel 2026-11-01: the Shop's next card landed at once); the player's next move in town, a window
-   opened or closed (Chat aside: it stands beside the card), lets the card it kept show. In a hunt the Level stays the change (QA pass 16 A: a hunt's
-   windows open and close all the time). The last window set seen, per window manager: display scratch, read on the shell's window change only. */
-const WINDOWS_SEEN = new WeakMap();
-const windowsOpen = (wm) => {
-  const beside = new Set((typeof wm.rows === 'function' ? wm.rows() : []).filter((r) => r.besideCoach === true).map((r) => r.id));
-  return wm.openIds().filter((id) => !beside.has(id)).sort().join(',');
-};
-/** The shell's window change (shell.js onWm): in town, a window opened or closed since the last change lets the card a Got it kept quiet show.
-    True when written. */
-export function noteCoachWindows(ctx) {
-  const wm = ctx && ctx.wm, cs = ctx && ctx.character;
-  if (!wm || typeof wm.openIds !== 'function') return false;
-  const now = windowsOpen(wm), was = WINDOWS_SEEN.get(wm);
-  WINDOWS_SEEN.set(wm, now);
-  if (was === undefined || was === now || !cs || !cs.record || typeof cs.setResidue !== 'function' || !visitOf(cs).endsWith(':town')) return false;
-  const r = cs.record.residue && cs.record.residue.coach;
-  if (!r || typeof r.quiet !== 'string') return false;
-  const left = Object.assign({}, r);
-  delete left.quiet; delete left.quietIn;
-  return cs.setResidue('coach', left);
 }
 
 /* A card a read finishes (read on sight, or its Got it): the player may close it, which records the read. A card that

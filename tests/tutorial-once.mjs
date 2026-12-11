@@ -31,7 +31,7 @@
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
 //
 // mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js src/shell/windows/away.js
-// mutant-anchors: src/shell/shell.js
+// mutant-anchors: src/shell/shell.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -359,10 +359,10 @@ const MUTANTS = [
   ['the away card\'s Go to never opens Hunts (TO-12)', 'src/shell/windows/away.js', "return cs ? aloneWay(heldCard(own ? ctx : Object.assign({}, ctx, { character: cs }))) : 'hunts';", "return 'town';", 'TO-12'],
   /* the designer's 2026-12-10 rulings on lane/solo-town-recruit's calls: the recruits card asks once for the account (a), the town quiet lasts to the next move (b) */
   ['the recruits card asks again every hunt (TO-14)', 'src/data/hunt-tutorial.js', "'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),", "'characters', { kind: 'heroes', atLeast: 2 },", 'TO-14'],
-  ['in town a window never lets the quiet card show (TO-13)', 'src/shell/launcher-coach.js', 'if (was === undefined || was === now || !cs', 'if (true || !cs', 'TO-13'],
-  ['a window lets the quiet card show in a hunt too (TO-13)', 'src/shell/launcher-coach.js', " || !visitOf(cs).endsWith(':town')) return false;", ') return false;', 'TO-13'],
-  ['Chat opened lets the quiet card show (TO-13)', 'src/shell/launcher-coach.js', "return wm.openIds().filter((id) => !beside.has(id)).sort().join(',');", "return wm.openIds().sort().join(',');", 'TO-13'],
-  ['the shell never tells the coach a window moved (TO-13)', 'src/shell/shell.js', '    noteCoachWindows(ctx);   // in town, a window opened or closed lets the tip a Got it kept quiet show (launcher-coach.js)\n', '', 'TO-13'],
+  ['in town a window never lets the quiet card show (TO-13)', 'src/shell/coach-rest.js', 'if (was === undefined || was === now || !r', 'if (true || !r', 'TO-13'],
+  ['a window lets the quiet card show in a hunt too (TO-13)', 'src/shell/coach-rest.js', " || (h && h.huntId && !h.ended)) return false;", ') return false;', 'TO-13'],
+  ['Chat opened lets the quiet card show (TO-13)', 'src/shell/coach-rest.js', "const now = wm.openIds().filter((id) => !beside.has(id)).sort().join(',')", "const now = wm.openIds().sort().join(',')", 'TO-13'],
+  ['the shell never tells the coach a window moved (TO-13)', 'src/shell/shell.js', 'function onWm() { noteCoachWindows(ctx);', 'function onWm() {', 'TO-13'],
 ];
 
 async function main() {

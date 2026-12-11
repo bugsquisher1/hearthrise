@@ -233,3 +233,4 @@
 {"id":"d1e5ccca","on":"2026-12-11","move":{"town":{"gzipBytes":361}},"why":"art-gen-1210b decals p2"}
 {"id":"2d8ede18","on":"2026-12-11","move":{"town":{"gzipBytes":361}},"why":"lane/art-gen-1210b: 45 ground decal rows in nine dressing files and their region-kit ids (p2)"}
 {"id":"866fd946","on":"2026-12-11","move":{"sign-in":{"gzipBytes":-3},"town":{"gzipBytes":-317}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -3; town gzipBytes -317"}
+{"id":"12fcd152","on":"2026-12-11","move":{"town":{"gzipBytes":247}},"why":"lane/d-skill-dials: the town quiet released by a window (coach-rest.js noteCoachWindows, shell onWm) and each skill's yard rate (training.js TRAINING_RATE_PM, the quote's item flag)"}

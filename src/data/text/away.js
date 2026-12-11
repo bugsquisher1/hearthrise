@@ -57,6 +57,7 @@ export const AWAY_TEXT = Object.freeze({
   lead_hours_party: 'Your party hunted the full time',
   lead_died_one: '{name} died',
   lead_died_party: 'Your heroes died',
+  lead_died_rest: '{name} died · The rest hunt on',
   lead_heals_out_one: '{name} ran out of food',
   lead_heals_out_party: 'Your party ran out of food',
   lead_ammo_out_one: '{name} ran out of ammo',

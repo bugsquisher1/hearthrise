@@ -124,7 +124,10 @@ const hero = (slot, o = {}) => {
   const of = (m) => (a) => m[a.slot];
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina', 'the party shares the reason: said once');
   check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'died' }) })) === 'Hale died', 'one hero by its name');
-  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === '', 'different reasons: no line (each hero\'s row says its own)');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'stamina' }) })) === 'Your party ran out of stamina', 'same reason twice: said once');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'outgrown' }) })) === '', 'different reasons, nobody died: no line (each hero\'s row says its own)');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { reason: 'stamina' }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died', 'a death beside another end is never hidden (critic audit 2026-12-11)');
+  check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { reason: 'died' }) })) === 'Yeva died · The rest hunt on', 'a death while the rest hunt on: named, with the rest');
   check('RC-6', endedLineOf(two, of({ 0: hero(0, { ms: H }), 1: hero(1, { ms: H }) })) === 'Your party is still hunting', 'still hunting');
   check('RC-6', endedLineOf([two[0]], of({ 0: hero(0, { reason: 'left' }) })) === 'Hale\'s hunt ended', 'a reason with no words of its own: the hunt ended');
   const work = { slot: 0, key: 'w0', work: 'town:job:j0', facts: { name: 'Corwen', gone: 86460000, body: 'Corwen at work: Cook Shrimp · Job done · 292 Cooked Shrimp, +502 Cooking XP', job: 'Cook Shrimp' } };

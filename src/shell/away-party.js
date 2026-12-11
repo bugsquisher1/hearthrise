@@ -89,6 +89,9 @@ export function endedLineOf(list, heroOf) {
   if (!hunts.length) return '';
   const states = hunts.map((a) => stateOf(a, heroOf(a)));
   const one = states.every((s) => s === states[0]) ? states[0] : null;
+  /* A DEATH IS NEVER HIDDEN by a mixed party (critic audit 2026-12-11 P1: a Bold death read "8 | +86 gp" while three hunted on): the dead by name */
+  const dead = hunts.filter((a, i) => states[i] === 'died').map((a) => a.facts.name || t('away.your_hero'));
+  if (one === null && dead.length) return t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: dead.join(', ') });
   if (one === null && states.some((s) => s !== null)) return '';
   const key = SAID.includes(one) ? one : 'ended';
   return hunts.length === 1 ? t('away.lead_' + key + '_one', { name: hunts[0].facts.name || t('away.your_hero') }) : t('away.lead_' + key + '_party');

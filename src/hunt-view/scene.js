@@ -361,9 +361,10 @@ export function createHuntScene(o) {
     }
     let hx = p.hx, hy = p.hy;
     if (p.moving && act) {
-      /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing) */
-      const q = tl.positionAt(act.t, now);
-      if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
+      /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing), from the
+         tile its step rolls to, where the server struck from: the draw rolls behind at its own pace (SC-25), so it never swings past its foe (SC-10) */
+      const q = tl.positionAt(act.t, now), ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;
+      if (q && (q.x !== ox || q.y !== oy)) { hx = q.x - ox; hy = q.y - oy; }
     }
     if (!p.moving) {
       const was = hook.last(u);

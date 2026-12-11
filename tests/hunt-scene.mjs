@@ -106,6 +106,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { withoutFacings } from './_art-without.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -206,6 +207,14 @@ function viewer(M, cs) {
 
 const unitOf = (f, u) => (f.hero && f.hero.unit === u ? f.hero : f.units.find((d) => d.unit === u));
 const strip = (f) => JSON.stringify({ h: f.hero, u: f.units, fl: f.floats, fx: f.fx });
+
+/* The world with sprite `id`'s flinch taken off `faces`: the recoil (clip-hook.js H2) read on art that lacks one, whatever the atlas draws since. */
+function withoutFlinch(M, id, faces) {
+  const manifests = withoutFacings(M.manifests, id, 'hit', faces);
+  const book = M.B.createBook(manifests);
+  const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || M.B.STUB_SPRITE });
+  return Object.assign({}, M, { manifests, book, tables: Object.assign({}, M.tables, { sprites }) });
+}
 
 async function rules(M) {
   const fails = [];
@@ -734,16 +743,17 @@ async function rules(M) {
     ok('SC-14', !hidden.some((id) => /glance/.test(id)), 'the toggle hides the spark as it hid the word, got ' + JSON.stringify(hidden));
   }
 
-  { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH,
-    // where its flinch is not drawn (the verdict dropped it, and no NE or NW is drawn), so the hook plays the recoil.
+  { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH. Every shipped
+    // combatant now has a flinch within one step of every facing, so the recoil is read on the rat with its north three taken out.
+    const N = withoutFlinch(M, 'rat', ['n', 'ne', 'nw']);
     const clock = { t: C0 };
     const body = envelope(7, S0);
     body.hunt_track = body.hunt_track.filter((st) => st.u !== 101).concat([{ u: 101, x: 14, y: 10, atMs: S0 - 2000 }, { u: 101, x: 14, y: 9, atMs: S0 - 1000 }]);
-    const cs = session(M, clock, [body]);
+    const cs = session(N, clock, [body]);
     await cs.load();
-    const v = viewer(M, cs);
+    const v = viewer(N, cs);
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
-    const list = (s) => M.K.composeFrame(M.map, M.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, M.tables, 32);
+    const list = (s) => M.K.composeFrame(M.map, N.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, N.tables, 32);
     const rat = (l) => l.sprites.find((d) => d.id === 'rat' && d.tx === 14 && d.ty === 9);
     const landed = S0 - 350 + M.X.PROJECTILE.flightMs;
     const struck = list(landed + 40), passed = list(landed + M.H.CLIP_RULES.recoilMs + 10);
@@ -753,9 +763,9 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && M.book.frame('rat', 'idle', M.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * M.book.sprite('rat').anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame('rat', 'idle', N.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite('rat').anims.idle.fps / 1000) + 101);
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
-    const cx = b && b.x + M.book.sprite('rat').anchor[0];
+    const cx = b && b.x + N.book.sprite('rat').anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
 
     /* ...and facing SOUTH (the fixture's own track), where its flinch is drawn, the rat plays it in place: the clip is the
@@ -1112,6 +1122,7 @@ const MUTANTS = [
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
+  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;', 'ox = p.x, oy = p.y;'],
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
   ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
   ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],

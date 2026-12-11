@@ -1,20 +1,22 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/hud.js — THE TOWN AND HUNT HUD'S WORDS: the vitals hub around the Level medal, the stamina
 // refill, the Tally widget and the hunt's top bar (src/shell/widgets/vitals-hub.js, stamina-buy.js,
-// tally-hud.js, hunt-topbar.js).
+// tally-hud.js, hunt-topbar.js) and the HUD layout window (hud-settings.js).
 //
 // One row per label, read by t('hud.<key>'). Labels, not sentences (Tyler 2026-11-14): a tooltip or a status
 // line is the short form players know from MMOs.
 // ════════════════════════════════════════════════════════════════════════
 
 export const HUD_TEXT = Object.freeze({
-  /* THE VITALS HUB. {rate} "0.6/s"; {level}, {next} Levels; {pct} a whole percent. */
   /* THE HUD SETTINGS (src/shell/hud-settings.js). {name} a panel's label. */
   hudset_note: 'Show, hide or fade any part of the screen.',
   hudset_drag: 'Drag a panel title to move it.',
   hudset_put_back: 'Put back',
   hudset_put_back_label: 'Put the {name} back',
   hudset_reset: 'Reset layout',
+  hudset_in_hunt: 'in a hunt',
+  hudset_opacity: '{name} opacity',
+  /* THE VITALS HUB. {rate} "0.6/s"; {level}, {next} Levels; {pct} a whole percent. */
   hp: 'Health',
   hp_k: 'HP',
   hp_rate: 'Health regen per second',

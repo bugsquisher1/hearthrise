@@ -7,16 +7,20 @@
 // steel sword is plain however it reads there. What stands out:
 //   signature   an item id that names a Signature (src/data/signatures.js: the Signature's id is its piece's item id), or a piece
 //               whose `signature` names one
-//   rare        a piece whose `rarity` is 'rare', or that carries a Trait
-//   very_rare   a piece whose `rarity` is 'very_rare' (the next patch; drawn in the Rare frame until it has its own)
+//   rare        a piece whose `rarity` is 'rare', or that carries a Trait; an item id that always carries one Trait (a named piece:
+//               a Tower chest weapon, the Barrow-King's Mantle, lane/tower-trait-reads)
+//   very_rare   a piece whose `rarity` is 'very_rare', an item id that always carries two (the next patch; drawn in the Rare frame
+//               until it has its own)
 // A PIECE is the trait_pieces row's shape (src/core/carry-over.js; 12-targets section 8, wave 4): { base, slot, tier, rarity,
-// traits: [{ id, rank }], signature, escrow }. Until that table lands every bag stack is a plain id, so only a Signature id stands.
+// traits: [{ id, rank }], signature, escrow }. A bag stack is a plain id: it stands as a Signature, or by the Traits its row always
+// carries, read from the server's own catalogue rows (hr_piece_fixed, src/render/source-names.js itemTraits), never a client count.
 // The frame itself is drawn once, by src/shell/widgets/bits.js itemIconHtml (hunt.css .hh-std); every surface that shows an item's
 // icon goes through it (tests/item-standing.mjs).
 //
 // Display only. Pure: no DOM.
 // ════════════════════════════════════════════════════════════════════════
 import { SIGNATURES } from '../data/signatures.js';
+import { itemTraits } from '../render/source-names.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const isPiece = (item) => !!item && typeof item === 'object';
@@ -30,7 +34,11 @@ export function itemIdOf(item) {
 
 /** 'signature' | 'rare' | 'very_rare' for a piece that stands out, else null (a plain piece, a stack, anything not gear). */
 export function standingOf(item) {
-  if (typeof item === 'string') return own(SIGNATURES, item) ? 'signature' : null;
+  if (typeof item === 'string') {
+    if (own(SIGNATURES, item)) return 'signature';
+    const n = itemTraits(item).length;
+    return n > 1 ? 'very_rare' : n === 1 ? 'rare' : null;
+  }
   if (!isPiece(item)) return null;
   if (typeof item.signature === 'string' && own(SIGNATURES, item.signature)) return 'signature';
   if (typeof item.base === 'string' && own(SIGNATURES, item.base)) return 'signature';

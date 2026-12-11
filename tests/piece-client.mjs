@@ -45,6 +45,8 @@
 //         its name and "Signature", the key's tip lists each at the server's chance; a piece found at the chest says the chest, no depth
 //   PC-10 NO CARRY OVER ON A SIGNATURE (doll.js pieceFitHtml, carriesOver): its slot-line row offers Equip and Sell, never the Carry over
 //         the server refuses it; a Rare's row keeps all three
+//   PC-11 A WORN TOWER WEAPON SAYS ITS STEP (doll.js patchDoll; lane/tower-trait-reads): its slot reads "Weapon: <name>, Rare", the step its
+//         row's fixed Trait gives it (item-standing.js), as a worn Rare piece's does; a plain body's says none
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -287,6 +289,24 @@ async function pure(base) {
   }
   if (!/data-hs-act="carry-piece"/.test(rareRow)) out.push('PC-10 (CONTROL) a Rare\'s fit row offers no Carry over: ' + rareRow.slice(0, 300));
   if (DL.carriesOver({ id: B, rarity: 'rare', signature: 'barrow_knights_blade' })) out.push('PC-10 a piece naming a Signature offers Carry over');
+
+  /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
+     item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body
+     says none (CONTROL) */
+  {
+    const fake = (at) => {
+      const on = new Set();
+      return { at, ico: { innerHTML: '' }, getAttribute(k) { return Object.hasOwn(this.at, k) ? this.at[k] : null; }, setAttribute(k, v) { this.at[k] = String(v); },
+        hasAttribute(k) { return Object.hasOwn(this.at, k); }, removeAttribute(k) { delete this.at[k]; }, querySelector(s) { return s === '.hw-ico' ? this.ico : null; },
+        classList: { contains: (n) => on.has(n), toggle: (n, v) => (v ? on.add(n) : on.delete(n)) } };
+    };
+    const eq = { weapon: 'bierguard_sword', body: 'steel_platebody' };
+    const slots = Object.keys(eq).map((s) => fake({ 'data-slot': s }));
+    DL.patchDoll({ querySelectorAll: () => slots }, { cs: csOf({ pieces: { pieces: [] }, equipment: eq }), eq, sc: {} }, { glyphs: {} });
+    const [tw, body] = slots.map((b) => b.at['aria-label']);
+    if (tw !== 'Weapon: ' + BT.itemName('bierguard_sword') + ', Rare') out.push('PC-11 a worn Tower weapon\'s slot reads ' + JSON.stringify(tw));
+    if (body !== 'Body: ' + BT.itemName('steel_platebody')) out.push('PC-11 (CONTROL) a worn plain body\'s slot reads ' + JSON.stringify(body));
+  }
   return out;
 }
 
@@ -329,6 +349,8 @@ const MUTANTS = [
   ['a found Tower weapon hides its Trait', 'src/shell/windows/tower-chest.js', '        traitWords(o.weapon)].filter(Boolean)', '        \'\'].filter(Boolean)'],
   ['an armor key names a weapon Trait', 'src/shell/windows/tower-chest.js', "  const row = k && k.gear !== 'armor' && typeof family === 'string' ?", "  const row = k && typeof family === 'string' ?"],
   ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "const where = !p.ground ? ''"],
+  /* (lane/tower-trait-reads) a worn Tower weapon's slot says no step */
+  ['a worn named piece\'s slot says no step', 'src/shell/windows/inventory/doll.js', "const step = piece ? standingWord(piece) : id ? standingWord(id) : '';", "const step = piece ? standingWord(piece) : '';"],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,

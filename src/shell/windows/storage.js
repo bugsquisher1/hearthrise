@@ -52,6 +52,7 @@ import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { itemName, itemNameFor } from '../widgets/bits.js';
+import { nameWithTraits } from '../piece-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
@@ -143,7 +144,7 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
     patch: (li, r) => {
       if (r.space !== undefined) return;
       patchCount(li, r.qty);
-      attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: itemName(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') + patchNeed(li, ctx.character, r.id) }));
+      attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: nameWithTraits(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') + patchNeed(li, ctx.character, r.id) }));
       attr(li, 'aria-disabled', String(off));
       attr(li, 'draggable', 'false');
     },

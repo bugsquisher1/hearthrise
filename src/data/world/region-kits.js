@@ -93,7 +93,10 @@ export const REGION_KITS = Object.freeze({
       cw_rails cw_rubble cw_stalagmite cw_tool_rack
       wk_turncoat_bedroll wk_burnt_fence wk_gnawed_sack wk_fallen_wasp_nest wk_fallen_sign mc_slime_boot mc_flour_trail mc_sprung_mousetrap mc_chewed_crate
       sw_tosher_sieve sw_bat_guano sw_webbed_rat mb_poacher_fire mb_gnawed_haunch mb_torn_cloak mb_wolf_tracks mg_copper_pan mg_vined_bones mg_moss_lantern
-      cw_pot_heap cw_snapped_pick cw_goblin_supper`),
+      cw_pot_heap cw_snapped_pick cw_goblin_supper
+      sw_rat_bones sw_lost_coins sw_sludge_pool sw_bent_grate sw_tosher_boot mg_snare_wire mg_bear_tracks mg_crow_feathers mg_glow_mushrooms mg_sluice_pan
+      cw_ore_spill cw_torn_bedroll cw_candle_stubs cw_broken_cart cw_bone_dice mc_burst_sack mc_slime_trail mc_rat_nest mc_dropped_sieve mc_broken_lamp
+      mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill`),
     units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
@@ -211,7 +214,8 @@ export const REGION_KITS = Object.freeze({
       hf_pay_ledger hf_broken_pike mu_emptied_coffin mu_left_shovel sl_mudlark_basket sl_greened_helm pf_dropped_censer pf_burnt_roll pf_charred_boots
       kh_ration_bowl kh_dropped_halberd
       hf_tally_sticks hf_river_net hf_soaked_boots hf_toll_bell kh_dice_cup kh_dropped_helm kh_broken_crossbow kh_key_ring kh_spilled_wine
-      pf_ash_ring pf_spent_torch pf_scorched_shield pf_oil_jar pf_crawl_marks`),
+      pf_ash_ring pf_spent_torch pf_scorched_shield pf_oil_jar pf_crawl_marks
+      mu_grave_lantern mu_bone_scatter mu_torn_shroud mu_rusted_sword mu_dug_earth sl_eel_trap sl_sunk_oar sl_mud_prints sl_drowned_lamp sl_rotten_rope`),
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant
       charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell`),
     sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep'),
@@ -290,7 +294,7 @@ export const REGION_KITS = Object.freeze({
     }),
     /* the flue's own seven (art/world/tower, PixelLab 2026-11-16: art/world-src/gen-2026-11-16/01-note.json "props"), the Stokers' ash barrow and rake,
        and the Hold's brazier: a sweep's room, all on the one palette */
-    props: ids('tower_sweep_ladder tower_rope_pulley tower_ember_grate tower_sweep_bag tower_cracked_bricks tower_coal_buckets tower_flue_damper tower_bellows tower_sweep_rods tower_hooks_rack tower_brick_hod tower_cinders_pile tower_water_barrel tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier kh_banner_hung tower_dropped_brush tower_soot_prints tower_cinder_bucket tower_broken_ladder tower_sweep_cap'),
+    props: ids('tower_sweep_ladder tower_rope_pulley tower_ember_grate tower_sweep_bag tower_cracked_bricks tower_coal_buckets tower_flue_damper tower_bellows tower_sweep_rods tower_hooks_rack tower_brick_hod tower_cinders_pile tower_water_barrel tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier kh_banner_hung tower_dropped_brush tower_soot_prints tower_cinder_bucket tower_broken_ladder tower_sweep_cap tower_fallen_bricks tower_scorch_mark tower_dropped_rods tower_soot_sack_torn tower_burnt_glove'),
     units: ids(''),
     sets: ids('tower'),
     grounds: Object.freeze({ burning_tower: Object.freeze({ family: 'flue', signature: ids('') }) }),

@@ -16,4 +16,6 @@ export default Object.freeze([
   { id: 'cw_pot_heap', near: { id: 'cw_copper_pots', r: 4 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 21 },
   { id: 'cw_snapped_pick', near: { id: 'cw_copper_vein', r: 3 }, where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 6, seed: 22 },
   { id: 'cw_goblin_supper', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 10, seed: 23 },
+  /* the leavings of who came before (lane/art-gen-1210b, p2) */
+  { ids: ['cw_ore_spill', 'cw_torn_bedroll', 'cw_candle_stubs', 'cw_broken_cart', 'cw_bone_dice'], where: 'open', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 42 },
 ]);

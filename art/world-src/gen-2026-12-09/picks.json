@@ -21,6 +21,26 @@
    "wk_fallen_sign": {
     "pick": "s1/s1-wickstead/c04.png",
     "material": "wood"
+   },
+   "wk_spilled_pail": {
+    "pick": "../gen-2026-12-10c/p2/p2-stead/c00.png",
+    "material": "wood"
+   },
+   "wk_dead_wasps": {
+    "pick": "../gen-2026-12-10c/p2/p2-stead/c01.png",
+    "material": "terrain"
+   },
+   "wk_dropped_scythe": {
+    "pick": "../gen-2026-12-10c/p2/p2-stead/c02.png",
+    "material": "terrain"
+   },
+   "wk_web_patch": {
+    "pick": "../gen-2026-12-10c/p2/p2-stead/c03.png",
+    "material": "terrain"
+   },
+   "wk_turnip_spill": {
+    "pick": "../gen-2026-12-10c/p2/p2-stead/c04.png",
+    "material": "terrain"
    }
   },
   "mill": {
@@ -39,6 +59,26 @@
    "mc_chewed_crate": {
     "pick": "b1/b1-mill/c15.png",
     "material": "wood"
+   },
+   "mc_burst_sack": {
+    "pick": "../gen-2026-12-10c/p2/p2-mill/c00.png",
+    "material": "wood"
+   },
+   "mc_slime_trail": {
+    "pick": "../gen-2026-12-10c/p2/p2-mill/c01.png",
+    "material": "wood"
+   },
+   "mc_rat_nest": {
+    "pick": "../gen-2026-12-10c/p2/p2-mill/c02.png",
+    "material": "wood"
+   },
+   "mc_dropped_sieve": {
+    "pick": "../gen-2026-12-10c/p2/p2-mill/c03.png",
+    "material": "wood"
+   },
+   "mc_broken_lamp": {
+    "pick": "../gen-2026-12-10c/p2/p2-mill/c04.png",
+    "material": "wood"
    }
   },
   "sewer": {
@@ -53,6 +93,26 @@
    "sw_webbed_rat": {
     "pick": "b1/b1-sewer/c02.png",
     "material": "monster"
+   },
+   "sw_rat_bones": {
+    "pick": "../gen-2026-12-10c/p2/p2-sewer/c00.png",
+    "material": "terrain"
+   },
+   "sw_lost_coins": {
+    "pick": "../gen-2026-12-10c/p2/p2-sewer/c01.png",
+    "material": "stone"
+   },
+   "sw_sludge_pool": {
+    "pick": "../gen-2026-12-10c/p2/p2-sewer/c07.png",
+    "material": "terrain"
+   },
+   "sw_bent_grate": {
+    "pick": "../gen-2026-12-10c/p2/p2-sewer/c03.png",
+    "material": "stone"
+   },
+   "sw_tosher_boot": {
+    "pick": "../gen-2026-12-10c/p2/p2-sewer/c04.png",
+    "material": "terrain"
    }
   },
   "forest": {
@@ -71,6 +131,26 @@
    "mb_wolf_tracks": {
     "pick": "b1/b1-thicket/c03.png",
     "material": "terrain"
+   },
+   "mb_boar_wallow": {
+    "pick": "../gen-2026-12-10c/p2/p2-forest/c00.png",
+    "material": "terrain"
+   },
+   "mb_snapped_bow": {
+    "pick": "../gen-2026-12-10c/p2/p2-forest/c01.png",
+    "material": "terrain"
+   },
+   "mb_wolf_kill": {
+    "pick": "../gen-2026-12-10c/p2/p2-forest/c02.png",
+    "material": "terrain"
+   },
+   "mb_spilled_quiver": {
+    "pick": "../gen-2026-12-10c/p2/p2-forest/c03.png",
+    "material": "terrain"
+   },
+   "mb_fallen_nest": {
+    "pick": "../gen-2026-12-10c/p2/p2-forest/c04.png",
+    "material": "terrain"
    }
   },
   "glade": {
@@ -85,6 +165,26 @@
    "mg_moss_lantern": {
     "pick": "b1/b1-glade/c08.png",
     "material": "stone"
+   },
+   "mg_snare_wire": {
+    "pick": "../gen-2026-12-10c/p2/p2-glade/c00.png",
+    "material": "foliage"
+   },
+   "mg_bear_tracks": {
+    "pick": "../gen-2026-12-10c/p2/p2-glade/c01.png",
+    "material": "foliage"
+   },
+   "mg_crow_feathers": {
+    "pick": "../gen-2026-12-10c/p2/p2-glade/c02.png",
+    "material": "foliage"
+   },
+   "mg_glow_mushrooms": {
+    "pick": "../gen-2026-12-10c/p2/p2-glade/c03.png",
+    "material": "foliage"
+   },
+   "mg_sluice_pan": {
+    "pick": "../gen-2026-12-10c/p2/p2-glade/c04.png",
+    "material": "wood"
    }
   },
   "ford": {
@@ -121,6 +221,26 @@
    "mu_left_shovel": {
     "pick": "b2/b2-ford-muster/c03.png",
     "material": "terrain"
+   },
+   "mu_grave_lantern": {
+    "pick": "../gen-2026-12-10c/p2/p2-muster/c00.png",
+    "material": "stone"
+   },
+   "mu_bone_scatter": {
+    "pick": "../gen-2026-12-10c/p2/p2-muster/c01.png",
+    "material": "terrain"
+   },
+   "mu_torn_shroud": {
+    "pick": "../gen-2026-12-10c/p2/p2-muster/c02.png",
+    "material": "terrain"
+   },
+   "mu_rusted_sword": {
+    "pick": "../gen-2026-12-10c/p2/p2-muster/c03.png",
+    "material": "stone"
+   },
+   "mu_dug_earth": {
+    "pick": "../gen-2026-12-10c/p2/p2-muster/c04.png",
+    "material": "terrain"
    }
   },
   "slake": {
@@ -131,6 +251,26 @@
    "sl_greened_helm": {
     "pick": "b2/b2-slake-pyre/c11.png",
     "material": "stone"
+   },
+   "sl_eel_trap": {
+    "pick": "../gen-2026-12-10c/p2/p2-slake/c00.png",
+    "material": "wood"
+   },
+   "sl_sunk_oar": {
+    "pick": "../gen-2026-12-10c/p2/p2-slake/c01.png",
+    "material": "wood"
+   },
+   "sl_mud_prints": {
+    "pick": "../gen-2026-12-10c/p2/p2-slake/c07.png",
+    "material": "terrain"
+   },
+   "sl_drowned_lamp": {
+    "pick": "../gen-2026-12-10c/p2/p2-slake/c13.png",
+    "material": "stone"
+   },
+   "sl_rotten_rope": {
+    "pick": "../gen-2026-12-10c/p2/p2-slake/c04.png",
+    "material": "terrain"
    }
   },
   "pyre": {
@@ -209,6 +349,26 @@
    "cw_goblin_supper": {
     "pick": "b1/b1-warren/c02.png",
     "material": "stone"
+   },
+   "cw_ore_spill": {
+    "pick": "../gen-2026-12-10c/p2/p2-warren/c00.png",
+    "material": "stone"
+   },
+   "cw_torn_bedroll": {
+    "pick": "../gen-2026-12-10c/p2/p2-warren/c01.png",
+    "material": "terrain"
+   },
+   "cw_candle_stubs": {
+    "pick": "../gen-2026-12-10c/p2/p2-warren/c02.png",
+    "material": "stone"
+   },
+   "cw_broken_cart": {
+    "pick": "../gen-2026-12-10c/p2/p2-warren/c03.png",
+    "material": "wood"
+   },
+   "cw_bone_dice": {
+    "pick": "../gen-2026-12-10c/p2/p2-warren/c04.png",
+    "material": "terrain"
    }
   },
   "morrow": {
@@ -265,8 +425,29 @@
    "tower_sweep_cap": {
     "pick": "../gen-2026-12-10b/p1/p1-tower/c04.png",
     "material": "terrain"
+   },
+   "tower_fallen_bricks": {
+    "pick": "../gen-2026-12-10c/p2/p2-tower/c00.png",
+    "material": "stone"
+   },
+   "tower_scorch_mark": {
+    "pick": "../gen-2026-12-10c/p2/p2-tower/c01.png",
+    "material": "terrain"
+   },
+   "tower_dropped_rods": {
+    "pick": "../gen-2026-12-10c/p2/p2-tower/c02.png",
+    "material": "wood"
+   },
+   "tower_soot_sack_torn": {
+    "pick": "../gen-2026-12-10c/p2/p2-tower/c03.png",
+    "material": "terrain"
+   },
+   "tower_burnt_glove": {
+    "pick": "../gen-2026-12-10c/p2/p2-tower/c04.png",
+    "material": "terrain"
    }
   }
  },
- "note2": "lane/art-gen-1210b: picks from ../gen-2026-12-10b/p1 (slot i = ids[i % n]), read on its sheet-p1-*.png"
+ "note2": "lane/art-gen-1210b: picks from ../gen-2026-12-10b/p1 (slot i = ids[i % n]), read on its sheet-p1-*.png",
+ "note3": "lane/art-gen-1210b: picks from ../gen-2026-12-10c/p2 (slot i = ids[i % 5]), read on its sheet-p2-*.png"
 }

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-muster.png",
   "size": [2048,1844],
-  "pixels": "054afc0b5ccb740d613e12ee316fef499e6d85e66d71883be661655222f5a596",
+  "pixels": "95508c1d77752f6f20885c1f766dabcf53b4df4db0e254e5ebf78e7223f860e6",
   "sprites": {
     "barrow_knight": {
       "class": "brute",
@@ -453,7 +453,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[258,1803]]
+            "s": [[293,1803]]
           }
         }
       }
@@ -474,7 +474,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[596,1803]]
+            "s": [[732,1803]]
           }
         }
       }
@@ -516,7 +516,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[559,1803]]
+            "s": [[695,1803]]
           }
         }
       }
@@ -537,7 +537,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[382,1803]]
+            "s": [[417,1803]]
           }
         }
       }
@@ -558,7 +558,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[229,1803]]
+            "s": [[264,1803]]
           }
         }
       }
@@ -579,7 +579,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[285,1803]]
+            "s": [[320,1803]]
           }
         }
       }
@@ -600,7 +600,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[347,1803]]
+            "s": [[382,1803]]
           }
         }
       }
@@ -621,7 +621,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[495,1803]]
+            "s": [[598,1803]]
           }
         }
       }
@@ -663,7 +663,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[310,1803]]
+            "s": [[345,1803]]
           }
         }
       }
@@ -802,6 +802,27 @@
           "loop": false,
           "dirs": {
             "s": [[1713,1738]]
+          }
+        }
+      }
+    },
+    "mu_bone_scatter": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,31],
+      "anchor": [17,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [10,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[530,1803]]
           }
         }
       }
@@ -1004,6 +1025,27 @@
         }
       }
     },
+    "mu_dug_earth": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,25],
+      "anchor": [17,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [4,30],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[763,1803]]
+          }
+        }
+      }
+    },
     "mu_emptied_coffin": {
       "class": "decal",
       "layer": "decal",
@@ -1020,7 +1062,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[462,1803]]
+            "s": [[565,1803]]
           }
         }
       }
@@ -1041,7 +1083,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[411,1803]]
+            "s": [[446,1803]]
+          }
+        }
+      }
+    },
+    "mu_grave_lantern": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 32,
+      "contact": [2,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[497,1803]]
           }
         }
       }
@@ -1160,7 +1223,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[627,1803]]
+            "s": [[798,1803]]
           }
         }
       }
@@ -1181,7 +1244,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[524,1803]]
+            "s": [[627,1803]]
           }
         }
       }
@@ -1232,6 +1295,27 @@
           "loop": false,
           "dirs": {
             "s": [[1411,1738]]
+          }
+        }
+      }
+    },
+    "mu_rusted_sword": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,34],
+      "anchor": [17,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [0,5],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[229,1803]]
           }
         }
       }
@@ -1330,6 +1414,27 @@
           "loop": false,
           "dirs": {
             "s": [[1240,1738]]
+          }
+        }
+      }
+    },
+    "mu_torn_shroud": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,29],
+      "anchor": [16,28],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 29,
+      "contact": [6,30],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[662,1803]]
           }
         }
       }

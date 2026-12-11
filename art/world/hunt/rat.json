@@ -81,7 +81,6 @@
       "dirs": {
         "s": 5,
         "e": 5,
-        "n": 5,
         "w": 5,
         "se": 5,
         "sw": 5
@@ -167,7 +166,6 @@
       "hit": {
         "s": "art/world-src/gen-2026-11-08b/rat-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/rat-hit/hit/east lay 0 1 2 3 4",
-        "n": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-h3/rat/hit/north-r2 lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/rat-hit/hit/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-11-09/m3-flinch-diagonals-sample/rat/m3/hit/south-east lay 0 1 2 3 4",
         "sw": "art/world-src/gen-2026-12-05/d5-sx/rat/hit/south-west lay 0 1 2 3 4"

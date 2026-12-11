@@ -229,3 +229,4 @@
 {"id":"1c87903d","on":"2026-12-11","move":{"town":{"gzipBytes":286}},"why":"hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read"}
 {"id":"0b1c9862","on":"2026-12-11","move":{"town":{"gzipBytes":269}},"why":"merge boot-path-merge onto set (qa-ui, talent, art raises)"}
 {"id":"faba470b","on":"2026-12-11","move":{"town":{"gzipBytes":129}},"why":"solo-town-2 away card + scene-fx split"}
+{"id":"2d8ede18","on":"2026-12-11","move":{"town":{"gzipBytes":361}},"why":"lane/art-gen-1210b: 45 ground decal rows in nine dressing files and their region-kit ids (p2)"}

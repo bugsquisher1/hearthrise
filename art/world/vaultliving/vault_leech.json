@@ -85,6 +85,7 @@
         "w": 5,
         "se": 5,
         "sw": 5,
+        "ne": 5,
         "nw": 5
       }
     },
@@ -193,6 +194,7 @@
         "w": "art/world-src/gen-2026-11-16/uc-bodies/vault_leech/hit/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-11-16/uc-bodies/vault_leech/hit/south-east lay 0 1 2 3 4",
         "sw": "art/world-src/gen-2026-11-16/uc-bodies/vault_leech/hit/south-west lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10b/clips/clean/out/vault_leech/hit/north-east-r1 lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-11-16/uc-bodies/vault_leech/hit/north-west lay 0 1 2 3 4"
       }
     }

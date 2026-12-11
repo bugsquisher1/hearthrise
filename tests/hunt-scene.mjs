@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -1117,7 +1117,7 @@ const MUTANTS = [
   ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],
   ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/scene.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
   ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + (aside.get(u) || 0), y: p.y, dx, dy,', 'x: p.x, y: p.y, dx, dy,'],
-  ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene.js', '      if (d) return { x: d.x, y: d.y };\n', ''],
+  ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
   ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
   ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
   ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
@@ -1154,7 +1154,7 @@ const MUTANTS = [
   ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t))) return;\n", ''],
   ['a full box sparks on every blow (SC-14)', 'src/hunt-view/scene.js', '    if (last !== undefined && Math.abs(start - last) < GLANCE_FX.gapMs) return;\n', ''],
   ['every spark lands on one pixel (SC-14)', 'src/hunt-view/scene.js', '{ follow: ev.t, ox: (dx / d) * GLANCE_FX.reach, oy: (dy / d) * GLANCE_FX.reach }', '{ follow: ev.t }'],
-  ['the offset is dropped when the frame reads it (SC-14)', 'src/hunt-view/scene.js', 'x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age', 'x: p.x, y: p.y, age'],
+  ['the offset is dropped when the frame reads it (SC-14)', 'src/hunt-view/scene-fx.js', 'x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age', 'x: p.x, y: p.y, age'],
   ['a monster wears the hero\'s spark (SC-14)', 'src/hunt-view/scene.js', 'isHero(ev.t) ? GLANCE_FX.hero : GLANCE_FX.monster', 'GLANCE_FX.hero'],
   ['a barrier floats a 0 (SC-14)', 'src/hunt-view/scene.js', 'if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(', 'num('],
   ['the spark names art the atlas lacks (SC-5)', 'src/data/hunt-vfx.js', "hero: 'fx_glance_spark'", "hero: 'fx_glance_sparks'"],
@@ -1174,7 +1174,7 @@ const MUTANTS = [
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
-  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene.js', 'const age = now - e.start, alpha = alphaOf(e.by);', 'const age = now - e.start, alpha = 1;'],
+  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by);', 'const age = now - e.start, alpha = 1;'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['a slider pick is not kept in the residue (SC-17)', 'src/session/residue.js', "  fxSelf: valuePick(FX_ALPHA_ROW.self),", "  fxSelfX: valuePick(FX_ALPHA_ROW.self),"],
   ['the canvas list drops the opacity (SC-17)', 'src/world/core/compose.js', "angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });", "angle: Number.isFinite(e.angle) ? e.angle : 0 });"],

@@ -23,6 +23,10 @@
 # .github/actions/playwright-chromium, nightly 48083118766): tools/apt-mirror-pick.mjs puts a
 # mirror that answers ahead of a slow one before the first fetch, and a failed try's apt-get is
 # ended before the next, with the mirror it sat on sent last.
+#
+# A RUNNER WITH NO ARCHIVE (lane/nightly-reds-1211, 2026-12-10; the story is in .github/actions/playwright-chromium,
+# nightly 48616130368's perf-3): `tools/apt-mirror-pick.mjs --archive` writes the Ubuntu archive back as a source
+# when apt's own index list holds no <codename> main and universe, before the pick and the first fetch.
 # ============================================================
 name: Install PostgreSQL 17
 description: PostgreSQL 17 server binaries from apt.postgresql.org, no cluster, no service.
@@ -54,6 +58,15 @@ runs:
           timeout 30 node tools/apt-mirror-pick.mjs --out="$RUNNER_TEMP/hr-apt-mirrors.txt" "$@" || echo "::warning::apt-mirror-pick did not finish inside 30 s: the mirror list is as it was"
           if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt || echo "::warning::the picked mirror list was not copied: apt reads the image's"; fi
         }
+        # A RUNNER WITH NO ARCHIVE (header): postgresql-17's own dependencies come from the Ubuntu archive, not PGDG.
+        ensure_archive() {
+          rm -f "$RUNNER_TEMP/hr-apt-archive.sources"
+          timeout 30 node tools/apt-mirror-pick.mjs --archive --out="$RUNNER_TEMP/hr-apt-archive.sources" || echo "::warning::apt-mirror-pick --archive did not finish inside 30 s: apt's sources are as they were"
+          if [ -s "$RUNNER_TEMP/hr-apt-archive.sources" ]; then
+            if sudo cp "$RUNNER_TEMP/hr-apt-archive.sources" /etc/apt/sources.list.d/hr-ubuntu-archive.sources; then echo "::warning::this runner's apt read no Ubuntu archive: /etc/apt/sources.list.d/hr-ubuntu-archive.sources puts it back"; else echo "::warning::the archive source was not copied: apt reads only the image's sources"; fi
+          fi
+        }
+        ensure_archive
         pick_mirror
         for try in 1 2; do
           rc=0

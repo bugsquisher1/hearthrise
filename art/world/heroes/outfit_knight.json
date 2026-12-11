@@ -52,7 +52,10 @@
         "e": 5,
         "n": 5,
         "w": 5,
-        "se": 5
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -64,7 +67,11 @@
         "s": 6,
         "e": 6,
         "n": 6,
-        "w": 6
+        "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
+        "nw": 6
       }
     },
     {
@@ -165,13 +172,20 @@
         "e": "art/world-src/gen-2026-11-08b/outfit_knight-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/outfit_knight-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/outfit_knight-hit/hit/west lay 0 1 2 3 4",
-        "se": "art/world-src/gen-2026-11-09/h1d-hero-flinch-diagonals-sample/outfit_knight/h1d/hit/south-east lay 0 1 2 3 4"
+        "se": "art/world-src/gen-2026-11-09/h1d-hero-flinch-diagonals-sample/outfit_knight/h1d/hit/south-east lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/hit/south-west-r2 lay 0 2 3 4 5",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/hit/north-east-r1 lay 0 3 4 5 6",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/hit/north-west-r2 lay 0 1 3 4 5"
       },
       "attack": {
         "s": "art/world-src/gen-2026-12-05/b40-batch/knight-attack/south lay 0 2 3 5 6 8",
         "e": "art/world-src/gen-2026-12-05/b40-batch/knight-attack/east lay 0 2 3 5 6 8",
         "n": "art/world-src/gen-2026-12-05/b40-batch/knight-attack/north lay 0 2 4 6 7 8",
-        "w": "art/world-src/gen-2026-12-05/b40-batch/knight-attack/west lay 0 1 3 4 6 8"
+        "w": "art/world-src/gen-2026-12-05/b40-batch/knight-attack/west lay 0 1 3 4 6 8",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/attack/south-east-r2 lay 0 2 4 5 6 8",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/attack/south-west-r2 lay 0 2 3 4 6 8",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/attack/north-east-r2 lay 0 1 5 6 7 8",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_knight/attack/north-west-r2 lay 0 2 5 6 7 8"
       },
       "death": {
         "s": "art/world-src/gen-2026-12-05/b40-batch/deaths/knight-death-south/south lay 0 2 4 6 7 8",

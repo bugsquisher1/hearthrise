@@ -1,0 +1,525 @@
+{
+ "conc": 12,
+ "jobs": {
+  "outfit_druid-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/hit/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_druid-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/hit/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_druid-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_druid-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_druid-hit-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/hit/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_druid-hit-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/hit/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_ranger-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_ranger/hit/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_ranger/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_ranger-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_ranger/hit/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_ranger/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_ranger-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_ranger/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_ranger/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_ranger-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_ranger/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_ranger/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_ranger-hit-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_ranger/hit/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_ranger/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_ranger-hit-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_ranger/hit/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_ranger/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_sorcerer-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sorcerer/hit/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sorcerer/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_sorcerer-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sorcerer/hit/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sorcerer/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_sorcerer-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sorcerer/hit/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sorcerer/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_sorcerer-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sorcerer/hit/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sorcerer/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_sorcerer-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sorcerer/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sorcerer/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_sorcerer-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sorcerer/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sorcerer/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_witch-hit-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_witch/hit/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_witch/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-hit-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/hit/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north-west.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/hit/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/hit/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/hit/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/hit/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/south-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  }
+ }
+}

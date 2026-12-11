@@ -4221,3 +4221,16 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   restsNow). Owner: game-designer (coach), P3. Also seen, not touched: a recipe's "Dropped by ... at X." link line leaves its
   closing period alone on the last line in the 380 px Skills window (goto.js placesParts), and the Tally widget reads "Kill tasks:
   Tamsin's board, Hearth Square" at 300 px once her task is paid, wider than its 180 px counting state (tally-hud.js).
+- **2026-12-11 qa-engineer (lane/qa-blind-1211, local world on set/v0.3.7 fe4dc4f708): Storage food the bar promises goes to other heroes.**
+  P2, owner: backend-architect (1127 storage draw + 1193 bar view). Repro: fresh account, Staff hero, Mill Cellar to Level 5, recruit
+  3, Work -> Cook Shrimp 2 batches (292 into Storage); the town bar reads "Cooked Shrimp 292" for EVERY hero (1193 counts all of the
+  account's Storage per hero); Enter with party (Glade): Sol takes 266, Mab 21, Brenna (who cooked, leader, slot 0) 0 and buys
+  Salted Shrimp from the store, her slot 5 "Out of Cooked Shrimp". Same on the first Sewer start after 150 were deposited (Brenna 0,
+  likely R = 0 from a Mill Cellar with no food eaten). The bar view should count the share the draw would give, or the draw should
+  serve the bar that names it first. The town food socket was aligned to the 1193 count in this lane (AW-83b), so it inherits the fix.
+- **2026-12-11 qa-engineer: "If one comes home: All come home" reads as if a Leave ends the party.** P3, owner: game-designer. By the
+  12-08 ruling a Leave pulls out only its hero (LEAVES_ALONE), said only in the switch's tooltip. Played: leader pressed Leave hunt
+  with All come home lit, the three recruits hunted on. The label could name what it answers (stamina, supplies).
+- **2026-12-11 qa-engineer: Configure action pins a picked drink above the Food run.** P3, owner: art-director. Slot 8 Thin Turnip
+  Juice opens with its pinned row (72, 6, 0.08, store) directly over the Food heads "Heals / Gold / g per HP", so 72 mana reads as
+  72 heals (configure-action.js .ca-pinned sits above every run). Give the pin its run's heads, or a unit on its first cell.

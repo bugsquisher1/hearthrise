@@ -26,6 +26,7 @@
 import { CONSUMABLES } from '../../data/consumables.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, settingsOf } from '../../session/hunt-sections.js';
+import { bankOf } from '../../session/item-sections.js';
 import { text, attr } from '../../render/paint.js';
 import { whole, gold, hoursMinutes } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
@@ -80,6 +81,15 @@ export function foodOf(bag, set) {
   return { n, top: top ? top.id : null, idle };
 }
 
+/** THE FOOD A START CAN DRAW (QA blind 12-11: 150 Cooked Shrimp put in Storage read "Food: 4 gp" while its bar slot read 150): in town the
+    bag plus the account's Storage, as the server's bar view counts it (1193) and a start draws it (1127); a hunt reads its own bag. */
+export function foodStockOf(bag, bank) {
+  if (!bank || !bank.length) return bag;
+  const m = new Map();
+  for (const l of (bag || []).concat(bank)) m.set(l.id, (m.get(l.id) || 0) + l.qty);
+  return [...m].map(([id, qty]) => ({ id, qty }));
+}
+
 /* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. */
 function storeFoodOf(settings) {
   if (!settings) return null;
@@ -127,7 +137,7 @@ export function patchHub(el, ctx) {
     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
   const set = settingsOf(cs);
-  const food = foodOf(carriedNow(cs), set);   // the uses played since the save taken off (../hud-predict.js), display only
+  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs)), set);   // the uses played since the save taken off (../hud-predict.js), display only
   const sock = el.querySelector('.hb-socket.is-food');
   const ico = sock.querySelector('.hb-socket-ico');
   /* Out of own food with a store food on the bar, the socket says that's what the hero eats (blind playtest 2026-10-31:
@@ -136,7 +146,7 @@ export function patchHub(el, ctx) {
   const icon = food.top || (store && store.id);
   if (ico.getAttribute('data-for') !== String(icon)) { ico.innerHTML = icon ? itemIconHtml(ctx.glyphs, icon) : glyphSvg(ctx.glyphs, 'uiFood'); attr(ico, 'data-for', String(icon)); }
   text(sock.querySelector('.hb-socket-k'), store ? t('hud.food_store', { price: gold(store.price) }) : t('hud.food_n', { n: whole(food.n) }));
-  const where = huntBagOf(cs) ? t('hud.where_hunt') : t('hud.where_bag');
+  const where = huntBagOf(cs) ? t('hud.where_hunt') : t('hud.where_town');
   const idle = food.idle ? t('hud.food_idle', { where, n: whole(food.idle.qty), item: itemName(food.idle.id) }) : '';
   attr(sock, 'title', food.top ? t('hud.food_title', { where, n: whole(food.n), item: itemName(food.top) }) + (idle ? ' · ' + idle : '')
     : idle ? idle + (store ? ' · ' + t('hud.food_buys', { item: itemName(store.id), price: gold(store.price) }) : '')

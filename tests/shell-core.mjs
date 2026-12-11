@@ -1239,6 +1239,27 @@ async function runTests(mods) {
     w.centre.destroy(); had.centre.destroy(); over.centre.destroy(); young.centre.destroy();
   });
 
+  /* R6t (designer re-read 2026-12-11: the Level 5 Talent line was still up at Level 10): a hero's next Talent line REPLACES its last, and a
+     fading line past its time goes on the next read even when its timer never ran (a hidden tab holds timers back) */
+  t('R6t a Talent line is replaced by the next Level\'s and a faded line goes on the next read', () => {
+    let now = 0;
+    const subs = new Set();
+    const hero = { slot: 0, env: { name: 'Odalys' }, record: { residue: {} }, read: (k) => hero.env[k], serverNow: () => 0, flushResidue: () => Promise.resolve(),
+      setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; },
+      subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
+    const centre = AL.createAlertCenter({ viewed: 0, character: () => hero, characters: () => [hero], subscribe: () => () => {} }, { track: () => {}, clock: () => now });
+    const talents = () => centre.list().filter((a) => a.kind === 'talent').map((a) => a.text);
+    centre.say(hero, { id: 'talent:5:4', kind: 'talent', session: null, text: 'Odalys: 1 Talent point spent as suggested (Level 5)' });
+    now = 10_000;
+    centre.say(hero, { id: 'talent:10:9', kind: 'talent', session: null, text: 'Odalys: 5 Talent points spent as suggested (Level 10)' });
+    eq(talents(), ['Odalys: 5 Talent points spent as suggested (Level 10)'], 'the Level 10 line replaced the Level 5 one');
+    centre.say(hero, { id: 'party:n-1', kind: 'party', session: null, text: 'Bram left the party' });
+    now = 10_000 + 30_000;
+    for (const fn of subs) fn(hero, 'changed');
+    eq(talents(), [], 'the Talent line past its 30 s fade went on the next read');
+    centre.destroy();
+  });
+
   /* ── R3y: A TRAINING SESSION IS NO HUNT (Tyler 2026-11-16: a yard session's away line read "You went 10 minutes without landing a
      blow, so you headed home. Check your weapon, your ammo and your action bar."): the away line, the alert and the end label say
      training, never a hunt's words; a running yard raises no supply line (it spends none) ── */
@@ -1350,7 +1371,7 @@ async function runTests(mods) {
     ok(!!card && card[1] !== 'Defeated' && /Bless/.test(card[1]), 'the death card names its step: ' + (card && card[1]));
     ok(PT.t('away.next_gather').includes(PT.t('away.when_ends')), 'the tip names the hunt page\'s own control: ' + PT.t('away.next_gather'));
   });
-  /* R3p (post-140 audit C1): a party end the party's rule chose (1093-party-rule.sql: the leader's "If one comes home") fell to the
+  /* R3p (post-140 audit C1): a party end the party's rule chose (1093-party-rule.sql: the leader's "If one runs out") fell to the
      gathering tip, stale advice under a party end. It names the switch and the pick that keeps the rest hunting, on the end card and
      the away card alike. */
   t('R3p a party end names the party rule, never the gathering tip', () => {
@@ -2160,7 +2181,7 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "· Supplies {spent} · Coins {coins}'", to: "· Supplies {spent} · Coins {coins}, so your gold fell to your {floor} reserve'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: "Party → If one comes home → The rest hunt on'", to: "Party → Leave if anyone leaves'" },
+  { test: 'R3p', file: 'src/data/text/away.js', from: "Party → If one runs out → The rest hunt on'", to: "Party → Leave if anyone leaves'" },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'Tip: set When the hunt ends", to: "next_gather: 'Tip: set After the hunt" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',

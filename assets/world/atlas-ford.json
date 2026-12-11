@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-ford.png",
   "size": [2048,780],
-  "pixels": "f85bfe91b4266557662305b3094dfcfe59d7630299490d86294701e6ca710e69",
+  "pixels": "c75eb5f22adf462a4c3c3fba07cd529c491c8bec242d740d69116f682c334246",
   "sprites": {
     "hf_arrow_cart_side": {
       "class": "decal",
@@ -23,7 +23,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1650,745]]
+            "s": [[1722,745]]
           }
         }
       }
@@ -170,7 +170,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1720,745]]
+            "s": [[1856,745]]
           }
         }
       }
@@ -404,7 +404,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1685,745]]
+            "s": [[1821,745]]
+          }
+        }
+      }
+    },
+    "hf_river_net": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,31],
+      "anchor": [17,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 30,
+      "contact": [0,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1687,745]]
           }
         }
       }
@@ -430,6 +451,27 @@
           "loop": false,
           "dirs": {
             "s": [[400,0]]
+          }
+        }
+      }
+    },
+    "hf_soaked_boots": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [36,31],
+      "anchor": [18,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [4,32],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1650,745]]
           }
         }
       }
@@ -518,6 +560,48 @@
           "loop": false,
           "dirs": {
             "s": [[859,0]]
+          }
+        }
+      }
+    },
+    "hf_tally_sticks": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,29],
+      "anchor": [17,28],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 28,
+      "contact": [4,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1757,745]]
+          }
+        }
+      }
+    },
+    "hf_toll_bell": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,29],
+      "anchor": [14,28],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 29,
+      "contact": [2,23],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1792,745]]
           }
         }
       }

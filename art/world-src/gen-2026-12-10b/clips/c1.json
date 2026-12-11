@@ -1,0 +1,213 @@
+{
+ "conc": 12,
+ "jobs": {
+  "kobold_tosher-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "kobold_tosher/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/kobold_tosher/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "keeper_dunn-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "keeper_dunn/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/keeper_dunn/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "keeper_dunn-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "keeper_dunn/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/keeper_dunn/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "vault_leech-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "vault_leech/hit/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/vault_leech/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "vault_leech-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "vault_leech/hit/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/vault_leech/north-east.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "bone_wall-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "bone_wall/hit/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/bone_wall/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "bone_wall-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "bone_wall/hit/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/bone_wall/north.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and anything held stay where they are. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "lurcher-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/attack/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/south-east.png"
+    },
+    "action": "the lean hound crouches back, then lunges forward and snaps its jaws at the target in front, then recovers to its stance. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "lurcher-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "lurcher/attack/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/lurcher/south-east.png"
+    },
+    "action": "the lean hound crouches back, then lunges forward and snaps its jaws at the target in front, then recovers to its stance. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stoker-attack-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stoker/attack/west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stoker/west.png"
+    },
+    "action": "raises the heavy iron poker back over the shoulder in a clear windup, then swings it hard down and forward at the target in front, then returns to its stance, feet planted. It stands side-on in profile the whole time, never turning toward the viewer. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stoker-attack-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "stoker/attack/west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/stoker/west.png"
+    },
+    "action": "raises the heavy iron poker back over the shoulder in a clear windup, then swings it hard down and forward at the target in front, then returns to its stance, feet planted. It stands side-on in profile the whole time, never turning toward the viewer. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_druid-attack-south-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/attack/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/south.png"
+    },
+    "action": "draws the staff back in a clear windup, then thrusts it hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_druid-attack-south-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_druid/attack/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_druid/south.png"
+    },
+    "action": "draws the staff back in a clear windup, then thrusts it hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_sweeps_coat-attack-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sweeps_coat/attack/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sweeps_coat/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_sweeps_coat-attack-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sweeps_coat/attack/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sweeps_coat/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no glow, no burst, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

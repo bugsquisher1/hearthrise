@@ -33,6 +33,7 @@ export const HUD_TEXT = Object.freeze({
   /* the socket's tooltip: {where} is where_hunt or where_bag */
   where_hunt: 'hunt bag',
   where_bag: 'bag',
+  where_town: 'bag and Storage',
   food_title: 'Food in {where}: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
   food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',

@@ -33,7 +33,8 @@ import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { spanWords, staminaFreeOf, staminaShort } from '../after-hunt.js';
-import { outgrownGroundOf } from '../back-in-town.js';
+import { outgrownGroundOf, aloneWay } from '../back-in-town.js';
+import { heldCard } from '../launcher-coach.js';
 import { refusalWords, playCapOf } from '../intent-words.js';
 import { summariesOf, depthFactsOf, earnRatesOf } from '../../hunt-view/summary-recorder.js';
 import { causeLine, earnedLine, ledgerLines } from '../hunt-report.js';
@@ -393,12 +394,21 @@ function showAnswer(body) {
   if (line) { PRESSED.delete(body); revealInWindow(line); revealInWindow(el); }
 }
 
+/* Where hero `slot`'s next ground press goes: 'town' or 'hunts', by the card its own coach holds (the viewed hero's ctx, or a copy for another). */
+function groundWay(ctx, slot, own) {
+  const cs = own ? ctx.character : ctx.peers().find((p) => p.slot === slot);
+  return cs ? aloneWay(heldCard(own ? ctx : Object.assign({}, ctx, { character: cs }))) : 'hunts';
+}
+
 /* A press that leaves the card: `go`'s window, that hero's (another hero's is shown first, as the hero rows do); the hero on screen's Bless opens the
    Shop on Services, its next ground Hunts on that ground. */
 function openFor(ctx, slot, go, el) {
   const own = ctx.character && ctx.character.slot === slot, hunt = el.getAttribute('data-hunt');
   ctx.wm.close('away');
-  if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
+  /* THE NEXT GROUND PASSES THROUGH TOWN, as the end card's Go on alone does (../back-in-town.js aloneWay): while that hero's coach holds a town card
+     (Tamsin's wolves, Sell junk) the card closes on town, another hero shown first; else Hunts opens on the ground */
+  if (go === 'ground' && groundWay(ctx, slot, own) === 'town') { if (!own) ctx.goTo?.(slot, null); }
+  else if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
   else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');
   else ctx.goTo?.(slot, OPENS[go] || null);
 }

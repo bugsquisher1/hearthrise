@@ -410,6 +410,8 @@
     "node tools/mutant-gate.mjs node tools/release-check.local.mjs --selftest": "client-guards-5",
     "node tools/mutant-gate.mjs node tests/guard-hygiene.mjs --selftest": "client-guards-5",
     "node tests/guard-hygiene.mjs": "client-guards-5",
+    "node tests/boot-path-merge.mjs": "client-guards-5",
+    "node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest": "client-guards-5",
     "node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=4/13": "in-page-6",
     "node tools/gen-carry-over.mjs --check": "in-page-6",
     "node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest": "in-page-6",

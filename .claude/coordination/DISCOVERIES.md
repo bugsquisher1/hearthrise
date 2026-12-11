@@ -4299,8 +4299,8 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
   returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
   CONTROL line, or wait on the button as long as the rest of the file waits (8 s).
-- **2026-12-11 qa-engineer (lane/qa-late-1211, local world on set/v0.3.8 b279bbc8da, one account, four heroes, Level 1 to 40 in 8 game
-  days, read from the screen): the v0.3.8 items and the late game.** Info, nothing above P3 found. Held when played, reloaded and played
+- **2026-12-11 qa-engineer (lane/qa-late-1211, local world on set/v0.3.8 b279bbc8da, one account, four heroes, Level 1 to 40 in 10 game
+  days, read from the screen; all four read "→ 40" on the away card and hold Level 40 XP on the server): the v0.3.8 items and the late game.** Info, nothing above P3 found. Held when played, reloaded and played
   again: Leave takes out only its hero (7 Leaves, the rest hunted on, town at 5.6 to 6.8 s after "Leaving in 4s", Rejoin works); 292
   Storage Cooked Shrimp read 73, 73, 223 (150 + 73), 221 on the four town bars and the party start drew exactly that; Tamsin's board
   lists Pups, Gray Wolves, Briarcoats in that order; a leader's Take (Pups, Turncoats) and Carry on's Glade Poachers (4 days, one

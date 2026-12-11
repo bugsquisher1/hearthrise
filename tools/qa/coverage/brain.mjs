@@ -13,7 +13,8 @@
 //   2  plant         an empty plot and a seed this hero's Farming can grow
 //   3  wear          a better piece for a slot, that this hero's way of fighting wears and its Level allows
 //   4  sell          loot the hero has no use for (trash, worse gear, a pile past what its crafts need)
-//   5  buy           a listed Shop row that opens something (gear for an empty slot, a seed for an empty plot)
+//   5  buy           a listed Shop row that opens something (gear for an empty slot, a seed for an empty plot), or the armory's
+//                    weapon of the hero's own way that beats the worn one at its Level (next-buy.js weaponRows, set/v0.3.9)
 //   6  build         a house tier, a room rung, a plot or a chest the purse and the bag can pay; then the shelf's gold-alone rungs
 //                    (next-buy.js: the bag's next rung, the house dummy's next skill), the cheaper first
 //   (the craft rule, a run of fuel into the Great Hearth, left with the old Inner Flame skill and its fuel runs, 2026-12-05)
@@ -162,8 +163,13 @@ const RULES = [
       if (!it || owned(v, item) > 0 || Object.values(v.worn).includes(item)) continue;
       const seed = !!it.seed;
       const gear = it.slot && wornByRole(item, role) && (Number(it.reqLv) || 0) <= v.level && !v.worn[it.slot === 'ring' ? 'ring1' : it.slot];
-      if (gear || (seed && (map.cropOfSeed.get(item) || {}).req <= (v.skills.farming || 1) && v.farm.some((p) => !p.crop))) {
-        return { type: 'buy', offer: s.id, qty: 1, price: s.gold, key: 'buy:' + s.id, why: gear ? 'nothing on ' + it.slot + ' yet' : 'a seed for an empty plot' };
+      /* THE SHOP'S ARMORY (set/v0.3.9, lane/gold-sink; next-buy.js weaponRows names it): a listed weapon of this hero's own way, worn at
+         its Level, that beats the one worn. The weapon slot is never bare, so the empty-slot test alone never bought it */
+      const arms = !gear && it.slot === 'weapon' && (Number(it.reqLv) || 0) <= v.level && !!v.worn.weapon && better(item, v.worn.weapon)
+        && (mem.way ? mem.way.keepsWeapon(item) : wornByRole(item, role) && roleForWeapon(roleKeyOf(it, ITEMS[v.worn.shield] || null)) === role);
+      if (gear || arms || (seed && (map.cropOfSeed.get(item) || {}).req <= (v.skills.farming || 1) && v.farm.some((p) => !p.crop))) {
+        return { type: 'buy', offer: s.id, qty: 1, price: s.gold, key: 'buy:' + s.id,
+          why: gear ? 'nothing on ' + it.slot + ' yet' : arms ? 'the Shop\'s ' + it.n + ' beats the worn ' + ((ITEMS[v.worn.weapon] || {}).n || v.worn.weapon) : 'a seed for an empty plot' };
       }
     }
     return null;

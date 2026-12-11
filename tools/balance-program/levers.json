@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 793,
-  "typed": 23636,
+  "bindings": 794,
+  "typed": 23637,
   "files": 295,
-  "lever": 304,
+  "lever": 305,
   "notLever": 489,
   "unclaimed": 0
  },
@@ -13458,15 +13458,15 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 114,
+     "line": 115,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 255,
+     "line": 265,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
-     "binding": "BASIC_SUPPLIES"
+     "binding": "SHOP_ARMORY"
     }
    ],
    "definition": "five store heals and six drinks, each heal or mana typed (three quarters of its crafted partner); every PRICE is derived (econ.store-kit: Salted Shrimp 7 ... Salted Shark 72, Thin Turnip Juice 9 ... Thin Emberfruit Cordial 238); the crafted twins' price list follows it",
@@ -13503,13 +13503,13 @@
      "tests/account-gold.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/boss-hall-advice.mjs",
+     "tests/catalogue-coherence.mjs",
      "tests/charge-sheaf-db.mjs",
      "tests/charge-sheaf.mjs",
      "tests/craft-wages.mjs",
-     "tests/econ-levers.mjs",
-     "tests/hunt-core/abilities.mjs"
+     "tests/econ-levers.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 30,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13580,7 +13580,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 58,
+     "line": 59,
      "text": "export const BASIC_EFFECT_SHARE = 0.75;",
      "binding": "BASIC_EFFECT_SHARE"
     }
@@ -13643,7 +13643,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 107,
+     "line": 108,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -15412,7 +15412,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 65,
+     "line": 66,
      "text": "export const BASIC_AMMO_PREMIUM = 0.5;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -15475,7 +15475,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 70,
+     "line": 71,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -20739,6 +20739,14 @@
     "·"
    ],
    "typed": 11,
+   "bindings": 1
+  },
+  "src/data/supply-basics.js#SHOP_ARMORY": {
+   "pin": "count",
+   "keys": [
+    "hoursPm"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/core-model.js#FOOD_HEAL_SCALE": {

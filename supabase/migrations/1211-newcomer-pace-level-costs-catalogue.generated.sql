@@ -51,7 +51,7 @@ create table if not exists public.hr_level_costs (
 );
 alter table public.hr_level_costs enable row level security;
 revoke all on public.hr_level_costs from public, anon, authenticated, service_role;
-comment on table public.hr_level_costs is '1208-newcomer-pace-level-costs-catalogue.generated.sql: the per-hero costs by Level, one row (src/data through tools/gen-level-costs.mjs).';
+comment on table public.hr_level_costs is '1211-newcomer-pace-level-costs-catalogue.generated.sql: the per-hero costs by Level, one row (src/data through tools/gen-level-costs.mjs).';
 delete from public.hr_level_costs;
 insert into public.hr_level_costs (id, death_hours_pm, bless_cut_pm, bless_hours_pm, bless_free_until, reset_hours_pm, reset_growth_num, reset_growth_den, reset_per_day)
   values (true, 7500, 500, 1000, 30, 500, 2, 1, 16);
@@ -61,7 +61,7 @@ create or replace function public.hr_death_hours_xp(p_level int, p_pm int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_h int; v_l int := greatest(1, coalesce(p_level, 1)); v_hours numeric;
 begin
-  -- LEVEL-COSTS (1208-newcomer-pace-level-costs-catalogue.generated.sql; src/core/action-rules.js levelDeathLoss's hours): death_hours_pm x p_pm / 1e6 reference hours of
+  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql; src/core/action-rules.js levelDeathLoss's hours): death_hours_pm x p_pm / 1e6 reference hours of
   -- progress at Level p_level, the hours table's Level XP an hour there (the Level's XP over hr_danger_hours_for), rounded UP.
   select death_hours_pm into v_h from public.hr_level_costs where id;
   v_hours := public.hr_danger_hours_for(v_l);
@@ -74,7 +74,7 @@ returns bigint language plpgsql stable set search_path = public, pg_catalog as $
 declare v_rate int := public.hr_hunt_limit('death_xp_permille'); v_x bigint := greatest(coalesce(p_xp, 0), 0); v_h bigint;
 begin
   -- SESSION-MODES (2027-04-23-session-modes.sql): at the instance mode's share (p_mode_pm: 1000 the full price, 0 nothing).
-  -- LEVEL-COSTS (1208-newcomer-pace-level-costs-catalogue.generated.sql): the Level loses the LESSER of the share of its total (floored) and the hours at its Level
+  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql): the Level loses the LESSER of the share of its total (floored) and the hours at its Level
   -- (hr_death_hours_xp, rounded up); a skill the share of its progress, never a level. Read on the CURRENT values, which only grew.
   if v_rate is null or v_rate < 0 or v_rate > 1000 or p_skill is null or p_mode_pm is null or p_mode_pm < 0 or p_mode_pm > 1000 then return null; end if;
   if p_skill = 'level' then
@@ -92,7 +92,7 @@ create or replace function public.hr_blessing_price(p_tier integer, p_level inte
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_level_costs%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- LEVEL-COSTS (1208-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js blessingPrice): the ONE Blessing (tier 1): free under bless_free_until, else
+  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js blessingPrice): the ONE Blessing (tier 1): free under bless_free_until, else
   -- bless_hours_pm of an hour of the wage at the hero's Level, rounded up. Any other tier is no Blessing: null.
   select * into c from public.hr_level_costs where id;
   if not found or p_tier is distinct from 1 then return null; end if;
@@ -104,7 +104,7 @@ create or replace function public.hr_talent_reset_price(p_level int, p_paid int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_level_costs%rowtype; v_num numeric; v_den numeric;
 begin
-  -- LEVEL-COSTS (1208-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js resetPrice): reset_hours_pm of an hour of the wage at the hero's Level x
+  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js resetPrice): reset_hours_pm of an hour of the wage at the hero's Level x
   -- (growth_num / growth_den) ^ p_paid (the resets paid that server day, 0 for the first), rounded up; null at the day's cap.
   select * into c from public.hr_level_costs where id;
   if not found or p_paid is null or p_paid < 0 or p_paid >= c.reset_per_day then return null; end if;

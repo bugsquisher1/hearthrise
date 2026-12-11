@@ -30,7 +30,9 @@ import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
 import { jobFaces } from '../../../src/data/trades.js';
 import { HELD_HOME_ROOMS } from '../../../src/data/homestead-tiers.js';
+import { SHOP_ARMORY } from '../../../src/data/supply-basics.js';
 import { coverageMap, jobPressOf } from './map.mjs';
+import { roleOfSet, sameFamily } from './view.mjs';
 import { nextAction, newMemory, RULE_IDS, PACE, stallWhy, wantsJobQuotes, TOWN_NOT_WIRED } from './brain.mjs';
 import { jobHands } from './hands.mjs';
 import { newJournal, record, holdingsOf, stall, stopWhy, STUCK_LAG_MS } from './journal.mjs';
@@ -122,6 +124,26 @@ export async function selftest() {
     for (const s of map.sinks) if (s.verb === 'shop_buy' || s.table === 'property' || s.table === 'room') mem.bought.add(s.id);
     const a = nextAction({ v, map, mem }) || {}; return a.type === 'dummy' && a.skill === 'melee' && a.price === 150000; })());
   check('C7 (twin) a purse under the day kept back buys no rung', shelfHero(5000 + PACE.keepGold * 10 - 1, false).key !== 'bag:bag.1');
+  /* the Shop's armory (set/v0.3.9; next-buy.js weaponRows): the plain iron weapon of the hero's own way, once its Level and the purse allow */
+  const armory = map.sinks.filter((s) => s.verb === 'shop_buy' && s.grants && SHOP_ARMORY.items.includes(s.grants[0]));
+  const armed = (set, level, gold) => {
+    const v = base(), mem = newMemory(null);
+    v.worn = { weapon: set[0], ...(set[1] ? { shield: set[1] } : {}) };
+    v.level = level; v.gold = gold;
+    mem.way = { id: 'w', role: roleOfSet(set), keepsWeapon: (id) => set.includes(id) || sameFamily(set, id) };
+    for (const s of map.sinks) if (s.verb === 'shop_buy' && !armory.includes(s)) mem.bought.add(s.id);
+    return nextAction({ v, map, mem }) || {};
+  };
+  const sword = armory.find((s) => s.grants[0] === 'iron_sword');
+  check('C7 the armory lists one weapon a way', armory.length === SHOP_ARMORY.items.length, armory.map((s) => s.id));
+  check('C7 the armory\'s sword is bought by a sword hero at its Level', !!sword && armed(['practice_sword', 'practice_shield'], 10, sword.gold + 5000).key === 'buy:' + sword.id,
+    armed(['practice_sword', 'practice_shield'], 10, sword.gold + 5000));
+  check('C7 (twin) not under its Level', !!sword && armed(['practice_sword', 'practice_shield'], 9, sword.gold + 5000).type !== 'buy');
+  check('C7 (twin) not a purse under the kept gold', !!sword && armed(['practice_sword', 'practice_shield'], 10, sword.gold + PACE.keepGold - 1).type !== 'buy');
+  const grantOf = (a) => ((map.sinks.find((s) => s.id === a.offer) || { grants: [] }).grants[0]) || null;
+  check('C7 a bow hero buys the longbow, never another way\'s weapon', !!sword && grantOf(armed(['practice_bow'], 10, sword.gold + 5000)) === 'longbow',
+    armed(['practice_bow'], 10, sword.gold + 5000));
+  check('C7 (twin) a staff hero buys no sword', !!sword && grantOf(armed(['practice_staff'], 10, sword.gold + 5000)) !== 'iron_sword');
 
   // ── C3 the journal ──
   const j = newJournal();

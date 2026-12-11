@@ -43,9 +43,9 @@ import { GEOMETRIC_CURVE, geometricWalk } from './lib/geometric-curve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1069-skill-time-parity (lane/skills-time-parity, 2026-11-23): the first cut, applied history. A new curve after an applied file is a
-   new file (tools/new-migration.mjs <slug> --generated). 1207 (lane/newcomer-pace, 2026-12-11): core-model.js LEVEL_HOURS.firstS 36 -> 20
+   new file (tools/new-migration.mjs <slug> --generated). 1210 (lane/newcomer-pace, 2026-12-11): core-model.js LEVEL_HOURS.firstS 36 -> 20
    re-cuts the combat skills' first rows (levels 1-9 ride the first Levels' ramp); the rows move, the functions do not. */
-export const OUT_NAME = '1207-newcomer-pace-skill-time-parity.generated.sql';
+export const OUT_NAME = '1210-newcomer-pace-skill-time-parity.generated.sql';
 /* The file whose image the two function bodies are (their PLAN-CACHE line names it). A forward file that moves only the rows restates
    nothing: it pins the bodies to this image (no live-hash move, and 1046's §0 still names it as a known one) */
 const BODY_NAME = '1069-skill-time-parity.generated.sql';

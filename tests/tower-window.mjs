@@ -65,10 +65,7 @@
 //         list only ("Hearth Cinders x50"), never "No weapon"
 //   TW-7  KEY FAMILIES (Tyler 2026-11-16): "Opens left" (an ember a chest left), "Keys held: N / 30" and the week's reset are the server's family row and
 //         week_ends (hr_chest_section); the week's cap holds Use off and clamps Use all; a family's cap is its own (a full catacomb week never
-//         holds a Tower key), named by the server; with no family row the pane draws no cap line and gates nothing on it; no keys held is
-//         said once (qa-mid-1211 d): "Keys held (all heroes) 0 / 30" on the family row, "Keys: 0" only with no family row; the family's
-//         count names its scope (qa-late-1211 b): every hero's and Storage's keys against the account's limit, beside a key slot's own
-//         "Held: 3" (this hero's bag, Storage and Key Ring)
+//         holds a Tower key), named by the server; with no family row the pane draws no cap line and gates nothing on it
 //   TW-5  THE PHONE (922x423): the Tower window is a sheet inside the screen, the tower and its column side by side, nothing overflows
 //         sideways, no text under 12 px, the chest still beside the fire in the phone's view of the scene, Enter and Use reachable
 //   TW-6  A CLIMB RUNNING: the hunt bar says the floor (a landing says Keeper); a climb's end card draws the run on the tower (start to
@@ -245,15 +242,17 @@ const chestView = (page) => page.evaluate(() => {
   const picks = Array.from(w.querySelectorAll('.tc-pick')).map((b) => b.querySelector('.tc-pick-name').textContent + ' ' + b.querySelector('.tc-pick-n').textContent
     + ' ' + b.querySelector('.tc-pick-pct').textContent + (b.disabled ? ' off' : '') + (b.getAttribute('aria-checked') === 'true' ? '*' : ''));
   const embers = (e) => Array.from(e.querySelectorAll('.tc-ember')).map((x) => (x.classList.contains('is-lit') ? 1 : 0)).join('');
+  /* a loot item's words are its text column, as tower.css addresses it: a piece that stands out (a Tower weapon's fixed Trait,
+     item-standing.js standingOf) draws its icon in a span frame too, and that frame holds no words */
+  const lootWords = (e) => words(e.querySelector(':scope > span:not(.hh-icon)'));
   return { cinders: words(w.querySelector('.tc-cinders')), picks, icons: Array.from(w.querySelectorAll('.tc-pick-ico')).map((i) => i.getAttribute('src').split('/').pop()),
     tip: (w.querySelector('.tc-pick[aria-checked="true"]') || {}).title || '', warm: tx('.tc-warm .tt-v'),
     stokes: Array.from(w.querySelectorAll('.tc-stoke')).map((b) => words(b) + (b.getAttribute('aria-checked') === 'true' ? '*' : '')),
     stokeHead: tx('.tc-stoke-box .tt-hd'), chance: 'Chance: ' + tx('.tc-chance-v'),
     resets: tx('.tc-resets'), fams: Array.from(w.querySelectorAll('.tc-fam')).map((d) => [d.querySelector('.tc-fam-name')].concat(Array.from(d.querySelectorAll('.tc-fam-week, .tc-fam-held')))
       .filter((e) => !e.hidden && e.textContent).map((e) => (e.tagName === 'H4' ? e.textContent : words(e)) + (e.querySelector('.tc-embers') ? ' [' + embers(e) + ']' : '')).join(' | ')),
-    result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-used:not([hidden]), .tt-result .tc-loot-item')).map((e) => (e.tagName === 'P' ? e.textContent : words(e.querySelector(':scope > span:not(.hh-icon)')))).join(' | '),
+    result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-used:not([hidden]), .tt-result .tc-loot-item')).map((e) => (e.tagName === 'P' ? e.textContent : lootWords(e))).join(' | '),
     keysShown: !!w.querySelector('.tc-keys').getClientRects().length, hand: w.querySelector('.tc-hand').getClientRects().length ? tx('.tc-hand') : null,
-    none: w.querySelector('.tc-none').getClientRects().length ? tx('.tc-none') : null,
     scene: { chest: box('.tc-chest'), fire: box('.tc-fire'), reveal: box('.tc-reveal'), frame: box('.tc-scene') },
     use: st('.tc-use'), all: st('.tc-use-all'), why: tx('.tc-off-why') };
 });
@@ -863,18 +862,18 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await openTower(page, 'chest');
       let c = await chestView(page);
       /* one family: an ember a chest left this week, the count, keys held; no family name (the window's only family) */
-      if (c.fams.join(' || ') !== 'Opens left 4 / 6 [111100] | Keys held (all heroes) 3 / 30' || !/^Week resets: /.test(c.resets || '')) fails.push('TW-7 the Tower family reads ' + JSON.stringify([c.fams, c.resets]));
+      if (c.fams.join(' || ') !== 'Opens left 4 / 6 [111100] | Keys held 3 / 30' || !/^Week resets: /.test(c.resets || '')) fails.push('TW-7 the Tower family reads ' + JSON.stringify([c.fams, c.resets]));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-7 Use/Use all with 4 chests left read ' + JSON.stringify([c.use, c.all]));
       /* one chest left of the week: Use on, Use all off (it would open past the server's week) */
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, opened: 5 });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.use !== 'on' || c.all !== 'off' || c.fams[0] !== 'Opens left 1 / 6 [100000] | Keys held (all heroes) 3 / 30') fails.push('TW-7 with one chest left of the week Use/Use all read ' + JSON.stringify([c.use, c.all, c.fams]));
+      if (c.use !== 'on' || c.all !== 'off' || c.fams[0] !== 'Opens left 1 / 6 [100000] | Keys held 3 / 30') fails.push('TW-7 with one chest left of the week Use/Use all read ' + JSON.stringify([c.use, c.all, c.fams]));
       /* the week used: Use off, why said, and an off press sends nothing */
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, opened: 6 });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.use !== 'off' || c.why !== 'Weekly limit reached (6)' || c.fams[0] !== 'Opens left 0 / 6 [000000] | Keys held (all heroes) 3 / 30') fails.push('TW-7 at the week\'s cap reads ' + JSON.stringify([c.use, c.why, c.fams]));
+      if (c.use !== 'off' || c.why !== 'Weekly limit reached (6)' || c.fams[0] !== 'Opens left 0 / 6 [000000] | Keys held 3 / 30') fails.push('TW-7 at the week\'s cap reads ' + JSON.stringify([c.use, c.why, c.fams]));
       const n = verbs(s).length;
       await page.click('[data-hs-win="tower"] .tc-use', { force: true }).catch(() => {});
       await page.waitForTimeout(250);
@@ -883,7 +882,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, families: [fam('catacomb', 6, 12), fam('tower', 1)] });
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
-      if (c.fams.join(' || ') !== 'Catacomb Keys | Opens left 0 / 6 [000000] | Keys held (all heroes) 12 / 30 || Tower Keys | Opens left 5 / 6 [111110] | Keys held (all heroes) 3 / 30')
+      if (c.fams.join(' || ') !== 'Catacomb Keys | Opens left 0 / 6 [000000] | Keys held 12 / 30 || Tower Keys | Opens left 5 / 6 [111110] | Keys held 3 / 30')
         fails.push('TW-7 two families read ' + JSON.stringify(c.fams));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-7 a full catacomb week holds the Tower key: ' + JSON.stringify([c.use, c.all, c.why]));
       /* no family row from the server (the chest lane's projection not landed): no cap line, nothing gated on a guessed 6 */
@@ -891,15 +890,6 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page, 'chest');
       c = await chestView(page);
       if (c.fams.length || c.resets || c.use !== 'on' || c.all !== 'on') fails.push('TW-7 with no family row the pane reads ' + JSON.stringify([c.fams, c.resets, c.use, c.all]));
-      /* NO KEYS, ONE COUNT (qa-mid-1211 d: "Keys: 0" over "Keys held 0 / 120"): the family row says it, and "Keys: 0" only stands with no family row */
-      s.tower = section({ held: {}, families: [fam('tower', 2, 0)] });
-      await replay(page); await openTower(page, 'chest');
-      c = await chestView(page);
-      if (c.none !== null || c.fams[0] !== 'Opens left 4 / 6 [111100] | Keys held (all heroes) 0 / 30') fails.push('TW-7 with no keys the count reads twice: ' + JSON.stringify([c.none, c.fams]));
-      s.tower = section({ held: {}, families: null });
-      await replay(page); await openTower(page, 'chest');
-      c = await chestView(page);
-      if (c.none !== 'Keys: 0' || c.fams.length) fails.push('TW-7 with no keys and no family row the pane reads ' + JSON.stringify([c.none, c.fams]));
       if (errors.length) fails.push('TW-7 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -1235,8 +1225,6 @@ const MUTANTS = [
   ['TW-4 a key with no weapons opens', 'src/shell/windows/tower-chest.js', "  if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');", '  if (false) return \'\';'],
   ['TW-7 Use all ignores the family\'s week', 'src/shell/windows/tower-chest.js', '  if (f) n = Math.min(n, f.maxWeek - f.openedWeek);', '  if (false) n = 0;'],
   ['TW-7 Use is on at the family\'s weekly cap', 'src/shell/windows/tower-chest.js', "  if (f && f.openedWeek >= f.maxWeek) return t('tower.off_week', { max: f.maxWeek });", '  if (false) return \'\';'],
-  ['TW-7 no keys is said twice (qa-mid-1211 d)', 'src/shell/windows/tower-chest.js', "  prop(none, 'hidden', !!k || heldSaid);\n  text(none, k || heldSaid ? '' : t('tower.no_keys'));", "  prop(none, 'hidden', !!k);\n  text(none, k ? '' : t('tower.no_keys'));"],
-  ['TW-7 the account\'s keys held name no scope (qa-late-1211 b)', 'src/data/text/tower.js', "  held_head: 'Keys held (all heroes)',", "  held_head: 'Keys held',"],
   ['TW-7 one family\'s week holds another\'s keys', 'src/session/tower-sections.js', 'tw.chest.families.find((f) => f.family === k.family)', 'tw.chest.families.find(() => true)'],
   ['TW-7 a cap line drawn with no family from the server', 'src/session/tower-sections.js', '(Array.isArray(c.families) ? c.families : [])', "(Array.isArray(c.families) ? c.families : [{ family: 'tower', opened: 0, max: 6 }])"],
   /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */

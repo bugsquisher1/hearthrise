@@ -402,7 +402,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
         return { fams: Array.from(w.querySelectorAll('.tc-fam-pick')).map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')),
           picks: Array.from(w.querySelectorAll('.tc-pick')).map((b) => b.querySelector('.tc-pick-name').textContent + ' ' + b.querySelector('.tc-pick-pct').textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')),
           use: st('.tc-use'), why: w.querySelector('.tc-off-why').textContent, tip: (w.querySelector('.tc-pick[aria-checked="true"]') || {}).title || '',
-          result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-loot-item')).map((e) => e.querySelector('span').textContent).join(' | '),
+          /* a loot item's text column, as tower.css addresses it (a piece that stands out draws its icon in a span frame too) */
+          result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-loot-item')).map((e) => e.querySelector(':scope > span:not(.hh-icon)').textContent).join(' | '),
           reveal: (w.querySelector('.tc-reveal') || { getAttribute: () => null }).getAttribute('data-key') };
       });
       let c = onChest ? await chestView() : null;

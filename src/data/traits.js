@@ -47,7 +47,10 @@
 
 const W = (metric, op, value, subject) => Object.freeze(subject === undefined ? { metric, op, value } : { metric, op, value, subject });
 const on = (effect) => W('effect_missing', 'has_effect', effect, 'target');
-/** @param {{seat: string, source: string, [k: string]: any}} row */
+/** A row as written, the header's fields (`seat` is read into `best`).
+    @param {{n: number, name: string, slot: string, raises: string, key: string, source: string, seat: string, tip: string,
+      when: Readonly<{metric: string, op: string, value: any, subject?: string}>, scope?: string, move?: string, trade?: boolean,
+      fixedOn?: Readonly<Record<string, number>>, startMin?: Readonly<{subject: string, value: number}>}} row */
 const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.freeze({ seat, ground: o.source }) });
 
 /* In the candidates doc's order (its numbers in the comments). */

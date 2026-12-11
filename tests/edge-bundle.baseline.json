@@ -1008,6 +1008,11 @@
         "bytes": 3764490,
         "on": "2026-12-10",
         "why": "lane/solid-props: a frozen peer's rolls include each boss wave's adds (hunt-settle.js kindsOf), so the browser lands a peer's blow on an add as the server does"
+      },
+      {
+        "bytes": 3766132,
+        "on": "2026-12-11",
+        "why": "lane/ring-dance: one claim a tile (movement.js walkedTo, claimsOf lists monsters' goals; roles.js ring slot and queue, shooters.js tile skip a tile another walker is bound for), so no two walkers trade one tile; +1642 B with its rule comment"
       }
     ]
   }

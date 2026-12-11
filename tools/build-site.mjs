@@ -189,13 +189,15 @@ export async function artFacts(root = ROOT) {
   const [{ ITEMS }, art, { BASIC_SUPPLIES }, sets, { atlasPaths }, mart] = await Promise.all([
     at('src/data/items.js'), at('src/data/item-art.js'), at('src/data/supply-basics.js'), at('src/data/world/atlas-sets.js'), at('src/data/world/art-budget.js'), at('src/data/monster-art.js')]);
   const png = (dir, ids) => ids.map((id) => dir + id + '.png');
+  /* a set that outgrew one sheet asks for its later pages too (art-budget.js MANIFEST `pages`): the files its manifest names */
+  const pages = (set) => { const f = join(root, atlasPaths(set).manifest); return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).pages || []).map((p) => 'assets/world/' + p.image) : []; };
   return {
     artSet: art.ITEM_ART_SET,
     item: png(art.PIXEL_DIR, Object.keys(ITEMS).concat(art.ITEM_ART_AHEAD)),
     head: png(mart.HEAD_DIR, mart.HEAD_ART.concat(mart.HEAD_ART_AHEAD)),
     supply: png(art.SUPPLY_DIR, BASIC_SUPPLIES.map((b) => b.id).concat(art.SUPPLY_ART_AHEAD)),
     ability: png(art.ABILITY_DIR, art.ABILITY_ART),
-    atlas: sets.LOADED_SETS.concat(Object.keys(sets.KEY_SETS)).flatMap((set) => [atlasPaths(set).image, atlasPaths(set).manifest]),
+    atlas: sets.LOADED_SETS.concat(Object.keys(sets.KEY_SETS)).flatMap((set) => [atlasPaths(set).image, atlasPaths(set).manifest, ...pages(set)]),
   };
 }
 

@@ -250,8 +250,6 @@ export const atlasPaths = (set) => Object.freeze({
 });
 /** The sheet a set's page `page` (counted from 1) is drawn from: the set itself, or `<set>.<page>`. */
 export const sheetOf = (set, page) => (page > 1 ? set + '.' + page : set);
-/** Every sheet of a set's manifest, page 1 first. */
-
 /* A SHEET'S IMAGE IS KEYED BY ITS OWN PIXELS (lane/portrait-facing 2026-12-06): an art import that lands without a version bump
    ships a new manifest and a new sheet under the same ?v=, and the service worker and browser cache keep whichever they saw
    first, so new rects were read off an old sheet (portraits drew fall frames, backs and empty cells). The image URL carries

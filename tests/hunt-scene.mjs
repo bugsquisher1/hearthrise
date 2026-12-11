@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/world/core/book.js src/world/scene-sets.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -93,6 +93,11 @@
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
 //         drops it; a hero the live view knows first is drawn, and an unnamed one wears no "Hero"
+//   SC-35 EVERY CLIP IS DRAWN FROM A SHEET ITS GROUND LOADS (lane/atlas-split 2026-12-06: the Glade's art spilled onto a second page):
+//         on every hunting ground's map, every frame of every clip of every monster it spawns (and every hunt effect) is drawn from
+//         the sheet of its sprite's own page (art-budget.js sheetOf), that sheet is one the scene fetches (src/world/scene-sets.js),
+//         and the frame's rect lies inside that sheet. A paged sprite drawn from page 1, or a page the scene never fetches, is a
+//         monster that flinches into another's pixels or into nothing
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt scene"):
 //  The live hunt in the World pane: a new envelope never restarts an
@@ -140,6 +145,10 @@ async function load(base) {
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
+    SS: await u('src/world/scene-sets.js'),
+    GR: await u('src/data/hunt-grounds.js'),
+    HU: await u('src/data/hunts.js'),
+    MA: await u('src/data/monster-art.js'),
   };
   const manifests = {};
   for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -1091,10 +1100,45 @@ async function rules(M) {
     ok('SC-20', text(late, 2) === null, 'a member the prediction alone still runs goes when the screen reaches the server\'s word');
     ok('SC-20', text(late, 9) === '', 'a hero the live view knows first is drawn with no made-up name, got ' + text(late, 9));
   }
+  { // SC-35: every clip of a ground's monsters, and every effect, from its own page's sheet, a sheet the scene fetches, inside it
+    const size = new Map(), home = new Map();
+    for (const [set, m] of Object.entries(M.manifests)) {
+      [m, ...(m.pages || [])].forEach((sheet, i) => size.set(M.AB.sheetOf(set, i + 1), sheet.size));
+      for (const [id, sp] of Object.entries(m.sprites)) if (!home.has(id)) home.set(id, M.AB.sheetOf(set, sp.page));
+    }
+    const art = (id) => M.MA.HUNT_ART_ALIAS[id] || id;
+    const bad = [];
+    let frames = 0, paged = 0;
+    for (const g of Object.values(M.GR.HUNT_GROUNDS)) {
+      const row = M.MAPS.WORLD_MAPS.find((r) => r.id === g.map);
+      if (!row || (row.grid && row.grid !== 'base')) continue;
+      const sheets = new Set(M.SS.sceneSets(M.MC.compileMap(row, M.tables), row, M.book, M.tables));
+      const ids = new Set(M.X.effectIds());
+      for (const pk of g.pockets) for (const sp of [...pk.spawns, ...(pk.pack || []), ...(pk.adds || [])]) ids.add(art(sp.monster));
+      for (const sp of (M.HU.HUNT_INDEX[g.hunt] || {}).spawns || []) ids.add(art(sp.monster));
+      for (const id of ids) {
+        const s = M.book.sprites[id];
+        if (!s) continue;   // no art at all is world-assets [live]'s (the stub box)
+        for (const [anim, a] of Object.entries(s.anims)) for (const [dir, list] of Object.entries(a.dirs)) for (let i = 0; i < list.length; i++) {
+          const f = M.book.frame(id, anim, dir, i), [W, H] = size.get(f.set) || [0, 0];
+          frames++;
+          if (s.page) paged++;
+          const why = f.set !== home.get(id) ? 'is drawn from sheet ' + f.set + ', its page is ' + home.get(id)
+            : !sheets.has(f.set) ? 'is on sheet ' + f.set + ', which the scene never fetches'
+            : f.sx < 0 || f.sy < 0 || f.sx + f.w > W || f.sy + f.h > H ? 'lies outside sheet ' + f.set + ' (' + W + 'x' + H + ') at ' + f.sx + ',' + f.sy : null;
+          if (why) bad.push(g.id + ': ' + id + ' ' + anim + '/' + dir + '/' + i + ' ' + why);
+        }
+      }
+    }
+    ok('SC-35', frames > 1000 && paged > 0, 'the rule read ' + frames + ' frames, ' + paged + ' of them on a later page: it must reach the paged grounds (the Glade)');
+    ok('SC-35', !bad.length, bad.length + ' clip frame(s) a ground cannot draw: ' + bad.slice(0, 4).join(' | '));
+  }
   return fails;
 }
 
 const MUTANTS = [
+  ['a paged sprite is drawn from page 1 (SC-35)', 'src/world/core/book.js', 'home[id] = sheetOf(set, s.page);', 'home[id] = set;'],
+  ['a later page is never fetched for its scene (SC-35)', 'src/world/scene-sets.js', '  const note = (s) => { if (s) sets.add(s); return s; };', "  const note = (s) => { if (s) sets.add(s.split('.')[0]); return s; };"],
   /* SC-20 (QA pass 10 F5: a member who left stood as "Hero" in the default outfit) */
   ['a member who left is drawn on (SC-20)', 'src/hunt-view/scene.js', '      if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11\n', ''],
   ['a member who left goes before the screen is there (SC-20)', 'src/hunt-view/scene.js', "    && shownAt >= read.poseAtMs && Array.from", '    && Array.from'],

@@ -230,10 +230,10 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 
 **How it plays:** every weapon in the Hearth Chest carries a Trait, the one that suits its type. The better the key, the higher the rank: Bronze I, Silver II, Gold and Platinum III. The Trait shows on the card, in the chest's loot and on the key, and it names itself on the blows it lands. No hunting ground drops these Traits on these weapons at these ranks, so the Tower is where a weapon Trait comes from.
 
-**Measured, not assumed** (`tools/balance-sim` pool, the real engine, Steady from the held start, MID kits, three fours, paired dice, 6 seeds x 2 h. The board's 2026-12-10 decision has the tables). Before: a Tower weapon over its twin was -0.6% to +0.6% of its wearer's damage (se 0.1 to 0.6), Level XP an hour inside noise at every key. On a scale ground a +skill only aims (`combat.js` reads it for accuracy, and the amount is the step pipeline's). After, with the Traits below: +1.3% to 2.4% of the wearer's damage at Gold and Platinum for the hammer, mage, tank and axes, +1.0% to 2.0% at Silver (se 0.1 to 0.6), the size of one weapon tier (a tier measured +0.9% to 1.8% on Krell's Hold). The bow and crossbow gain nothing measurable: their Traits hold, but on light blows. That is the most one piece may give inside the gear slice, and it is the doctrine's own shape: a rank 3 Trait outweighs its slot's next base, so a good weapon lives several tiers (`src/data/gear-steps.js` conditionalStepsMax).
+**Measured, not assumed** (`tools/balance-sim` pool, the real engine, Steady from the held start, MID kits, three fours, paired dice, 6 seeds x 2 h. The board's 2026-12-10 decision has the tables). Before: a Tower weapon over its twin was -0.6% to +0.6% of its wearer's damage (se 0.1 to 0.6), Level XP an hour inside noise at every key. On a scale ground a +skill only aims (`combat.js` reads it for accuracy, and the amount is the step pipeline's). After, with the Traits below: +1.3% to 2.4% of the wearer's damage at Gold and Platinum for the hammer, mage, tank and axes, +1.0% to 2.0% at Silver (se 0.1 to 0.6), the size of one weapon tier (a tier measured +0.9% to 1.8% on Krell's Hold). The bow and crossbow gained nothing measurable, and section 7.1 found why: a ranger's crit fills the gear slice from leather of item Level 80. That is the most one piece may give inside the gear slice, and it is the doctrine's own shape: a rank 3 Trait outweighs its slot's next base, so a good weapon lives several tiers (`src/data/gear-steps.js` conditionalStepsMax).
 
 **The rule.** A Tower weapon is its slot's plain piece of its key's tier, its +skill, and ONE fixed Trait:
-- **The Trait is its family's**, picked by what that family's own play switches on (hold share, the share of its blows the condition held on, three grounds and three fours). The hatchets' own Rend and Gash bleed, so Worrier holds on 70 to 77% of their blows. A tank's sword finishes what the axes start (Worrier 37 to 51%, a lone sword's 12 to 23%). File Breaker holds on 33 to 48% of a warhammer's and a wand's blows and 27 to 31% of a crossbow's. The bow keeps the ranger's own Soft Scale (12 to 26%). The staff carries Snuffed, the one party Trait, so a healer's weapon helps everyone hit a chilled pack (7 to 11% of every seat's blows beside a mage). Ram's Head never held on a hammer and is left out.
+- **The Trait is its family's**, picked by what that family's own play switches on (hold share, the share of its blows the condition held on, three grounds and three fours). The hatchets' own Rend and Gash bleed, so Worrier holds on 70 to 77% of their blows. A tank's sword finishes what the axes start (Worrier 37 to 51%, a lone sword's 12 to 23%). File Breaker holds on 33 to 48% of a warhammer's and a wand's blows and 27 to 31% of a crossbow's. The bow carries File Breaker too since 2026-12-11 (section 7.1): Soft Scale held on only 10 to 13% of its blows at Gold, the blows the weakness answer already fills. The staff carries Snuffed, the one party Trait, so a healer's weapon helps everyone hit a chilled pack (7 to 11% of every seat's blows beside a mage). Ram's Head never held on a hammer and is left out.
 - **The rank is the one its key's first landing rolls**, the rule every ground follows (`19` section 2, `maxRankAt`): a floor's Level is its number, so floor 40 rolls rank I, floor 80 rank II, floors 120 and 140 rank III. The gate is on what drops, never on who wears it (gear-steps.js header, Tyler 2026-11-22).
 - **Bands.** The gear slice's cap (20 steps a channel, `src/core/power-ledger.js`) holds a fixed Trait like any other. The item Level and wear-ahead do not move. A whole kit a tier up still beats a kit a tier down. One Trait a weapon (a Rare's), never two: Very Rare is the next patch. A fixed-Trait weapon is never a carry-over base (`1144-carry-over.sql` refuses it), and its Trait never leaves it.
 
@@ -241,28 +241,28 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 |---|---|---|---|---|---|---|
 | 1 | `palisade_sword` | Palisade Sword | weapon, 20 | Hearth Chest, Bronze Key | (b) | Worrier I |
 | 2 | `millwrights_mallet` | Millwright's Mallet | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
-| 3 | `fowling_bow` | Fowling Bow | weapon, 20 | Hearth Chest, Bronze Key | (b) | Soft Scale I |
+| 3 | `fowling_bow` | Fowling Bow | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
 | 4 | `bonesetters_staff` | Bonesetter's Staff | weapon, 20 | Hearth Chest, Bronze Key | (b) | Snuffed I |
 | 5 | `lamplighters_wand` | Lamplighter's Wand | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
 | 6 | `westwood_hatchets` | Westwood Hatchets | weapon, 20 | Hearth Chest, Bronze Key | (b) | Worrier I |
 | 7 | `orchard_keepers_crossbow` | Orchard-Keeper's Crossbow | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker I |
 | 8 | `tollkeepers_sword` | Toll-Keeper's Sword | weapon, 60 | Hearth Chest, Silver Key | (b) | Worrier II |
 | 9 | `quarry_maul` | Quarry Maul | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
-| 10 | `ferrymans_bow` | Ferryman's Bow | weapon, 60 | Hearth Chest, Silver Key | (b) | Soft Scale II |
+| 10 | `ferrymans_bow` | Ferryman's Bow | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
 | 11 | `old_ash_rake` | Old Ash Rake | weapon, 60 | Hearth Chest, Silver Key | (b) | Snuffed II |
 | 12 | `chandlers_wand` | Chandler's Wand | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
 | 13 | `raftwright_hatchets` | Raftwright Hatchets | weapon, 60 | Hearth Chest, Silver Key | (b) | Worrier II |
 | 14 | `drovers_crossbow` | Drover's Crossbow | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
 | 15 | `bierguard_sword` | Bierguard Sword | weapon, 100 | Hearth Chest, Gold Key | (b) | Worrier III |
 | 16 | `passing_bell_hammer` | Passing-Bell Hammer | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
-| 17 | `vigil_bow` | Vigil Bow | weapon, 100 | Hearth Chest, Gold Key | (b) | Soft Scale III |
+| 17 | `vigil_bow` | Vigil Bow | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
 | 18 | `mourners_staff` | Mourner's Staff | weapon, 100 | Hearth Chest, Gold Key | (b) | Snuffed III |
 | 19 | `sextons_wand` | Sexton's Wand | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
 | 20 | `cordwood_hatchets` | Cordwood Hatchets | weapon, 100 | Hearth Chest, Gold Key | (b) | Worrier III |
 | 21 | `lychgate_crossbow` | Lychgate Crossbow | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
 | 22 | `coalbearers_sword` | Coalbearer's Sword | weapon, 120 | Hearth Chest, Platinum Key | (b) | Worrier III |
 | 23 | `hearth_masons_maul` | Hearth-Mason's Maul | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
-| 24 | `steeplejacks_bow` | Steeplejack's Bow | weapon, 120 | Hearth Chest, Platinum Key | (b) | Soft Scale III |
+| 24 | `steeplejacks_bow` | Steeplejack's Bow | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
 | 25 | `first_keepers_staff` | First Keeper's Staff | weapon, 120 | Hearth Chest, Platinum Key | (b) | Snuffed III |
 | 26 | `kindling_wand` | Kindling Wand | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
 | 27 | `firstfell_hatchets` | Firstfell Hatchets | weapon, 120 | Hearth Chest, Platinum Key | (b) | Worrier III |
@@ -279,3 +279,25 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 5. A weapon comes out | The loot line reads Palisade Sword, Sword +1 · Worrier I. Its card: Worrier I, +1.5% damage vs bleeding targets | Yes |
 | 6. Wear it | Item Level 20, worn from Level 10 (`gear-steps.js` wearAhead 10), so a Level 15 hero wears it at once | Yes |
 | 7. Hunt beside an axe user | Rend and Gash bleed (`abilities.js`, dual_axe). The sword's blows on a bleeding monster land harder and name Worrier | Yes |
+
+### 7.1 The bow and crossbow, and the Hall Fire Wand, 2026-12-11
+
+`lane/d-tower-dials`, game designer, on `set/v0.3.8`. The board's 2026-12-11 decision has the tables and the method.
+
+**How it plays:** a Tower bow carries File Breaker like the warhammer, crossbow and wand, so a Raking Shot or a Flame Volley through three or more monsters lands harder and names File Breaker. A ranger's crit stops crowding it out once crit holds its own cap (Systems, CONFLICTS 2026-12-11). A mage who holds both keeps the Hall Fire Wand for packed grounds and the Sexton's Wand for a boss room.
+
+- **Why section 7's bow and crossbow read nothing.** A ranger's crit filled the gear slice (its leather by the piece plus the armor set's tier: a bow's 20 steps at Muster Barrows, 28 at Krell's Hold and 42 on the Ox Road, against a cap of 20), so no Trait got in. Today a Tower bow or crossbow reads 0.0% over its twin at Gold and Platinum and -0.4% to +0.2% at Silver. With crit on its own cap, File Breaker reads +1.2% to 1.9% on the bow and +0.9% to 2.1% on the crossbow at Gold and Platinum and +0.5% to 1.6% at Silver, about the tier the other types read (one tier: +0.9% to 1.8%).
+- **Why File Breaker on the bow.** Soft Scale held on 10% to 13% of a bow's blows at Gold, most of them basic blows on a weak target, where the weapon answer already fills the slice, so it read +0.0% to 0.4% even with crit on its own cap. File Breaker holds on 24% to 37%.
+- **The Hall Fire Wand (Lord Krell's Signature on the yew) against the Sexton's Wand (row 19): both kept.** On Krell's Hold the Hall Fire Wand adds +3.7% to 7.4% to its mage's damage over the plain yew, the Sexton's +2.5% to 2.8%. In Krell's Hall the burst has no neighbor: the Hall Fire Wand kills Lord Krell in 254 s like the plain yew, the Sexton's in 234 s, and it leaves the hero's one Signature free.
+
+**The walk-through for the bow** (a new hero, only the steps before each one and the real data; every name grepped in `src/data`):
+
+| Step | What the player holds or can reach | Doable? |
+|---|---|---|
+| 1. Reach Level 10 with a bow | The first grounds; the Tower's door asks Level 10 (`src/data/tower.js` TOWER_RULES.minLevel) | Yes |
+| 2. Climb the Burning Tower past floor 40 | As section 7 step 2 (`tests/tower-climb.mjs` TC-CURVE: floor 40 at about Level 15) | Yes |
+| 3. The floor 40 Keeper falls | Every hero standing gets a Bronze Key (`tower_key_bronze`) | Yes |
+| 4. Open it at the Hearth Chest | The key's tip reads "Bow Trait: File Breaker I" for a hero holding a bow (`text/tower.js` own_trait; `tests/tower-window.mjs` TW-4 pins the line) | Yes |
+| 5. The Fowling Bow comes out | `src/data/tower-weapons.js` fowling_bow, item Level 20, +1, File Breaker I (`traits.js` fixedOn). Its card: +1.5% area damage when hitting 3+ enemies (`gear-steps.js` shownPct rank I) | Yes |
+| 6. Wear it | Item Level 20 is worn from Level 10 (`gear-steps.js` wearAhead 10) | Yes |
+| 7. Shoot into a pack | Raking Shot (`abilities.js`, from Ranged 5, a 4-tile line) and Flame Volley (an area) are the bow's area moves. A hit on 3 or more monsters lands harder and names File Breaker: on Mosslight Glade at Level 23 it holds on 33% to 37% of the bow's blows (the Lab, 6 seeds) | Yes |

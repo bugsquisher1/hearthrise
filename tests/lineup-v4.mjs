@@ -13,7 +13,8 @@
 //         with one ground it is printed as not judged, and the rule itself is proven on planted grounds in --mutate. LINEUPS holds the
 //         frontless fours too (three mages and a healer, three bows and a healer: 12-targets 8.9.1).
 //   V4-3  THE FRONT SEAT (12-targets 8.9.1, lane/front-seat 2026-11-27): the best fronted four with a healer (a seat in the front row by the
-//         engine's own row rule, monster-roles.js rowOf, and a healer: the mixed four and its doubled-seat lineups) out-earns the best
+//         engine's own row rule, monster-roles.js rowOf, and a healer: the mixed four, its doubled-seat lineups and the two a tank fronts,
+//         LINEUPS below) out-earns the best
 //         frontless four (no seat in the front row: the frontless lineups and the fours of bows, mages or healers), on every judged ground
 //         but at most one, and there by at most V4_ANSWER_MAX (V4-1's one-ground rule: "the frontless four is a real build for a ground
 //         that asks for it"). Before the close (a pulled pack's brutes and swarm take the nearest hero of any row, and pin a ranged hero
@@ -27,8 +28,8 @@
 // Measured 2026-11-22 on muster_barrows, Level 60, 3 seeds x 2 h: mixed 0.88x the hours table; healer x4 0.58x, mage x4 0.43x,
 // hammer x4 0.19x, bow x4 0.19x.
 //
-//   node tests/lineup-v4.mjs                 the guard (12 grounds x 10 cells x 3 seeds: the one_each lineup is the mixed four's own cell, read
-//                                            once, so the two frontless lineups cost one cell over the 9 before; 28-43 min on a 4-core runner)
+//   node tests/lineup-v4.mjs                 the guard (12 grounds x 12 cells x 3 seeds: the one_each lineup is the mixed four's own cell, read
+//                                            once; the two tank fours, 2026-12-11, are two more; 28-43 min on a 4-core runner before them)
 //   node tests/lineup-v4.mjs --mutate        planted readings, and two engine mutants: the one-style fours 40 Levels over the mixed one must win
 //                                            (V4-1), and the frontless lineups 40 Levels over the fronted fours must win (V4-3)
 //   node tests/lineup-v4.mjs --keep-world    the guard, and its measured world written for the --mutate after it (WORLD_FILE)
@@ -59,12 +60,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const MIXED = ['hammer', 'bow', 'mage', 'healer'];
 export const STYLES = ['hammer', 'bow', 'mage', 'healer'];
 /* V4-2's lineups: mixed fours of different shapes (one of each, and each with one seat doubled), and the FRONTLESS FOURS (12-targets
-   8.9.1): a healer behind three of one ranged style, no seat in the front row */
+   8.9.1): a healer behind three of one ranged style, no seat in the front row.
+   THE TANK FRONTS TWO (designer, lane/d-tower-dials 2026-12-11; 12-targets 8.9.1 "A tank and a healer are how a four goes deep"): the
+   tank's mixed four and the tank with two mages. V4-3 asks whether the FRONT SEAT beats no front, and the front seat 8.9.1 names is a tank,
+   not a hammer (a damage seat in plate with no Challenge). After one claim a tile (lane/ring-dance) a tank four holds deeper than every
+   hammer or frontless four on all twelve grounds (Muster 649 and 664 against the frontless mages' 618), while the best hammer-fronted
+   four fell under the frontless mage four on Muster (1.137x) and Wyvern Roost (1.017x). PRIORITY_BOARD 2026-12-11 item 5 */
 export const LINEUPS = {
   one_each: MIXED,
   two_hammers: ['hammer', 'hammer', 'mage', 'healer'],
   two_bows: ['hammer', 'bow', 'bow', 'healer'],
   two_mages: ['hammer', 'mage', 'mage', 'healer'],
+  tank_mixed: ['tank', 'bow', 'mage', 'healer'],
+  tank_mages: ['tank', 'mage', 'mage', 'healer'],
   frontless_mages: ['mage', 'mage', 'mage', 'healer'],
   frontless_bows: ['bow', 'bow', 'bow', 'healer'],
 };
@@ -220,6 +228,17 @@ async function mutate(argv) {
     const lu = Object.fromEntries(Object.entries(w.lineups[f1]).map(([id, v]) => [id, frontedOf(LINEUPS[id]) ? low : v]));
     return { ...w, mixed: { ...w.mixed, [f1]: low }, mono: { ...w.mono, [f1]: { ...w.mono[f1], hammer: bestFrontless(f1) * 3 } }, lineups: { ...w.lineups, [f1]: lu } };
   };
+  /* THE TANK FOURS ARE IN THE FRONTED POOL (2026-12-11): on f1 and f2 every fronted four with a healer sits a tenth under the best
+     frontless one but the tank with two mages, at k of it. Over it, the tank four answers (green); under it too, two frontless grounds (red) */
+  const tankOnly = (k) => {
+    let m = w;
+    for (const gg of [f1, f2]) {
+      const top = bestFrontless(gg);
+      const lu = Object.fromEntries(Object.entries(w.lineups[gg]).map(([id, v]) => [id, frontedOf(LINEUPS[id]) ? top * 0.9 : v]));
+      m = { ...m, mixed: { ...m.mixed, [gg]: top * 0.9 }, lineups: { ...m.lineups, [gg]: { ...lu, tank_mages: top * k } } };
+    }
+    return m;
+  };
   /* [name, the world, red?, the claim it judges (its own lines only; null: every claim)] */
   const cases = [
     ['V4-1 a four of healers ties the mixed four on two grounds', both('healer', 1), true, 'V4-1'],
@@ -242,6 +261,8 @@ async function mutate(argv) {
     ['control: a frontless four beats the best fronted four by 10% on one ground', cleanF.length === G.length ? lineAt(f1, 'frontless_mages', bestFronted(f1) * 1.1) : w, false, 'V4-3'],
     ['V4-3 a four of mages is a frontless four', { ...w, mono: { ...w.mono, [f1]: { ...w.mono[f1], mage: bestFronted(f1) * 1.2 } } }, true, 'V4-3'],
     ['control: a lineup with a hammer is a fronted four', lineAt(f1, 'two_mages', Math.max(bestFronted(f1), bestFrontless(f1)) * 1.2), false, 'V4-3'],
+    ['control: the tank with two mages answers the frontless four where every other fronted four is under it', tankOnly(1.1), false, 'V4-3'],
+    ['V4-3 the tank fours under the frontless four too, on two grounds', tankOnly(0.95), true, 'V4-3'],
     ['V4-3 a four of hammers (no healer) is no answer to the frontless four', noHealerAnswer(), true, 'V4-3'],
     ['V4-3 a frontless lineup never measured', lineAt(g, 'frontless_bows', undefined), true, 'V4-3'],
   ];

@@ -29,7 +29,8 @@
 //   armor-rungs    every armor rung on its upper tier's own grounds, exact: each weight's mean piece takes plate 5-8%, leather 3-8%, cloth 3-9.5% off what reaches HP (12-targets 8.4); only the cloth pieces named here stand still.
 //   vs-alone       the Party window's measured line against a full mix on two grounds, and on a harder tier of two (the line the leader's tier picks).
 //   weapon-rungs   the hammer's and the hatchets' tier 2 and tier 3 each pay at least +5% Level XP an hour over the tier behind, on the first ground the rung is worn for.
-//   glade-harder   Tyler's harder monsters (accuracy 0.80), both paths: felt at the floor, no death, pace, the top eases, a held pull pays more XP.
+//   glade-harder   Tyler's harder monsters (accuracy 0.80), both paths, on the hunt the server starts (Steady from the open step, 2026-12-11): felt at
+//                  the floor, no death or dip, pace, a hero at the band's top Level climbs to its top step, and pressing deeper pays more XP.
 //   before-bonuses the analyzer's "before bonuses" is the even share, not what was paid.
 //   THE BARS (per hero): no death; Level XP an hour at least half the pace of record at that Level (level-pace.json: a way to fight that cannot clear the ground
 //   earns nothing near it). ALONE: no dip under 25% HP (a close call; the ruling allows one per 12 h, and the first
@@ -68,16 +69,17 @@ const HL = await import(pathToFileURL(join(ROOT, 'src/shell/hunt-list.js')).href
 const PCX = await import(pathToFileURL(join(ROOT, 'src/data/party-class-xp.js')).href + V);
 /* THE WINDOW'S LINES AND THE TIER ROWS as the played tree has them: this tree's, a mutant's own copy while a mutant plays (the vs-alone case reads a written line
    against the settle, so a line or a pull planted in the copy must be read from the copy) */
-const linesAt = async (root) => ({ PCX: await import(pathToFileURL(join(root, 'src/data/party-class-xp.js')).href + V) });
+const linesAt = async (root) => ({ PCX: await import(pathToFileURL(join(root, 'src/data/party-class-xp.js')).href + V), DZ: await import(pathToFileURL(join(root, 'src/data/danger.js')).href + V) });
 let LINES = await linesAt(ROOT);
 const groundOf = (hunt) => Object.values(G.OPEN_GROUNDS).find((g) => g.hunt === hunt).id;
 const SOLO = [...new Set(Array.from({ length: 15 }, (_, i) => recommendedHunt([i + 1], 1)).filter(Boolean).map((r) => r.hunt))].map(groundOf);
 const PAIR = Array.from({ length: 25 }, (_, i) => recommendedHunt([i + 1, i + 1], 2)).filter(Boolean).map((r) => groundOf(r.hunt)).find((g) => !SOLO.includes(g));
 const floorOf = (g) => HUNT_INDEX[G.OPEN_GROUNDS[g].hunt].band[0];
 
-/** The bars, per hero of a played cell: null when every hero holds them, else the first one broken, in words. */
-export function judge(r, level, tag) {
-  const bar = r.heroes.length > 1 ? BAR.party : BAR.solo;
+/** The bars, per hero of a played cell: null when every hero holds them, else the first one broken, in words. `bar` (optional): a cell's
+    own dips and typical-low bar in place of the party size's (glade-harder's scale bar, SCALE_BAR below). */
+export function judge(r, level, tag, own = null) {
+  const bar = own || (r.heroes.length > 1 ? BAR.party : BAR.solo);
   for (const h of r.heroes) {
     const who = tag + ' ' + h.style + ' at L' + level;
     if (h.deaths) return who + ': ' + h.deaths + ' death(s) in ' + h.hours + ' h (killed by ' + JSON.stringify(h.killers) + ')';
@@ -290,33 +292,50 @@ cases['weapon-rungs'] = (R) => {
   return null;
 };
 
-/* HARDER MONSTERS (Tyler 2026-11-02: the Glade's accuracy 0.80 at its own attack), BOTH PATHS. The Glade's floor is felt by melee, nobody dies, XP holds the pace, the top of its band
-   is easy again, a pull still pays once held, and a watched hunt (10 s settles) and a closed browser (10 min) walk the same swings. */
+/* HARDER MONSTERS (Tyler 2026-11-02: the Glade's accuracy 0.80 at its own attack), BOTH PATHS. The Glade's floor is felt by melee, nobody dies, XP holds the pace, outgrowing
+   the band shows, pressing deeper pays, and a watched hunt (10 s settles) and a closed browser (10 min) walk the same swings.
+   RE-AIMED ONTO THE SCALE (the designer, lane/d-tower-dials 2026-12-11; PRIORITY_BOARD 2026-12-11 item 6; CONFLICTS 2026-12-10 lane/ring-dance). Every cell here
+   played no Risk, the tier path, where the Glade's hand rows stand. No player can start that hunt: the server freezes Steady on every scale ground whose plan
+   names no Risk (1105-first-hunt-floor.sql hr_danger_freeze, 1057's stance rule), from the ground's open step for a hero that never held one (src/data/danger.js
+   openStepOf), no client intent sends a density, and the Glade is on the scale (DANGER_GROUNDS monsters 'formula': the formula writes every monster's health,
+   blow and aim from its role at the step, so the hand rows and GLADE_SOFT move nothing a player meets). After one claim a tile (lane/ring-dance) the tier path's
+   lone healer at 16 went under 25% once in its hour; the hunt the server starts read 0 in 16 seed-hours. So every cell plays what the server starts (SCALE_START,
+   read from the played tree), and the bars that were the tier's are the scale's:
+     felt      the tank and the hammer at the floor bottom out under 92% (unchanged)
+     safe      every way at the floor holds judge() on SCALE_BAR: no death, no dip under 25% (on Steady each one is a fall back), the typical pull at or over
+               Steady's clean line (RISKS cleanPm: a pull that ends over it counts toward the climb) where Normal's 60% stood, Level XP at least half the pace
+               of record. MEASURED (1 seed, the tank and the hammer 4): the typical low 53.6% to 63.1%, no dip under 25%, no fall, Level XP 37,778 to 61,155
+               an hour against the bar's 33,639. The climb presses a hero until its pulls end near the line, so Normal's 60% reads the climb, not the risk
+     outgrown  the tier's "the top reads Easy": on the scale a stronger hero climbs, it never eases at a fixed step. A mage at the band's top Level climbs to the
+               ground's top step in the hour and stops there (130 on 4 seeds of 4), the band's real top (Tyler 2026-11-22, "you move on when it tops out")
+     deeper    the tier's "a held pull pays more": no player sets a density, the Risk pick is how a company presses. At the top Level Steady pays more than
+               Careful, which holds near the floor (46,516 against 36,882 Level XP an hour, steps 130 and 5): power is paid out as depth (04 section 7)
+     paths     a watched hunt and a closed browser walk the same swings (unchanged) */
+/* (this tree's stance, read once at load: a bar is the guard's, the start and the top are the played tree's) */
+const SCALE_BAR = Object.freeze({ minHpP50: LINES.DZ.RISKS[LINES.DZ.DEFAULT_RISK].cleanPm / 10, dips: 0 });
 cases['glade-harder'] = (R) => {
-  const play = (s, level, o) => R.runCell({ id: 'gh:' + s + ':' + level + ':' + JSON.stringify(o || {}), ground: 'mosslight_glade', party: [s], level, hours: 1, seeds: 1, ...(o || {}) }).heroes[0];
-  /* the floor's typical low point is read on four seeds: it sits at the Normal band's edge (the tank 60.8% on four seeds before the to-hit
-     ratio, 60.2% on it, 2026-11-20; 61.5% and 59.2% on one seed, the same 67% of the Glade's blows landing on it either way), so one seed's
-     dice decided the line, not the rule */
+  const DZ = LINES.DZ, GL = 'mosslight_glade', [FLOOR, TOP] = HUNT_INDEX[G.OPEN_GROUNDS[GL].hunt].band;
+  const SCALE_START = (risk) => ({ options: { risk, danger: DZ.openStepOf(DZ.DANGER_GROUNDS[GL]) } });
+  const cell = (s, level, o, risk = DZ.DEFAULT_RISK) => R.runCell({ id: 'gh:' + s + ':' + level + ':' + risk + ':' + JSON.stringify(o || {}), ground: GL, party: [s], level, hours: 1, seeds: 1, ...SCALE_START(risk), ...(o || {}) });
+  const play = (s, level, o, risk) => cell(s, level, o, risk).heroes[0];
+  /* the floor's typical low point on four seeds for the two melee ways (one seed's dice decided the tier's line at its edge, 2026-11-20) */
   for (const s of ['tank', 'hammer']) {
-    const h = play(s, 16, { seeds: 4 });
-    if (!(h.encMinHpPct.p50 < 92)) return s + ' at the floor: typical ' + h.encMinHpPct.p50 + '% (it read 94% before the harder Glade, 88-89% after): the hero should feel it';
-    if (!(h.encMinHpPct.p50 >= 60)) return s + ' at the floor: typical ' + h.encMinHpPct.p50 + '%, under Normal';
+    const h = play(s, FLOOR, { seeds: 4 });
+    if (!(h.encMinHpPct.p50 < 92)) return s + ' at the floor: typical ' + h.encMinHpPct.p50 + '%: the hero should feel it';
   }
   for (const s of ['tank', 'hammer', 'bow', 'mage', 'healer']) {
-    /* the two melee ways on the four seeds above (their low point sits at the band's edge) */
-    const h = play(s, 16, s === 'tank' || s === 'hammer' ? { seeds: 4 } : undefined);
-    const why = judge({ heroes: [h] }, 16, 'glade floor');
+    const h = play(s, FLOOR, s === 'tank' || s === 'hammer' ? { seeds: 4 } : undefined);
+    const why = judge({ heroes: [h] }, FLOOR, 'glade floor on ' + DZ.DEFAULT_RISK + ',', SCALE_BAR);
     if (why) return why;
   }
-  const viewed = play('tank', 16), closed = play('tank', 16, { windowMs: 600000 });
+  const viewed = play('tank', FLOOR), closed = play('tank', FLOOR, { windowMs: 600000 });
   for (const k of ['levelXpPerH', 'takenPerH', 'storePerH', 'coinPerH']) if (viewed[k] !== closed[k]) return k + ': viewed ' + viewed[k] + ', browser closed ' + closed[k];
-  const top = play('tank', 31);
-  /* OUTGROWING SHOWS: the top of the band reads Easy, the sheet's own line (balance-sheet.js BALANCE_SHEET.normal, ruled 10-25: Normal 60-80%,
-     over 80 reads Easy). It read "over 90", the old line's measure (92.5% at 31); on the to-hit ratio (2026-11-20) Defense over a monster's own
-     counts a little less, so the top reads 87.9% (87.7% on four seeds) against the floor's 60%: CONFLICTS 2026-11-20 asks the designer to confirm */
-  if (!(top.encMinHpPct.p50 > 80)) return 'the top of the band reads ' + top.encMinHpPct.p50 + '%: outgrowing a ground should show (Easy: over 80)';
-  const built = play('mage', 31), held = play('mage', 31, { density: 8 });
-  if (!(held.levelXpPerH > built.levelXpPerH)) return 'a pull held at the top pays ' + held.levelXpPerH + ' XP/h against ' + built.levelXpPerH;
+  /* OUTGROWN: the step each pull ended on (the cell's danger rows [seed, ms, step, to, ...]), its last and its deepest */
+  const top = DZ.DANGER_GROUNDS[GL].topStep, out = cell('mage', TOP);
+  const steps = (out.party.danger || []).map((d) => d[3]), last = steps.length ? steps[steps.length - 1] : null, deepest = Math.max(0, ...steps);
+  if (!(last === top && deepest === top)) return 'a mage at the band\'s top Level (' + TOP + ') ends on step ' + last + ' (deepest ' + deepest + ') of the ground\'s top ' + top + ': outgrowing a ground should show';
+  const careful = play('mage', TOP, undefined, 'careful');
+  if (!(out.heroes[0].levelXpPerH > careful.levelXpPerH * 1.1)) return 'pressing deeper pays ' + out.heroes[0].levelXpPerH + ' Level XP/h on ' + DZ.DEFAULT_RISK + ', ' + careful.levelXpPerH + ' on careful (the bar is 1.1x)';
   return null;
 };
 
@@ -325,9 +344,15 @@ const GLADE_SOFT = [['hp: 33, atk: 13, aim: 44, evasion: 12, def: 1, xp: 101', '
   ['hp: 90, atk: 24, aim: 54, evasion: 25, def: 9, xp: 401', 'hp: 90, atk: 2, def: 9, xp: 456'], ['hp: 57, atk: 17, aim: 38, evasion: 19, def: 6, xp: 225', 'hp: 57, atk: 2, def: 6, xp: 256']].map(([a, b]) => ['src/data/monsters.js', a, b]);
 /* THE MUTANTS: each breaks one first-week way to fight, the way a data row would */
 const mutants = [
-  { name: 'the Glade hits at the old accuracy: its floor is not felt', case: 'glade-harder',
-    /* since the to-hit ratio (src/data/to-hit.js) a monster's to-hit is its row's aim: the softened rows carry a fresh ground's aim and a tap of a blow */
-    edits: GLADE_SOFT.map(([f, a]) => [f, a, a.replace(/atk: \d+/, 'atk: 2').replace(/aim: \d+/, 'aim: 20')]) },
+  /* RE-AIMED ONTO THE SCALE (the designer, lane/d-tower-dials 2026-12-11): glade-harder plays the hunt the server starts, where the formula writes the Glade's
+     monsters, so its row mutant ("the Glade hits at the old accuracy", GLADE_SOFT at aim 20 and a blow of 2) moved nothing the case reads. Each mutant now
+     breaks what the scale reads at the Glade: its row in DANGER_GROUNDS (the company its monsters are cut for, its top) and the pay a step */
+  { name: 'the Glade\'s monsters are cut for a Level 80 company: a fresh hero at its floor goes under', case: 'glade-harder', expect: 'glade floor',
+    edits: [['src/data/danger.js', "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23,", "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 80,"]] },
+  { name: 'the Glade\'s band has no top: a hero who outgrows it climbs on', case: 'glade-harder', expect: 'a mage at the band',
+    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
+  { name: 'a step deeper pays nothing more: pressing earns what holding the floor does', case: 'glade-harder', expect: 'pressing deeper',
+    edits: [['src/data/danger.js', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007,', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0,']] },
   { name: 'armor reads the hero\'s Level again: a swing ten Levels under lands no harder than at the floor', case: 'risk-ladder',
     edits: [['src/core/hunt/damage.js', "mitigationOf(target.armour, isMonster(source) ? levelAtTier(monsterLevelOf(rowOf(inst, source.kind)), inst.tier) : 1)", 'mitigationOf(target.armour, target.heroLv || 1)']] },
   /* RE-AIMED (12-targets 8.4): at defB 2 the Studded Boots (3) still stop more, so only the 5% leather bar caught it; at 3 the two are one boot, the defect its name says */

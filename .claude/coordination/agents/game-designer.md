@@ -2,6 +2,19 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-11 lane/d-tower-dials (the Tower bow and crossbow, the Hall Fire Wand, the party rule's label)
+- A Trait that reads 0 is a full slice before it is a weak Trait. Read the hero's `ledgerSteps` first: a ranger's crit (leather by the piece plus the armor set's tier %) sat in the gear slice and filled its 20 from a full set of item Level 60, so bare and five Traits read the same 92,840 an hour. The 12-10 "light blows" was a guess I should have checked the same way. And read crit as the engine rolls it (`combat.js playerCombatRolls`: pieces, the set, Keen), not the pieces alone: my first count missed the set and called the Silver slice open.
+- A what-if engine is a scratch copy of the tree with one line moved (never the worktree's src/core, which is another lane's). Pair its plain fours against the live ones by seed (`|base#s`) to price the rule's own band effect before handing it off.
+- The weapon answer is 52 steps, so it fills the slice alone on a weak target's basic blow. Any "vs weak" Trait reads about 0 for that reason, for every seat.
+- A kill-keyed Signature (the Hall Fire Wand's burst) is the plain base in a boss room: measure a named weapon against a Tower one on its home ground AND in its hall before ruling "both good".
+- The Lab pool holds jobs while the PC is over 85% CPU. On a shared PC pass `cpuMax: 100` or a 2 h run takes all afternoon.
+- A switch's label names what it answers in the words the screen already uses for those ends ("Out of stamina or supplies"), never a hero's act ("If one runs out" reads as running off).
+- Before ruling a new party-wide press, read the scope the existing ones use: Bring all, Carry on and Hunt again, all four act on the account's own heroes, and `regear` already leaves many, waits for home and starts once. The new press is that scope and that machinery, not a new authority over other players.
+- A band handed over as "set its dial" starts with two reads: which path the cell plays (a sim cell with no `options.risk` is the tier path, and no player starts one on an open ground since `hr_danger_freeze` defaults Steady), and whether the claim's pool holds the lineup the ruling names (V4-3 compared frontless fours with hammer fours only; the front seat 8.9.1 names is a tank). Both ring-dance reds were the measuring, not a row.
+- A near-tie (under 2% on 3 seeds) flips on any dice change: the brute's splash at 1000 put Wyvern Roost back and turned the Glade over on the same run. Never thread two coin flips with one global dial; find the measure that separates them, or the dial that moves them by more than the seed spread.
+- Read a lineup seat by seat before naming a dial (`why.mjs`-style: damage taken, dips, falls a seat). One claim a tile cut the frontless four's falls 14 to 3 and raised the hammer's damage taken; that told the story the XP alone could not.
+- On the scale a monster-row mutant moves nothing (the formula writes the row at the step), and the climb self-regulates: a softer or harder Glade moves the step held and the pay, not the typical low (53 to 63% either way). A re-aimed case needs mutants on what the scale reads (a ground's refLevel or topStep, PAY), and a safety mutant strong enough to beat the climb at step 0 (a Level 80 company).
+
 ## 2026-12-10 lane/d-tower-chests (Tower chest weapons carry a Trait)
 - Before calling a +skill an upgrade, read where it lands: on a scale ground `combat.js` reads it for accuracy only, the amount is the step pipeline's. That is why the 11-16 "+0.1 to 3.1%" never showed on the redesign's grounds.
 - A Trait plays only on a hunt with a stance (`amount.js stepsOn` reads `dangerOn(world)`). A harness run with no `risk` plays the old chain and every Trait reads 0, silently.

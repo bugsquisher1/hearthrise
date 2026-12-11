@@ -134,7 +134,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Tip: Hunts → Risk → Steady',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'Tip: Party → If one runs out → The rest hunt on',
+  next_party: 'Tip: Party → Out of stamina or supplies → The rest hunt on',
   next_longer: 'Tip: longer hunt (up to stamina left)',
   next_food: 'Tip: pack more food',
   next_ammo: 'Tip: pack more ammo',
@@ -224,8 +224,10 @@ export const AWAY_TEXT = Object.freeze({
   line_keep_tip: 'Starts the next hunt when one ends, on the Recommended ground',
   line_on: 'On',
   line_off: 'Off',
-  /* ONE label for the one rule, on the company card and the party's switch (1093-party-rule.sql: the leader's line is the party's) */
-  line_falls: 'If one runs out',
+  /* ONE label for the one rule, on the party's switch and the plan code's row (1093-party-rule.sql: the leader's line is the party's). It names
+     what the rule answers, the two ends a company meets every day (game designer, lane/d-tower-dials 2026-12-11: "If one comes home" read as
+     if a Leave sent all home, and "runs out" said of a hero reads as one running off); party.rule_tip names the rest */
+  line_falls: 'Out of stamina or supplies',
   line_hunt_on: 'The rest hunt on',
   line_all_home: 'All come home',
   line_mixed: 'Set hero by hero',

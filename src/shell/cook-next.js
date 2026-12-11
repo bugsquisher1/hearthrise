@@ -13,8 +13,7 @@
 import { jobRecipes } from '../core/trades.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { huntBagOf, settingsOf } from '../session/hunt-sections.js';
-import { bankOf, heldOf } from '../session/item-sections.js';
-import { carriedNow } from './hud-predict.js';
+import { bankOf, carriedOf, heldOf } from '../session/item-sections.js';
 import { foodOf, foodStockOf, storeFoodOf } from './widgets/vitals-hub.js';
 import { targetOf } from './goto.js';
 import { itemNameFor } from './widgets/bits.js';
@@ -30,7 +29,8 @@ const cooks = () => COOKS || (COOKS = jobRecipes().filter((r) => r.trade === 'co
 export function cookNextOf(cs) {
   const set = settingsOf(cs), store = storeFoodOf(set);
   if (!store) return null;
-  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);
+  /* the server's last counts, never the HUD's prediction (hunt-view-core HUD-3: only the HUD widgets read it) */
+  const food = foodOf(huntBagOf(cs) ? carriedOf(cs) : foodStockOf(carriedOf(cs), bankOf(cs), set), set);
   if (food.n > 0 || food.idle) return null;
   const held = heldOf(cs);
   let best = null;

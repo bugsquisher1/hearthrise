@@ -75,8 +75,9 @@ export function coachCovered(wm) {
   return open.some((id) => !beside.has(id));
 }
 
-/* THE COACH STANDS ASIDE IN A HUNT, and how long a card is read: coach-rest.js (re-exported here, one door for the coach) */
-export { restsNow, readMs, COACH_HUNT_OPEN_MS } from './coach-rest.js';
+/* THE COACH STANDS ASIDE IN A HUNT, how long a card is read, and in town the window that lets a quiet tip show: coach-rest.js (re-exported
+   here, one door for the coach) */
+export { restsNow, readMs, COACH_HUNT_OPEN_MS, noteCoachWindows } from './coach-rest.js';
 
 /* ── LONG ENOUGH TO READ (designer playtest 2026-10-24: "Your hero fights alone" and "That's a level" were never on
    screen; the first kill lands 3 s in) ── A card the SERVER finishes on its own (AUTO_KINDS: the first kill, a level)

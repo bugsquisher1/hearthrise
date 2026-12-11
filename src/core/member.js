@@ -265,7 +265,7 @@ export function memberSide(mi, ctx) {
       hs.tally.xp[skillId] = (hs.tally.xp[skillId] || 0) + (Number(amt) || 0);
     },
     /* TRAINING'S FIXED RATE (src/core/hunt/training.js trainingTick; Tyler 2026-11-14, the same rate for every hero): skill XP through
-       the same carry, with no XP perk, buff or pace dial, so an hour of training pays exactly src/data/training.js xpPerHour. */
+       the same carry, with no XP perk, buff or pace dial, so an hour of training pays exactly its skill's rate (trainingXpPerHour). */
     addFixedXp(skillId, amt) {
       const before = Number(state.skills[skillId]) || 0;
       grantXp(state, skillId, amt, { bonus: null, authored: true });

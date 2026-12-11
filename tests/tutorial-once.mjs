@@ -23,11 +23,15 @@
 //         changes, and a new Level is a change (Depth shows at the next Level of the same hunt); home from the Cellar's end a town card leads,
 //         never the recruits card (the designer's 2026-12-10 re-read)
 //   TO-12 the away card's outgrown Go to closes on town while the coach holds a town card, as Go on alone does; tips off, Hunts on the ground
+//   TO-13 in town a Got it keeps the next card quiet until the player's next move, a window opened or closed (Chat aside); closing it again
+//         never brings the quiet back; in a hunt a window is no change (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call b)
+//   TO-14 a Got it on the recruits card is the account's read: no later hunt asks again (the same ruling, call a)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
 //
 // mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js src/shell/windows/away.js
+// mutant-anchors: src/shell/shell.js src/shell/coach-rest.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -253,6 +257,53 @@ export async function rules(base) {
         residue: cs.record.residue };
       const at6 = L.heldCard(ctxAt(cs, 4000));
       if (!at6 || at6.id !== 'depth') fails.push('TO-11 at Level 6 of the same Thicket hunt the coach shows ' + JSON.stringify(at6 && at6.id) + ', want Depth, kept quiet at Level 5');
+      /* TO-14 THE RECRUITS CARD ASKS ONCE FOR THE ACCOUNT (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call a): its Got it is the
+         account's read, so a later hunt of the same hero, at a later Level, never asks again (the lane's note said once a hunt) */
+      cs.record = { data: Object.assign({}, cs.record.data, { hunt: Object.assign({}, cs.record.data.hunt, { session_id: 'to14-thicket-2' }),
+        level: levelBlock(charXpForLevel(7)), state: Object.assign({}, cs.record.data.state, { level_xp: charXpForLevel(7) }) }), residue: cs.record.residue };
+      const again = L.heldCard(ctxAt(cs, 5000));
+      if (!again) fails.push('TO-14 CONTROL: the next Thicket hunt at Level 7 shows no card');
+      else if (again.id === 'more_heroes') fails.push('TO-14 a Got it on the recruits card asks again on the next hunt (want once for the account)');
+    }
+    /* TO-13 IN TOWN A WINDOW OPENED OR CLOSED IS A CHANGE (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call b): home from the
+       Cellar's end, a Got it keeps the next town card quiet, then the player's next move (a window opened; Chat stands beside the card, so not
+       it) lets it show, and closing the window again never brings the quiet back. In a hunt a window is no change (the Level is: TO-11). One
+       window manager for the whole walk, as the shell has */
+    {
+      let open = [];
+      const wm = { openIds: () => open.slice(), isOpen: (id) => open.includes(id), rows: () => [{ id: 'chat', besideCoach: true }, { id: 'inventory' }] };
+      const ctxW = (c, t) => Object.assign(ctxAt(c, t), { wm });
+      const move = (c, ids) => { open = ids; return L.noteCoachWindows(ctxW(c, 0)); };
+      const home = solo(false);
+      move(home, []);
+      const firstTown = L.heldCard(ctxW(home, 1000));
+      if (!firstTown) fails.push('TO-13 CONTROL: home from the Cellar\'s end the coach shows no card');
+      else {
+        L.actCoach(ctxW(home, 2000), {}, 'coach-got', { type: 'click', target: null });
+        const kept = ((home.record.residue && home.record.residue.coach) || {}).quiet;
+        if (typeof kept !== 'string') fails.push('TO-13 CONTROL: Got it on ' + firstTown.id + ' kept no card quiet');
+        const still = L.heldCard(ctxW(home, 3000));
+        move(home, []);
+        const same = L.heldCard(ctxW(home, 3500));
+        move(home, ['chat']);
+        const chat = L.heldCard(ctxW(home, 4000));
+        if (still || same || chat) fails.push('TO-13 Got it on ' + firstTown.id + ' raised ' + (still || same || chat).id + (chat && !same ? ' when Chat opened' : ' with no window moved') + ' (24.7: it waits for a change)');
+        move(home, ['chat', 'inventory']);
+        const shown = L.heldCard(ctxW(home, 5000));
+        if (!shown || shown.id !== kept) fails.push('TO-13 in town the Bag opened and the coach shows ' + JSON.stringify(shown && shown.id) + ', want the card Got it kept quiet (' + kept + ')');
+        move(home, ['chat']);
+        const closed = L.heldCard(ctxW(home, 6000));
+        if (!closed || closed.id !== kept) fails.push('TO-13 the Bag closed again and the coach shows ' + JSON.stringify(closed && closed.id) + ': the quiet came back');
+      }
+      const hunting = solo(true);
+      move(hunting, []);
+      L.actCoach(ctxW(hunting, 1000), {}, 'coach-got', { type: 'click', target: null });
+      move(hunting, ['inventory']);
+      const inHunt = L.heldCard(ctxW(hunting, 2000));
+      if (inHunt) fails.push('TO-13 in a hunt a window opened raised ' + inHunt.id + ' (a hunt\'s change is the Level)');
+      /* ...and the shell tells the coach every window change, first thing, and once as the screen comes up */
+      const shellText = readFileSync(join(base, 'src/shell/shell.js'), 'utf8');
+      if (!/function onWm\(\) \{\s*noteCoachWindows\(ctx\);/.test(shellText) || (shellText.match(/noteCoachWindows\(ctx\);/g) || []).length < 2) fails.push('TO-13 the shell never tells the coach a window opened or closed');
     }
     /* home from the outgrown Cellar at Level 5: a town card leads (Go on alone closes into town for it), never the recruits card */
     const town = L.heldCard(ctxAt(solo(false), 1000));
@@ -312,6 +363,12 @@ const MUTANTS = [
   /* the away card's outgrown Go to straight to Hunts over a town card, or never to Hunts */
   ['the away card\'s Go to skips town (TO-12)', 'src/shell/windows/away.js', "if (go === 'ground' && groundWay(ctx, slot, own) === 'town')", 'if (false)', 'TO-12'],
   ['the away card\'s Go to never opens Hunts (TO-12)', 'src/shell/windows/away.js', "return cs ? aloneWay(heldCard(own ? ctx : Object.assign({}, ctx, { character: cs }))) : 'hunts';", "return 'town';", 'TO-12'],
+  /* the designer's 2026-12-10 rulings on lane/solo-town-recruit's calls: the recruits card asks once for the account (a), the town quiet lasts to the next move (b) */
+  ['the recruits card asks again every hunt (TO-14)', 'src/data/hunt-tutorial.js', "'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),", "'characters', { kind: 'heroes', atLeast: 2 },", 'TO-14'],
+  ['in town a window never lets the quiet card show (TO-13)', 'src/shell/coach-rest.js', 'if (was === undefined || was === now || !r', 'if (true || !r', 'TO-13'],
+  ['a window lets the quiet card show in a hunt too (TO-13)', 'src/shell/coach-rest.js', " || (h && h.huntId && !h.ended)) return false;", ') return false;', 'TO-13'],
+  ['Chat opened lets the quiet card show (TO-13)', 'src/shell/coach-rest.js', "const now = wm.openIds().filter((id) => !beside.has(id)).sort().join(',')", "const now = wm.openIds().sort().join(',')", 'TO-13'],
+  ['the shell never tells the coach a window moved (TO-13)', 'src/shell/shell.js', 'function onWm() { noteCoachWindows(ctx);', 'function onWm() {', 'TO-13'],
 ];
 
 async function main() {

@@ -25,8 +25,14 @@
 //   fadeMs   a line that only says what happened leaves by itself after this long (the panel 2026-10-31: Tamsin's
 //            payment was still over the hunt an hour later); one that asks for an answer has none. Faded,
 //            closed or lost to a reload, a line of any kind has been told and never comes back (src/shell/alerts.js)
+//   replaces a hero's next line of this kind takes the place of its last one (the talent line, src/shell/alerts.js fire)
 // ════════════════════════════════════════════════════════════════════════
 
+/** One kind's row: the five words every kind has, and the optional fields above only where a kind has them.
+ * @typedef {Readonly<{id: string, label: string, glyph: string, action: string, button: string,
+ *   decline?: string, share?: string, merge?: string, fadeMs?: number, replaces?: boolean}>} AlertKind */
+
+/** @type {readonly AlertKind[]} */
 export const ALERT_KINDS = Object.freeze([
   /* share: a second button that makes the find's card (src/shell/share-card.js), a PNG the player copies or saves. */
   Object.freeze({ id: 'rare', label: 'Rare drops', glyph: 'uiGem', action: 'bag', button: 'Open your inventory', share: 'Share' }),

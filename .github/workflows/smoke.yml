@@ -2473,6 +2473,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/guard-hygiene.mjs
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boot-path-merge.mjs
+      - name: Boot path ceilings - two lanes' raises merge without a conflict, and the merged ceiling still bites
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boot-path-merge.mjs
+          node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
+
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 47: the full sweep measured 23.5 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + Inner Flame 236 s and Trait piece verbs 184 s from db-replay (47486391292), the first
   # building the chain cold (~3.1 min): 7.9 (its slowest of 47475933443, 47485177151, 47486391292) + 3.1 + 7.0 = 18.0 min; x2 = 36, under 47.

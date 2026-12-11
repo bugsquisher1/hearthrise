@@ -1,0 +1,517 @@
+{
+ "calls": {
+  "stoker-attack-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c6906da5-a1c4-4237-a471-0934504ec613"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 487
+  },
+  "bone_wall-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a70bff2c-d80f-475e-b5cc-1eea6d493f10"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 488
+  },
+  "vault_leech-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "bee2fd82-e833-4072-9c8d-5599cfd29bcc"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 495
+  },
+  "vault_leech-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d3b9240f-1112-4674-9e13-34e5a788d1e1"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 484
+  },
+  "lurcher-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9e1e378f-b5fe-4f10-a472-f57e8f326fac"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 488
+  },
+  "keeper_dunn-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "99d69c33-ed42-49c8-9a38-47bb89b7e345"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 493
+  },
+  "lurcher-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8feae5b9-4ea5-4611-b64a-d50ecaef66d6"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 484
+  },
+  "kobold_tosher-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "28c5eec2-2146-4c3f-99c8-af29ea527600"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 488
+  },
+  "bone_wall-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4e37d5ab-3726-464b-ba7e-fb8bcd17ffc2"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 493
+  },
+  "stoker-attack-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8cdcdee3-bd72-4c11-bdfa-233b9e11ee3c"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 484
+  },
+  "keeper_dunn-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "793ddfb7-b706-4a6b-89e3-22dd9366f081"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 488
+  },
+  "kobold_tosher-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "29b72680-47c2-4921-be8c-1af1ae5ad9db"
+    ]
+   ],
+   "balance_before": 496,
+   "balance_after_submit": 496,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 488
+  },
+  "outfit_druid-attack-south-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "07ff9969-c471-4e62-a548-c0eba862a599"
+    ]
+   ],
+   "balance_before": 495,
+   "balance_after_submit": 495,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 480
+  },
+  "outfit_druid-attack-south-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d041c6aa-837a-46e3-aa8c-51a41621e866"
+    ]
+   ],
+   "balance_before": 493,
+   "balance_after_submit": 492,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 483
+  },
+  "outfit_sweeps_coat-attack-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "41eeefeb-2f90-4552-ac7a-89821f083f45"
+    ]
+   ],
+   "balance_before": 493,
+   "balance_after_submit": 492,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 481
+  },
+  "outfit_sweeps_coat-attack-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4e617352-2565-4d15-8197-fb1ce32c56b3"
+    ]
+   ],
+   "balance_before": 488,
+   "balance_after_submit": 488,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 481
+  },
+  "lord_krell-hit-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f6e325cd-1860-41a9-986c-c0360ac96299"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 476
+  },
+  "lord_krell-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "24d01b68-32da-4dd8-bf4d-daba997b44b1"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 469
+  },
+  "lord_krell-hit-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "dcd48e7c-6d2b-4074-a6f9-45ab1489ad71"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 476
+  },
+  "lord_krell-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c2abe15b-0a8e-4052-a515-78ffc635b9fc"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 476
+  },
+  "lord_krell-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9a81b9ec-4743-4705-9489-a100daa62bd4"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 468
+  },
+  "lord_krell-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d01fbb74-fe2b-4576-b76c-e750200e2c23"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 471
+  },
+  "lord_krell-hit-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1829c911-ba41-407f-b888-dd7466ba3076"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 471
+  },
+  "lord_krell-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "dc04b8c9-31ed-4b12-9647-49151531e575"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 471
+  },
+  "lord_krell-hit-south-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6c0cdfd1-e30d-4bb6-b4e1-96cf322cfd33"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 471
+  },
+  "lord_krell-hit-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "499919db-e2b1-43f1-908b-cd530d894f25"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 476
+  },
+  "lord_krell-hit-south-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a3281112-0334-4cef-b98f-d674cb1526ba"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 469
+  },
+  "lord_krell-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "fab8e77b-9902-4e0c-b8fb-7607faea0cb1"
+    ]
+   ],
+   "balance_before": 480,
+   "balance_after_submit": 480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 471
+  },
+  "lord_krell-hit-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cda0c20e-4801-4f0e-b4bd-229107f1dd00"
+    ]
+   ],
+   "balance_before": 476,
+   "balance_after_submit": 475,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 466
+  },
+  "lord_krell-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c63e262d-ff10-4601-9c3e-934a957f293e"
+    ]
+   ],
+   "balance_before": 476,
+   "balance_after_submit": 475,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 465
+  },
+  "lord_krell-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "539b0e78-c173-424c-879e-de7556416510"
+    ]
+   ],
+   "balance_before": 476,
+   "balance_after_submit": 474,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 464
+  },
+  "lord_krell-hit-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7f37235f-6f65-44a0-9a1b-e67eb153bf38"
+    ]
+   ],
+   "balance_before": 475,
+   "balance_after_submit": 474,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 467
+  }
+ },
+ "balance_after_all": 464
+}

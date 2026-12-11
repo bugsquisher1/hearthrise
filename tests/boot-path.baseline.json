@@ -2182,6 +2182,14 @@
         "rounds": 3,
         "on": "2026-12-11",
         "why": "hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 801408,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "art-gen-1210b decals (+0.2 KB)"
       }
     ]
   }

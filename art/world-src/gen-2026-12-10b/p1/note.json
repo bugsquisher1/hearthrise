@@ -1,0 +1,92 @@
+{
+ "calls": {
+  "p1-tower": {
+   "slots_n": 64,
+   "job": "5e2f77b3-6ba0-4c5c-9f52-afd9ba4ee857",
+   "object": "a8b11bd6-8c61-4946-b2b5-5340aa45c047",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "tower_dropped_brush",
+    "tower_soot_prints",
+    "tower_cinder_bucket",
+    "tower_broken_ladder",
+    "tower_sweep_cap"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 464,
+   "balance_after_submit": 464,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "p1-hold": {
+   "slots_n": 64,
+   "job": "951da91f-d45f-4037-850e-9d2e5962c326",
+   "object": "29136438-4d18-4e6c-ad1c-fa8d2d41c7ff",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "kh_dice_cup",
+    "kh_dropped_helm",
+    "kh_broken_crossbow",
+    "kh_key_ring",
+    "kh_spilled_wine"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 464,
+   "balance_after_submit": 464,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "p1-pyre": {
+   "slots_n": 64,
+   "job": "e47d7b2c-6670-408b-8497-dafa8ca6e75a",
+   "object": "2905b3f7-a122-418c-9dc4-51b54bf1da90",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "pf_ash_ring",
+    "pf_spent_torch",
+    "pf_scorched_shield",
+    "pf_oil_jar",
+    "pf_crawl_marks"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 464,
+   "balance_after_submit": 464,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "p1-ford": {
+   "slots_n": 64,
+   "job": "681c9e2e-26a0-4af4-8369-4e5647eef57b",
+   "object": "dfebdcb0-423a-4750-b278-7f8422e84e0c",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-reeds.png"
+   ],
+   "ids": [
+    "hf_tally_sticks",
+    "hf_river_net",
+    "hf_soaked_boots",
+    "hf_toll_bell"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 464,
+   "balance_after_submit": 464,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 404
+}

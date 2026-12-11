@@ -1,0 +1,30 @@
+{ "description": "a single small flat map prop lying on the ground for a top-down pixel art game hunting ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted dark colours, transparent background, nothing else appears in the frame",
+  "groups": {
+    "p1-tower": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "tower_dropped_brush": "a sweep's long chimney brush lying flat on stone, its round black bristle head worn, soot smudged around it",
+      "tower_soot_prints": "a short trail of small black sooty boot prints on pale stone",
+      "tower_cinder_bucket": "a dented iron bucket tipped over flat, a few orange cinders and grey ash spilled out of it",
+      "tower_broken_ladder": "a short broken wooden ladder lying flat, two rungs snapped, one end charred black",
+      "tower_sweep_cap": "a flat cloth cap black with soot lying on stone beside a small coil of rope"
+    } },
+    "p1-hold": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "kh_dice_cup": "a leather dice cup tipped over flat, three bone dice and a few copper coins spilled on stone",
+      "kh_dropped_helm": "a dented iron guard helmet lying on its side on stone, a short red cloth plume",
+      "kh_broken_crossbow": "a snapped wooden crossbow lying flat, its string cut, two bolts beside it",
+      "kh_key_ring": "a large iron ring of old keys dropped flat on stone",
+      "kh_spilled_wine": "a tipped over clay wine jug lying flat, a dark red wine puddle spreading from its mouth"
+    } },
+    "p1-pyre": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "pf_ash_ring": "a flat ring of grey ash and blackened stones where a body was burned, a charred bone in the middle",
+      "pf_spent_torch": "a burnt out wooden torch lying flat on the ground, its head black",
+      "pf_scorched_shield": "a round wooden soldier's shield lying flat, half burned black, a faded blue band across it",
+      "pf_oil_jar": "a broken clay oil jar lying flat, dark lamp oil spilled out in a shiny puddle",
+      "pf_crawl_marks": "dragging finger marks and handprints scraped through grey ash on the ground"
+    } },
+    "p1-ford": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-reeds.png"], "items": {
+      "hf_tally_sticks": "a bundle of notched wooden tally sticks tied with string lying flat on muddy ground",
+      "hf_river_net": "a torn fishing net lying flat in a heap, tangled with green river weed",
+      "hf_soaked_boots": "a pair of soldier's leather boots lying flat in a shallow muddy puddle",
+      "hf_toll_bell": "a small brass hand bell lying on its side on muddy ground, its wooden handle cracked"
+    } }
+  } }

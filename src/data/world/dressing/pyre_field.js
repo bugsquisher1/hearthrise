@@ -15,4 +15,7 @@ export default Object.freeze([
   { id: 'pf_dropped_censer', near: { id: 'pf_great_pyre', r: 6 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 21 },
   { id: 'pf_burnt_roll', near: { id: 'pf_great_pyre', r: 8 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 22 },
   { id: 'pf_charred_boots', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 23 },
+  /* the burning (lane/art-gen-1210b): ash rings where bodies burned, the priests' spent torches and oil, a scorched shield, marks where the dead crawled out */
+  { ids: ['pf_ash_ring', 'pf_crawl_marks'], where: 'open', clusters: 4, per: [2, 2], spread: 2, gap: 8, seed: 31 },
+  { ids: ['pf_spent_torch', 'pf_oil_jar', 'pf_scorched_shield'], where: 'floor', clusters: 3, per: [2, 3], spread: 2, gap: 9, seed: 32 },
 ]);

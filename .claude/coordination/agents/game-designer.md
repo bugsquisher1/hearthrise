@@ -9,6 +9,7 @@ _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md
 - A kill-keyed Signature (the Hall Fire Wand's burst) is the plain base in a boss room: measure a named weapon against a Tower one on its home ground AND in its hall before ruling "both good".
 - The Lab pool holds jobs while the PC is over 85% CPU. On a shared PC pass `cpuMax: 100` or a 2 h run takes all afternoon.
 - A switch's label names what it answers in the words the screen already uses for those ends ("Out of stamina or supplies"), never a hero's act ("If one runs out" reads as running off).
+- Before ruling a new party-wide press, read the scope the existing ones use: Bring all, Carry on and Hunt again, all four act on the account's own heroes, and `regear` already leaves many, waits for home and starts once. The new press is that scope and that machinery, not a new authority over other players.
 
 ## 2026-12-10 lane/d-tower-chests (Tower chest weapons carry a Trait)
 - Before calling a +skill an upgrade, read where it lands: on a scale ground `combat.js` reads it for accuracy only, the amount is the step pipeline's. That is why the 11-16 "+0.1 to 3.1%" never showed on the redesign's grounds.

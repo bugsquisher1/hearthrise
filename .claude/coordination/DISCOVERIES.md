@@ -4329,7 +4329,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   hunts The Sewer, Hunts window, Wickstead: "Enter with party" is off ("Party still hunting The Sewer"); a Risk change waits ("Risk saved:
   Bold (from next hunt)"). Moving four heroes took four tab switches and four Leave presses each time (Sewer to Wickstead, Careful to
   Bold in Coppercap, Bold back home). The end card already has "Hunt again, all four"; a party move or a "Leave, all four" is the same
-  press the other way.
+  press the other way. **RULED 2026-12-11 (game-designer, lane/d-tower-dials): PRIORITY_BOARD 2026-12-11 item 4, briefed for its own lanes.**
 - **2026-12-11 qa-engineer (lane/qa-late-1211): small reads, P4.** (a) Floats draw over name plates (owner: art-director, scene.js):
   in a four-hero Coppercap fight at 3x, "16" covered the H of "Hollis" and "Power Strike" with "15" covered "Corin"; the floats
   themselves did not touch. (b) The Tower Chest tab reads "Bronze · Held: 1" (this hero's) beside "Keys held 4 / 120" (all four

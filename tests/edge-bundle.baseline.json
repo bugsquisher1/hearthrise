@@ -1008,6 +1008,11 @@
         "bytes": 3764490,
         "on": "2026-12-10",
         "why": "lane/solid-props: a frozen peer's rolls include each boss wave's adds (hunt-settle.js kindsOf), so the browser lands a peer's blow on an add as the server does"
+      },
+      {
+        "bytes": 3767543,
+        "on": "2026-12-11",
+        "why": "lane/d-tower-chests: the 28 Tower weapons' fixed Traits (src/data/traits.js fixedOn, the server's hr_piece_fixed) and gear-steps.js fixedTraitsOf, plus the corrected Tower key and weapon comments in chests.js and tower-weapons.js (+3,053 B)"
       }
     ]
   }

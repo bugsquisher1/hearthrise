@@ -4343,8 +4343,9 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): the Work sheet on a phone, still open.** P3, owner: art-director (work.css) with the game-designer
   for which line gives way. (a) 667x375: the category strip cuts "Crafting" and hides "Runes" past the sheet's edge with no scroll cue
   (overflow-x auto, scrollbar none). (b) Every phone size, after a first job: the idle day line holds the work left and the last job side
-  by side, each cut ("Town work left today: …" and "Last job: 2,044 Turnips in Storage …"), so the hours left are lost. (c) 922x423 in a
-  hunt (the sheet ends above the bar, 274 px): the list keeps a 17 px sliver; nothing can start there, but nothing can be browsed either.
+  by side, each cut ("Town work left today: …" and "Last job: 2,044 Turnips in Storage …"), so the hours left are lost. (c) In a hunt the sheet
+  ends above the bar: at 922x423 (274 px) the list keeps a 17 px sliver, at 812x375 (226 px) none and the card is cut under its quote;
+  nothing can start there ("Leave the hunt first" reads), but nothing can be browsed either.
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): a recruit's tally card offers Take while the asked heroes hunt, and the refusal is silent.**
   P3, owner: lane/tally-own-take (tally-asks.js and the ask SQL). Repro (922x423): a party of four hunts The Sewer; view the leader, Leave;
   Tamsin's tally, Take Gray Wolf Pups; Hunts, Rejoin. The card reads "Wrenna took Gray Wolf Pups… Should Fenn, Liss and Tobin take it too?

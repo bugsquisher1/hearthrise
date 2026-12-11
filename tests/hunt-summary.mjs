@@ -958,6 +958,15 @@ async function runTests(M) {
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
       'Brenna: Meadowbrook Thicket outgrown · 3 recruits ready (Level 8) · Sewer: party recommended', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
+    /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: a lone hero's Go on alone opened Hunts on the Thicket, and Tamsin's
+       wolves, Sell and Bless never had a turn): its press is "Go", a walk through town, never a link straight to Hunts; the plain Next ground
+       row is still the Show link. Pressed, it closes into town while the coach holds a town card, and opens Hunts only on the ground's own Enter */
+    const alone = p3.steps.find((s) => s.id === 'ground'), plain = partyCard(null).steps.find((s) => s.id === 'ground');
+    eq([alone.verb, alone.town, plain.verb, !!plain.town], ['Go', true, 'Show', false], 'Go on alone walks through town, Next ground is a Show');
+    const tut = await import(pathToFileURL(join(M.ROOT, 'src/data/hunt-tutorial.js')).href);
+    const cardOf = (id) => tut.HUNT_TUTORIAL.find((r) => r.id === id);
+    eq(['tamsins_task', 'sell_loot', 'into_the_thicket'].map((id) => TN.aloneWay(cardOf(id))).concat(TN.aloneWay(null)), ['town', 'town', 'hunts', 'hunts'],
+      'a town card (Tamsin\'s wolves, Sell junk) keeps the hero in town; the Thicket\'s Enter, or no card, opens Hunts');
     /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
@@ -1397,6 +1406,9 @@ const MUTANTS = [
   { test: 'T6', file: MODEL, from: "  if (summary.reason === 'outgrown') return null;\n", to: '' },
   { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });", to: '' },
   { test: 'T6', file: HLIST, from: '!(advice.row.band[0] > was.band[0])) return null;', to: 'false) return null;' },
+  /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
+  { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
+  { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
   { test: 'T5', file: NEXT, from: "if (!d || !d.hasHome || ", to: "if (!d || " },

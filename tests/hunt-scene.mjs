@@ -538,16 +538,14 @@ async function rules(M) {
     ok('SC-9', ids.size === 1 && ids.has('outfit_druid'), 'the viewed hero chose the druid outfit but was drawn as ' + JSON.stringify(Array.from(ids)));
   }
 
-  { // SC-10: standing between swings, the hero keeps facing what it swung at. Read where it STANDS (13,9): its diagonal step
-    // rolls at its own pace (SC-25) to about S0 + 470, and the swing it throws on the way faces the rat as it then lies (SC-27)
+  { // SC-10: standing between swings, the hero keeps facing what it swung at
     const clock = { t: C0 };
     const cs = session(M, clock, [envelope(7, S0)]);
     await cs.load();
     const v = viewer(M, cs);
     const seen = new Set();
-    let stood = 0;
-    for (let s = S0 + 150; s <= S0 + 2500; s += 50) { const h = unitOf(v.at(at(s)), 1); if (h && h.x === 13 && h.y === 9) { stood++; seen.add(h.dir + '/' + h.diag); } }
-    ok('SC-10', stood >= 30 && seen.size === 1 && seen.has('e/null'), 'the tank stood by the rat it struck (east) ' + stood + ' frames but turned ' + JSON.stringify(Array.from(seen)));
+    for (let s = S0 + 150; s <= S0 + 2500; s += 50) { const h = unitOf(v.at(at(s)), 1); if (h && h.anim !== 'walk') seen.add(h.dir + '/' + h.diag); }
+    ok('SC-10', seen.size === 1 && seen.has('e/null'), 'the tank stood by the rat it struck (east) but turned ' + JSON.stringify(Array.from(seen)));
   }
 
   { // SC-18: the tank kills the rat east of it (14,9) at S0 + 300, walks SW then W to 11,10 (there by S0 + 1312), and the
@@ -1130,6 +1128,7 @@ const MUTANTS = [
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
+  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;', 'ox = p.x, oy = p.y;'],
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
   ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
   ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],

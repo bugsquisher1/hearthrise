@@ -64,9 +64,9 @@ export const MUTANTS = {
   no_ask: { arm: 'TP-1', why: 'a take asks nobody in the party',
     db: ['public.hr_tally_accept(integer,text,text,uuid)', '  perform public.hr_tally_ask_party(v_uid, p_slot, p_task);\n', ''] },
   follow_ignored: { arm: 'TP-2', why: 'the auto-accept setting is never read: a follower is only asked',
-    db: ['public.hr_tally_ask_party(uuid,integer,text)', 'f.leader_choices) then', 'f.leader_choices and false) then'] },
+    db: ['public.hr_tally_ask_party(uuid,integer,text)', 'f.leader_choices)) then', 'f.leader_choices and false)) then'] },
   follow_anyone: { arm: 'TP-4', why: 'a follower takes any party member\'s task, not only the leader\'s',
-    db: ['public.hr_tally_ask_party(uuid,integer,text)', 'if v_is_lead and exists', 'if exists'] },
+    db: ['public.hr_tally_ask_party(uuid,integer,text)', 'or (v_is_lead and exists', 'or (exists'] },
   /* (since 1182-tally-decline-remembered.sql No thanks keeps the row as a tombstone: the defect is a No that marks nothing) */
   decline_keeps: { arm: 'TP-3', why: 'No thanks leaves the card standing',
     db: ['public.hr_tally_ask_answer(integer,uuid,boolean,uuid)', "    update public.hero_tally_asks set declined_at = now() where id = p_ask;\n    v_r := jsonb_build_object('ok', true, 'task', v_a.task_id, 'declined', true);",

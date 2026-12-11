@@ -57,14 +57,14 @@ import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
 import { idleFrame, facingOf, aimSide, guardPose } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
-import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
+import { MONSTERS } from '../data/monsters.js';
 import { createSpellMarks } from './spell-marks.js';
 import { ownerAlpha, ownerOf } from './fx-prefs.js';
-import { createClipHook, struckBy, isSkill } from './clip-hook.js';
+import { createClipHook, struckBy } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
-import { aimsOf, weightOf, chipsOf, spin, deathFx, kickOf } from './combat-juice.js';
+import { aimsOf, weightOf, chipsOf, spin, deathFx, kickOf, boltOf, hitFxOf, fallMs, fxLife } from './combat-juice.js';
 import { liveScenes } from './live-scene.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
@@ -141,19 +141,7 @@ export function createHuntScene(o) {
   };
   const glowOf = (u) => { const m = read.heroes.get(u), who = m ? read.people.get(m.seat) : null; return u === read.viewed ? read.glow : who ? who.glow : null; };   // a weapon glow, as the colors
   const unnamed = new Set();
-  /* A death clip's length (its south frames at its fps), 0 without one. */
-  const fallMsOf = (id) => {
-    const c = id && book.sprite(id) && book.sprite(id).anims && book.sprite(id).anims.death;
-    return c && c.fps ? Math.round((book.frames(id, 'death', 's') * 1000) / c.fps) : 0;
-  };
-  /* How long a one-shot effect plays (its frames at its fps); a loop shows for its row's lifeMs. */
-  function lifeOf(id, lifeMs) {
-    const s = book.sprite(id);
-    const clip = s.anims && s.anims.play;
-    if (!clip || !clip.fps) return lifeMs || 500;
-    if (clip.loop) return lifeMs || 1000;
-    return Math.round((book.frames(id, 'play', 's') * 1000) / clip.fps);
-  }
+  const fallMsOf = (id) => fallMs(book, id), lifeOf = (id, lifeMs) => fxLife(book, id, lifeMs);
   /* `on`: the unit whose art height the lift is a fraction of; `by`: whose effect it is (its owner's slider dims it), none for a reward. */
   function addFx(id, start, place, lift, lifeMs, on, by) {
     if (!id) return;
@@ -183,14 +171,10 @@ export function createHuntScene(o) {
     const role = roleOf(ev.u);
     /* What flies before the hit lands: the ability's own row (null: it strikes where it stands), else the role's bolt. */
     const a = fixed(ev.u, start), b = fixed(ev.t, start);
-    /* a monster that shoots or casts (its row's role, or a row `range`) throws its shot when it strikes from past the next tile */
-    const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
     const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
-    const shot = row && far ? PROJECTILE.kind[kindOf(ev.u)] || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
     /* the viewed hero's own worn weapon and ammo (scene-read.js worn): its arrow by tier, its plain blow's spark by weapon */
     const worn = ev.u === read.viewed && read.worn ? read.worn : null;
-    const roleBolt = PROJECTILE.role[role] ? (worn && PROJECTILE.ammo[worn.ammo]) || PROJECTILE.role[role] : null;
-    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;
+    const bolt = boltOf(ev, role, kindOf(ev.u), far, worn);
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
@@ -198,11 +182,7 @@ export function createHuntScene(o) {
     const st = flies && a && b && isHero(ev.u) ? STANCE[spriteOf(ev.u)] : null;
     const mz = st && st.aim && st.muzzle ? st.muzzle[aimSide(st.aim, b.x - a.x, b.y - a.y, aimed.get(ev.u))] : null;
     if (flies && a && b) addFx(bolt, start, { x: a.x + (mz ? mz[0] : 0), y: a.y, tx: b.x, ty: b.y }, mz ? mz[1] : PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
-    /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
-    const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
-    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
-      || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
-    addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
+    addFx(hitFxOf(ev, role, isBoss(ev.u), worn), land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
     /* the viewed hero's target: a ring under the monster its blow lands on, set again on a new target or once half spent (TARGET_FX) */
     if (worn && !ev.dot && !isHero(ev.t) && (marked.t !== ev.t || land > marked.at + TARGET_FX.lifeMs / 2)) {
       marked = { t: ev.t, at: land };

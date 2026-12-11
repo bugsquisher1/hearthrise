@@ -13,7 +13,9 @@
 //   kickOf    the World's jolt at an instant (SCREEN_KICK) from the heavy blows on or by the viewed hero: whole art px
 // Nothing here writes engine state or reads a client value another player could see.
 // ════════════════════════════════════════════════════════════════════════
-import { HIT_WEIGHT, IMPACT_CHIPS, PROJECTILE, DEATH_FX, SCREEN_KICK } from '../data/hunt-vfx.js';
+import { HIT_WEIGHT, IMPACT_CHIPS, PROJECTILE, DEATH_FX, SCREEN_KICK, HIT_FX } from '../data/hunt-vfx.js';
+import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
+import { isSkill } from './clip-hook.js';
 
 /**
  * @param {{unit: number, x: number, y: number, under?: boolean}[]} drawn  the units this frame draws (the viewed hero among them)
@@ -84,4 +86,37 @@ export function kickOf(kicks, now) {
   if (!best) return { x: 0, y: 0 };
   const q = SCREEN_KICK.steps[Math.floor((now - from) / SCREEN_KICK.stepMs) % SCREEN_KICK.steps.length];
   return { x: q[0] * best, y: q[1] * best };
+}
+
+/** What flies before a blow lands (scene.js hit): the ability's own row (null: it strikes where it stands), else the role's bolt (the
+    viewed hero's worn ammo by tier), else a monster's shot when it strikes from past the next tile (its kind's, its row role's, or a
+    ranged row's). */
+export function boltOf(ev, role, kind, far, worn) {
+  if (Object.hasOwn(PROJECTILE.ability, ev.ability)) return PROJECTILE.ability[ev.ability];
+  if (PROJECTILE.role[role]) return (worn && PROJECTILE.ammo[worn.ammo]) || PROJECTILE.role[role];
+  const row = role === 'monster' ? MONSTERS[kind] : null;
+  return (row && far ? PROJECTILE.kind[kind] || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null) || null;
+}
+
+/** The spark a blow lands with: its ability's, a boss's, its element's, a skill blow's role trail (HIT_FX.skill), else (no dot) the
+    crit's, the viewed hero's worn weapon's or the role's plain one. */
+export function hitFxOf(ev, role, boss, worn) {
+  const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
+  return HIT_FX.ability[ev.ability] || (!ev.dot && boss ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
+    || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
+}
+
+/** A death clip's length (its south frames at its fps), 0 without one. */
+export function fallMs(book, id) {
+  const c = id && book.sprite(id) && book.sprite(id).anims && book.sprite(id).anims.death;
+  return c && c.fps ? Math.round((book.frames(id, 'death', 's') * 1000) / c.fps) : 0;
+}
+
+/** How long a one-shot effect plays (its frames at its fps); a loop shows for its row's lifeMs. */
+export function fxLife(book, id, lifeMs) {
+  const s = book.sprite(id);
+  const clip = s.anims && s.anims.play;
+  if (!clip || !clip.fps) return lifeMs || 500;
+  if (clip.loop) return lifeMs || 1000;
+  return Math.round((book.frames(id, 'play', 's') * 1000) / clip.fps);
 }

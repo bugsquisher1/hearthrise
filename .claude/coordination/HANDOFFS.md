@@ -1505,3 +1505,7 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Ruling (a): keep it. A prop blocks a step, not a shot.** How it plays: heroes and monsters walk round the barn, the fence and the cart, and an arrow or a spell still flies past a barrel. Sight-blocking buildings would add line-of-sight stalls for every ranged hero and no decision.
 - **Ruling (b) fixed:** the called Warrens' diggers move from rock (4,26) and (4,36) to floor (5,26) and (5,36).
 - engine-parity re-pinned (glade-1-kite moved: two Glade props moved).
+
+## 2026-12-11 · OPEN (art-director -> asset-director, `lane/swing-latch`) · two hero attack clips miss one diagonal
+- `heroes/outfit_berserker` attack has no `sw` facing and `heroes/outfit_dawnward` attack has no `se` (every other hero one-shot has all 8 or the 4 cardinals). A foe in that octant is struck on the nearest facing the clip has (clip-hook.js reach 1), 45 degrees off it. Seen in the pane: 1 of 113 berserker swings in the Thicket started one step off its foe.
+- Ask: draw the missing facing from the clip's own frames (no mirroring, ART_DIRECTION), then let anim-audit read it. No code change needed; clipFacing picks it up from the manifest.

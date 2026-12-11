@@ -4289,3 +4289,4 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   667x340 Market is not the empty one"; alone exit 0. Cause: tests/alpha-windows-frame.mjs opens the Market, sleeps a fixed 400 ms,
   then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
   instead of the fixed sleep, then run the CLIPPED read.
+- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).

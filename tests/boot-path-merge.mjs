@@ -82,7 +82,7 @@ function gitIn(dir) {
 }
 
 /** Plays three branches off one base through `shape` and `attrs`; the problems, MERGE-n first. */
-export function play({ shape = real(), attrs = ATTRS } = {}) {
+function play({ shape = real(), attrs = ATTRS } = {}) {
   const out = [], top = mkdtempSync(join(tmpdir(), 'hr-boot-merge-')), dir = join(top, 'repo');
   mkdirSync(join(dir, 'tests'), { recursive: true });
   try {

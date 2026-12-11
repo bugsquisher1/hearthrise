@@ -45,6 +45,13 @@
 //           tests/boot-path.baseline.jsonl (346 modules on 10-31 became 616 by 11-19 and nothing watched). A ceiling goes up
 //           only with --boot-path-raise "<what grew and why>"; a cut of more than BOOT_SLACK is red until
 //           --boot-path-write locks it in. Only the default delivery is judged. Images and fonts (loaded on use) are not counted.
+//           Two lanes' raises merge without a conflict: THE MERGE RULE below.
+//   SITE-11 THE DELIVERY IS FAITHFUL: no module minifies differently at the publish target than at esnext (syntax the target
+//           would lower or drop); every minified module keeps every relative specifier it had; every `new URL('….js',
+//           import.meta.url)` load in the source is a bundle entry or a listed runtime file (RUNTIME_MODULES / RUNTIME_FILES),
+//           and every row there is still loaded so; every import of the served graph resolves to a served file; every stylesheet
+//           is served minified (no comment, no line break) with its source's rules, every one in the source's order (site-delivery
+//           cssRules: a rule dropped, merged or moved, a selector or a condition rewritten, a declaration lost is red).
 //
 // THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
 // ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
@@ -56,24 +63,20 @@
 //      merges this file with merge=union, which keeps both sides' new lines, and under union an edit beside the tail keeps BOTH
 //      versions of the line. One id seen twice counts once when the lines are the same text (a cherry-picked raise) and is red
 //      when they differ (a hand edit); a line the tool would not write is red.
-//   2. A raise moves only the dimensions OVER their ceiling, a write only those UNDER it: a lane claims its own growth and locks in
-//      its own cut, never a cut already on its base, which a lane beside it could lock in again (twice the cut, red on the merge).
+//   2. A raise moves only the dimensions OVER their ceiling: a lane claims its own growth and never locks in a cut already on its
+//      base, which a lane beside it could lock in again (twice the cut, red on the merge). A write lowers every dimension UNDER it.
 //   3. Both land at the measure plus BOOT_ROOM (64 bytes gzip, none on the counts). Two lanes' code merged does not compress to
-//      exactly the sum of their growths: three real merges of 12-09 and 12-10 (a68267d21d, e067adfe25, 385134b9c6; both stages) came
-//      out -7 to +4 bytes off their sum (a chunk both edited, the hashed chunk names its importers carry). The room is that error's margin, and it is the only growth a lane makes
-//      after a raise without one; it sits far inside BOOT_SLACK, the room a cut already leaves. The check is unchanged: a byte over
-//      the ceiling is red, and 1 KB of growth no lane raised for is red on the merged tree (tests/boot-path-merge.mjs proves both).
-//   4. What can still need the tool on a merged tree, as a red and never a conflict: two lanes that both raised over a base sitting
-//      more than 2 x BOOT_ROOM under its ceiling (a cut nobody locked in, which each lane's raise spent), and two lanes that each
-//      added a round of requests the merge shares (rounds take the larger, lines add). Run --boot-path-raise or --boot-path-write
-//      on the merge; it appends one more line.
+//      exactly the sum of their growths: three real merges of 12-09 and 12-10 (a68267d21d, e067adfe25, 385134b9c6; both stages)
+//      came out -7 to +4 bytes off their sum (a chunk both edited, the hashed chunk names its importers carry). The room is that
+//      error's margin, and the only growth a lane makes after a raise without one; it sits far inside BOOT_SLACK, the room a cut
+//      already leaves. The check is unchanged: a byte over the ceiling is red, and 1 KB of growth no lane raised for is red on the
+//      merged tree (tests/boot-path-merge.mjs proves both through a real git merge).
+//   4. What can still need the tool on a merged tree, as a red and never a conflict: two lanes that both moved a dimension over a
+//      base sitting under its ceiling by more than their rooms (a cut nobody locked in, which each lane's line spends again: two
+//      raises over 2 x BOOT_ROOM of gzip, or two writes over a module or file of headroom), and two lanes that each added a round
+//      of requests the merge shares (rounds take the larger, lines add). Run --boot-path-raise or --boot-path-write on the merge;
+//      it appends one more line.
 //   A lane branched before 12-10 that raised the old .json: take the set's deletion of it and run --boot-path-raise on the merge.
-//   SITE-11 THE DELIVERY IS FAITHFUL: no module minifies differently at the publish target than at esnext (syntax the target
-//           would lower or drop); every minified module keeps every relative specifier it had; every `new URL('….js',
-//           import.meta.url)` load in the source is a bundle entry or a listed runtime file (RUNTIME_MODULES / RUNTIME_FILES),
-//           and every row there is still loaded so; every import of the served graph resolves to a served file; every stylesheet
-//           is served minified (no comment, no line break) with its source's rules, every one in the source's order (site-delivery
-//           cssRules: a rule dropped, merged or moved, a selector or a condition rewritten, a declaration lost is red).
 //
 // No dotfile is published: a workflow deploy runs no Jekyll, so .nojekyll is not needed there (it stays in the
 // repository for a rollback to the branch source), and actions/upload-pages-artifact leaves dotfiles out.
@@ -621,8 +624,8 @@ function readCeilings(file = BOOT_BASELINE) { return existsSync(file) ? readFile
 
 /**
  * --boot-path-raise / --boot-path-write as one pure step: the move today's measure asks of `moves`, { stage: { dimension: change } },
- * or null when nothing moves. A raise moves each dimension over its ceiling (or never pinned), a write each one under it on a stage
- * already pinned (THE MERGE RULE 2); either lands at the measure plus `room` (THE MERGE RULE 3).
+ * or null when nothing moves. A raise moves each dimension over its ceiling (or never pinned), a write each one under it (or never
+ * pinned) on a stage already pinned (THE MERGE RULE 2); either lands at the measure plus `room` (THE MERGE RULE 3).
  */
 export function nextMove(moves, measured, how, room = BOOT_ROOM) {
   const ceilings = ceilingsOf(moves), move = {};
@@ -639,7 +642,7 @@ export function nextMove(moves, measured, how, room = BOOT_ROOM) {
 }
 
 /** One line of the ceilings file, as the tool writes it. */
-export const moveLine = ({ id, on, move, why }) => JSON.stringify({ id, on, move, why });
+const moveLine = ({ id, on, move, why }) => JSON.stringify({ id, on, move, why });
 
 /** A write's own reason: what it pinned for the first time, else the cut it locks in. */
 const writeWhy = (move, ceilings) => {
@@ -649,7 +652,7 @@ const writeWhy = (move, ceilings) => {
 };
 
 /** The notes the tool writes at the head of a new ceilings file. */
-export const CEILINGS_HEAD = Object.freeze([
+const CEILINGS_HEAD = Object.freeze([
   'The boot path\'s ceilings (tools/build-site.mjs SITE-10): the modules, files, gzip bytes and rounds of requests a player loads to the',
   'sign-in screen and to the first town, as the default delivery serves them. ONE MOVE PER LINE: {"id","on","move":{"<stage>":',
   '{"<dimension>":<signed change>}},"why"}. A stage\'s ceiling on a dimension is the SUM of every line\'s move on it.',
@@ -771,7 +774,7 @@ async function deliveryCases(plan, read, clean) {
      the solid-props merge's (385134b9c6: sign-in -2 and -2, town +153 and +2,034, the merge +4 bytes off the sum on both stages). */
   const base = pinLine(), raisedBy = (by, why) => lineOf(nextMove(fileOf(base), grownBy(by), 'raise'), why);
   const laneA = raisedBy({ 'sign-in': -2, town: 153 }, 'lane A: the tutorial ladder, +0.2 KB town'), laneB = raisedBy({ 'sign-in': -2, town: 2034 }, 'lane B: solid-prop blocks, +2.0 KB town');
-  const mergedTree = grownBy({ 'sign-in': -4 + 4, town: 153 + 2034 + 4 });
+  const mergedTree = grownBy({ 'sign-in': -2 - 2 + 4, town: 153 + 2034 + 4 });
   /* 1 KB and more of code the gzip cannot shrink (a 32-bit LCG's high bits, 64 symbols), for the ceiling the tool raised over the measure */
   let seed = 0x2545f491;
   const kbNoise = Array.from({ length: 2000 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-'[(seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 26]).join('');

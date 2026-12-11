@@ -988,7 +988,7 @@ label.st-line { cursor: pointer; }
   /* Thumb-sized: the bar's buttons, the analyzer's tabs and its close (QA 10-24: 30 px). */
   .ha-tab, .ht-bar .hh-tool { min-height: 40px; }
   /* THE ANALYZER ON A PHONE: stacked under the hunt bar (hud-widgets.js `below`, its top the bar's foot, about
-     111 px down), it ends above the action bar (at most 100 px tall, 2 px up, HS-22): 150 to 200 px of screen. So
+     111 px down), open it runs to the World's foot beside the action bar (overBar, PH-49): 210 to 260 px of screen. So
      it spends none on a title band: the tabs are its top row with the close beside them, Next level in (premium)
      and the hero / party switch share the second, and the numbers scroll under them. The head, the body and the
      main box lend their children to the panel's own grid (display: contents); the desktop panel is unchanged. */
@@ -1031,7 +1031,7 @@ label.st-line { cursor: pointer; }
   .ha-analyzer .ha-then { grid-area: 3 / 1 / 4 / -1; margin: 0; text-align: left; }
   /* ...at least two of its rows (.ha-stats: a line and its 2 px gap) on the shortest phone (newcomer audit 2026-12-05, 750x342: the row's 1fr came to
      one row or none beside the tabs, the scope and the plan, and Details showed its head over almost no numbers). Two rows end on a whole row
-     where analyzer.js snapRows cuts it, and still clear the action bar there (played 750x342: the panel's foot at 238 px over the bar's 240). */
+     where analyzer.js snapRows cuts it (a floor: open, the column gives the list 96 px at 750x342, PH-49). */
   .ha-scroll { grid-area: 4 / 1 / 5 / -1; align-self: stretch; min-height: calc(2 * round(var(--t-micro) * 1.1, 1px) + 2px); }
   /* One-line rows set on a number, not the face's own "normal": Alegreya's 18 px lines cost the 844x390 list a whole row (80 px, PH-26). */
   .ha-analyzer :is(.ha-clocks, .ha-scroll) { line-height: round(var(--t-micro) * 1.1, 1px); }

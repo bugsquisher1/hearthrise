@@ -1025,9 +1025,14 @@
         "why": "set/v0.3.8 merge of lane/d-skill-dials onto lane/ring-dance: both raised hr-accrue on their own base; together +754 B over ring-dance's row = d-skill-dials' yard rate by skill (training.js TRAINING_RATE_PM, trainingXpPerHour, Defense 15%) on top of one claim a tile"
       },
       {
-        "bytes": 3771645,
+        "bytes": 3770525,
         "on": "2026-12-11",
-        "why": "lane/tower-weapon-keep, re-measured on set/v0.3.8 after d-skill-dials: src/core/upgrade-pick.js prices the Traits an item always carries (fixedTraitsOf through the danger.js door) worn and in the bag, so the company Start (company-wear.js) never strips a Tower weapon's Trait for fewer steps; +1,405 B of pick logic, no new file reached"
+        "why": "lane/next-reds-1211c: src/data/traits.js T names a Trait row's fields in its JSDoc (n, fixedOn, when, ...), so gear-steps.js fixedTraitsOf type-checks (TS2339 x3 on next) and a misspelled row field goes red (+285 B, a comment; no code moved)"
+      },
+      {
+        "bytes": 3771930,
+        "on": "2026-12-11",
+        "why": "lane/tower-weapon-keep on set/v0.3.8 after next-reds-1211c (+285 B): upgrade-pick.js prices an item's fixed Traits (fixedTraitsOf) worn and in the bag, so the company Start (company-wear.js) keeps a Tower weapon's Trait over a plain weapon of fewer steps; +1,405 B, no new file reached"
       }
     ]
   }

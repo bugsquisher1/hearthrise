@@ -4239,6 +4239,11 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   east, se now drawn), not from the tile the server struck from (13,9, due east). Fixed: a walking swing aims from its step's tile
   (timeline positionAt tx/ty). Left: scene.js reads the foe's bearing every frame, so a foe walking across an octant line turns the
   swing mid-clip. Latching a one-shot's facing at its window's start would end it; a look call, not taken in a reds lane.
+  FIXED 2026-12-11 (art-director, lane/swing-latch): the look call is ONE FACING A CLIP, read at the clip's EVENT, not its window's
+  start. A swing, cast or skill faces its foe where its blow lands, from the tile it struck from; a flinch keeps the facing it was
+  struck in (clip-hook.js H7 heldAt, scene.js S14). Latched at the window start, a rat stepping across the line during the wind-up
+  drew the strike frame 45 degrees off its own spark. Not latched: the knight's guard (a held stance; it keeps the shield on its foe
+  like an idle), walks and idles. Death was already latched (S6). SC-35 is red on the base in all three cases, 5 mutants.
 - **2026-12-11 systems-engineer: every shipped combatant now has a flinch within one 45 degree step of every facing.** P4, info. The
   recoil (clip-hook.js H2, ART_DIRECTION §11) plays for no shipped sprite and stays for new art. SC-15 proves it on a rat whose north
   three flinches are taken out (tests/hunt-scene.mjs withoutFlinch), so the rule holds whatever the atlas draws next.

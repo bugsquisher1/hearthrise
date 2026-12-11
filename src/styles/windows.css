@@ -911,10 +911,10 @@
   [data-hs-win="inventory"] .hw-doll { grid-column: 1; grid-row: 1 / span 4; }
   [data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { overflow-y: visible; }
   /* EQUIP UPGRADES OVER THE BAG (critic audit 2026-12-11, 750x342: the coach says "Bag, then Equip upgrades" and it stood at y 474, under the
-     whole grid): while it offers something it is the sheet's first row, over the doll and the bag. */
+     whole grid): while it offers something it is the bag column's first row, over the tabs, the doll beside it as ever. */
   [data-hs-win="inventory"] .hw-inv:has(.hw-upgrade.is-on) { grid-template-rows: auto auto auto auto 1fr; }
-  [data-hs-win="inventory"] .hw-inv:has(.hw-upgrade.is-on) .hw-doll { grid-row: 2 / span 4; }
-  [data-hs-win="inventory"] .hw-inv-side > .hw-upgrade { grid-row: 1; margin: 0 0 8px; }
+  [data-hs-win="inventory"] .hw-inv:has(.hw-upgrade.is-on) .hw-doll { grid-row: 1 / span 5; }
+  [data-hs-win="inventory"] .hw-inv-side > .hw-upgrade { grid-column: 2; grid-row: 1; margin: 0 0 8px; }
   [data-hs-win="inventory"] .hw-inv-foot > .hw-capacity { flex-basis: 100%; }
   /* ...and that foot sticks to the sheet's bottom edge (phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px screen, under
      the bag): the gold and Dispatch loot in reach as the sheet opens, the bag scrolling under them. In a hunt the sheet ends above the bar,

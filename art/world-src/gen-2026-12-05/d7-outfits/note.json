@@ -1597,5 +1597,11 @@
    "balance_after": 2472
   }
  },
- "balance_after_all": 2472
+ "balance_after_all": 2472,
+ "lane": "batch 7 B1: wardrobe SAMPLE, four hero outfit candidates from the game's own world as 8-facing pro-flash objects (6 gens each, style = the knight south still), then idle 8, walk 8 (8 frames), attack 8, hit 8, a dead pose (edit-image-pro-flash) and death x8 to it",
+ "read": {
+  "bodies": "all four read as heroes at the knight's size, consistent across 8 facings. harvest_reeve: straw hat, long coat, sickle (weak: its hat-and-coat silhouette is close to the wagonmaster); bargeman_oilskins: yellow oilskins, sou'wester, hook; grave_warden: grey hooded mantle, lit lantern pole, keys; copper_delver: copper cap and apron, pick (the copper mask reads as a cap at x1)",
+  "clips": "S and E read for idle, walk, attack, death, E for hit: see d7-import-list.json; other facings unread",
+  "verdict": "the sample reads well enough to justify the next four (Ford toll keeper, Pyre ash walker, gate sergeant parade kit, Mosslight poacher) once the pool resets"
+ }
 }

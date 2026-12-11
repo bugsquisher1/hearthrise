@@ -1,0 +1,10 @@
+{
+ "lane": "batch 7 B3 (0 gens): hall fire premium colours by d7-hallfire.mjs, the hearth-flames.mjs rule (flame pixels = base vs _verdigris twin, re-poured by luminance onto a palette ramp) for hearth_fire, hearth_flare and hearth_burn_sparks",
+ "made": [
+  "bluewhite (water to frost to bone)",
+  "green (leaf to venom)",
+  "deepred (cloth to blood, torch tip)"
+ ],
+ "not_made": "violet: hr-world-56-v2 has no violet ramp; a violet fire needs a palette ruling first (palette is law)",
+ "read": "all three loop as the base does; the pale core stays cream in green and deep red (those core pixels are not in the verdigris mask), which reads as a hot heart; blue-white is the strongest"
+}

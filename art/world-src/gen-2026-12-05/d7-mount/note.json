@@ -38,5 +38,11 @@
  "balance_after_all": 2639,
  "refused_free": [
   "{\"detail\":\"1 validation error for RequestObjectProFlash\\nfirst_direction\\n  Value error, style_image is 96x72, larger than the 56x56 canvas. Pass a crop of at most 56x56 that shows the style — a crop keeps the pixel grid, resizing would not, or a canvas of at least 96x72 (multiples of 4). [type=valu"
- ]
+ ],
+ "lane": "batch 7 B2: mount SAMPLE: a shaggy hill pony (8 facings, idle, walk) and the knight riding (one 8-facing object of rider and pony together; idle and walk on s e n w)",
+ "read": {
+  "pony": "shaggy dun-grey pony, long dark mane and tail, saddle and bridle: PASS in all 8 facings",
+  "rider": "PASS on the first try: knight and pony hold one clean silhouette in all 8 facings; the shield shows on the left side only (hidden from E and NE, as it should be). The mount under the rider is a slimmer brown pony, not the same animal as the standalone pony: a mount look sold separately would need the rider drawn per mount, or rider and mount laid as two layers",
+  "verdict": "riding holds a clean silhouette as one object; the open question for the design is one sprite per rider x mount pair versus two layers"
+ }
 }

@@ -1,0 +1,376 @@
+{
+ "about": "batch 7: clip facings read at x2, same rules as d6 (pass = every frame holds its facing and nothing new appears; a death may turn as it falls). Wardrobe and mount rows are CANDIDATES for review, not for the game yet. Facings not listed were not read: hold them.",
+ "count": 41,
+ "pass": 39,
+ "rows": [
+  {
+   "set": "hunt",
+   "id": "slime",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-a/slime/attack/north",
+   "verdict": "pass",
+   "reason": "still route: rears and slams, holds its facing, nothing new (x2)"
+  },
+  {
+   "set": "sewer",
+   "id": "rat_king",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-a/rat_king/attack/south",
+   "verdict": "pass",
+   "reason": "still route: the sceptre swings down; lay frames 0-5 then the still (frames 6-8 end in a sideways hold)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/east",
+   "verdict": "reject",
+   "reason": "a white slash arc appears on frames 3-6"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/death/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_harvest_reeve",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/death/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south",
+   "verdict": "reject",
+   "reason": "the body turns round on frames 4-8"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/death/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/death/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/death/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_grave_warden",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/death/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/death/south",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_copper_delver",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/death/east",
+   "verdict": "pass",
+   "reason": "holds its facing and its gear, nothing new (x2); falls to its own dead pose"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "mount_hill_pony",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/pony/idle/south",
+   "verdict": "pass",
+   "reason": "holds; mane and tail stir, hooves planted (idle) or lifting in turn (walk)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "mount_hill_pony",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/pony/walk/east",
+   "verdict": "pass",
+   "reason": "holds; mane and tail stir, hooves planted (idle) or lifting in turn (walk)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "mount_hill_pony",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/pony/walk/south",
+   "verdict": "pass",
+   "reason": "holds; mane and tail stir, hooves planted (idle) or lifting in turn (walk)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/rider/idle/south",
+   "verdict": "pass",
+   "reason": "knight and pony stay one clean silhouette, plume and shield stay on"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/rider/walk/east",
+   "verdict": "pass",
+   "reason": "knight and pony stay one clean silhouette, plume and shield stay on"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/rider/walk/south",
+   "verdict": "pass",
+   "reason": "knight and pony stay one clean silhouette, plume and shield stay on"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-mount/rider/walk/north",
+   "verdict": "pass",
+   "reason": "knight and pony stay one clean silhouette, plume and shield stay on"
+  }
+ ]
+}

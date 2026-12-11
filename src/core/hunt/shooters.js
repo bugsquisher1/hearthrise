@@ -27,7 +27,7 @@ import { MONSTERS, monsterRangeOf } from '../../data/monsters.js';
 import { SURROUND } from '../../data/hunt-roles.js';
 import { cheb, dist2, los } from './grid.js';
 import { inArea } from './leash.js';
-import { clearGoal, goToNearest } from './movement.js';
+import { clearGoal, goToNearest, walkedTo } from './movement.js';
 import { isEnemy, isMonster } from './sides.js';
 import { roleOf, roleRange, reachPick } from './monster-roles.js';
 
@@ -70,7 +70,7 @@ export function aimOf(inst, m, fallback) {
  * WHERE A SHOOTER STANDS (roles.js positionMonsters, in place of the surround): on a tile it can shoot `t` from, it stops (the
  * rest of its path dropped, so a step it is rolling ends there); else, at most every SURROUND.repathMs, it walks to the nearest
  * such tile it can reach round every unit standing now, inside its pack's area (movement.js goToNearest: the leash vetoes the
- * rest). None in reach: it stands. A shooter is never queued.
+ * rest), that no other unit is walking to (movement.js ONE CLAIM A TILE). None in reach: it stands. A shooter is never queued.
  */
 export function placeShooter(inst, m, t) {
   m.queued = false;
@@ -78,5 +78,5 @@ export function placeShooter(inst, m, t) {
   if (inShot(inst, m.x, m.y, t, r)) { clearGoal(m); return; }
   if (m.aiMs > 0 && m.path.length) return;
   m.aiMs = SURROUND.repathMs;
-  if (!goToNearest(inst, m, (x, y) => inShot(inst, x, y, t, r))) clearGoal(m);
+  if (!goToNearest(inst, m, (x, y) => inShot(inst, x, y, t, r) && !walkedTo(inst, m, x, y))) clearGoal(m);
 }

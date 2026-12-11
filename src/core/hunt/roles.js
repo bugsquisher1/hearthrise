@@ -34,7 +34,7 @@ import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND
 import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
-import { atRest, unitById, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds } from './movement.js';
+import { atRest, unitById, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
@@ -172,8 +172,8 @@ export function roomAt(inst, pocket, x, y) {
   return BOX_ROOM * feeds.reduce((m, f) => Math.max(m, bits(f)), 0) + bits(any);
 }
 
-/* The free tile next to `t` nearest `m`: walkable, in m's pack area, nobody on it,
-   no slot already handed out, no corner cut. */
+/* The free tile next to `t` nearest `m`: walkable, in m's pack area, nobody on it, nobody walking to it (movement.js ONE CLAIM A
+   TILE: a hero's walk to it, another monster's slot), no slot already handed out, no corner cut. */
 function surroundSlot(inst, m, t, taken) {
   let best = null; let bd = Infinity;
   for (let dy = -1; dy <= 1; dy++) {
@@ -181,7 +181,7 @@ function surroundSlot(inst, m, t, taken) {
       const x = t.x + dx; const y = t.y + dy;
       if ((!dx && !dy) || taken.has(tileKey(inst.grid, x, y)) || !hitsFrom(inst, m.pocket, t.x, t.y, dx, dy)) continue;
       const o = occupiedBy(inst, x, y);
-      if ((o.mon && o.mon !== m) || o.heroes) continue;
+      if ((o.mon && o.mon !== m) || o.heroes || walkedTo(inst, m, x, y)) continue;
       const d = dist2({ x, y }, m);
       if (d < bd) { bd = d; best = [x, y]; }
     }
@@ -205,7 +205,7 @@ function positionMonsters(inst, sc) {
     m.queued = true;
     const q = ringFree(inst.grid, t, SURROUND.queueRing, m, (x, y) => {
       const o = occupiedBy(inst, x, y);
-      return (o.mon && o.mon !== m) || o.heroes > 0 || !inArea(inst, m.pocket, x, y);
+      return (o.mon && o.mon !== m) || o.heroes > 0 || walkedTo(inst, m, x, y) || !inArea(inst, m.pocket, x, y);
     });
     if (q) setGoal(inst, m, q[0], q[1]);
   }

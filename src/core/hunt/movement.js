@@ -266,14 +266,33 @@ export function heroHolds(inst, hero, x, y) {
   }
   return false;
 }
-/* a tile another living hero has claimed, stands on or walks to */
-const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(inst, hero, x, y);
+/*
+ * ONE CLAIM A TILE (lane/ring-dance, HANDOFFS 2026-12-09 "a dance, older than props"). The tile a walker is walking to is its own: no
+ * other walker, hero or monster, chooses it to stop on, and the first to choose a tile keeps it. A hero's choices read it in standable,
+ * a monster's (its ring slot, its queue tile, a shooter's tile) in roles.js and shooters.js. Before it a monster walking to its target's
+ * ring took the nearest free slot by straight line, the Melee hero chasing it took the tile beside it, which was that slot, and arrived
+ * first. The monster turned to the slot the hero had just left, the hero followed it there, and the two traded those two tiles for
+ * minutes without a blow (the fixture hall's named add, 53,20 and 52,21). Two monsters sent to one slot traded the same way.
+ */
+const boundFor = (v) => (v.goal && v.path.length ? v.goal : null);
+/** Is (x, y) the tile another living unit (`u` aside), hero or monster, is walking to? */
+export function walkedTo(inst, u, x, y) {
+  for (const v of inst.world.units) {
+    if (v === u || !v.alive) continue;
+    const b = boundFor(v);
+    if (b && b[0] === x && b[1] === y) return true;
+  }
+  return false;
+}
+/* a tile another living hero has claimed, stands on or walks to, or a monster walks to */
+const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(inst, hero, x, y) || walkedTo(inst, hero, x, y);
 
-/* THE TILES THE OTHER LIVING HEROES HOLD (taken's list: their spots, then the tiles they stand on or walk to), read once for a whole
-   tile search: candidateTiles asks standable of up to (2r + 1)^2 tiles, and spotTaken walked every unit for each (lane/r-engine-profile:
-   a tenth of a party's engine time). Nothing a search asks moves a spot or a hero, so the answer is taken's, tile for tile. */
+/* THE TILES THE OTHER LIVING UNITS HOLD (taken's list: the heroes' spots, the tiles they stand on or walk to, the tiles monsters walk to),
+   read once for a whole tile search: candidateTiles asks standable of up to (2r + 1)^2 tiles, and spotTaken walked every unit for each
+   (lane/r-engine-profile: a tenth of a party's engine time). Nothing a search asks moves a spot or a unit, so the answer is taken's. */
 function claimsOf(inst, hero) {
   const out = [];
+  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v)) out.push(boundFor(v));
   for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v) && v.spot) out.push(v.spot);
   for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));
   return out;
@@ -283,9 +302,9 @@ const claimed = (claims, x, y) => { for (const s of claims) if (s[0] === x && s[
 /**
  * May `hero` choose (x, y) to stand on while fighting pocket `pocket`? Walkable,
  * no monster on it, INSIDE THE PACK AREA (the hard filter of spec §3.1 #9 —
- * nothing deals damage from outside the leash), nobody else's spot and no tile
- * another hero stands on or walks to (`claims`: the other heroes' as claimsOf
- * read them, else taken asks).
+ * nothing deals damage from outside the leash), nobody else's spot, no tile
+ * another hero stands on or walks to and no tile a monster walks to (`claims`:
+ * the other units' as claimsOf read them, else taken asks).
  */
 export function standable(inst, hero, pocket, x, y, claims = null) {
   if (!inst.occ) occupancy(inst);

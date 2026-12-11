@@ -28,7 +28,7 @@ import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
 import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
-import { whole, gold, hoursWords, listWords } from '../../render/format.js';
+import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords, sayOff } from '../intent-words.js';
@@ -165,6 +165,13 @@ function pickHtml(g, r) {
   return '<li class="hw-jobs-line" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '"><button type="button" class="hw-jpick" data-hs-act="tjob-pick" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-jpick-name"><b></b><small class="hw-jpick-sub"><span class="hw-jpick-lv"></span><span class="hw-jpick-sep"> · </span><span class="hw-jpick-why"></span></small></span></button></li>';
+}
+
+/** THE QUOTE'S LINE short of an input: "Needs 146 Turnips, have 0" and where it comes from as a link, the dot between them the line's own
+    (format.js SEP_PART: never at a line's end, qa-mid-1211 b: "have 0 ·" stood alone when the link wrapped); else the server's words. Pure. */
+export function quoteParts(short, said) {
+  if (!short) return [said];
+  return [short.head].concat(short.places.length ? [SEP_PART].concat(placesParts(short.places).slice(0, -1)) : []);
 }
 
 /** A JOB'S LINE IN WORDS: the server's time and fee for an open job ("8 m · 226 gp"), the purse short, or why it is shut; nothing while
@@ -346,7 +353,7 @@ function patchRow(cs, li, r, sc, v) {
   /* while a job runs the quote is unsaid and its room kept, so no row moves under the press */
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');
-  if (!v.job) patchParts(quote, short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
+  if (!v.job) patchParts(quote, quoteParts(short, said));
   const go = li.querySelector('[data-hs-act="work-go"]'), off = !startable(s, v);
   /* A COUNT BEING QUOTED KEEPS ITS START (QA pass 16 B: typing a count, then Start, only committed the number): the field's change lands as
      the press goes down and asks the count's quote, so an off Start here would eat the press. It stays on, and its press waits for that

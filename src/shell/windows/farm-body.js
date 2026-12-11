@@ -48,7 +48,7 @@ import { tradeLevelOf } from '../../session/trade-sections.js';
 import { CROPS } from '../../data/gathering.js';
 import { requiredPlotLevel, unlockedCrops, emptyPlotIndices } from '../../core/farm.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { runIntent, refusalText, paysFirst, payWord } from '../intent-words.js';
@@ -183,7 +183,7 @@ function patchSow(root, st, ctx) {
       + '<button type="button" class="hh-tool hw-sow-all" data-hs-act="sowall" data-crop="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => {
       patchParts(li.querySelector('small'), [t('farm.seed_line', { hours: r.c.hours, status: r.why || t(st.seedsWhere, { count: r.held, held: whole(r.held) }) })]
-        .concat(r.buy ? [' · ', r.buy] : []));
+        .concat(r.buy ? [SEP_PART, r.buy] : []));   // the line's own dot (format.js): never left at a line's end when the link wraps
       text(li.querySelector('.hw-seed-makes'), cropMakes(r.id));
       cls(li, 'is-locked', !!r.why);
       prop(li.querySelector('[data-hs-act="sow"]'), 'disabled', !!r.why || st.sc.pending);

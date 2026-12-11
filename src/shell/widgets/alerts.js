@@ -119,12 +119,22 @@ export function renderAlerts() {
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
-   supply: QA pass 11): the line opens that hunt's summary. */
+   supply: QA pass 11): the line opens that hunt's summary. So does a run's end (the Tower's, the Catacombs': src/shell/alerts.js gives it no
+   session to restart), alone or in a party (qa-mid-1211 c: a knocked-out hero off screen showed an off "Hunt summary" with no reason). */
 const toSummary = (ctx, a) => {
   if (a.action !== 'restart' && a.action !== 'show') return false;
+  if (a.action === 'restart' && !a.session) return true;
   const cs = ctx.peers().find((p) => p.slot === a.slot), h = huntOf(cs);
   return a.action === 'restart' ? !!partyMembershipOf(cs) : !!h && h.ended;
 };
+
+/** A line's button: its words, whether it is off (while its press is in flight, or a tally card's Take the server says it can't take yet:
+    `held`, tally-asks.js, the line saying why) and whether it is hidden (a line with no next action: a standing tally take, which the server
+    lands, only No thanks the player's). A restart with no session opens the summary. Pure. */
+export function alertDoor(ctx, a, armed) {
+  return { words: a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button,
+    off: !!a.pending || !!a.held, hidden: !a.button };
+}
 
 /**
  * A party tally card's "Auto-accept the party leader's choices" (1177-tally-party.sql hero_party_follow): the hero's own server column,
@@ -167,12 +177,10 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
-      const go = li.querySelector('.hw-alert-do');
-      text(go, a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
-      /* a line with no next action has no button (a standing tally take: the server lands it, only No thanks is the player's) */
-      prop(go, 'hidden', !a.button);
-      /* ...and a held one (a tally card the server says why it can't take yet, tally-asks.js) is off, the line saying why */
-      prop(go, 'disabled', a.pending || !!a.held || (a.action === 'restart' && !a.session));
+      const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
+      text(go, words);
+      prop(go, 'hidden', hidden);
+      prop(go, 'disabled', off);
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
       text(no, a.decline || '');

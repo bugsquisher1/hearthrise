@@ -34,7 +34,10 @@
 //                the supplies an hour said once: beside the depth lines the earned line is "Coins and loot/hr" alone (QA pass 9)
 //   HR-PARTY     QA PASS 14: a party member's death makes the leader's word Near death and its line "Yeva died" (never "Never under 25%
 //                health"), through the residue; a seat whose share rounds to nothing is no row ("Maelis 0%"); a count over a thousand has
-//                its comma ("used 6,573 times")
+//                its comma ("used 6,573 times"). QA-LATE-1211 d: a party's card names the hero on its own lowest health ("Bran's lowest
+//                health 44%", "Bran took no damage") and the party on the falls ("Party fell back 2 times (last Yeva at 28%, ...)"), the
+//                card naming its hero when its party table stands or its own report hurt two seats or more (a live card, no table, too);
+//                a hero alone keeps the bare words
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -54,7 +57,7 @@ async function load(root) {
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
     REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
-    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js') };
+    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
 }
 
 /* NOT A LABEL (Tyler 2026-11-14, as tests/gold-estimate.mjs GE-WORDS): a semicolon or a dash, or a colon that joins clauses (lower case after it).
@@ -318,6 +321,28 @@ const ARMS = {
     if (!X.W.rulesLines(kept, null).some((l) => l.text === 'Power Strike used 6,573 times · 100% of own damage' || /^Power Strike used 6,573 times/.test(l.text))) out.push('a count over a thousand reads ' + JSON.stringify(X.W.rulesLines(kept, null)[0]));
     const alone = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { low: { pm: 900, by: 'rat', blow: 'basic', at: START }, close: 0 })), {}), null).map((l) => l.text);
     if (alone[0] !== 'Safe' || alone[2] !== 'Never under 25% health') out.push('CONTROL: a hunt with no death reads ' + JSON.stringify(alone.slice(0, 3)));
+    /* QA-LATE-1211 d: "Lowest health 44%" (the viewed hero's) stood beside "Fell back 12+ times (last Wren at 28%)" (the party's) with no
+       scope word. A party's card names the hero on its own lowest health and the party on the falls; a hero alone keeps the bare words. */
+    const falls = [400, 280].map((pm, i) => ({ at: START + (i + 1) * 300000, from: 640, to: 622, hero: 1, pm, monster: 'rat', name: 'Yeva' }));
+    const scaled = (over) => X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { close: 0, deep: 650 }, over)), { hunt: MUSTER, risk: 'steady', step: 632, enteredMs: START });
+    const hurt = scaled({ low: { pm: 440, by: 'rat', blow: 'basic', at: START }, falls }), quiet = scaled({ low: null, falls: [] });
+    const said = (f, who) => X.W.riskLines(f, null, null, who).map((l) => l.text);
+    const party = said(hurt, 'Bran'), solo = said(hurt, ''), calm = said(quiet, 'Bran');
+    if (party[1] !== "Bran's lowest health 44% (Giant Rat)" || !party.some((l) => / · Party fell back 2 times \(last Yeva at 28%, Giant Rat\)$/.test(l))) out.push('a party\'s card names no scope: ' + JSON.stringify(party.slice(0, 4)));
+    if (calm[1] !== 'Bran took no damage' || !calm.some((l) => / · Party never fell back$/.test(l))) out.push('a party\'s quiet card reads ' + JSON.stringify(calm.slice(0, 4)));
+    if (solo[1] !== 'Lowest health 44% (Giant Rat)' || !solo.some((l) => / · Fell back 2 times \(last Yeva at 28%, Giant Rat\)$/.test(l))) out.push('a hero alone reads ' + JSON.stringify(solo.slice(0, 4)));
+    if (party.concat(calm).some(unplain)) out.push('a scoped line is not a label: ' + JSON.stringify(party.concat(calm).filter(unplain)));
+    /* ...the scope is the hero's name on a party's card: the window's party table standing (an ended card), or the report's own seats (the
+       2026-12-11 render: a LIVE party card, no table, read "Lowest health 21%" over "Fell back 9 times (last Brask at 16%)" and "Party healing") */
+    const scope = [X.W.partyScopeName(kept, 'Bran'), X.W.partyScopeName(hurt, 'Bran'), X.W.partyScopeName(hurt, 'Bran', true), X.W.partyScopeName(kept, ''), X.W.partyScopeName(null, 'Bran')];
+    if (JSON.stringify(scope) !== JSON.stringify(['Bran', '', 'Bran', '', ''])) out.push('the card\'s scope reads ' + JSON.stringify(scope) + ', want a party\'s report (two seats hurt) or table named, a hero alone not');
+    const live = said(kept, X.W.partyScopeName(kept, 'Bran'));
+    if (live[1] !== "Bran's lowest health 90% (Giant Rat)") out.push('a live party card reads ' + JSON.stringify(live.slice(0, 2)));
+    /* ...and the card hands its report the hero's name and whether its party table stands */
+    const win = readFileSync(join(X.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    if (!win.includes("x.report) || null, nameOf(cs) || '', crew.length > 1);") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt));')) out.push('the end card does not name its hero on a party\'s report');
+    const blocks = readFileSync(join(X.ROOT, 'src/shell/hunt-report.js'), 'utf8');
+    if (!blocks.includes('cur ? cur.xpH : null, cur, partyScopeName(r, name, party))')) out.push('the report block does not scope its risk lines by partyScopeName');
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -390,6 +415,15 @@ const MUTANTS = [
   ['the residue forgets the party\'s deaths', 'HR-PARTY', 'src/session/hunt-summaries.js', '...(Array.isArray(v.died) && v.died.length', '...(false && v.died.length'],
   ['a seat that took nothing reads 0%', 'HR-PARTY', 'src/hunt-view/hunt-report.js', '.map(([seat, n, name]) => [name || \'\', seat, permille(n, tookAll)]).filter((x) => x[2] > 0);', '.map(([seat, n, name]) => [name || \'\', seat, permille(n, tookAll)]);'],
   ['a count over a thousand has no comma', 'HR-PARTY', 'src/shell/hunt-report.js', '{ count: n, n: whole(n), what: what(uses), pct: pct(pm) }', '{ count: n, n, what: what(uses), pct: pct(pm) }'],
+  /* qa-late-1211 d */
+  ['a party\'s card names no hero on its lowest health', 'HR-PARTY', 'src/shell/hunt-report.js', '  out.push({ text: who ? (low ?', '  out.push({ text: false ? (low ?'],
+  ['a party\'s falls read as one hero\'s', 'HR-PARTY', 'src/shell/hunt-report.js', 'const cause = causeLine(r.depth, !!who);', 'const cause = causeLine(r.depth);'],
+  ['the party\'s fall words never picked', 'HR-PARTY', 'src/shell/hunt-report.js', " + (party ? '_party' : '')];", '];'],
+  ['the end card hands its report no name', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, '', crew.length > 1);"],
+  ['the end card never says its party table stands', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, nameOf(cs) || '', false);"],
+  ['a live party card names no scope (its report\'s seats unread)', 'HR-PARTY', 'src/shell/hunt-report.js', '(party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1))', '(party)'],
+  ['a hero alone\'s card is named too', 'HR-PARTY', 'src/shell/hunt-report.js', 'return name && (party ||', 'return name && (true ||'],
+  ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, partyScopeName(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

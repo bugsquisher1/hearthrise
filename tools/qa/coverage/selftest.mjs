@@ -15,8 +15,12 @@
 //     and the server sends the jobs, the hunt first; with no press a spent hero's rest is "town work not wired"; the hands are the client's
 //     own functions (the RPC and the arguments startTradeJob, endTradeJob and askJobQuotes send), none without the press; a job's goods
 //     are "made by" its trade; the report says the one gap ONCE, with its count, and lists no stall for it
+// C6  a run stops itself with its report (lane/coppercap-tune, 2026-12-11; journal.mjs stopWhy): a wait that leaves an open hunt at the
+//     settle loop's bar is a stuck world (the 220 h party job that hit GitHub's limit at 595 s a step); a hunt forfeited on the store's
+//     day cap ends the run (a wait never moves the server's day); a spent wall budget ends it; anything else goes on
 // Each check runs a planted twin that must FAIL it (the check bites), so a check that can't go red is caught here.
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { SKILLS_DEF } from '../../../src/data/skills.js';
 import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
@@ -25,7 +29,7 @@ import { jobFaces } from '../../../src/data/trades.js';
 import { coverageMap, jobPressOf } from './map.mjs';
 import { nextAction, newMemory, RULE_IDS, PACE, stallWhy, wantsJobQuotes, TOWN_NOT_WIRED } from './brain.mjs';
 import { jobHands } from './hands.mjs';
-import { newJournal, record, holdingsOf, stall } from './journal.mjs';
+import { newJournal, record, holdingsOf, stall, stopWhy, STUCK_LAG_MS } from './journal.mjs';
 import { verdicts, reportText } from './report.mjs';
 
 export async function selftest() {
@@ -213,6 +217,27 @@ export async function selftest() {
   check('C5 a job run is counted', R2.jobs.find((r) => r.id === job1.id).made === true && R2.summary.jobs.done >= 1, R2.summary.jobs);
   j.stalls = j.stalls.filter((x) => !String(x.why).startsWith(TOWN_NOT_WIRED));
   check('C5 (twin) with no such rest, no town-work line', !reportText(verdicts({ map, run, kills: {} })).includes('TOWN WORK NOT WIRED'));
+
+  // ── C6 a run stops itself, with its report ──
+  /* the bar is local-world's own (settleUp stops firing under it), and a lag AT it is stuck: the loop ran out of fires */
+  const lw = readFileSync(new URL('../local-world.mjs', import.meta.url), 'utf8');
+  check('C6 the stuck bar is tools/qa/local-world.mjs settleUp\'s own', lw.includes('if (lagMs < ' + STUCK_LAG_MS + ') break;'), STUCK_LAG_MS);
+  const stuckAns = { fires: 401, lagMs: STUCK_LAG_MS, reasons: [{ refused: 'too_many_buys' }] };
+  const s1 = stopWhy({ answer: stuckAns });
+  check('C6 a wait that leaves an open hunt at the settle loop\'s bar stops the run as stuck, naming the reasons', s1 && s1.kind === 'stuck' && /too_many_buys/.test(s1.error), s1);
+  check('C6 (twin) a wait that settled under the bar goes on', stopWhy({ answer: { fires: 9, lagMs: STUCK_LAG_MS - 1, reasons: [] } }) === null);
+  const dayCap = { hero: 'Ptyhealer', code: 'too_many_buys', detail: { why: 'day', bought: { drink: 43201 } } };
+  const s2 = stopWhy({ answer: { fires: 3, lagMs: 0 }, forfeits: [dayCap] });
+  check('C6 a hunt forfeited on the store\'s day cap ends the run (the one server day is spent)', s2 && s2.kind === 'day' && /Ptyhealer/.test(s2.error), s2);
+  check('C6 (twin) another cap or another code is a finding, not an end', stopWhy({ forfeits: [{ ...dayCap, detail: { why: 'call' } }, { hero: 'A', code: 'rate_limited', detail: { why: 'day' } }, { hero: 'B', code: 'server', detail: null }] }) === null);
+  const s3 = stopWhy({ wallMs: 225 * 60000, wallBudgetMs: 225 * 60000 });
+  check('C6 a spent wall budget ends the run', s3 && s3.kind === 'wall', s3);
+  check('C6 (twin) under the budget, or with none, the run goes on', stopWhy({ wallMs: 224 * 60000, wallBudgetMs: 225 * 60000 }) === null && stopWhy({ wallMs: 9e9 }) === null);
+  const s4 = stopWhy({ answer: stuckAns, forfeits: [dayCap], wallMs: 1, wallBudgetMs: 1 });
+  check('C6 a stuck world is named before a planned end in the same step (it is the harness\'s fault)', s4 && s4.kind === 'stuck', s4);
+  /* the report says which: a planned end is no harness failure */
+  const endsAs = (st) => reportText(verdicts({ map, run: { ...run, stopped: { hour: 3, ...st } }, kills: {} })).split('\n').find((l) => /EARLY at 3 /.test(l)) || '';
+  check('C6 the report reads a planned end as ENDED and a stuck world as STOPPED', /^ENDED EARLY/.test(endsAs(s3)) && /^STOPPED EARLY.*harness failure/.test(endsAs(s1)), [endsAs(s3), endsAs(s1)]);
 
   return fails;
 }

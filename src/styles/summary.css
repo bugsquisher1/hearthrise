@@ -130,10 +130,12 @@
 .hsum-actions .hh-tool.is-primary, .haway-acts .hh-tool.is-primary { min-height: 40px; }
 
 /* WHILE YOU WERE AWAY (src/shell/windows/away.js; Tyler 2026-12-07 "a studio-quality RPG results screen, not a log"): a centred card read top to
-   bottom. What ended, said once, large; how long, under it; a small table a hero a row, the numbers right-aligned in tabular figures, the
-   party's total under a rule; the best find; whether they can hunt now; ONE press. Everything else is under Details, quieter. */
-.haway-lead { margin: 2px 2px 2px; font-family: var(--f-display); font-weight: 700; font-size: var(--t-h2); line-height: 1.2; letter-spacing: .04em; color: var(--ink); }
-.haway-gone { margin: 0 2px 10px; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+   bottom. How long, the head for the whole party, large (qa-mid-1211: "Away 24 h", in the UI face: it holds numbers, ART_DIRECTION 10); what
+   ended, said once, under it; a small table a hero a row, the numbers right-aligned in tabular figures, the gold's total under a rule; a hero at
+   a job a row of the jobs table, the same table; the best find; whether they can hunt now; ONE press. Everything else is under Details, quieter. */
+.haway-gone { margin: 2px 2px 10px; font-weight: 800; font-size: var(--t-h2); line-height: 1.2; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.haway-gone:has(+ .haway-lead:not(:empty)) { margin-bottom: 2px; }
+.haway-lead { margin: 0 2px 10px; font-size: var(--t-body); font-weight: 700; line-height: 1.35; color: var(--ink); }
 .haway-table { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-size: var(--t-small); font-variant-numeric: lining-nums tabular-nums; }
 .haway-table th, .haway-table td { padding: 3px 4px; text-align: left; font-weight: 400; }
 .haway-table thead th { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); border-bottom: 2px solid var(--steel-sep); }
@@ -227,7 +229,7 @@
   .hsum-card > .hres { margin-bottom: 6px; }
   .hsum-when { margin: 0; }
   .hsum-title { font-size: var(--t-lead); }
-  .hres-lv, .haway-lead { font-size: var(--t-lead); }
+  .hres-lv, .haway-gone { font-size: var(--t-lead); }
   .haway-acts .hh-tool, .haway-acts .hh-tool.is-primary { min-height: 44px; }
   /* THE AWAY CARD ON A PHONE: the one press a thumb wide, the foot stuck to the sheet's foot */
   .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }

@@ -1028,6 +1028,11 @@
         "bytes": 3770525,
         "on": "2026-12-11",
         "why": "lane/next-reds-1211c: src/data/traits.js T names a Trait row's fields in its JSDoc (n, fixedOn, when, ...), so gear-steps.js fixedTraitsOf type-checks (TS2339 x3 on next) and a misspelled row field goes red (+285 B, a comment; no code moved)"
+      },
+      {
+        "bytes": 3771930,
+        "on": "2026-12-11",
+        "why": "lane/tower-weapon-keep on set/v0.3.8 after next-reds-1211c (+285 B): upgrade-pick.js prices an item's fixed Traits (fixedTraitsOf) worn and in the bag, so the company Start (company-wear.js) keeps a Tower weapon's Trait over a plain weapon of fewer steps; +1,405 B, no new file reached"
       }
     ]
   }

@@ -1,0 +1,116 @@
+# ============================================================
+# .github/workflows/coverage-bot.yml — THE FULL-GAME FAST-FORWARD BOT, SHARDED (2026-12-06).
+#
+# tools/qa/coverage/run.mjs plays every way to fight (6 solo heroes), a crafter and a party of four from
+# fresh accounts through the real engine on the replayed chain (tools/qa/local-world.mjs, PGlite, nothing
+# leaves the runner), for HOURS in-game hours each, and reports coverage, stalls, refusals and pace.
+# Its 7 solo units (each way, the crafter) run one per job, the party of four in its own job (PARTY_HOURS); the merge job writes one report.
+# A push of more than 300 changed files starts no run (GitHub), so a big merge needs one more small push to start it.
+# Not a gate: it never blocks a push. It runs on every release branch and by hand (workflow_dispatch).
+# Read the result: the job summary, the merge job's log (between the COVERAGE REPORT lines), or the `coverage-report` artifact.
+# ============================================================
+name: coverage-bot
+
+on:
+  push:
+    branches: ['release/**', 'claude/project-thread-77n3p5']
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: in-game hours a hero plays
+        default: '220'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-bot-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOURS: ${{ github.event.inputs.hours || '220' }}
+  PARTY_HOURS: '220'
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install node modules and the headless browser
+        run: |
+          npm ci --no-audit --no-fund
+          # apt on a runner fails now and then (exit 100, run 48807739464 lost the tank): three tries, a minute apart
+          for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
+      - name: Play shard ${{ matrix.shard }}/7 for ${{ env.HOURS }} in-game hours
+        run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/7 --no-party --hours "$HOURS" --wall-min 320 --out out
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: coverage-shard-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: warn
+
+  # THE PARTY OF FOUR, its own job: four open pages on one world play about 3x slower than a solo hero, so 220 h hit the
+  # 340-minute limit (run 47651478045); its slowness was the store day-cap, fixed by local-world day turns. --wall-min ends it with a report.
+  party:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install node modules and the headless browser
+        run: |
+          npm ci --no-audit --no-fund
+          # apt on a runner fails now and then (exit 100, run 48807739464 lost the tank): three tries, a minute apart
+          for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
+      - name: Play the party of four for ${{ env.PARTY_HOURS }} in-game hours
+        run: node tools/qa/coverage/run.mjs --ways none --no-crafter --party --shard 1/1 --hours "$PARTY_HOURS" --wall-min 225 --out out
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: coverage-shard-party
+          path: out/
+          if-no-files-found: warn
+
+  merge:
+    needs: [shard, party]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-shard-*
+          path: out
+          merge-multiple: true
+      - name: Merge the shards into one report
+        run: |
+          node tools/qa/coverage/run.mjs --merge --out out
+          cat out/coverage.md >> "$GITHUB_STEP_SUMMARY"
+          # the report in the log too: a reader with the API but no artifact host (a cloud thread's proxy) reads it from the job log
+          echo '===== COVERAGE REPORT ====='; cat out/coverage.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: out/coverage.*

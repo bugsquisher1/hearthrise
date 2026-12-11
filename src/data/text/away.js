@@ -46,8 +46,9 @@ export const AWAY_TEXT = Object.freeze({
   work_change: 'Stop or change it',
   /* THE WHILE YOU WERE AWAY CARD (src/shell/windows/away.js, UI audit 2026-11-18 #2): its head, each hero's labels and the line under the figures. */
   card_gone: 'Away {time}',
-  /* THE RESULTS SCREEN (src/shell/away-party.js; Tyler 2026-12-07). WHAT ENDED, said once: one hero by {name}, two or more as the party, by the
-     reason their hunts share (the server's end reason); hunts that ended for different reasons read as back. */
+  /* THE RESULTS SCREEN (src/shell/away-party.js; Tyler 2026-12-07). WHAT ENDED, said once under the card's head (card_gone, the whole party's):
+     one hero by {name}, two or more as the party, by the reason their hunts share (the server's end reason); hunts that ended for different
+     reasons say nothing here, each hero's row says its own. */
   lead_hunting_one: '{name} is still hunting',
   lead_hunting_party: 'Your party is still hunting',
   lead_stamina_one: '{name} ran out of stamina',
@@ -70,12 +71,17 @@ export const AWAY_TEXT = Object.freeze({
   lead_outgrown_party: 'Your party outgrew the ground',
   lead_ended_one: "{name}'s hunt ended",
   lead_ended_party: "Your party's hunts ended",
-  lead_back: 'Welcome back',
-  /* the table's heads and its total row */
+  /* the table's heads and its total row (the gold summed, no Levels: qa-mid-1211) */
   col_hero: 'Hero',
   col_level: 'Level',
   col_gold: 'Gold',
-  col_party: 'Party',
+  col_total: 'Total',
+  /* THE JOBS TABLE, a hero at a job a row at the hunters' level (qa-mid-1211): its heads (Trade XP: a job pays no Level XP) and what it
+     made ({made} {item}, the server's result) */
+  col_job: 'Job',
+  col_made: 'Made',
+  col_xp: 'Trade XP',
+  card_job_made: '{made} {item}',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Still hunting: {time} of stamina left',
   next_rest: 'Out of stamina · Full again in {time}',
@@ -87,9 +93,10 @@ export const AWAY_TEXT = Object.freeze({
   /* the one press while every hero is out of stamina: the card read, the heroes rest in town */
   lead_rest: 'Rest',
   /* THE PARTY'S LINES UNDER THE TOTALS (src/shell/away-party.js, lane/ux-first-screen-2, 8b.4). The store bill: {gold} what the store took for
-     supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}). */
+     supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}), said as part of the first
+     figure (qa-mid-1211: "· Mirela 32,541 gp" read as a second bill) */
   card_bill: 'Store supplies: {gold}',
-  card_bill_most: '{name} {gold}',
+  card_bill_share: "{name}'s share {gold}",
   /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
   card_talent: 'Talents: {what}',
   card_talent_auto: { one: 'spent as suggested for {count} hero', other: 'spent as suggested for {count} heroes' },

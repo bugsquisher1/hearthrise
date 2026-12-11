@@ -81,6 +81,7 @@ import { JEWEL_PERKS } from '../data/jewelry.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
 import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf, weightOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
+import { traitWords } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName } from './bag-model.js';
@@ -133,6 +134,9 @@ function gainsOf(before, after, cost = false) {
   for (const k of resistsIn(after, before)) if (resistOf(after, k) > resistOf(before, k)) out.push({ label: 'resist', resist: k, text: t('shop.upgrade_resist_gain', { pct: (resistOf(after, k) - resistOf(before, k)) / 10, element: elementWord(k) }) });
   return out;
 }
+/* The Traits a picked item always carries that the one it replaces does not, named last (lane/tower-weapon-keep: the pick puts a Tower
+   weapon on over its plain twin at the same numbers, so its Trait is the gain: "Palisade Sword (adds <its Trait> I)", tests/piece-client.mjs PC-12) */
+const traitGains = (id, was) => { const w = traitWords(id); return w && w !== traitWords(was) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: w }) }] : []; };
 
 
 /**
@@ -146,7 +150,7 @@ export function upgradePlan(o) {
   const p = pickUpgrades(o);
   return {
     ops: p.ops,
-    picks: p.picks.map((k) => ({ slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after),
+    picks: p.picks.map((k) => ({ slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(traitGains(k.id, k.replaces)),
       ...(k.moved ? { costs: gainsOf(k.before, k.after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) })),
     /* a resistance trade's line names what the plain piece adds */
     choices: p.choices.map(({ gainFrom, gainTo, ...c }) => (gainFrom ? { ...c, gain: (gainsOf(gainFrom, gainTo)[0] || { text: '' }).text } : c)),

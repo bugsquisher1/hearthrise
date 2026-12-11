@@ -3,32 +3,56 @@
 // i'm in a party").
 //
 // At the top of a party hunt's Hunt summary, one row a seat: who, the Level it went from and to, its Level XP and its gold. An own hero's
-// figures are its own card's (the same ground, ended at the same moment: summary-recorder.js, the server's tally); another player's hero
-// shows its name and the Level the party section gives, and no figure this account cannot know. The hero on screen is marked. A hero in
-// no party, a training card or a ground ended alone shows nothing. Display only.
+// figures are its own card's (the same ground, ended at the same moment or started at the same moment: summary-recorder.js, the server's
+// tally); another player's hero shows its name and the Level the party section gives, and no figure this account cannot know. The hero on
+// screen is marked. A run ground (the Burning Tower, the Catacombs) adds each own hero's floor (room): where its own run ended, or that it
+// still climbs (qa-mid-1211 e: a climb knocks each hero out on a floor of its own). A hero in no party, a training card or a ground ended
+// alone shows nothing. Display only.
 //
 //   partyResultRows(cs, cur, peers, summariesOf)  the rows (pure)
-//   partyResultHtml()  /  patchPartyResult(el, doc, rows)
+//   partySpotHead(hunt)  the run column's head ('' off a run)
+//   partyResultHtml()  /  patchPartyResult(el, doc, rows, head)
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
 import { nameOf } from '../session/item-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { towerOf } from '../session/tower-sections.js';
+import { catacombOf } from '../session/catacomb-sections.js';
+import { runRulesOf } from '../data/tower.js';
 import { sanitizeSummaries, goldKeptOf } from '../hunt-view/summary-model.js';
-import { rows, text, cls, element } from '../render/paint.js';
+import { rows, text, cls, element, prop } from '../render/paint.js';
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 /* a card's gold as its own result block says it: kept (coins less the store supplies paid), else the coins of an older record */
 const goldOf = (c) => { const k = goldKeptOf(c); return k ? k.net : c.gold; };
 
-/* two cards of one party hunt end within this of each other (the party's one settle) */
+/* two cards of one party hunt end within this of each other (the party's one settle), or START within it (a party enters together, and a
+   climb's heroes are knocked out floors and minutes apart: qa-mid-1211 e, Corwen and Brask out at Floor 30, Mirela and Tobin at 34) */
 const SAME_END_MS = 60000;
+const near = (a, b) => a !== null && b !== null && Math.abs(a - b) < SAME_END_MS;
+const startOf = (c) => (Number.isFinite(c.at) && Number.isFinite(c.ms) ? c.at - c.ms : null);
+const sameHunt = (c, cur) => c.hunt === cur.hunt && (near(c.at, cur.at) || near(startOf(c), startOf(cur)));
+
+/* A RUN'S SECTION for a hero on a run ground (the Tower's or the Catacombs'), or null */
+const runSectionOf = (o, hunt) => { const run = runRulesOf(hunt); return !run || !o ? null : run.family === 'catacomb' ? catacombOf(o) : towerOf(o); };
+/* WHERE AN OWN HERO'S RUN STANDS: the floor (room) its run of `card` ended on, the one after the last it cleared or the one it started on
+   (tower-words.js climbEnd), from its own section; 'on' while the same climb still runs for it; null when no section says */
+function spotOf(o, card, hunt) {
+  const sec = runSectionOf(o, hunt);
+  if (!sec) return null;
+  if (!card) return sec.run ? 'on' : null;
+  const last = sec.last && sec.last.session === String(card.id).toLowerCase() ? sec.last : null;
+  return last ? (last.top !== null ? last.top + 1 : last.start) : null;
+}
 
 /**
  * @param {object} cs  the hero on screen
- * @param {object} cur  its card (sanitized summary: hunt, at, lvFrom, lvTo, xp, gold, train)
+ * @param {object} cur  its card (sanitized summary: hunt, at, ms, lvFrom, lvTo, xp, gold, train)
  * @param {object[]} peers  the account's open heroes
  * @param {(o: object) => object[]} cardsOf  a hero's kept cards (summary-recorder.js summariesOf)
- * @returns {{seat: number, name: string, self: boolean, own: boolean, lvFrom: number|null, lvTo: number|null, xp: number|null, gold: number|null}[]}
+ * @returns {{seat: number, name: string, self: boolean, own: boolean, lvFrom: number|null, lvTo: number|null, xp: number|null, gold: number|null,
+ *   spot: number|'on'|null}[]}
  */
 export function partyResultRows(cs, cur, peers, cardsOf) {
   const p = cs ? partyMembershipOf(cs) : null;
@@ -38,39 +62,58 @@ export function partyResultRows(cs, cur, peers, cardsOf) {
   for (const s of p.seats) {
     const who = people.get(s.seat);
     const o = s.seat === p.me ? cs : me && who && who.id === me.id ? (peers || []).find((x) => x && x.slot === who.slot) : null;
-    const card = o === cs ? cur : o ? sanitizeSummaries(cardsOf(o)).find((c) => c.hunt === cur.hunt && Math.abs(c.at - cur.at) < SAME_END_MS) : null;
-    /* a seat that was not on this hunt (it sat in town, or joined after) is no row of it */
-    if (o && !card) continue;
+    const card = o === cs ? cur : o ? sanitizeSummaries(cardsOf(o)).find((c) => sameHunt(c, cur)) || null : null;
+    /* an own seat still on this run (its card not landed) is a row of it; one that was not on this hunt (it sat in town, or joined after)
+       is none */
+    const h = o && !card ? huntOf(o) : null;
+    const on = !!h && !h.ended && h.huntId === cur.hunt && spotOf(o, null, cur.hunt) === 'on';
+    if (o && !card && !on) continue;
     out.push({ seat: s.seat, name: o ? nameOf(o) || s.name : s.name, self: o === cs, own: !!o,
-      lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: card ? goldOf(card) : null });
+      lvFrom: card ? card.lvFrom : s.level, lvTo: card ? card.lvTo : s.level, xp: card ? card.xp : null, gold: card ? goldOf(card) : null,
+      spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });
   }
   return out.length > 1 ? out : [];
+}
+
+/** The run column's head for `hunt`: Floor on the Tower, Room in the Catacombs, '' off a run ground. Pure. */
+export function partySpotHead(hunt) {
+  const run = runRulesOf(hunt);
+  return !run ? '' : t(run.family === 'catacomb' ? 'summary.party_col_room' : 'summary.party_col_floor');
 }
 
 /** The block's skeleton, at the top of the card. */
 export function partyResultHtml() {
   return '<section class="hsum-party" hidden><h4 class="hw-ledger-head is-on">' + t('summary.party_head') + '</h4>'
     + '<table class="hsum-party-t"><thead><tr><th scope="col">' + t('summary.party_col_hero') + '</th><th scope="col">' + t('summary.party_col_level') + '</th>'
+    + '<th scope="col" class="is-num hsum-party-spot" hidden></th>'
     + '<th scope="col" class="is-num">' + t('summary.party_col_xp') + '</th><th scope="col" class="is-num">' + t('summary.party_col_gold') + '</th></tr></thead><tbody></tbody></table></section>';
 }
 
 const levelWords = (r) => (r.lvFrom === null ? '–' : r.lvTo !== null && r.lvTo !== r.lvFrom ? r.lvFrom + ' → ' + r.lvTo : String(r.lvFrom));
+/* a run's spot in words: its floor (room), "Climbing" ("Descending") while its run goes on, a dash when no section says */
+const spotWords = (r, head) => (r.spot === 'on' ? t(head === t('summary.party_col_room') ? 'summary.party_descending' : 'summary.party_climbing')
+  : r.spot === null ? '–' : whole(r.spot));
 
-/** Patch the block with `list` (partyResultRows); hidden when it is empty. */
-export function patchPartyResult(el, doc, list) {
+/** Patch the block with `list` (partyResultRows); hidden when it is empty. `head`: the run column's head (partySpotHead), '' for none. */
+export function patchPartyResult(el, doc, list, head = '') {
   if (!el) return;
   el.hidden = !list.length;
+  const spotHead = el.querySelector('.hsum-party-spot');
+  prop(spotHead, 'hidden', !head);
+  text(spotHead, head);
   rows(el.querySelector('tbody'), list, {
     key: (r) => String(r.seat),
-    build: () => element(doc, '<tr><th scope="row"></th><td></td><td class="is-num"></td><td class="is-num"></td></tr>'),
+    build: () => element(doc, '<tr><th scope="row"></th><td></td><td class="is-num hsum-party-spot"></td><td class="is-num"></td><td class="is-num"></td></tr>'),
     patch: (tr, r) => {
       cls(tr, 'is-self', r.self);
       cls(tr, 'is-ally', !r.own);
       text(tr.children[0], r.name);
       text(tr.children[1], levelWords(r));
       cls(tr.children[1], 'is-up', r.lvTo !== null && r.lvFrom !== null && r.lvTo > r.lvFrom);
-      text(tr.children[2], r.xp === null ? '–' : '+' + whole(r.xp));
-      text(tr.children[3], r.gold === null ? '–' : (r.gold < 0 ? '−' : '+') + gold(Math.abs(r.gold)));
+      prop(tr.children[2], 'hidden', !head);
+      text(tr.children[2], head ? spotWords(r, head) : '');
+      text(tr.children[3], r.xp === null ? '–' : '+' + whole(r.xp));
+      text(tr.children[4], r.gold === null ? '–' : (r.gold < 0 ? '−' : '+') + gold(Math.abs(r.gold)));
     },
   });
 }

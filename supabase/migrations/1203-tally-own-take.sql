@@ -63,7 +63,7 @@
 -- (user_id = from_user, the caller's auth.uid through hr_tally_accept / hr_tally_ask_answer) and lands only on that account's hero; another
 -- account's card cannot be re-pointed or re-timed by anyone. The weight is the server's own read of the hero's worn armor or role,
 -- never a client value. No value moves at a take; the pay stays hr_tally_claim's, day-capped and journalled. ON THE EA SECURITY LIST
--- as S-93 (docs/design/redesign/13-security-list.md), beside S-82 and S-84.
+-- as S-94 (docs/design/redesign/13-security-list.md), beside S-82 and S-84.
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- A take: one advisory key and one indexed read per member asked. A start: one indexed read of the hero's standing takes (none: one

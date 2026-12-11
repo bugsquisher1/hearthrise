@@ -69,6 +69,7 @@
         "n": 6,
         "w": 6,
         "sw": 6,
+        "ne": 6,
         "nw": 6
       }
     },
@@ -170,6 +171,7 @@
         "n": "art/world-src/gen-2026-12-05/b40-batch/dawnward-attack/north lay 0 1 3 4 6 8",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/dawnward/west/t1 lay 0 2 3 4 6 8",
         "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_dawnward/attack/south-west-r2 lay 0 2 3 5 7 8",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-a3/outfit_dawnward/attack/north-east-r2 lay 0 3 4 5 6 8",
         "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_dawnward/attack/north-west-r1 lay 0 2 3 5 6 8"
       },
       "death": {

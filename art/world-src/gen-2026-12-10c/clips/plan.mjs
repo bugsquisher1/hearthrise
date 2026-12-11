@@ -35,6 +35,9 @@ export const BATCHES = {
   a3: [...[['factionwear', 'emberkeeper', 'nw'], ['factionwear', 'flamebearer', 'se'], ['factionwear', 'flamebearer', 'sw'], ['factionwear', 'flamebearer', 'ne'],
     ['factionwear', 'flamebearer', 'nw'], ['heroes', 'berserker', 'ne'], ['heroes', 'berserker', 'se'], ['heroes', 'berserker', 'sw'],
     ['heroes', 'dawnward', 'ne'], ['heroes', 'dawnward', 'se']].map(([set, o, f]) => [set, 'outfit_' + o, 'attack', f])],
+  /* a2's misses re-rolled */
+  a4: [['farheroes', 'sorcerer', 'sw'], ['farheroes', 'witch', 'se'], ['farheroes', 'druid', 'se'], ['farheroes', 'witch', 'nw'], ['farheroes', 'witch', 'sw']]
+    .map(([set, o, f]) => [set, 'outfit_' + o, 'attack', f]),
   /* after h1 and h2 landed: the flinches still missing (misses re-rolled), plus the two monsters' refused north flinches */
   h3: [...missing('hit'), ['hunt', 'rat', 'hit', 'n'], ['vaultdead', 'bone_wall', 'hit', 'n']],
 };

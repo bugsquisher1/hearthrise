@@ -68,6 +68,7 @@
         "e": 6,
         "n": 6,
         "w": 6,
+        "se": 6,
         "nw": 6
       }
     },
@@ -180,6 +181,7 @@
         "e": "art/world-src/gen-2026-12-05/b40-batch/berserker-attack/east lay 0 2 3 5 6 8",
         "n": "art/world-src/gen-2026-12-07/combat-anim/berserker-skill/north lay 0 3 4 5 6 8",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/berserker/west/t1 lay 0 2 3 4 6 8",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-a3/outfit_berserker/attack/south-east-r3 lay 0 2 3 4 5 8",
         "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_berserker/attack/north-west-r2 lay 0 2 4 5 6 8"
       },
       "death": {

@@ -1231,8 +1231,8 @@ async function runTests(mods) {
     over.centre.leaving();
     eq(over.of('left_with_hunt_running'), [], 'a page left with the hunt over is not the hook');
     ok(!/Odalys/.test(JSON.stringify(w.sent)), 'an event carries the hero\'s name: ' + JSON.stringify(w.sent));
-    /* R6y (QA pass 9, "forgotten on reload"): a page left while its away card is young puts only the card back to unread; a line said or
-       closed meanwhile stays in the saved list (the old snapshot put back lost it, so the next load raised it again) */
+    /* R6y (QA pass 9, "forgotten on reload"; fit bar C2): a page left with its away card up keeps the card unread (it is saved as told only
+       when it is closed); a line said or closed meanwhile stays in the saved list (the old snapshot put back lost it, so the next load raised it again) */
     const young = world([]);
     young.centre.say(young.hero, { id: 'party:n-9', kind: 'party', session: null, text: 'Bram left the party' });
     young.centre.leaving();
@@ -1607,16 +1607,17 @@ async function runTests(mods) {
         Date.now = () => real() + 9000;
         for (const fn of bry.subs) fn(bry, 'changed');
         first.leaving({ hidden: true }); first.leaving();
-        eq(bry.record.residue.awaySeen, { s: 's-b', at: T0, xp: XP57, lv: 57, gold: 0, sp: 0, kills: 0 }, 'an unclosed card over a hero at rest keeps its stamp');
+        eq(bry.record.residue.awaySeen, { s: 's-b', at: T0, xp: XP57, lv: 57, gold: 0, sp: 0, kills: 0, o: 1 }, 'an unclosed card over a hero at rest keeps its stamp, pinned');
         ok(!bry.record.residue.alerts.seen.some((id) => /^away:/.test(id)), 'and its id stays off the saved list: ' + JSON.stringify(bry.record.residue.alerts));
         first.destroy();
         Date.now = real;
         const owed = centreOf(bry, 1);
         ok(awayLine(owed), 'the next load raises the unclosed card again: ' + JSON.stringify(owed.list().map((a) => a.text)));
-        /* left up past the shortest absence it speaks of, it is read as it stands (never every return's card) */
-        Date.now = () => real() + 11 * MIN;
+        /* THE CARD STAYS UNTIL IT IS CLOSED (Steam EA fit bar C2): left up an hour it is still owed, its stamp pinned */
+        Date.now = () => real() + 60 * MIN;
+        bry.serverNow = () => T0 + 9 * 24 * H + 60 * MIN;
         for (const fn of bry.subs) fn(bry, 'changed');
-        eq(bry.record.residue.awaySeen.s, AR.IDLE_STAMP, 'a card left up eleven minutes is read');
+        ok(bry.record.residue.awaySeen.s === 's-b' && bry.record.residue.awaySeen.o === 1, 'a card left up an hour keeps its stamp: ' + JSON.stringify(bry.record.residue.awaySeen));
         owed.destroy();
         /* read: the card is closed, at once, and the record next moves */
         Date.now = real;
@@ -1636,6 +1637,73 @@ async function runTests(mods) {
         const next = centreOf(bry, 1);
         ok(!awayLine(next), 'the old card came back: ' + JSON.stringify(next.list().map((a) => a.text)));
         next.destroy();
+      } finally { Date.now = real; }
+    });
+
+    /* R3r THE CARD SURVIVES A RELOAD (Steam EA fit bar C2; critic audit 2026-12-11 P2-5: a party's card, +328k, was gone after one reload, and a
+       later load told one hero's +90k): four heroes still hunting, four hours away. The card is read for a minute (the page renews no stamp under
+       it), the server's watched mark of the hero on screen moves past the stamp, the page is left: the next load tells the same four lines from
+       the same stamps, so the same party gold. Closed, it is remembered: the next load tells nothing. A new hunt takes a hero's line and its pin. */
+    t('R3r the away card stays until it is closed or a new hunt takes it: a reload tells the same party card (fit bar C2)', () => {
+      const NAMES = ['Ada', 'Bram', 'Cora', 'Dunn'], NOW = T0 + 4 * H;
+      const party = NAMES.map((name, slot) => {
+        const stamp = { s: 's-' + slot, at: T0, xp: XP57, lv: 57, h: 'meadowbrook_thicket', gold: 100, sp: 10, kills: 5 };
+        const env = { name, level: { xp: XP57 + 7000 + slot, level: 57, into: 0, need: 1 },
+          hunt: { session_id: 's-' + slot, hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
+          hunt_analyzer: { hero: { kills: 400 + slot, coins: 82000 + 100 * slot, waste: 1000 } } };
+        return Object.assign(heroOf(env, stamp, NOW), { slot });
+      });
+      const load = () => AL.createAlertCenter({ viewed: 0, character: (s) => party[s], characters: () => party, subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
+      const cardOf = (centre) => centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot)
+        .map((a) => [a.slot, a.id, a.facts.gold, a.facts.xp, a.facts.kills]);
+      const total = (card) => card.reduce((n, r) => n + r[2], 0);
+      const real = Date.now;
+      try {
+        const first = load();
+        const told = cardOf(first);
+        eq(told.length, 4, 'CONTROL: the return tells every hero: ' + JSON.stringify(told));
+        eq(total(told), 4 * (82000 - 100 - (1000 - 10)) + 100 * 6, 'CONTROL: the party gold, two server answers a hero');
+        /* the card read for a minute: the record moves, the server marks the hero on screen, the page is left */
+        Date.now = () => real() + 60 * 1000;
+        for (const cs of party) cs.serverNow = () => NOW + 60 * 1000;
+        party[0].env = Object.assign({}, party[0].env, { watched: { s: 's-0', at: NOW + 50 * 1000, xp: XP57 + 7000, lv: 57, gold: 82000, sp: 1000, kills: 400 } });
+        for (const cs of party) for (const fn of cs.subs) fn(cs, 'changed');
+        first.leaving({ hidden: true }); first.leaving();
+        first.destroy();
+        const again = load();
+        eq(cardOf(again), told, 'a reload tells the same card, every hero, the same numbers');
+        again.destroy();
+        const third = load();
+        eq(total(cardOf(third)), total(told), 'and a later load the same party gold');
+        /* closed: every line is read, saved, and the next load tells nothing */
+        for (const a of third.list().filter((x) => x.kind === 'away')) third.dismiss(a.key);
+        third.leaving();
+        third.destroy();
+        ok(party.every((cs) => cs.record.residue.awaySeen.o === undefined && cs.record.residue.awaySeen.at > T0), 'closed, every stamp is un-pinned and renewed: ' + JSON.stringify(party.map((cs) => cs.record.residue.awaySeen)));
+        const after = load();
+        eq(cardOf(after), [], 'a closed card is remembered across a reload');
+        after.destroy();
+        /* a new hunt takes the card: Bram's Hunt again opens another session, his line goes and his stamp moves to it */
+        for (const cs of party) cs.record = { residue: { awaySeen: { s: cs.env.hunt.session_id, at: T0, xp: XP57, lv: 57, gold: 100, sp: 10, kills: 5 } } };
+        const fourth = load();
+        eq(cardOf(fourth).length, 4, 'CONTROL: four lines again');
+        party[1].env = Object.assign({}, party[1].env, { hunt: Object.assign({}, party[1].env.hunt, { session_id: 's-new' }) });
+        for (const fn of party[1].subs) fn(party[1], 'changed');
+        eq(cardOf(fourth).map((r) => r[0]), [0, 2, 3], 'the new hunt took its hero\'s line, the others stay');
+        ok(party[1].record.residue.awaySeen.s === 's-new' && party[1].record.residue.awaySeen.o === undefined, 'and its stamp moved to the new hunt: ' + JSON.stringify(party[1].record.residue.awaySeen));
+        /* a hunt that ends in view with the card up takes its line (its summary is the notice): read, un-pinned, the stamp idle past the end */
+        party[2].serverNow = () => NOW + 11 * MIN;
+        party[2].env = Object.assign({}, party[2].env, { hunt: Object.assign({}, party[2].env.hunt, { ended: true, session: { end_reason: 'stamina', ended_at: iso(NOW + 10 * MIN) } }) });
+        for (const fn of party[2].subs) fn(party[2], 'changed');
+        eq(cardOf(fourth).map((r) => r[0]), [0, 3], 'an end in view took its hero\'s line');
+        eq(party[2].record.residue.awaySeen.s, AR.IDLE_STAMP, 'and its stamp went idle: ' + JSON.stringify(party[2].record.residue.awaySeen));
+        fourth.destroy();
+        /* the pinned stamp is the one judged, even beside a server mark close enough to stand for it (a look of minutes, a short first absence) */
+        const marked = Object.assign(heroOf(Object.assign({}, party[0].env, { watched: { s: 's-0', at: T0 + 5 * MIN, xp: XP57, lv: 57 } }),
+          { s: 's-0', at: T0, xp: XP57, lv: 57, o: 1 }, NOW), { slot: 0 });
+        eq(AR.awayRecapOf(marked).id, 'away:s-0:' + T0, 'a pinned card is judged from its own stamp');
+        eq(CS.sanitizeResidueField('awaySeen', { s: 's-1', at: 5, o: 1 }), { s: 's-1', at: 5, o: 1 }, 'the pin survives the residue');
+        eq(CS.sanitizeResidueField('awaySeen', { s: 's-1', at: 5, o: 2 }), { s: 's-1', at: 5 }, 'and only as itself');
       } finally { Date.now = real; }
     });
 
@@ -2162,10 +2230,14 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/windows/away.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
-  { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: 'AWAY_READ_MS' },
-  { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: '(atRest(cs) ? Infinity : AWAY_READ_MS)' },
-  { test: 'R3j', file: 'src/shell/alerts.js', from: '(hiding && !atRest(cs))', to: 'hiding' },
-  { test: 'R3j', file: 'src/shell/alerts.js', from: "gone.kind === 'away' && youngAway.delete(gone.slot) ?", to: "gone.kind === 'away' ?" },
+  /* R3r (fit bar C2): the away card stays until it is closed or a new hunt takes it; a reload tells the same card */
+  { test: 'R3j', file: 'src/shell/away-recap.js', from: '  if (pinStands(cs, was)) return false;\n', to: '' },
+  { test: 'R3r', file: 'src/shell/away-recap.js', from: '  if (own && own.o === 1) return own;\n', to: '' },
+  { test: 'R3r', file: 'src/shell/alerts.js', from: 'if (unpinAway(cs, a) && !idle) stampNow(', to: 'if (!idle) stampNow(' },
+  { test: 'R3r', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') gone.push(a);", to: '' },
+  { test: 'R3r', file: 'src/shell/alerts.js', from: ') pinAway(cs, away);', to: ') void 0;' },
+  { test: 'R3r', file: 'src/session/residue.js', from: '  if (v.o === 1) out.o = 1;\n', to: '' },
+  { test: 'R3r', file: 'src/shell/alerts.js', from: "      if (gone.kind === 'away') release(account.character(gone.slot), gone);\n", to: '' },
   /* R3q: the night after a hunt that ended itself (audit 2026-11-29 R-01): an hour at least, only an end of its own, said once, no tally on its card */
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;\n', to: '  if (!endedItself(h)) return null;\n' },
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;\n', to: '  if (gone < IDLE_AWAY_MIN_MS) return null;\n' },
@@ -2269,8 +2341,8 @@ const MUTANTS = [
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: ", party_member_left: 'away.next_party', party_member_died: 'away.next_party',", to: ',' },
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: "next: next === 'away.next_party' && !leads ? null : next };", to: 'next };' },
-  /* R6y (QA pass 9): a young away card's leave un-sees only the card */
-  { test: 'R6', file: 'src/shell/alerts.js', from: '.filter((id) => id !== youngAway.get(cs.slot).id) });', to: '.filter(() => false) });' },
+  /* R6y (QA pass 9; fit bar C2): an away line is never saved as told when it comes up, only when it is closed */
+  { test: 'R6', file: 'src/shell/alerts.js', from: " && c.kind !== 'away') keepSeenByAll(", to: ') keepSeenByAll(' },
   { test: 'R3t', file: 'src/shell/after-hunt.js', from: "  if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };\n", to: '' },
   { test: 'R3d', file: 'src/shell/after-hunt.js', from: 'a.idleMs >= WAITED_FROM_MS ?', to: 'true ?' },
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: "  if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };\n", to: '' },

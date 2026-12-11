@@ -33,6 +33,127 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-11 Tower bow and crossbow, the Hall Fire Wand, the party rule's label, one press for the party's own heroes, the two ring-dance bands (game-designer, lane/d-tower-dials, on set/v0.3.8 b279bbc8da, 1cac5362be and 679dd8976b): RULED; the bow rows and the label BUILT, `1198` re-STAGED; crit's own cap HANDED to Systems; the party presses and the live Risk BRIEFED for their own lanes; V4-3 reads the tank (BUILT, no data dial); glade-harder needs no game dial, the case re-aimed onto the scale (BUILT), the rest of first-week-bands BRIEFED; the Glade's top at the Warrens handover KEPT (no dial)
+
+**How it plays.** A Tower bow now carries File Breaker like the warhammer, crossbow and wand, so a Raking Shot or a Flame Volley through three or more monsters lands harder. Once crit counts on its own cap (Systems), a ranger's Traits and Signature work like everyone else's. A mage who holds both wands keeps the Hall Fire Wand for packed grounds and the Sexton's Wand for a boss room. The party's switch reads "Out of stamina or supplies", then The rest hunt on or All come home.
+
+**1. Why the bow and crossbow gained nothing.** Not light blows. A hero's crit counts in the gear slice beside the Traits (27 D-8). Every armor set carries some (its tier in percent, `combat.js armorSetBonus`) and leather adds more by the piece, so a ranger's slice is full before a Trait gets in. Measured with the Lab (`tools/balance-sim` pool, MID kits, Steady from the held start, paired dice, 6 seeds x 1 h, the fours hammer-bow-mage-healer, tank-axes-crossbow-healer and tank-bow-crossbow-healer, se 0.2 to 0.9), a seat's damage an hour with the Tower weapon and File Breaker against the same seat with the twin, on the real engine and on a copy with one change, crit on its own cap:
+
+| Key, ground, Level | Crit steps on MID kits, bow / crossbow / any other seat (the slice holds 20) | Today, bow / crossbow | Crit on its own cap, bow / crossbow |
+|---|---|---|---|
+| Bronze, Mosslight Glade, 23 | 8 / 7 / 3 | +0.6% / +0.3% to 0.7% | +0.4% to 0.8% / +0.1% to 0.4% (the slice has room on both) |
+| Silver, Muster Barrows, 60 | 20 / 19 / 6 | -0.4% to 0.0% / -0.4% to +0.2% (the same as Soft Scale to the tenth) | +0.9% to 1.6% / +0.5% to 0.7% |
+| Gold, Krell's Hold, 97 | 28 / 26 / 7 | 0.0%, exact (bare and five Traits deal 92,840 an hour) | +1.2% to 1.6% / +0.9% to 1.4% |
+| Platinum, Ox Road, 120 | 42 / 40 / 10 | 0.0% (the slice is full) | +1.7% to 1.9% / +1.1% to 2.1% |
+
+One tier is +0.9% to 1.8%. **The rule: crit holds its own cap** of 20 steps, as a mark, a slow and an element answer already do, and the gear slice keeps its 20 for what a hero finds (CONFLICTS 2026-12-11, 27 D-8 amended). It is two lines in `src/core/hunt/amount.js`, so it goes to Systems after lane/ring-dance (HANDOFFS 2026-12-11). Its band effect on the plain fours, all four keys: the bow +0.1% to 1.4% and the crossbow +0.3% to 1.9% (its weakness answer stops being eaten; three of Krell's Hold's five monsters are weak to ranged), every other seat -1.1% to +2.2% (their set's crit leaves the slice too, which counts only where the slice overflows: a weak target's basic blow, or a Trait beside a Signature), the party's Level XP an hour -2.3% to +3.4% (se 0.4 to 4.7; Silver's three fours +2.4% to 3.0%). No dial moves here: Systems re-reads the bands on the set with the change and sets the dial that owns any band it leaves (§3.5). A bow deals the least of the damage seats in those fours (Krell's Hold, one seed: hammer 98,612, bow 91,088, mage 127,376 an hour), so the rule moves it toward the rest.
+
+**The Trait: File Breaker on the bow too.** Screened under the rule: Soft Scale +0.0% to 0.4% at Gold, because it holds on 10% to 13% of a bow's blows and most of those are basic blows on a weak target, which the weapon answer already fills. A Mark Trait (a scratch row, "+% damage while your target is Marked") read +0.2% to 1.5% at Gold and holds on 35% to 43%, not worth a 41st Trait and a forward carry-over file. File Breaker holds on 24% to 37% of a bow's blows (its area moves). Rows: `fowling_bow` I, `ferrymans_bow` II, `vigil_bow` III, `steeplejacks_bow` III. So the Tower's types: sword and hatchets Worrier, warhammer, bow, crossbow and wand File Breaker, staff Snuffed.
+
+**2. The Hall Fire Wand against the Sexton's Wand: KEEP both, no number moves.** Each is best somewhere (Tyler 11-18):
+
+| The mage's wand, Level 97 | Krell's Hold, mage damage an hour over the plain yew (hammer-bow-mage-healer / tank-crossbow-mage-healer / tank-axes-mage-healer) | Krell's Hall, median kill (tank-healer-hammer-mage, the door's bar, 12 seeds, every try won) |
+|---|---|---|
+| Yew (the MID wand) | 0 | 254 s |
+| Hall Fire Wand (the yew and Lord Krell's Signature: a Fireball kill bursts on its neighbors) | +3.7% / +7.4% / +4.9% | 254 s |
+| Runewood (the plain twin) | +1.2% / +0.9% / +1.2% | 240 s |
+| Sexton's Wand (Gold key: runewood, +3, File Breaker III) | +2.8% / +2.5% / +2.6% | 234 s |
+
+(Krell's Hold: 6 seeds x 2 h, se 0.2 to 0.8.) The burst needs a neighbor, so the Hall Fire Wand wins where monsters stand together and is the plain yew in a boss room. The Sexton's Wand wins the boss room and leaves the hero's one Signature free for a ring, hood or robe.
+
+**3. The party switch reads "Out of stamina or supplies".** "If one comes home" (the QA build) and "If one runs out" (the set) both read as a hero leaving. The label now names the two ends a company meets every day, in the seat's own end words, and its picks say who goes home. Its tip: "Also a gold reserve reached, a stop rule met or a ground outgrown · Leaving, dying or a full bag sends only that hero home". Rows: `away.line_falls`, `away.next_party`, `party.rule_read`, `party.rule_tip`, `share.part_if_one_falls`.
+
+**4. One press moves or ends the party's own heroes, and a Risk pick plays now** (qa-late-1211 P3, "no one press moves or ends a party hunt"). **How it plays:** a player hunting with four of their own heroes ends all four with one press, "Leave, all four", on the party board, and moves them with one press, "Move party here", on another ground's page in the Hunts window. A Risk pick changes the hunt that is running. A single Leave still takes out only its own hero (12-08).
+
+| Press | Where | Shown | What it does |
+|---|---|---|---|
+| Leave (as now) | the hunt's top bar, or Backspace twice | every hero | ends this hero's hunt only, in about 5 s |
+| **Leave, both / all three / all four** (new) | the party board's rule box, under the switch (`party-leave.js`: the hunt screen's party panel and the Party window) | any seat, while 2 or more of the account's own heroes hunt this party's hunt | each own hero's own Leave, sent at once. The first press arms it ("Press again to confirm", 3 s), the second sends |
+| **Move party here** (new, the leader's Enter with party while the party hunts elsewhere) | the Hunts window, any other ground's page | the leader, when every seat is the account's own | every own hero leaves, then the party enters this ground together once the server says all are home |
+| Risk pick (changed) | the Hunts window's Risk row | the leader, or a hero hunting alone | applies to the open hunt from its next lap no browser has seen, not from the next hunt |
+
+**Why.** Four heroes of one account are one player's decision, and asking for it four times (four tabs, four Leaves, then Enter) is the repeated decision the first principle calls a bug. The scope is the account's own heroes, the scope of Bring all, Carry on and Hunt again, all four. No press ends another player's hero: its own Leave and the party's line answer for it, and the leader already has Remove for a seat that holds the party up. So a mixed party keeps "Party still hunting {ground}" until its other players' seats are in. The party press arms first because four hunts end at once and a leave cannot be taken back. A Risk pick that waits for the next hunt forces a leave and a re-enter for a choice already made. Applying it only past what any browser has seen keeps the 12-08 rule: a death already computed still lands, so Bold to Careful dodges nothing a Leave would not.
+
+**Rejected.** A leader's press that ends other players' heroes (it takes away another player's hours). A Leave that asks "this hero or all" every time (two presses for the common single Leave). A party Leave on the top bar beside the hero's own (one stray press ends four hunts, and party presses live on the party board).
+
+**The brief (its own lanes; nothing built here).**
+
+*Part A, client only (Lane B, systems-engineer).* No server change: each Leave is the hero's own `hr_hunt_leave(p_slot, p_idem)`, and the move's entry is the start Enter with party already sends (`hr_hunt_party_start`).
+- `src/session/carry-on-intents.js`, beside `regear`: `leaveOwn(account, cs, slots)`, each named hero still hunting calls its own `leaveHunt()`, refused for a slot the account does not hold (`scopeOf`). `moveParty(account, cs, hunt)`: `leaveOwn` for every own seat, `regear`'s read loop until the server says every one is home (its `o.pause` and `o.tries` seams), then one party start for `hunt`. A seat that dies in its leave window is home too, and the start's own gates decide who goes.
+- `src/shell/widgets/party-leave.js`: the press under the switch, its count from the party view's seats this account owns that hunt the party's ground. Arm 3 s, then send. Its header's quoted label becomes "Out of stamina or supplies".
+- `src/shell/windows/hunts.js` (`enterOffWords`, the Enter's word near line 371): an all-own party hunting another ground leaves the leader's Enter live, reading "Move party here" with the line "Ends the hunt at {ground}". A mixed party is unchanged. The move's logic stays in the session module (hunts.js is 526 lines, `tests/client-module-size.mjs`).
+- Text rows: `party.leave_own_both` "Leave, both", `party.leave_own_three` "Leave, all three", `party.leave_own_four` "Leave, all four", `party.leave_own_arm` "Press again to confirm", `controls.move_party_here` "Move party here", `hunts.move_ends` "Ends the hunt at {ground}", `hunts.moving_party` "Moving the party…".
+- Tests: `tests/party-ui.mjs` (an own four reads "Leave, all four" and an own pair "Leave, both" on every seat, a mixed party with one own hero shows none; the press sends `hr_hunt_leave` once per own slot and never another account's, only on a second press inside 3 s; PR-8 on the page: inside the panel, 12 px or more). The tests that pin `off_party_out` (`tests/alpha-windows-pure.mjs`, `tests/hunt-floor-warning.mjs`, `tests/qa13-words.mjs`): an all-own party hunting elsewhere reads Move party here and is live, a mixed one stays off. A fake-server case: `moveParty` sends N leaves, re-reads until home, then ONE party start for the picked ground, and a refused leave stops it before any start. `tests/say-why.mjs` for the off words. A closed browser mid-move leaves the heroes home and starts nothing (Keep going never follows `left`: `1186-keep-going.sql`).
+- One edge to test first: a seat whose pending leave the party's line beats (`party_member_left` under All come home) follows Keep going (1186 lists that end). If a "Leave, all four" can send a hero back out that way, the server skips Keep going for a seat with a leave pending (a Lane C follow-up).
+
+*Part B, the Risk plays now (Lane C backend-architect, with systems-engineer at xhigh; batched with the combat-engine changes, §3.3b).*
+- Migration (`node tools/new-migration.mjs risk-applies-now`): `hunt_instances.risk_next text null` (careful, steady or bold). `hr_hunt_risk_set` (newest body `1056-danger-scale.sql`) also writes it on the caller's party's open instance (the leader's pick; a follower's stays refused), journaled as now. `hr_hunt_instance_read` overlays `riskNext` into each member's options. The frozen `risk` stays the first session's, for the report. §4 self-check (a pick on an open instance writes `risk_next`, a follower's is refused, the frozen column never moves) and the `schema-drift` replay.
+- Engine: `src/core/hunt/danger.js` takes `options.riskNext` into the stance now at the first lap past the settle's look-ahead end (the horizon the Leave's `leave_at` uses) and records it in the stored world, so a replay is identical. After a death the hunt still plays one Risk safer than the pick to its end (12-targets 2.4). `src/core/hunt-spawn.js` passes it through.
+- Text: `hunts.stance_saved` loses "(from next hunt)" (`company-pane.js stanceSavedWords`), and `hunts.stance_next` "Applies from next hunt" retires.
+- Tests: `tests/hunt-core/danger.mjs` (a pick mid-hunt moves the fall-back line from the next unseen lap; a death computed before it lands; the stored world replays byte for byte), the viewed path and the browser-closed path (§4), `tests/edge-bundle.mjs --raise` with its reason. Not a money surface: no gold, Crown, price or drop moves.
+
+**5. The front seat after one claim a tile: V4-3 reads the tank, the front seat the ruling names; no data dial moves** (lineup-v4 V4-3, CONFLICTS 2026-12-10 lane/ring-dance). **How it plays:** a party that wants to go deep puts a tank up front. A tank four holds deeper than any hammer four or frontless four on all 12 grounds V4 judges. Three mages and a healer with nobody in front is the Muster Barrows build, where its Knights take a spell through the visor and its Pikemen are the area blow's work, and there it earns 2% more Level XP than the tank four.
+
+**Why it read red.** V4-3 asks whether the best fronted four with a healer beats the best four with no front (12-targets 8.9.1). Its fronted pool held only hammer fours, and a hammer is a damage seat in plate with no Challenge. One claim a tile (lane/ring-dance, correct) cut the frontless mage four's falls on Muster from 14 to 3 in 6 seed-hours and raised the damage the hammer in front takes from 160,955 to 177,339 an hour, so the hammer fours fell under it on Muster (1.137x) and Wyvern Roost (1.017x).
+
+**Measured** (lineup-v4's own cells on the merged set: Steady from the held start, the reference Level, MID kits, 3 seeds x 2 h; Level XP a head an hour, the step held at the end in brackets):
+
+| Ground | Best hammer four | Best tank four | Best frontless four | Frontless over the best fronted |
+|---|---|---|---|---|
+| Muster Barrows, 60 | 268,857 (601) | 299,760 (649) | three mages, healer 305,814 (618) | **1.020, the one ground** |
+| Mosslight Glade, 23 | 68,186 (58) | 66,739 (107) | 65,335 (44) | 0.958 |
+| Wyvern Roost, 140 | 765,816 (103) | 804,325 (128) | 779,128 (80) | 0.969 |
+| Hask's Ford, 45 | 182,875 (583) | 189,360 (650) | 176,282 (577) | 0.931 |
+| Coppercap Warrens, 41 | 148,274 (85) | 150,792 (149) | 138,814 (64) | 0.921 |
+| The Slake, 57 | 255,625 (99) | 269,975 (134) | 204,829 (31) | 0.759 |
+| Pyre Field, 80 | 452,179 (58) | 481,241 (100) | four healers 365,296 (110) | 0.759 |
+| Krell's Hold, 97 | 584,365 (50) | 664,809 (93) | 561,462 (10) | 0.845 |
+| Carter's Rest, 117 | 678,934 (164) | 736,476 (203) | 653,617 (124) | 0.887 |
+| The Ox Road, 120 | 670,677 (97) | 646,298 (108) | 619,532 (66) | 0.924 |
+| The Bone Wing, 175 | 956,931 (483) | 1,129,176 (533) | four healers 805,123 (550) | 0.713 |
+| The Flooded Wing, 160 | 983,814 (467) | 1,277,355 (495) | four healers 779,275 (495) | 0.610 |
+
+**The ruling.** V4-3's fronted pool gains the two fours a tank fronts: tank, bow, mage, healer and tank, mage, mage, healer (`tests/lineup-v4.mjs` LINEUPS, 12 cells a ground, two more). The rule is unchanged: the best fronted four with a healer out-earns the best frontless four on every ground but one, by at most 1.15x there. With the tank in it, Muster is the one ground at 1.020x. Its proof gains a pair: the tank four over the frontless four answers a ground where every other fronted four is under it, and under it too on two grounds is red. **Rejected:** the brute's splash (800 to 1000 put Wyvern Roost back at 0.984 and turned the Glade from 0.958 to 1.011 on dice; at 2 tiles it cut the Glade's mixed four 6% to 13%), Muster's rows (four casters is the build it asks for), and the engine's queue (one claim a tile is right).
+
+**Flag.** The tank with two mages is the best four on 9 of the 12 grounds, 1.03x to 1.35x the hammer mixed four that C7 and the bands are read on (the Flooded Wing most). V4-2 holds (it is not best on Muster, the Glade or the Ox Road). Read it when the reference company is next re-cut.
+
+**6. The Glade's lone healer: no game dial, the guard played a hunt no player can start; glade-harder now plays the one the server starts** (first-week-bands glade-harder, CONFLICTS 2026-12-10 lane/ring-dance). **How it plays:** a Level 16 healer alone at the Glade hunts on Steady, because the server starts every hunt on a scale ground on Steady when the plan names no Risk (`1057-danger-falls.sql`), and all 11 open grounds are on the scale. There she climbs to step 127 of 130 and never drops under 25% health.
+
+The red is real only on the tier path (a hunt with no Risk), which the guard plays and no player can (`tools/balance-sim` cells on the merged set, MID kit, the guard's seeds):
+
+| A lone healer, Level 16, the Glade | Under 25% health | Under 40% | Deaths | Typical low |
+|---|---|---|---|---|
+| The guard's hunt (no Risk, the tier path), 4 seeds x 1 h | 1 | 11 | 0 | 69.3% |
+| What a player plays (Steady from the floor, the server's start), 4 seeds x 1 h | 0 | 0 | 0 | 63.6% |
+| The same, 4 seeds x 4 h | 0 | 1 | 0 | 61.7% |
+
+On Steady from the floor the tank, hammer, bow and mage also read nothing under 25% and no death (2 seeds x 1 h each), and so does a lone healer at Wickstead (Level 8) and the Warrens (Level 32).
+
+**The ruling: no row and no kit moves.** The Glade's monster rows play only on the tier path (on the scale the formula writes their health and blows), and the healer's kit is the same on both paths, so a softer row would move the guard and nothing a player meets. The dial is the measuring, as in 12-targets 8.10: every first-week-bands case plays with no Risk. That is R10's unfinished half ("the tier path removed", 20-v030). **The brief (QA, with Systems for the mutants; HANDOFFS 2026-12-11):** each case plays what the server starts, Steady from `openStepOf` (`src/data/danger.js`). The bars on the scale: no death; alone, nothing under 25% health in the cell (on Steady each one is a fall back); the starter party at most one; Level XP at least half the pace of record. The typical-low bars (60% alone, 50% for the starter party, the Glade's "felt" under 92%) were the tier's Normal band and retire with it: the climb settles where a hero is pressed (53.8% to 63.6% at the Glade floor). Each tier-row mutant is planted again on what the scale reads (a role's pressure, the formula's step) and still caught. The words, rungs and pull cases are re-read with the designer in the same lane.
+
+**Built here: glade-harder plays what the server starts** (`tests/hunt-core/first-week-bands.mjs`, its header names the reason). Every cell plays Steady from the Glade's open step, read from the played tree. The claims carry over, each on the scale's terms: felt (the tank and the hammer bottom out under 92%, kept); safe (no death, nothing under 25%, the typical pull at or over Steady's clean line of 45% where Normal's 60% stood, Level XP at least half the pace of record); outgrown (the tier's "the top reads Easy": a mage at Level 31 climbs to step 130, the ground's top, and stops, 4 seeds of 4); deeper pays (the tier's "a held pull pays more", since no player sets a density: at Level 31 Steady pays 46,516 Level XP an hour against Careful's 36,882, which holds step 5); both paths (kept). **Measured at the floor, Level 16** (1 seed, the tank and the hammer 4): typical low 53.6% to 63.1%, nothing under 25%, no fall, no death, Level XP 37,778 to 61,155 an hour against the bar's 33,639. **The proof:** the row mutant (GLADE_SOFT) moved nothing the scale reads, so three mutants replace it, each caught by its own line: the Glade's monsters cut for a Level 80 company (the tank goes under 25% 5 times in 4 h), the band with no top (the mage climbs to 135 of 400), and a step deeper paying nothing (Steady 51,072 against Careful's 61,824). `--only glade-harder` exit 0, 3 of 3 caught. The other cases (solo, party, words, pull, rungs, risk-ladder, vs-alone) still play the tier path, green; their re-aim stays QA's (HANDOFFS 2026-12-11).
+
+**Flag.** On Steady a lone hero at the Glade floor climbs to step 111 to 130 of 130 in its first hour with no fall (the hammer tops it), so the band reads outgrown by a lone hero at its entry Level. The band is cut for the four (12-targets 3.1) and lone pace has no target (Tyler 2026-11-21, "no solo / group targets"), so no dial; read it with the next band re-cut.
+
+**7. The Glade's top at the Warrens handover: kept, no dial** (lane/coppercap-tune c9e475d0d7, 12-targets 29 "the residue"). **How it plays:** a four that moves on to the Warrens at 32 to 41 climbs from the Warrens' floor in its first hunt there, and for those first two hours it earns 2% to 22% less than it did holding the Glade's top (the starter four in iron the most). From the third hour, and on every later hunt there (each opens 20 steps under the step it held), the Warrens pays more, and its steel is what lifts it past the Glade for good (in steel the Warrens from its hold 0.86 to 0.87 of the table, the Glade 0.80 to 0.86).
+
+**Why it is not the Glade's row.** Every handover has this shape: a company holding the old ground's top is paid its top gap less 2 steps a Level, the new ground's first hunt opens at its floor, under its reference (12-targets 3.1). Per kill, at the next ground's entry Level (`src/data/danger.js`, the pay rule on each row):
+
+| Handover, at the next entry Level | Old top pays a kill | New floor pays a kill |
+|---|---|---|
+| the Glade to the Warrens, 32 | 1.44x | 0.77x |
+| the Warrens to Hask's Ford, 45 | 1.54x | 0.75x |
+| Hask's Ford to Muster Barrows, 55 | 1.46x | 0.57x |
+| Muster Barrows to the Pyre Field, 70 | 1.75x | 0.81x |
+| Krell's Hold to Carter's Rest, 110 | 1.56x | 0.57x |
+| Wyvern Roost to the Flooded Wing, 150 | 1.57x | 0.64x |
+
+The Glade's 70-step top gap is the band rule's measured output (`new-ground.mjs --hold-level`), like every other top, and sits mid-pack (the first grounds 50 to 75). **Rejected:** the Glade's `topStep` (a hand number on one ground for a shape every ground shares; 130 to 110 would take 13% off every company's pay in the Glade's upper depths to shorten a two-hour climb), and `PAY.levelSteps` 2 to 3 (F-1b measured C7 at 0.77 to 0.80 on five grounds, out of its 0.8; a global re-cut, a catalogue and the edge, for a first-hunt residue). The road still sends the four on (the Warrens' first two hours 0.78 to 0.99 of the Glade's, over `NEXT_BAND_PM` 0.75) and C7 holds on both grounds (0.93 to 1.09). **Flag (to the art director):** the first hours at a new ground can read as a pay drop in the hunt report; the depth line ("depth 1 of 20") is what tells the player it is a climb. **Read again** if a handover's dip outlasts the first hunt, with the next band re-cut, as one rule for every ground (the arrival start or the fade), never one ground's top.
+
+**Flags.** (a) The weapon answer (x1.20, 52 steps) fills the gear slice alone on any weak target's basic blow, for every seat, so Soft Scale adds only on ability blows. The designer measures moving the answer out the same way before Wyvern Roost, Soft Scale's home, opens. (b) A ranger's crit past 20 steps (a full leather set from item Level 60) adds nothing under either rule, a dead line on those pieces. (c) The wand a mage wants differs by ground. If the company plan does not remember a hero's weapon for each hunt, every Hall visit is a swap by hand (the first principle; package 9). Not checked here.
+
+**Built.** `traits.js` fixedOn (the four bows on File Breaker), `1198` regenerated (four rows) and its note, `28-named-pieces.md` sections 7 and 7.1 (the bow's walk-through), 27 D-8, the five text rows. Tests: `gear-stats` GSF-8 (the four rows), `tower-window` TW-4 (the Bronze key's tip), `party-ui`, `shell-core` R3p and `say-why` (the label). The engine change and its test are Systems' (HANDOFFS 2026-12-11). The bands: `tests/lineup-v4.mjs` (the two tank fours, and the proof's pair for them); no row, kit or engine line moved for either band. `levers.json` re-written (`TRAITS` holds the Tower weapons' fixedOn keys, red on the set since the chest rows).
+
 ### 2026-12-10 Three dials ruled: Defense trains at 15%, the Great Hearth kept, the recruits card and the town quiet (game-designer, lane/d-skill-dials, on set/v0.3.7 ebb9c4a17)
 
 | Item | Ruling | Built |

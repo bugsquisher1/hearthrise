@@ -51,6 +51,8 @@ import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
 import { BOSS_CALL_RULES } from '../data/boss-calls.js';
 import { levelAtTier } from './hunt/dial.js';
 import { rollDropTable, rollPrize, dropEvent } from './drops.js';
+import { prizeFitOf } from './prize-fit.js';
+import { charLevelFromXp } from './xp.js';
 import { applyGoldFind } from './pacing.js';
 import { COMBAT_XP } from '../data/core-model.js';
 import { FAMILY_SKILL, DAMAGE_XP_FAMILIES } from '../data/skills.js';
@@ -126,8 +128,11 @@ function payPrize(present, ids, row, ctx, atMs) {
     if (m.prizeLeft !== true) return;
     m.prizeLeft = false;
     m.hs.prizeRolled = true;
-    /* A HERO'S FIRST ROLL ON THIS BOSS, EVER, IS A SURE ONE (the server's word, member.prizeFirst; drops.js prizeSlices): a piece always lands */
-    const ev = rollPrize(row.drops, ctx.rng, m.prizeFirst === true);
+    /* A HERO'S FIRST ROLL ON THIS BOSS, EVER, IS A SURE ONE (the server's word, member.prizeFirst; drops.js prizeSlices): a piece always lands,
+       and one this hero's way wears, at its Level when one is (prize-fit.js: the server's worn set and Level XP, the settle's own read) */
+    const first = m.prizeFirst === true;
+    const fits = first ? prizeFitOf(row.drops, { equipment: m.worn, level: charLevelFromXp(m.state.levelXp) }) : null;
+    const ev = rollPrize(row.drops, ctx.rng, first, fits);
     m.prizeFirst = false;
     if (ev) giveDrop(m, ids[i], ev, ctx, atMs);
   });

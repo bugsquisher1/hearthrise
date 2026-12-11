@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -143,6 +143,10 @@
 //         does) reads whole, its bars inside its tab; Town and Home take their own press. The Menu holds Character list at every size
 //         Four 20-letter names (QA pass 11: at 1024x768 the hero on screen was the one cut the most, "Wen..."): every name on a desktop, the
 //         viewed hero's on a phone, is whole inside its tab, the tabs in the strip, whichever hero is viewed
+//         A party of four in a hunt (667x375, 844x390, 922x423, and four 20-letter names at 667x375; QA phone pass 2026-12-11: at 667 the
+//         fourth tab lay under the icon row): every tab whole in the strip, a thumb's press clear of the row, the hero on screen named once
+//         (its tab, or Heroes over its word).
+//         On a phone each tab's glyph carries where its hero is, inside its tab: a sword in a fight, the Town icon's castle in town
 //   PH-37 THE HUNT BAR'S WORDS ON A PHONE (844x390): "Meadowbrook Thicket" whole over its Risk and depth, both inside the bar; beside an open
 //         sheet the Risk and depth read whole inside the bar, the bar is at most 96 px tall with its Leave (the clock, Details and Summary wait), and
 //         the coach card under that bar waits for the sheet to close
@@ -248,7 +252,10 @@ async function stub(page, s, fonts) {
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* PH-36: a fixture with a name a slot */
-    const named = (e, slot) => { if (e.stub_names) { e.name = e.stub_names[slot] || e.name; delete e.stub_names; } return e; };
+    const named = (e, slot) => { if (e.stub_names) { e.name = e.stub_names[slot] || e.name; delete e.stub_names; }
+      /* ...and a party of the account's own heroes: each slot its own seat in it */
+      if (e.stub_seats) { if (e.party) e.party.self_seat = e.stub_seats[slot]; delete e.stub_seats; }
+      return e; };
     /* one hero first (Tyler RD-Q6 a): no empty slot shows beside a hero, so the creation step's door here is a hero the server holds unnamed */
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.unnamedSlot1 && slot === 1 ? { ok: false, error: 'needs_name', slot: 1, hero_slots: [0, 1] } : named(s.next(), slot))));
@@ -1544,6 +1551,7 @@ async function stripReach(page, tag, fails) {
       tools: Array.from(document.querySelectorAll('.char-tool:not(.is-all)')).filter(shown).length,
       now: (() => { const n = document.querySelector('.char-tool-now'); return n && shown(n) ? n.textContent : null; })(),
       viewed: (document.querySelector('.char-tab.is-shown .char-tab-name') || {}).textContent,
+      viewedSeen: shown(box) && !!document.querySelector('.char-tab.is-shown .char-tab-name') && shown(document.querySelector('.char-tab.is-shown .char-tab-name')),
       viewedCut: (() => { const n = document.querySelector('.char-tab.is-shown .char-tab-name'); return n && shown(n) ? n.scrollWidth > n.clientWidth + 1 || !!n.closest('.is-names') : null; })(),   // a name on two lines with room for one is cut too
       /* the icon row stands over the strip's foot: its band then draws the strip's steel rule along its own foot (a ::before), at the strip's width */
       band: (() => { const row = document.querySelector('.hs-launchers'), st = document.querySelector('.char-strip'), a = getComputedStyle(row, '::before');
@@ -1554,9 +1562,10 @@ async function stripReach(page, tag, fails) {
   if (f.band.rowBottom >= f.band.stripBottom && f.band.rule !== f.band.stripRule) fails.push('PH-11 [' + tag + '] the icon row\'s band steps over the strip\'s rule: ' + JSON.stringify(f.band));
   /* THE HERO ON SCREEN READS WHOLE where the tabs have room (v0.2.141 gate: "Bre…" at 110 px with a strip of room beside it) */
   if (f.tabsBox && f.tabsBox.width >= 180 && f.viewedCut) fails.push('PH-11 [' + tag + '] the hero on screen is cut with room beside it: ' + JSON.stringify([f.viewed, f.tabsBox.width]));
-  /* The hero on screen is named whichever way the strip fits: a tab, or the press to every hero (667 px: no tab, no name anywhere, QA 2026-11-04). */
-  if (!f.tabsBox && (!f.now || f.now !== f.viewed)) fails.push('PH-11 [' + tag + '] no tabs and the hero on screen is not named: ' + JSON.stringify([f.now, f.viewed]));
-  if (f.tabsBox && f.now) fails.push('PH-11 [' + tag + '] the tabs and Heroes both name the hero');
+  /* The hero on screen is named whichever way the strip fits, and once: its tab, or the press to every hero (667 px: no tab, no name anywhere,
+     QA 2026-11-04; a party of four in a hunt at 667, every tab its glyph, QA phone pass 2026-12-11). */
+  if (!f.viewedSeen && (!f.now || f.now !== f.viewed)) fails.push('PH-11 [' + tag + '] no tab names the hero on screen and Heroes does not: ' + JSON.stringify([f.now, f.viewed]));
+  if (f.viewedSeen && f.now) fails.push('PH-11 [' + tag + '] the tab and Heroes both name the hero');
   if (!f.all || !window_onScreen(f.all, page.viewportSize()) || !f.hit || f.all.height < 40) fails.push('PH-11 [' + tag + '] All characters is not a thumb\'s press on screen: ' + JSON.stringify(f.all) + ' hit ' + f.hit);
   else if (window_cross(f.all, f.row)) fails.push('PH-11 [' + tag + '] the icon row lies over All characters: ' + JSON.stringify([f.all, f.row]));
   if (!f.word) fails.push('PH-11 [' + tag + '] All characters\' word is cut');
@@ -1795,8 +1804,53 @@ async function fourTabs(o, tag, fails, phone) {
   if (f.place.length !== 2 || f.place.some((x) => !x)) fails.push('PH-36 [' + tag + '] Town or Home cannot be pressed: ' + JSON.stringify(f.place));
   /* no account word takes the names' room: Character list is the Menu's at every size (8b.4) */
   if (f.tools.some((a) => a !== 'all')) fails.push('PH-36 [' + tag + '] an account word still stands in the strip: ' + f.tools.join());
+  if (phone) await placeMarks(page, tag, fails, 'uiCastle');
   const menu = await menuAccount(page, phone ? 44 : 1);
   if (menu.characters !== 'ok') fails.push('PH-36 [' + tag + '] the Menu holds no Character list in reach: ' + menu.characters);
+}
+
+/* PH-36 WHERE EACH HERO IS (QA phone pass 2026-12-11: a phone's tabs are glyphs, its doing line hidden, so no tab said whether its hero
+   hunted or stood in town): each tab's glyph carries one mark, drawn, inside its tab, and the one for the place its hero is in (`want`:
+   the sword `attack` in a fight, the Town icon's `uiCastle` in town; character-strip.js WHERE_GLYPH). */
+async function placeMarks(page, tag, fails, want) {
+  const marks = await page.evaluate(() => Array.from(document.querySelectorAll('.char-tab')).map((b) => {
+    const m = b.querySelector('.char-where'), r = window.__r(m), t = window.__r(b), g = m && m.querySelector('svg');
+    return { name: b.querySelector('.char-tab-name').textContent, key: m && m.getAttribute('data-where'), drawn: !!r && r.width >= 12 && !!g && g.getBoundingClientRect().width >= 12,
+      in: !!r && !!t && r.left >= t.left - 0.5 && r.right <= t.right + 0.5 && r.top >= t.top - 0.5 && r.bottom <= t.bottom + 0.5 };
+  }));
+  if (marks.length !== 4) { fails.push('PH-36 [' + tag + '] CONTROL: ' + marks.length + ' tabs to mark'); return; }
+  for (const m of marks) if (m.key !== want || !m.drawn || !m.in) fails.push('PH-36 [' + tag + '] ' + m.name + '\'s tab does not say where the hero is (want ' + want + '): ' + JSON.stringify(m));
+}
+
+/* PH-36 IN A HUNT (QA phone pass 2026-12-11: at 667x375 a party of four of the account's own heroes laid its fourth tab under the icon row
+   and half hid its third, the party's head and the viewed hero's name taking the room): every tab whole inside its box, a thumb's press,
+   clear of the icon row; the hero on screen named once (its tab, or the press to every hero over its word); each tab marked a fight. */
+const FOUR = ['Aldous', 'Wenna', 'Corliss', 'Kip'];
+const partyOf = (names) => (env) => {
+  twoHeroes(env); env.hero_slots = [0, 1, 2, 3]; env.stub_names = names; env.stub_seats = [0, 1, 2, 3];
+  env.party = Object.assign(clone(HUNT.party), { id: '11111111-0000-4000-8000-00000000000c', max: 4, leader_seat: 0, self_seat: 0,
+    members: names.map((name, seat) => Object.assign(clone(HUNT.party.members[seat % 2]), { unit: seat + 1, seat, name, hunting: true, weapon: ['club', 'shield', 'staff', 'bow'][seat] })) });
+};
+async function fourInHunt(o, tag, fails, names, view) {
+  const { page } = o;
+  if (!(await wait(page, () => document.querySelectorAll('.char-unit.is-party .char-tab[data-slot]').length === 4, null, 10000))) {
+    fails.push('PH-36 [' + tag + '] CONTROL: no party of four in the strip: ' + await page.evaluate(() => document.querySelector('.char-tabs').textContent)); return; }
+  await page.evaluate((k) => document.querySelector('.char-tab[data-slot="' + k + '"]').click(), view);
+  if (!(await wait(page, (k) => document.querySelector('.char-tab.is-shown[data-slot="' + k + '"]') && document.querySelector('.ht-bar'), view))) { fails.push('PH-36 [' + tag + '] CONTROL: slot ' + view + ' did not come on screen'); return; }
+  await page.waitForTimeout(700);
+  const f = await page.evaluate(() => {
+    const shown = (e) => !!e && e.getClientRects().length > 0, box = window.__r('.char-tabs'), row = window.__r('.hs-launchers');
+    const name = document.querySelector('.char-tab.is-shown .char-tab-name'), now = document.querySelector('.char-tool-now');
+    return { box, row, mode: document.querySelector('.char-strip').className, viewed: name && name.textContent, nameSeen: shown(name) && name.scrollWidth <= name.clientWidth, now: shown(now) ? now.textContent : null,
+      tabs: Array.from(document.querySelectorAll('.char-tab')).map((b) => { const r = window.__r(b);
+        return { name: b.querySelector('.char-tab-name').textContent, w: r && Math.round(r.width), h: r && Math.round(r.height), hits: window.__hits(b),
+          in: !!r && r.left >= box.left - 0.5 && r.right <= box.right + 0.5, under: window.__cross(r, row) }; }) };
+  });
+  if (f.tabs.map((t) => t.name).join() !== names.join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.tabs.map((t) => t.name)); return; }
+  /* a party's frame takes its two 1 px lines from the strip's 40 (app.css .char-unit.is-party): a tab in it is 38 tall, the frame's line beside it */
+  for (const t of f.tabs) if (!t.in || !t.hits || t.under || t.w < 44 || t.h < 38) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s tab is cut, under the icon row or no thumb\'s press: ' + JSON.stringify(t) + ' box ' + JSON.stringify(f.box) + ' (' + f.mode + ')');
+  if (f.nameSeen ? !!f.now : f.now !== f.viewed) fails.push('PH-36 [' + tag + '] the hero on screen is not named once: tab ' + f.nameSeen + ', Heroes ' + JSON.stringify(f.now) + ' for ' + f.viewed + ' (' + f.mode + ')');
+  await placeMarks(page, tag, fails, 'attack');
 }
 
 /* PH-36 with the longest names the game takes: whole, whichever hero is on screen */
@@ -1884,9 +1938,24 @@ async function huntsSheetFull(o, tag, fails) {
 }
 
 /* ── PH-37 ── */
+/* The HUD places a widget from its last size (hud.js placeWidget, after its size settles): words a case plants on the bar are read once the
+   bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
+   inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
+const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0]; }).then(() => page.waitForFunction((w) => {
+  const q = (s) => document.querySelector('.ht-bar ' + s);
+  q('.ht-name').textContent = w.name; q('.ht-mark').textContent = w.mark;
+  if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
+  if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left; }
+  const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
+  const sig = [b.left, b.right, b.top, b.bottom].map(Math.round).join(), s = window.__barStill;
+  window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0];
+  return b.left >= box.left - 0.5 && b.right <= box.right + 0.5 && window.__barStill[1] >= 4;
+}, p, { timeout: 4000, polling: 'raf' })).then(() => true, () => false);
 async function huntBarWords(o, tag, fails) {
   const { page } = o;
-  const read = () => page.evaluate(() => {
+  /* (with the first minute's task beside the clock, as a new hero's bar has it: local world 2026-12-11 at 667x375, "Giant Rats done" cut the
+     depth to "Depth 5 of") */
+  const read = async () => (await barPlanted(page, { name: 'Meadowbrook Thicket', mark: 'Risk Steady · Depth 9 of 20', task: 'Giant Rats done' })) && page.evaluate(() => {
     const q = (s) => document.querySelector('.ht-bar ' + s), n = q('.ht-name'), m = q('.ht-mark');
     n.textContent = 'Meadowbrook Thicket'; m.textContent = 'Risk Steady · Depth 9 of 20';   // the longest early ground; the next patch puts the server's back
     const bar = window.__r('.ht-bar'), r = (e) => window.__r(e), inside = (b) => !!b && b.left >= bar.left - 0.5 && b.right <= bar.right + 0.5 && b.top >= bar.top - 0.5 && b.bottom <= bar.bottom + 0.5;
@@ -1898,6 +1967,7 @@ async function huntBarWords(o, tag, fails) {
       card: !!card, cardUp: !!card && card.getClientRects().length > 0, acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b)), over: r(n) && r(m) && r(n).bottom <= r(m).top + 1 };
   });
   const a = await read();
+  if (!a) { fails.push('PH-37 [' + tag + '] the hunt bar never stood inside the screen with "Meadowbrook Thicket" on it'); return; }
   if (!a.name || !a.mark || !a.over || a.bar > 64) fails.push('PH-37 [' + tag + '] the ground\'s name or its Risk and depth are cut on the hunt bar: ' + JSON.stringify(a));
   if (!a.cardUp) { fails.push('PH-37 [' + tag + '] CONTROL: no coach card under the hunt bar'); return; }
   /* (Chat's sheet: the one a hunt's card stays beside, shell-windows.js besideCoach) */
@@ -1905,6 +1975,7 @@ async function huntBarWords(o, tag, fails) {
   await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-entering)'), null, 4000);
   await page.waitForTimeout(500);
   const b = await read();
+  if (!b) { fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar never stood inside the screen'); return; }
   if (!b.squeezed) { fails.push('PH-37 [' + tag + '] CONTROL: the sheet did not squeeze the hunt bar'); return; }
   /* (QA pass 13: name, depth, clock and presses on three rows stood over the hero, in every window) */
   if (b.bar > 96 || !b.acts.length) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar is ' + b.bar + ' px tall over the hunt, with ' + b.acts.length + ' presses: ' + JSON.stringify(await page.evaluate(() => ['.ht-bar', '.ht-name', '.ht-mark', '.is-leave'].map((q) => { const r = document.querySelector(q.startsWith('.ht-bar') ? q : '.ht-bar ' + q).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }))));
@@ -1912,7 +1983,45 @@ async function huntBarWords(o, tag, fails) {
   if (b.cardUp) fails.push('PH-37 [' + tag + '] beside a sheet the coach card stands under the squeezed hunt bar, over its own words');
   await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(700);
-  if (!(await read()).cardUp) fails.push('PH-37 [' + tag + '] the sheet closed and the coach card did not come back');
+  if (!((await read()) || {}).cardUp) fails.push('PH-37 [' + tag + '] the sheet closed and the coach card did not come back');
+}
+
+/* PH-37 BESIDE THE OPEN PARTY PANEL AT ITS FULLEST: a ground's name too long for the bar (it gives way) and the bar never over the panel
+   (at 224 px off the World's width, cut for a 200 px panel, the bar at 667x375 lay 24 px over the 240 px one) */
+async function huntBarClear(o, tag, fails) {
+  if (!(await barPlanted(o.page, { name: 'Meadowbrook Thicket', mark: 'Risk Steady · Depth 9 of 20' }))) { fails.push('PH-37 [' + tag + '] the hunt bar never stood inside its box with "Meadowbrook Thicket" on it'); return; }
+  const f = await o.page.evaluate(() => { const bar = window.__r('.ht-bar'), party = window.__r('[data-hs-widget="party"]');
+    return { full: document.querySelector('.ht-bar .ht-name').scrollWidth > document.querySelector('.ht-bar .ht-name').clientWidth, bar: bar && [Math.round(bar.left), Math.round(bar.right)], party: party && [Math.round(party.left), Math.round(party.right)], clear: !!bar && !!party && !window.__cross(bar, party),
+      acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b)) }; });
+  if (!f.full) fails.push('PH-37 [' + tag + '] CONTROL: the bar had room for the whole name, so its fullest width was not read: ' + JSON.stringify(f));
+  if (!f.clear) fails.push('PH-37 [' + tag + '] the hunt bar at its fullest lies over the open Party panel: ' + JSON.stringify(f));
+  if (f.acts.length < 3 || f.acts.some((x) => x !== true)) fails.push('PH-37 [' + tag + '] beside the open panel the hunt bar loses a press: ' + JSON.stringify(f.acts));
+}
+
+/* PH-37 IN A CLIMB (QA phone pass 2026-12-11 at 667x375: "THE …" for The Burning Tower, and "Floor 16" and "3:00 left" each on two lines beside
+   the clock): the name whole, the floor and its time left each on one line, on the line under the name (a climb's Risk and depth), inside the bar
+   with every press of it, and the bar clear of the Party panel. The longest words a climb says (tower.bar_keeper). */
+async function towerBarWords(o, tag, fails, nameWhole) {
+  if (!(await barPlanted(o.page, { name: 'The Burning Tower', mark: '', floor: 'Floor 30, Keeper', left: '9:59 left' }))) { fails.push('PH-37 [' + tag + '] a climb\'s bar never stood inside the screen'); return; }
+  const f = await o.page.evaluate(() => {
+    const q = (s) => document.querySelector('.ht-bar ' + s), n = q('.ht-name'), tw = q('.ht-tower');
+    n.textContent = 'The Burning Tower'; q('.ht-mark').textContent = ''; tw.hidden = false;   // the next patch puts the server's back
+    q('.ht-floor').textContent = 'Floor 30, Keeper'; q('.ht-floor-left').textContent = '9:59 left';
+    const bar = window.__r('.ht-bar'), party = window.__r('[data-hs-widget="party"]');
+    const inside = (b) => !!b && b.left >= bar.left - 0.5 && b.right <= bar.right + 0.5 && b.top >= bar.top - 0.5 && b.bottom <= bar.bottom + 0.5;
+    /* the words themselves: a line broken in two is two boxes */
+    const words = (e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return { lines: g.getClientRects().length, b: { left: b.left, right: b.right, top: b.top, bottom: b.bottom } }; };
+    const nm = words(n), fl = words(q('.ht-floor')), lf = words(q('.ht-floor-left'));
+    /* (the name's line box, not its words: a face's ascent runs past the line it stands on) */
+    return { name: inside(nm.b) && n.scrollWidth <= n.clientWidth + 1, floor: fl.lines === 1 && inside(fl.b), left: lf.lines === 1 && inside(lf.b),
+      under: !window.__r(n) || window.__r(tw).top >= window.__r(n).bottom - 1, clock: !!window.__r(q('.ht-clock')), bar: Math.round(bar.height), party: party && [Math.round(party.left), Math.round(party.right), Math.round(party.bottom)],
+      clear: !party || !window.__cross(bar, party), acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b) || (b.dataset.hsAct + ' under ' + (((e) => e && (e.tagName + '.' + String(e.className).split(' ')[0]))(document.elementFromPoint(window.__r(b).left + window.__r(b).width / 2, window.__r(b).top + window.__r(b).height / 2))))) };
+  });
+  if ((nameWhole && !f.name) || !f.floor || !f.left || !f.under || f.bar > 64) fails.push('PH-37 [' + tag + '] a climb\'s bar cuts the Tower\'s name or breaks its floor or time, or they stand beside the name: ' + JSON.stringify(f));
+  if (!f.clear) fails.push('PH-37 [' + tag + '] a climb\'s bar lies over the Party panel: ' + JSON.stringify(f));
+  /* one clock a climb: the floor's time left, never the hunt's time beside it (two clocks on a phone's bar, "00:33:36" by "9:59 left") */
+  if (f.clock) fails.push('PH-37 [' + tag + '] a climb\'s bar draws the hunt clock beside the floor\'s time left: ' + JSON.stringify(f));
+  if (f.acts.length < 3 || f.acts.some((x) => x !== true)) fails.push('PH-37 [' + tag + '] a climb\'s bar loses a press: ' + JSON.stringify(f.acts));
 }
 
 /* ── PH-38 ── */
@@ -2089,6 +2198,8 @@ const workCase = (spent) => (env) => {
   env.work_day = { cap_ms: 36000000, today_ms: spent ? 36000000 : 0, left_ms: spent ? 0 : 36000000, premium: false };
   env.time_blocks = { work: { kind: 'work', available: true, why: null, block_ms: 7200000, price: 13894, n: 1, bought: 0, per_day: 4, cap_ms: 36000000, used_ms: 0, left_ms: 36000000, room_ms: 7200000, auto: { up_to: 0, max_price: null, bought: 0 } } };
   env.trade_jobs = tradeJobsFixture(env.now, { cooking: 3 });
+  /* a first job done: its result stands beside the work left (QA phone pass 2026-12-11: each cut, the hours lost) */
+  env.trade_jobs.last = { id: '22222222-2222-4222-8222-222222222222', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', settled_at: env.now, result: { end: 'done', attempts: 2044, plain: 2044, fine: 0, master: 0, xp: 20440 } };
 };
 async function workFirstPress(page, tag, spent, fails) {
   await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
@@ -2103,15 +2214,59 @@ async function workFirstPress(page, tag, spent, fails) {
     const foot = rr ? Math.min(rr.top + rows.clientTop + rows.clientHeight, document.querySelector(w).getBoundingClientRect().bottom, innerHeight) : 0;
     const lines = rows ? Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length : 0;
     return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-work-go')),
-      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent,
+      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent, dayWhole: ((d) => d.scrollWidth <= d.clientWidth + 1)(document.querySelector(w + ' .hw-work-day')), last: document.querySelector(w + ' .hw-jobs-last').textContent,
       win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')),
       rows: box(rows), rowsScroll: rows ? rows.scrollTop : null, lines, line: box(rows && rows.querySelector('.hw-jobs-line')) };
   }, W);
   const whole = (b) => !!b && b.top >= m.list.top - 0.5 && b.bottom <= Math.min(m.H, m.list.bottom) + 0.5;
   if (m.scroll) fails.push('PH-42 [' + tag + '] CONTROL: the sheet opened scrolled ' + m.scroll + ' px');
+  if (!/Last job/.test(m.last)) fails.push('PH-42 [' + tag + '] CONTROL: no last job beside the work day: ' + JSON.stringify(m.last));
+  if (!spent && !m.dayWhole) fails.push('PH-42 [' + tag + '] the work day is cut beside the last job: ' + JSON.stringify([m.day, m.last]));
   if (!spent && !whole(m.start)) fails.push('PH-42 [' + tag + '] with work left the first job\'s Start is not in the sheet unscrolled: ' + JSON.stringify(m));
   if (!spent && (m.rowsScroll !== 0 || m.lines < 1)) fails.push('PH-42 [' + tag + '] with work left the Jobs list shows no whole job under the card unscrolled: ' + JSON.stringify(m));
+  if (!spent) await workCatsReach(page, tag, fails);
   if (spent && (!whole(m.buy) || !m.start || m.buy.bottom > m.start.top)) fails.push('PH-42 [' + tag + '] with the day spent the block\'s Buy is not in the sheet above the jobs: ' + JSON.stringify(m));
+}
+/* ...and every category is in reach (QA phone pass 2026-12-11 at 667x375: "Crafting" cut and "Runes" past the strip's edge, no cue): each one
+   whole in the strip, or the strip's more press up at its end (40 px, pressable), and pressed until it goes, the last category whole and pressable, a back press up at its start */
+async function workCatsReach(page, tag, fails) {
+  const W = '[data-hs-win="skills-trade"]';
+  const read = () => page.evaluate((w) => {
+    const strip = document.querySelector(w + ' .hw-jobs-cats'), sb = strip.getBoundingClientRect(), more = document.querySelector(w + ' .hw-jobs-cats-more:not(.is-back)');
+    const mb = more && !more.hidden && !more.classList.contains('is-back') ? more.getBoundingClientRect() : null;
+    const cats = Array.from(strip.querySelectorAll('.hw-jobs-cat')).map((b) => { const r = b.getBoundingClientRect(); return r.left >= sb.left - 0.5 && r.right <= (mb ? mb.left : sb.right) + 0.5; });
+    const back = document.querySelector(w + ' .hw-jobs-cats-more.is-back');
+    return { cats, back: !!back && !back.hidden && window.__hits(back) && back.getBoundingClientRect().height >= 40, more: mb && { w: Math.round(mb.width), h: Math.round(mb.height), hits: window.__hits(more) }, lastHits: window.__hits(strip.querySelector('.hw-jobs-cat:last-of-type')) };
+  }, W);
+  let m = await read();
+  if (m.cats.every(Boolean)) { if (m.more) fails.push('PH-42 [' + tag + '] the strip\'s more press stands with every category in view: ' + JSON.stringify(m)); return; }
+  if (!m.more || m.more.h < 40 || m.more.w < 40 || !m.more.hits) { fails.push('PH-42 [' + tag + '] categories past the strip\'s edge and no more press to reach them: ' + JSON.stringify(m)); return; }
+  for (let i = 0; i < 4 && m.more; i++) { await page.tap(W + ' .hw-jobs-cats-more').catch(() => null); await page.waitForTimeout(500); m = await read(); }
+  if (!m.back) fails.push('PH-42 [' + tag + '] the strip scrolled to its end shows no back press to its first categories: ' + JSON.stringify(m));
+  if (m.more || !m.cats[m.cats.length - 1] || !m.lastHits) fails.push('PH-42 [' + tag + '] the more press never brought the last category whole into reach: ' + JSON.stringify(m));
+}
+/* ...and OUT HUNTING (QA phone pass 2026-12-11: at 922x423 the list kept a 17 px sliver under the card, at 812x375 none): nothing starts, so the
+   list has the sheet's room, whole jobs in view, and the why says it */
+const workHunting = (env) => {
+  const kept = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'].map((k) => [k, env[k]]), kind = env.state && env.state.active_kind;
+  workCase(false)(env);
+  for (const [k, v] of kept) if (v !== undefined) env[k] = v;
+  env.state = Object.assign({}, env.state, { active_kind: kind });
+};
+async function workOutHunting(page, tag, fails) {
+  await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
+  const W = '[data-hs-win="skills-trade"]';
+  if (!(await wait(page, (w) => document.querySelector(w + ' .hw-jobs-line'), W, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no job in the Work sheet out hunting'); return; }
+  await page.waitForTimeout(400);
+  const m = await page.evaluate((w) => {
+    const rows = document.querySelector(w + ' .hw-jobs-rows'), rr = rows.getBoundingClientRect(), win = document.querySelector(w).getBoundingClientRect();
+    const foot = Math.min(rr.top + rows.clientTop + rows.clientHeight, win.bottom, innerHeight);
+    const lines = Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length;
+    const why = document.querySelector(w + ' .hw-jobs-why');
+    return { lines, why: why.textContent, whyUp: why.getClientRects().length > 0 && why.getBoundingClientRect().bottom <= win.bottom, out: document.querySelector(w + ' .hw-jobs').classList.contains('is-out') };
+  }, W);
+  if (!/hunt/i.test(m.why)) fails.push('PH-42 [' + tag + '] CONTROL: the hero is not out hunting for the sheet: ' + JSON.stringify(m));
+  if (m.lines < 1 || !m.whyUp) fails.push('PH-42 [' + tag + '] out hunting the Work sheet shows no whole job, or not why none starts: ' + JSON.stringify(m));
 }
 /* ...and a press on a Start that is off (a job runs) puts its why on the window's line, never an older "Job started" (QA pass 14) */
 const workRunning = (env) => {
@@ -2421,6 +2576,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'four-heroes-' + tag);
       await done(o, tag);
     }
+    /* PH-36, a party of four in a hunt; at the smallest with four 20-letter names too, "Ysoldewyn Marshfield" on screen, whose name has to
+       give way even on two lines */
+    for (const [vp, names, view] of run('four') ? PHONES.map((p) => [p, FOUR, 0]).concat([[PHONES[0], LONG_NAMES, 2]]) : []) {
+      const tag = tagOf(vp) + ' hunt' + (names === FOUR ? '' : ' long');
+      const o = await open(vp, HUNT, partyOf(names), { crew: 4 });
+      if (!o.up) { fails.push('PH-36 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
+      await fourInHunt(o, tag, fails, names, view);
+      await shot(o.page, 'four-heroes-hunt-' + tag.replace(/ /g, '-'));
+      await done(o, tag);
+    }
     for (const vp of run('longfour') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }] : []) { // PH-36, 20-letter names
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => { townOnly(env); twoHeroes(env); env.hero_slots = [0, 1, 2, 3]; env.stub_names = LONG_NAMES; });
@@ -2437,12 +2602,27 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await done(o, tagOf(vp));
     }
     const newHero = (env) => { env.state = Object.assign({}, env.state, { level_xp: 0 }); };
-    if (run('barwords')) { // PH-37
-      const vp = { width: 844, height: 390 };
-      const o = await open(vp, HUNT, newHero, { settle: 1500 });
-      if (!o.up) fails.push('PH-37 [844x390] the hunt did not mount');
-      else { await huntBarWords(o, tagOf(vp), fails); await shot(o.page, 'hunt-bar-words-844x390'); }
-      await done(o, tagOf(vp));
+    /* [the phone, a lone hero (its Party panel folded to its name and plus), a climb]: the 667 px hold is a lone hero's (QA's): beside an open
+       panel the bar's 425 px hold three presses and the clock, and a ground's name gives way first there, a climb's floor and time never */
+    for (const [vp, alone, climb] of run('barwords') ? [[{ width: 844, height: 390 }, false, false], [PHONES[0], false, false], [PHONES[0], true, false], [PHONES[0], true, true], [PHONES[0], false, true], [{ width: 844, height: 390 }, false, true]] : []) { // PH-37
+      const tag = tagOf(vp) + (alone ? ' alone' : '') + (climb ? ' climb' : '');
+      const o = await open(vp, HUNT, alone ? (env) => { newHero(env); aloneInHunt(env); } : newHero, { settle: 1500, crew: alone ? 1 : 2 });
+      if (!o.up) { fails.push('PH-37 [' + tag + '] the hunt did not mount'); await done(o, tag); continue; }
+      const folded = await o.page.evaluate(() => !!document.querySelector('.hs-widget.is-party.is-folded'));
+      if (folded !== alone) fails.push('PH-37 [' + tag + '] CONTROL: the Party panel is ' + (folded ? 'folded' : 'open') + ' (want ' + (alone ? 'folded' : 'open') + ')');
+      if (climb) await towerBarWords(o, tag, fails, alone || vp.width > PHONES[0].width);
+      /* beside the open panel at 667 the longest early ground's name gives way, and the bar at its fullest stays off the panel */
+      else if (vp.width <= PHONES[0].width && !alone) await huntBarClear(o, tag, fails);
+      else await huntBarWords(o, tag, fails);
+      /* (the shot is the climb's: planted again and held there while it is taken, each patch of the server's ground put back before a paint) */
+      if (climb && shots) await o.page.evaluate(() => {
+        const q = (x) => document.querySelector('.ht-bar ' + x);
+        const plant = () => { const w = [['.ht-name', 'The Burning Tower'], ['.ht-mark', ''], ['.ht-floor', 'Floor 30, Keeper'], ['.ht-floor-left', '9:59 left']];
+          for (const [k, v] of w) if (q(k).textContent !== v) q(k).textContent = v; if (q('.ht-tower').hidden) q('.ht-tower').hidden = false; };
+        plant(); window.__holdBar = new MutationObserver(plant); window.__holdBar.observe(document.querySelector('.ht-bar'), { subtree: true, childList: true, characterData: true, attributes: true });
+      }).then(() => o.page.waitForTimeout(400));
+      await shot(o.page, (climb ? 'tower-bar-' : 'hunt-bar-words-') + tagOf(vp) + (alone ? '-alone' : ''));
+      await done(o, tag);
     }
     for (const vp of run('seats') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-38
       const tag = tagOf(vp);
@@ -2516,6 +2696,14 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (!o.up) { fails.push('PH-42 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
       await workFirstPress(o.page, tag, spent, fails);
       await shot(o.page, 'work-first-' + tag.replace(' ', '-'));
+      await done(o, tag);
+    }
+    for (const vp of run('workfold') ? [{ width: 922, height: 423 }, { width: 812, height: 375 }] : []) { // PH-42: out hunting
+      const tag = tagOf(vp) + ' hunting';
+      const o = await open(vp, HUNT, workHunting, { touch: true, settle: 1500 });
+      if (!o.up) { fails.push('PH-42 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
+      await workOutHunting(o.page, tag, fails);
+      await shot(o.page, 'work-hunting-' + tagOf(vp));
       await done(o, tag);
     }
     if (run('workfold')) { // PH-42: an off Start's press
@@ -2836,12 +3024,25 @@ const MUTANTS = [
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],
   ['PH-36 a badge covers a long name\'s first letter', 'src/styles/app.css', '.is-names .char-tab > .char-badge { right: calc(100% - 29px); }\n', '', ['longfour']],
+  /* a party of four in a hunt on a phone (QA phone pass 2026-12-11) */
+  ['PH-36 a phone\'s party of four overruns its strip in a hunt', 'src/app/character-strip.js', '    if (phone && phone.matches) {', '    if (false) {', ['four']],
+  ['PH-36 the viewed hero keeps its name where the tabs need its room', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tab.is-shown .char-tab-main { display: none; }\n', '', ['four']],
+  ['PH-36 no word names the hero whose tab gave its name up', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tool-now { display: block;', '  .char-strip.is-glyphs .char-tool-now { display: none;', ['four']],
+  ['PH-36 a tab never says where its hero is', 'src/app/character-strip.js', "  patchWhere(li.querySelector('.char-where'), x.doing.kind, glyphs);\n", '', ['four']],
+  ['PH-36 a phone draws no place mark', 'src/styles/app.css', '  .char-where:not([hidden]) { display: grid; }\n', '', ['four']],
+  ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', idle: 'uiCastle'", "{ hunting: 'uiCastle', idle: 'uiCastle'", ['four']],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }\n', ''],
   ['PH-37 a squeezed bar keeps the clock, Details and Summary', 'src/styles/hunt.css', '> :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),', '> .ht-none,'],
+  ['PH-37 a climb\'s floor and time stand beside the clock', 'src/shell/widgets/hunt-topbar.js', '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span><span class="ht-wide ht-at"></span></b>\'', '<span class="ht-wide ht-at"></span></b><span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>\''],
+  ['PH-37 a climb keeps the hunt clock beside its floor', 'src/styles/hunt.css', '  .ht-bar:has(> .ht-ground > .ht-tower:not([hidden])) > .ht-clock { display: none; }\n', ''],
+  ['PH-37 beside the open panel at 667 a climb keeps its name over floor and time', 'src/styles/hunt.css', '    .app:has(.hs-widget.is-party:not(.is-folded)) .ht-bar .ht-ground:has(> .ht-tower:not([hidden])) > .ht-name { display: none; }\n', ''],
+  ['PH-37 the bar keeps clear of a 200 px panel, not the 240 px one', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar { max-width: calc(100% - 252px); }', '  .hs-widget.is-hunt-topbar { max-width: calc(100% - 224px); }'],
+  ['PH-37 beside a folded panel the bar keeps clear of the open one', 'src/styles/hunt.css', '  .app:has(.hs-widget.is-party.is-folded) .hs-widget.is-hunt-topbar { max-width: calc(100% - 132px); }\n', ''],
+  ['PH-37 the first minute\'s task cuts the ground\'s depth', 'src/styles/hunt.css', '  .ht-bar > .ht-task { display: none; }\n', ''],
   ['PH-37 the card stands under the squeezed bar', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }\n', ''],
   ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '.is-tight .hp-line.is-sub { display: contents; }\n', ''],
   ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
@@ -2885,6 +3086,7 @@ const MUTANTS = [
   ['PH-5 the weapon slot\'s list opens under the fold', 'src/shell/windows/inventory/index.js', '  showSlotLine(root, st);\n', ''],
   ['PH-11 the icon row\'s band steps over the strip\'s rule', 'src/styles/shell.css', "  .hs-launchers::before { content: ''; position: absolute; left: -2px;", '  .hs-launchers::before { content: none; position: absolute; left: -2px;'],
   ['PH-11 the hero on screen is cut at 110 px', 'src/styles/app.css', '  .char-tab.is-shown { max-width: 180px; }\n', ''],
+  ['PH-11 Heroes names the hero beside its own tab', 'src/styles/app.css', '.char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }', '.char-tool-short, .char-tool .char-all-badge { display: none; }'],
   ['PH-5 the analyzer tabs are 30 px', 'src/styles/hunt.css', '  .ha-tab, .ht-bar .hh-tool { min-height: 40px; }', '  .ha-tab, .ht-bar .hh-tool { min-height: 30px; }', ['hunt']],
   /* the card's cap is the fallback where round() or lh is missing (the words' box is the tighter cap in Chromium): undo both */
   ['PH-6 nothing caps the phone coach', 'src/styles/shell.css', '{ max-height: calc(var(--coach-room) - 20px); }\n  .hs-pointer:not(.is-min) > .hs-coach-text {\n    grid-area: 2 / 1 / 3 / -1; padding-right: 14px;\n    min-height: 0; max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh);',
@@ -3026,6 +3228,12 @@ const MUTANTS = [
   ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', false);"],
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
+  ['PH-42 a strip past its edge has no more press', 'src/shell/windows/work-jobs.js', '  catsCue(pane);\n', ''],
+  ['PH-42 no back press once the strip is scrolled', 'src/shell/windows/work-jobs.js', " prop(back, 'hidden', !(strip.scrollLeft > 1));", ''],
+  ['PH-42 the more press is a sliver', 'src/styles/work.css', 'z-index: 1; min-width: 40px; min-height: 40px; padding: 0;', 'z-index: 1; min-width: 16px; min-height: 40px; padding: 0;'],
+  ['PH-42 out hunting the card keeps the list\'s room', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) .hw-jobs-side { display: none; }\n', ''],
+  ['PH-42 out hunting the day line keeps its two rows', 'src/styles/work.css', '  .hs-win .hw-jobs.is-out:not(.is-spent) > .hw-jobs-now { display: none; }\n', ''],
+  ['PH-42 the last job cuts the work day', 'src/styles/work.css', '  .hs-win .hw-jobs-now:not(.is-on) > .hw-work-day { flex: 0 0 auto; max-width: 100%; }\n', ''],
   ['PH-42 the day line and the why each keep a row over the jobs', 'src/styles/work.css', '  .hs-win .hw-trade-list > .hw-tabs { margin-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-now { height: 44px; box-sizing: border-box; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: absolute; top: 23px;', '  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: static; top: 23px;'],
   ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
   ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],

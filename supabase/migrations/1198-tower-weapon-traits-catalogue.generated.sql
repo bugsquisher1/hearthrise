@@ -141,11 +141,11 @@ insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('coalbearers_sword', 'worrier', 3),
   ('cordwood_hatchets', 'worrier', 3),
   ('drovers_crossbow', 'file_breaker', 2),
-  ('ferrymans_bow', 'soft_scale', 2),
+  ('ferrymans_bow', 'file_breaker', 2),
   ('first_keepers_staff', 'snuffed', 3),
   ('firstfell_hatchets', 'worrier', 3),
   ('flue_watch_crossbow', 'file_breaker', 3),
-  ('fowling_bow', 'soft_scale', 1),
+  ('fowling_bow', 'file_breaker', 1),
   ('hearth_masons_maul', 'file_breaker', 3),
   ('kindling_wand', 'file_breaker', 3),
   ('lamplighters_wand', 'file_breaker', 1),
@@ -159,9 +159,9 @@ insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('quarry_maul', 'file_breaker', 2),
   ('raftwright_hatchets', 'worrier', 2),
   ('sextons_wand', 'file_breaker', 3),
-  ('steeplejacks_bow', 'soft_scale', 3),
+  ('steeplejacks_bow', 'file_breaker', 3),
   ('tollkeepers_sword', 'worrier', 2),
-  ('vigil_bow', 'soft_scale', 3),
+  ('vigil_bow', 'file_breaker', 3),
   ('westwood_hatchets', 'worrier', 1);
 delete from public.hr_piece_bases;
 delete from public.hr_piece_depths;

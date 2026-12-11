@@ -29,9 +29,9 @@
 //   fixedOn  optional: { itemId: rank } for a named piece that always carries this Trait in place of a roll (the designer, lane/named-pieces
 //            2026-11-23, docs/design/redesign/28-named-pieces.md outcome (b)); the item is its slot's plain piece. tests/gear-stats.mjs GSF-8
 //            THE TOWER WEAPONS (the designer, lane/d-tower-chests 2026-12-10, 28-named-pieces.md section 7): every Hearth Chest weapon
-//            carries its family's Trait (sword and hatchets Worrier, warhammer, crossbow and wand File Breaker, bow Soft Scale, staff
-//            Snuffed) at the rank its key's first landing rolls (gear-steps.js maxRankAt(key.from): Bronze I, Silver II, Gold and Platinum
-//            III; the floor's Level is its number). tests/hunt-core/tower-weapons-play.mjs `trait` holds the rule on every row
+//            carries its family's Trait (sword and hatchets Worrier, warhammer, bow, crossbow and wand File Breaker, staff Snuffed) at the
+//            rank its key's first landing rolls (gear-steps.js maxRankAt(key.from): Bronze I, Silver II, Gold and Platinum III; the floor's
+//            Level is its number). tests/hunt-core/tower-weapons-play.mjs `trait` holds the rule on every row
 //   startMin a floor on the stock the hero STARTED THE HUNT with, for a Trait whose `when` reads running low (#36): a Trait that pays
 //            for few arrows left counts only when the hunt began with at least twice that many, so packing 50 arrows never keeps it on
 //
@@ -59,10 +59,10 @@ export const TRAITS = Object.freeze({
     when: W('enemies_in_aoe', 'gte', 3), tip: '+{pct}% area damage when hitting 3+ enemies',
     fixedOn: Object.freeze({ millwrights_mallet: 1, quarry_maul: 2, passing_bell_hammer: 3, hearth_masons_maul: 3,
       orchard_keepers_crossbow: 1, drovers_crossbow: 2, lychgate_crossbow: 3, flue_watch_crossbow: 3,
+      fowling_bow: 1, ferrymans_bow: 2, vigil_bow: 3, steeplejacks_bow: 3,
       lamplighters_wand: 1, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
   soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'wyvern_roost', seat: 'ranger',
-    when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack',
-    fixedOn: Object.freeze({ fowling_bow: 1, ferrymans_bow: 2, vigil_bow: 3, steeplejacks_bow: 3 }) }),
+    when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),
   rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'krells_hold', seat: 'melee_dps',
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',

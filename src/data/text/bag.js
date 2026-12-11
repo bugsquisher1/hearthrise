@@ -140,6 +140,8 @@ export const BAG_TEXT = Object.freeze({
   selling: 'Selling…',
   /* a Trait piece (inventory/doll.js): the strip, its Sell, the rules that hold Sell off */
   piece_strip: 'Rares',
+  /* the Rare pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
+  rares_below: 'Rare pieces: {n}, shown below',
   piece_sell_ask: 'Sell for {gold}?',
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The store does not buy this',

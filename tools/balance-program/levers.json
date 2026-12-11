@@ -7824,11 +7824,11 @@
      "tests/boss-call.mjs",
      "tests/confirm-press.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/no-kills.mjs",
-     "tests/hunt-floor-warning.mjs",
-     "tests/party-ui.mjs"
+     "tests/hunt-floor-warning.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7964,7 +7964,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8032,7 +8032,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8094,7 +8094,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8263,7 +8263,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8350,7 +8350,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8492,7 +8492,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9610,7 +9610,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9678,7 +9678,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9745,7 +9745,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9811,7 +9811,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12301,7 +12301,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12376,7 +12376,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12452,7 +12452,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 47,
+    "mentionCount": 48,
     "verdict": "asserted"
    },
    "perturb": {

@@ -55,6 +55,7 @@ import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, 
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
+import { assignToBar } from '../bar-assign.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
@@ -430,6 +431,13 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     const item = el.getAttribute('data-item'), qty = Number(el.getAttribute('data-qty'));
     runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),
       () => t('bag.store_took', { n: whole(qty), item: itemNameFor(item, qty) }), cs);
+    return true;
+  }
+  /* PUT ON THE BAR (fast-forward round 3, pass G): an own food or drink the bag carries and no slot names, ONE bar intent (bar-assign.js
+     assignToBar: ahead of the store's slot), so the hunt eats it before it buys */
+  if (action === 'before-bar') {
+    const item = el.getAttribute('data-item');
+    runIntent(sc, repaint, () => assignToBar(cs, item), t('prep.putting_on_bar'), () => '', cs);
     return true;
   }
   if (action === 'bring-all') {

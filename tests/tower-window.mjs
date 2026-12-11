@@ -759,8 +759,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* each stoke's price names its unit (audit 2026-11-18 A5: "150 / 350 / 600" said nothing) */
       if (c.warm !== 'x1.2' || c.stokes.join() !== 'None,x1 150 Cinders*,x2 350 Cinders,x3 600 Cinders' || c.stokeHead !== 'Stoke' || c.chance !== 'Chance: 33%')
         fails.push('TW-4 the odds read ' + JSON.stringify([c.warm, c.stokes, c.stokeHead, c.chance]));
-      /* (lane/d-tower-chests) the Trait the key's weapon of the hero's own type always carries (traits.js fixedOn), after its bonus */
-      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon bonus: +1 combat skill\nBow Trait: Soft Scale I\nKey Warden: 0.2%')
+      /* (lane/d-tower-chests) the Trait the key's weapon of the hero's own type always carries (traits.js fixedOn), after its bonus (the bow's is
+         File Breaker since lane/d-tower-dials 2026-12-11) */
+      if (c.tip !== 'Equipped type (Bow): 50%\nContents: Hearth Cinders x50, Tempering Salts x15, Cooked Shrimp x20\nWeapon bonus: +1 combat skill\nBow Trait: File Breaker I\nKey Warden: 0.2%')
         fails.push('TW-4 the key\'s inside reads ' + JSON.stringify(c.tip));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-4 Use/Use all with keys in town read ' + JSON.stringify([c.use, c.all]));
       if (shots) { await page.waitForTimeout(700); await page.screenshot({ path: join(shots, 'tower-chest-desktop-1440x900.png') }); }
@@ -945,9 +946,13 @@ async function checks(overrides, shots, { arm = null } = {}) {
               const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), cs = getComputedStyle(body);
               const f = w.querySelector('.tt-climb-foot').getBoundingClientRect(), st = w.querySelector('.tt-climb-stage').getBoundingClientRect();
               const parts = Array.from(w.querySelectorAll('.tt-climb-foot > :is(.tt-before-box, .hw-after, .tt-start-row, .tt-go)')).filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().width));
-              return { foot: Math.round(f.width), parts, inner: Math.round(body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), under: f.top >= st.bottom - 1, left: Math.round(f.left - st.left) };
+              return { foot: Math.round(f.width), parts, inner: Math.round(body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), under: f.top >= st.bottom - 1, left: Math.round(f.left - st.left),
+                pick: Math.round(w.querySelector('.tt-start-row .hh-select').getBoundingClientRect().height), chain: getComputedStyle(w.querySelector('.tt-climb-stage')).overscrollBehaviorY };
             });
             if (!(d.foot >= d.inner * 0.9) || !d.under || Math.abs(d.left) > 1 || d.parts.length < 3 || d.parts.some((x) => x < d.inner * 0.9)) fails.push('TW-5 the phone\'s door is not under the tower at the sheet\'s width: ' + JSON.stringify(d));
+            /* (QA phone pass 2026-12-11 at 922x423: the start's pick 36 px tall; a swipe on the stage never reached the sheet's door) */
+            if (d.pick < 40) fails.push('TW-5 the phone\'s start pick is ' + d.pick + ' px tall, under a thumb\'s 40');
+            if (d.chain !== 'auto') fails.push('TW-5 the phone\'s tower keeps a swipe at its ends (overscroll ' + d.chain + '), the sheet never scrolls from it');
           }
           if (tab === 'chest') {
             const sc = (await chestView(page)).scene;
@@ -1267,6 +1272,8 @@ const MUTANTS = [
   ['TW-4 the chest sits over the fire', 'src/shell/windows/tower-chest.js', '`--tr-cx:${px(C.x)}`', '`--tr-cx:${px(F.x)}`'],
   ['TW-4 the reveal plays away from the chest', 'src/shell/windows/tower-chest.js', '`--tr-rx:${px(R.x)}`', '`--tr-rx:${px(R.x + 40)}`'],
   ['TW-5 the phone\'s view left on the west ledge, the chest cut off', 'src/shell/windows/tower-chest.js', '`--tr-pvx:${px(P.x)}`', '`--tr-pvx:${px(P.x - 100)}`'],
+  ['TW-5 the phone\'s start pick under a thumb', 'src/styles/tower.css', '  .tt-start-row .hh-select { min-height: 40px; }\n', ''],
+  ['TW-5 the phone\'s tower keeps every swipe', 'src/styles/tower.css', '  .tt-climb-stage { overscroll-behavior-y: auto; }\n', ''],
   ['TW-5 the phone\'s door squeezed into two columns', 'src/styles/tower.css', '  .tt-foot, .tt-foot.tc-foot { display: block; position: static;', '  .tt-foot, .tt-foot.tc-foot { position: static;'],
   ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
   ['TW-12 the door\'s boxes stand one under the other', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot, .tk-foot { display: block;'],

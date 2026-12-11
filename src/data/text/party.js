@@ -31,9 +31,10 @@ export const PARTY_TEXT = Object.freeze({
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
-  rule_read: 'If one runs out, {name} picks',
-  /* a Leave, a death or a full bag sends only that hero home under either line (src/data/hunt-sessions.js LEAVES_ALONE, ENDS_ALONE) */
-  rule_tip: 'Out of stamina or supplies · Leaving, dying or a full bag sends only that hero home',
+  rule_read: 'Out of stamina or supplies · {name} picks',
+  /* the rule's other ends, in the seat and summary words (gold_out, rule, outgrown: hunt-sessions.js "All come home answers"), then the
+     ends that send only that hero home under either line (LEAVES_ALONE, ENDS_ALONE) */
+  rule_tip: 'Also a gold reserve reached, a stop rule met or a ground outgrown · Leaving, dying or a full bag sends only that hero home',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */

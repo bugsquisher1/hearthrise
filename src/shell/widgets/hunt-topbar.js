@@ -56,13 +56,15 @@ export function renderHuntTopbar() {
     /* A TRAINING SESSION (../training-now.js; lane/a-training-display) says what it does and where ("Training Melee", and on a wide bar
        "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt details reads Details and Leave hunt
        Stop training. */
-    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-mark"></span><span class="ht-wide ht-at"></span></b>'
+    /* THE BURNING TOWER: the floor standing and its time left (./tower-bar.js), quiet off the Tower. It is the place's state, as a hunt's
+       Risk and depth are, so it stands beside the name, and on a phone on the line under it (QA phone pass 2026-12-11 at 667x375: beside
+       the clock "Floor 16" and "3:00 left" each broke onto two lines and the name kept "THE …") */
+    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-mark"></span>'
+    + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span><span class="ht-wide ht-at"></span></b>'
     /* THE FIRST MINUTE (lane/first-minute): the held task on this ground in one line, and the ground's steps to its end as pips, then the clock */
     + '<span class="ht-task" hidden></span><span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + '<span class="ht-clock" title="' + t('hud.top_clock') + '"></span>'
     + '<span class="ht-wide ht-fee" hidden></span>'
-    /* THE BURNING TOWER: the floor standing and its time left (./tower-bar.js), quiet off the Tower */
-    + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
     /* The phone's bar has the width beside the Party panel only: "Details" and "Leave" there (hunt.css .ht-wide). */
     + '<button type="button" class="hh-tool" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-wide ht-hunt-word">' + t('hud.top_hunt_word') + ' </span><span class="ht-det-word">' + t('hud.top_details_word') + '</span></button>'
     + '<button type="button" class="hh-tool" data-hs-act="summary">' + t('hud.top_summary') + '</button>'

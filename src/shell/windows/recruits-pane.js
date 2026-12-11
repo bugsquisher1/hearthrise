@@ -21,6 +21,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { recruitCompany } from '../../session/recruit-intents.js';
 import { bringOwnHeroes } from '../../session/party-intents.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
 /* The press's scratch, per viewed hero: a press out, its answer in words, the key kept until the server answers. */
@@ -82,6 +83,11 @@ export function patchRecruits(root, ctx) {
   prop(go, 'disabled', sc.pending || !o || !o.ready);
 }
 
+/** MAY THE PRESS SEAT ITS RECRUITS beside the hero holding the offer, whose party (partyMembershipOf) is `party`? Only in no party (the
+    first seat makes one it leads) or in one it LEADS (fast-forward round 3, pass I: a friend's own Recruit press filled the other friend's
+    party, 4 of 4, and that friend's recruits found no seat). Seats split per account: in another's party the recruits are made, unseated. Pure. */
+export const seatsRecruits = (party) => !party || party.isLeader === true;
+
 /** The first of the typed names that repeats one before it (a name is one whatever its case), or -1. Pure. */
 export function sameTyped(names) {
   const seen = names.map((n) => String(n || '').trim().toLowerCase());
@@ -107,10 +113,11 @@ export function actRecruits(ctx, body, action, repaint) {
   let ans = null, seated = null;
   /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
      server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
-     A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. */
+     A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. Only in a party the hero leads, or
+     none (seatsRecruits): never into another account's party. */
   const send = async () => {
     ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key);
-    if (ans && ans.ok && ans.heroes.length) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
+    if (ans && ans.ok && ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
     return ans;
   };
   const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);

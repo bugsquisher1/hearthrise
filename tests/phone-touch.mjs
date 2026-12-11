@@ -1940,10 +1940,11 @@ async function huntsSheetFull(o, tag, fails) {
 /* ── PH-37 ── */
 /* The HUD places a widget from its last size (hud.js placeWidget, after its size settles): words a case plants on the bar are read once the
    bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
-   inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, floor?, left?} */
+   inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
 const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0]; }).then(() => page.waitForFunction((w) => {
   const q = (s) => document.querySelector('.ht-bar ' + s);
   q('.ht-name').textContent = w.name; q('.ht-mark').textContent = w.mark;
+  if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
   if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left; }
   const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
   const sig = [b.left, b.right, b.top, b.bottom].map(Math.round).join(), s = window.__barStill;
@@ -1952,7 +1953,9 @@ const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0
 }, p, { timeout: 4000, polling: 'raf' })).then(() => true, () => false);
 async function huntBarWords(o, tag, fails) {
   const { page } = o;
-  const read = async () => (await barPlanted(page, { name: 'Meadowbrook Thicket', mark: 'Risk Steady · Depth 9 of 20' })) && page.evaluate(() => {
+  /* (with the first minute's task beside the clock, as a new hero's bar has it: local world 2026-12-11 at 667x375, "Giant Rats done" cut the
+     depth to "Depth 5 of") */
+  const read = async () => (await barPlanted(page, { name: 'Meadowbrook Thicket', mark: 'Risk Steady · Depth 9 of 20', task: 'Giant Rats done' })) && page.evaluate(() => {
     const q = (s) => document.querySelector('.ht-bar ' + s), n = q('.ht-name'), m = q('.ht-mark');
     n.textContent = 'Meadowbrook Thicket'; m.textContent = 'Risk Steady · Depth 9 of 20';   // the longest early ground; the next patch puts the server's back
     const bar = window.__r('.ht-bar'), r = (e) => window.__r(e), inside = (b) => !!b && b.left >= bar.left - 0.5 && b.right <= bar.right + 0.5 && b.top >= bar.top - 0.5 && b.bottom <= bar.bottom + 0.5;
@@ -3039,6 +3042,7 @@ const MUTANTS = [
   ['PH-37 beside the open panel at 667 a climb keeps its name over floor and time', 'src/styles/hunt.css', '    .app:has(.hs-widget.is-party:not(.is-folded)) .ht-bar .ht-ground:has(> .ht-tower:not([hidden])) > .ht-name { display: none; }\n', ''],
   ['PH-37 the bar keeps clear of a 200 px panel, not the 240 px one', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar { max-width: calc(100% - 252px); }', '  .hs-widget.is-hunt-topbar { max-width: calc(100% - 224px); }'],
   ['PH-37 beside a folded panel the bar keeps clear of the open one', 'src/styles/hunt.css', '  .app:has(.hs-widget.is-party.is-folded) .hs-widget.is-hunt-topbar { max-width: calc(100% - 132px); }\n', ''],
+  ['PH-37 the first minute\'s task cuts the ground\'s depth', 'src/styles/hunt.css', '  .ht-bar > .ht-task { display: none; }\n', ''],
   ['PH-37 the card stands under the squeezed bar', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }\n', ''],
   ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '.is-tight .hp-line.is-sub { display: contents; }\n', ''],
   ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],

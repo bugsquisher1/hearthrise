@@ -974,6 +974,9 @@ label.st-line { cursor: pointer; }
     .app:has(.hs-widget.is-party:not(.is-folded)) .ht-bar .ht-ground:has(> .ht-tower:not([hidden])) > .ht-name { display: none; }
     .app:has(.hs-widget.is-party:not(.is-folded)) .ht-bar .ht-ground > .ht-tower { flex-flow: column; gap: 0; line-height: 1.15; }
   }
+  /* THE FIRST MINUTE'S TASK is a wide bar's too, as its steps are (local world 2026-12-11 at 667x375: "Giant Rats done" beside the clock cut
+     the depth to "Depth 5 of"; beside a sheet it stood on a row of its own) */
+  .ht-bar > .ht-task { display: none; }
   /* THE FIRST MINUTE'S STEPS are a wide bar's (PH-37 at 844x390: their 76 px cut "Meadowbrook Thicket" and its Risk and depth) */
   .ht-bar > .ht-steps { display: none; }
   /* AN ENDED HUNT ON A PHONE folds to its Summary press (live audit 2026-12-07 at 922x423: "Last hunt: ... / Summary" lay over the heroes' name tags) */

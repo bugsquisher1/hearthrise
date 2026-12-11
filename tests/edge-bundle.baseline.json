@@ -1038,6 +1038,11 @@
         "bytes": 3778945,
         "on": "2026-12-11",
         "why": "merge of lane/ff-round3 (prize-fit.js, drops.js, hunt-rewards.js: Krell's first-win prize fits the hero's way and Level) onto the set with tower-weapon-keep"
+      },
+      {
+        "bytes": 3779525,
+        "on": "2026-12-11",
+        "why": "lane/gold-sink: the Shop's armory (supply-basics.js SHOP_ARMORY, armoryPrice and six gear rows) that shop_buy sells; 580 bytes of data, comments trimmed to two lines"
       }
     ]
   }

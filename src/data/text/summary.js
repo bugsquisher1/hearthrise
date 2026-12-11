@@ -59,6 +59,8 @@ export const SUMMARY_TEXT = Object.freeze({
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
   buy_gear: 'Next buy: {item} ({price})',
+  /* the Shop's armory weapon the hero grows into within a few Levels (next-buy.js weaponRows, designer 2026-12-11): {level} the Level it is worn at */
+  buy_gear_at: 'Next buy: {item} ({price}, Level {level})',
   buy_gear_better: '{gains} vs {worn}',
   buy_gear_empty: '{gains}, empty {slot} slot',
   /* WHERE THE HERO'S WEIGHT COMES FROM (src/shell/next-buy.js findPiece): no Shop piece of the hero's armor weight fills a bare or off-weight

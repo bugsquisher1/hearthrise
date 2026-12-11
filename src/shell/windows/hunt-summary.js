@@ -28,7 +28,7 @@ import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
-import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
+import { ownPartyOf, againAllWords, againAll, againRiskOf } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
@@ -351,7 +351,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(armed) : own ? againAllWords(own.length) : t(againWord(partyMembershipOf(cs), route)));
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(armed) : own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route)));
     prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */

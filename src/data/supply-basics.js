@@ -52,6 +52,7 @@ import { DRINK_ITEMS } from './drinks.js';
 import { madeAtLevel } from './trades.js';
 import { storePrice, storeTerms, storePriceOf, storeAsk } from './store-kit.js';
 import { CRAFTED_RUNE_FAMILIES } from './stonecraft.js';
+import { wageListPrice } from './wage.js';
 
 /* A basic heal or drink gives this share of its crafted partner (floored); a
    basic arrow gives this share of its partner's ammo bonus. */
@@ -238,6 +239,15 @@ export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);
    Grayjaw's Ruff, may share a slot with a Shop basic: tests/hunt-core/forest-cave.mjs shop-outfits-defense). */
 export const SHOP_GEAR_SLOTS = Object.freeze(['gloves', 'belt', 'cape', 'earrings', 'ring', 'necklace', 'shield']);
 const sell = (item, kind, basic, price) => Object.freeze({ offer: 'supply.' + item, item, kind, basic, price });
+/* THE ARMORY (designer 2026-12-11, lane/gold-sink; PRIORITY_BOARD "2026-12-11 What gold buys" has the why): the plain iron weapon a way,
+   worn from 10, at hoursPm of wage at its item Level (21,000 gp). The anchor, never the better piece: gen-alpha-catalogue refuses any other. */
+export const SHOP_ARMORY = Object.freeze({
+  hoursPm: 1500,
+  tier: 2,
+  /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1) */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow']),
+});
+export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */
 const good = (item, kind) => sell(item, kind, null, storeAsk(Number(ITEMS[item].v) || 0));
 /* A CRAFTED PARTNER'S LIST PRICE is its store row's, never typed (lane/econ-levers): the basic's price a point times the item's own heal or
@@ -281,6 +291,7 @@ export const SUPPLY_SHOP_OFFERS = Object.freeze([
   good('copper_ring', 'gear'),
   good('hunter_necklace', 'gear'),
   good('bronze_rimmed_shield', 'gear'),
+  ...SHOP_ARMORY.items.map((item) => sell(item, 'gear', null, armoryPrice(item))),
   /* PLAIN JEWELRY STAYS IN THE SHOP, at the one ceiling (K-3): a fighter is never blocked, and a crafter can sell the plain piece
      for anything under this and still beat the Shop (src/data/jewelry.js JEWEL_SHOP_PRICE, the same ask; tests/catalogue-coherence.mjs C6). */
   good('banded_signet', 'gear'),

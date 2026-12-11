@@ -15,8 +15,8 @@
 //   THE STANCE  on a ground of the Danger scale (danger-sections.js onScale; Muster Barrows for now) the stance pick and the depth this hero
 //               last held there stand where the tier row stands elsewhere: Careful / Steady / Bold, ONE hr_hunt_risk_set each
 //               (danger-intents.js setRisk), sent before Start, marked only from the server's `danger` section. Never the raw step.
-//   stanceHtml() / patchStance(det, ctx, o)   { hunt, follower, pending, die }: the pick, built once and patched; hidden off the scale. `die`: what a
-//               death takes on Bold in the hero's range (hunt-list.js boldDieWords), '' for none
+//   stanceHtml() / patchStance(det, ctx, o)   { hunt, follower, pending, die, out }: the pick, built once and patched; hidden off the scale. `die`: what a
+//               death takes on Bold in the hero's range (hunt-list.js boldDieWords), '' for none; `out` its party out hunting (party-home.js partyOutOf)
 // THE HOUR'S LINE (12-targets 22.5) under the depth: "Est. 31,000 Level XP/h · 10,000 gold/h each (before supplies)": what THIS company makes there on Steady
 //   from the depth it opens at, the server's numbers (the `gold_estimate` section); no line until they come, or where nobody measured its Level.
 // ════════════════════════════════════════════════════════════════════════
@@ -29,6 +29,7 @@ import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js'
 import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
 import { dangerOf, onScale, depthOf, STANCE_IDS } from '../../session/danger-sections.js';
 import { setRisk } from '../../session/danger-intents.js';
+import { partyOutOf } from '../../session/party-home.js';
 import { estimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { whole } from '../../render/format.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
@@ -63,7 +64,9 @@ export function patchStance(det, ctx, o) {
   const d = dangerOf(ctx.character), plan = planRisk(d);
   /* QA pass 6: on the ground being hunted, the pick and the depth are the server's NOW (a Bold death notches the open hunt to Steady,
      the top bar says Steady), never the plan's; the plan shows on the note as "from next hunt" */
-  const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : null;
+  /* ...and a leader home while its own heroes hunt on (newcomer audit 2026-12-11 #3): the party's open hunt is what plays now (`o.out`) */
+  const theirs = o.out && o.out.playing && o.out.playing.hunt === o.hunt ? o.out.playing : null;
+  const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : theirs;
   const risk = live ? live.risk : plan;
   for (const b of box.querySelectorAll('[data-risk]')) {
     attr(b, 'aria-pressed', String(!!risk && risk === b.getAttribute('data-risk')));
@@ -86,10 +89,11 @@ export function patchStance(det, ctx, o) {
   text(box.querySelector('.hw-stance-gold'), est ? t(risk === 'steady' ? 'hunts.est_hour' : 'hunts.est_steady', { xp: whole(est.xp), gold: whole(est.gold), each: party && party.seats.length > 1 ? t('hunts.est_each') : '' }) : '');
 }
 
-/** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero is out hunting, since a running hunt keeps
-    the Risk it started with (audit 2026-11-30 P4-c: it said "from next hunt" with no hunt running). Pure. */
-export function stanceSavedWords(d, risk) {
-  return t(d && d.playing ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
+/** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero or its party (`out`: party-home.js
+    partyOutOf) is out hunting, since a running hunt keeps the Risk it started with (audit 2026-11-30 P4-c: it said "from next hunt" with
+    no hunt running; newcomer audit 2026-12-11 #3: a leader home beside its hunting party read "Risk saved: Bold" and Rejoin went Steady). Pure. */
+export function stanceSavedWords(d, risk, out = null) {
+  return t((d && d.playing) || out ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
 }
 
 /** The ground's own Setup for Go as (the server's pointer), or null. */
@@ -136,7 +140,7 @@ export function actPlan(ctx, sc, repaint, action, el) {
   if (action === 'stance') {
     const risk = el.getAttribute('data-risk'), d = dangerOf(cs);
     if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
-    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), t('heroes.sending'), () => stanceSavedWords(dangerOf(cs), risk), cs);
+    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), t('heroes.sending'), () => stanceSavedWords(dangerOf(cs), risk, partyOutOf(ctx.account, cs)), cs);
     return true;
   }
   if (action === 'go-as') {

@@ -135,6 +135,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',
+  lead_party_out: 'Hunting: {ground} · Pick a ground to move the party',
   lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
   /* a hero new to the party, that never went (hunts.js rejoinWord) */
   lead_join: 'Your party is hunting {ground} · Join to hunt with them',
@@ -153,6 +154,13 @@ export const HUNTS_TEXT = Object.freeze({
   off_follower: 'Party: {leader} picks the hunt',
   /* the leader home while its party hunts on (QA pass 10 F13): no other ground starts till every seat is in */
   off_party_out: 'Party still hunting {ground}',
+  /* THE LEADER MOVES THE PARTY (src/shell/party-move.js, newcomer audit 2026-12-11): one press brings every own hero home, then the party goes */
+  move_here: 'Move party here',
+  move_risk: 'Restart on {stance}',
+  move_off: '{names} still hunting {ground}',
+  moving: 'Party coming home…',
+  party_home: 'Bring party home',
+  party_home_done: 'Party is home',
   /* A ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel), reached by this hero or a seat (hunt-list.js seatsOutgrown): Enter is off,
      the door would refuse it. {level} the exit Level, {who} "Wren, Level 5" per seat. */
   off_outgrown: 'Outgrown at Level {level} · Pick a harder ground',

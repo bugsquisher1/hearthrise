@@ -54,6 +54,16 @@ import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 import { resultsOf, jobsOf, bestOf, endedLineOf, nextOf, storeBillOf, awayTalentOf, tallyPaidOf } from '../away-party.js';
+import { cookNextOf, cookLink } from '../cook-next.js';
+import { targetOf } from '../goto.js';
+
+/* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
+   job takes (../cook-next.js), as { slot, job, raw, n, store }; null for none */
+function cookLineOf(ctx, list) {
+  const heroes = [ctx.character].concat(list.map((a) => heroOf(ctx, a))).filter(Boolean);
+  for (const cs of heroes) { const c = cookNextOf(cs); if (c) return Object.assign({ slot: cs.slot }, c); }
+  return null;
+}
 
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
@@ -203,6 +213,8 @@ export function renderAway() {
     + '<th scope="col">' + t('away.col_made') + '</th><th scope="col" class="is-num">' + t('away.col_xp') + '</th></tr></thead><tbody></tbody></table>'
     + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><b></b></p>'
     + '<p class="haway-next"></p>'
+    /* the bar buys store food while a hero holds raw food a Cook job takes (../cook-next.js; critic audit 2026-12-11 P1-2) */
+    + '<p class="haway-cook" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-cook"></button></p>'
     + '<div class="haway-acts haway-lead-acts"><button type="button" class="hh-tool is-primary haway-lead-go" data-hs-act="away-ok"></button></div>'
     + '<p class="hh-intent-msg haway-lead-msg" role="status" aria-live="polite"></p>'
     + '<details class="haway-each"><summary class="haway-each-head">' + t('away.card_details') + '</summary>'
@@ -296,6 +308,12 @@ renderAway.patch = function patchAway(body, ctx) {
   prop(tallyEl, 'hidden', !paid);
   const next = nextOf(list, own);
   text(root.querySelector('.haway-next'), next ? next.text : '');
+  const cook = cookLineOf(ctx, list), cookEl = root.querySelector('.haway-cook'), cookGo = cookEl.querySelector('button');
+  prop(cookEl, 'hidden', !cook);
+  text(cookEl.querySelector('span'), cook ? t('hud.food_cook_why', { item: itemName(cook.store) }) + ' · ' : '');
+  text(cookGo, cook ? cookLink(cook).words : '');
+  attr(cookGo, 'data-slot', cook ? String(cook.slot) : null);
+  attr(cookGo, 'data-job', cook ? cook.job : null);
   /* THE ONE PRESS, and what it answered */
   const lead = leadOf(list, carry, next), go = root.querySelector('.haway-lead-go'), cp = carryPressOf(ctx);
   attr(go, 'data-hs-act', lead.act);
@@ -467,6 +485,14 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
     /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
     if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
     openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
+    return true;
+  }
+  /* the Cook line (../cook-next.js): Work on that job, for the hero it names (the shown one opens on the job's row) */
+  if (action === 'away-cook') {
+    const slot = Number(el.getAttribute('data-slot')), job = el.getAttribute('data-job');
+    ctx.wm.close('away');
+    if (ctx.character && ctx.character.slot === slot) ctx.wm.goTo('skills-trade', targetOf({ kind: 'job', job }));
+    else ctx.goTo?.(slot, 'skills-trade');
     return true;
   }
   /* the party's Talent line (../away-party.js awayTalentOf): the Talents of the hero it names first */

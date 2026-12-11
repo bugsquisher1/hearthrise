@@ -13,7 +13,8 @@
 //   followCarry(ctx, refresh) the plan is read as the card opens and again when a hero's hunt starts or ends (its key)
 //   pressCarry(ctx, refresh)  THE PRESS: the plan's gold, the heroes it will stop a job for; a hero that went has its away line read
 //   ownPartyOf(ctx, cs)       the slots of a party the account fills alone, led by `cs` (two or more), or null: the end card's case
-//   againAllWords(n)          "Hunt again, both" / "all three" / "all four"
+//   againAllWords(n, risk)    "Hunt again, both" / "all three" / "all four", with the Risk it plays on a Danger scale ground: "(Bold)"
+//   againRiskOf(ctx, cs, hunt) that Risk (go-ask.js leadPlays: the party's leader's), or null off the scale
 //   againAll(ctx, cs, sc, repaint, slots)  the end card's press for that party: the plan first, a Blessing bill and a ground above a hero said once, then the press
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2): the press is the ONE Start. When the company's "Wear upgrades"
 // line is on (the server's plan says so), the press first asks the server to dress the going heroes (carry-on-intents.js companyWear: the
@@ -228,10 +229,15 @@ export function ownPartyOf(ctx, cs) {
   return own.length === p.seats.length ? own.map((o) => o.slot).sort((a, b) => a - b) : null;
 }
 
-/** "Hunt again, both" / "Hunt again, all three" / "Hunt again, all four" (21-combat change 9). */
-export function againAllWords(n) {
-  return n === 2 ? t('away.again_both') : n === 3 ? t('away.again_all_three') : n === 4 ? t('away.again_all_four') : t('controls.hunt_again');
+/** "Hunt again, both" / "Hunt again, all three" / "Hunt again, all four" (21-combat change 9), and the Risk it goes on where the ground has
+    one: "Hunt again, all four (Bold)" (newcomer audit 2026-12-11 #5: the press re-used Bold unsaid and a Level 8 tank died). */
+export function againAllWords(n, risk = null) {
+  const w = n === 2 ? t('away.again_both') : n === 3 ? t('away.again_all_three') : n === 4 ? t('away.again_all_four') : t('controls.hunt_again');
+  return risk ? t('away.again_on', { press: w, stance: t('hunts.stance_' + risk) }) : w;
 }
+
+/** The Risk "Hunt again" plays on `hunt` for `cs`'s party: its leader's (go-ask.js leadPlays), null off the Danger scale. */
+export const againRiskOf = (ctx, cs, hunt) => (onScale(hunt) && ctx.account ? (leadPlays(ctx.account, cs.slot, hunt) || {}).risk || null : null);
 
 /** The end card's press for an own party: the server's plan for its heroes; a Blessing bill is said once, the next press goes. */
 export async function againAll(ctx, cs, sc, repaint, slots) {

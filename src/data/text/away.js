@@ -57,6 +57,7 @@ export const AWAY_TEXT = Object.freeze({
   lead_hours_party: 'Your party hunted the full time',
   lead_died_one: '{name} died',
   lead_died_party: 'Your heroes died',
+  lead_died_rest: '{name} died · The rest hunt on',
   lead_heals_out_one: '{name} ran out of food',
   lead_heals_out_party: 'Your party ran out of food',
   lead_ammo_out_one: '{name} ran out of ammo',
@@ -215,6 +216,8 @@ export const AWAY_TEXT = Object.freeze({
   again_both: 'Hunt again, both',
   again_all_three: 'Hunt again, all three',
   again_all_four: 'Hunt again, all four',
+  /* ...with the Risk the party goes on, on a Danger scale ground: {press} one of the three above, {stance} Careful / Steady / Bold */
+  again_on: '{press} ({stance})',
 
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',

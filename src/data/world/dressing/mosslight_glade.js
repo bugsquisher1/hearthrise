@@ -11,4 +11,6 @@ export default Object.freeze([
   { id: 'mg_copper_pan', where: 'shore', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 21 },
   { id: 'mg_moss_lantern', where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 22 },
   { id: 'mg_vined_bones', where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 23 },
+  /* the leavings of who came before (lane/art-gen-1210b, p2) */
+  { ids: ['mg_snare_wire', 'mg_bear_tracks', 'mg_crow_feathers', 'mg_glow_mushrooms', 'mg_sluice_pan'], where: 'open', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 41 },
 ]);

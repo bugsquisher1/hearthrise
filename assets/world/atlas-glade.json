@@ -4,8 +4,8 @@
   "palette": "hr-world-56-v2",
   "T": 32,
   "image": "atlas-glade.png",
-  "size": [2048,1856],
-  "pixels": "a933e74119b3548adf6e40ff3e401811c798c55b7c84ba50b2573ea2be9104e1",
+  "size": [2048,1884],
+  "pixels": "94202fddcd1d28f7028b3ab31fece930fa13ea0f12f46b1ca9d3e4782fc36d92",
   "pages": [{
     "image": "atlas-glade.2.png",
     "size": [1024,540],
@@ -428,6 +428,27 @@
         }
       }
     },
+    "mg_bear_tracks": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,36],
+      "anchor": [17,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 36,
+      "contact": [6,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1910,1806]]
+          }
+        }
+      }
+    },
     "mg_carved_stump": {
       "class": "fixture",
       "layer": "prop",
@@ -469,7 +490,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1964,1806]]
+            "s": [[87,1855]]
           }
         }
       }
@@ -495,6 +516,27 @@
           "loop": false,
           "dirs": {
             "s": [[1845,1806]]
+          }
+        }
+      }
+    },
+    "mg_crow_feathers": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,28],
+      "anchor": [15,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 28,
+      "contact": [2,26],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1980,1806]]
           }
         }
       }
@@ -545,6 +587,27 @@
           "loop": false,
           "dirs": {
             "s": [[0,1364]]
+          }
+        }
+      }
+    },
+    "mg_glow_mushrooms": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,26],
+      "anchor": [16,25],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [6,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[0,1855]]
           }
         }
       }
@@ -636,7 +699,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1910,1806]]
+            "s": [[33,1855]]
           }
         }
       }
@@ -712,6 +775,48 @@
         }
       }
     },
+    "mg_sluice_pan": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,27],
+      "anchor": [17,26],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [7,21],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[2011,1806]]
+          }
+        }
+      }
+    },
+    "mg_snare_wire": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,32],
+      "anchor": [17,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [4,24],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1945,1806]]
+          }
+        }
+      }
+    },
     "mg_spring_pool_stones": {
       "class": "fixture",
       "layer": "prop",
@@ -774,7 +879,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1937,1806]]
+            "s": [[60,1855]]
           }
         }
       }

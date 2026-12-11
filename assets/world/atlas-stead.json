@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-stead.png",
   "size": [2048,1292],
-  "pixels": "0bbd02c7af9ced6e4f818584c97b194d9eb373648f1de37405665423b1d4a5c0",
+  "pixels": "c2ddc470583c38e7e0bc20c620341d3c817b8c2e4243409596a33549a54deb07",
   "sprites": {
     "barn_spider": {
       "class": "vermin",
@@ -468,7 +468,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[300,1254]]
+            "s": [[465,1254]]
           }
         }
       }
@@ -494,6 +494,48 @@
           "loop": false,
           "dirs": {
             "s": [[78,1254]]
+          }
+        }
+      }
+    },
+    "wk_dead_wasps": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,28],
+      "anchor": [15,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [9,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[399,1254]]
+          }
+        }
+      }
+    },
+    "wk_dropped_scythe": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 32,
+      "contact": [1,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[230,1254]]
           }
         }
       }
@@ -539,7 +581,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[364,1254]]
+            "s": [[529,1254]]
           }
         }
       }
@@ -560,7 +602,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[333,1254]]
+            "s": [[498,1254]]
           }
         }
       }
@@ -585,7 +627,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[156,1254]]
+            "s": [[191,1254]]
           }
         }
       }
@@ -612,7 +654,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[393,1254]]
+            "s": [[558,1254]]
           }
         }
       }
@@ -679,7 +721,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[195,1254]]
+            "s": [[329,1254]]
           }
         }
       }
@@ -731,7 +773,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[226,1254]]
+            "s": [[360,1254]]
           }
         }
       }
@@ -882,6 +924,27 @@
         }
       }
     },
+    "wk_spilled_pail": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,30],
+      "anchor": [15,29],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 30,
+      "contact": [10,29],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[298,1254]]
+          }
+        }
+      }
+    },
     "wk_turncoat_bedroll": {
       "class": "decal",
       "layer": "decal",
@@ -898,7 +961,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[265,1254]]
+            "s": [[430,1254]]
+          }
+        }
+      }
+    },
+    "wk_turnip_spill": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,31],
+      "anchor": [17,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [16,22],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[263,1254]]
           }
         }
       }
@@ -924,6 +1008,27 @@
           "loop": false,
           "dirs": {
             "s": [[0,1254]]
+          }
+        }
+      }
+    },
+    "wk_web_patch": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,33],
+      "anchor": [17,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 32,
+      "contact": [0,33],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[156,1254]]
           }
         }
       }

@@ -1,0 +1,184 @@
+{
+ "calls": {
+  "p2-muster": {
+   "slots_n": 64,
+   "job": "bfcdabe1-bb4c-4c50-a135-977c8dc69b98",
+   "object": "1d97d901-e3d4-4390-bfa1-75f7958cb1e0",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "mu_grave_lantern",
+    "mu_bone_scatter",
+    "mu_torn_shroud",
+    "mu_rusted_sword",
+    "mu_dug_earth"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-slake": {
+   "slots_n": 64,
+   "job": "b54da4e1-6d55-4bdc-8aab-8edbee0c0531",
+   "object": "4e8c7963-86f4-48c8-8614-c8b3201aa7da",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "sl_eel_trap",
+    "sl_sunk_oar",
+    "sl_mud_prints",
+    "sl_drowned_lamp",
+    "sl_rotten_rope"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-sewer": {
+   "slots_n": 64,
+   "job": "d46c89f7-637a-4f91-8a94-73aa90e542e1",
+   "object": "9106c08a-76aa-4d8d-a24d-84280751a4ec",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "sw_rat_bones",
+    "sw_lost_coins",
+    "sw_sludge_puddle",
+    "sw_broken_grate",
+    "sw_tosher_boot"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-glade": {
+   "slots_n": 64,
+   "job": "88a73d2a-d6b6-4e08-ac07-cc9005523eca",
+   "object": "d0a4088d-7af7-4011-8196-9fb5fc3c3c6f",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "mg_snare_wire",
+    "mg_bear_tracks",
+    "mg_crow_feathers",
+    "mg_glow_mushrooms",
+    "mg_sluice_pan"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-warren": {
+   "slots_n": 64,
+   "job": "4a1ebbd3-687e-4bc7-b93a-df48cad99e28",
+   "object": "5208d00d-9b04-4c79-a0f4-59987c3067da",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "cw_ore_spill",
+    "cw_goblin_bedroll",
+    "cw_candle_stubs",
+    "cw_broken_cart",
+    "cw_bone_dice"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-mill": {
+   "slots_n": 64,
+   "job": "95807970-ed3d-486b-9b48-479735585d79",
+   "object": "7441fc38-421d-431c-bcfc-fe5413e3e2a0",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "mc_burst_sack",
+    "mc_slime_trail",
+    "mc_rat_nest",
+    "mc_dropped_sieve",
+    "mc_broken_lamp"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-forest": {
+   "slots_n": 64,
+   "job": "f1ca2050-b055-41e4-b01a-bdc4ef077890",
+   "object": "936b6ab1-bfe1-464c-b2bf-70c77e2db173",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "mb_boar_wallow",
+    "mb_snapped_bow",
+    "mb_wolf_kill",
+    "mb_spilled_quiver",
+    "mb_fallen_nest"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-stead": {
+   "slots_n": 64,
+   "job": "fdb2b419-f64d-49e8-b09f-27153ba8c198",
+   "object": "04083795-d37c-4793-b3c5-1f8eb70842ce",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "wk_spilled_pail",
+    "wk_dead_wasps",
+    "wk_dropped_scythe",
+    "wk_web_patch",
+    "wk_turnip_spill"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  },
+  "p2-tower": {
+   "slots_n": 64,
+   "job": "6865db1a-18f5-45af-8cad-ee07115f12ab",
+   "object": "fb0b1702-3c3a-4d41-858f-5704374b2036",
+   "styles": [
+    "../gen-2026-12-05/styles/p-toll.png",
+    "../gen-2026-12-05/styles/p-litter.png"
+   ],
+   "ids": [
+    "tower_fallen_bricks",
+    "tower_scorch_mark",
+    "tower_dropped_rods",
+    "tower_soot_sack_torn",
+    "tower_burnt_glove"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 175,
+   "balance_after_submit": 175,
+   "usd": 0
+  }
+ }
+}

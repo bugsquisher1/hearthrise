@@ -40,6 +40,9 @@ export const BATCHES = {
     .map(([set, o, f]) => [set, 'outfit_' + o, 'attack', f]),
   /* after h1 and h2 landed: the flinches still missing (misses re-rolled), plus the two monsters' refused north flinches */
   h3: [...missing('hit'), ['hunt', 'rat', 'hit', 'n'], ['vaultdead', 'bone_wall', 'hit', 'n']],
+  /* lane/art-gen-1210c: the last five misses, rolled deep with the last subscription generations */
+  a5: [['vaultdead', 'bone_wall', 'hit', 'n'], ['farheroes', 'outfit_sorcerer', 'attack', 'sw'], ['heroes', 'outfit_berserker', 'attack', 'ne'],
+    ['heroes', 'outfit_berserker', 'attack', 'sw'], ['heroes', 'outfit_dawnward', 'attack', 'se']],
 };
 const [batch, rolls = '2'] = process.argv.slice(2);
 if (batch) {

@@ -231,11 +231,18 @@ export function fightLook(hero, fight) {
 const FIT_FOE = Object.freeze({ x: [0.5, 0.5], y: [1, 0.5] });
 const FIT_HERO = Object.freeze({ x: [0.75, 0.75], y: [1.25, 0.5] });
 
-/** follow's `o.fit` for a hunt's monsters (`foes`, [{x, y}] tiles) at tile T (art px): each axis's fight middle and hero figure; null with none. */
-function fightFit(foes, T) {
+/* ...asked of a hero STANDING BACK only: its monsters' middle FIT_BACK_TILES or more from it, across or down (a healer at Distance 5). A hero
+   in its own fight keeps the hold, its party round it (PH-10 at 844x390: a hero in melee, the fight's far side moved into view under the
+   first coach card, pushed the party member beside it under the Party panel). */
+const FIT_BACK_TILES = 3;
+
+/** follow's `o.fit` for a hunt's monsters (`foes`, [{x, y}] tiles) at tile T (art px): each axis's fight middle and hero figure; null with none,
+    or with the viewed hero (`hero`, {x, y} tiles) standing in its fight. */
+function fightFit(foes, T, hero) {
   if (!foes || !foes.length) return null;
   let sx = 0, sy = 0;
   for (const p of foes) { sx += p.x; sy += p.y; }
+  if (hero && Number.isFinite(hero.x) && Number.isFinite(hero.y) && Math.max(Math.abs(sx / foes.length - hero.x), Math.abs(sy / foes.length - hero.y)) < FIT_BACK_TILES) return null;
   const at = (m, ax) => ({ lo: (m + 0.5 - FIT_FOE[ax][0]) * T, hi: (m + 0.5 + FIT_FOE[ax][1]) * T, h0: FIT_HERO[ax][0] * T, h1: FIT_HERO[ax][1] * T });
   return { x: at(sx / foes.length, 'x'), y: at(sy / foes.length, 'y') };
 }
@@ -356,7 +363,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   const target = mid(look) || { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 };
   const inset = cleanInset(o.inset);
   const hunt = map.kind === 'hunt';
-  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T) } : { show: showAt(map, o.keep, vh - inset.top - inset.bottom) };
+  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T, o.keep) } : { show: showAt(map, o.keep, vh - inset.top - inset.bottom) };
   const margin = hunt ? HUNT_KEEP_TILES * T : T;
   /* o.from / o.sinceMs: where the camera stood when the inset last changed, and how long ago (easedCam). */
   const cam = easedCam(o.from, follow(target, { w: vw, h: vh }, bounds, inset, mid(o.keep), margin, rule), o.sinceMs);

@@ -387,7 +387,7 @@ async function check(M) {
        box, the Party panel of four, the hunt bar and the action bar; a phone sheet's keep-only strip) on a hunt map, with the fight's monsters
        given (canvas-backend.js asks it on a phone only): a melee fight leaves the camera where it was; a pull 7 tiles west shows its middle and
        the hero's figure both; a pull 4 tiles north (no room for both: the World is 3.4 tiles tall) shows its middle at the top, the hero the
-       nearest it can stand; an open sheet's strip is no room for the fight. A monster's figure: half a tile across, a tile up, half down from its
+       nearest it can stand; an open sheet's strip is no room for the fight; a hero in its fight (under 3 tiles from its middle) keeps the hold. A monster's figure: half a tile across, a tile up, half down from its
        tile's middle; the hero's: three quarters across, its bar and name 1.25 up. */
     {
       const C = M.camera, map = { kind: 'hunt', w: 60, h: 40 }, vw = 904 / 2, vh = 371 / 2, ins = { left: 244 / 2, right: 0, top: 60 / 2, bottom: 93 / 2 };
@@ -411,6 +411,10 @@ async function check(M) {
       const e = part(frame(east, sheet), sheet);
       ok('C12', inside(foeBox(east), e) && inside(heroBox, e), 'a pull 5 tiles east beside an open sheet: its middle ' + JSON.stringify(foeBox(east).x) + ' and the hero clear of the sheet, in ' + JSON.stringify(e.x));
       ok('C12', JSON.stringify(frame([])) === JSON.stringify(C.frameView(hero, vw, vh, map, 2, T, { inset: ins, keep: hero }).cam), 'no monster near: the camera is the hero\'s');
+      /* ...and a hero IN its fight keeps the hold, its party round it (PH-10 at 844x390: the far side of a melee moved into view pushed the party
+         member beside the hero under the Party panel): monsters 2 tiles north, the hero's figure and theirs taller than the World, the camera unmoved */
+      const close = [{ x: 30, y: 18 }], c0 = frame(close), c1 = C.frameView(C.fightLook(hero, close), vw, vh, map, 2, T, { inset: ins, keep: hero }).cam;
+      ok('C12', c0.x === c1.x && c0.y === c1.y, 'a hero in its fight (2 tiles from its middle) moves the camera off its party: ' + JSON.stringify([c0, c1]));
     }
 
     /* C10 THE GREAT HEARTH, A SHOWPIECE (Tyler's UI audit 2026-11-18: centred on a new hero at 1440x900, the town never
@@ -1314,6 +1318,7 @@ const MUTANTS = [
   ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }']]],
   ['C12', 'the camera keeps no fight in view: a healer at Distance 5 watches an empty corridor', 'src/world/core/camera.js', [['  const hold = fit ? (c) => fitted(held(c), u, k, fit, ea, eb) : held;', '  const hold = held;']]],
   ['C12', 'the hero wins where both cannot be framed: the fight stays under the panels', 'src/world/core/camera.js', [['  return w0 > h1 ? w0 : w1;', '  return Math.min(h1, Math.max(h0, c));']]],
+  ['C12', 'a hero in its own fight is moved off its party for the fight\'s far side', 'src/world/core/camera.js', [['const FIT_BACK_TILES = 3;', 'const FIT_BACK_TILES = 0;']]],
   ['C12', 'the fight comes into view under an open sheet', 'src/world/core/camera.js', [['  const w0 = f.hi + eb - u, w1 = f.lo - ea;', '  const w0 = f.hi - u, w1 = f.lo;']]],
   ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
   ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],

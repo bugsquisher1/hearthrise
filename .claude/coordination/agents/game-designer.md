@@ -3,7 +3,7 @@
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
 ## 2026-12-11 lane/d-tower-dials (the Tower bow and crossbow, the Hall Fire Wand, the party rule's label)
-- A Trait that reads 0 is a full slice before it is a weak Trait. Read the hero's `ledgerSteps` first: a ranger's leather crit sat in the gear slice and filled its 20 from item Level 80, so bare and five Traits read the same 92,840 an hour. The 12-10 "light blows" was a guess I should have checked the same way.
+- A Trait that reads 0 is a full slice before it is a weak Trait. Read the hero's `ledgerSteps` first: a ranger's crit (leather by the piece plus the armor set's tier %) sat in the gear slice and filled its 20 from a full set of item Level 60, so bare and five Traits read the same 92,840 an hour. The 12-10 "light blows" was a guess I should have checked the same way. And read crit as the engine rolls it (`combat.js playerCombatRolls`: pieces, the set, Keen), not the pieces alone: my first count missed the set and called the Silver slice open.
 - A what-if engine is a scratch copy of the tree with one line moved (never the worktree's src/core, which is another lane's). Pair its plain fours against the live ones by seed (`|base#s`) to price the rule's own band effect before handing it off.
 - The weapon answer is 52 steps, so it fills the slice alone on a weak target's basic blow. Any "vs weak" Trait reads about 0 for that reason, for every seat.
 - A kill-keyed Signature (the Hall Fire Wand's burst) is the plain base in a boss room: measure a named weapon against a Tower one on its home ground AND in its hall before ruling "both good".

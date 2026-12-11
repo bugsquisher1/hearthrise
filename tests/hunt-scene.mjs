@@ -207,6 +207,21 @@ function viewer(M, cs) {
 const unitOf = (f, u) => (f.hero && f.hero.unit === u ? f.hero : f.units.find((d) => d.unit === u));
 const strip = (f) => JSON.stringify({ h: f.hero, u: f.units, fl: f.floats, fx: f.fx });
 
+/* The world with sprite `id`'s flinch taken off `faces`: the recoil (clip-hook.js H2) read on art that lacks one, whatever the atlas draws since. */
+function withoutFlinch(M, id, faces) {
+  const manifests = {};
+  for (const [set, m] of Object.entries(M.manifests)) {
+    const s = m.sprites && m.sprites[id];
+    if (!s || !s.anims.hit) { manifests[set] = m; continue; }
+    const dirs = Object.fromEntries(Object.entries(s.anims.hit.dirs).filter(([f]) => !faces.includes(f)));
+    const hit = Object.assign({}, s.anims.hit, { dirs });
+    manifests[set] = Object.assign({}, m, { sprites: Object.assign({}, m.sprites, { [id]: Object.assign({}, s, { anims: Object.assign({}, s.anims, { hit }) }) }) });
+  }
+  const book = M.B.createBook(manifests);
+  const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || M.B.STUB_SPRITE });
+  return Object.assign({}, M, { manifests, book, tables: Object.assign({}, M.tables, { sprites }) });
+}
+
 async function rules(M) {
   const fails = [];
   const ok = (id, cond, msg) => { if (!cond) fails.push(id + ': ' + msg); };
@@ -523,14 +538,16 @@ async function rules(M) {
     ok('SC-9', ids.size === 1 && ids.has('outfit_druid'), 'the viewed hero chose the druid outfit but was drawn as ' + JSON.stringify(Array.from(ids)));
   }
 
-  { // SC-10: standing between swings, the hero keeps facing what it swung at
+  { // SC-10: standing between swings, the hero keeps facing what it swung at. Read where it STANDS (13,9): its diagonal step
+    // rolls at its own pace (SC-25) to about S0 + 470, and the swing it throws on the way faces the rat as it then lies (SC-27)
     const clock = { t: C0 };
     const cs = session(M, clock, [envelope(7, S0)]);
     await cs.load();
     const v = viewer(M, cs);
     const seen = new Set();
-    for (let s = S0 + 150; s <= S0 + 2500; s += 50) { const h = unitOf(v.at(at(s)), 1); if (h && h.anim !== 'walk') seen.add(h.dir + '/' + h.diag); }
-    ok('SC-10', seen.size === 1 && seen.has('e/null'), 'the tank stood by the rat it struck (east) but turned ' + JSON.stringify(Array.from(seen)));
+    let stood = 0;
+    for (let s = S0 + 150; s <= S0 + 2500; s += 50) { const h = unitOf(v.at(at(s)), 1); if (h && h.x === 13 && h.y === 9) { stood++; seen.add(h.dir + '/' + h.diag); } }
+    ok('SC-10', stood >= 30 && seen.size === 1 && seen.has('e/null'), 'the tank stood by the rat it struck (east) ' + stood + ' frames but turned ' + JSON.stringify(Array.from(seen)));
   }
 
   { // SC-18: the tank kills the rat east of it (14,9) at S0 + 300, walks SW then W to 11,10 (there by S0 + 1312), and the
@@ -734,16 +751,17 @@ async function rules(M) {
     ok('SC-14', !hidden.some((id) => /glance/.test(id)), 'the toggle hides the spark as it hid the word, got ' + JSON.stringify(hidden));
   }
 
-  { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH,
-    // where its flinch is not drawn (the verdict dropped it, and no NE or NW is drawn), so the hook plays the recoil.
+  { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH. Every shipped
+    // combatant now has a flinch within one step of every facing, so the recoil is read on the rat with its north three taken out.
+    const N = withoutFlinch(M, 'rat', ['n', 'ne', 'nw']);
     const clock = { t: C0 };
     const body = envelope(7, S0);
     body.hunt_track = body.hunt_track.filter((st) => st.u !== 101).concat([{ u: 101, x: 14, y: 10, atMs: S0 - 2000 }, { u: 101, x: 14, y: 9, atMs: S0 - 1000 }]);
-    const cs = session(M, clock, [body]);
+    const cs = session(N, clock, [body]);
     await cs.load();
-    const v = viewer(M, cs);
+    const v = viewer(N, cs);
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
-    const list = (s) => M.K.composeFrame(M.map, M.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, M.tables, 32);
+    const list = (s) => M.K.composeFrame(M.map, N.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, N.tables, 32);
     const rat = (l) => l.sprites.find((d) => d.id === 'rat' && d.tx === 14 && d.ty === 9);
     const landed = S0 - 350 + M.X.PROJECTILE.flightMs;
     const struck = list(landed + 40), passed = list(landed + M.H.CLIP_RULES.recoilMs + 10);
@@ -753,9 +771,9 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && M.book.frame('rat', 'idle', M.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * M.book.sprite('rat').anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame('rat', 'idle', N.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite('rat').anims.idle.fps / 1000) + 101);
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
-    const cx = b && b.x + M.book.sprite('rat').anchor[0];
+    const cx = b && b.x + N.book.sprite('rat').anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
 
     /* ...and facing SOUTH (the fixture's own track), where its flinch is drawn, the rat plays it in place: the clip is the

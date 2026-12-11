@@ -259,7 +259,7 @@ const MUTANTS = [
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
   ['the Temper head sits on Bless all again (SV-13)', 'src/styles/windows.css', '.hw-services > .hw-temper-host { margin-top: 12px; }\n', ''],
   ['the daily block presses are slivers again (SV-14)', 'src/styles/windows.css', '.hw-time-rule .hh-seg { min-width: 40px; }\n', ''],
-  ['the daily block presses stand 30 px tall on a phone (SV-14)', 'src/styles/windows.css', '  .hw-time-rule .hh-seg { min-height: 40px; }\n', ''],
+  ['the daily block presses stand 30 px tall on a phone (SV-14)', 'src/styles/windows.css', '.hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num,', '.hs-win .hh-select, .hs-win .hh-num,'],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',
     "text(root.querySelector(':scope > .hh-intent-msg'), st.sc.msgAt", "text(root.querySelector('.hh-intent-msg'), st.sc.msgAt"],
   ['the reader invents a quote', 'src/session/item-sections.js', '  const q = isObj(all) ? all.hunt : null;\n', "  const q = isObj(all) ? all.hunt : { available: true, bought: 0, per_day: 2, price: 1, block_ms: 60000 };\n"],

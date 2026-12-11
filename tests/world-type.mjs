@@ -48,6 +48,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeFileSync } from 'node:fs';
 import { runPureGuard, ROOT } from './_pure-guard.mjs';
+import { harnessFail } from './_mutant-verdict.mjs';
 
 const GUARD = 'tests/world-type.mjs';
 const FLOOR_CSS = 12;   // ART_DIRECTION §10: text at least 12 px
@@ -300,7 +301,7 @@ async function pure(base) {
       cb = CB.createCanvasBackend({ win, doc, book, images: { hunt: atlas }, tables, css: (t) => (String(t).includes('plate-self') ? '#6fe36f' : '#101010') });
       cb.mount({ appendChild() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) });
       cb.setMap(map);
-    } catch (e) { fails.push('WT-WORLD CONTROL the backend did not start over the fake canvas: ' + String(e && e.message).slice(0, 160)); }
+    } catch (e) { fails.push(harnessFail('the World backend over the fake canvas', e)); }   // a throw is HARNESS, never WT-WORLD's catch
     if (cb) {
       const state = {
         hero: { id: 'a', x: 2, y: 3, anim: 'idle', dir: 's', plate: { text: 'Marlow', title: 'the Wolfer', kind: 'self' } },

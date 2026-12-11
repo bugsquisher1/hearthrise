@@ -130,8 +130,10 @@ export const BOSS_HALL_WORDS = Object.freeze({
   warnGuard: ' and shield him until killed',
   /* WHAT WINS (lane/d-march-balance, the v0.2.132 re-play: 0 of 6 on the bars a party is handed). A hall that names a store food (`storeFloor`)
      says it, and its bar line (`words.bars`, label style), under the key line; {food} the store food. A bar under it is told in red by the
-     one weak-food rule, naming the slot (src/shell/weak-food.js, the ground pages' own sentence; boss-hall-pane.js foodShortWords). */
-  food: 'Requires {food} or better on every bar',
+     one weak-food rule, naming the slot (src/shell/weak-food.js, the ground pages' own sentence; boss-hall-pane.js foodShortWords).
+     "Bring", never "Requires" (fast-forward round 3, pass H: the door said Requires and let a party in on Cooked Shrimp): it is the measured
+     advice, and the door asks only for the key */
+  food: 'Bring {food} or better on every bar',
   /* a hero whose name the envelope has not sent yet */
   someHero: 'A hero',
   /* the lead-in to the hall's tips (its `words.bars`, label lines, each one change from the bar a party is handed) */

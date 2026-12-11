@@ -18,6 +18,10 @@ export const HUNTS_TEXT = Object.freeze({
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Your party: {roles}',
   hall_recommended: 'Recommended: {who}',
+  /* A BOSS ROOM'S OWN RISK PICK (src/shell/windows/room-risk.js riskHtml), named apart from the ground's Risk under Enter (fast-forward round 3,
+     pass H: Krell's Hold showed two rows both called Risk, the hall's first; Bold pressed there left the ground on Steady) */
+  hall_risk: 'Hall risk',
+  call_risk: 'Boss risk',
   /* "Bring your heroes" empty because this account's other heroes sit in a party this one is not in (audit 2026-11-15 F23):
      who, whose party, and the way out. {names} is a list ("Corwen, Ilsa and Maren"); {count} how many it names. Labels (Tyler 2026-11-14). */
   party_others_in: {

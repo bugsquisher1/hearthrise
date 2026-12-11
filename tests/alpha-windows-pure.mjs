@@ -1131,6 +1131,24 @@ async function itemTruthRules(base) {
   if (/Carried: /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (!noDrink.includes('Drink: no bar slot. Carried: 78 Turnip Juice')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
+  /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
+     stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
+     stack the bar names carries none */
+  const presses = (cs) => beforeLines(cs).filter((l) => l.bar).map((l) => l.id + '=' + l.bar).join();
+  if (presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=turnip_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
+  if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Put on the bar for a stack the bar names');
+  if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Put on the bar');
+  /* THE RARE PICK OVER AN EMPTY GRID POINTS AT THE RARE PIECES (fast-forward round 3, pass G: "No matches" with the Signature in the strip right
+     under it): the account's free pieces under Rare; a worn piece, another pick or a search reads as before */
+  {
+    const { noneWords } = await imp('src/shell/windows/inventory/grid.js');
+    const PIECE = { id: '00000000-0000-4000-8000-0000000060a1', base: 'spidereye_studs', rarity: 'signature', signature: 'ferry_pennies', traits: [] };
+    const csWith = (pieces) => ({ slot: 0, read: (k) => (k === 'pieces' ? { pieces, sell_left: 3 } : null) });
+    const st = (cat, pieces, query = '') => ({ loaded: true, items: [{ id: 'bones', qty: 3 }], prefs: { cat }, sc: { query }, cs: csWith(pieces) });
+    const said = [noneWords(st('rare', [PIECE])), noneWords(st('rare', [])), noneWords(st('gear', [PIECE])), noneWords(st('rare', [PIECE], 'bone')),
+      noneWords(st('rare', [{ ...PIECE, worn: { slot: 0, equip_slot: 'earrings' } }])), noneWords({ ...st('rare', [PIECE]), items: [] })];
+    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches', 'No matches', 'Rare pieces: 1, shown below'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
+  }
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));
   for (const id of ['copper_ore', 'bronze_bar']) if (/\btin\b/.test(ITEM_DESC[id])) fails.push('AW-60 there is no tin: ' + ITEM_DESC[id]);
@@ -1197,11 +1215,41 @@ async function panelLeftovers(base) {
   asks.push({ id: 'y', name: 'Ashgrave', slot: 0 });
   tell(); tell();
   const asked = center.list().filter((a) => a.kind === 'friend');
-  if (asked.length !== 1 || asked[0].text !== 'Ashgrave sent a friend request' || !(hero.record.residue.alerts || { seen: [] }).seen.includes('friend:y')) fails.push('AW-61 a friend request toasts ' + JSON.stringify(asked));
+  if (asked.length !== 1 || asked[0].text !== 'Ashgrave sent a friend request') fails.push('AW-61 a friend request toasts ' + JSON.stringify(asked));
+  /* ...AND A RELOAD WHILE IT WAITS SAYS IT AGAIN (fast-forward round 3, pass I: the ask made at Level 2 was saved as seen, and after a reload nothing
+     pointed to it while Friends stayed hidden until Level 5): a pending request is never saved as seen, so a fresh page over the same saved
+     residue (a reload) raises it once more, and closing it on a page holds only for that page */
+  if ((hero.record.residue.alerts || { seen: [] }).seen.includes('friend:y')) fails.push('AW-61 a pending friend request was saved as seen');
+  const reload = () => { const fns2 = new Set(); const social2 = { ...social, subscribe: (fn) => { fns2.add(fn); return () => fns2.delete(fn); } };
+    const account2 = { ...account, social: social2 }; const c2 = createAlertCenter(account2); const w2 = mountSocialWatch(account2, c2); for (const fn of fns2) fn();
+    const out = c2.list().filter((x) => x.kind === 'friend').map((x) => x.text); w2.destroy(); return { out, c2 }; };
+  const again = reload();
+  if (again.out.join() !== 'Ashgrave sent a friend request') fails.push('AW-61 a pending friend request after a reload reads ' + JSON.stringify(again.out));
+  const shut = again.c2.list().find((x) => x.kind === 'friend');
+  if (shut) again.c2.dismiss(shut.key);
+  if (reload().out.length !== 1) fails.push('AW-61 a pending friend request closed on one page never comes back on the next');
+  /* (a saved list an older page wrote, with the request's id in it, is no answer: the line still comes while the server lists the ask) */
+  hero.record.residue.alerts = { off: [], seen: ['friend:y'] };
+  if (reload().out.length !== 1) fails.push('AW-61 a pending friend request an older page saved as seen stays silent after a reload');
+  /* THE SAME FOR A PARTY INVITE (pass I: 'invite:<id>' saved as seen, then only the Party window's Invites tab held it, hidden until Level 5) */
+  {
+    const INV = '00000000-0000-4000-8000-00000000a611';
+    let invites = [{ id: INV, from: 'Wrenna', hunt: 'millrace_sewer' }];
+    const guest = { slot: 0, read: (k) => (k === 'party_invites' ? invites : k === 'name' ? 'Brannoc' : null), setResidue(f, v) { this.record.residue[f] = v; return true; }, record: { residue: {} }, subscribe: () => () => {} };
+    const page = () => createAlertCenter({ viewed: 0, character: () => guest, characters: () => [guest], subscribe: () => () => {} });
+    const lines = (c) => c.list().filter((x) => x.kind === 'invite').map((x) => x.text);
+    const first = page();
+    if (lines(first).length !== 1) fails.push('AW-61 a party invite toasts ' + JSON.stringify(lines(first)));
+    if ((guest.record.residue.alerts || { seen: [] }).seen.includes('invite:' + INV)) fails.push('AW-61 a pending party invite was saved as seen');
+    if (lines(page()).length !== 1) fails.push('AW-61 a pending party invite after a reload reads ' + JSON.stringify(lines(page())));
+    invites = [];
+    if (lines(page()).length !== 0) fails.push('AW-61 an answered party invite comes back after a reload');
+  }
   /* ...AND IT GOES ONCE IT IS OVER (party panel 2026-11-03: "Kell wants to be your friend" stood through a whole hunt after Accept, only a reload cleared it). */
   asks.length = 0;
   tell();
   if (center.list().some((a) => a.kind === 'friend')) fails.push('AW-61 a request already answered still toasts');
+  if (reload().out.length) fails.push('AW-61 an answered friend request comes back after a reload');
   convs.find((c) => c.id === 'x').unread = 0;
   tell();
   if (center.list().some((a) => a.kind === 'whisper')) fails.push('AW-61 a message already read still toasts');
@@ -1247,6 +1295,31 @@ async function panelLeftovers(base) {
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());
+    /* AW-63t THE PRESS SEATS RECRUITS ONLY IN A PARTY ITS HERO LEADS (fast-forward round 3, pass I: Brannoc, seated in his friend Wrenna's party,
+       pressed Recruit and two of his recruits took Wrenna's seats, 4 of 4): played through the real press, the server's answers faked */
+    {
+      const RP = await imp('src/shell/windows/recruits-pane.js');
+      const PID = '00000000-0000-4000-8000-0000000063a1';
+      const pressAs = async (party) => {
+        const calls = [];
+        const cs = { slot: 0, status: 'open', load: async () => {},
+          read: (k) => (k === 'recruits' ? { ready: true, at: 5, level: 5, first: 0, slots: [1, 2], sets: ['staff', 'bow'] } : k === 'party' ? party : k === 'name' ? 'Brannoc' : null) };
+        const account = { characters: () => [cs], character: (s) => (s === 0 ? cs : null),
+          server: { rpc: async (name, args) => { calls.push(name); return name === 'hr_recruit_company' ? { ok: true, body: { ok: true, level: 5, heroes: [{ slot: 1, name: 'Orla' }, { slot: 2, name: 'Lark' }] } } : { ok: true, body: { ok: true, seats: [] } }; } } };
+        const body = { querySelectorAll: () => [] };
+        RP.actRecruits({ character: cs, account, peers: () => [] }, body, 'recruit-go', () => {});
+        for (let i = 0; i < 50 && !calls.includes('hr_recruit_company'); i++) await new Promise((r) => setTimeout(r, 5));
+        await new Promise((r) => setTimeout(r, 30));
+        return calls;
+      };
+      const seat = (n, s) => ({ seat: s, name: n, weapon: 'club' });
+      const member = await pressAs({ id: PID, members: [seat('Wrenna', 0), seat('Brannoc', 1)], self_seat: 1, leader_seat: 0 });
+      const leads = await pressAs({ id: PID, members: [seat('Brannoc', 0), seat('Wrenna', 1)], self_seat: 0, leader_seat: 0 });
+      const alone = await pressAs(null);
+      const seats = (c) => c.filter((n) => n === 'hr_hunt_party_invite_own').length;
+      if (!member.includes('hr_recruit_company') || seats(member) !== 0) fails.push('AW-63t a member of a friend\'s party seats its recruits there: ' + JSON.stringify(member));
+      if (seats(leads) !== 2 || seats(alone) !== 2) fails.push('AW-63t a leader, or a hero in no party, does not seat its recruits: ' + JSON.stringify([leads, alone]));
+    }
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
        ended with nothing logged says the log is kept on screen only */
     const CC = await imp('src/shell/windows/chat-combat.js');
@@ -1499,7 +1572,7 @@ const MUTANTS = [
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
   ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, carried, barNames(s)) : '';", "const spare = '';"],
   ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));", 'const barNames = () => new Set();'],
-  ['item truth: no drink slot, no word', 'src/shell/hunt-go.js', "if (spare) out.push({ id: kind, text: KIND_WORDS[kind] + ': no bar slot. '", "if (false) out.push({ id: kind, text: KIND_WORDS[kind] + ': no bar slot. '"],
+  ['item truth: no drink slot, no word', 'src/shell/hunt-go.js', "if (spare) out.push({ id: kind, bar: spare.id, text: KIND_WORDS[kind] + ': no bar slot. '", "if (false) out.push({ id: kind, bar: spare.id, text: KIND_WORDS[kind] + ': no bar slot. '"],
   ['item truth: panel: own stock goes behind the store again', 'src/shell/bar-assign.js', 'const store = named ? -1 : storeSlotFor(wire, id);', 'const store = -1;'],
   ['item truth: panel: own stock keeps its own lower condition', 'src/shell/bar-assign.js', 'conditions: conditions.map((c) => Object.assign({}, c)), join };', 'conditions: startConditions(action), join };'],
   ['item truth: panel: a named slot is overridden', 'src/shell/bar-assign.js', 'const store = named ? -1 : storeSlotFor(wire, id);', 'const store = storeSlotFor(wire, id);'],
@@ -1513,7 +1586,11 @@ const MUTANTS = [
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
-  ['item truth: panel: a live whisper fills the saved list', 'src/shell/alerts.js', '    if (!c.transient) keepSeen', '    if (true) keepSeen'],
+  ['item truth: the Rare pick says No matches over the Rare pieces (FF round 3 pass G)', 'src/shell/windows/inventory/grid.js', "return st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st) ?", "return false ?"],
+  ['item truth: Before you go offers no Put on the bar (FF round 3 pass G)', 'src/shell/hunt-go.js', 'out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), text:', 'out.push({ id: kind, take, text:'],
+  ['item truth: panel: a pending friend request or invite is saved as seen (FF round 3 pass I)', 'src/shell/alerts.js', 'if (!c.transient && !WAITS.has(c.kind)) keepSeenByAll(cs, stored, ids);', 'if (!c.transient) keepSeenByAll(cs, stored, ids);'],
+  ['item truth: panel: an id an older page saved silences a waiting line', 'src/shell/alerts.js', 'if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;', 'if (wasSeen(cs, c.id)) return false;'],
+  ['item truth: panel: a live whisper fills the saved list', 'src/shell/alerts.js', '    if (!c.transient && !WAITS.has(c.kind)) keepSeen', '    if (!WAITS.has(c.kind)) keepSeen'],
   ['plans: AW-21 Equip upgrades puts a shield on', 'src/core/upgrade-pick.js', "const STYLE_SLOTS = new Set(['shield', 'ammo']);", "const STYLE_SLOTS = new Set(['ammo']);"],
   ['plans: AW-21 a hero with no weight stays bare (played 2026-11-04)', 'src/core/upgrade-pick.js', "return chosen || wornWeightOf(equipment || {}) || WEIGHT_FOR_ROLE[role] || null;", "return chosen || null;"],
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, undoing the 139 audit's B6): (1) a bare armor slot takes any weight that beats bare, and with
@@ -1576,6 +1653,8 @@ const MUTANTS = [
   ['qa9: AW-63r a full party is told how to invite', 'src/shell/windows/characters.js', '  return full ? count : count +', '  return count +'],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
+  ['qa9: AW-63t the Recruit press seats recruits in a friend\'s party (FF round 3 pass I)', 'src/shell/windows/recruits-pane.js', 'ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated', 'ans.heroes.length) seated'],
+  ['qa9: AW-63t a leader\'s press seats nobody', 'src/shell/windows/recruits-pane.js', 'export const seatsRecruits = (party) => !party || party.isLeader === true;', 'export const seatsRecruits = (party) => !party;'],
   ['plans: AW-27 each store rune is said on its own', 'src/shell/hunt-go.js', "    if (same) same.names.push(p.store.name);\n    else spends.push(", "    spends.push("],
   ['plans: AW-27 a family\'s store rune said twice behind its own runes', 'src/shell/hunt-go.js', "    if (said.has(p.store.name)) continue;\n", ''],
   ['plans: AW-27 a weapon swap leaves its moves struck on the bar', 'src/shell/bar-assign.js', '  const off = (w) => moveOffWeapon(set.discipline, w.action.id);', '  const off = (w) => false;'],

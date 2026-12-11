@@ -28,6 +28,7 @@ import { callGateOf } from '../../session/gate-sections.js';
 import { partyNote } from '../hunt-list.js';
 import { holdAsks } from '../armed-ask.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
+import { t } from '../../render/player-text.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
@@ -126,7 +127,7 @@ export function callHtml() {
     /* WHAT A WIN CAN DROP (the server's list and odds) and THE DANGER (the server's reading of the room): both stand above the press, so they are read before it */
     + '<p class="hw-call-drops-h" hidden></p><ul class="hw-call-drops"></ul>'
     + '<ul class="hw-before hw-call-danger" aria-label="' + BOSS_CALL_WORDS.danger.label + '"></ul>'
-    + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>')
+    + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>', t('hunts.call_risk'))
     + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-alone" hidden></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p>'
     /* THE SLIDER: how many fights in a row, 1 to the server's top. It answers as it moves (hunts.js names `input` in its events) and sends nothing until the confirm. */
     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'

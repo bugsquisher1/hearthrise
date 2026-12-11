@@ -146,14 +146,19 @@ const BARE_WORDS = Object.freeze({ food: 'prep.go_bare_food', drink: 'prep.go_ba
 /* The kinds an empty slot of which stops nothing: food and drink (a heads-up line). */
 const HEADS_UP_KINDS = Object.freeze(new Set(['food', 'drink']));
 
-/* "You carry 12 Trout. Put it on the bar to eat it", or '': the biggest own stack of a food or drink in `rows`
-   (what the hero can use now) that the bar does not name (`named`, a Set of item ids). Display only. */
-function spareWords(kind, rows, named) {
+/* The biggest own stack of a food or drink in `rows` (what the hero can use now) that the bar does not name (`named`, a Set of item
+   ids): { id, qty }, or null. */
+function spareOf(kind, rows, named) {
   let best = null;
   for (const r of rows || []) {
     const c = CONSUMABLES[r.id];
     if (c && c.kind === kind && c.source !== 'store' && !named.has(r.id) && r.qty > 0 && (!best || r.qty > best.qty)) best = r;
   }
+  return best;
+}
+/* "Carried: 12 Cooked Trout, put it on the bar", or '' (spareOf). Display only. */
+function spareWords(kind, rows, named) {
+  const best = spareOf(kind, rows, named);
   return best ? 'Carried: ' + whole(best.qty) + ' ' + itemNameFor(best.id, best.qty) + ', put it on the bar' : '';
 }
 
@@ -328,14 +333,17 @@ export function supplyWords(s, cs, carried) {
     /* A food or drink the bag holds and no slot names goes unused, whatever else the bar buys (panel 2026-11-01: 78 Turnip Juice sat
        through a hunt under "Drink: from the store"; a slot names ONE item, Tyler 2026-10-21): said beside what the bar will do. */
     const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, carried, barNames(s)) : '';
+    /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed and a hunt that bought 820 store food): `bar` the stack
+       Put on the bar sets ahead of the store's slot (bar-assign.js assignToBar), whatever else the bar holds */
+    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, carried, barNames(s)) || {}).id || null : null;
     /* nothing usable: the stocks are listed, never chained with "then" (no fallback runs between empties) */
     const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));
-    out.push({ id: kind, take, text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? ', then ' : ', ') : 'nothing this bar can use') + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : ''), short: false });
+    out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? ', then ' : ', ') : 'nothing this bar can use') + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : ''), short: false });
   }
   /* A kind the bar has no slot for at all, with a stack waiting. */
   for (const kind of HEADS_UP_KINDS) {
-    const spare = !kinds.has(kind) && (kinds.has('food') || kinds.has('drink')) ? spareWords(kind, carried, barNames(s)) : '';
-    if (spare) out.push({ id: kind, text: KIND_WORDS[kind] + ': no bar slot. ' + spare, short: false });
+    const spare = !kinds.has(kind) && (kinds.has('food') || kinds.has('drink')) ? spareOf(kind, carried, barNames(s)) : null;
+    if (spare) out.push({ id: kind, bar: spare.id, text: KIND_WORDS[kind] + ': no bar slot. ' + spareWords(kind, carried, barNames(s)), short: false });
   }
   if (!kinds.has('food') && !kinds.has('drink')) out.push({ id: 'none', text: t('prep.go_no_food_drink'), short: false });
   return { lines: out, paysStore };

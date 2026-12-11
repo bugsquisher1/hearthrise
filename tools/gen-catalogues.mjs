@@ -210,7 +210,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    piece on their way into a hunt, a held tally task's frozen material, an open town job's goods and inputs, the key ring, a Trait piece's
    base); the pending-goods block (pendingGoodsBlock, from tools/lib/cut-places.mjs) clears each, journalled, before the held-goods block,
    and its §4 and the post-replace verify prove none is left. ORDER: after every applied file; nothing reads it. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1196-cut-sweep-pending-items-catalogue.generated.sql');
+/* THE RAT KING'S SLIVER (lane/ff-round3, systems-engineer, 2026-12-11; fast-forward playtest round 3, pass H P3): 1196 is APPLIED history and
+   this file carries it whole. One row moves: hr_items.crown_shard is named "Grate-Iron Sliver" (a "Crown Shard" would read as a piece of the
+   paid Crowns, 10-premium.md); its id, value and every other row stay. ORDER: after every applied file; nothing reads a name. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1204-grate-iron-sliver-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

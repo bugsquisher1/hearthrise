@@ -134,12 +134,15 @@ export function patchGo(det, ctx, v) {
       text(li.querySelector('.hw-before-text'), l.text);
       cls(li, 'is-short', l.short);
       /* a food or drink the bar names that only the account's Storage holds (hunt-go.js supplyWords `take`): Withdraw moves it to this bag */
-      rows(li.querySelector('.hw-before-do'), Array.isArray(l.take) ? l.take : [], {
-        key: (x) => x.item,
-        build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="take-storage" data-item="' + esc(x.item) + '"></button>'),
+      /* ...and an own food or drink the bag carries that no slot names (hunt-go.js supplyWords `bar`): Put on the bar, ahead of the store's
+         slot (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought) */
+      const does = (Array.isArray(l.take) ? l.take.map((x) => ({ ...x, act: 'take-storage' })) : []).concat(l.bar ? [{ item: l.bar, act: 'before-bar' }] : []);
+      rows(li.querySelector('.hw-before-do'), does, {
+        key: (x) => x.act + ':' + x.item,
+        build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="' + x.act + '" data-item="' + esc(x.item) + '"></button>'),
         patch: (b, x) => {
-          text(b, t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
-          attr(b, 'data-qty', String(x.qty));
+          text(b, x.act === 'before-bar' ? t('prep.put_on_bar') : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
+          if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
           prop(b, 'disabled', pending);
         },
       });

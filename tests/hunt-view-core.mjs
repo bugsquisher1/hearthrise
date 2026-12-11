@@ -363,11 +363,11 @@ async function rules(M) {
   { // LOG-2: the party's rare roll (Tyler L8) reads in plain words: each roll, a tie's re-roll, the winner.
     const n = { name: (u) => ({ 1: 'Tyler', 2: 'Andy' })[u] || 'Someone', isHero: () => true };
     const roll = M.L.lineOf({ key: 'k1', type: 'rare_roll', atMs: 1, u: 1, item: 'crown_shard', rolls: { 1: 87, 2: 40 } }, n);
-    ok('LOG-2', roll && roll.type === 'loot' && roll.text === 'Rare roll for the Crown Shard: Tyler 87, Andy 40. Tyler wins it.', 'a rare roll reads ' + JSON.stringify(roll));
+    ok('LOG-2', roll && roll.type === 'loot' && roll.text === 'Rare roll for the Grate-Iron Sliver: Tyler 87, Andy 40. Tyler wins it.', 'a rare roll reads ' + JSON.stringify(roll));
     const tie = M.L.lineOf({ key: 'k2', type: 'rare_roll', atMs: 1, u: 2, item: 'crown_shard', rolls: { 1: 50, 2: 50 }, reroll: { 1: 12, 2: 61 } }, n);
-    ok('LOG-2', tie && tie.text === 'Rare roll for the Crown Shard: Tyler 50, Andy 50. Tie, so they roll again: Tyler 12, Andy 61. Andy wins it.', 'a tie reads ' + JSON.stringify(tie));
+    ok('LOG-2', tie && tie.text === 'Rare roll for the Grate-Iron Sliver: Tyler 50, Andy 50. Tie, so they roll again: Tyler 12, Andy 61. Andy wins it.', 'a tie reads ' + JSON.stringify(tie));
     const turn = M.L.lineOf({ key: 'k3', type: 'rare_roll', atMs: 1, u: 2, item: 'crown_shard', rolls: {} }, n);
-    ok('LOG-2', turn && /^Andy takes the Crown Shard: everyone else in the party has won a rare/.test(turn.text), 'the rotation\'s turn reads ' + JSON.stringify(turn));
+    ok('LOG-2', turn && /^Andy takes the Grate-Iron Sliver: everyone else in the party has won a rare/.test(turn.text), 'the rotation\'s turn reads ' + JSON.stringify(turn));
   }
 
   { // LOG-4: a miss has no word on the screen any more, only a spark (hunt-vfx.js GLANCE_FX), so the log is where it says so (Tyler 2026-11-04).
@@ -446,7 +446,7 @@ async function rules(M) {
       { id: at + '.1', type: 'rare_roll', atMs: at, u: 1, item: 'crown_shard', rolls: { 1: 87 } }] }));
     cs.timeline.advance(clock.t + 60000);
     const texts = log.lines().map((l) => l.text);
-    ok('LOG-3', texts.some((x) => /^Rare roll for the Crown Shard: Tyler 87\./.test(x)), 'a live viewer never sees the server\'s rare roll: ' + JSON.stringify(texts.slice(-3)));
+    ok('LOG-3', texts.some((x) => /^Rare roll for the Grate-Iron Sliver: Tyler 87\./.test(x)), 'a live viewer never sees the server\'s rare roll: ' + JSON.stringify(texts.slice(-3)));
     ok('LOG-3', !texts.some((x) => / for 77\./.test(x)), 'a live viewer was fed the server\'s own dmg over the prediction');
   }
   { // HUD-1, HUD-2, HUD-3 THE HUNT HUD BETWEEN SAVES (the flush saves a watched hunt about every 90 s; ../src/shell/hud-predict.js)

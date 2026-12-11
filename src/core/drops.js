@@ -102,12 +102,17 @@ export function prizeChance(rows) {
  *                            ch = slice + (1 - sum of every slice) x slice / (sum of the `first` rows' slices),
  *                            so a piece always lands; a row not marked keeps its own slice (a unique piece's odds never move).
  * A table with no `first` row rolls its first roll like any other.
+ * `fits` (src/core/prize-fit.js prizeFitOf, the hero's own; a first roll only): the rows the sure roll may land. A row that does not fit
+ * is worth 0 on it, and the `first` rows that fit share everything the fitting rows leave, so the sure roll still always lands a piece,
+ * one the hero can use. A fit no `first` row passes narrows nothing (the plain sure roll). The everyday roll never reads it.
  */
-export function prizeSlices(rows, first) {
-  const list = (Array.isArray(rows) ? rows : []).map((d) => ({ id: d && d.id, ch: Math.max(0, Number(d && d.ch) || 0), sure: !!d && d.first === true }));
-  const sum = list.reduce((s, d) => s + d.ch, 0), sure = list.reduce((s, d) => s + (d.sure ? d.ch : 0), 0);
+export function prizeSlices(rows, first, fits) {
+  const fit = first === true && typeof fits === 'function' ? fits : null;
+  const list = (Array.isArray(rows) ? rows : []).map((d) => ({ id: d && d.id, ch: Math.max(0, Number(d && d.ch) || 0), sure: !!d && d.first === true, ok: !fit || fit(d) === true }));
+  if (fit && !list.some((d) => d.sure && d.ok)) for (const d of list) d.ok = true;
+  const sum = list.reduce((s, d) => s + (d.ok ? d.ch : 0), 0), sure = list.reduce((s, d) => s + (d.sure && d.ok ? d.ch : 0), 0);
   const empty = first === true && sure > 0 ? Math.max(0, 1 - sum) : 0;
-  return list.map((d) => ({ id: d.id, ch: d.sure && empty ? d.ch + (empty * d.ch) / sure : d.ch }));
+  return list.map((d) => ({ id: d.id, ch: !d.ok ? 0 : d.sure && empty ? d.ch + (empty * d.ch) / sure : d.ch }));
 }
 
 /**
@@ -115,20 +120,21 @@ export function prizeSlices(rows, first) {
  * the rows are exclusive (a hero takes one piece or none) and no multiplier moves them: what a row says is what a hero's roll is.
  * `first`: this is the hero's first roll on the boss, ever (the server's word): the sure roll (prizeSlices), the last `first` row taking
  * whatever a rounding leaves. ALWAYS ONE DRAW, whatever lands, so the seeded stream after it never depends on the table.
+ * `fits`: the hero's own fit on a first roll (prizeSlices), so the sure roll lands a piece of its way.
  *
  * @returns the row's event { type: 'drop', id, band, rare }, or null when the roll lands past the last slice
  */
-export function rollPrize(rows, rng, first) {
+export function rollPrize(rows, rng, first, fits) {
   const u = rng.next();
   const list = Array.isArray(rows) ? rows : [];
-  const slices = prizeSlices(list, first);
+  const slices = prizeSlices(list, first, fits);
   const hit = (d) => { const band = bandOf(d); return { type: 'drop', id: d.id, band, rare: REVEAL_BANDS.includes(band) }; };
   let edge = 0;
   for (let i = 0; i < list.length; i++) {
     edge += slices[i].ch;
     if (u < edge) return hit(list[i]);
   }
-  /* a sure roll never lands nothing: a draw past the last edge (float dust under 1) is the last `first` row's */
-  if (first === true) for (let i = list.length - 1; i >= 0; i--) if (list[i] && list[i].first === true) return hit(list[i]);
+  /* a sure roll never lands nothing: a draw past the last edge (float dust under 1) is the last `first` row's that the roll could land */
+  if (first === true) for (let i = list.length - 1; i >= 0; i--) if (list[i] && list[i].first === true && slices[i].ch > 0) return hit(list[i]);
   return null;
 }

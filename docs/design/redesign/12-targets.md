@@ -1582,7 +1582,7 @@ Purse after the morning's buys. A block for the four is 219,000 to 232,000 (4 x 
 
 **Ruled:**
 1. **A held card gives way at once.** A card held past its own fact for its reading time (the server finished it) answers Got it with the card the chain is already on. Nothing new is raised, so nothing is kept quiet (`src/shell/launcher-coach.js` actCoach: the quiet applies only when the pressed card is the live pointer).
-2. **A live card's Got it keeps the next tip quiet for the visit** (qa16-words' `coach.quiet`, kept).
+2. **A live card's Got it keeps the next tip quiet until something changes** (qa16-words' `coach.quiet`, kept). In a hunt the change is a new Level (lane/solo-town-recruit, TO-11). In town it is the player's next window opened or closed, Chat aside (the designer, 2026-12-10, TO-13): a stay in town has no Level to wait for, and the town walk is a chain of errands the player takes one window at a time.
 3. **What next's Got it hides it for the visit** (qa16-flow's TO-8, kept). What next leads with the day's goal (24.2), so a hidden line is a goal the player has read.
 4. **Hunt together names the first hero while he hunts** (qa16-flow's flip of sewer D5, kept). A recruit idle in town has one useful press, and the plan is remembered (1051's pending seat). The first hero does not lead from mid-hunt: whoever invites leads, and the leader's Risk is the party's.
 
@@ -1691,7 +1691,7 @@ The server's price at the Level (`tools/balance-program/redesign/sinks/stages.mj
 | Companions | their skill gates | 5,000 to 25,000 | a companion |
 | Farm plot tiers, a plot | Farming 5, 15, 25, 45 | 510, 5,000, 25,000, 100,000 | bigger harvests |
 | Town shows, crier, titles, colors, rename | 1 to 10 | 1,000 to 40,000 | looks and lines |
-| Training yard, an hour | 10 | 300 + 100 a skill level (1,300 at 10, 3,300 at 30) | 30,000 skill XP |
+| Training yard, an hour | 10 | 300 + 100 a skill level (1,300 at 10, 3,300 at 30) | 30,000 skill XP, Defense 4,500 (2026-12-10) |
 | House dummy, a skill | 10, with the Homestead | 150,000, 250,000, 400,000, 600,000, gold alone | that skill trained at home with no fee |
 | Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | double skill XP for its hours |
 | Farmstead, Cellar 1-3, Ironbanded Strongbox | 10 | 80,000 to 400,000, with goods | plots, longer food and draughts, Storage |

@@ -173,7 +173,6 @@ import { WORLD_VERSION, SHAPE, FIELDS as WORLD_FIELDS } from '../src/core/hunt/w
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
-import { GEOMETRIC_CURVE } from './lib/geometric-curve.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -207,12 +206,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    -> flame_regen_* (hr_hunt_limits; read by hr_regen_permille, restated in 2027-01-31-inner-flame.sql) and the Hearth's
    fuels in the loot's vendor values land in ONE forward file, the same full replace, applied after
    2027-01-31-items-catalogue.generated.sql (hr_items first) and before 2027-01-31-inner-flame.sql. */
-/* THE OLD INNER FLAME'S REGEN, RETIRING (lane/cloud-company-flame; 02-architecture.md 2b, 21 section 1.8 step 5): the two rows keep the
-   values the data held (FLAME_REGEN, gone from src/data/core-model.js), so this tool still writes the APPLIED 1069 catalogue byte for byte
-   (--check). Their one reader, hr_regen_permille through hr_vitals_of, is retired by 1155-retire-old-flame-regen.sql, which also deletes
-   the two rows. The next forward catalogue this tool writes comes after 1155 in the apply order: drop this object then, and the rows
-   leave its full replace with it. */
-const RETIRING_LIMITS = Object.freeze({ flame_regen_max_permille: 1000, flame_regen_k: 50 });
+/* THE OLD INNER FLAME'S REGEN, RETIRED (lane/cloud-company-flame; 02-architecture.md 2b, 21 section 1.8 step 5): 1155-retire-old-flame-regen.sql
+   retired its one reader and deleted hr_hunt_limits' two flame_regen_* rows; 1198-defense-yard-hunt-sessions-catalogue, the first forward
+   catalogue after it, writes them no more (lane/d-skill-dials 2026-12-10: still emitting them, it brought them back, and the restore census
+   read 49 limit rows for 47). */
 /* THE LEVEL CURVE'S OWN ROWS (lane/b-level-curve, 2026-10-27): the Level curve leaves hr_hunt_limits (level_quartic /
    level_cubic / level_linear) for its own table, hr_level_curve (tools/gen-level-curve.mjs). The next forward file sits ON
    TOP of Inner Flame's 2027-01-31 one (every table as it has them) but for those three rows, applied right AFTER
@@ -692,14 +689,11 @@ export function catalogueRows(src = {}) {
        (hr_skill_level, hr_vitals_of), and the combat XP rates the value bound prices.
        One source; tests/core-curves.mjs pins the SQL twins to src/core/xp.js and
        src/core/vitals.js. The Level curve has its own rows (hr_level_curve,
-       tools/gen-level-curve.mjs) since lane/b-level-curve. The skill_* pair is the old geometric curve's levers, RETIRING: history since
-       the old Inner Flame skill retired (lane/cloud-retire-flame-skill 2026-12-05; tools/lib/geometric-curve.mjs), kept so the APPLIED
-       1069 renders byte for byte; hr_skill_level reads its own tables since 1069, and the next forward catalogue drops the pair. */
-    skill_base: GEOMETRIC_CURVE.base, skill_growth_permille: GEOMETRIC_CURVE.growthPermille,
+       tools/gen-level-curve.mjs) since lane/b-level-curve. The old geometric curve's skill_base and skill_growth_permille left with
+       1198 (the first forward catalogue after the old Inner Flame skill retired; hr_skill_level reads its own tables since 1069). */
     hp_base: VITALS.hpBase, hp_per_level: VITALS.hpPerLevel, mana_base: VITALS.manaBase, mana_per_level: VITALS.manaPerLevel,
     heavy_hp_permille: VITALS.heavyHpPermille, light_mana_permille: VITALS.lightManaPermille, armour_slots: ARMOUR_SLOTS.length,
     in_fight_regen_permille_s: VITALS.inFightRegenPermillePerS,
-    ...RETIRING_LIMITS,
     hit_xp_permille: Math.round(COMBAT_XP.hitXpPerDamage * 1000),
     defense_xp_level_permille: COMBAT_XP.defenseXpPerLevelPermille, block_mult: S.blockMult,
     /* THE LEAST WINDUP OF A MONSTER'S SPELL (monster-spells.js SPELL_BOUNDS): what the Defense bound leans on (below). */
@@ -1230,9 +1224,11 @@ export function render(src) {
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
---   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole. Only hr_training_grounds moves: it gains xp_per_hour, the skill XP an
---   hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
---   ${r.training.grounds.find((t) => t.skill === 'defense').xpPerHour}). No ground, spawn, kill bound, limit, bid, end reason or world shape moves. ORDER: the sequence in its name,
+--   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
+--   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,
+--   ${r.training.grounds.find((t) => t.skill === 'defense').xpPerHour}). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
+--   flame_regen_k (1155-retire-old-flame-regen.sql deleted them with their one reader), skill_base and skill_growth_permille (the old
+--   geometric curve, read by nothing since 1069). No ground, spawn, kill bound, bid, end reason or world shape moves. ORDER: the sequence in its name,
 --   right before 1199-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1199.
 -- CARRIED FROM 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
@@ -2134,7 +2130,7 @@ begin
   -- the Level curve's own rows, hr_level_curve, and the skill curve's base).
   if public.hr_hunt_limit('stamina_premium_min') < public.hr_hunt_limit('stamina_free_min')
      or public.hr_hunt_limit('level_cubic') is not null
-     or coalesce(public.hr_char_xp_for_level(2), 0) <= 0 or coalesce(public.hr_hunt_limit('skill_base'), 0) <= 0
+     or coalesce(public.hr_char_xp_for_level(2), 0) <= 0 or coalesce(public.hr_skill_xp_for_level('melee', 2), 0) <= 0
      or coalesce(public.hr_hunt_limit('armour_slots'), 0) <= 0 then
     raise exception 'the stamina caps or the core model rows are malformed'; end if;
   -- THE DEFENSE BOUND HOLDS A MONSTER'S SPELL (2027-04-15, area spells). hr_hunt_apply_member prices every foe at one block every swing

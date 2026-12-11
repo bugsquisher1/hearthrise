@@ -10,8 +10,7 @@
 //   ITS BLOW NEVER TAKES A HERO UNDER THE FLOOR (damage.js hurt -> dummyBlow): TRAINING_RULES.hpFloorPm of the hero's max HP.
 //     Nobody dies in the yard, so nobody pays a death's price there.
 //   THE PAY IS THE SETTLED TIME (combat-sim.js -> trainingTick, Tyler 2026-11-14: "the same RATE for every skill/level"): every
-//     paid swing interval pays the trained skill its rate (data/training.js trainingXpPerHour: TRAINING_RULES.xpPerHour, Defense 15% of
-//     it, TRAINING_RATE_PM) for its share of the hour, and TRAINING_GEAR.boostPermille
+//     paid swing interval pays the trained skill its rate (trainingXpPerHour: Defense 15%) for its share of the hour, and TRAINING_GEAR.boostPermille
 //     of it while the hero's training-item hours last (the server's read, trainBoostMs), whatever the blows. The blows, casts and
 //     hits taken stay for the look and pay nothing (hunt-rewards.js -> trainingSwing answers only a death). EXACT: the pay of
 //     interval i is K(i) - K(i - 1) units of the carry (progression.js XP_FRAC_SCALE), K(i) = floor(i x rate x interval x SCALE /

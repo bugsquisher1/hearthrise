@@ -8,15 +8,17 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: f1c5dda53b46438601a2fc8eb10170db64f9e477bc79156d1389e8b39b496b15
---   60 supplies, 168 hunts (named + training), 49 limits, 21 end reasons,
+--   digest: 87867fad40ca6c96d45d38447dd7d33627e3d01123b918a73e5e86249ab3e5ec
+--   60 supplies, 168 hunts (named + training), 45 limits, 21 end reasons,
 --   602 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 25 hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
---   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole. Only hr_training_grounds moves: it gains xp_per_hour, the skill XP an
---   hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 30000, Defense 15%,
---   4500). No ground, spawn, kill bound, limit, bid, end reason or world shape moves. ORDER: the sequence in its name,
+--   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
+--   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 30000, Defense 15%,
+--   4500). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
+--   flame_regen_k (1155-retire-old-flame-regen.sql deleted them with their one reader), skill_base and skill_growth_permille (the old
+--   geometric curve, read by nothing since 1069). No ground, spawn, kill bound, bid, end reason or world shape moves. ORDER: the sequence in its name,
 --   right before 1199-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1199.
 -- CARRIED FROM 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
@@ -1586,8 +1588,6 @@ insert into public.hr_hunt_limits (key, value) values
   ('distance_max', 8),
   ('distance_min', 1),
   ('drink_mana_per_min_max', 19440),
-  ('flame_regen_k', 50),
-  ('flame_regen_max_permille', 1000),
   ('gather_share_max', 100),
   ('gather_share_min', 0),
   ('gold_floor_default', 300),
@@ -1614,8 +1614,6 @@ insert into public.hr_hunt_limits (key, value) values
   ('presets', 5),
   ('report_falls_max', 12),
   ('sessions_kept', 20),
-  ('skill_base', 15),
-  ('skill_growth_permille', 40),
   ('slots', 20),
   ('spell_windup_min_ms', 1200),
   ('stamina_free_min', 600),
@@ -2343,7 +2341,7 @@ begin
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
      or (select count(*) from public.hr_hunt_supplies) <> 60
      or (select count(*) from public.hr_hunt_travel) <> 168
-     or (select count(*) from public.hr_hunt_limits) <> 49
+     or (select count(*) from public.hr_hunt_limits) <> 45
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
      or (select count(*) from public.hr_hunt_vendor_value) <> 602
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
@@ -2402,7 +2400,7 @@ begin
   -- the Level curve's own rows, hr_level_curve, and the skill curve's base).
   if public.hr_hunt_limit('stamina_premium_min') < public.hr_hunt_limit('stamina_free_min')
      or public.hr_hunt_limit('level_cubic') is not null
-     or coalesce(public.hr_char_xp_for_level(2), 0) <= 0 or coalesce(public.hr_hunt_limit('skill_base'), 0) <= 0
+     or coalesce(public.hr_char_xp_for_level(2), 0) <= 0 or coalesce(public.hr_skill_xp_for_level('melee', 2), 0) <= 0
      or coalesce(public.hr_hunt_limit('armour_slots'), 0) <= 0 then
     raise exception 'the stamina caps or the core model rows are malformed'; end if;
   -- THE DEFENSE BOUND HOLDS A MONSTER'S SPELL (2027-04-15, area spells). hr_hunt_apply_member prices every foe at one block every swing

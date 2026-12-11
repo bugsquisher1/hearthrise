@@ -16748,7 +16748,7 @@
     },
     {
      "file": "src/data/training.js",
-     "line": 176,
+     "line": 170,
      "text": "export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });",
      "binding": "TRAINING_RATE_PM"
     }

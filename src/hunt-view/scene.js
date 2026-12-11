@@ -21,21 +21,17 @@
 //   S4 bounded: at most MAX_FX effects and MAX_FLOATS floats live at once.
 //   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf, live-scene.js): the scene remembers what it
 //      has played (deaths, bleed stacks, effects), and a World pane is remounted on
-//      every switch of the viewed character, so the scene is the character's, never
-//      the pane's (Andy 10-21: "tab away to another character while monsters are
-//      dead ... they jump back").
+//      every switch of the viewed character, so the scene is the character's, never the pane's.
 //   S6 A UNIT DIES ONCE: a second kill of a unit drawn dead never restarts its fall,
-//      and a corpse lies the way it fell (it never turns to face what it last swung
-//      at: Andy 10-21 "saw a corpse twitch again once dead").
+//      and a corpse lies the way it fell (it never turns to face what it last swung at).
 //   S8 A FINISHED CORPSE IS FORGOTTEN: once a corpse has lain its corpseMs the scene
 //      drops it, and the timeline with it (timeline.js T11, refused while it still
 //      holds a step or an event to play), so a long hunt walks only the units on
 //      screen each frame, never every monster it ever spawned.
 //   S9 THE SERVER'S DEAD STAY DOWN: once the screen has reached the snapshot's instant, a
 //      monster the snapshot lists dead is dead on screen too, whatever the timeline last
-//      held of it: drawn standing on a current frame it falls there, else it is gone (S7).
-//      Switched back to a hero, the monsters killed meanwhile stood (at their last drawn
-//      HP, or at 0: an empty bar) until a restart felled them anew (e-20261021-mobs, Andy #65).
+//      held of it: drawn standing on a current frame it falls there, else it is gone (S7),
+//      so a hero switched back to never shows the monsters killed meanwhile standing.
 //   S11 A HERO WHO LEFT IS GONE: once the screen has reached the snapshot's instant, a hero unit the hunt no longer holds (hero-roster.js
 //      R2) is not drawn, and the timeline drops it. Its corpse, if it died, lies as ever.
 //   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a hero (standing or fallen) is drawn
@@ -405,8 +401,7 @@ export function createHuntScene(o) {
           under = true;
           /* S6: it lies WHERE and the way it fell: the spot it stood on at its death instant, kept from its first
              dead frame. A step the timeline holds past the death (a walk the live engine draws rolling on from the
-             last one, a restart dropping the steps after its instant) never moves it (Andy a16, v0.2.33: a corpse
-             glided 1.5 tiles after the kill). */
+             last one, a restart dropping the steps after its instant) never moves it. */
           if (!lie.has(u)) { const at = tl.positionAt(u, died) || p; lie.set(u, { dir, diag, hx, hy, x: at.x + (aside.get(u) || 0), y: at.y }); }
           const fell = lie.get(u);
           ({ x, y } = fell);

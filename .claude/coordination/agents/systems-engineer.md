@@ -2,6 +2,13 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-11 · lane/next-reds-1211c (run 48759632680 on next: levers, type ratchet, CR-1, TW-4)
+1. *Shoot the screen before calling a test red a render bug.* TW-4's `--shots` run on the base showed the chest's weapon line whole ("Sword +1 · Worrier I · Requires Level 10"); the reader took the loot item's first `span`, which became the icon's Rare frame once standingOf read fixed Traits. Read the text column the way the stylesheet addresses it (`> span:not(.hh-icon)`), and sweep every reader of that markup (catacombs-window had the same latent read).
+2. *A data file under the engine is edge payload, comments included.* pack-edge vendors src/data verbatim, and hr-accrue sat exactly at its ceiling, so a JSDoc type in traits.js was EB-1 red (+370 B). Write the type compact and raise with the reason. guards-for never picks edge-bundle for a core/data edit: pack-edge's walk is a runtime import graph the pick rule cannot see.
+3. *A JSDoc on a destructured param is matched by position.* For `draw(ctx, text, x, y, { ... } = {})` every earlier param needs its own @param before the options' tag.
+4. *An index signature in a spread param type is dropped from the result.* `T({ seat, ...o })` typed `{seat, source, [k]: any}` returned rows with best/source/scope only; a precise param type flows every field out and turns a misspelled row field red (TS2561, proven on a typecheck overlay).
+5. *The levers `keys` pin reads a content-id map as fields.* fixedOn is keyed by item id, so every named piece at a typed rank (3) is a "new key"; named in the gear.traits row, then --write. At 10x named pieces this pin trips on every one (handoff below).
+
 ## 2026-12-04 · lane/signin-weight (the set's sign-in stage +39 KB after qa15-social)
 1. *Not the bundler: one import.* social-watch.js (a sign-in module, imported by boot.js) took `t` from render/player-text.js, which is every text table (41 files). esbuild only ever puts on the sign-in stage what the entry's static graph reaches. Attribute per source module with the metafile's bytesInOutput (a spy on esbuild.build) on a `--deliver minify` build, base and tip side by side.
 2. *Three guards were red and nobody ran them.* MP-1/5/6 and SITE-10 all said so; the lane ran build-site with `--deliver plain` (no esbuild) and guards-for never listed module-preload, which reads every client module by its imports, never by name. guards-for now lists it (and names build-site --check) for any client edit.

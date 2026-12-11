@@ -1228,6 +1228,10 @@ async function panelLeftovers(base) {
       /* (QA pass 11) all home, the ground the party LAST took is not where it is: "Party leader: The Sewer" with four heroes idle in town */
       CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar', anyHunting: false }), CW.partyRowWords({ isLeader: false, hunt: 'mill_cellar', anyHunting: false })];
     if (JSON.stringify(said) !== JSON.stringify(['Party leader', 'In a party', 'Party leader: Mill Cellar', 'No party', 'Party leader', 'In a party'])) fails.push('AW-63q a hero\'s party label reads ' + JSON.stringify(said));
+    /* AW-63s (blind QA 2026-12-11): each Alerts checkbox read "on"; its name is its alert and its hero, set where the box is painted */
+    const box = [CW.alertBoxName('rare', 'Wren'), CW.alertBoxName('death', 'Pell')];
+    const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
+    if (JSON.stringify(box) !== JSON.stringify(['Rare drops from Wren', 'Deaths from Pell']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
     if (line !== 'In a party: 4 of 4 characters · Invite: right-click a player or a character tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* QA pass 11 A14: a full party has nobody to invite, "Uses 2 Bronze Bar" took no plural, one name typed twice answered "Name taken", and the rename line
@@ -1441,6 +1445,7 @@ const MUTANTS = [
   ['qa14: a seat that never went reads Rejoin', 'src/hunt-view/summary-model.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
   ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
+  ['qa9: AW-63s an Alerts box reads "on"', 'src/shell/windows/characters.js', "    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));\n", ''],
   ['qa11: a party home reads the ground it last took', 'src/shell/windows/characters.js', '!party.hunt || !party.anyHunting', '!party.hunt'],
   ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + ' · ' + t(", "  return full ? count : count + ' ' + t("],
   ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],

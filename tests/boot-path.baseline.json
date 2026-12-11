@@ -2190,6 +2190,14 @@
         "rounds": 3,
         "on": "2026-12-11",
         "why": "art-gen-1210b decals (+0.2 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 801424,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "qa-ui-1211 drink pin head + alert names"
       }
     ]
   }

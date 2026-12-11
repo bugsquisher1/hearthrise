@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 64532,
+  "replay_ms": 2794,
   "counts": {
-    "tracked_names": 1307,
-    "entries": 1104
+    "tracked_names": 1309,
+    "entries": 1106
   },
   "functions": [
     {
@@ -2936,7 +2936,8 @@
         "1051-company-start.sql",
         "1107-start-packs-the-bag.sql",
         "1108-carry-on-keeps-the-leader.sql",
-        "1120-carry-on-company-home.sql"
+        "1120-carry-on-company-home.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "c714d47396119bb5679bb29c641def5f",
@@ -2945,11 +2946,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c714d47396119bb5679bb29c641def5f",
-        "norm_len": 10893,
+        "md5": "417885eaa96074a3d05c06b2aa2ec889",
+        "norm_len": 11471,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1024-carry-on.sql, 1051-company-start.sql, 1107-start-packs-the-bag.sql, 1108-carry-on-keeps-the-leader.sql, 1120-carry-on-company-home.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_carry_on_home_with(p_uid uuid, p_slot integer, p_session uuid)",
@@ -4957,6 +4959,7 @@
       "sig": "hr_company_seat_pending(p_uid uuid, p_slot integer)",
       "name": "hr_company_seat_pending",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -10683,6 +10686,7 @@
       ],
       "touched_by": [
         "1080-job-busy-truth.sql",
+        "1205-full-bag-stays-home.sql",
         "2026-12-05-hunt-setup-per-ground.sql",
         "2027-04-16-combat-training.sql"
       ],
@@ -10693,11 +10697,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "16b456ac03fb4bdad20f40c0d7779759",
-        "norm_len": 6648,
+        "md5": "c6ea0c5e4f2ac8f0f0149ab4d88fcae3",
+        "norm_len": 7491,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1080-job-busy-truth.sql, 1205-full-bag-stays-home.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1205-full-bag-stays-home.sql."
     },
     {
       "sig": "hr_hunt_enter_for(p_uid uuid, p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer)",
@@ -10711,6 +10716,7 @@
         "1127-storage-first.sql",
         "1176-hunt-restock-storage.sql",
         "1183-play-cap-account.sql",
+        "1203-tally-own-take.sql",
         "2026-10-25-party-invites.sql",
         "2026-10-27-core-bodies.sql",
         "2026-10-28-hunt-enter-after-stamina.sql",
@@ -10727,11 +10733,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "614ec86c9a5b8a309a3d33258e6f5d4d",
-        "norm_len": 9713,
+        "md5": "22132cc2335813ac1a9e973a4b1e7b7c",
+        "norm_len": 10083,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1127-storage-first.sql, 1176-hunt-restock-storage.sql, 1183-play-cap-account.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_hunt_equip(p_slot integer, p_ops jsonb, p_idem uuid)",
@@ -20766,7 +20773,8 @@
         "restate"
       ],
       "touched_by": [
-        "1177-tally-party.sql"
+        "1177-tally-party.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "0b67beb67e54572916965cc3dfa7ca76",
@@ -20775,11 +20783,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0b67beb67e54572916965cc3dfa7ca76",
-        "norm_len": 986,
+        "md5": "6f4789bbe7075d058bc575329f10f76c",
+        "norm_len": 1376,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1177-tally-party.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_ask_party(p_user uuid, p_slot integer, p_task text)",
@@ -20792,7 +20801,8 @@
       "touched_by": [
         "1177-tally-party.sql",
         "1182-tally-decline-remembered.sql",
-        "1194-tally-own-heroes-take.sql"
+        "1194-tally-own-heroes-take.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "5cce9c97801abc1eeb59856a40370274",
@@ -20801,20 +20811,23 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5cce9c97801abc1eeb59856a40370274",
-        "norm_len": 4906,
+        "md5": "7933d3c9463436181c2ed4fc68d3a81d",
+        "norm_len": 6578,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1177-tally-party.sql, 1182-tally-decline-remembered.sql, 1194-tally-own-heroes-take.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_blocker(p_user uuid, p_slot integer, p_task text, p_weight text, p_hunting boolean)",
       "name": "hr_tally_blocker",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1177-tally-party.sql"
+        "1177-tally-party.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "969bf530310fa04552ccfe3771095451",
@@ -20823,22 +20836,25 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "969bf530310fa04552ccfe3771095451",
-        "norm_len": 1958,
+        "md5": "b5858f4187b73667b5643aeccdd56b9a",
+        "norm_len": 2169,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1177-tally-party.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_claim(p_user uuid, p_slot integer, p_session uuid)",
       "name": "hr_tally_claim",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1131-tally-terms-at-take.sql",
         "1133-tally-outgrown.sql",
+        "1203-tally-own-take.sql",
         "2026-12-23-tally-tasks.sql"
       ],
       "live": {
@@ -20848,11 +20864,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "234334f163746fc345b278ced1f0231d",
-        "norm_len": 5759,
+        "md5": "8971225109341849ff66d54aed98aff3",
+        "norm_len": 6406,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1131-tally-terms-at-take.sql, 1133-tally-outgrown.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_claims_immutable()",
@@ -20931,6 +20948,7 @@
         "restate"
       ],
       "touched_by": [
+        "1203-tally-own-take.sql",
         "2026-12-23-tally-tasks.sql"
       ],
       "live": {
@@ -20940,11 +20958,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7e00fec4ec3ce79c2357d2086543d2e4",
-        "norm_len": 2259,
+        "md5": "f31d4df5fd957c8ee678aa8b52c0e2db",
+        "norm_len": 2702,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_held_pick(p_user uuid, p_slot integer, p_task text)",
@@ -21016,15 +21035,36 @@
       "agree": true
     },
     {
-      "sig": "hr_tally_party_view(p_user uuid, p_slot integer)",
-      "name": "hr_tally_party_view",
+      "sig": "hr_tally_own_land(p_user uuid, p_slot integer)",
+      "name": "hr_tally_own_land",
       "tracked_by": [
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1203-tally-own-take.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "c43e55cf16280a79a745b9949686b081",
+        "norm_len": 2267,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1203-tally-own-take.sql."
+    },
+    {
+      "sig": "hr_tally_party_view(p_user uuid, p_slot integer)",
+      "name": "hr_tally_party_view",
+      "tracked_by": [
+        "chain",
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
         "1177-tally-party.sql",
-        "1182-tally-decline-remembered.sql"
+        "1182-tally-decline-remembered.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "e79b89fd21f6cc3edb15c30342ac6e08",
@@ -21033,11 +21073,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e79b89fd21f6cc3edb15c30342ac6e08",
-        "norm_len": 1692,
+        "md5": "5758868d205ab6901647d1927d81f76c",
+        "norm_len": 2426,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1177-tally-party.sql, 1182-tally-decline-remembered.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_pick(p_user uuid, p_slot integer, p_task text)",
@@ -21116,12 +21157,14 @@
       "sig": "hr_tally_take(p_user uuid, p_slot integer, p_task text, p_weight text, p_wait boolean, p_via text, p_by jsonb)",
       "name": "hr_tally_take",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1177-tally-party.sql",
-        "1182-tally-decline-remembered.sql"
+        "1182-tally-decline-remembered.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "a9d0ea6bc7fbf9af24473d72a980c932",
@@ -21130,20 +21173,23 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a9d0ea6bc7fbf9af24473d72a980c932",
-        "norm_len": 3138,
+        "md5": "df8cea03c4ace6971274ce80092f2ff5",
+        "norm_len": 3953,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1177-tally-party.sql, 1182-tally-decline-remembered.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_take_on_entry(p_uid uuid, p_slot integer, p_hunt text)",
       "name": "hr_tally_take_on_entry",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1051-company-start.sql"
+        "1051-company-start.sql",
+        "1203-tally-own-take.sql"
       ],
       "live": {
         "md5": "d08edc4a6776e6a3e5a2bdf5397724d2",
@@ -21152,11 +21198,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d08edc4a6776e6a3e5a2bdf5397724d2",
-        "norm_len": 1434,
+        "md5": "2a7f33781068b7e14df3f9497b0d0a2c",
+        "norm_len": 2482,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1051-company-start.sql, 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_tally_task_terms()",
@@ -21205,6 +21252,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_tally_weight_suits(p_user uuid, p_slot integer)",
+      "name": "hr_tally_weight_suits",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1203-tally-own-take.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "747fa41839a08bdf8afa2f8ef9ce8b96",
+        "norm_len": 1483,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.8 release by 1203-tally-own-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1203-tally-own-take.sql."
     },
     {
       "sig": "hr_temper_kit_at(p_item_level integer)",

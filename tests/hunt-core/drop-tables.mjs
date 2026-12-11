@@ -447,15 +447,28 @@ function sharedPaces(R, shared) {
   return out;
 }
 
-/* THE FRESH HERO: all four slots of each weight within GEAR_HOURS (realized on the real settle). */
-function freshWeights(M, R, gid, x) {
-  const got = x.heroItems[x.heroes[0]] || {}, have = {};
-  for (const [id, q] of Object.entries(got)) { const it = M.ITEMS[id], w = weightOf(M, it); if (w && q > 0) (have[w] = have[w] || new Set()).add(it.slot); }
+/* THE FRESH HERO: all four slots of each weight within GEAR_HOURS (realized on the real settle). A slot the run's own seed missed is
+   played again on every FRESH_SEEDS hunt (`rerun(secret)`, the same hero, ground and hours) and must be held on EACH of them: one sample is
+   a tail, as the Trophy's (TROPHY_SEEDS), never a verdict. lane/newcomer-pace (2026-12-11): the Thicket's own seed realized 0 Apprentice
+   Robes of an expected 5.5 (168 Dire Grays at 0.033) once the first Levels' ramp moved the draw stream, where FRESH_SEEDS realize 4, 8
+   and 7 and the base's curve 6, 7, 6 and 6. A slot with no source (the heavy boots mutant) or one a fresh hero meets about once misses
+   on a re-run and stays red. */
+function freshWeights(M, R, gid, x, rerun) {
+  const heldOf = (run) => {
+    const have = {};
+    for (const [id, q] of Object.entries(run.heroItems[run.heroes[0]] || {})) { const it = M.ITEMS[id], w = weightOf(M, it); if (w && q > 0) (have[w] = have[w] || new Set()).add(it.slot); }
+    return have;
+  };
+  const have = heldOf(x);
+  let again = null;
   for (const w of WEIGHTS) {
     const miss = BUILD_SLOTS.filter((s) => !(have[w] && have[w].has(s)));
-    R.ok(!miss.length, 'gear-pace: a fresh hero at the ' + gid + ' floor has no ' + w + ' ' + miss.map((s) => SLOT_WORD[s]).join(', ') + ' after ' + GEAR_HOURS + ' h');
+    if (miss.length && rerun && !again) again = FRESH_SEEDS.map((secret) => heldOf(rerun(secret)));
+    const still = miss.filter((s) => !again || again.some((h) => !(h[w] && h[w].has(s))));
+    R.ok(!still.length, 'gear-pace: a fresh hero at the ' + gid + ' floor has no ' + w + ' ' + still.map((s) => SLOT_WORD[s]).join(', ') + ' after ' + GEAR_HOURS + ' h'
+      + (again ? ' (missed on its own seed and on ' + still.map((s) => again.filter((h) => !(h[w] && h[w].has(s))).length).join('/') + ' of ' + FRESH_SEEDS.length + ' more)' : ''));
   }
-  return WEIGHTS.map((w) => w + ' ' + BUILD_SLOTS.filter((s) => have[w] && have[w].has(s)).length + '/4').join(', ');
+  return WEIGHTS.map((w) => w + ' ' + BUILD_SLOTS.filter((s) => have[w] && have[w].has(s)).length + '/4').join(', ') + (again ? ' (a miss re-played on ' + FRESH_SEEDS.length + ' seeds)' : '');
 }
 /* What a ground reveals: `only` the items only Rare / Trophy rows drop, `never` the items only standard rows drop. */
 function revealSets(M, monsters, gid) {
@@ -552,8 +565,10 @@ async function plays(M, P, monsters, R, print, only, fresh = !only) {
     /* THE FRESH HERO: a solo Melee in the ladder kit at the floor, GEAR_HOURS long; the hero levels as it plays. */
     for (const gid of GEAR_RUNS) {
       if (only && !only.includes(gid)) continue;
-      const x = P.run(gid, M.HUNTS[M.G.HUNT_GROUNDS[gid].hunt].band[0], ['tank'], { spanMs: GEAR_HOURS * H, monsters });
-      freshB[gid] = { held: freshWeights(M, R, gid, x), reveal: revealPath(M, P, monsters, R, gid, x) };
+      const fl = M.HUNTS[M.G.HUNT_GROUNDS[gid].hunt].band[0];
+      const x = P.run(gid, fl, ['tank'], { spanMs: GEAR_HOURS * H, monsters });
+      const rerun = (secret) => P.run(gid, fl, ['tank'], { spanMs: GEAR_HOURS * H, monsters, secret });
+      freshB[gid] = { held: freshWeights(M, R, gid, x, rerun), reveal: revealPath(M, P, monsters, R, gid, x) };
     }
   }
   if (!print) return;
@@ -838,6 +853,9 @@ const playMutants = [
     grounds: ['unmarked_catacombs', 'catacomb_bone_wing', 'catacomb_flooded_wing'], edit: (ms) => { rowOf(ms, 'keeper_dunn', 'dunns_mallet').ch *= 3; } },
   { name: 'the den mother\'s fang a War Crown at 2% (value, not gear)', rule: 'total-value: meadowbrook_thicket', edit: (ms) => { Object.assign(rowOf(ms, 'grayjaw', 'alpha_fang'), { id: 'war_crown', ch: 0.02 }); } },
   { name: 'a fresh hero\'s heavy boots gone', rule: 'gear-pace: a fresh hero at the meadowbrook_thicket', fresh: true, edit: (ms) => { ms.gray_whelp.drops = ms.gray_whelp.drops.filter((d) => d.id !== 'bronze_boots'); } },
+  /* a slot met about once in a fresh hunt (the light body at a tenth, 0.55 expected in 6 h): missed on the run's own seed, the re-plays
+     on FRESH_SEEDS still find it missing (lane/newcomer-pace: the re-play is a tail's second look, never a pass for a thin row) */
+  { name: 'a fresh hero\'s light body ten times rarer', rule: 'gear-pace: a fresh hero at the meadowbrook_thicket', fresh: true, edit: (ms) => { rowOf(ms, 'dire_gray', 'apprentice_body').ch /= 10; } },
 ];
 /* THE BEAR STANDS AS BUILT (lane/c-brook-bear; the designer's ruling 3, 2026-11-10): the floor hours meet it, so its Claw is judged by their rare-pace, not
    the big pull's. Each Claw mutant is the same row moved as before, caught on the rule that now reads it; the Pelt mutant stays on the big pull (the Keep's

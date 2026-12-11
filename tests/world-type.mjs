@@ -1,0 +1,327 @@
+#!/usr/bin/env node
+// mutant-rule-functions: pure
+// ════════════════════════════════════════════════════════════════════════
+// tests/world-type.mjs — THE WORLD'S WORDS ARE PIXEL TYPE ON ITS ART GRID, NEVER UNDER 12 PX (visual program #5, type;
+//   lane/visual-type 2026-12-10).
+//
+//   node tests/world-type.mjs                              the rules
+//   node tests/world-type.mjs --mutate [--only <words>]    every planted defect must turn a rule RED
+//   node tests/world-type.mjs --sheet <out.png>            every glyph of every face at x3 on the charcoal ground, for review (no verdict)
+//
+// ci-step: client-guards | World type - names, damage and words drawn in the World's pixel type, whole scales, never under 12 px
+// ci-run: node tests/world-type.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+//
+// mutant-anchors: src/data/world/world-type.js src/render/world-type.js src/world/render/canvas-backend.js src/app/hero-create.js
+// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
+//
+// On the real modules (src/data/world/world-type.js, src/render/world-type.js, src/world/render/canvas-backend.js over a fake canvas,
+// src/app/hero-create.js previewPlate), no browser:
+//   WT-FACES    every glyph is rows of one width, '#' and '.', none blank, no taller than its face; figures, capitals and plain lowercase
+//               stand on the face's baseline and plain lowercase tops at the x-height, so a line never wobbles
+//   WT-COVER    every word the World can show is in the plate face: a hero's name and title (the server's rules), a peer's plate, every
+//               monster, item, loot line, ability source, hunt, home deed, boss shout and sign; every number a float or the bleed badge
+//               prints is in the bold figures, a heavy blow's in the big ones
+//   WT-RING     a line's raster is its measured size, its ink every glyph's and only theirs, ringed on all 8 sides of every inked pixel
+//               and nowhere else; a text the face lacks a letter of measures 0 and rasters nothing
+//   WT-FLOOR    typeScale is the least whole scale at or over the World's zoom that stands a face's rows 12 CSS px tall, at every zoom
+//               and display scale
+//   WT-DRAW     the drawer copies a line at a whole scale with smoothing off (and back as it was after), in the caller's colors only (no
+//               line color, no ring), never under the floor whatever zoom it is handed, a line painted once; a text it lacks draws nothing
+//   WT-WORLD    the World's canvas draws a name and its title, a foe's name, a hit, a heavy blow, an ability's words, XP and the bleed
+//               badge in the type, each at a whole scale with smoothing off, and none of them with the web face's fillText
+//   WT-PREVIEW  the hero preview's name stands over the head at the preview's scale or the largest whole one it fits, never under the
+//               floor; a name too long even there ends in an ellipsis inside the canvas; no name, no head, a letter it lacks: none
+// Exit: 0 green · 1 red (--mutate: tests/_mutant-verdict.mjs).
+// ════════════════════════════════════════════════════════════════════════
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { runPureGuard, ROOT } from './_pure-guard.mjs';
+
+const GUARD = 'tests/world-type.mjs';
+const FLOOR_CSS = 12;   // ART_DIRECTION §10: text at least 12 px
+const idsOf = (x) => (Array.isArray(x) ? x.map((r) => r && r.id).filter(Boolean) : Object.keys(x || {}));
+
+/* A canvas and its context that keep what was drawn: draws (drawImage), texts (fillText, strokeText), fills (fillStyle at each fillRect). */
+function fakeDoc(log) {
+  const make = () => {
+    const c = { width: 0, height: 0, style: {}, addEventListener() {}, removeEventListener() {}, setAttribute() {}, remove() {},
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) };
+    let g = null;
+    c.getContext = () => {
+      if (g) return g;
+      g = new Proxy({ imageSmoothingEnabled: true, globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: '', font: '', textAlign: '', textBaseline: '',
+        measureText: (s) => ({ width: String(s).length * 6 }),
+        drawImage(src, ...a) { log.draws.push({ into: c, src, a, smooth: g.imageSmoothingEnabled }); },
+        fillRect() { log.fills.push({ into: c, style: g.fillStyle }); },
+        fillText(s) { log.texts.push(String(s)); },
+        strokeText(s) { log.texts.push(String(s)); } },
+      { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
+      return g;
+    };
+    log.made++;
+    return c;
+  };
+  return { createElement: make };
+}
+const newLog = () => ({ draws: [], texts: [], fills: [], made: 0 });
+
+async function pure(base) {
+  const fails = [];
+  const imp = (f) => import(pathToFileURL(join(base, f)).href);
+  const { WORLD_TYPE } = await imp('src/data/world/world-type.js');
+  const T = await imp('src/render/world-type.js');
+  const faces = Object.entries(WORLD_TYPE.faces);
+  const lacks = (s, face) => [...new Set([...String(s)].filter((ch) => ch !== ' ' && !T.typeCovers(ch, face)))].join('');
+
+  { // WT-FACES
+    const ink = (spec) => spec.split(' ').map((r) => r.includes('#'));
+    for (const [name, f] of faces) {
+      for (const k of ['rows', 'cap', 'track', 'space']) if (!Number.isInteger(f[k]) || f[k] < 1) fails.push('WT-FACES ' + name + ' ' + k + ' is ' + f[k]);
+      if (f.cap > f.rows) fails.push('WT-FACES ' + name + ' has a cap of ' + f.cap + ' in ' + f.rows + ' rows');
+      for (const [ch, spec] of Object.entries(f.glyphs)) {
+        const rows = String(spec).split(' ');
+        if (ch.length !== 1 && [...ch].length !== 1) fails.push('WT-FACES ' + name + ' keys a glyph by ' + JSON.stringify(ch));
+        if (rows.length > f.rows || rows.some((r) => r.length !== rows[0].length || !/^[#.]+$/.test(r)) || !spec.includes('#')) {
+          fails.push('WT-FACES ' + name + ' ' + JSON.stringify(ch) + ' is not rows of one width in its ' + f.rows + ': ' + JSON.stringify(spec));
+        }
+      }
+      const foot = (spec) => ink(spec).lastIndexOf(true), top = (spec) => ink(spec).indexOf(true);
+      const based = '0123456789' + (name === 'plate' ? 'ABCDEFGHIJKLMNOPRSTUVWXYZabcdefhiklmnorstuvwxz' : '');
+      for (const ch of based) {
+        const g = f.glyphs[ch];
+        if (g && foot(g) !== f.cap - 1) fails.push('WT-FACES ' + name + ' ' + ch + ' stands on row ' + foot(g) + ', the baseline is row ' + (f.cap - 1));
+      }
+      if (name === 'plate') {
+        const x = top(f.glyphs.x);
+        for (const ch of 'acemnorsuvwz') if (top(f.glyphs[ch]) !== x) fails.push('WT-FACES plate ' + ch + ' tops at row ' + top(f.glyphs[ch]) + ', the x-height at ' + x);
+      }
+    }
+  }
+
+  { // WT-COVER
+    const plate = (what, list) => {
+      const bad = list.filter((s) => s && !T.typeCovers(s, 'plate'));
+      if (!list.length) fails.push('WT-COVER CONTROL no ' + what + ' read');
+      for (const s of bad.slice(0, 4)) fails.push('WT-COVER ' + what + ' ' + JSON.stringify(s) + ' lacks ' + JSON.stringify(lacks(s, 'plate')));
+    };
+    /* the server's rules: a hero's name [A-Za-z0-9 _'’.-] (2026-10-11-name-moderation.sql), a title [A-Za-z' -] */
+    plate('a hero name', ['ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 _\'’.-']);
+    plate('a title', ['the Wolfer', 'O\'Brannagh-the Bold']);
+    const TS = await imp('src/world/town-scene.js');
+    const peer = TS.plateOf({ gm: true, name: 'Marlow', level: 18, title: 'the Rat Catcher' });
+    plate('a peer\'s plate', [peer.text, peer.title]);
+    const B = await imp('src/shell/widgets/bits.js');
+    const [MO, IT, DR, SB, SG, AB, MS, ST, TA, IM, HU, BC, HT, SX, HS] = await Promise.all(['src/data/monsters.js', 'src/data/items.js', 'src/data/drinks.js',
+      'src/data/supply-basics.js', 'src/data/signatures.js', 'src/data/abilities.js', 'src/data/monster-spells.js', 'src/data/statuses.js', 'src/data/talents.js',
+      'src/data/imbue-rules.js', 'src/data/hunts.js', 'src/data/boss-calls.js', 'src/data/homestead-tiers.js', 'src/data/world/sandbox.js', 'src/world/home-scene.js'].map(imp));
+    plate('a monster', idsOf(MO.MONSTERS).map(B.monsterName));
+    const items = [...idsOf(IT.ITEMS), ...idsOf(DR.DRINK_ITEMS), ...idsOf(SB.BASIC_INDEX), ...idsOf(SG.SIGNATURES)];
+    plate('an item', items.map(B.itemName));
+    plate('a loot line', items.slice(0, 40).map((id, i) => B.itemName(id) + ' ×' + (i + 2) + ', ' + B.itemName(items[items.length - 1 - i])));
+    plate('an ability source', [...idsOf(AB.ABILITIES), ...idsOf(MS.MONSTER_SPELLS), ...idsOf(ST.STATUSES), ...idsOf(TA.NODE_INDEX), ...idsOf(IM.IMBUE_RULES), 'basic'].map(B.abilityName));
+    plate('a hunt', Object.values(HU.HUNT_INDEX).map((h) => 'Walking to ' + h.name + ' (12 s)'));
+    plate('a boss shout', Object.values(BC.BOSS_CALL_WORDS.shout));
+    plate('a home deed', HT.PROPERTY_TIERS.map((t) => t.name));
+    plate('a sign', [SX.SANDBOX.entry.plate, SX.SANDBOX.exit.plate, HS.EMPTY_WALL, 'Level 99', 'Hero', 'the hunt']);
+    /* the hunt scene's numbers (src/hunt-view/scene.js addFloat): a blow String(n), a heal '+' + n, XP '+' + n + ' XP', the badge '×' + n */
+    for (const [face, list] of [['bold', ['0123456789', '+7', '+48 XP', '×3']], ['big', ['1234567890']]]) {
+      for (const s of list) if (!T.typeCovers(s, face)) fails.push('WT-COVER the ' + face + ' figures lack ' + JSON.stringify(lacks(s, face)) + ' of ' + JSON.stringify(s));
+    }
+  }
+
+  { // WT-RING
+    for (const [text, face] of [['Marlow', 'plate'], ['Lord Krell', 'plate'], ['gyp', 'plate'], ['+48 XP', 'bold'], ['×3', 'bold'], ['128', 'big']]) {
+      const r = T.typeRaster(text, face), f = WORLD_TYPE.faces[face];
+      if (!r || r.w !== T.typeWidth(text, face) || r.h !== T.typeHeight(face) || r.h !== f.rows + 2) { fails.push('WT-RING ' + JSON.stringify(text) + ' rasters ' + (r && r.w + 'x' + r.h) + ', measured ' + T.typeWidth(text, face) + 'x' + T.typeHeight(face)); continue; }
+      const want = [...text].reduce((n, ch) => n + (ch === ' ' ? 0 : (f.glyphs[ch].match(/#/g) || []).length), 0);
+      const got = r.px.reduce((n, v) => n + (v === 1 ? 1 : 0), 0);
+      if (got !== want) fails.push('WT-RING ' + JSON.stringify(text) + ' inks ' + got + ' px, its glyphs ' + want);
+      let open = 0, stray = 0;
+      for (let y = 0; y < r.h; y++) {
+        for (let x = 0; x < r.w; x++) {
+          let near = false;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const yy = y + dy, xx = x + dx;
+            if ((dx || dy) && yy >= 0 && yy < r.h && xx >= 0 && xx < r.w && r.px[yy * r.w + xx] === 1) near = true;
+          }
+          const v = r.px[y * r.w + x];
+          if (v === 0 && near) open++;
+          if (v === 2 && !near) stray++;
+        }
+      }
+      if (open || stray) fails.push('WT-RING ' + JSON.stringify(text) + ' has ' + open + ' px beside its ink unringed and ' + stray + ' ring px beside none');
+    }
+    const p = WORLD_TYPE.faces.plate, wOf = (ch) => p.glyphs[ch].split(' ')[0].length;
+    const ab = T.typeWidth('A B', 'plate'), wantAB = wOf('A') + p.track + p.space + p.track + wOf('B') + 2;
+    if (ab !== wantAB) fails.push('WT-RING "A B" measures ' + ab + ' art px, its glyphs, tracking, a space and the ring ' + wantAB);
+    if (T.typeWidth('é', 'plate') !== 0 || T.typeRaster('Zoë', 'plate') !== null || T.typeCovers('', 'plate') || T.typeCovers('A', 'no_face')) {
+      fails.push('WT-RING a text the face lacks a letter of (or an empty one) measures or rasters as if drawn');
+    }
+  }
+
+  { // WT-FLOOR
+    const bad = [];
+    for (const [name, f] of faces) {
+      for (const z of [1, 1.5, 2, 3, 4, 5, 6, 8]) {
+        for (const dpr of [1, 1.25, 1.5, 1.75, 2, 2.25, 2.625, 3, 4]) {
+          const k = T.typeScale(z, dpr, name), want = Math.max(Math.round(z), Math.ceil((FLOOR_CSS * dpr) / f.rows));
+          if (k !== want || !Number.isInteger(k) || f.rows * k < FLOOR_CSS * dpr) bad.push(name + ' z ' + z + ' dpr ' + dpr + ': ' + k + ' (want ' + want + ')');
+        }
+      }
+    }
+    if (bad.length) fails.push('WT-FLOOR ' + bad.length + ' scales off the least whole scale at the floor, e.g. ' + bad.slice(0, 3).join('; '));
+  }
+
+  { // WT-DRAW
+    const log = newLog();
+    const wt = T.createWorldType({ doc: fakeDoc(log), dpr: 2, keep: 4 });
+    const g = fakeDoc(log).createElement('canvas').getContext('2d');
+    log.draws.length = 0;
+    const made0 = log.made;
+    const box = wt.draw(g, 'Marlow', 100.4, 50.6, { face: 'plate', fill: '#00ff00', line: '#000000', z: 1 });
+    const d = log.draws[0];
+    if (!d || !box) fails.push('WT-DRAW a covered line drew nothing');
+    else {
+      const [l, t, w, h] = d.a, k = w / d.src.width;
+      const want = Math.ceil((FLOOR_CSS * 2) / WORLD_TYPE.faces.plate.rows);
+      if (d.src.width !== T.typeWidth('Marlow', 'plate') || d.src.height !== T.typeHeight('plate')) fails.push('WT-DRAW the line is painted at ' + d.src.width + 'x' + d.src.height + ', not its art size');
+      if (!Number.isInteger(k) || h !== d.src.height * k || k !== want) fails.push('WT-DRAW "Marlow" at z 1 on a dpr 2 display copies at ' + w + 'x' + h + ' (x' + k + '), want a whole x' + want);
+      if (!Number.isInteger(l) || !Number.isInteger(t) || l !== Math.round(100.4 - w / 2) || t !== Math.round(50.6 - h)) fails.push('WT-DRAW the line stands at ' + l + ',' + t + ', not centred on its foot');
+      if (d.smooth !== false || g.imageSmoothingEnabled !== true) fails.push('WT-DRAW smoothing was ' + d.smooth + ' on the copy and ' + g.imageSmoothingEnabled + ' after (want off, then as it was)');
+      if (JSON.stringify(box) !== JSON.stringify({ l, t, r: l + w, b: t + h })) fails.push('WT-DRAW the box returned is ' + JSON.stringify(box));
+      const colors = [...new Set(log.fills.filter((f) => f.into === d.src).map((f) => f.style))].sort();
+      if (JSON.stringify(colors) !== JSON.stringify(['#000000', '#00ff00'])) fails.push('WT-DRAW the line is painted in ' + JSON.stringify(colors) + ', not the two colors it was handed');
+    }
+    wt.draw(g, 'Marlow', 0, 0, { face: 'plate', fill: '#00ff00', line: '#000000', z: 4 });
+    if (log.made !== made0 + 1 || !log.draws[1] || log.draws[1].a[2] !== T.typeWidth('Marlow', 'plate') * 4) fails.push('WT-DRAW a line drawn again was painted again (' + (log.made - made0) + ' canvases) or not at its zoom x4');
+    const n = log.draws.length;
+    if (wt.draw(g, 'Zoë', 0, 0, { face: 'plate', fill: '#00ff00', line: '#000000', z: 2 }) !== null || log.draws.length !== n) fails.push('WT-DRAW a text the face lacks drew something');
+    wt.draw(g, '×3', 0, 0, { face: 'bold', fill: '#ff0000', z: 2 });
+    const bare = log.draws[log.draws.length - 1];
+    const bareColors = bare ? [...new Set(log.fills.filter((f) => f.into === bare.src).map((f) => f.style))] : [];
+    if (JSON.stringify(bareColors) !== JSON.stringify(['#ff0000'])) fails.push('WT-DRAW a line with no line color paints ' + JSON.stringify(bareColors) + ', want its fill alone');
+  }
+
+  { // WT-WORLD
+    const CB = await imp('src/world/render/canvas-backend.js');
+    const BK = await imp('src/world/core/book.js');
+    const log = newLog();
+    const doc = fakeDoc(log);
+    const clock = 1000;
+    const row = { class: 'unit', layer: 'unit', frame: [2, 2], anchor: [1, 1], footprint: [1, 1], hover: 0, height: 2, shadow: null, anims: { idle: { fps: 5, loop: true, dirs: { s: [[0, 0]] } } } };
+    const book = BK.createBook({ hunt: { size: [24, 2], sprites: { a: row }, terrain: {} } });
+    const atlas = { width: 24, height: 2, naturalWidth: 24, naturalHeight: 2, data: new Uint8ClampedArray(24 * 2 * 4).fill(120) };
+    const win = { innerWidth: 400, innerHeight: 300, devicePixelRatio: 1, performance: { now: () => clock }, addEventListener() {}, removeEventListener() {},
+      setTimeout: () => 0, clearTimeout() {}, requestIdleCallback: () => 0, cancelIdleCallback() {}, matchMedia: () => ({ matches: false }) };
+    const map = { id: 'm', kind: 'town', T: 32, w: 8, h: 8, ground: new Array(64).fill('flagstone'), groundTerrain: null, objects: [], buildings: [], lights: [], faces: {},
+      light: 'day', outdoor: false, focus: null, patches: [], blend: null, start: [1, 1], rockBlocks: null };
+    const tables = { materials: { flagstone: {} }, sprites: book.sprites, openClasses: [], lights: {} };
+    let cb = null;
+    try {
+      cb = CB.createCanvasBackend({ win, doc, book, images: { hunt: atlas }, tables, css: (t) => (String(t).includes('plate-self') ? '#6fe36f' : '#101010') });
+      cb.mount({ appendChild() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) });
+      cb.setMap(map);
+    } catch (e) { fails.push('WT-WORLD CONTROL the backend did not start over the fake canvas: ' + String(e && e.message).slice(0, 160)); }
+    if (cb) {
+      const state = {
+        hero: { id: 'a', x: 2, y: 3, anim: 'idle', dir: 's', plate: { text: 'Marlow', title: 'the Wolfer', kind: 'self' } },
+        units: [{ id: 'a', unit: 5, x: 5, y: 3, anim: 'idle', dir: 's', plate: { text: 'Giant Rat', kind: 'foe' }, bar: 0.5, badge: 3 }],
+        floats: [{ text: '12', kind: 'hit', x: 5, y: 5, age: 300, life: 1000 }, { text: '128', kind: 'hit', heavy: true, x: 3, y: 6, age: 60, life: 1000 },
+          { text: 'Power Strike', kind: 'ability', x: 2, y: 6, age: 100, life: 1000 }, { text: '+48 XP', kind: 'xp', big: true, x: 6, y: 6, age: 100, life: 1000 }],
+        t: 0,
+      };
+      let guard = 0;
+      while (!cb.ready(state) && guard++ < 1000) { /* its view's ground */ }
+      log.draws.length = 0;
+      log.texts.length = 0;
+      cb.sync(state);
+      await new Promise((r) => setTimeout(r, 0));
+      const z = cb.snapshot ? (cb.snapshot().z || 2) : 2;
+      const words = [['Marlow', 'plate'], ['the Wolfer', 'plate'], ['Giant Rat', 'plate'], ['12', 'bold'], ['128', 'big'], ['Power Strike', 'plate'], ['+48 XP', 'bold'], ['×3', 'bold']];
+      const typed = log.draws.filter((d) => d.src && d.a.length === 4);
+      if (!log.draws.length) fails.push('WT-WORLD CONTROL the frame drew nothing');
+      for (const [text, face] of words) {
+        const w = T.typeWidth(text, face), h = T.typeHeight(face);
+        const d = typed.find((x) => x.src.width === w && x.src.height === h);
+        if (!d) { fails.push('WT-WORLD ' + JSON.stringify(text) + ' was not drawn in the ' + face + ' type'); continue; }
+        const k = d.a[2] / w;
+        if (!Number.isInteger(k) || d.a[3] !== h * k || k < T.typeScale(z, 1, face) || d.smooth !== false) fails.push('WT-WORLD ' + JSON.stringify(text) + ' is copied at ' + d.a[2] + 'x' + d.a[3] + ' (x' + k + ', smoothing ' + d.smooth + ')');
+      }
+      const web = words.map(([s]) => s).filter((s) => log.texts.includes(s));
+      if (web.length) fails.push('WT-WORLD drawn in the web face (fillText): ' + JSON.stringify(web));
+    }
+  }
+
+  { // WT-PREVIEW
+    const HC = await imp('src/app/hero-create.js');
+    const head = { cx: 32, top: 24 }, W = 192;
+    const p = HC.previewPlate('  Marlow ', { width: W, scale: 3, head });
+    if (!p || p.text !== 'Marlow' || p.z !== 3 || p.x !== 96 || p.y !== (24 - 3) * 3) fails.push('WT-PREVIEW "Marlow" stands ' + JSON.stringify(p) + ', want x3 at 96,63');
+    const least = T.typeScale(1, 1.5, 'plate');
+    for (const [name, dpr] of [['Wwwwwwwwwwwwwwwwwwww', 1], ['Bartholomew Fizzwick', 1.5], ['Mmmmmmmmmmmmmmm', 1]]) {
+      const q = HC.previewPlate(name, { width: W, scale: 3, head, dpr });
+      const fit = q && T.typeWidth(q.text, 'plate') * q.z <= W;
+      if (!q || !fit || q.z < T.typeScale(1, dpr, 'plate') || !Number.isInteger(q.z) || (q.text !== name && !q.text.endsWith('…'))) {
+        fails.push('WT-PREVIEW ' + JSON.stringify(name) + ' stands ' + JSON.stringify(q) + ' (' + (q ? T.typeWidth(q.text, 'plate') * q.z : 0) + ' px in ' + W + ', the floor x' + least + ')');
+      }
+    }
+    for (const [what, name, h] of [['no name', '   ', head], ['no head', 'Marlow', null], ['a letter it lacks', 'Zoë', head]]) {
+      if (HC.previewPlate(name, { width: W, scale: 3, head: h }) !== null) fails.push('WT-PREVIEW ' + what + ' still stands a name');
+    }
+  }
+  return fails;
+}
+
+/* --sheet: every glyph of every face, x3, ink in the self plate's green and the ring in the plate line's dark, on the charcoal ground */
+async function sheet(out) {
+  const { createImage, encodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
+  const { WORLD_TYPE } = await import(pathToFileURL(join(ROOT, 'src/data/world/world-type.js')).href);
+  const T = await import(pathToFileURL(join(ROOT, 'src/render/world-type.js')).href);
+  const Z = 3, PAD = 8, lines = Object.entries(WORLD_TYPE.faces).map(([face, f]) => [face, Object.keys(f.glyphs).join('')]);
+  const tone = (t) => { const m = /--world-plate-[a-z]+:\s*(#[0-9a-f]{6})/i.exec(t); return m ? [1, 3, 5].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
+  const css = (await import('node:fs')).readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+  const ink = tone(css.slice(css.indexOf('--world-plate-self'))), ring = tone(css.slice(css.indexOf('--world-plate-line'))), ground = tone('--world-plate-x: #16181d');
+  const rasters = lines.map(([face, s]) => T.typeRaster(s, face));
+  const w = Math.max(...rasters.map((r) => r.w)) * Z + 2 * PAD, h = rasters.reduce((n, r) => n + r.h * Z + PAD, PAD);
+  const img = createImage(w, h);
+  for (let i = 0; i < w * h; i++) { img.data.set(ground, i * 4); img.data[i * 4 + 3] = 255; }
+  let y0 = PAD;
+  for (const r of rasters) {
+    for (let y = 0; y < r.h * Z; y++) for (let x = 0; x < r.w * Z; x++) {
+      const v = r.px[Math.floor(y / Z) * r.w + Math.floor(x / Z)];
+      if (v) img.data.set(v === 1 ? ink : ring, ((y0 + y) * w + PAD + x) * 4);
+    }
+    y0 += r.h * Z + PAD;
+  }
+  writeFileSync(out, encodePNG(img));
+  console.log('world-type sheet: ' + lines.map(([face, s]) => face + ' ' + [...s].length).join(', ') + ' glyphs -> ' + out);
+}
+
+const MUTANTS = [
+  ['WT-FACES a glyph row a column short', 'src/data/world/world-type.js', "A: '.###. #...# #...# ##### #...# #...# #...#',", "A: '.###. #...# #...# #### #...# #...# #...#',"],
+  ['WT-FACES a figure off the baseline', 'src/data/world/world-type.js', "1: '.#. ##. .#. .#. .#. .#. ###',", "1: '.#. ##. .#. .#. .#. ### ...',"],
+  ['WT-COVER a letter names use dropped', 'src/data/world/world-type.js', "        k: '#... #... #..# #.#. ##.. #.#. #..#',\n", ''],
+  ['WT-COVER the badge sign out of the bold figures', 'src/data/world/world-type.js', "'×': '...... ...... ##..## .####. ..##.. .####. ##..##',", ''],
+  ['WT-RING a four-sided ring (corners open)', 'src/render/world-type.js', 'const yy = y + dy, xx = x + dx;', 'if (dx && dy) continue; const yy = y + dy, xx = x + dx;'],
+  ['WT-RING the measure leaves out the ring', 'src/render/world-type.js', 'return layout(text, faceOf(face)).ink + 2 * RING;', 'return layout(text, faceOf(face)).ink;'],
+  ['WT-FLOOR no floor: the x1 zoom prints 9 px names', 'src/render/world-type.js', 'return Math.max(1, Math.round(Number(z) || 1), least);', 'return Math.max(1, Math.round(Number(z) || 1));'],
+  ['WT-DRAW smoothing left on', 'src/render/world-type.js', '      ctx.imageSmoothingEnabled = false;\n', '      ctx.imageSmoothingEnabled = true;\n'],
+  ['WT-DRAW the drawer takes the zoom as handed', 'src/render/world-type.js', '      const k = typeScale(z, dprNow(), face);', '      const k = Math.max(1, Math.round(z));'],
+  ['WT-DRAW a color of its own', 'src/render/world-type.js', '    if (!colour) continue;\n    g.fillStyle = colour;', "    g.fillStyle = colour || '#ffffff';"],
+  ['WT-DRAW every line painted again', 'src/render/world-type.js', '    if (c) { kept.delete(k); kept.set(k, c); return c; }', '    if (false) return c;'],
+  ['WT-WORLD names back in the web face', 'src/world/render/canvas-backend.js', "typed: wt.covers(p.text, 'plate') && (!p.title || wt.covers(p.title, 'plate'))", 'typed: false'],
+  ['WT-WORLD floats back in the web face', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));", 'const face = null;'],
+  ['WT-WORLD a heavy blow in the plain figures', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big'", "const face = false ? 'big'"],
+  ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold')", 'typed = false'],
+  ['WT-PREVIEW a long name runs off the canvas', 'src/app/hero-create.js', "while (text.length > 2 && typeWidth(text, 'plate') * z > width)", 'while (false)'],
+  ['WT-PREVIEW a long name drops under the floor', 'src/app/hero-create.js', "const least = typeScale(1, dpr, 'plate');", 'const least = 1;'],
+];
+
+const at = process.argv.indexOf('--sheet');
+if (at > 0) await sheet(process.argv[at + 1] || join(ROOT, 'art/review/world-type-sheet.png'));
+else {
+  process.exit(await runPureGuard({ guard: GUARD, green: 'the World\'s words are pixel type on its grid, whole scales, never under 12 px; the preview\'s name fits',
+    pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') }));
+}

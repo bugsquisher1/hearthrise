@@ -21,16 +21,17 @@ export const YIELD_STEPS = 1;
 /**
  * @param {{text:string, title?:string|null, kind?:string, yields?:boolean, x:number, y:number}[]} plates  in draw order (those
  *   that yield last); x, y the anchor in screen px (y the foot of the block)
- * @param {{measure:(s:string, px:number)=>number, px:(kind?:string)=>number, width:number, edge:number}} o  the text's width at
- *   a size, a kind's size, the canvas width, and how far off the canvas an owner may stand and still slide its plate in
+ * @param {{measure:(s:string, px:number, plate:object)=>number, px:(kind?:string, plate?:object)=>number, width:number, edge:number}} o
+ *   the text's width at a size, a kind's line height, the canvas width, and how far off the canvas an owner may stand and still
+ *   slide its plate in; each is told the plate (the World's type or a web face draws it: render/world-type.js)
  * @returns {{plate:object, x:number, px:number, lines:{text:string, y:number}[], box:{l:number, r:number, t:number, b:number}}[]}
  */
 export function layPlates(plates, o) {
   const placed = [], out = [];
   for (const p of plates) {
-    const px = o.px(p.kind);
+    const px = o.px(p.kind, p);
     const lines = p.title ? [p.text, p.title] : [p.text];
-    const half = Math.max(...lines.map((s) => o.measure(s, px))) / 2 + px / 3;
+    const half = Math.max(...lines.map((s) => o.measure(s, px, p))) / 2 + px / 3;
     const tall = lines.length * px + (lines.length - 1) * PLATE_GAP;
     const x = p.x >= -o.edge && p.x <= o.width + o.edge ? Math.max(half, Math.min(o.width - half, p.x)) : p.x;
     const touches = (y) => placed.some((q) => x - half < q.r && x + half > q.l && y - tall < q.b && y > q.t);

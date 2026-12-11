@@ -12,16 +12,20 @@
 // Drawn for Hearthrise, not taken from a font (2026-12-10, lane/visual-type): no licence to carry, nothing bought.
 //
 // THE FACES (the art px; one glyph pixel = one art px, drawn by src/render/world-type.js):
-//   plate  names, titles, signposts, the words a float says ("+48 XP", an ability, a loot line). Proportional, 1 px stems:
+//   plate  names, titles, signposts, the words a float says (an ability, a loot line, "Level 6"). Proportional, 1 px stems:
 //          caps and ascenders 7 rows, lowercase 5 (rows 2 to 6), descenders 2 more, so every line stands on one baseline
-//   bold   a blow's or a heal's number: 2 px stems on the same 7 row cap, so a number reads at a glance over a moving fight
+//   bold   a blow's, a heal's or XP's number and the bleed badge's ×n: 2 px stems on the same 7 row cap, so a number reads at a
+//          glance over a moving fight
 //   big    a heavy blow's number (hunt-vfx.js HIT_WEIGHT): the bold figures 10 rows tall, about 1.4 times, never a scaled bold
 // A glyph is its rows from the face's top row down, '#' ink and '.' clear, every row the glyph's width; rows it leaves off at
 // the foot are clear. A face's `space` is a word space's clear columns; `track` the clear columns between two glyphs. The
 // ring (`outline`) is drawn around the whole line, so the clear column between two letters reads as the ring's dark.
-// A character a face lacks is never guessed at: src/render/world-type.js typeCovers says so and the caller draws that text
-// in its old face. Hero names are [A-Za-z0-9 _'’.-] (2026-10-11-name-moderation.sql), all here.
-// tests/world-type.mjs holds the shapes (widths, rows, every name the World can show covered) and renders the specimen.
+// A face carries the letters the World's words use and no more (a glyph needs a word that shows it, as an item needs a use):
+// hero names are [A-Za-z0-9 _'’.-] (2026-10-11-name-moderation.sql), titles [A-Za-z' -], and the monster, item, ability, hunt,
+// deed and sign rows add ',', ':', '!', '(', ')' and '×'; the ellipsis ends a name too long for the hero preview. A data row
+// that brings a new letter turns tests/world-type.mjs WT-COVER red until it is drawn here. A character a face lacks is never
+// guessed at: src/render/world-type.js typeCovers says so and the caller draws that text in its old face.
+// tests/world-type.mjs holds the shapes (widths, rows, every word the World can show covered); --sheet renders every glyph.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -99,46 +103,15 @@ export const WORLD_TYPE = Object.freeze({
         '.': '. . . . . . #',
         ',': '.. .. .. .. .. .. .# #.',
         ':': '. . . # . . #',
-        ';': '.. .. .. .# .. .. .# #.',
         '!': '# # # # # . #',
-        '?': '.##. #..# ...# ..#. .#.. .... .#..',
         "'": '# #',
         '’': '.# #.',
-        '‘': '#. .#',
-        '"': '#.# #.#',
-        '“': '#.#. .#.#',
-        '”': '.#.# #.#.',
         '-': '... ... ... ... ###',
-        '–': '.... .... .... .... ####',
-        '—': '...... ...... ...... ...... ######',
-        '−': '.... .... .... .... ####',
-        '+': '..... ..... ..#.. ..#.. ##### ..#.. ..#..',
         '×': '... ... ... #.# .#. #.#',
-        '=': '.... .... .... #### .... ####',
-        '%': '##..# ##.#. ...#. ..#.. .#... .#.## #..##',
-        '/': '..# ..# .#. .#. .#. #.. #..',
-        '\\': '#.. #.. .#. .#. .#. ..# ..#',
         '(': '.# #. #. #. #. #. .#',
         ')': '#. .# .# .# .# .# #.',
-        '[': '## #. #. #. #. #. ##',
-        ']': '## .# .# .# .# .# ##',
-        '{': '.## .#. .#. #.. .#. .#. .##',
-        '}': '##. .#. .#. ..# .#. .#. ##.',
-        '<': '... ... ..# .#. #.. .#. ..#',
-        '>': '... ... #.. .#. ..# .#. #..',
-        '|': '# # # # # # # # #',
         _: '.... .... .... .... .... .... .... ####',
-        '#': '..... .#.#. ##### .#.#. ##### .#.#.',
-        '&': '.##.. #..#. #.#.. .#... #.#.# #..#. .##.#',
-        '@': '.###. #...# #.### #.#.# #.### #.... .###.',
-        $: '..#.. .#### #.#.. .###. ..#.# ####. ..#..',
-        '*': '... #.# .#. #.#',
-        '^': '.#. #.#',
-        '`': '#. .#',
-        '~': '.... .... .... .#.# #.#.',
-        '·': '. . . . #',
         '…': '..... ..... ..... ..... ..... ..... #.#.#',
-        '→': '..... ..... ..#.. ...#. ##### ...#. ..#..',
       },
     }),
     bold: face({
@@ -155,13 +128,9 @@ export const WORLD_TYPE = Object.freeze({
         8: '.####. ##..## ##..## .####. ##..## ##..## .####.',
         9: '.####. ##..## ##..## .##### ....## ....## .####.',
         '+': '...... ..##.. ..##.. ###### ###### ..##.. ..##..',
-        '-': '.... .... .... #### ####',
-        '−': '.... .... .... #### ####',
-        '.': '.. .. .. .. .. ## ##',
-        ',': '.. .. .. .. ## ## #.',
-        '%': '##...# ##..## ...##. ..##.. .##... ##..## #...##',
         X: '##..## ##..## .####. ..##.. .####. ##..## ##..##',
         P: '#####. ##..## ##..## #####. ##.... ##.... ##....',
+        '×': '...... ...... ##..## .####. ..##.. .####. ##..##',
       },
     }),
     big: face({
@@ -177,10 +146,6 @@ export const WORLD_TYPE = Object.freeze({
         7: '####### .....## .....## ....##. ...##.. ..##... ..##... ..##... ..##... ..##...',
         8: '.#####. ##...## ##...## ##...## .#####. ##...## ##...## ##...## ##...## .#####.',
         9: '.#####. ##...## ##...## ##...## ##...## .###### .....## .....## .....## .#####.',
-        '+': '...... ...... ..##.. ..##.. ###### ###### ..##.. ..##..',
-        '-': '..... ..... ..... ..... ##### #####',
-        '−': '..... ..... ..... ..... ##### #####',
-        '!': '## ## ## ## ## ## ## .. ## ##',
       },
     }),
   }),

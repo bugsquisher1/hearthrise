@@ -9,18 +9,15 @@
 //
 //   typeCovers(text, face)   every character is in the face (a space always is): false means draw that text the old way
 //   typeWidth(text, face)    the drawn width in art px, the ring included; typeHeight(face) the drawn height
+//   typeScale(z, dpr, face)  the whole scale to draw at: the World's zoom, raised until a line stands TYPE_FLOOR_PX CSS px
+//                            tall (the §10 text floor; at the x1 town zoom a 9-row line would stand 9 px)
 //   typeRaster(text, face)   { w, h, px }: px[y * w + x] is 0 clear, 1 ink, 2 ring. Pure: the specimen and the tests read it
 //   createWorldType({ doc })   { covers, width, height, draw(ctx, text, x, y, { face, fill, line, z, align, base }) }: draw
-//                            returns the box it painted in the context's px ({ l, t, r, b }) or null when not covered
+//                            returns the box it painted in the context's px ({ l, t, r, b }) or null when not covered; no
+//                            `line`, no ring (a word on a filled badge)
 //
-// THE HOOK the World's canvas takes (src/world/render/canvas-backend.js overlay(), left to the lane that owns that file):
-//   const wt = createWorldType({ doc });   // once, beside the other layers
-//   plates: layPlates(..., { measure: (s) => wt.width(s, 'plate') * z, px: () => wt.height('plate') * z, ... }) and, for each
-//     laid line, wt.draw(ctx, l.text, x, l.y, { face: 'plate', fill: tone('plate-' + kind), line: tone('plate-line'), z });
-//   floats: face = f.heavy && f.kind === 'hit' ? 'big' : f.kind is 'hit' | 'hurt' | 'heal' | 'xp' ? 'bold' : 'plate' (the first
-//     the text is covered by, then 'plate'); wt.draw(ctx, f.text, x, y - lift, { face, fill: tone('float-' + kind), line, z })
-//   the bleed badge's '×n' and a bubble's line the same way; any text a face does not cover keeps its fillText path.
-// Until that lands the World draws its words in Alegreya Sans; the hero preview (src/app/hero-create.js) draws the typed name.
+// Drawn by the World's canvas (src/world/render/canvas-backend.js overlay: names and titles, floats, the bleed badge, bubbles,
+// any text a face does not cover keeping its old fillText) and by the hero preview (src/app/hero-create.js: the name typed).
 // ════════════════════════════════════════════════════════════════════════
 import { WORLD_TYPE } from '../data/world/world-type.js';
 
@@ -78,6 +75,17 @@ export function typeHeight(face = 'plate') {
   return f ? f.rows + 2 * RING : 0;
 }
 
+/** The least a line of the World's type stands, CSS px, its ring left out (ART_DIRECTION §10: text at least 12 px). */
+export const TYPE_FLOOR_PX = 12;
+
+/** The whole scale a line of `face` is drawn at over art drawn at `z` device px per art px: `z` itself, or the least whole
+    scale at which the face's rows stand TYPE_FLOOR_PX CSS px on a display of `dpr` device px per CSS px. Pure. */
+export function typeScale(z, dpr = 1, face = 'plate') {
+  const f = faceOf(face);
+  const least = f ? Math.ceil((TYPE_FLOOR_PX * (dpr > 0 ? dpr : 1)) / f.rows) : 1;
+  return Math.max(1, Math.round(Number(z) || 1), least);
+}
+
 /** The line as pixels: { w, h, px } with px[y * w + x] 0 clear, 1 ink, 2 ring (8 neighbours of ink). Null when not covered. */
 export function typeRaster(text, face = 'plate') {
   if (!typeCovers(text, face)) return null;
@@ -104,9 +112,10 @@ export function typeRaster(text, face = 'plate') {
   return { w, h, px };
 }
 
-/* paint a raster's ring and ink as runs of whole pixels, in the two colours given */
+/* paint a raster's ring and ink as runs of whole pixels, in the two colours given (no `line`: the ring stays clear) */
 function paint(g, r, fill, line) {
   for (const [v, colour] of [[2, line], [1, fill]]) {
+    if (!colour) continue;
     g.fillStyle = colour;
     for (let y = 0; y < r.h; y++) {
       let x = 0;
@@ -121,13 +130,16 @@ function paint(g, r, fill, line) {
 }
 
 /**
- * The drawer a view keeps: lines painted once (kept, newest last, the oldest let go past `keep`) and copied at a whole zoom.
- * @param {{doc: Document, keep?: number}} o
+ * The drawer a view keeps: lines painted once (kept, newest last, the oldest let go past `keep`) and copied at a whole zoom, never
+ * under the floor: every scale it lays out or draws at is typeScale(z, dpr, face), so no caller can print a word under 12 px.
+ * @param {{doc: Document, keep?: number, dpr?: number | (() => number)}} o  dpr: the context's px per CSS px, now (a canvas
+ *   can move to another display); 1 when not given
  */
-export function createWorldType({ doc, keep = 256 }) {
+export function createWorldType({ doc, keep = 256, dpr = 1 }) {
+  const dprNow = () => (typeof dpr === 'function' ? dpr() : dpr);
   const kept = new Map();   // face|fill|line|text -> canvas at art size
   function lineOf(text, face, fill, line) {
-    const k = face + '|' + fill + '|' + line + '|' + text;
+    const k = face + '|' + fill + '|' + (line || '') + '|' + text;
     let c = kept.get(k);
     if (c) { kept.delete(k); kept.set(k, c); return c; }
     const r = typeRaster(text, face);
@@ -144,12 +156,15 @@ export function createWorldType({ doc, keep = 256 }) {
     covers: typeCovers,
     width: typeWidth,
     height: typeHeight,
+    /** The whole scale `face` is drawn at over art at `z` px per art px: what draw uses, for laying lines out. */
+    scale: (face, z) => typeScale(z, dprNow(), face),
     /** `text` at (x, y) in the context's px: `align` left | center | right of x, `base` top | middle | bottom at y, each art px
-        `z` whole px of the context (the World's zoom). Returns the box painted, or null (not covered: draw it another way). */
+        scale(face, z) whole px of the context (`z` the World's zoom). Returns the box painted, or null (not covered: draw it
+        another way). */
     draw(ctx, text, x, y, { face = 'plate', fill, line, z = 1, align = 'center', base = 'bottom' } = {}) {
       const c = lineOf(String(text), face, fill, line);
       if (!c) return null;
-      const k = Math.max(1, Math.round(z));
+      const k = typeScale(z, dprNow(), face);
       const w = c.width * k, h = c.height * k;
       const l = Math.round(align === 'left' ? x : align === 'right' ? x - w : x - w / 2);
       const t = Math.round(base === 'top' ? y : base === 'middle' ? y - h / 2 : y - h);

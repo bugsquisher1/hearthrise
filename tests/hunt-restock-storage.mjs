@@ -8,7 +8,7 @@
 // his own sat in Storage. Nothing drew on Storage once a hunt was out, and nothing drew runes, arrows or whetstones at all.
 //
 //   RS-START  ★ the client's Enter on a hero made by the real verb (the start bar), the blind play's numbers: 113 in the bag, 292 in
-//             Storage, a last hunt that ate 4 an hour: the hunt sets out with the fill mark (301) and Storage keeps the rest; then the
+//             Storage, a last hunt that ate 4 an hour: the hunt sets out with the fill mark (301, the lone hero's share since 1197) and Storage keeps the rest; then the
 //             real settle, the hunt viewed (16 s saves) and closed (2 min windows): it eats its own and buys no Salted Shrimp
 //   RS-SETTLE ★ BOTH PATHS, the real settle: a hunt set out with 20 of its own and an empty Storage; at minute 4 a job lands 20 in
 //             Storage. The settle at minute 4 tops the line up from Storage on a pending line landing at the seed horizon (32 s past
@@ -32,8 +32,8 @@
 //   RS-DATA   hr_hunt_ammo_use at the chain's end is src/data's (items.js ammoPerShot, hunt-roles.js shootsItem, ammo.js honeOf), row for row
 //   RS-CLOCK  (the Security review of S-81, row 5) a settle that ran 300 ms before its restock lands the top-up at least 300 ms past the
 //             seed horizon counted from its start (the clock, not now())
-//   RS-YARD   the same low line and full Storage: a hunt tops up, a training yard (which spends no supplies) does not
-//   RS-DOOR   a door whose Storage Carry on withdrew itself (its card's lines) is left alone
+//   RS-YARD   the same low line and full Storage: a hunt tops up (its settle: food; its start: a whetstone), a training yard (which spends no supplies) does not
+//   RS-DOOR   a door whose Storage Carry on withdrew itself (its card's lines) is left alone, its own skip and through the real press (ammo)
 //   RS-KEY    a settle whose spent lines are all in hand takes no Storage key; one with a line under its low mark takes it, never waiting
 //
 //   node tests/hunt-restock-storage.mjs            the guard
@@ -42,7 +42,7 @@
 // ci-step: in-page-9 | Hunt restock from Storage - a hunt eats Storage before the store at the start and every settle, both paths
 // ci-run: node tests/hunt-restock-storage.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
-// mutant-anchors: supabase/migrations/1176-hunt-restock-storage.sql
+// mutant-anchors: supabase/migrations/1176-hunt-restock-storage.sql supabase/migrations/1132-storage-share.sql
 //   (every mutant patches a live SQL body on a booted replay, never a file, but each anchor is text that file writes into the body: an
 //   edit there must re-prove these mutants; the Security review of S-81)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
@@ -602,12 +602,18 @@ async function mutate() {
       '  if v_s.leave_at is not null or v_s.change_at is not null then return 0; end if;\n', '', 'RS-LEAVE', 'leave'],
     ['the settle takes the account\'s Storage key whether or not a line is low', REST,
       '  if jsonb_array_length(v_low) = 0 then return 0; end if;\n', '', 'RS-KEY', 'key'],
-    ['the start never tops up', DOOR, '  p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);\n', '', 'RS-START', 'start'],
+    /* (read through RS-AMMO since 1197-party-storage-draw.sql: RS-START's food reaches its fill mark by the start's share, the top-up keeps
+       the bar's ammo, which only it carries) */
+    ['the start never tops up', DOOR, '  p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);\n', '', 'RS-AMMO', 'ammo'],
     ['an unticked rune is carried', BAR, 'where jsonb_typeof(s.e->\'action\'->\'own\') = \'array\' and (s.e->\'action\'->\'own\') @> jsonb_build_array(k.key)',
       'where true', 'RS-RUNES', 'runes'],
     ['a rune above the hero\'s Magic is carried', BAR, 'and (k.value #>> \'{}\')::int <= coalesce(', 'and 0 <= coalesce(', 'RS-RUNES', 'runes'],
     ['the lowest tier first (not the engine\'s best castable)', BAR, 'order by (k.value #>> \'{}\')::int desc, k.key limit 1', 'order by (k.value #>> \'{}\')::int, k.key limit 1', 'RS-RUNES', 'runes'],
     ['a Carry on door is topped up past its card', TOP, '  if jsonb_typeof(p_pre) = \'object\' and p_pre = \'{}\'::jsonb then return v_bag; end if;\n', '', 'RS-DOOR', 'door'],
+    /* (tests/storage-first.mjs held this one over food until 1197-party-storage-draw.sql made a food door's draw its share, which a door
+       that drew again finds already in its bag: the card's mark now keeps the door's ammo top-up off) */
+    ['the card\'s split is not the press\'s (each door tops its ammo up past the card)', 'public.hr_carry_on_plan_of(uuid,integer[])',
+      '  perform set_config(\'hr.depot_share\', (v_g || jsonb_build_object(p_uid::text,', '  perform set_config(\'hr.depot_unused\', (v_g || jsonb_build_object(p_uid::text,', 'RS-DOOR', 'door'],
     ['the record is never read (every ammo line at its data rate, never its own pace)', NEED,
       '  if coalesce(v_used, 0) <= 0 or coalesce(v_over, 0) <= 0 then\n    if p_per_hour', '  if true then\n    if p_per_hour', 'RS-PACE', 'pace'],
     ['the session\'s own pace is never read (an old hunt\'s instead)', NEED,
@@ -669,19 +675,27 @@ async function yardReading(db) {
     await db.query(`update public.hunt_bag set qty_left = 10 where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]);
     const hunt = Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid]));
     await db.query('delete from public.hunt_bag_pending where session_id = $1', [sid]);
-    const door = await one(db, `select public.hr_hunt_depot_topup($1, 0, $2, '[{"item": "cooked_shrimp", "qty": 5}]'::jsonb, null)`, [B, sid]);
+    /* the start's top-up keeps ammo (a door's food and drink are its share since 1197-party-storage-draw.sql): a whetstone wearer's line */
+    await whetstone(db, B);
+    await setStock(db, B, 0, {}, { coarse_whetstone: 500 });
+    const door = await one(db, `select public.hr_hunt_depot_topup($1, 0, $2, '[{"item": "coarse_whetstone", "qty": 1}]'::jsonb, null)`, [B, sid]);
     /* the same session on a training yard, its Storage full again */
-    await setStock(db, B, 0, {}, { cooked_shrimp: 500 });
+    await setStock(db, B, 0, {}, { cooked_shrimp: 500, coarse_whetstone: 500 });
     await db.query('update public.hunt_sessions set hunt_id = $2 where id = $1', [sid, yard]);
     return { hunt, door, yard: Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid])),
-      yardDoor: await one(db, `select public.hr_hunt_depot_topup($1, 0, $2, '[{"item": "cooked_shrimp", "qty": 5}]'::jsonb, null)`, [B, sid]) };
+      yardDoor: await one(db, `select public.hr_hunt_depot_topup($1, 0, $2, '[{"item": "coarse_whetstone", "qty": 1}]'::jsonb, null)`, [B, sid]) };
   });
 }
 const yardRed = (x) => {
-  const five = [{ item: 'cooked_shrimp', qty: 5 }];
-  return x.hunt === 1 && x.yard === 0 && !sameJson(x.door, five) && sameJson(x.yardDoor, five) ? []
-    : [`RS-YARD a hunt topped up ${x.hunt} line(s) at its settle (want 1) and its door read ${JSON.stringify(x.door)} (want more than 5); a training yard ${x.yard} (want 0) and ${JSON.stringify(x.yardDoor)} (want the 5 untouched)`];
+  const one1 = [{ item: 'coarse_whetstone', qty: 1 }];
+  return x.hunt === 1 && x.yard === 0 && !sameJson(x.door, one1) && sameJson(x.yardDoor, one1) ? []
+    : [`RS-YARD a hunt topped up ${x.hunt} line(s) at its settle (want 1) and its door read ${JSON.stringify(x.door)} (want more than 1 whetstone); a training yard ${x.yard} (want 0) and ${JSON.stringify(x.yardDoor)} (want the 1 untouched)`];
 };
+/* A hero wearing a Practice Sword and Coarse Whetstones (RS-AMMO's "stone": the bar's own ammo, which the start's top-up carries). */
+async function whetstone(db, uid) {
+  await db.query(`delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot in ('weapon', 'shield', 'ammo')`, [uid]);
+  await db.query(`insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, 'weapon', 'practice_sword'), ($1, 0, 'ammo', 'coarse_whetstone')`, [uid]);
+}
 
 /* RS-KEY: a settle whose spent lines are all in hand takes no Storage key (the account's own Withdraw, deposit or job never queues behind
    a settle that moves nothing); one with a line under its low mark takes it. Storage is filled after the door, so the door took none. */
@@ -706,15 +720,45 @@ async function keyReading(db) {
 const keyRed = (x) => (x.inHand === 0 && x.took === 0 && x.low === 1 && x.after === 1 ? []
   : [`RS-KEY a settle with its lines in hand topped up ${x.inHand} and took ${x.took} key(s) (want 0 and 0); one with a line low topped up ${x.low} and took ${x.after} (want 1 and 1)`]);
 
-/* RS-DOOR: a door whose Storage Carry on withdrew itself is left alone */
+/* RS-DOOR: a door whose Storage Carry on withdrew itself is left alone: the top-up's own skip (an empty entry), a door no press decided
+   (the control: it tops the same line up), and the real press (hr_carry_on): a whetstone wearer home from a hunt it set out on with 1,
+   500 in Storage; the card asks none (its line came home whole) and the hunt carries exactly what the card said. Ammo, since the door's
+   food and drink are its share (1197-party-storage-draw.sql) */
 async function doorReading(db) {
   return H.inTx(db, async () => {
     await account(db, B, 1);
-    await setStock(db, B, 0, {}, { cooked_shrimp: 500 });
-    return one(db, `select public.hr_hunt_depot_topup($1, 0, null, '[{"item": "cooked_shrimp", "qty": 5}]'::jsonb, '{}'::jsonb)`, [B]);
+    await whetstone(db, B);
+    await setStock(db, B, 0, {}, { coarse_whetstone: 500 });
+    const line = '[{"item": "coarse_whetstone", "qty": 1}]';
+    const direct = await one(db, `select public.hr_hunt_depot_topup($1, 0, null, $2::jsonb, '{}'::jsonb)`, [B, line]);
+    const open = await one(db, `select public.hr_hunt_depot_topup($1, 0, null, $2::jsonb, null)`, [B, line]);
+    await setStock(db, B, 0, { coarse_whetstone: 1 }, { coarse_whetstone: 0 });
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
+    const e = await one(db, `select public.hr_hunt_enter(0, $1, $2::jsonb, public.hr_hunt_active_set($3, 0), null, $4::uuid)`, [HUNT, line, B, idem()]);
+    if (!e || e.ok !== true) throw harness('RS-DOOR enter: ' + JSON.stringify(e));
+    await db.query(`select public.hr_hunt_close(h.id, 'stamina', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [B]);
+    await db.query(`update public.hunt_sessions set entered_at = entered_at - interval '1 hour' where user_id = $1 and ended_at is not null`, [B]);
+    await setStock(db, B, 0, {}, { coarse_whetstone: 500 });
+    const held = Number(await one(db, `select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'coarse_whetstone'), 0)`, [B]));
+    const plan = await one(db, 'select public.hr_carry_on_plan_of($1, array[0])', [B]);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
+    const press = await one(db, 'select public.hr_carry_on(array[0], $1, $2::uuid) - \'envelopes\'', [Number(plan && plan.gold), idem()]);
+    const card = (((plan && plan.heroes) || [])[0] || {}).storage || [];
+    const carried = Number(await one(db, `select coalesce(sum(b.qty_loaded), 0) from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id
+      where h.user_id = $1 and h.ended_at is null and b.item_id = 'coarse_whetstone'`, [B]));
+    return { direct, open, held, card: card.filter((l) => l.item === 'coarse_whetstone').reduce((n, l) => n + Number(l.qty), 0),
+      went: press && press.ok === true && press.went === 1, carried };
   });
 }
-const doorRed = (bag) => (sameJson(bag, [{ item: 'cooked_shrimp', qty: 5 }]) ? [] : [`RS-DOOR a Carry on door was topped up: ${JSON.stringify(bag)}`]);
+const doorRed = (x) => {
+  const one1 = [{ item: 'coarse_whetstone', qty: 1 }];
+  if (!x.went) return ['RS-DOOR harness: the Carry on press did not send the hero'];
+  const out = [];
+  if (!sameJson(x.direct, one1)) out.push(`RS-DOOR a Carry on door was topped up: ${JSON.stringify(x.direct)}`);
+  if (sameJson(x.open, one1)) out.push(`RS-DOOR CONTROL: a door no press decided left its low whetstone line at ${JSON.stringify(x.open)}`);
+  if (x.carried !== x.held + x.card) out.push(`RS-DOOR the Carry on hunt carries ${x.carried} whetstones, the card said its ${x.held} and ${x.card} from Storage`);
+  return out;
+};
 
 if (isMain(import.meta.url) && process.argv.includes('--print')) {
   console.log('  -- ⟦ammo-use⟧\n  select \'' + JSON.stringify(ammoUseRows()) + '\'::jsonb\n  -- ⟦/ammo-use⟧');

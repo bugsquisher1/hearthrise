@@ -307,9 +307,12 @@ export function supplyWords(s, cs, carried) {
     /* Two slots spending the same stock (two spells of one family) say it once. */
     if (p.own && seen.has(p.own.id)) p.own = null;
     else if (p.own) seen.add(p.own.id);
-    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;
-    /* town count = bag + Storage (1195); said apart */
-    if (p.own && p.kind !== 'rune' && !inHunt) p.own.n = Math.max(0, p.own.n - p.own.stored);
+    /* town count = the bag + THIS hero's share of Storage, what its start draws (1195, 1197-party-storage-draw.sql); said apart */
+    if (p.own && p.kind !== 'rune') {
+      const bag = Math.min(p.own.n, (carried.find((r) => r.id === p.own.id) || {}).qty || 0);
+      p.own.stored = inHunt ? stored.get(p.own.id) || 0 : p.own.n - bag;
+      if (!inHunt) p.own.n = bag;
+    }
     if (!p.own && !p.store && !p.off) continue;
     if (!kinds.has(p.kind)) kinds.set(p.kind, []);
     kinds.get(p.kind).push(p);

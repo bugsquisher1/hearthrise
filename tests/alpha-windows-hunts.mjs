@@ -788,7 +788,9 @@ async function checks(overrides, shots, opts) {
         /* AW-27s FOOD ONLY STORAGE HOLDS (QA pass 7: a Cook job's meals land in Storage, a hunt packs the bag, and the line said none left):
            the line says where it is and its Withdraw is ONE hr_bank_move of that stack into this hero's bag, the server's count */
         s.env.hunt_settings = clone(s.env.hunt_settings);
-        s.env.hunt_settings.slots[2].count = 0;
+        /* the server's town count: the bag (0) and this hero's share of Storage (all 40: a lone hero's claim is past it), what its start
+           draws (1195, 1197-party-storage-draw.sql) */
+        s.env.hunt_settings.slots[2].count = 40;
         s.env.inventory = Object.assign({}, s.env.inventory, { cooked_trout: 0 });
         s.env.bank = Object.assign({}, s.env.bank || {}, { cooked_trout: 40 });
         await pushEnvelope(page, s);

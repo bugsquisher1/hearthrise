@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql supabase/migrations/1197-party-storage-draw.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -106,7 +106,7 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, chainFiles } from './schema-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
-import { splitOracle } from './storage-first.mjs';
+import { evenOracle, claimOracle, claimIn } from './party-storage-draw.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
@@ -116,7 +116,7 @@ const ROOT = H.ROOT;
 const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql', '1111-party-home-together.sql', '1120-carry-on-company-home.sql',
   '1127-storage-first.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
-/* CO-CLOSED's Storage: short of what the four heroes' bars want, so the press splits it (1132-storage-share.sql) */
+/* CO-CLOSED's Storage: short of what the four heroes' bars claim, so the press splits it evenly (1132-storage-share.sql, 1197-party-storage-draw.sql) */
 const STOCK = 20;
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();
@@ -147,16 +147,20 @@ const tradeJobOf = async (db, uid, slot) => {
   }
   return null;
 };
-/* What each hero's bar wants from Storage for the hunt Carry on would start (1132's hr_hunt_draw_wants: its stamina, its last hunt's hours
-   limit, what its bag holds), keyed by slot: the split's input, read from the server. */
+/* What Carry on's card asks of Storage for each hero (hr_hunt_draw_wants: since 1197-party-storage-draw.sql the hero's even share, the
+   number its door draws), and each hero's claim inputs (its hunt's worth, the fill mark, its bag: party-storage-draw.mjs claimIn), keyed by
+   slot, read from the server. */
 const wantsAt = async (db, uid, slots) => {
   const out = {};
   for (const s of slots) {
-    out[s] = await one(db, `select public.hr_hunt_draw_wants($1, $2,
-      least(public.hr_stamina_of($1, $2, now()), coalesce((select h.hours_limit from public.hunt_sessions h where h.user_id = $1 and h.slot = $2
-                                                             order by h.entered_at desc, h.id limit 1), 100000)::bigint * 3600000),
+    out[s] = await one(db, `select public.hr_hunt_draw_wants($1, $2, public.hr_stamina_of($1, $2, now()),
       coalesce((select jsonb_object_agg(item_id, least(qty, 100000)) from public.player_inventory where user_id = $1 and slot = $2 and qty > 0), '{}'))`, [uid, s]);
   }
+  return out;
+};
+const claimsAt = async (db, uid, slots, item) => {
+  const out = {};
+  for (const s of slots) out[s] = claimOracle(await claimIn(db, uid, s, item));
   return out;
 };
 
@@ -256,18 +260,21 @@ async function closedArm(db, M) {
     /* time passes with nobody here: the tick settles nothing, the after-hunt sweep starts no hunt */
     await db.query("select public.hr_hunt_after_sweep()").catch(() => null);
     if ((await openOf(db, A)).length) bad.push('CO-CLOSED a hunt started with no press: ' + JSON.stringify(await openOf(db, A)));
-    /* 1132-storage-share.sql (QA pass 16: Carry on gave all 150 of Pellam's Cooked Shrimp to Brannoc): Storage SHORT of the four is split
-       among them by what each one's bar wants, never topped up to each last line in slot order */
+    /* 1132-storage-share.sql (QA pass 16: Carry on gave all 150 of Pellam's Cooked Shrimp to Brannoc) and 1197-party-storage-draw.sql (the
+       12-11 QA: a party start gave Brenna, whose last hunt ate nothing, none of 292): Storage SHORT of the four is split EVENLY among them,
+       each up to its claim, never topped up to each last line in slot order */
     await db.query('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, $3, now()) on conflict (user_id, item_id) do update set qty = excluded.qty', [A, FOOD, STOCK]);
     const wants = await wantsAt(db, A, [0, 1, 2, 3]);
-    const share = splitOracle(wants, { [FOOD]: STOCK });
-    const shareOf = (s) => (share[s] || {})[FOOD] || 0;
+    const claims = await claimsAt(db, A, [0, 1, 2, 3], FOOD);
+    const share = evenOracle(claims, STOCK);
+    const shareOf = (s) => share[s] || 0;
     const p = await plan(db, A);
     const go = (p && p.heroes || []).filter((h) => h.state === 'go');
     const took = (s) => ((p.heroes.find((h) => h.slot === s) || {}).storage || []).reduce((n, l) => n + l.qty, 0);
     if (!p || p.ok !== true || go.length !== 4 || p.go !== 4) bad.push('CO-CLOSED the plan reads ' + JSON.stringify(p));
-    else if ([0, 1, 2, 3].reduce((a, s) => a + ((wants[s] || {})[FOOD] || 0), 0) <= STOCK || [0, 1, 2, 3].some((s) => !((wants[s] || {})[FOOD] > 0))) bad.push('CO-CLOSED CONTROL: the wants ' + JSON.stringify(wants) + ' leave Storage unshort');
-    else if ([0, 1, 2, 3].some((s) => took(s) !== shareOf(s))) bad.push('CO-CLOSED Storage is not split by what each bar wants: ' + JSON.stringify(p.heroes.map((h) => [h.slot, h.storage, h.short])) + ', want ' + JSON.stringify(share));
+    else if ([0, 1, 2, 3].reduce((a, s) => a + claims[s], 0) <= STOCK || [0, 1, 2, 3].some((s) => !(claims[s] > 0))) bad.push('CO-CLOSED CONTROL: the claims ' + JSON.stringify(claims) + ' leave Storage unshort');
+    else if ([0, 1, 2, 3].some((s) => ((wants[s] || {})[FOOD] || 0) !== shareOf(s))) bad.push('CO-CLOSED the card asks ' + JSON.stringify(wants) + ', want each hero\'s even share ' + JSON.stringify(share));
+    else if ([0, 1, 2, 3].some((s) => took(s) !== shareOf(s))) bad.push('CO-CLOSED Storage is not split evenly: ' + JSON.stringify(p.heroes.map((h) => [h.slot, h.storage, h.short])) + ', want ' + JSON.stringify(share));
     /* QA PASS 14 (Brannoc held 22,829 Cooked Shrimp and read "Short: 780"): short is of what the last hunt SPENT (its 20 carried less what
        its close handed back, the hunt_return journal), never of the 20 it carried. Each spent under the 5 it holds: none is short (of the
        20 carried slot 3 read 15). With Storage empty and 1 held, slot 2 is short what it spent less that 1 (of the carried 20 it read 19) */
@@ -1745,11 +1752,15 @@ const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: id
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
-  with: 'public.hr_carry_on_home_with(uuid,integer,uuid)' };
+  with: 'public.hr_carry_on_home_with(uuid,integer,uuid)', wants: 'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)' };
 const MUTANTS = [
-  /* 1132-storage-share.sql: the card promises every hero its whole want of a short Storage (the press then hands it out first come) */
-  { name: 'Storage is planned whole for every hero (not split by want)', arm: 'closed', want: /^CO-CLOSED (Storage is not split|the bags went|Storage kept|the press)/, fn: FN.plan,
-    find: "  v_split := public.hr_hunt_draw_split(p_uid, v_wants, '{}'::jsonb);", replace: '  v_split := v_wants;' },
+  /* 1197-party-storage-draw.sql: the card asks each hero's even share of Storage (hr_hunt_draw_wants), the number its door would draw.
+     (1132's "Storage is planned whole for every hero", the card's split planted away, plants nothing since 1197: the asks are shares that
+     already fit Storage. The even split's own mutants are tests/party-storage-draw.mjs PD-CARRY's, over claims that differ; CO-CLOSED's
+     four claim alike, so any fair split reads the same here.) */
+  { name: 'the card asks no share of Storage for the bar\'s food (Storage first gone from Carry on)', arm: 'closed',
+    want: /^CO-CLOSED (the card asks|Storage is not split|the bags went|Storage kept|\d+ withdraw)/, fn: FN.wants,
+    find: '  return public.hr_hunt_draw_share(p_uid, p_slot, null);', replace: "  return '{}'::jsonb;" },
   { name: 'no Storage first: the bag goes as it is', arm: 'closed', want: /^CO-CLOSED (the bags went|Storage kept|\d+ withdraw)/, fn: FN.press,
     find: "        if public.hr_bank_move_stack(v_uid, v_slot, v_x->>'item', (v_x->>'qty')::bigint, 'withdraw', v_cap) is null then", replace: '        if false then' },
   { name: 'the party goes where the hero last was, not where its party is', arm: 'closed', want: /^CO-CLOSED/, fn: FN.plan,

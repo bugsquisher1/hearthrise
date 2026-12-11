@@ -273,13 +273,15 @@ export function heroHolds(inst, hero, x, y) {
  * ring took the nearest free slot by straight line, the Melee hero chasing it took the tile beside it, which was that slot, and arrived
  * first. The monster turned to the slot the hero had just left, the hero followed it there, and the two traded those two tiles for
  * minutes without a blow (the fixture hall's named add, 53,20 and 52,21). Two monsters sent to one slot traded the same way.
+ * A monster's walk never binds the hero it comes for: its slot is a tile beside him and moves when he does (a tank planting on open
+ * ground steps onto the tiles his own pack walks to, roles.mjs tank-plants-on-open-ground).
  */
-const boundFor = (v) => (v.goal && v.path.length ? v.goal : null);
-/** Is (x, y) the tile another living unit (`u` aside), hero or monster, is walking to? */
+const boundFor = (v, u) => (v.goal && v.path.length && !(isMonster(v) && v.target === u.id) ? v.goal : null);
+/** Is (x, y) the tile another living unit (`u` aside), hero or monster, is walking to, as a claim on `u`? */
 export function walkedTo(inst, u, x, y) {
   for (const v of inst.world.units) {
     if (v === u || !v.alive) continue;
-    const b = boundFor(v);
+    const b = boundFor(v, u);
     if (b && b[0] === x && b[1] === y) return true;
   }
   return false;
@@ -292,7 +294,7 @@ const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(ins
    (lane/r-engine-profile: a tenth of a party's engine time). Nothing a search asks moves a spot or a unit, so the answer is taken's. */
 function claimsOf(inst, hero) {
   const out = [];
-  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v)) out.push(boundFor(v));
+  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v, hero)) out.push(v.goal);
   for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v) && v.spot) out.push(v.spot);
   for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));
   return out;

@@ -76,6 +76,9 @@ const OPEN_CASES = Object.freeze([
   ['mill_cellar', 1, [4, 4], 'the cellar\'s north-west corner', 4],
   ['millrace_sewer', 2, [33, 24], 'the channel room\'s corner pocket (six walls)', 3],
   ['coppercap_warrens', 3, [55, 36], 'the Coal Gallery\'s south-east corner (five walls)', 3],
+  /* lane/ring-dance: with one claim a tile the slime room's pull no longer walks him past better ground, so "he steps to the best tile in
+     reach even when it is worse than his own" is read here (it walks him out to room 51 and a box of 2) */
+  ['millrace_sewer', 2, [26, 32], 'the channel room, engaged by its wall (room 51)', 6],
 ]);
 
 const cases = {
@@ -527,11 +530,13 @@ const mutants = [
   { name: 'a hero may stop on the tile a monster walks to (the ring dance)', case: 'one-claim-a-tile',
     edits: [['src/core/hunt/movement.js', ' || heroHolds(inst, hero, x, y) || walkedTo(inst, hero, x, y);', ' || heroHolds(inst, hero, x, y);']] },
   { name: 'a tile search lists the tile a monster walks to', case: 'one-claim-a-tile',
-    edits: [['src/core/hunt/movement.js', '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v)) out.push(boundFor(v));\n', '']] },
+    edits: [['src/core/hunt/movement.js', '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v, hero)) out.push(v.goal);\n', '']] },
   { name: 'a monster takes the slot another unit walks to', case: 'one-claim-a-tile',
     edits: [[R, '      if ((o.mon && o.mon !== m) || o.heroes || walkedTo(inst, m, x, y)) continue;', '      if ((o.mon && o.mon !== m) || o.heroes) continue;']] },
   { name: 'a claim is a hero\'s only: a monster\'s walk claims nothing', case: 'one-claim-a-tile',
-    edits: [['src/core/hunt/movement.js', '    if (v === u || !v.alive) continue;\n    const b = boundFor(v);', '    if (v === u || !v.alive || v.side === \'mon\') continue;\n    const b = boundFor(v);']] },
+    edits: [['src/core/hunt/movement.js', '    if (v === u || !v.alive) continue;\n    const b = boundFor(v, u);', '    if (v === u || !v.alive || v.side === \'mon\') continue;\n    const b = boundFor(v, u);']] },
+  { name: 'a monster\'s walk binds the hero it comes for (the tank cannot plant)', case: 'tank-plants-on-open-ground',
+    edits: [['src/core/hunt/movement.js', ' && !(isMonster(v) && v.target === u.id) ? v.goal : null);', ' ? v.goal : null);']] },
   { name: 'a queued monster takes the queue tile another walks to', case: 'one-claim-a-tile',
     edits: [[R, '      return (o.mon && o.mon !== m) || o.heroes > 0 || walkedTo(inst, m, x, y) || !inArea(inst, m.pocket, x, y);', '      return (o.mon && o.mon !== m) || o.heroes > 0 || !inArea(inst, m.pocket, x, y);']] },
   { name: 'no Melee does not change chase', case: 'defaults-per-role', edits: [[R, '    chase: HUNT_ROLES[role].melee ? d.chase : (noMelee ? false : d.chase),', '    chase: d.chase,']] },

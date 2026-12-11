@@ -179,11 +179,11 @@ const cases = {
 
 const MUTANTS = [
   { name: 'the old engine: no walk claims a tile', cases: ['hall-viewed', 'hall-closed', 'every-ground'],
-    edits: [[MV, '    const b = boundFor(v);\n    if (b && b[0] === x && b[1] === y) return true;', '    const b = null;\n    if (b && b[0] === x && b[1] === y) return true;'],
-      [MV, '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v)) out.push(boundFor(v));\n', '']] },
+    edits: [[MV, '    const b = boundFor(v, u);\n    if (b && b[0] === x && b[1] === y) return true;', '    const b = null;\n    if (b && b[0] === x && b[1] === y) return true;'],
+      [MV, '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v, hero)) out.push(v.goal);\n', '']] },
   { name: 'a hero may stop on the tile a monster walks to (the hall\'s dance)', cases: ['hall-viewed', 'hall-closed'],
     edits: [[MV, ' || heroHolds(inst, hero, x, y) || walkedTo(inst, hero, x, y);', ' || heroHolds(inst, hero, x, y);'],
-      [MV, '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v)) out.push(boundFor(v));\n', '']] },
+      [MV, '  for (const v of inst.world.units) if (v.alive && isMonster(v) && boundFor(v, hero)) out.push(v.goal);\n', '']] },
 ];
 
 const R = makeReport('hunt-core/ring-dance');

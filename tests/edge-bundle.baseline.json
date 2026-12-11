@@ -1013,6 +1013,11 @@
         "bytes": 3766132,
         "on": "2026-12-11",
         "why": "lane/ring-dance: one claim a tile (movement.js walkedTo, claimsOf lists monsters' goals; roles.js ring slot and queue, shooters.js tile skip a tile another walker is bound for), so no two walkers trade one tile; +1642 B with its rule comment"
+      },
+      {
+        "bytes": 3766424,
+        "on": "2026-12-11",
+        "why": "lane/ring-dance: a monster's walk never binds the hero it comes for (movement.js boundFor), so a tank plants on open ground among his own pack's slots (roles.mjs tank-plants-on-open-ground); +292 B"
       }
     ]
   }

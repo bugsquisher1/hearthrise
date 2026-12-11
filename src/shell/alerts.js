@@ -332,7 +332,7 @@ export function createAlertCenter(account, opts) {
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
-    const fadeMs = /** @type {{ fadeMs?: number }} */ (kind).fadeMs;
+    const fadeMs = kind.fadeMs;
     if (fadeMs) {
       const key = alerts[0].key;
       const fade = /** @type {any} */ (setTimeout(() => { const i = alerts.findIndex((a) => a.key === key); if (i >= 0) { alerts.splice(i, 1); changed(); } }, fadeMs));

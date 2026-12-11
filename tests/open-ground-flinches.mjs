@@ -11,7 +11,7 @@
 // facings named in OWED with the reason no kept roll exists yet. OWED only shrinks.
 //
 //   node tests/open-ground-flinches.mjs             exit 1 on a facing missing and not owed, or an owed facing now drawn (stale)
-//   node tests/open-ground-flinches.mjs --selftest  drops a drawn facing from a real sidecar and requires the rule to name it
+//   node tests/open-ground-flinches.mjs --selftest  drops a drawn facing from a real sidecar and owes a drawn one; each rule must name it
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -26,7 +26,6 @@ export const OWED = Object.freeze({
   'rat:n': 'the engine\'s 1 px recoil by design (hunt-scene SC-15)',
   'rat:ne': 'kept off so north has no flinch within one step (tests/hunt-clips HC-1/HC-2 pin the recoil on the rat)',
   'rat:nw': 'kept off so north has no flinch within one step (tests/hunt-clips HC-1/HC-2 pin the recoil on the rat)',
-  'kobold_tosher:ne': 'seven rolls, every one raised or swung the spear (gen-2026-12-09 b1, rr1, rr2)',
 });
 
 export function sidecars() {
@@ -49,16 +48,16 @@ export async function bodies() {
   return [...out];
 }
 
-/** The findings for these bodies, reading each sidecar through `read` (the selftest plants a defect there). */
-export function check(ids, idx, read = (p) => JSON.parse(readFileSync(p, 'utf8'))) {
+/** The findings for these bodies, reading each sidecar through `read` against the `owed` table (the selftest plants a defect in either). */
+export function check(ids, idx, read = (p) => JSON.parse(readFileSync(p, 'utf8')), owed = OWED) {
   const bad = [];
   for (const id of ids) {
     if (!idx[id]) { bad.push(`${id}: no sidecar in art/world`); continue; }
     const hit = read(idx[id]).anims.find((a) => a.name === 'hit');
     for (const f of ALL8) {
-      const drawn = !!(hit && hit.dirs[f]), owed = Object.prototype.hasOwnProperty.call(OWED, `${id}:${f}`);
-      if (!drawn && !owed) bad.push(`${id}: no flinch facing ${f}`);
-      if (drawn && owed) bad.push(`${id}: stale OWED entry ${f} (now drawn: delete it)`);
+      const drawn = !!(hit && hit.dirs[f]), isOwed = Object.prototype.hasOwnProperty.call(owed, `${id}:${f}`);
+      if (!drawn && !isOwed) bad.push(`${id}: no flinch facing ${f}`);
+      if (drawn && isOwed) bad.push(`${id}: stale OWED entry ${f} (now drawn: delete it)`);
     }
   }
   return bad;
@@ -70,8 +69,9 @@ async function main(argv) {
     const victim = 'grayjaw';
     const bad = check(ids, idx, (p) => { const j = JSON.parse(readFileSync(p, 'utf8')); if (p === idx[victim]) delete j.anims.find((a) => a.name === 'hit').dirs.ne; return j; });
     const ok = bad.some((l) => l === `${victim}: no flinch facing ne`);
-    const stale = check(['kobold_tosher'], idx, (p) => { const j = JSON.parse(readFileSync(p, 'utf8')); j.anims.find((a) => a.name === 'hit').dirs.ne = 5; return j; });
-    const ok2 = stale.some((l) => l.includes('stale OWED entry ne'));
+    /* the stale half owes a facing the sheet draws, so it outlives every real OWED entry (OWED only shrinks) */
+    const stale = check([victim], idx, undefined, { ...OWED, [`${victim}:ne`]: 'planted' });
+    const ok2 = stale.includes(`${victim}: stale OWED entry ne (now drawn: delete it)`);
     console.log(ok && ok2 ? 'open-ground-flinches --selftest: both planted defects caught' : 'open-ground-flinches --selftest: RED, a planted defect passed');
     return ok && ok2 ? 0 : 1;
   }

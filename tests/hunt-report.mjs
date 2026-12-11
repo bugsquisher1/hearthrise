@@ -36,7 +36,8 @@
 //                health"), through the residue; a seat whose share rounds to nothing is no row ("Maelis 0%"); a count over a thousand has
 //                its comma ("used 6,573 times"). QA-LATE-1211 d: a party's card names the hero on its own lowest health ("Bran's lowest
 //                health 44%", "Bran took no damage") and the party on the falls ("Party fell back 2 times (last Yeva at 28%, ...)"), the
-//                end card handing its report the name exactly when its party table stands; a hero alone keeps the bare words
+//                card naming its hero when its party table stands or its own report hurt two seats or more (a live card, no table, too);
+//                a hero alone keeps the bare words
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -331,9 +332,17 @@ const ARMS = {
     if (calm[1] !== 'Bran took no damage' || !calm.some((l) => / · Party never fell back$/.test(l))) out.push('a party\'s quiet card reads ' + JSON.stringify(calm.slice(0, 4)));
     if (solo[1] !== 'Lowest health 44% (Giant Rat)' || !solo.some((l) => / · Fell back 2 times \(last Yeva at 28%, Giant Rat\)$/.test(l))) out.push('a hero alone reads ' + JSON.stringify(solo.slice(0, 4)));
     if (party.concat(calm).some(unplain)) out.push('a scoped line is not a label: ' + JSON.stringify(party.concat(calm).filter(unplain)));
-    /* ...and the end card hands its report the hero's name exactly when its party table stands (two heroes or more) */
+    /* ...the scope is the hero's name on a party's card: the window's party table standing (an ended card), or the report's own seats (the
+       2026-12-11 render: a LIVE party card, no table, read "Lowest health 21%" over "Fell back 9 times (last Brask at 16%)" and "Party healing") */
+    const scope = [X.W.scopeOf(kept, 'Bran'), X.W.scopeOf(hurt, 'Bran'), X.W.scopeOf(hurt, 'Bran', true), X.W.scopeOf(kept, ''), X.W.scopeOf(null, 'Bran')];
+    if (JSON.stringify(scope) !== JSON.stringify(['Bran', '', 'Bran', '', ''])) out.push('the card\'s scope reads ' + JSON.stringify(scope) + ', want a party\'s report (two seats hurt) or table named, a hero alone not');
+    const live = said(kept, X.W.scopeOf(kept, 'Bran'));
+    if (live[1] !== "Bran's lowest health 90% (Giant Rat)") out.push('a live party card reads ' + JSON.stringify(live.slice(0, 2)));
+    /* ...and the card hands its report the hero's name and whether its party table stands */
     const win = readFileSync(join(X.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
-    if (!win.includes("x.report) || null, crew.length > 1 ? nameOf(cs) || '' : '');") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt));')) out.push('the end card does not name its hero on a party\'s report');
+    if (!win.includes("x.report) || null, nameOf(cs) || '', crew.length > 1);") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt));')) out.push('the end card does not name its hero on a party\'s report');
+    const blocks = readFileSync(join(X.ROOT, 'src/shell/hunt-report.js'), 'utf8');
+    if (!blocks.includes('cur ? cur.xpH : null, cur, scopeOf(r, name, party))')) out.push('the report block does not scope its risk lines by scopeOf');
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -410,7 +419,11 @@ const MUTANTS = [
   ['a party\'s card names no hero on its lowest health', 'HR-PARTY', 'src/shell/hunt-report.js', '  out.push({ text: who ? (low ?', '  out.push({ text: false ? (low ?'],
   ['a party\'s falls read as one hero\'s', 'HR-PARTY', 'src/shell/hunt-report.js', 'const cause = causeLine(r.depth, !!who);', 'const cause = causeLine(r.depth);'],
   ['the party\'s fall words never picked', 'HR-PARTY', 'src/shell/hunt-report.js', " + (party ? '_party' : '')];", '];'],
-  ['the end card hands its report no name', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, crew.length > 1 ? nameOf(cs) || '' : '');", "x.report) || null, '');"],
+  ['the end card hands its report no name', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, '', crew.length > 1);"],
+  ['the end card never says its party table stands', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, nameOf(cs) || '', false);"],
+  ['a live party card names no scope (its report\'s seats unread)', 'HR-PARTY', 'src/shell/hunt-report.js', '(party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1))', '(party)'],
+  ['a hero alone\'s card is named too', 'HR-PARTY', 'src/shell/hunt-report.js', 'return name && (party ||', 'return name && (true ||'],
+  ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, scopeOf(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

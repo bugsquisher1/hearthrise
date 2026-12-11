@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/shell/widget-stack.js src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/shell/widget-stack.js src/shell/time-offer-card.js src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs detailsSheet wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs detailsSheet offerPrice wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -182,6 +182,8 @@
 //   PH-49 DETAILS SHOWS NUMBERS (fast-forward QA 2026-12-11 at 750x342: the Totals head over one row or none): open, the Totals head and whole rows
 //         inside the panel's frame (844x390 3, a party 2); where the room under the hunt bar is short (667x375 5 rows, 750x342 3) it stands as a
 //         sheet from the bar's top beside it, the bar's Details, Summary and Leave pressable on one line off the Party panel, the session clock in the sheet
+//   PH-50 "EXTRA HUNTING TIME" SAYS ITS PRICE (fast-forward QA 2026-12-11 at 750x342: the price sat in the card's 46 px scroll box): the server's
+//         block price line whole on screen, cut by no box that clips it, and every answer pressable (750x342 in town and hunting, 667x375, 844x390 hunting)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -2125,6 +2127,41 @@ async function keylessScreen(page, tag, touch, fails) {
   await keys('a search of Settings (' + found + ' rows)');
 }
 
+/* ── PH-50 ── "Extra hunting time" says its price (fast-forward QA 2026-12-11, 750x342: the block's price stood in the card's 46 px scroll box,
+   under the offer's sentence). The server's offer and its block quote (src/session/time-sections.js timeOfferOf, item-sections.js huntBlockOf). */
+const OFFER_PRICE = 12345;
+const offerOn = (env) => { env.time_blocks = Object.assign({}, env.time_blocks, { offer: { kind: 'hunt', choices: [1, 2], threshold: 9000 },
+  hunt: { available: true, bought: 0, per_day: 2, block_ms: 7200000, price: OFFER_PRICE } }); };
+async function offerPrice(page, tag, fails) {
+  const price = OFFER_PRICE.toLocaleString('en-US') + ' gp';
+  if (!(await wait(page, (p) => Array.from(document.querySelectorAll('.hs-pointer.is-offer')).some((e) => e.getClientRects().length && e.textContent.includes(p)), price, 6000))) {
+    fails.push('PH-50 [' + tag + '] CONTROL: no "Extra hunting time" card with the server\'s price'); return;
+  }
+  await page.waitForTimeout(300);
+  const o = await page.evaluate((p) => {
+    const card = Array.from(document.querySelectorAll('.hs-pointer.is-offer')).find((e) => e.getClientRects().length && e.textContent.includes(p));
+    /* the innermost element that holds the price: its whole box shows, inside every box that clips it, at the scroll it opens with */
+    const line = Array.from(card.querySelectorAll('*')).filter((e) => e.textContent.includes(p)).pop();
+    const q = window.__r(line);
+    let cut = '';
+    for (let a = line.parentElement; a && a !== document.documentElement && !cut; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const r = a.getBoundingClientRect(), top = r.top + a.clientTop, left = r.left + a.clientLeft;
+      if (q.top < top - 0.5 || q.bottom > top + a.clientHeight + 0.5 || q.left < left - 0.5 || q.right > left + a.clientWidth + 0.5) cut = (a.className || a.tagName) + ' (' + Math.round(a.clientHeight) + ' px tall)';
+    }
+    const answers = Array.from(card.querySelectorAll('[data-hs-act="time-offer"]')).filter((b) => !(window.__onScreen(window.__r(b)) && window.__hits(b))).map((b) => b.textContent);
+    /* and nothing else of the card's lies on it: its words' box or an answer */
+    const over = (r) => r.width && r.height && r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5;
+    const lies = Array.from(card.querySelectorAll('.hs-coach-text, [data-hs-act="time-offer"]')).filter((e) => !e.contains(line) && over(e.getBoundingClientRect())).map((e) => e.className || e.tagName);
+    return { cut, on: window.__onScreen(q), answers, lies };
+  }, price);
+  if (!o.on) fails.push('PH-50 [' + tag + '] the block\'s price line is off the screen');
+  if (o.cut) fails.push('PH-50 [' + tag + '] the block\'s price line is cut by ' + o.cut);
+  if (o.answers.length) fails.push('PH-50 [' + tag + '] the card\'s answers cannot be pressed: ' + o.answers.join(', '));
+  if (o.lies.length) fails.push('PH-50 [' + tag + '] the block\'s price line lies under ' + o.lies.join(', '));
+}
+
 /* ── PH-44 ── The bag in a hunt: a picked piece's why in view beside its off Equip, on the line pinned to the sheet's foot. */
 async function huntBag(page, tag, fails) {
   if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-44 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
@@ -2749,6 +2786,14 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await placeholdersInTown(o.page, tag, fails);
       await done(o, tag);
     }
+    for (const [vp, where] of run('offer') ? [[{ width: 750, height: 342 }, ALPHA], [{ width: 750, height: 342 }, HUNT], [{ width: 667, height: 375 }, ALPHA], [{ width: 844, height: 390 }, HUNT]] : []) { // PH-50
+      const tag = tagOf(vp) + (where === HUNT ? ' hunt' : ' town');
+      const o = await open(vp, where, (env) => { offerOn(env); if (where === ALPHA) townOnly(env); });
+      if (!o.up) { fails.push('PH-50 [' + tag + '] the page did not mount'); await o.ctx.close(); continue; }
+      await offerPrice(o.page, tag, fails);
+      await shot(o.page, 'offer-' + tag.replace(' ', '-'));
+      await done(o, tag);
+    }
     for (const vp of run('huntbag') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-44
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, (env) => { env.inventory = Object.assign({}, ALPHA.inventory); for (const id of MATERIALS) env.inventory[id] = 3; });   // a long bag: the picked line pins
@@ -3045,7 +3090,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'], 'PH-50': ['offer'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -3287,6 +3332,9 @@ const MUTANTS = [
   ['PH-49 the hunt bar stays under the sheet', 'src/shell/widget-stack.js', '    if (!on) return;\n    const b = worldHud', '    return;\n    const b = worldHud'],
   ['PH-49 the Party panel does not wait', 'src/styles/hunt.css', '  .app:has(.hs-widget.is-sheet) .hs-widget.is-party { display: none; }\n', ''],
   ['PH-49 the session clock goes with the bar\'s', 'src/styles/hunt.css', '  .hs-widget.is-sheet .ha-analyzer .ha-clocks > span:first-child { display: inline; }\n', ''],
+  ['PH-50 the price rides in the words\' scroll box', 'src/shell/time-offer-card.js', "+ '<span class=\"hs-coach-text\">' + esc(t(works ? 'coach.offer_works' : 'coach.offer'))", "+ '<span class=\"hs-coach-text\">' + esc(t(works ? 'coach.offer_works' : 'coach.offer')) + (block ? '<small class=\"hs-coach-sub\">' + esc(block) + '</small>' : '')"],
+  ['PH-50 the words stand their own height over the price', 'src/styles/shell.css', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; align-self: stretch; }', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; }'],
+  ['PH-50 the price shares the words\' row', 'src/styles/shell.css', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 2 / 1 / 3 / -1;', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 3 / 1 / 4 / -1;'],
 ];
 
 async function main() {

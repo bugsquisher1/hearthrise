@@ -486,21 +486,17 @@ export function createCanvasBackend(o) {
       for (const l of lines) ctx.fillText(l.text, x, l.y);
     }
     ctx.globalAlpha = 1;
-    /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate, so
-       a number never prints on a name (lane/hunt-polish 12-06: the hero's damage, food and ability words sat on "Ovlap") */
+    /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
     aims(list, at, nameTop);
-    /* Two floats never print over each other (core/plates.js stackFloats): each is measured where it would stand, a heavy one at the
-       size its pop reaches (so nothing over it twitches as the pop comes and goes), and one a newer one would touch rises clear of it.
-       Nor over any name (qa-late-1211 a: a blow over a monster beside Hollis printed on "Hollis"): every laid plate stands first, its
-       top 2 px higher, the gap a float keeps over its own unit's name. No more stand than the budget (budgetFloats, ART_DIRECTION 11:
-       3 over a unit, 8 on screen), the latest kept. */
+    /* A float never prints over another or a name (core/plates.js stackFloats): each is measured where it would stand, a heavy one at
+       its pop's size, every laid plate standing first 2 px higher; one that would touch rises clear. budgetFloats (ART_DIRECTION 11):
+       3 over a unit, 8 on screen, the latest kept. */
     const floats = budgetFloats(list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
-      /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, larger, popping larger still and back in its first popMs.
-         In the type: the big figures, a whole type px or more larger while the pop is past its half (never a fractional scale);
-         a number in the bold figures; words in the plate letters; a text no face covers in the web face, 1.35x. */
+      /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, the big figures, a whole type px or more larger past its pop's
+         half (never a fractional scale); else the bold figures or plate letters; a text no face covers in the web face, 1.35x. */
       const pop = f.heavy && Number.isFinite(f.age) && f.age < HIT_WEIGHT.popMs ? 1 + (HIT_WEIGHT.pop - 1) * Math.sin((Math.PI * f.age) / HIT_WEIGHT.popMs) : 1;
       const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));
       const [x, y] = at(f.x, f.y);
@@ -572,8 +568,7 @@ export function createCanvasBackend(o) {
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     const hunt = map.kind === 'hunt' && !state.qaFrame;
     const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {});
-    /* a phone keeps its hunt's monsters in view (camera.js fightFit): its World between the panels is under four tiles tall, so a hero
-       standing back (a healer at Distance 5) and its fight do not both fit round the hero; a desktop's World holds them both */
+    /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
         foes: hunt && phoneMq() ? state.foes : null, from: camFrom, sinceMs: t0 - insetSince });

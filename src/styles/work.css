@@ -69,7 +69,7 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* THE JOBS BOARD IN A SHEET: the categories a strip over the list, the list the one scroller, the picked job's card at the sheet's foot */
   .hs-win .hw-trade, .hs-win .hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on), .hs-win .hw-pane[data-pane="jobs"].is-on, .hs-win .hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 1 1 auto; }
-  .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 6px 0; }
+  .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 3px 0; }
   /* the card under the categories, the list under it: an answer under the window shortens the list, never moves Start (QR-START) */
   .hs-win .hw-jobs-side { order: 1; }
   .hs-win .hw-jobs-listcol { order: 2; }
@@ -80,15 +80,24 @@
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
   .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
   .hs-win .hw-jpick { min-height: 40px; }
-  /* the running job's line stays one line, so a Start or Stop moves no row (QR-START) */
-  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }
+  /* THE LIST'S ROOM (QA phone pass 2026-12-11: the list showed 20 px at 667x375 and 35 at 844x390, never one whole job). The running job's
+     line keeps one height, its presses' 40 px and a thin pad, so a Start or Stop moves no row (QR-START); the why is its second line while
+     no job runs, inside its room, so the why's words coming and going move no row either. While a job runs its line says it on two lines
+     beside its Stop, and the why waits (an off Start's press still says why on the window's line, PH-42) */
+  .hs-win .hw-trade-list > .hw-tabs { margin-bottom: 2px; }
+  .hs-win .hw-jobs > .hw-jobs-now { height: 44px; box-sizing: border-box; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }
+  .hs-win .hw-jobs > .hw-jobs-why { position: absolute; top: 23px; left: 0; right: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hs-win .hw-jobs { position: relative; }
+  .hs-win .hw-jobs > .hw-jobs-now:not(.is-on) { align-items: flex-start; }
+  .hs-win .hw-jobs:has(> .hw-jobs-now.is-on) > .hw-jobs-why { visibility: hidden; }
+  .hs-win .hw-jobs-now.is-on > .hw-burying-q { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 18px; }
   /* a spent day: the bought work's question takes the sheet, the list (nothing starts) gives its room */
   .hs-win .hw-jobs.is-spent :is(.hw-jobs-listcol, .hw-jobs-cats, .hw-job-quote, .hw-job-inputs) { display: none; }
   .hs-win .hw-jobs.is-spent .hw-jobs-side { overflow-y: auto; min-height: 0; }
   .hs-win .hw-jobs.is-spent .hw-jobs-board { grid-template-rows: minmax(0, 1fr); }
   .hs-win .hw-jobs-cat.hw-cat { padding: 0 6px; }
   .hs-win .hw-jobs-cats > .hw-work-company, .hs-win .hw-jobs-detail .hw-work-lv { display: none; }
-  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 0 0 6px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
+  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 0 0 4px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-ico { display: none; }
   .hs-win .hw-jobs-detail .hw-job-name { font-size: var(--t-small); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 0; }

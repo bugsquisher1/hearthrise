@@ -21,8 +21,8 @@ export const WORK_TEXT = Object.freeze({
   day_done: 'No town work left today · Resets 00:00 UTC',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
-  block_quote: '+{hours} today for {price} · Blocks today: {n}\u00a0of\u00a0{max} · Price rises per block',
-  block_quote_short: '+{hours} today for {price} · Need {short} more · Blocks today: {n}\u00a0of\u00a0{max}',
+  block_quote: '+{hours} today for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',
+  block_quote_short: '+{hours} today for {price} · Need {short} more · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max}',
   block_used: 'All {max} work blocks bought today · Resets 00:00 UTC',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */

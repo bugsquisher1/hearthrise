@@ -4290,3 +4290,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
   instead of the fixed sleep, then run the CLIPPED read.
 - **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
+- **2026-12-11 art-director (lane/visual-type): tower-window TW-12 "CONTROL: no end card" went red once in the guards-for pool at 100% CPU, exit 0 alone.** P3,
+  owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
+  returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
+  CONTROL line, or wait on the button as long as the rest of the file waits (8 s).

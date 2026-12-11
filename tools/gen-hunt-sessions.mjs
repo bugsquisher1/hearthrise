@@ -207,7 +207,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    fuels in the loot's vendor values land in ONE forward file, the same full replace, applied after
    2027-01-31-items-catalogue.generated.sql (hr_items first) and before 2027-01-31-inner-flame.sql. */
 /* THE OLD INNER FLAME'S REGEN, RETIRED (lane/cloud-company-flame; 02-architecture.md 2b, 21 section 1.8 step 5): 1155-retire-old-flame-regen.sql
-   retired its one reader and deleted hr_hunt_limits' two flame_regen_* rows; 1198-defense-yard-hunt-sessions-catalogue, the first forward
+   retired its one reader and deleted hr_hunt_limits' two flame_regen_* rows; 1200-defense-yard-hunt-sessions-catalogue, the first forward
    catalogue after it, writes them no more (lane/d-skill-dials 2026-12-10: still emitting them, it brought them back, and the restore census
    read 49 limit rows for 47). */
 /* THE LEVEL CURVE'S OWN ROWS (lane/b-level-curve, 2026-10-27): the Level curve leaves hr_hunt_limits (level_quartic /
@@ -429,9 +429,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    cut into the alone rule): 1138 is APPLIED history and this forward file carries it whole. Only hr_hunt_abilities moves: undertow leaves (a slot
    naming it is refused by hr_hunt_slot_check, so a stored bar reads without it: 1150-undertow-cut.sql proves it). Green Sickness's alone rule
    (abilities.js aloneHitPm) is the engine's alone and no column here. EDGE: the hr-accrue carrying the same src/core and src/data after 1150. */
-/* 1198-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18): 1148 carried whole. Only
-   hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1199-defense-yard-rate.sql reads it. */
-export const OUT_NAME = '1198-defense-yard-hunt-sessions-catalogue.generated.sql';
+/* 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18): 1148 carried whole. Only
+   hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1201-defense-yard-rate.sql reads it. */
+export const OUT_NAME = '1200-defense-yard-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -690,7 +690,7 @@ export function catalogueRows(src = {}) {
        One source; tests/core-curves.mjs pins the SQL twins to src/core/xp.js and
        src/core/vitals.js. The Level curve has its own rows (hr_level_curve,
        tools/gen-level-curve.mjs) since lane/b-level-curve. The old geometric curve's skill_base and skill_growth_permille left with
-       1198 (the first forward catalogue after the old Inner Flame skill retired; hr_skill_level reads its own tables since 1069). */
+       1200 (the first forward catalogue after the old Inner Flame skill retired; hr_skill_level reads its own tables since 1069). */
     hp_base: VITALS.hpBase, hp_per_level: VITALS.hpPerLevel, mana_base: VITALS.manaBase, mana_per_level: VITALS.manaPerLevel,
     heavy_hp_permille: VITALS.heavyHpPermille, light_mana_permille: VITALS.lightManaPermille, armour_slots: ARMOUR_SLOTS.length,
     in_fight_regen_permille_s: VITALS.inFightRegenPermillePerS,
@@ -1229,7 +1229,7 @@ export function render(src) {
 --   ${r.training.grounds.find((t) => t.skill === 'defense').xpPerHour}). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
 --   flame_regen_k (1155-retire-old-flame-regen.sql deleted them with their one reader), skill_base and skill_growth_permille (the old
 --   geometric curve, read by nothing since 1069). No ground, spawn, kill bound, bid, end reason or world shape moves. ORDER: the sequence in its name,
---   right before 1199-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1199.
+--   right before 1201-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1201.
 -- CARRIED FROM 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
 --   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end
@@ -1902,7 +1902,7 @@ create table if not exists public.hr_training_grounds (
 -- THE PAY IS THE TIME (Tyler 2026-11-14): the per-skill share of a blow is gone (2027-04-23-training-gear.sql restates the bodies that read it).
 alter table public.hr_training_grounds drop column if exists xp_permille;
 -- EACH GROUND'S RATE (lane/d-skill-dials, the game designer, 2026-12-10): the skill XP an hour of settled time pays there, the rules' rate x the
--- skill's share (training.js TRAINING_RATE_PM: Defense 15%). Read by the window's bound, the quotes and the panel (1199-defense-yard-rate.sql).
+-- skill's share (training.js TRAINING_RATE_PM: Defense 15%). Read by the window's bound, the quotes and the panel (1201-defense-yard-rate.sql).
 alter table public.hr_training_grounds add column if not exists xp_per_hour int check (xp_per_hour between 1 and 1000000);
 -- THE TRAINING ITEMS (training.js TRAINING_GEAR): each item's skill, its hours (ms), whether it is the Crowns store's bound copy, and the Arms
 -- Master's gold price (null for a bound row: no gold door sells it). The items themselves are hr_items rows (tools/gen-catalogues.mjs).

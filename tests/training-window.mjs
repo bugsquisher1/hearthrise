@@ -20,7 +20,7 @@
 //   TR-5  SIZES: no text under 12 px, nothing off the screen, desktop 1440x900 and the 922x423 sheet
 //   TR-6  THE RATE AND THE ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14), labels with the server's numbers: the quote reads the
 //         server's XP/h (200% while the item time runs), the item box the hours left, the sealed one held and the Arms Master's rows;
-//         each skill's quote is its own rate and says itself whether it is the item's (1199-defense-yard-rate.sql: Defense 15%, so
+//         each skill's quote is its own rate and says itself whether it is the item's (1201-defense-yard-rate.sql: Defense 15%, so
 //         9,000 Defense XP/h on its item reads "at 200%" and the weapon skill's plain 30,000 beside it does not);
 //         Buy sends ONE hr_training_gear_buy naming the slot, the item, the price SEEN and a key; the switch ONE
 //         hr_training_gear_switch; Open's refusal (hours still left) reads in words; under Level 10, Start is off with the Level; the
@@ -67,7 +67,7 @@ const SECTION = (o) => Object.assign({ skills: ['melee', 'ranged', 'magic', 'def
 const WORD = { melee: 'sword', ranged: 'bow', magic: 'wand', defense: 'shield' };
 const GEAR = (o) => Object.assign({
   rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 },
-  /* each skill's own rate (1199: Defense 15%, 4,500), the item's (200%) on the Sword's skill, and the quote says which */
+  /* each skill's own rate (1201: Defense 15%, 4,500), the item's (200%) on the Sword's skill, and the quote says which */
   quotes: QUOTES.map((q) => Object.assign({}, q, { xp_h: q.skill === 'melee' ? 60000 : q.skill === 'defense' ? 4500 : 30000, item: q.skill === 'melee' })),
   gear: ['melee', 'ranged', 'magic', 'defense'].map((k) => (k === 'melee'
     ? { skill: k, banked_ms: 34200000, on: true, bag: [{ item: 'training_sword_12h_bound', hours: 12, bound: true, qty: 1 }], stored: [] }
@@ -395,7 +395,7 @@ async function checks() {
           const r = await offWhy(page);
           return r.off && r.why === 'Requires Level 10' ? null : 'Start ' + (r.off ? 'off' : 'ON') + ' with ' + JSON.stringify(r.why);
         }],
-        /* 1199 (the designer, 2026-12-10): Defense trains at 15%, so its item's 9,000 is no other number the section carries; the quote's
+        /* 1201 (the designer, 2026-12-10): Defense trains at 15%, so its item's 9,000 is no other number the section carries; the quote's
            own flag says it is the item's, and the weapon skill's plain 30,000 (the rules' rate) does not read as an item */
         ['Defense on its item', SECTION(GEAR({ quotes: QUOTES.map((q) => Object.assign({}, q, { xp_h: q.skill === 'defense' ? 9000 : 30000, item: q.skill === 'defense' })) })), async (page) => {
           const read = async (k) => { await page.click('[data-hs-act="skill"][data-skill="' + k + '"]'); await page.waitForTimeout(150); return q(page, '.tw-xp'); };

@@ -8,7 +8,7 @@
 //   { skills: ['melee', ...],                         the skills the yard trains
 //     max_hours,                                       a session ends `hours` after this many
 //     quotes: [{ skill, level, fee_h, xp_h, item, hours_to_next }],   the yard's price and pace for each skill at the hero's level: xp_h its
-//                                                       own rate (1199: Defense 15%), the item's while `item` (that skill's item time runs)
+//                                                       own rate (1201: Defense 15%), the item's while `item` (that skill's item time runs)
 //     run: { skill, where, since, fee_h, paid } | null,           the session now (a hunt on the `training_yard` ground)
 //     last_stop: { reason, skill, at, session, xp, paid, level, from } | null,   the last ended session and what it came to
 //     dummy: { needs, has_home, owned: [skill], ladder: [gold], next_price, busy },   the account's house dummy

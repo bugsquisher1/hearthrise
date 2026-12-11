@@ -19,7 +19,7 @@
 --   4500). hr_hunt_limits writes its four retired rows no more: flame_regen_max_permille and
 --   flame_regen_k (1155-retire-old-flame-regen.sql deleted them with their one reader), skill_base and skill_growth_permille (the old
 --   geometric curve, read by nothing since 1069). No ground, spawn, kill bound, bid, end reason or world shape moves. ORDER: the sequence in its name,
---   right before 1199-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1199.
+--   right before 1201-defense-yard-rate.sql (the bodies that read the column). EDGE: the hr-accrue carrying the same src/core and src/data after 1201.
 -- CARRIED FROM 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
 --   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end
@@ -692,7 +692,7 @@ create table if not exists public.hr_training_grounds (
 -- THE PAY IS THE TIME (Tyler 2026-11-14): the per-skill share of a blow is gone (2027-04-23-training-gear.sql restates the bodies that read it).
 alter table public.hr_training_grounds drop column if exists xp_permille;
 -- EACH GROUND'S RATE (lane/d-skill-dials, the game designer, 2026-12-10): the skill XP an hour of settled time pays there, the rules' rate x the
--- skill's share (training.js TRAINING_RATE_PM: Defense 15%). Read by the window's bound, the quotes and the panel (1199-defense-yard-rate.sql).
+-- skill's share (training.js TRAINING_RATE_PM: Defense 15%). Read by the window's bound, the quotes and the panel (1201-defense-yard-rate.sql).
 alter table public.hr_training_grounds add column if not exists xp_per_hour int check (xp_per_hour between 1 and 1000000);
 -- THE TRAINING ITEMS (training.js TRAINING_GEAR): each item's skill, its hours (ms), whether it is the Crowns store's bound copy, and the Arms
 -- Master's gold price (null for a bound row: no gold door sells it). The items themselves are hr_items rows (tools/gen-catalogues.mjs).

@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1199-defense-yard-rate.sql — THE YARD PAYS EACH SKILL ITS OWN RATE: DEFENSE AT 15% (lane/d-skill-dials, game-designer,
+-- supabase/migrations/1201-defense-yard-rate.sql — THE YARD PAYS EACH SKILL ITS OWN RATE: DEFENSE AT 15% (lane/d-skill-dials, game-designer,
 --   2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard at Level 24 was "definitely NOT" intended, the fix on the training side).
 --
--- STATUS: supabase/migration-notes/1199-defense-yard-rate.sql.json (STAGED until the Coordinator applies it).
--- WHAT: the three bodies that read the yard's rate read the GROUND's (hr_training_grounds.xp_per_hour, 1198-defense-yard-hunt-sessions-catalogue,
+-- STATUS: supabase/migration-notes/1201-defense-yard-rate.sql.json (STAGED until the Coordinator applies it).
+-- WHAT: the three bodies that read the yard's rate read the GROUND's (hr_training_grounds.xp_per_hour, 1200-defense-yard-hunt-sessions-catalogue,
 --   from src/data/training.js TRAINING_RATE_PM: the weapon skills 30,000 an hour, Defense 4,500), restated from 2027-04-23-training-gear.sql
 --   (the last file that wrote them) with no other line moved:
 --   hr_training_window   THE TIME BOUND, EXACT: the ground's rate over the window, the item's extra (boost_pm) over the claimed time, the floor
@@ -16,7 +16,7 @@
 --   about three times as far as a weapon-skill level, and a hero's Defense sits near half its Level, so its levels came cheap: a yard night of
 --   Defense was worth 3x to 7x a night of the weapon skill an hour, and more a gold piece (its fee follows its lower level), Level 24 to 200,
 --   the reference hero. At 15%: 0.6x to 1.6x, the hour and the gold piece together (tests/combat-training.mjs CT-WORTH, the engine's own formulas).
--- ORDER: after 1198 (the column), then the hr-accrue carrying the same src/core and src/data (the engine pays the ground's rate: src/core/hunt/
+-- ORDER: after 1200 (the column), then the hr-accrue carrying the same src/core and src/data (the engine pays the ground's rate: src/core/hunt/
 --   training.js trainingTick). Before that deploy the old engine pays Defense 30,000 an hour and this bound refuses it (value_over): a Defense
 --   yard session settles nothing until the deploy, so the two go back to back. Idempotent: bodies restated, a second apply is byte-identical.
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -30,7 +30,7 @@ begin
   if to_regclass('public.hr_training_grounds') is null or to_regclass('public.hr_training_rules') is null
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_training_grounds' and column_name = 'xp_per_hour')
      or to_regprocedure('public.hr_training_gear_budget(uuid,integer,text)') is null or to_regprocedure('public.hr_reject(text,jsonb)') is null then
-    raise exception '1199 PRECONDITION: hr_training_grounds.xp_per_hour (1198) or a helper this file reads is missing'; end if;
+    raise exception '1201 PRECONDITION: hr_training_grounds.xp_per_hour (1200) or a helper this file reads is missing'; end if;
 end $mig$;
 
 -- ── §1 THE QUOTE ─────────────────────────────────────────────────────────────
@@ -104,7 +104,7 @@ begin
   end if;
   if v_claim > v_win then
     perform public.hr_reject('training_pays', jsonb_build_object('hunt', p_hunt, 'what', 'boost_over', 'boost_ms', v_claim, 'window_ms', v_win)); end if;
-  -- THE TIME BOUND, EXACT: the GROUND's rate over the window (1199: each skill its own, Defense 15%), the item's extra over the claimed time,
+  -- THE TIME BOUND, EXACT: the GROUND's rate over the window (1201: each skill its own, Defense 15%), the item's extra over the claimed time,
   -- the floor, and one for the carry.
   v_cap := floor((v_t.xp_per_hour::numeric * v_win + v_t.xp_per_hour::numeric * (v_r.boost_pm - 1000) / 1000 * v_claim) / 3600000) + 1;
   v_xp := coalesce((p_delta->'xp'->>v_t.skill)::numeric, 0);
@@ -129,7 +129,7 @@ declare v_r public.hr_training_rules%rowtype; v_run jsonb; v_last jsonb; v_quote
 begin
   select * into v_r from public.hr_training_rules where id;
   if not found then return null; end if;
-  -- TRAINING-GEAR (2027-04-23-training-gear.sql): THE RULES' RATE and the item's while its hours last; each skill's own is its quote's (1199).
+  -- TRAINING-GEAR (2027-04-23-training-gear.sql): THE RULES' RATE and the item's while its hours last; each skill's own is its quote's (1201).
   v_on := public.hr_feature_on('training_gear', p_user);
   v_level := coalesce(public.hr_level_of(p_user, p_slot), 1);
   v_rate := jsonb_build_object('xp_h', v_r.xp_per_hour, 'xp_h_item', v_r.xp_per_hour::bigint * v_r.boost_pm / 1000, 'boost_pm', v_r.boost_pm,
@@ -228,7 +228,7 @@ begin
                              'public.hr_training_window(uuid,integer,text,timestamp with time zone,timestamp with time zone,jsonb)',
                              'public.hr_training_section(uuid,integer)'] loop
     if has_function_privilege('authenticated', v_s, 'execute') or has_function_privilege('anon', v_s, 'execute') then
-      raise exception '1199 §4(a): a client can execute %', v_s; end if;
+      raise exception '1201 §4(a): a client can execute %', v_s; end if;
   end loop;
   -- (b) THE RATES ARE THE DATA'S (training.js TRAINING_RATE_PM): every ground pays at most the rules' rate; the weapon skills the whole of it
   --     and Defense 150 permille of it (4,500), yard and house.
@@ -237,7 +237,7 @@ begin
   if exists (select 1 from public.hr_training_grounds where xp_per_hour is null or xp_per_hour < 1 or xp_per_hour > v_rate)
      or exists (select 1 from public.hr_training_grounds where skill <> 'defense' and xp_per_hour <> v_rate)
      or (select count(*) from public.hr_training_grounds where skill = 'defense' and xp_per_hour = v_def) <> 2 or v_def <> 4500 then
-    raise exception '1199 §4(b): the grounds'' rates are not the rules'' (% an hour) and Defense 4,500 (%)', v_rate, v_def; end if;
+    raise exception '1201 §4(b): the grounds'' rates are not the rules'' (% an hour) and Defense 4,500 (%)', v_rate, v_def; end if;
   -- (c) THE BOUND IS THE GROUND'S, EXACT: ten seconds pay at most the floor of the rate's share and one for the carry. Defense (4,500 an
   --     hour: 12.5, so 13) is refused 14 and the weapon skills' 84, at the yard and the house; the weapon skills keep theirs (84 lands, 85 not).
   begin
@@ -245,13 +245,13 @@ begin
       '{"journal":{"kind":"combat","meta":{"kills":0}},"xp":{"defense":13}}'::jsonb);
     perform public.hr_training_window(c_a, 0, 'training_yard_melee', now() - interval '10 seconds', now(),
       '{"journal":{"kind":"combat","meta":{"kills":0}},"xp":{"melee":84}}'::jsonb);
-  exception when sqlstate 'HR000' then raise exception '1199 §4(c): ten seconds at a ground''s own rate were refused: %', sqlerrm; end;
+  exception when sqlstate 'HR000' then raise exception '1201 §4(c): ten seconds at a ground''s own rate were refused: %', sqlerrm; end;
   foreach v_s in array array['training_yard_defense:{"journal":{"meta":{"kills":0}},"xp":{"defense":14}}',
                              'training_house_defense:{"journal":{"meta":{"kills":0}},"xp":{"defense":84}}',
                              'training_yard_melee:{"journal":{"meta":{"kills":0}},"xp":{"melee":85}}'] loop
     begin
       perform public.hr_training_window(c_a, 0, split_part(v_s, ':', 1), now() - interval '10 seconds', now(), substr(v_s, position(':' in v_s) + 1)::jsonb);
-      raise exception '1199 §4(c): % passed the bound', v_s;
+      raise exception '1201 §4(c): % passed the bound', v_s;
     exception when sqlstate 'HR000' then
       if sqlerrm <> 'value_over' then raise; end if;
     end;
@@ -259,12 +259,12 @@ begin
   -- (d) THE PANEL'S NUMBERS ARE THE GROUND'S: the quote and the section's yard quotes read 4,500 for Defense and the rules' rate for Melee,
   --     neither on an item (no hero holds item time here).
   v := public.hr_training_quote(c_a, 0, 'defense', 'yard');
-  if (v->>'xp_per_hour')::int is distinct from v_def then raise exception '1199 §4(d): the Defense quote reads %', v; end if;
+  if (v->>'xp_per_hour')::int is distinct from v_def then raise exception '1201 §4(d): the Defense quote reads %', v; end if;
   v := public.hr_training_section(c_a, 0);
   select q into v_q from jsonb_array_elements(v->'quotes') q where q->>'skill' = 'defense';
   if (v_q->>'xp_h')::int is distinct from v_def or v_q->'item' is distinct from 'false'::jsonb then
-    raise exception '1199 §4(d): the section''s Defense quote reads %', v_q; end if;
+    raise exception '1201 §4(d): the section''s Defense quote reads %', v_q; end if;
   select q into v_q from jsonb_array_elements(v->'quotes') q where q->>'skill' = 'melee';
   if (v_q->>'xp_h')::int is distinct from v_rate or v_q->'item' is distinct from 'false'::jsonb then
-    raise exception '1199 §4(d): the section''s Melee quote reads %', v_q; end if;
+    raise exception '1201 §4(d): the section''s Melee quote reads %', v_q; end if;
 end $$;

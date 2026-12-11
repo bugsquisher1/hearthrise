@@ -16,7 +16,8 @@ import { rows, text, cls, attr, prop, style, element } from '../../../render/pai
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
-import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
+import { nameWithTraits } from '../../piece-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
@@ -69,7 +70,7 @@ function buyHtml() {
 
 function rowLi(ctx, id) {
   return element(ctx.doc, '<li class="hw-mk-row" role="option" data-hs-act="mk-pick" data-item="' + esc(id) + '" tabindex="-1"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, id) + '</span>'
-    + '<span class="hw-line-name"><b>' + esc(itemName(id)) + '</b><small></small></span></li>');
+    + '<span class="hw-line-name"><b>' + esc(nameWithTraits(id)) + '</b><small></small></span></li>');
 }
 
 /* The rows the list shows: the search's, or what is for sale now, in one category and one sort. */
@@ -204,7 +205,8 @@ function patchPage(root, v) {
   if (!id) return;
   const ico = root.querySelector('.hw-mk-ico');
   if (ico.getAttribute('data-item') !== id) { attr(ico, 'data-item', id); ico.innerHTML = itemIconHtml(ctx.glyphs, id); }
-  text(root.querySelector('.hw-mk-name'), itemName(id));
+  /* its name, and a named piece's Trait (a Tower weapon: piece-words.js nameWithTraits); its row's hover card says what the Trait does */
+  text(root.querySelector('.hw-mk-name'), nameWithTraits(id));
   text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
   text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;

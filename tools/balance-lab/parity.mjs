@@ -5,7 +5,8 @@
 //   node tools/balance-lab/parity.mjs --mutate   every check's planted wrong twin must go red (the proof the checks bite)
 //
 //   seeds     the browser HMAC-SHA256 (shims/node-crypto.mjs) answers node:crypto's bytes for the edge seeder's labels
-//   parity    a lone hero on Normal and a mixed four on the Glade's Dangerous (a pull of 5, four gear presets), played by
+//   parity    a lone hero on Normal, a mixed four on the Glade's Dangerous (a pull of 5, four gear presets) and the Gold key's axes
+//             alone on a Steady hunt (a Tower weapon's Trait, handed by both through tools/balance-sim/worn-traits.mjs), played by
 //             dist/engine.js and by tools/balance-sim/cell.mjs on the same cell: the whole measured answer is equal
 //             (every field cell.mjs reports; the lab's own extra reads aside)
 //   split     the same cell played seed by seed (the worker pool's road) and merged equals it played whole
@@ -62,6 +63,15 @@ const shape = (r) => JSON.stringify({ party: r.party, heroes: r.heroes.map((h) =
 const SOLO = { ground: 'meadowbrook_thicket', party: ['tank'], level: 10, hours: 0.25, seeds: 1 };
 const FOUR = { ground: 'mosslight_glade', party: ['tank', 'healer', 'bow', 'mage'], level: 24, density: 5, windowMs: 120000,
   hours: 0.25, seeds: 2, gearBySeat: [{}, { tierOffset: -1, only: 'all' }, { starter: true }, { armourSlots: ['helmet', 'body'] }] };
+/* A TOWER WEAPON'S TRAIT (lane/tower-trait-reads): the Gold key's axes at their wear Level, Steady (a Trait plays on a hunt with a stance), so a
+   twin that measured the weapon without its Trait answers another hunt */
+const TOWER = await (async () => {
+  const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
+  const [{ CHEST_KEYS }, { ITEMS }, { DANGER_GROUNDS, DANGER }] = await Promise.all([imp('src/data/chests.js'), imp('src/data/items.js'), imp('src/data/danger.js')]);
+  const axe = CHEST_KEYS.find((k) => k.id === 'gold').weapons.hatchets;
+  return { ground: 'pyre_field', party: ['axes'], level: ITEMS[axe].reqLv, hours: 0.25, seeds: 1, gear: { also: { weapon: axe } },
+    options: { risk: 'steady', danger: Math.max(0, DANGER_GROUNDS.pyre_field.refStep - DANGER.startMargin) } };
+})();
 const GLADE_MONSTERS = () => E.grounds().find((g) => g.id === 'mosslight_glade').monsters.map((m) => m.id);
 /* the four played whole on today's rows, once (every check below compares against it) */
 let fourWhole = null;
@@ -122,7 +132,7 @@ const CHECKS = {
     return null;
   },
   parity(m) {
-    for (const cell of [SOLO, FOUR]) {
+    for (const cell of [SOLO, FOUR, TOWER]) {
       /* the mutant plays the lab with a monster dial the reference never saw */
       const restore = m ? E.applyDials({ monsters: { dmgPm: 1010 } }, { groundId: cell.ground, tier: 'normal', monsterIds: [] }) : () => {};
       let lab;

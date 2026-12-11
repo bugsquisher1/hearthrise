@@ -11,24 +11,29 @@
 // ci-run: node tests/item-standing.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate
 //
-// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js
+// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js src/shell/piece-words.js src/shell/windows/inventory/grid.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // Plain gear is the floor; a Rare carries a Trait, a Signature is a named piece (06-comparison.md 2c). The step is the PIECE's (the
 // trait_pieces row: src/core/carry-over.js), never the catalogue's `rarity`, which is a metal's rung (a steel sword reads "rare" there).
 //   IS-1  STANDING (src/shell/item-standing.js): a plain id stands for nothing, whatever its catalogue rung; every Signature id stands as
 //         a Signature; a piece is Rare by its rarity or a Trait, Very Rare by its rarity, a Signature only by a Signature that exists (a
-//         forged name is its plain base)
+//         forged name is its plain base); a named piece's id (its row always carries a Trait, the server's hr_piece_fixed: a Tower
+//         weapon) stands as a Rare, two as a Very Rare (lane/tower-trait-reads)
 //   IS-2  ONE FRAME: bits.js itemIconHtml draws a Rare and a Signature inside .hh-std (one icon, the piece's own art) and a plain row
 //         with none; the bag and Storage pocket (pockets.js) gets it for a Signature and paints a plain steel piece by nothing (no
 //         rarity class, no pips); the tooltip's kind line names Rare only for a Rare; the share card frames and inks a Signature, not a
 //         plain find; a Signature's tooltip carries its one rule (src/data/signatures.js tip) and its "Used for" is its slot, never
 //         "Shop won't buy it" (visual read 2026-11-26); a Rare's tooltip names each Trait at its rank and what it does there, its
 //         percent the rank's (lane/traits-live, visual read 2026-12-05: the card said "Rare" and never which Trait); a Signature piece's
-//         card is named for its Signature, not its base, and every Signature's card says one plays a hero (lane/cloud-signatures-drop)
+//         card is named for its Signature, not its base, and every Signature's card says one plays a hero (lane/cloud-signatures-drop);
+//         a Tower weapon's pocket is framed Rare and named with its Trait and rank, its kind line and worn slot say Rare, and the compare
+//         against it names its Trait (lane/tower-trait-reads)
 //   IS-3  EVERY SURFACE GOES THROUGH IT: the bag and Storage pocket, the worn slots, the picked item and loot rows, the hunt summary's
 //         drop lines, the return card and the Tower chest's haul each call itemIconHtml; no other src/shell file writes an item's art
-//         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung
+//         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung;
+//         every list that names an item by itself says a named piece's Trait through piece-words.js nameWithTraits or traitWords
+//         (NAMED_LINES)
 //   IS-4  THE FRAME'S CSS (hunt.css .hh-std): one art px outside the icon, under it (the icon positioned above), each frame's slice the
 //         slice its PNG is drawn at (tools/make-ui-steel-art.mjs), and a framed pocket's rim steps aside (windows.css)
 // ════════════════════════════════════════════════════════════════════════
@@ -51,6 +56,17 @@ const SURFACES = Object.freeze({
   'src/shell/windows/away.js': 'the return card',
   'src/shell/windows/tower-chest.js': 'the Tower chest haul',
 });
+/* (lane/tower-trait-reads) The lists that name an item by itself, and how many of their lines say a named piece's Trait and rank the way a
+   Trait piece's own lines do, through piece-words.js: nameWithTraits (the Trait after the name) or traitWords (the Trait leading the line
+   under a name a narrow line cuts short). A count that falls is a list a Tower weapon reads plain on. */
+const NAMED_LINES = Object.freeze({
+  'src/shell/windows/inventory/pockets.js': [1, 'the bag and Storage pocket\'s first name'],
+  'src/shell/windows/inventory/grid.js': [2, 'the bag pocket\'s name and the picked line\'s Trait'],
+  'src/shell/windows/inventory/doll.js': [3, 'the worn line, a bag stack\'s fit row and a piece\'s fit row'],
+  'src/shell/windows/storage.js': [1, 'Storage\'s pockets'],
+  'src/shell/windows/market/browse.js': [2, 'the Market\'s rows and its page'],
+  'src/shell/windows/item-tip.js': [1, 'the compare\'s worn side'],
+});
 /* Files that still write an item's art path themselves, and how many times, with why. A new one is red; a count that falls is a stale row. */
 const OWN_ART = Object.freeze({
   'src/shell/widgets/bits.js': [1, 'the one item icon (itemIconHtml), the frame with it'],
@@ -69,8 +85,9 @@ const rel = (base, p) => p.slice(base.length + 1).split('\\').join('/');
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [S, B, P, L, C, SG, TIP, TX] = await Promise.all([imp('src/shell/item-standing.js'), imp('src/shell/widgets/bits.js'), imp('src/shell/windows/inventory/pockets.js'),
-    imp('src/shell/item-lore.js'), imp('src/shell/share-card.js'), imp('src/data/signatures.js'), imp('src/shell/windows/item-tip.js'), imp('src/data/text/item.js')]);
+  const [S, B, P, L, C, SG, TIP, TX, PW, SN, IT] = await Promise.all([imp('src/shell/item-standing.js'), imp('src/shell/widgets/bits.js'), imp('src/shell/windows/inventory/pockets.js'),
+    imp('src/shell/item-lore.js'), imp('src/shell/share-card.js'), imp('src/data/signatures.js'), imp('src/shell/windows/item-tip.js'), imp('src/data/text/item.js'),
+    imp('src/shell/piece-words.js'), imp('src/render/source-names.js'), imp('src/data/items.js')]);
   const out = [];
   const sigIds = Object.keys(SG.SIGNATURES);
   if (sigIds.length < 5) out.push('IS-1 fixture: the Signature sample has ' + sigIds.length + ' rows');
@@ -81,6 +98,14 @@ async function pure(base) {
     if (S.standingOf(id) !== null) out.push('IS-1 the plain id ' + JSON.stringify(id) + ' stands as ' + S.standingOf(id));
   }
   for (const id of sigIds) if (S.standingOf(id) !== 'signature') out.push('IS-1 the Signature ' + id + ' stands as ' + S.standingOf(id));
+  /* (lane/tower-trait-reads) A NAMED PIECE, an item whose catalogue row always carries a Trait (a Tower weapon, the Barrow-King's Mantle: the
+     server's hr_piece_fixed, read through source-names.js itemTraits), stands as a Rare, two as a Very Rare, wherever its id is shown */
+  const named = Object.keys(IT.ITEMS).filter((id) => SN.itemTraits(id).length);
+  if (named.length < 28) out.push('IS-1 fixture: ' + named.length + ' named pieces carry a Trait, the Tower alone has 28');
+  for (const id of named) {
+    const want = Object.hasOwn(SG.SIGNATURES, id) ? 'signature' : SN.itemTraits(id).length > 1 ? 'very_rare' : 'rare';
+    if (S.standingOf(id) !== want) out.push('IS-1 the named piece ' + id + ' (' + SN.itemTraits(id).length + ' Trait) stands as ' + S.standingOf(id) + ', not ' + want);
+  }
   const cases = [
     [RARE, 'rare', 'iron_sword'], [TRAITED, 'rare', 'iron_sword'], [{ base: 'iron_sword', rarity: 'very_rare' }, 'very_rare', 'iron_sword'],
     [{ base: 'iron_sword', signature: sig }, 'signature', sig], [{ base: 'iron_sword' }, null, 'iron_sword'],
@@ -149,6 +174,21 @@ async function pure(base) {
     const fixed = (TIP.tipHtml('bierguard_sword', {}).match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || []);
     if (fixed.length !== 1 || !fixed[0].includes('<small>Worrier III</small>+3.5% damage vs bleeding targets')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
   }
+  /* (lane/tower-trait-reads) a Tower weapon reads as the Rare it is, the way a Trait piece does: framed in the bag, named with its Trait and
+     rank on every list (piece-words.js nameWithTraits: the pocket, the compare's worn side), "Rare" on its kind line and its worn slot; a
+     plain sword none of it (CONTROL) */
+  {
+    const tw = 'bierguard_sword', said = B.itemName(tw) + ' · Worrier III';
+    const twPocket = P.pocketHtml(tw, G);
+    if (!framed(twPocket, 'rare') || !twPocket.includes('aria-label="' + said + '"')) out.push('IS-2 the bag pocket of a Tower weapon reads ' + twPocket.slice(0, 260));
+    if (!/, Rare$/.test(L.kindWords(tw))) out.push('IS-2 a Tower weapon\'s kind line is ' + L.kindWords(tw));
+    if (PW.standingWord(tw) !== 'Rare') out.push('IS-2 a worn Tower weapon\'s slot says ' + JSON.stringify(PW.standingWord(tw)) + ', not Rare');
+    const vs = (TIP.tipHtml('steel_sword', { worn: tw }).match(/<p class="hw-tip-cmp">([^<]*)<\/p>/) || [])[1];
+    if (vs !== 'vs ' + said + ':') out.push('IS-2 the compare against a worn Tower weapon reads ' + JSON.stringify(vs));
+    if (PW.nameWithTraits('steel_sword') !== B.itemName('steel_sword') || PW.standingWord('steel_sword') !== '' || !P.pocketHtml('steel_sword', G).includes('aria-label="' + B.itemName('steel_sword') + '"')) {
+      out.push('IS-2 (CONTROL) a plain sword reads ' + JSON.stringify([PW.nameWithTraits('steel_sword'), PW.standingWord('steel_sword')]));
+    }
+  }
   const sigCard = C.cardLayout(Object.assign(C.cardFacts({ kind: 'rare', item: sig }), { icon: 'assets/icons-bundle/pixel/items/' + sig + '.png' }));
   const plainCard = C.cardLayout(C.cardFacts({ kind: 'rare', item: 'steel_sword' }));
   const nine = sigCard.steps.find((s) => s.op === 'nine'), icon = sigCard.steps.find((s) => s.op === 'icon');
@@ -169,6 +209,10 @@ async function pure(base) {
     if (/'rar-'\s*\+|\brarityOf\(/.test(text)) out.push('IS-3 ' + f + ' paints by the catalogue\'s rung');
   }
   for (const p of filesUnder(join(base, 'src', 'styles'), '.css')) if (/\.rar-[a-z]|\[class\*="rar-"\]|--pocket-rar/.test(readFileSync(p, 'utf8'))) out.push('IS-3 ' + rel(base, p) + ' paints by the catalogue\'s rung');
+  for (const [f, [n, what]] of Object.entries(NAMED_LINES)) {
+    const uses = (read(f).match(/\b(nameWithTraits|traitWords)\(/g) || []).length;
+    if (uses < n) out.push('IS-3 ' + what + ' (' + f + ') says a Trait on ' + uses + ' of its ' + n + ' item lines (nameWithTraits, traitWords): a Tower weapon reads plain there');
+  }
 
   /* IS-4 */
   const hunt = read('src/styles/hunt.css'), win = read('src/styles/windows.css');
@@ -189,7 +233,13 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['every plain id stands as Rare', 'src/shell/item-standing.js', "if (typeof item === 'string') return own(SIGNATURES, item) ? 'signature' : null;", "if (typeof item === 'string') return own(SIGNATURES, item) ? 'signature' : 'rare';"],
+  ['every plain id stands as Rare', 'src/shell/item-standing.js', "return n > 1 ? 'very_rare' : n === 1 ? 'rare' : null;", "return n > 1 ? 'very_rare' : 'rare';"],
+  /* (lane/tower-trait-reads) a Tower weapon read plain again: its standing, its name's Trait, its compare, its picked line, its worn slot */
+  ['a Tower weapon stands plain', 'src/shell/item-standing.js', 'const n = itemTraits(item).length;', 'const n = 0;'],
+  ['a named piece is named without its Trait', 'src/shell/piece-words.js', "return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');", "return typeof p === 'string' ? itemName(p) : pieceName(p);"],
+  ['the compare names a worn Tower weapon bare', 'src/shell/windows/item-tip.js', "'vs ' + esc(nameWithTraits(opt.worn))", "'vs ' + esc(itemName(opt.worn))"],
+  ['the picked line names a Tower weapon bare', 'src/shell/windows/inventory/grid.js', "const traitLead = cur ? traitWords(cur) : '';", "const traitLead = '';"],
+  ['a worn Tower weapon\'s slot says no step', 'src/shell/piece-words.js', "const std = typeof p === 'string' ? standingOf(p) :", "const std = typeof p === 'string' ? null :"],
   ['a Trait does not make a Rare', 'src/shell/item-standing.js', '(Array.isArray(item.traits) && item.traits.length > 0)', 'false'],
   ['a forged Signature name stands', 'src/shell/item-standing.js', "if (typeof item.signature === 'string' && own(SIGNATURES, item.signature)) return 'signature';", "if (typeof item.signature === 'string') return 'signature';"],
   ['the icon drops its frame', 'src/shell/widgets/bits.js', '  if (std) return ', '  if (false) return '],

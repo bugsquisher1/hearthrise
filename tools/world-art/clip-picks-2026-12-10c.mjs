@@ -3,7 +3,7 @@
 // flinch or swing), rolled from the shipped idle frame 0 by art/world-src/gen-2026-12-10c/clips/plan.mjs, cleaned by
 // gen-2026-12-09/morrow/clean.mjs, read at x2 (sheet-<batch>-<outfit>.png). A lay that skips a frame skips the roll's burst there.
 // [set, sprite id, clip, facing, frames folder relative to art/world-src/gen-2026-12-09/m-hits/, lay (raw frame indices in play order)].
-const C = '../../gen-2026-12-10c/clips/clean/out/', C3 = '../../gen-2026-12-10c/clips/clean/out-h3/', A2 = '../../gen-2026-12-10c/clips/clean/out-a2/', A3 = '../../gen-2026-12-10c/clips/clean/out-a3/';
+const C = '../../gen-2026-12-10c/clips/clean/out/', C3 = '../../gen-2026-12-10c/clips/clean/out-h3/', A2 = '../../gen-2026-12-10c/clips/clean/out-a2/', A3 = '../../gen-2026-12-10c/clips/clean/out-a3/', A4 = '../../gen-2026-12-10c/clips/clean/out-a4/';
 const row = (set, o, clip, f, roll, lay) => [set, 'outfit_' + o, clip, f, `${C}outfit_${o}/${clip}/${NAME[f]}-r${roll}`, lay];
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
 const L = [0, 1, 2, 3, 4];
@@ -61,4 +61,7 @@ export const R10C_PICKS = Object.freeze([
     ['heroes', 'berserker', 'se', 3, [0, 2, 3, 4, 5, 8]],
     ['heroes', 'dawnward', 'ne', 2, [0, 3, 4, 5, 6, 8]]]
     .map(([set, o, f, k, lay]) => [set, 'outfit_' + o, 'attack', f, `${A3}outfit_${o}/attack/${NAME[f]}-r${k}`, lay]),
+  /* batch a4 (three rolls): a2's misses re-rolled. Miss: the sorcerer's south-west a third time (the staff grows or bursts). */
+  ...[['druid', 'se', 1], ['witch', 'nw', 1], ['witch', 'se', 1], ['witch', 'sw', 1]]
+    .map(([o, f, k]) => ['farheroes', 'outfit_' + o, 'attack', f, `${A4}outfit_${o}/attack/${NAME[f]}-r${k}`, f === 'sw' ? [0, 3, 4, 5, 6, 8] : [0, 2, 4, 5, 6, 8]]),
 ]);

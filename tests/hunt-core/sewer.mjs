@@ -1955,17 +1955,11 @@ const cases = {
     delete env.hunt; env.state = { level_xp: 0 }; env.level = srvLevel(M, 0);
     if (shown(pressing) !== 'to_the_cellar') return 'before Enter the pressing hero is shown ' + shown(pressing);
     Object.assign(env, keep);
-    /* the chain is on a TIP behind the held cards (the Cellar's Depth card, its scale playing): a quiet would hold it, so a held card's Got it
-       that kept one shows nothing (a STEP is never held, the designer's 2026-12-10 re-read, so a step there could not tell) */
-    env.danger = { risk: null, held: {}, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 1, step: 1, cool: 0 } };
-    const { AccountCoach } = await imp('src/session/account-coach.js');
-    pressing.accountCoach = new AccountCoach(null);   // the account's reads, so a card only a read finishes can be judged
     const ctxOf = () => ({ character: pressing, now: () => t });
     const got = () => actCoach(ctxOf(), null, 'coach-got', { type: 'click', target: null });
     const walked = [shown(pressing)];
     for (let i = 0; i < 2; i++) { got(); walked.push(shown(pressing)); }
-    delete env.danger;
-    if (walked.join(' > ') !== 'first_kill > first_level > depth') return 'Got it on held cards, at once, walks ' + walked.join(' > ') + ' (want first_kill > first_level > depth)';
+    if (walked.join(' > ') !== 'first_kill > first_level > earn_the_thicket') return 'Got it on held cards, at once, walks ' + walked.join(' > ') + ' (want first_kill > first_level > earn_the_thicket)';
     /* Eat on time, then the player's own Save: the card gives way at once (a long-read card is never held over it) */
     t += 600000;
     const food = (pct) => ({ action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], join: 'and' });

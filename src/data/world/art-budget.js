@@ -236,8 +236,33 @@ export const READABLE = Object.freeze({ ring: 3, kits: Object.freeze(['barrow_ma
 //            CYCLE: the slice at tile column x uses frame (x mod frames), so a
 //            128 px stone pattern repeats without a seam every 32 px.
 //   terrain  { id: { kind, lower, upper, cycle?, of?, key?, at?, seed?, tiles: { NWNESWSE: [[x,y], …] } } }
+//   pages    (only on a set that outgrew one sheet) [{ image, size, pixels }]: its sheets after the first, page 2 onward. `image`,
+//            `size` and `pixels` above are page 1. A set's art spills onto pages a whole sprite or terrain at a time
+//            (tools/world-art/pack.mjs packPages), never onto a sheet over ATLAS_MAX, so any ground can grow.
+//   A sprite or terrain on page n ≥ 2 carries `page: n`; its rects are on that page's sheet. A renderer
+//   draws it from the SHEET sheetOf(set, page): the set's own name for page 1, `<set>.<n>` after it, and
+//   atlasPaths(sheet).image is that sheet's file (assets/world/atlas-glade.2.png). The manifest stays one
+//   file per set, read on the first open as before; a page's image loads only when a scene draws from it.
 export const MANIFEST_VERSION = 1;
 export const atlasPaths = (set) => Object.freeze({
   image: `assets/world/atlas-${set}.png`,
   manifest: `assets/world/atlas-${set}.json`,
 });
+/** The sheet a set's page `page` (counted from 1) is drawn from: the set itself, or `<set>.<page>`. */
+export const sheetOf = (set, page) => (page > 1 ? set + '.' + page : set);
+/** Every sheet of a set's manifest, page 1 first. */
+
+/* A SHEET'S IMAGE IS KEYED BY ITS OWN PIXELS (lane/portrait-facing 2026-12-06): an art import that lands without a version bump
+   ships a new manifest and a new sheet under the same ?v=, and the service worker and browser cache keep whichever they saw
+   first, so new rects were read off an old sheet (portraits drew fall frames, backs and empty cells). The image URL carries
+   the drift identity of the sheet its manifest describes, so a sheet always matches the rects that read it. */
+/** The set a sheet (`<set>` or `<set>.<n>`) belongs to, and its page counted from 1. */
+export const sheetSet = (sheet) => { const m = /^(.*)\.(\d+)$/.exec(sheet); return m ? { set: m[1], page: Number(m[2]) } : { set: sheet, page: 1 }; };
+/** The `pixels` hash of sheet `sheet` in its set's `manifest` ('' when the manifest has none for it). */
+export function sheetPixels(manifest, sheet) {
+  const { page } = sheetSet(sheet);
+  const meta = page > 1 ? ((manifest && manifest.pages) || [])[page - 2] : manifest;
+  return meta && typeof meta.pixels === 'string' ? meta.pixels : '';
+}
+/** The query a sheet's image is fetched with: the build's cache-buster and, when known, the first 16 hex of its pixel hash. */
+export const sheetQuery = (version, pixels) => '?v=' + version + (pixels ? '&px=' + pixels.slice(0, 16) : '');

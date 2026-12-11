@@ -6,31 +6,18 @@
 // a055f449 painted with the Sewer's cut-wall masonry (the cellar drains into it), so
 // the walls are in the paint (`cellar_ground`, art/world/mill). The props are the
 // Sewer kit's and the mill set's (a style-1 sheet): sacks, grain, the spare millstone.
+import grid from './mill_cellar.grid.js';
 export default Object.freeze({
-  id: 'mill_cellar',
+  id: grid.id,
   name: 'Mill Cellar',
   kind: 'hunt',
   hunts: Object.freeze(['mill_cellar']),
   outdoor: false,
   light: 'cellar',
   ground: 'cellar_ground',
-  legend: Object.freeze({ '#': 'rock', '.': 'earth' }),
-  rows: Object.freeze([
-    '########################',
-    '########################',
-    '########################',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '########################',
-    '########################',
-  ]),
+  legend: grid.legend,
+  rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* the north wall: the stair up to the mill (the exit), two torches, a web and the wasps' nest */
@@ -52,6 +39,10 @@ export default Object.freeze({
     /* the floor */
     { id: 'brazier', x: 14, y: 9 }, { id: 'cracked_flagstone', x: 9, y: 10 }, { id: 'exposed_dirt', x: 12, y: 8 },
     { id: 'moss_puddle', x: 16, y: 11 }, { id: 'coins_scattered', x: 18, y: 11 }, { id: 'grain_spill', x: 13, y: 6 },
+    /* SCENES (lane/art-gen 2026-12-07): the miller's stores along the south wall: the flour bin, the rat poison he keeps beside it, a spare
+       cog, the sack hook, and his lantern in the far corner */
+    { id: 'mc_flour_bin', x: 10, y: 11 }, { id: 'mc_poison_jars', x: 11, y: 11 }, { id: 'mc_spare_gear', x: 12, y: 11 }, { id: 'mc_sack_hook', x: 13, y: 11 },
+    { id: 'mc_millers_lantern', x: 20, y: 11 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[6, 5], [20, 5], [20, 10], [6, 10]]),
@@ -64,5 +55,5 @@ export default Object.freeze({
   /* The room the camera shows whole when the stage is big enough (tiles x, y, w, h):
      the floor from wall to wall, the north wall's face and the south wall. */
   frame: Object.freeze([3, 1, 19, 11]),
-  maskHash: '13db71e4',
+  maskHash: '54d9987a',
 });

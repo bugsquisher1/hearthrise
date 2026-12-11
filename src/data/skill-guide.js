@@ -21,7 +21,6 @@ export const SKILL_GUIDE = Object.freeze({
   ranged: row('uiBow', 'Shots land more often and hit harder', 'Deal damage with a bow or crossbow.'),
   magic: row('uiStaff', 'Spells land more often and hit harder', 'Spend mana on spells.'),
   defense: row('uiShield', 'Monsters hit less often', 'Take blows in armor, a shield block counts double'),
-  inner_flame: row('uiCamp', 'Faster health and mana recovery', 'Fuel the Great Hearth in Havora with bones and other fuel.'),
   /* the trades (src/data/trades.js TRADES that ship): every one is worked as jobs in the Work window */
   mining: row('uiPickaxe', 'Ore for Smithing and essence for Runecutting', 'Mine jobs in the Work window.'),
   woodcutting: row('uiAxe', 'Logs for Woodcrafting', 'Chop jobs in the Work window.'),

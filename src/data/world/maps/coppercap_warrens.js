@@ -20,57 +20,18 @@
 //
 // The pockets, packs, pull tiles and route are src/data/hunt-grounds.js `coppercap_warrens`;
 // `spawns` here lists every pack tile at full density so the map lint proves each is open floor.
+import grid from './coppercap_warrens.grid.js';
 export default Object.freeze({
-  id: 'coppercap_warrens',
+  id: grid.id,
   name: 'Coppercap Warrens',
   kind: 'hunt',
   hunts: Object.freeze(['coppercap_warrens', 'coppercap_warrens_called']),
   outdoor: false,
   light: 'cellar',
   ground: 'warrens_ground',
-  legend: Object.freeze({ '#': 'rock', '.': 'earth', '~': 'chasm', '=': 'planks' }),
-  rows: Object.freeze([
-    '########...#################################################',
-    '########...#################################################',
-    '########...#################################################',
-    '#######.....##################...#################....######',
-    '#######.....##################........############.....#####',
-    '#######.....################...............#######.....#####',
-    '########.......###########.................#######.....#####',
-    '########..........#####.........###............###........##',
-    '###...##...........###..........###.......................##',
-    '###...####......................###.......................##',
-    '##....#####.....................###........####...........##',
-    '##......###...........####..............#######........#####',
-    '##......###..........########...........#######........#####',
-    '#####................########...........##########.....#####',
-    '#####............#################...#############.....#####',
-    '#####...........##################################........##',
-    '#######...###...##############################............##',
-    '#######...####################################............##',
-    '#######...####################################............##',
-    '#######...#####################################..........###',
-    '#######.....###################################~~~~=~~~~~~##',
-    '######......###################################~~~~=~~~~~~##',
-    '######......###################################~~~~=~~~~~~##',
-    '######.....#####################################..........##',
-    '######.....####################################...........##',
-    '#####.......###################################...........##',
-    '#####.......##############...##################............#',
-    '#####.........############...##...##########...............#',
-    '#####..........###########...##.....########...............#',
-    '##.............#######......###.....#######......####......#',
-    '##.............#######......###.....#######......####.....##',
-    '##.............###......................###......####.....##',
-    '#.........................................................##',
-    '#.......................................................####',
-    '#.................####..............####................####',
-    '#..............#########............########............####',
-    '#####......#############.........#############..........####',
-    '######...#################....###################...########',
-    '##########################...####################...########',
-    '############################################################',
-  ]),
+  legend: grid.legend,
+  rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
@@ -102,7 +63,7 @@ export default Object.freeze({
     /* P4 the Foreman's Cut */
     { id: 'corner_rubble', x: 26, y: 26 }, { id: 'mushrooms', x: 31, y: 34 }, { id: 'exposed_dirt', x: 33, y: 31 },
     /* P5 the Chief's Hall: the cart at the ramp foot, his throne between the gold */
-    { id: 'cw_mine_cart', x: 6, y: 26 }, { id: 'cw_throne', x: 2, y: 32 }, { id: 'cw_copper_pots', x: 12, y: 27 }, { id: 'bones', x: 6, y: 36 },
+    { id: 'cw_mine_cart', x: 6, y: 26 }, { id: 'cw_throne', x: 2, y: 32 }, { id: 'cw_helm_totem', x: 34, y: 4 }, { id: 'cw_copper_pots', x: 12, y: 27 }, { id: 'bones', x: 6, y: 36 },
     /* the floor scatter: stalagmites and spoil along the walls */
     { id: 'sack_pile', x: 51, y: 3 }, { id: 'cw_stalagmite', x: 36, y: 5 }, { id: 'cw_stalagmite', x: 54, y: 5 }, { id: 'cw_stalagmite', x: 11, y: 6 },
     { id: 'cw_stalagmite', x: 31, y: 8 }, { id: 'cw_stalagmite', x: 26, y: 11 }, { id: 'cw_stalagmite', x: 7, y: 12 }, { id: 'cw_stalagmite', x: 56, y: 15 },
@@ -113,6 +74,13 @@ export default Object.freeze({
     { id: 'cw_rubble', x: 9, y: 7 }, { id: 'cw_puddle', x: 19, y: 10 }, { id: 'cw_puddle', x: 37, y: 12 }, { id: 'cw_puddle', x: 49, y: 12 },
     { id: 'cw_puddle', x: 52, y: 15 }, { id: 'cw_ore_stain', x: 49, y: 17 }, { id: 'cw_rubble', x: 56, y: 17 }, { id: 'cw_puddle', x: 52, y: 27 },
     { id: 'cw_ore_stain', x: 13, y: 29 }, { id: 'cw_puddle', x: 34, y: 29 }, { id: 'cw_rubble', x: 6, y: 34 }, { id: 'cw_ore_stain', x: 50, y: 36 },
+    /* SCENES (lane/art-gen 2026-12-07): the goblins' camp in the south-west hall (their fire, their dice, where they sleep) and a
+       working face in the east, the ore they cut still in its basket and sacks by the cart that broke */
+    { id: 'cw_cookfire', x: 12, y: 33 }, { id: 'cw_dice_crate', x: 14, y: 33 }, { id: 'cw_goblin_bedroll', x: 11, y: 35 }, { id: 'cw_candle_skull', x: 13, y: 35 },
+    { id: 'cw_timber_prop', x: 58, y: 26 }, { id: 'cw_bucket_chain', x: 58, y: 27 }, { id: 'cw_ore_basket', x: 58, y: 28 }, { id: 'cw_ore_sacks', x: 58, y: 29 },
+    { id: 'cw_slag_heap', x: 57, y: 26 }, { id: 'cw_pick_stuck', x: 56, y: 27 }, { id: 'cw_powder_keg', x: 57, y: 28 }, { id: 'cw_broken_wheelbarrow', x: 57, y: 29 },
+    { id: 'cw_rope_coil', x: 56, y: 28 },
+    { id: 'cw_drying_hides', x: 3, y: 33 }, { id: 'cw_crate_stolen', x: 4, y: 35 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[27, 9], [31, 9], [31, 11], [27, 11]]),
@@ -127,5 +95,6 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 9, y: 0, to: 'town_common' }]),
   start: Object.freeze([9, 1]),
-  maskHash: 'e96a7db9',
+  /* 94d2e4af -> 78c06343: the storytelling scenes' fixtures (lane/art-gen 2026-12-07) */
+  maskHash: '78c06343',
 });

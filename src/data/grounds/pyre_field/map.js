@@ -29,79 +29,53 @@
 //
 // The pockets, packs, pull tiles and route are in ./pack.js `ground`; `spawns` here lists every pack tile at full density so the map
 // lint proves each is open floor.
+import grid from './grid.js';
 export default Object.freeze({
-  id: 'pyre_field',
+  id: grid.id,
   name: 'The Pyre Field',
   kind: 'hunt',
   hunts: Object.freeze(['pyre_field']),
   outdoor: true,
   light: 'day',
   ground: 'pyre_field_ground',
-  legend: Object.freeze({ '#': 'thicket', '.': 'earth', ':': 'earth', 'o': 'chasm' }),
-  rows: Object.freeze([
-    '############################################################', // 0
-    '############################################################',
-    '#######...................########...................#######',
-    '#####................................................#######',
-    '#####...............##................oo................####',
-    '###.................##................oo................####', // 5
-    '###.....................................................####',
-    '###..............................##.....................####', //    P2 the Stokers' Yard, P3 the Kennels
-    '###..............................##.....................####',
-    '###..............................##................oo...####',
-    '###.....................................oo.........oo....###', // 10
-    '###.....................................oo...............###',
-    '###......................................................###',
-    '######:::::##...########::::##############...##::::::#######', //    the north pyre row
-    '######:::::#############::::###....############::::::#######',
-    '###.....................::::::::::::....................####', // 15
-    '###.....................:..........:....................####',
-    '###...........##........:..........:.......oo...........####',
-    '###...........##........:..........:.......oo............###',
-    '###.....................:..........:.....................###',
-    '###.....................:..........:.....................###', // 20 P1 the Shroud Rows, the Great Pyre, P4 the Ash Heaps
-    '###.....................::::::::::::.....................###',
-    '###..........................::..........................###',
-    '###..........................::......##..................###',
-    '###..........................::......##.......oo......oo.###', //    P5 below the Great Pyre
-    '###..........................::...............oo......oo.###', // 25
-    '####.........................::..........................###',
-    '#####:::::##########::::::##...###::::###########....#######', //    the south pyre row
-    '#####:::::##...#####::::::########::::###...################',
-    '####.........................::..........................###',
-    '####.........................::..........................###', // 30
-    '###..........................::........................#####',
-    '###..........................::.........###............#####', //    P0 the Gate Pyres
-    '###.............##...........::.........###............#####',
-    '#####...........##...........::........................#####',
-    '#####........................::...................##########', // 35
-    '#########....................::...................##########',
-    '#########....................::...................##########',
-    '############################....############################', //    the road in from the Muster Barrows
-    '############################....############################',
-  ]),
+  legend: grid.legend,
+  rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* THE GREAT PYRE, signature 1: ten by five at (25,16), the officers' pyre, its embers still turning */
+    /* THE GREAT PYRE, signature 1: ten by five at (25,16), the officers' pyre, its embers still turning. Four cold braziers stand at
+       the corners of the burn line round it, where the Binders kept watch */
     { id: 'pf_great_pyre', x: 25, y: 16 },
-    /* P0 the Gate Pyres: where the death carts tipped the company's dead to wait for a pyre */
-    { id: 'bone_pile', x: 13, y: 30 }, { id: 'skull', x: 24, y: 35 }, { id: 'bones', x: 12, y: 34 }, { id: 'cart_wheel', x: 25, y: 31 },
-    { id: 'hf_wagon_tipped', x: 18, y: 36 },
-    /* P1 the Shroud Rows: the dead laid out in their shrouds for a pyre that never came */
-    { id: 'bone_pile', x: 5, y: 17 }, { id: 'bones', x: 12, y: 23 }, { id: 'skull', x: 19, y: 16 }, { id: 'sack_pile', x: 6, y: 24 },
-    { id: 'bones', x: 17, y: 21 },
-    /* P2 the Stokers' Yard: the Hold's wood and the block the Stokers split it on */
-    { id: 'ma_log_stack', x: 8, y: 10 }, { id: 'ma_fire_rake', x: 9, y: 10 }, { id: 'ma_log_stack', x: 18, y: 3 }, { id: 'ma_ash_barrow', x: 11, y: 4 },
-    { id: 'barrels', x: 23, y: 10 }, { id: 'sack_pile', x: 6, y: 6 },
+    { id: 'pf_iron_brazier_cold', x: 23, y: 15 }, { id: 'pf_iron_brazier_cold', x: 37, y: 15 },
+    { id: 'pf_iron_brazier_cold', x: 23, y: 21 }, { id: 'pf_iron_brazier_cold', x: 37, y: 21 },
+    /* SCENES (lane/art-gen 2026-12-07): each pocket's things stand together as one scene at its edge, and the pull boxes' middles are
+       left as open floor to fight on. */
+    /* P0 the Gate Pyres: the death carts come up the road and tip the dead by the gate to wait their turn */
+    { id: 'hf_wagon_tipped', x: 13, y: 35 }, { id: 'pf_death_cart', x: 15, y: 36 }, { id: 'pf_shroud_pair', x: 14, y: 33 },
+    { id: 'bone_pile', x: 12, y: 33 }, { id: 'pf_torch_stand', x: 26, y: 33 }, { id: 'cart_wheel', x: 25, y: 31 },
+    /* P1 the Shroud Rows: three biers in a line under a torch and a brazier, the last one half burned, the urns at their feet */
+    { id: 'pf_iron_brazier_cold', x: 13, y: 23 }, { id: 'pf_shroud_bier', x: 14, y: 24 }, { id: 'pf_bier_half_burned', x: 16, y: 24 },
+    { id: 'pf_shroud_bier', x: 18, y: 24 }, { id: 'pf_torch_stand', x: 19, y: 23 }, { id: 'pf_bone_ash_urn', x: 15, y: 25 },
+    { id: 'pf_urn_spilled', x: 17, y: 26 }, { id: 'pf_shroud_pair', x: 15, y: 22 },
+    /* P2 the Stokers' Yard: the woodpile in the north-west corner (logs, split wood, kindling, the block they split it on) and the ash
+       work by the east wall (barrow, shovel, the ash they carted off) */
+    { id: 'ma_log_stack', x: 5, y: 4 }, { id: 'pf_split_logs', x: 6, y: 4 }, { id: 'pf_kindling_heap', x: 8, y: 4 },
+    { id: 'pf_chopping_block', x: 6, y: 6 }, { id: 'pf_kindling_bundle', x: 8, y: 6 }, { id: 'pf_long_hook', x: 5, y: 6 },
+    { id: 'pf_water_buckets', x: 10, y: 3 }, { id: 'pf_pitch_pot', x: 4, y: 8 }, { id: 'ma_fire_rake', x: 9, y: 9 },
+    { id: 'ma_log_stack', x: 18, y: 3 }, { id: 'ma_ash_barrow', x: 23, y: 4 }, { id: 'pf_shovel_ash', x: 24, y: 5 },
+    { id: 'pf_ash_mound', x: 23, y: 6 }, { id: 'barrels', x: 23, y: 10 },
     /* P3 the Kennels: the burnt-out pits the company's dogs den in, and what they dragged there */
-    { id: 'bones', x: 42, y: 4 }, { id: 'bone_pile', x: 49, y: 5 }, { id: 'skull', x: 37, y: 9 }, { id: 'bones', x: 53, y: 11 },
-    { id: 'bone_pile', x: 47, y: 10 },
-    /* P4 the Ash Heaps: the pyres that burned down, and the company's pay in the ash */
-    { id: 'bone_pile', x: 42, y: 20 }, { id: 'skull', x: 49, y: 25 }, { id: 'bones', x: 55, y: 17 }, { id: 'coins_scattered', x: 45, y: 22 },
-    /* P5 below the Great Pyre: the officers' stores, carried up with them */
-    { id: 'barrel_broken', x: 24, y: 25 }, { id: 'bones', x: 34, y: 23 }, { id: 'skull', x: 26, y: 22 }, { id: 'sack_pile', x: 33, y: 26 },
-    /* scenery, once the gather nodes (cut 2026-11-29): coal, the pyres' charcoal, until an emberstone vein node exists */
-    { id: 'cw_coal_seam', x: 7, y: 4 }, { id: 'cw_coal_seam', x: 22, y: 8 }, { id: 'cw_coal_seam', x: 48, y: 16 }, { id: 'cw_coal_seam', x: 54, y: 20 },
+    { id: 'pf_charred_stump', x: 37, y: 3 }, { id: 'bones', x: 41, y: 4 }, { id: 'bone_pile', x: 50, y: 4 }, { id: 'skull', x: 51, y: 5 },
+    { id: 'pf_burnt_stakes', x: 52, y: 4 },
+    /* P4 the Ash Heaps: a corner of the last fight before the burning, the dead's iron still where it fell, and the company's pay */
+    { id: 'ma_charred_stake', x: 40, y: 24 }, { id: 'pf_charred_shield', x: 39, y: 25 }, { id: 'pf_helm_in_ash', x: 40, y: 25 },
+    { id: 'pf_scorched_banner', x: 41, y: 25 }, { id: 'pf_ember_pile', x: 42, y: 25 }, { id: 'pf_burnt_stakes', x: 39, y: 26 },
+    { id: 'pf_sword_in_ash', x: 40, y: 26 }, { id: 'pf_pyre_collapsed', x: 42, y: 26 }, { id: 'coins_scattered', x: 43, y: 26 },
+    { id: 'bones', x: 55, y: 17 },
+    /* P5 below the Great Pyre: the officers' stores, carried up with them on a cart */
+    { id: 'pf_death_cart', x: 24, y: 24 }, { id: 'barrel_broken', x: 24, y: 26 }, { id: 'sack_pile', x: 26, y: 26 }, { id: 'pf_bone_ash_urn', x: 27, y: 23 },
+    /* scenery, once the gather nodes (cut 2026-11-29): coal, the pyres' charcoal */
+    { id: 'cw_coal_seam', x: 22, y: 8 }, { id: 'cw_coal_seam', x: 48, y: 16 }, { id: 'cw_coal_seam', x: 54, y: 20 },
     /* ash trees the fire took, at the field's edge: the Westwood ash charred (pyre/ma_burnt_ash, the same 2x2 footprint) */
     { id: 'ma_burnt_ash', x: 4, y: 10 }, { id: 'ma_burnt_ash', x: 54, y: 11 }, { id: 'ma_burnt_ash', x: 36, y: 33 },
   ]),
@@ -120,5 +94,6 @@ export default Object.freeze({
   exits: Object.freeze([{ x: 29, y: 39, to: 'town_common' }]),
   start: Object.freeze([29, 38]),
   /* 0482efed -> e9cb2f66: bays cut into the pyre rows (header, lane/a-late-grounds-seams 2026-11-17) */
-  maskHash: 'e9cb2f66',
+  /* e9cb2f66 -> 4d5ecae2: the pockets' things gathered into scenes at the pocket edges (lane/art-gen 2026-12-07) */
+  maskHash: '4d5ecae2',
 });

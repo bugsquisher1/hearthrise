@@ -179,12 +179,13 @@ export function huntCheckOf(inst, out, peers) {
     seeds: liveSeeds(inst, out.worldSwingTo), ...(peers ? { peers } : {}) };
 }
 
-/* The monster kinds a peer's rolls are frozen against: every kind the ground's pockets field (on the Tower, the room of the floor
-   standing: `tower`), and any standing in the stored world. */
+/* The monster kinds a peer's rolls are frozen against: every kind the ground's pockets field, a boss's wave (`adds`) among them (on the
+   Tower, the room of the floor standing: `tower`), and any standing in the stored world. Without the adds a peer's blow on one, mid-fight,
+   rolled the worn fallback in the browser while the server rolled its real numbers (lane/solid-props: tests/hunt-live.mjs LV-CALL). */
 function kindsOf(inst, worldText, tower) {
   const out = new Set();
   const where = huntGroundOf(String(inst.hunt));
-  for (const p of (where && where.ground.pockets) || []) for (const sp of [...(p.spawns || []), ...(p.pack || [])]) if (sp && MONSTERS[sp.monster]) out.add(sp.monster);
+  for (const p of (where && where.ground.pockets) || []) for (const sp of [...(p.spawns || []), ...(p.pack || []), ...(p.adds || [])]) if (sp && MONSTERS[sp.monster]) out.add(sp.monster);
   if (Number.isInteger(tower)) for (const id of towerRoom(tower, towerOf(where && where.ground)).monsters) out.add(id);
   if (worldText) for (const u of JSON.parse(worldText).u || []) for (const v of u) if (typeof v === 'string' && MONSTERS[v]) out.add(v);
   return Array.from(out).sort();
@@ -203,8 +204,8 @@ export const HUNT_SETTLE_MIN_MS = 15000;
      'floor'   settled inside the floor: a viewed ask gets the start point, anyone else nothing
      'look'    the same, asked `end`: the browser played a hunt's end, so the engine runs and saves only if one is there
      'early'   settled to its own now already (a commit lands on the swing boundary PAST its instant, up to a swing ahead)
-   A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, up to
-   34 s ahead (1052-settle-flush.sql), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
+   A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, 4 to
+   6 s ahead (1191-leave-one-hero.sql hr_hunt_close_at), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
    viewer in the party settled and answered a commit, never a start point: a view that had differed, run out of seeds, been reloaded or
    been switched to stood still until a mate's leave landed (played: 12-22 s, 45 s with the back-off). */
 export function askOf({ nowMs, fromMs, minMs, members, enabled, end }) {
@@ -589,6 +590,7 @@ async function settleOnce(o, mode, budget) {
       const own = (res.members || []).find((x) => String(x.user) === String(user) && Number(x.slot) === Number(slot)) || {};
       const ended = own.hunt_settle && own.hunt_settle.ended ? String(own.hunt_settle.ended) : null;
       const replayed = res.stage === 'replayed';
+      if (!replayed && p.out.faults) noteFaults(plan.inst, p.out.faults);
       return {
         outcome: replayed ? 'nothing' : 'paid',
         reason: replayed ? 'replayed' : null,
@@ -741,6 +743,8 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
   const t0 = tick();
   /* THE TRAIT ROLL (1071-trait-pieces.sql): handed only when the server's read says it is on; the engine rolls it on the scale alone */
   const drops = traitDropsOf(inst, members);
+  /* THE SIGNATURE ROLL (1157-signature-drops.sql): handed only when the server's read says its switch is on; the engine rolls it on a home */
+  const sigs = signatureDropsOf(inst);
   /* THE INNER FLAME (1074-inner-flame-luck.sql): the note of the window's Remains, handed only when the server's read says the fire is lit */
   const flame = flameDropsOf(inst);
   const out = accrueHunt({
@@ -754,6 +758,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
     /* the Tower's floor, the read's own (readHuntSettle proposes nothing on the Tower without one) */
     ...(towerOf(where.ground) ? { towerFloor: inst.tower_floor } : {}),
     ...(drops ? { traitDrops: drops } : {}),
+    ...(sigs ? { signatureDrops: sigs } : {}),
     ...(flame ? { flameDrops: flame } : {}),
     /* PERSONAL LOOT (1076-personal-loot.sql): the instance's own rule, frozen by the server when its hunt began (hunt_instances.personal_loot
        through the read); each hero that took part in a kill rolls its own drops (src/core/hunt-rewards.js payPersonal). Never a client value */
@@ -764,7 +769,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
   const payload = [];
   for (const p of out.members) {
     const m = members.find((x) => x.key === p.key);
-    const traits = traitsFor(drops, m.key);
+    const traits = traitsFor(drops, m.key, sigs);
     payload.push({ user: m.user, slot: m.slot, session: m.sessionId, version: m.version,
       intent: await intentIdFor({ user: m.user, slot: m.slot, watermark: huntWatermarkLabel(inst, m),
         version: m.version, salt: String(inst.secret || ''), attempt: attempt || 0 }),
@@ -870,15 +875,27 @@ export function traitDropsOf(inst, members) {
 }
 
 /** ONE MEMBER'S `traits` FOR THE COMMIT (hr_trait_pieces_land re-proves every field): the pieces its kills made, in the server's words, and
-    its pity after the window. None when the window found nothing and its pity stood still. */
-export function traitsFor(drops, key) {
-  if (!drops) return null;
+    its pity after the window; with `sigs` (signatureDropsOf) its Signature pieces after them, in the land's Signature words. None when the
+    window found nothing and its pity stood still. With no Trait roll (trait_drops off) a Signature carries no pity: `pity` is {}. */
+export function traitsFor(drops, key, sigs = null) {
+  const named = sigs ? sigs.found.filter((f) => f.key === key).map((f) => ({
+    rarity: 'signature', signature: f.signature, slot: f.slot, base: f.base, ground: f.ground, mon: f.mon,
+    step: f.step, depth: f.depth, il: f.iL, at_ms: f.atMs, kill: f.kill })) : [];
+  if (!drops) return named.length ? { found: named, pity: {} } : null;
   const found = drops.found.filter((f) => f.key === key).map((f) => ({
     rarity: f.rarity, slot: f.slot, base: f.base, traits: f.traits.map((t) => ({ id: t.id, rank: t.rank })),
     ground: f.ground, step: f.step, depth: f.depth, il: f.iL, at_ms: f.atMs, kill: f.kill }));
   const after = Object.fromEntries(RARITIES.map((r) => [r, wholeOr0((drops.pity[key] || {})[r])]));
   const moved = RARITIES.some((r) => after[r] !== (drops.start[key] || {})[r]);
-  return found.length || moved ? { found, pity: after } : null;
+  return found.length || moved || named.length ? { found: [...found, ...named], pity: after } : null;
+}
+
+/** THE SIGNATURE ROLL THIS WINDOW HANDS THE ENGINE (src/core/signature-roll.js signatureSwing's `drops`), or null: only when the server's
+    read says the switch is on (hr_hunt_instance_read instance `signature_drops`, the `signatures` switch, 1157-signature-drops.sql). Built
+    afresh for every proposal, so a degraded retry rolls from the window's start again. Carries none of the Lab's dials (`hours`). */
+export function signatureDropsOf(inst) {
+  if (!inst || inst.signature_drops !== true) return null;
+  return { found: [] };
 }
 
 /** THE INNER FLAME'S NOTE THIS WINDOW HANDS THE ENGINE (src/core/hunt-rewards.js giveDrop pushes onto it), or null: only when the server's
@@ -919,6 +936,15 @@ export async function commitHuntSettle(exec, c) {
     if (String((e && e.code) ?? '') !== 'HR000') throw e;
     return { ok: false, error: String((e && e.message) || 'hunt_settle_refused'), stage: 'raise' };
   }
+}
+
+/** A DISPLAY FAULT A LANDED SETTLE SURVIVED (accrue-hunt.js displayOnly): one function_logs line a window, counted by
+    tools/hunt-health.local.mjs. No player id. */
+export const SETTLE_FAULT_TAG = '[hr-accrue] settle_fault';
+export function noteFaults(inst, faults, log = console.warn) {
+  const parts = {};
+  for (const f of faults) parts[f.part] = (parts[f.part] || 0) + 1;
+  log(SETTLE_FAULT_TAG + ' ' + JSON.stringify({ instance: String(inst.id), hunt: String(inst.hunt || ''), parts, why: faults[0].why }));
 }
 
 /* ── THE TICK'S SELECTORS ────────────────────────────────────────────────────

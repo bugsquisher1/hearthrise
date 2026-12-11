@@ -21,10 +21,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_KINDS } from '../../data/alerts.js';
 import { summaryOf } from '../command-model.js';
-import { alertShown, setAlertShown } from '../alerts.js';
+import { alertShown, setAlertShown } from '../alert-prefs.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { PARTY } from '../../data/party.js';
-import { rows, text, cls, prop, element } from '../../render/paint.js';
+import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { gold, whole, hoursMinutes } from '../../render/format.js';
 import { renameOf, goldOf } from '../../session/item-sections.js';
 import { gmOf } from '../../session/character-sections.js';
@@ -35,7 +35,7 @@ import { glyphSvg } from '../launcher.js';
 import { entriesFor } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { t } from '../../render/player-text.js';
-import { rowOffered } from '../launcher.js';
+import { launcherRows } from '../launcher.js';
 import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
 import { holdAsks } from '../armed-ask.js';
 
@@ -48,15 +48,13 @@ const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', renamed_t
 
 /* THE PHONE'S ROUTES (playtest 2026-10-31, shown under the phone query only, windows.css): a hero's Invite button (the
    right-click menu's own entry, so its rule and its words stay in one place); every window the top row reaches by name,
-   each a press (the row has no words and a phone no hover; a grouped one sits in its group's menu, which names it too);
-   and Characters and Sign out, which no longer fit beside the row. */
+   each a press (the row has no words and a phone no hover; a grouped one sits in its group's menu, which names it too).
+   Character list and Sign out stand in the Menu on every screen (src/data/shell-windows.js MENU_ACCOUNT, lane/ux-first-screen-2). */
 const iconNames = (ctx, rows) => rows.map((r) => '<li><button type="button" class="hw-icon-name" data-hs-open="' + esc(r.id) + '">'
   + glyphSvg(ctx.glyphs, r.glyph) + '<span>' + esc(r.label) + '</span></button></li>').join('');
-const iconRows = (ctx) => ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character));
+const iconRows = (ctx) => launcherRows(ctx);
 const iconListHtml = (ctx) => '<div class="hw-phone-only"><h3 class="hw-ledger-head is-on">' + esc(t('heroes.icons_head')) + '</h3><ul class="hw-icon-names">'
   + iconNames(ctx, iconRows(ctx)) + '</ul></div>';
-const ACCOUNT_HTML = '<div class="hw-phone-only hw-account"><button type="button" class="hh-tool is-link" data-app="characters">' + esc(t('heroes.character_list')) + '</button>'
-  + '<button type="button" class="hh-tool" data-app="sign-out">' + esc(t('controls.sign_out')) + '</button></div>';
 
 /** The Invite entry for one of this account's other heroes, or null (the viewed hero, or one already in a party). */
 function inviteEntry(ctx, x) {
@@ -69,6 +67,12 @@ function inviteEntry(ctx, x) {
 /** The skeleton (built once per opening). */
 /** A hero's party label: "Party leader: Mill Cellar" / "Party: Mill Cellar" with the ground a seat hunts now, the bare label with none picked
     (QA pass 9: "Party leader: a hunt") or all home (the server's `hunt` is the ground it LAST took: QA pass 11), "No party" outside one. Pure. */
+/** An Alerts checkbox's screen-reader name, its hero and its alert: "Wren's alerts: Rare drops" (blind QA 2026-12-11: each read "on"). Pure. */
+export function alertBoxName(kind, hero) {
+  const k = ALERT_KINDS.find((x) => x.id === kind);
+  return t('heroes.alert_box', { alert: k ? k.label : kind, name: hero || '' });
+}
+
 export function partyRowWords(party) {
   if (!party) return t('heroes.no_party');
   if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');
@@ -102,7 +106,6 @@ export function renderCharacters(ctx) {
     + '<h3 class="hw-ledger-head is-on hw-alerts-head"></h3>'
     + '<ul class="hw-alert-kinds">' + ALERT_KINDS.map((k) => '<li><label class="hs-hudset-show">'
       + '<input type="checkbox" data-hs-act="alert-kind" data-kind="' + esc(k.id) + '"> ' + glyphSvg(ctx.glyphs, k.glyph) + ' ' + esc(k.label) + '</label></li>').join('') + '</ul>'
-    + ACCOUNT_HTML
     + '</div>';
 }
 
@@ -207,7 +210,11 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);
   text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from', { name: summaryOf(ctx.character).name }));
-  for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) prop(box, 'checked', alertShown(ctx.character, box.getAttribute('data-kind')));
+  const hero = summaryOf(ctx.character).name;
+  for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
+    prop(box, 'checked', alertShown(ctx.character, box.getAttribute('data-kind')));
+    attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));
+  }
 };
 
 renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {

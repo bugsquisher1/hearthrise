@@ -92,13 +92,13 @@ async function pure(base) {
       if (!/^Level \d+ · [\d.]+–[\d.]+ h \([\d.]+ h party\)$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
     }
     const wolves = TW.rowLevelWords({ task: 'thicket_gray_wolves', bandMin: 5 });
-    if (wolves !== 'Level 5 · 1.5–2.5 h (0.5 h party)') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5 · 0.5–1 h (0.5 h party)') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */
     const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
-    if (counts.join() !== '45,12,24') fails.push('QW-TALLY the three counts read ' + counts);
+    if (counts.join() !== '20,12,24') fails.push('QW-TALLY the three counts read ' + counts);
     const gold = [tl1.thicket_gray_wolves.gold, tl1.wickstead_turncoats.gold, tl1.glade_poachers.gold];
-    if (gold.join() !== '4700,4700,4900') fails.push('QW-TALLY her gold moved with the counts: ' + gold);
+    if (gold.join() !== '3800,4700,4900') fails.push('QW-TALLY her gold moved with the counts: ' + gold);
     for (const t of TALLY_TASKS.filter((x) => x.soloPm)) if (t.soloPm[1] > 2500 || t.fourPm > 1000) fails.push('QW-TALLY ' + t.id + ' takes ' + t.soloPm[1] / 1000 + ' h alone, ' + t.fourPm / 1000 + ' h in a four');
   }
 
@@ -143,7 +143,7 @@ async function pure(base) {
     const is = (p, id, ref) => p.id === id && p.ref && (p.ref.room === ref || p.ref.sign === ref);
     const plate = (p) => (p.find((x) => is(x, 'signpost', 'deed')) || {}).plate;
     const camp = draw(own(0, [false, false], [])), deed = draw(own(1, [true, false], ['melee'])), none = HS.boughtProps('home_cottage', HS.homeEnv(null, null, null).bought);
-    if (!plate(camp) || plate(camp).text !== "Wanderer's Cottage" || PROPERTY_TIERS[0].name !== "Wanderer's Cottage") fails.push('QW-HOME the first rung\'s sign reads ' + JSON.stringify(plate(camp)));
+    if (!plate(camp) || plate(camp).text !== "Cottage" || PROPERTY_TIERS[0].name !== "Cottage") fails.push('QW-HOME the first rung\'s sign reads ' + JSON.stringify(plate(camp)));
     if (!plate(deed) || plate(deed).text !== PROPERTY_TIERS[1].name) fails.push('QW-HOME a deed\'s sign reads ' + JSON.stringify(plate(deed)));
     const n = (p, id, ref) => p.filter((x) => is(x, id, ref)).length;
     if (n(camp, 'crates', 'chest') !== 0 || n(camp, 'dummy', 'dummy') !== 0 || n(deed, 'crates', 'chest') !== 1 || n(deed, 'dummy', 'dummy') !== 1) fails.push('QW-HOME the crates and the dummy drawn: ' + JSON.stringify([n(camp, 'crates', 'chest'), n(camp, 'dummy', 'dummy'), n(deed, 'crates', 'chest'), n(deed, 'dummy', 'dummy')]));
@@ -167,6 +167,9 @@ async function pure(base) {
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));
+    /* QA blind 12-11: the first deed is the House itself, so it is not bought "in the House" */
+    const deedGoal = (name) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 9000, roster: [], visited: new Set(), huntId: 'x', home: { next: { name, gold: 100, items: [] } } }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
+    if (/the House in the House/.test(deedGoal('House')) || !/Buy the House/.test(deedGoal('House')) || !/Buy the Cellar in the House/.test(deedGoal('Cellar'))) fails.push('QW-UNIT the deed goal reads ' + JSON.stringify([deedGoal('House'), deedGoal('Cellar')]));
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
     if (fig.join(' | ') !== '250,000 gold, need 61,000 more | 250,000 gold | 250,000 gold') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
@@ -190,6 +193,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === 'House' ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? dieWords", "Number.isInteger(level) ? dieWords"],
@@ -201,11 +205,11 @@ const MUTANTS = [
   ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
   ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
   ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
-  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45, party: false", "label: 'Gray Wolves', count: 200, party: false, soloPm: [6000, 7000]"],
+  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20, hoursPm: 800, party: false, soloPm: [500, 1000]", "label: 'Gray Wolves', count: 200, hoursPm: 800, party: false, soloPm: [6000, 7000]"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],
-  ['QW-PRICE the range starts at the floor whatever is held', 'src/shell/hunt-go.js', "Math.max(g.floorStep, held - DANGER.startMargin)", "g.floorStep"],
+  ['QW-PRICE the range starts at the opening step whatever is held', 'src/shell/hunt-go.js', "Math.max(open, held - DANGER.startMargin)", "open"],
   ['QW-BROKE a reserve of 0 is a reserve', 'src/hunt-view/summary-model.js', 'const gone = floor === 0;', 'const gone = false;'],
   ['QW-BROKE the tip lowers a reserve of 0', 'src/shell/after-hunt.js', "h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : ", ''],
   ['QW-BROKE Needs you names a reserve of 0', 'src/shell/needs-you/cannot-start.js', "floor === 0 ? t('away.needs_gold_gone', { name }) : ", ''],
@@ -219,8 +223,8 @@ const MUTANTS = [
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
   ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'SALES_PER_PRESS * sellQty(Infinity)', 'sellQty(Infinity)'],
-  ['QW-UNIT one sale and the rest stays', 'src/shell/windows/hunt-summary.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
-  ['QW-UNIT the press sells what it did not name', 'src/shell/windows/hunt-summary.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
+  ['QW-UNIT one sale and the rest stays', 'src/shell/company-chores.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
+  ['QW-UNIT the press sells what it did not name', 'src/shell/company-chores.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
   ['QW-UNIT a short purse reads only the price', 'src/shell/windows/training.js', '(purse !== null && purse < price ?', '(false ?'],
   ['QW-UNIT another run\'s rooms on the card', 'src/hunt-view/summary-model.js', "cat.last.session === String(cur.id).toLowerCase() ?", "true ?"],
 ];

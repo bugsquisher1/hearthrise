@@ -88,9 +88,26 @@ export const TALLY_TEXT = Object.freeze({
   slot_gloves: 'Hands',
   slot_belt: 'Waist',
 
+  /* IN A PARTY (1177-tally-party.sql): the setting at her foot, and the card another hero's take raises. {who} took {task}; {why} the
+     reason this hero can't take it yet, in the refusal's own words. */
+  follow: 'Auto-accept the party leader\'s choices',
+  follow_on: 'Taking the leader\'s tasks',
+  follow_off: 'Asking about the leader\'s tasks',
+  ask: '{who} took {task}. Take it too?',
+  ask_someone: 'Your party',
+  /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
+  ask_heroes: '{who} took {task}. Should {heroes} take it too?',
+  /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
+  ask_why_heroes: '{heroes} can\'t take it yet. {why}',
+
   /* While an ask is out, and what she says when it lands. */
   checking: 'Checking tasks…',
   paid_for: { one: 'Tamsin paid for {count} task', other: 'Tamsin paid for {count} tasks' },
+  /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
+  paid_heroes: 'Tamsin paid {count} heroes for their tallies · {gold}',
+  /* HER BOARD'S PAID LIST (windows/tally.js): what she paid this hero over the last day, a task a row: {task}, {gold}, {pick} */
+  head_paid: 'Paid',
+  paid_row: '{task} · {gold} and {pick}',
   taking: 'Taking it…',
   giving_up: 'Giving it up…',
   saving: 'Saving…',

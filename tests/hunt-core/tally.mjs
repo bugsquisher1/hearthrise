@@ -96,6 +96,82 @@ const cases = {
     if (t.party.kills !== 0 || (t.heroes[2] && t.heroes[2].kills !== 0)) return 'a kill with no dealer was credited: ' + JSON.stringify(t.party);
     try { M.tally.tallyEvents([ev('kill', 1, { u: 7, t: 8 })], ROSTER); return 'a kill credited to unit 7, no hero, was accepted'; } catch { return null; }
   },
+  /* A HEAL WITH NO HEALER (live P1 2026-12-08, instance 73c5ca6e on the_burning_tower: stalled 7 h, every tick refused "tally: heal ...
+     credits unit 8, who is not a hero of this hunt"). The party's healer (unit 8) laid Lingering Mending on heroes 1 and 9, then died; its
+     session ended and its unit left the world, the Mending stacks stayed on, src 8, exactly as the stored world held them. The next window's
+     first Mending tick credited unit 8, the settle's tally (the heroes still in the instance) refused it, and the same window was refused
+     every tick after. Played on the engine's own status tick, tallied as the settle does: the departed healer's tick names no healer, a
+     present healer's still names it, nothing throws, only the present healer is credited, and a heal from a stranger is still refused. */
+  'a-heal-with-no-healer': async (M) => {
+    const { unit, worldOf, ctx35, steps } = await import('./fixtures/h35.js');
+    const mend = (src) => ({ s: 'mending', src, left: 4900, next: 900, scale: 1000, amt: 3 });
+    const a = unit(M, 1, 'hero', { hp: 500, maxHp: 1000 });
+    const b = unit(M, 9, 'hero', { hp: 500, maxHp: 1000 });
+    a.statuses = [mend(8)];
+    b.statuses = [mend(8), mend(1)];
+    const w = worldOf(M, [a, b]);
+    const sc = ctx35(M, 1);
+    steps({ world: w, ground: null, grid: null, occ: null }, sc, 0, 10, M.status.tickStatuses);
+    const heals = sc.events.filter((e) => e.type === 'heal');
+    const by = heals.map((e) => e.u + '>' + e.t).join(' ');
+    if (by !== 'null>1 null>9 1>9') return 'the Mending ticks named ' + by + ', not null>1 null>9 1>9 (the departed healer none, the present one itself)';
+    let t;
+    try { t = M.tally.tallyEvents(sc.events, { heroes: [1, 9], kinds: M.tally.rosterOf(w).kinds }); } catch (e) { return 'the settle\'s tally refused the window: ' + e.message; }
+    if (t.party.healed.total !== 3 || !t.heroes[1] || t.heroes[1].healed.total !== 3) return 'healing credited ' + JSON.stringify(t.party.healed) + ', not hero 1\'s 3 alone';
+    try { M.tally.tallyEvents([ev('heal', 1, { u: 7, t: 1, amount: 3, ability: 'mending' })], ROSTER); return 'a heal credited to unit 7, no hero, was accepted'; } catch { return null; }
+  },
+  /* A TALLY FAULT NEVER STOPS THE SETTLE (live 2026-12-08: a party hunt stood still 8 h, nobody able to leave, because this tally threw on
+     every tick; a-heal-with-no-healer is that cause, this is the class). The tally is display only (the analyzer and the hunt report). On a
+     copy whose tallyEvents always throws, the real settle (hr-accrue accrue-hunt.js, the one every hunt runs, viewed or not) lands every
+     window, and every value it proposes (XP, drops, gold, stamina, supplies, the death row and its price, the world) is the tree's to the
+     byte. Each member's analyzer is left out and counted on `faults`, logged as one line a window with no player in it (hunt-settle.js
+     noteFaults). A party that kills and a lone hero who dies, both. With displayOnly's catch taken out the same copy throws (the guard is
+     what holds), and a throw in a value the settle proposes still refuses the window (the guard is display only). */
+  'a-tally-fault-never-stops-the-settle': async () => {
+    const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const { noteFaults, SETTLE_FAULT_TAG } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
+    const HUNTS = [['mosslight_glade', [20, 20], ['tank', 'healer']], ['coppercap_warrens', [1], ['tank']]];
+    const playOn = async (root) => {
+      const P = await loadPlay(root);
+      return HUNTS.map(([hunt, L, roles]) => {
+        const wins = [];
+        P.run(hunt, L, roles, { spanMs: 6 * 60000, windowMs: 120000, dropEnded: true, onWindow: (out) => {
+          const { faults, members, ...rest } = out;
+          wins.push({ out, faults: faults || [], value: JSON.stringify({ ...rest, members: members.map(({ analyzer, ...m }) => m) }) });
+        } });
+        return wins;
+      });
+    };
+    const on = async (edits) => { const p = plant(edits, PLAY_TREES); try { return await playOn(p.root); } finally { p.done(); } };
+    const real = await playOn(ROOT);
+    const seen = real.flat().flatMap((w) => w.out.members);
+    const sum = (f) => seen.reduce((a, m) => a + f(m), 0);
+    if (real.flat().some((w) => w.faults.length) || seen.some((m) => !m.analyzer)) return 'CONTROL: the tree\'s settle faulted or proposed no analyzer';
+    if (!(sum((m) => m.delta.journal.meta.kills) > 0 && sum((m) => Object.keys(m.delta.items || {}).length) > 0 && sum((m) => m.delta.level_xp || 0) > 0)) return 'CONTROL: no kills, drops or Level XP';
+    if (!seen.some((m) => m.delta.deaths && Object.keys(m.hunt.death_xp[0] || {}).length && m.hunt.ended && m.hunt.ended.reason === 'died')) return 'CONTROL: nobody died with a price';
+    if (!seen.some((m) => m.hunt.stamina < 12 * 3600000)) return 'CONTROL: no stamina was spent';
+    const THROWS = ['src/core/hunt/tally.js', 'export function tallyEvents(events, roster = null) {\n', "export function tallyEvents(events, roster = null) {\n  throw new Error('tally: a forced fault');\n"];
+    const hurt = await on([THROWS]);
+    for (const [i, runs] of hurt.entries()) {
+      if (runs.length !== real[i].length) return HUNTS[i][0] + ': ' + runs.length + ' windows landed, the tree\'s ' + real[i].length;
+      for (const [j, w] of runs.entries()) {
+        const at = HUNTS[i][0] + ' window ' + j + ': ';
+        if (w.value !== real[i][j].value) return at + 'a value the settle proposes moved when the tally threw';
+        if (w.out.members.some((m) => m.analyzer !== null)) return at + 'an analyzer was proposed off a tally that threw';
+        const heroes = w.out.members.filter((m) => Number.isInteger(m.summary.unitIdEver)).length;
+        if (w.faults.length !== heroes || w.faults.some((f) => f.part !== 'analyzer' || !/forced fault/.test(f.why))) return at + 'the faults read ' + JSON.stringify(w.faults);
+      }
+    }
+    const lines = [], w0 = hurt[0][0];
+    noteFaults({ id: 'i-0', hunt: HUNTS[0][0] }, w0.faults, (l) => lines.push(l));
+    const said = lines.length === 1 && lines[0].startsWith(SETTLE_FAULT_TAG + ' ') ? JSON.parse(lines[0].slice(SETTLE_FAULT_TAG.length + 1)) : null;
+    if (!said || said.instance !== 'i-0' || said.parts.analyzer !== 2 || !/forced fault/.test(said.why)) return 'the window\'s faults were logged as ' + JSON.stringify(lines);
+    if (w0.out.members.some((m) => lines[0].includes(m.key) || lines[0].includes(String(m.user)))) return 'the fault line names a player: ' + lines[0];
+    const BARE = ['supabase/functions/hr-accrue/accrue-hunt.js', '  try { return build(); } catch (e) { faults.push({ key, part, why: String((e && e.message) || e).slice(0, 160) }); return null; }', '  return build();'];
+    try { await on([THROWS, BARE]); return 'with displayOnly\'s catch taken out the settle still landed: the case proves nothing'; } catch (e) { if (!/forced fault/.test(e.message)) return 'the bare settle threw for another reason: ' + e.message; }
+    const VALUE = ['supabase/functions/hr-accrue/accrue-hunt.js', '  const goldDelta = Math.floor(state.gold || 0);\n', "  const goldDelta = Math.floor(state.gold || 0);\n  throw new Error('settle: a forced value fault');\n"];
+    try { await on([VALUE]); return 'a throw in a value the settle proposes was swallowed'; } catch (e) { return /forced value fault/.test(e.message) ? null : 'the value fault threw for another reason: ' + e.message; }
+  },
   /* The accumulator: windows folded one by one equal the whole session at once. */
   'windows-fold-to-the-session': (M) => {
     const whole = M.tally.tallyEvents(WINDOW, ROSTER).party;
@@ -438,9 +514,17 @@ const mutants = [
   { name: 'folding overwrites instead of adding', case: 'windows-fold-to-the-session',
     edits: [['src/core/hunt/tally.js', 'else a[k] = (a[k] || 0) + v;', 'else a[k] = v;']] },
   { name: 'a kill with no dealer is refused (the settle throws)', case: 'a-kill-with-no-dealer',
-    edits: [['src/core/hunt/tally.js', '        if (ev.u === null) break;\n', '']] },
+    edits: [['src/core/hunt/tally.js', 'the party standing is paid it. */\n        if (ev.u === null) break;\n', 'the party standing is paid it. */\n']] },
   { name: 'a kill with no dealer and a stranger\'s pass alike', case: 'a-kill-with-no-dealer',
-    edits: [['src/core/hunt/tally.js', '        if (ev.u === null) break;\n', '        if (!ids.has(ev.u)) break;\n']] },
+    edits: [['src/core/hunt/tally.js', 'the party standing is paid it. */\n        if (ev.u === null) break;\n', 'the party standing is paid it. */\n        if (!ids.has(ev.u)) break;\n']] },
+  { name: 'a departed healer\'s Mending still names it (the settle throws)', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/status.js', 'inst.world.units.some((x) => x.id === st.src) ? st.src : null', 'st.src']] },
+  { name: 'a present healer\'s Mending names nobody', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/status.js', 'inst.world.units.some((x) => x.id === st.src) ? st.src : null', 'null']] },
+  { name: 'a heal with no healer is refused (the settle throws)', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/tally.js', 'its hero has left the world) */\n        if (ev.u === null) break;\n', 'its hero has left the world) */\n']] },
+  { name: 'a heal with no healer and a stranger\'s pass alike', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/tally.js', 'its hero has left the world) */\n        if (ev.u === null) break;\n', 'its hero has left the world) */\n        if (!ids.has(ev.u)) break;\n']] },
   { name: 'a stranger is credited', case: 'refuses-what-it-cannot-place',
     edits: [['src/core/hunt/tally.js', "    if (!ids.has(id)) throw new Error(", "    if (false) throw new Error("]] },
   { name: 'sustain is counted unasked (the settle\'s analyzer moves)', case: 'sustain-asked-for-only',

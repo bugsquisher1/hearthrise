@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-townsfolk.png",
   "size": [2048,1172],
-  "pixels": "8e9b60bec4c28de75b7aec7a03cc4d230f893e3650b2820a8c019ef7e042b148",
+  "pixels": "19c306c467bf8a6e6cd059fdf6928baf38b4e1af32a219f68891ffa7d9ed4866",
   "sprites": {
     "folk_carter": {
       "class": "character",

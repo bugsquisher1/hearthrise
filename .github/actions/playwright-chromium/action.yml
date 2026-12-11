@@ -21,11 +21,35 @@
 # cache costs a download, never a different install. With a warm cache apt reports
 # "Need to get 0 B/25.9 MB of archives".
 #
-# KEY. Runner image + Playwright version: a new image or a Playwright bump writes a
-# fresh entry. Any older entry restores as the seed meanwhile (apt sorts out what still
-# matches), so only the packages that really changed come from the mirror. Caches
-# written on main are readable by every branch; a release branch's own run writes only
-# when no exact entry exists.
+# KEY. Runner image + Playwright version + the .deb set's own hash. The restore reads the
+# newest entry for this image and Playwright (then any older one, as the seed: apt sorts
+# out what still matches), and a run saves a new entry whenever it downloaded a .deb the
+# restore did not hold, so an incomplete entry completes on its next run. Parallel jobs
+# with the same set write one key: the first wins, the rest are told it exists. Caches
+# written on main are readable by every branch.
+#
+# A SLOW MIRROR, AN ORPHANED apt, AN ENTRY THAT NEVER GREW (lane/ci-runner-1208,
+# 2026-12-08). Nightly 48083118766's in-page-23 was CANCELLED at its 44 min with its
+# tests half run. Its first mirror (us-west-2.ec2.archive.ubuntu.com) served 25-36 kB/s,
+# indexes and .debs alike: the seed's index refresh ran out its 180 s (0 of 11 cached
+# .debs seeded), the install's own refresh took 1 min 40 s, and 35.1 MB of .debs took
+# 16 min 14 s. The first try's 600 s deadline ended npx but not the sudo apt-get under it
+# (pid 2824 fetched on, holding the dpkg lock), so the second try waited out the lock
+# wait and then the orphan. And the exact-hit entry held 11 .debs (22 of the 35.1 MB) and
+# never grew, since only a miss saved. So: tools/apt-mirror-pick.mjs orders the mirror
+# list before the first fetch (a mirror serving its InRelease at 64 kB/s or better goes
+# ahead of one that does not: apt fails over on an error, never on a slow mirror) and,
+# before the second try, sends the first try's mirror last; a failed try's apt-get and
+# fetch methods are ended before the next; the deadlines fit the job (index refresh 90 s,
+# each try 300 s against a cold install's minute); the cache saves what it lacked.
+#
+# A RUNNER WITH NO ARCHIVE (lane/nightly-reds-1211, 2026-12-10). Nightly 48616130368's perf-3 got a runner
+# (ubuntu-26.04 20261207.23.1, AWS us-east-1) whose apt read only packages.microsoft.com: no mirror list, no
+# archive.ubuntu.com. Every font --with-deps asks for was "Unable to locate package", apt-get exited 100 in
+# 2 s, and the second try read the same sources; 18 browser jobs on that image read the archive. So before
+# the mirror pick, `tools/apt-mirror-pick.mjs --archive` reads apt's own index list (no network) and, when it
+# holds no <codename> main and universe, writes the archive back as a deb822 source (through the image's
+# mirror list when there is one), said in a warning. A runner that reads the archive is left as it was.
 # ============================================================
 name: Install Playwright + Chromium
 description: npm install, then npx playwright install --with-deps chromium with apt's .deb downloads cached.
@@ -43,8 +67,11 @@ runs:
       run: |
         pw=$(node -p "JSON.parse(require('fs').readFileSync('node_modules/playwright-core/package.json','utf8')).version")
         prefix="pw-apt-debs-v1-${ImageOS:-noimage}-"
+        image="${prefix}${ImageVersion:-noversion}-pw${pw}-"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
-        echo "key=${prefix}${ImageVersion:-noversion}-pw${pw}" >> "$GITHUB_OUTPUT"
+        echo "image=$image" >> "$GITHUB_OUTPUT"
+        # Never saved under this name, so the restore always takes the newest entry under image (then prefix).
+        echo "key=${image}newest" >> "$GITHUB_OUTPUT"
 
     - name: Restore apt .debs
       id: restore
@@ -52,7 +79,9 @@ runs:
       with:
         path: ~/.cache/hr-pw-apt-debs
         key: ${{ steps.key.outputs.key }}
-        restore-keys: ${{ steps.key.outputs.prefix }}
+        restore-keys: |
+          ${{ steps.key.outputs.image }}
+          ${{ steps.key.outputs.prefix }}
 
     # EVERY NETWORK FETCH HERE HAS A DEADLINE (lane a-ci-first-run, 2026-11-10). Run 42758317717's
     # in-page-2 sat silent in this step for 43 min 49 s, inside the seed block (the "seeded" line
@@ -63,19 +92,36 @@ runs:
     - name: npx playwright install --with-deps chromium
       shell: bash
       env:
-        HIT: ${{ steps.restore.outputs.cache-hit }}
+        MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
       run: |
         shopt -s nullglob
         # apt-get keeps downloaded .debs by default; said explicitly so an image-level
         # setting cannot quietly turn the cache into a no-op.
         echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99hr-keep-debs > /dev/null
+        # THE MIRROR FIRST (header): a mirror that answers goes ahead of a slow one. The pick never fails the job:
+        # no mirror list, no mirror answering, or the pick itself stalling leaves the image's list as it was.
+        pick_mirror() {
+          rm -f "$RUNNER_TEMP/hr-apt-mirrors.txt"
+          timeout 30 node tools/apt-mirror-pick.mjs --out="$RUNNER_TEMP/hr-apt-mirrors.txt" "$@" || echo "::warning::apt-mirror-pick did not finish inside 30 s: the mirror list is as it was"
+          if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt || echo "::warning::the picked mirror list was not copied: apt reads the image's"; fi
+        }
+        # THE ARCHIVE ITSELF (header): a runner whose apt reads no Ubuntu archive gets it back before any fetch; a retry cannot add a source.
+        ensure_archive() {
+          rm -f "$RUNNER_TEMP/hr-apt-archive.sources"
+          timeout 30 node tools/apt-mirror-pick.mjs --archive --out="$RUNNER_TEMP/hr-apt-archive.sources" || echo "::warning::apt-mirror-pick --archive did not finish inside 30 s: apt's sources are as they were"
+          if [ -s "$RUNNER_TEMP/hr-apt-archive.sources" ]; then
+            if sudo cp "$RUNNER_TEMP/hr-apt-archive.sources" /etc/apt/sources.list.d/hr-ubuntu-archive.sources; then echo "::warning::this runner's apt read no Ubuntu archive: /etc/apt/sources.list.d/hr-ubuntu-archive.sources puts it back"; else echo "::warning::the archive source was not copied: apt reads only the image's sources"; fi
+          fi
+        }
+        ensure_archive
+        pick_mirror
         cached=("$HOME"/.cache/hr-pw-apt-debs/*.deb)
         seed=()
         if [ ${#cached[@]} -gt 0 ]; then
           # apt trusts a file already in its archive directory on name and size alone, so
           # a cached .deb is seeded only if the signed index lists its SHA256 for that
           # package version. (Playwright's own `apt-get update` then finds every index current.)
-          if timeout -k 20 180 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2; then
+          if timeout -k 20 90 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2; then
             for f in "${cached[@]}"; do
               pkg=$(dpkg-deb -f "$f" Package 2> /dev/null) || continue
               ver=$(dpkg-deb -f "$f" Version 2> /dev/null) || continue
@@ -84,54 +130,71 @@ runs:
             done
             if [ ${#seed[@]} -gt 0 ]; then sudo cp "${seed[@]}" /var/cache/apt/archives/; fi
           else
-            echo "::warning::apt-get update did not finish inside 180 s: no .deb seeded, the install downloads them"
+            echo "::warning::apt-get update did not finish inside 90 s: no .deb seeded, the install downloads them"
           fi
         fi
-        echo "apt archive seeded with ${#seed[@]} of ${#cached[@]} cached .deb file(s) (exact cache hit: '${HIT}')"
+        echo "apt archive seeded with ${#seed[@]} of ${#cached[@]} cached .deb file(s) (restored from '${MATCHED:-nothing}')"
         # THE RUNNER'S OWN apt HOLDS THE LOCK (release/v0.2.120 runs 43036176366 and 43047648773, 2026-11-11):
         # every browser job died in seconds with "Could not get lock /var/lib/dpkg/lock-frontend. It is held by
         # process NNNN (apt-get)" (exit 100): the ubuntu image's unattended apt was still running when Playwright's
         # --with-deps called apt-get, and the second try came too soon. So apt is told to wait for the lock
         # (DPkg::Lock::Timeout, honoured by the apt-get Playwright runs), each try first waits for the lock to
-        # free, and a failed try rests before the next.
+        # free, and a failed try rests before the next. A failed try's own apt-get is ended first (header): a
+        # deadline ends npx, not the sudo apt-get under it, and that orphan held the lock the next try waited on.
         echo 'DPkg::Lock::Timeout "300";' | sudo tee /etc/apt/apt.conf.d/99hr-lock-wait > /dev/null
         for try in 1 2; do
           timeout 300 bash -c 'while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock > /dev/null 2>&1; do sleep 5; done' || echo "::warning::the dpkg lock was still held after 300 s; trying anyway"
           rc=0
-          timeout -k 30 600 npx playwright install --with-deps chromium || rc=$?
+          timeout -k 30 300 npx playwright install --with-deps chromium || rc=$?
           if [ "$rc" -eq 0 ]; then break; fi
-          if [ "$try" -eq 2 ]; then echo "::error::npx playwright install failed twice (exit $rc; 124 is its 600 s deadline)"; exit "$rc"; fi
-          echo "::warning::npx playwright install exited $rc (124 is its 600 s deadline): one more try"
-          sleep 30
+          if [ "$try" -eq 2 ]; then echo "::error::npx playwright install failed twice (exit $rc; 124 is its 300 s deadline)"; exit "$rc"; fi
+          echo "::warning::npx playwright install exited $rc (124 is its 300 s deadline): one more try, its apt-get ended and the mirror it sat on last"
+          sudo pkill -TERM -x apt-get || true
+          timeout 20 bash -c 'while pgrep -x apt-get > /dev/null; do sleep 1; done' || sudo pkill -KILL -x apt-get || true
+          sudo pkill -KILL -f '^/usr/lib/apt/methods/' || true
           timeout 120 sudo dpkg --configure -a || true
+          pick_mirror --demote-first
+          sleep 10
         done
 
     # Cache upkeep never fails a job: the worst it can do is leave the next run to download.
     - name: Collect apt .debs
       id: collect
-      if: steps.restore.outputs.cache-hit != 'true'
       continue-on-error: true
       shell: bash
+      env:
+        IMAGE: ${{ steps.key.outputs.image }}
       run: |
         shopt -s nullglob
         # Drop .debs apt can no longer download (versions superseded since the seed).
         sudo apt-get autoclean -qq
-        rm -rf "$HOME/.cache/hr-pw-apt-debs"
-        mkdir -p "$HOME/.cache/hr-pw-apt-debs"
         debs=(/var/cache/apt/archives/*.deb)
         if [ ${#debs[@]} -eq 0 ]; then
           echo "apt kept no .deb files: nothing to cache"
           echo "save=false" >> "$GITHUB_OUTPUT"
           exit 0
         fi
+        # Saved only when this run downloaded a .deb the restore did not hold (header, KEY).
+        had=("$HOME"/.cache/hr-pw-apt-debs/*.deb)
+        new=0
+        for f in "${debs[@]}"; do [ -e "$HOME/.cache/hr-pw-apt-debs/${f##*/}" ] || new=$((new + 1)); done
+        if [ "$new" -eq 0 ]; then
+          echo "all ${#debs[@]} .deb file(s) came from the cache: nothing to save"
+          echo "save=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        sum=$(printf '%s\n' "${debs[@]##*/}" | sort | sha256sum | cut -c1-16)
+        rm -rf "$HOME/.cache/hr-pw-apt-debs"
+        mkdir -p "$HOME/.cache/hr-pw-apt-debs"
         cp "${debs[@]}" "$HOME/.cache/hr-pw-apt-debs/"
-        echo "caching ${#debs[@]} .deb file(s), $(du -sh "$HOME/.cache/hr-pw-apt-debs" | cut -f1)"
+        echo "caching ${#debs[@]} .deb file(s), ${new} more than the ${#had[@]} restored, $(du -sh "$HOME/.cache/hr-pw-apt-debs" | cut -f1)"
+        echo "key=${IMAGE}${sum}" >> "$GITHUB_OUTPUT"
         echo "save=true" >> "$GITHUB_OUTPUT"
 
     - name: Save apt .debs
-      if: steps.restore.outputs.cache-hit != 'true' && steps.collect.outputs.save == 'true'
+      if: steps.collect.outputs.save == 'true'
       continue-on-error: true
       uses: actions/cache/save@v4
       with:
         path: ~/.cache/hr-pw-apt-debs
-        key: ${{ steps.key.outputs.key }}
+        key: ${{ steps.collect.outputs.key }}

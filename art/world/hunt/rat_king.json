@@ -49,6 +49,7 @@
       "loop": false,
       "hit": 3,
       "dirs": {
+        "s": 6,
         "e": 6,
         "n": 6,
         "w": 6,
@@ -81,7 +82,11 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -165,9 +170,14 @@
         "s": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/rat_king-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d5-sx/rat_king/hit/south-east lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/b1/rat_king/south-west-r2 lay 0 1 2 1 0",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b1/rat_king/north-east-r2 lay 0 1 2 1 0",
+        "nw": "art/world-src/gen-2026-12-05/d5-sx/rat_king/hit/north-west lay 0 1 2 3 4"
       },
       "attack": {
+        "s": "art/world-src/gen-2026-12-05/d7-a/rat_king/attack/south lay 0 2 3 4 5 6",
         "e": "art/world-src/gen-2026-11-09b/b3-first-fights/rat_king/attack/east lay 0 1 1 4 5 5",
         "n": "art/world-src/gen-2026-11-09b/b3-first-fights/rat_king/attack/north lay 0 1 2 3 4 5",
         "w": "art/world-src/gen-2026-11-09b/b3-first-fights/rat_king/attack/west lay 0 1 2 3 4 5",

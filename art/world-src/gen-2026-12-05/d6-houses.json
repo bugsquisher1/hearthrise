@@ -1,0 +1,82 @@
+{
+ "calls": {
+  "house-tent": {
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "no_background": true,
+   "style": "../../../art/world/common/smithy.png",
+   "style_size": {
+    "width": 224,
+    "height": 160
+   },
+   "description": "pixel art game building, a patched canvas tent on a small plot with a cooking fire ring of stones and a bedroll, the first home of a new settler, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "house-homestead": {
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "no_background": true,
+   "style": "../../../art/world/common/smithy.png",
+   "style_size": {
+    "width": 224,
+    "height": 160
+   },
+   "description": "pixel art game building, a small one-room timber homestead with a thatched roof, one door and one window, a woodpile beside it, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "house-farmstead": {
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "no_background": true,
+   "style": "../../../art/world/common/smithy.png",
+   "style_size": {
+    "width": 224,
+    "height": 160
+   },
+   "description": "pixel art game building, a timber farmstead with a thatched roof and a lean-to barn attached, a small fenced vegetable patch, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "house-manor": {
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "no_background": true,
+   "style": "../../../art/world/common/smithy.png",
+   "style_size": {
+    "width": 224,
+    "height": 160
+   },
+   "description": "pixel art game building, a two-storey stone and timber manor house with a slate roof, a chimney and a small walled front yard, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "house-keep": {
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "no_background": true,
+   "style": "../../../art/world/common/smithy.png",
+   "style_size": {
+    "width": 224,
+    "height": 160
+   },
+   "description": "pixel art game building, a square stone keep tower three storeys high with a wooden door and arrow slits, a banner on the roof, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "house-castle": {
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "no_background": true,
+   "style": "../../../art/world/common/smithy.png",
+   "style_size": {
+    "width": 224,
+    "height": 160
+   },
+   "description": "pixel art game building, a small stone castle with a gatehouse, two round towers and crenellated walls, banners flying, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  }
+ }
+}

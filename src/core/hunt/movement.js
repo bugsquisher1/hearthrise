@@ -26,7 +26,7 @@
 // ============================================================
 
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
-import { walkable, astar, bfsTo, bfsWithin, cheb, stepCost, tileKey } from './grid.js';
+import { walkable, astar, bfsTo, bfsWithin, cheb, dist2, stepCost, tileKey } from './grid.js';
 import { leashAllows, inArea } from './leash.js';
 import { trackStep } from './events.js';
 import { isHero, isMonster } from './sides.js';
@@ -111,11 +111,22 @@ export function reachWithin(inst, u, steps, veto) {
   return bfsWithin(inst.grid, u.x, u.y, steps, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false));
 }
 
-/** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. */
-export function setGoal(inst, u, gx, gy) {
+/** THE WAY ROUND (pull-cycle.js travel): aim `u` at (gx, gy) round every monster standing when that is at most `slack` steps longer than
+    the plain way, else the plain way (a pack closing a corridor is met, never walked round the map). The same goal keeps its path (MV-01). */
+export function wayRound(inst, u, gx, gy, slack) {
+  if (u.goal && u.goal[0] === gx && u.goal[1] === gy && (u.path.length || (u.x === gx && u.y === gy))) return;
+  const plain = plan(inst, u, gx, gy) || [];
+  const round = plan(inst, u, gx, gy, (x, y) => blocks(inst, u, x, y));
+  u.goal = [gx, gy];
+  u.path = round && round.length <= plain.length + slack ? round : plain;
+}
+
+/** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. `avoid(x, y)` (optional) refuses more tiles on the
+    way (roles.js: a ranged hero's walk keeps off the tiles beside a monster). */
+export function setGoal(inst, u, gx, gy, avoid = null) {
   if (u.goal && u.goal[0] === gx && u.goal[1] === gy && (u.path.length || (u.x === gx && u.y === gy))) return;
   u.goal = [gx, gy];
-  u.path = plan(inst, u, gx, gy) || [];
+  u.path = plan(inst, u, gx, gy, avoid) || [];
 }
 
 export function clearGoal(u) {
@@ -210,7 +221,11 @@ export function recordTrail(inst) {
  * FOLLOW THE LEADER UNTIL A NEW TARGET (spec §3.1 #8, MV-09). Follower i (by
  * id, among the leader's party) aims at the trail tile trailSpacing·i back. A
  * hero holding a target of its own is not a follower this sub-step: roles.js
- * moves it.
+ * moves it. A follower NEARER the leader than its trail tile, on a tile of its
+ * own, waits where it is until the leader is farther from it than that tile: it
+ * never walks back down the trail to line up and then forward again (QA
+ * 2026-12-06 #5: a Melee DPS that fought ahead of the tank walked three tiles
+ * back to its slot after every kill, then turned and followed him on).
  */
 export function followTrail(inst) {
   const k = leaderOf(inst);
@@ -225,6 +240,7 @@ export function followTrail(inst) {
     if (idx < 0) continue;
     const [tx, ty] = t[idx];
     if (u.x === tx && u.y === ty) continue;
+    if (dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y)) { if (u.path.length) clearGoal(u); continue; }
     if (u.repathMs > 0 && u.path.length) continue;
     setGoal(inst, u, tx, ty);
     u.repathMs = HUNT_TUNING.followRepathMs;
@@ -236,12 +252,30 @@ export function spotTaken(inst, hero, x, y) {
   return inst.world.units.some((v) => v !== hero && v.alive && isHero(v) && v.spot && v.spot[0] === x && v.spot[1] === y);
 }
 
-/* THE SPOTS THE OTHER LIVING HEROES HOLD (spotTaken's list), read once for a whole tile search: candidateTiles asks
-   standable of up to (2r + 1)^2 tiles, and spotTaken walked every unit for each (lane/r-engine-profile: a tenth of
-   a party's engine time). Nothing a search asks moves a spot, so the answer is spotTaken's, tile for tile. */
+/* THE TILE ANOTHER HERO HOLDS (QA 2026-12-06 #4: a Melee DPS walked onto the tile the tank stood on, and the two drew as one sprite
+   for seconds at the Glade): the tile it walks to (its goal, a path left), else the tile it stands on. Heroes still pass through
+   heroes on the way (Tyler 2026-10-16); only the tile a hero CHOOSES to stop on is nobody else's. */
+const heldTile = (v) => (v.goal && v.path.length ? v.goal : [v.x, v.y]);
+
+/** Does another living hero hold (x, y): stand on it, or walk to it? (A claimed spot is spotTaken's.) */
+export function heroHolds(inst, hero, x, y) {
+  for (const v of inst.world.units) {
+    if (v === hero || !v.alive || !isHero(v)) continue;
+    const t = heldTile(v);
+    if (t[0] === x && t[1] === y) return true;
+  }
+  return false;
+}
+/* a tile another living hero has claimed, stands on or walks to */
+const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(inst, hero, x, y);
+
+/* THE TILES THE OTHER LIVING HEROES HOLD (taken's list: their spots, then the tiles they stand on or walk to), read once for a whole
+   tile search: candidateTiles asks standable of up to (2r + 1)^2 tiles, and spotTaken walked every unit for each (lane/r-engine-profile:
+   a tenth of a party's engine time). Nothing a search asks moves a spot or a hero, so the answer is taken's, tile for tile. */
 function claimsOf(inst, hero) {
   const out = [];
   for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v) && v.spot) out.push(v.spot);
+  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));
   return out;
 }
 const claimed = (claims, x, y) => { for (const s of claims) if (s[0] === x && s[1] === y) return true; return false; };
@@ -249,13 +283,14 @@ const claimed = (claims, x, y) => { for (const s of claims) if (s[0] === x && s[
 /**
  * May `hero` choose (x, y) to stand on while fighting pocket `pocket`? Walkable,
  * no monster on it, INSIDE THE PACK AREA (the hard filter of spec §3.1 #9 —
- * nothing deals damage from outside the leash) and nobody else's spot
- * (`claims`: the other heroes' spots as claimsOf read them, else spotTaken asks).
+ * nothing deals damage from outside the leash), nobody else's spot and no tile
+ * another hero stands on or walks to (`claims`: the other heroes' as claimsOf
+ * read them, else taken asks).
  */
 export function standable(inst, hero, pocket, x, y, claims = null) {
   if (!inst.occ) occupancy(inst);
   return walkable(inst.grid, x, y) && !inst.occ.mon.has(tileKey(inst.grid, x, y))
-    && inArea(inst, pocket, x, y) && !(claims ? claimed(claims, x, y) : spotTaken(inst, hero, x, y));
+    && inArea(inst, pocket, x, y) && !(claims ? claimed(claims, x, y) : taken(inst, hero, x, y));
 }
 
 /**

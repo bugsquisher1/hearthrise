@@ -81,6 +81,12 @@ export function heroSetsFor(sprites) {
   const worn = new Set((sprites || []).map(wornSetOf).filter(Boolean));
   return HERO_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s) || worn.has(s));
 }
+/* THE ONE-SHEET SETS (lane/atlas-split 2026-12-06): a set read whole as ONE image by src/world/atlas.js loadAtlasSet (the outfit
+   previews, the dyes' masks, the weapon glow, another grid's art) never spills onto a second page (art-budget.js MANIFEST `pages`):
+   tools/world-art/build.mjs refuses one that would, so a full hero set is split by hand into a set of its own, as `farheroes` and
+   `factionwear` were. Every other set (the grounds, their floors, the town, the effects) is drawn through the book, page by page. */
+export const ONE_SHEET_SETS = Object.freeze(Array.from(new Set([...HERO_SETS, ...Object.keys(KEY_SETS), ...Object.values(GRID_SETS).flat()])));
+
 /** Their mask sets (the dyes): one per hero set heroSetsFor names. */
 export const maskSetsFor = (sprites) => heroSetsFor(sprites).map((s) => MASK_OF[s]).filter(Boolean);
 const WEAPON_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SETS).map(([set, base]) => [base, set])));

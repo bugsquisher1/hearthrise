@@ -40,6 +40,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { launchOptions } from './_chrome.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
@@ -67,6 +68,8 @@ async function stub(page) {
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
     const name = r.request().url().split('?')[0].split('/').pop();
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(clone(TOWN), { version: ++version, ok: true }))({ p_slot: slot })));
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(TOWN), { version: ++version, ok: true }));
     return json({ ok: true });
   });

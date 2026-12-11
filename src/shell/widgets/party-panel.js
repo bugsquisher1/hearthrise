@@ -36,6 +36,7 @@ import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { partyOf, liveHpOf, liveHeroOf, unitOfSeat } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
+import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty } from '../../session/party-intents.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
@@ -47,6 +48,8 @@ import { gaugeHtml, patchGauge, panelHtml } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords } from './party-leave.js';
 import { foldButtonHtml } from '../widget-move.js';
+import { targetOf, patchParts } from '../goto.js';
+import { foldOpen, setFold } from '../hud-folds.js';
 import { t } from '../../render/player-text.js';
 
 function memberHtml(glyphs) {
@@ -79,6 +82,8 @@ function patchMember(el, m, party, glyphs) {
   cls(lead, 'is-on', m.seat === party.leaderSeat);
   prop(lead, 'hidden', m.seat !== party.leaderSeat);
   text(el.querySelector('.hp-state'), stateWords(m));
+  /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
+  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === 'Targeted' ? t('party.targeted_why') : null);
   text(el.querySelector('.hp-turn'), m.turn || '');
   cls(el.querySelector('.hp-turn'), 'is-holding', m.holdIn === 'every' || m.holdIn === 'now');
   cls(el, 'is-self', m.seat === party.selfSeat);
@@ -231,6 +236,25 @@ export function patchOff(b, why, pending) {
   attr(b, 'title', why || null);
 }
 
+/** THE SEATS TO COME (lane/first-minute): a lone first hero's party shows the recruits the server will make (the recruits section,
+    recruit-sections.js) as dim rows, 'Recruit · Level 5', from the first hunt on; at that Level (the server's ready) they light and say
+    where they come from. The press is in All characters (recruits-pane.js): a lit row is a link there (`target`, ../goto.js; the designer's
+    2026-12-10 re-read: three lit rows a lone hero could not press), the end card's own door; a dim one is words. [] off a lone hero or with no offer. Pure. */
+export function recruitRows(cs, r) {
+  const o = r && !r.inParty && r.members.length <= 1 ? recruitsOf(cs) : null;
+  if (!o) return [];
+  return o.slots.map((slot) => ({ slot, ready: o.ready, words: o.ready ? t('party.recruit_ready') : t('party.recruit_at', { n: o.at }),
+    target: o.ready ? targetOf({ kind: 'recruits' }) : null }));
+}
+function patchRecruitRows(list, seats, doc) {
+  prop(list, 'hidden', !seats.length);
+  rows(list, seats, {
+    key: (x) => x.slot,
+    build: () => element(doc, '<li class="hp-recruit"><span class="hp-portrait" aria-hidden="true"></span><span class="hp-recruit-words"></span></li>'),
+    patch: (li, x) => { patchParts(li.querySelector('.hp-recruit-words'), [x.target ? { words: x.words, target: x.target } : x.words]); cls(li, 'is-ready', x.ready); },
+  });
+}
+
 /** No seat but this hero's own: what a phone's Party panel folds on until the player says otherwise (hud-widgets.js). */
 export function heroIsAlone(cs) {
   return rosterOf(cs).members.length < 2;
@@ -240,7 +264,7 @@ export function heroIsAlone(cs) {
 export function renderPartyPanel() {
   return panelHtml('hp-party', 'Party',
     '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>DPS and HPS</button>' + foldButtonHtml('Party'),
-    '<p class="hh-empty">Not in a party.</p><ol class="hp-members"></ol>' + holdHtml() + ruleHtml()
+    '<p class="hh-empty">Not in a party.</p><ol class="hp-members"></ol><ol class="hp-recruits" hidden></ol>' + holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
     + '<p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>Supplies: each hero pays their own</p>');
@@ -259,9 +283,13 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
     build: () => element(ctx.doc, memberHtml(ctx.glyphs)),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),
   });
+  patchRecruitRows(el.querySelector('.hp-recruits'), recruitRows(ctx.character, r), ctx.doc);
   const expand = el.querySelector('[data-hs-act="expand"]');
   prop(expand, 'hidden', !r.anyHunting);
-  if (!r.anyHunting) { attr(expand, 'aria-pressed', 'false'); cls(el.querySelector('.hp-party'), 'is-expanded', false); }
+  /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js) */
+  const stats = r.anyHunting && foldOpen(ctx.character, 'pp.stats');
+  attr(expand, 'aria-pressed', String(stats));
+  cls(el.querySelector('.hp-party'), 'is-expanded', stats);
   const leave = el.querySelector('[data-hs-act="leave"]');
   const disband = el.querySelector('[data-hs-act="disband"]');
   prop(leave, 'hidden', !r.inParty);
@@ -279,6 +307,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;
   if (action === 'expand') {
     const on = btn.getAttribute('aria-pressed') !== 'true';
+    if (ctx.character) setFold(ctx.character, 'pp.stats', on);
     attr(btn, 'aria-pressed', String(on));
     cls(el.querySelector('.hp-party'), 'is-expanded', on);
     return;

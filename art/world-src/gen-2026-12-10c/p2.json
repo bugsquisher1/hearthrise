@@ -1,0 +1,67 @@
+{ "description": "a single small flat map prop lying on the ground for a top-down pixel art game hunting ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted dark colours, transparent background, nothing else appears in the frame",
+  "groups": {
+    "p2-muster": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "mu_grave_lantern": "a small iron grave lantern tipped over flat on dirt, its glass cracked, the candle out",
+      "mu_bone_scatter": "a few scattered old grey bones and a jaw bone lying flat in dirt",
+      "mu_torn_shroud": "a torn dirty linen burial shroud lying crumpled flat on the ground",
+      "mu_rusted_sword": "an old rusted sword lying flat on dirt, its blade notched, the grip rotted",
+      "mu_dug_earth": "a small heap of freshly dug dark earth with a few stones in it"
+    } },
+    "p2-slake": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "sl_eel_trap": "a woven wicker eel trap lying flat on wet mud, a strand of green weed caught in it",
+      "sl_sunk_oar": "a broken wooden oar lying flat half sunk in grey mud",
+      "sl_mud_prints": "a short trail of bare footprints pressed into wet grey mud",
+      "sl_drowned_lamp": "a small brass lamp lying on its side in mud, green with corrosion",
+      "sl_rotten_rope": "a coil of rotten wet rope lying flat on mud, frayed at one end"
+    } },
+    "p2-sewer": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "sw_rat_bones": "a few tiny rat bones and a little skull lying flat on wet stone",
+      "sw_lost_coins": "a few tarnished copper coins and a torn purse lying flat on wet stone",
+      "sw_sludge_puddle": "a small flat puddle of brown green sludge on stone",
+      "sw_broken_grate": "a small broken iron drain grate lying flat on stone, two bars bent",
+      "sw_tosher_boot": "a single worn leather wading boot lying on its side on wet stone"
+    } },
+    "p2-glade": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "mg_snare_wire": "a poacher's wire snare pegged flat in mossy ground, a tuft of fur caught in it",
+      "mg_bear_tracks": "a short trail of large bear paw prints pressed into soft moss",
+      "mg_crow_feathers": "a scatter of black crow feathers lying flat on moss",
+      "mg_glow_mushrooms": "a small cluster of pale glowing mushrooms on a flat patch of moss",
+      "mg_sluice_pan": "a small wooden sluice tray lying flat with wet gravel in it"
+    } },
+    "p2-warren": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "cw_ore_spill": "a small spill of green copper ore chunks lying flat on rock",
+      "cw_goblin_bedroll": "a filthy rolled goblin bedroll of patched hide lying flat on rock",
+      "cw_candle_stubs": "a few melted tallow candle stubs stuck flat on a rock",
+      "cw_broken_cart": "a tiny broken mine cart wheel and a snapped axle lying flat on rock",
+      "cw_bone_dice": "three crude bone dice and a gnawed bone lying flat on rock"
+    } },
+    "p2-mill": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "mc_burst_sack": "a burst flour sack lying flat on boards, white flour spilled out of it",
+      "mc_slime_trail": "a short glistening green slime trail across flat boards",
+      "mc_rat_nest": "a small rat nest of shredded straw and rags lying flat on boards",
+      "mc_dropped_sieve": "a round wooden flour sieve lying flat on boards, its mesh torn",
+      "mc_broken_lamp": "a small broken oil lamp lying on its side on boards, a dark oil stain"
+    } },
+    "p2-forest": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "mb_boar_wallow": "a small flat muddy wallow churned by a boar, hoof marks in it",
+      "mb_snapped_bow": "a snapped hunting bow lying flat on leaves, its string loose",
+      "mb_wolf_kill": "the gnawed remains of a small deer leg and tufts of fur on leaves",
+      "mb_spilled_quiver": "a leather quiver lying flat on leaves, a few arrows spilled out",
+      "mb_fallen_nest": "a fallen bird nest lying flat on leaves, one cracked blue egg"
+    } },
+    "p2-stead": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "wk_spilled_pail": "a wooden milk pail tipped over flat on dirt, a white puddle spilled",
+      "wk_dead_wasps": "a small scatter of dead yellow and black wasps on dirt",
+      "wk_dropped_scythe": "a farm scythe lying flat on dirt, its blade rusty",
+      "wk_web_patch": "a small flat patch of grey spider web stretched across dirt and straw",
+      "wk_turnip_spill": "a few turnips spilled flat from a torn sack on dirt"
+    } },
+    "p2-tower": { "slots": 64, "styles": ["../gen-2026-12-05/styles/p-toll.png", "../gen-2026-12-05/styles/p-litter.png"], "items": {
+      "tower_fallen_bricks": "a few fallen blackened bricks lying flat on stone",
+      "tower_scorch_mark": "a flat black scorch mark on pale stone, a few cinders in it",
+      "tower_dropped_rods": "a bundle of thin sweep's rods lying flat on stone, tied with cord",
+      "tower_soot_sack_torn": "a torn sack lying flat on stone, black soot spilled from it",
+      "tower_burnt_glove": "a single scorched leather glove lying flat on stone"
+    } }
+  }
+}

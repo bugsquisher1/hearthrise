@@ -46,7 +46,7 @@
 //         shown (and after a reload), a refusal in words; every other seat read-only
 //   PR-7  ONE TANK HOLDS ON THE ROWS: "Holds every lap" / "Guards the party", a pick made mid-lap waits for
 //         the lap, a weak pick warns by name; the lines go in town and come back
-//   PR-8  THE PARTY'S ONE RULE (1093-party-rule.sql): "If one comes home", the leader's switch from the server (read-only
+//   PR-8  THE PARTY'S ONE RULE (1093-party-rule.sql): "If one runs out", the leader's switch from the server (read-only
 //         on every other seat, who picks it named; none when the section does not say), ONE hr_party_leave_together_set
 //         (slot, yes/no, key), off in flight, every own seat re-read, a reload shows it, a refusal in words; under The rest
 //         hunt on a member's own end leaves this hero hunting, its row says how and the rest are told once; under All come
@@ -102,9 +102,11 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
+import { pressAccount } from './_bar.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/party-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -132,8 +134,10 @@ function fakeServer(o = {}) {
   st.rpc = async (name, args) => {
     st.calls.push([name, args]);
     if (st.onRpc) st.onRpc(name, args);
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return { ok: true, status: 200, body: bootAnswer(args, (slot) => (st.env[slot] ? next(slot) : { ok: false, error: 'no_character' })), closed: false };
     if (name === 'hr_load') return { ok: true, status: 200, body: st.env[args.p_slot] ? next(args.p_slot) : { ok: false, error: 'no_character' }, closed: false };
-    if (name === 'hr_put_client_state') { st.residue[args.p_slot] = Object.assign(st.residue[args.p_slot] || {}, args.p_patch); return { ok: true, status: 200, body: { ok: true } }; }
+    if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(args.p_puts || {})) st.residue[slot] = Object.assign(st.residue[slot] || {}, p); return { ok: true, status: 200, body: { ok: true } }; }
     return { ok: true, status: 200, body: clone(st.reply) };
   };
   st.accrue = async (body) => { st.calls.push(['accrue', body]); return { ok: true, status: 200, body: Object.assign({ accrued: true }, next(body.slot)) }; };
@@ -158,6 +162,7 @@ async function load(base, gen = 0) {
     PP: await import(u('src/shell/widgets/party-panel.js')),
     SI: await import(u('src/shell/widgets/settings-intent.js')),
     WA: await import(u('src/shell/widgets/alerts.js')),
+    TA: await import(u('src/shell/tally-asks.js')),
     PRO: await import(u('src/shell/windows/party-roster.js')),
     PCX: await import(u('src/data/party-class-xp.js')),
     IW: await import(u('src/shell/intent-words.js')),
@@ -238,14 +243,12 @@ async function pureRules(M, base) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
 
-  /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a fuel run at the Great Hearth, the one artisan
-     pointer the bench cut keeps, 09-crafting 4.17; training) is named on the Inventory's Stop line and in the Characters window; nothing
-     runs unseen. */
+  /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a training session: the Great Hearth's fuel
+     runs, the last artisan pointer, retired with the old Inner Flame skill, lane/cloud-retire-flame-skill, and 1162 idles any) is named
+     on the Inventory's Stop line and in the Characters window; nothing runs unseen. */
   await t('PI-TOWN', async () => {
     const at = (st) => ({ read: (k) => (k === 'state' ? st : null) });
-    for (const [st, want] of [[{ active_kind: 'artisan', active_id: 'fuel_bones' }, 'fueling the Great Hearth with Bones'],
-      [{ active_kind: 'training', active_id: 'dummy' }, 'training'],
-      [{ active_kind: 'artisan', active_id: 'no_such_recipe' }, 'at the Great Hearth']]) {
+    for (const [st, want] of [[{ active_kind: 'training', active_id: 'dummy' }, 'training']]) {
       const line = M.BURY.buryLine(at(st));
       if (!line || !/^[A-Z]/.test(line) || !line.toLowerCase().includes(want.toLowerCase())) return 'the Stop line for ' + JSON.stringify(st) + ' reads ' + JSON.stringify(line);
       const doing = M.PS.assignmentOf(at(st)).text;
@@ -510,6 +513,74 @@ async function pureRules(M, base) {
     return JSON.stringify(got) === JSON.stringify(want) || 'the merged title line did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
+  /* AL-TALLY-ONE (live audit 2026-12-07): the party's tally card for three own recruits stood as three stacked toasts, each its own Take.
+     It is ONE line, and its Take answers each hero's card. */
+  await t('AL-TALLY-ONE', async () => {
+    const heroes = [0, 1, 2].map((slot) => ({ slot, read: () => undefined }));
+    const asks = heroes.map((h, i) => ({ key: 'tallyask:a' + i, kind: 'tallyask', action: 'tallytake', button: 'Take', slot: h.slot, session: null, ask: '00000000-0000-4000-8000-00000000000' + i, take: 'sewer_rat_king|Bram', hero: 'Hero ' + i, why: '', words: { who: 'Bram', task: 'the Rat King' }, text: 'Bram took the Rat King' }));
+    const marked = new Set();
+    const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, wm: {},
+      alerts: { list: () => asks, dismiss: () => {}, mark: (k, on) => { if (on) marked.add(k); } } };
+    const keep = M.WA.renderAlerts.patch;
+    M.WA.renderAlerts.patch = () => {};
+    try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => asks[0].key }); } finally { M.WA.renderAlerts.patch = keep; }
+    return marked.size === 3 || 'the one Take answered ' + marked.size + ' of 3 heroes\' cards';
+  });
+
+  /* AL-TALLY-NAMES (live audit 2026-12-07): "Bram Oakley took the Rat King in The Sewer. Take it too? (Pick an armor weight first)" on each
+     recruit's toast, no hero named. One take's cards are ONE line listing the heroes, the armor-weight ask names its hero once; a card for
+     ANOTHER take stays its own line (its Take is another choice). */
+  await t('AL-TALLY-NAMES', async () => {
+    const id = (n) => '00000000-0000-4000-8000-00000000010' + n;
+    const card = (n, task, reason) => ({ id: id(n), task, hunt: null, from: 'Bram Oakley', reason, at: null });
+    const hero = (slot, name, asks) => { const sec = { follow: false, asks }; return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : undefined) }; };
+    const heroes = [hero(0, 'Alma', [card(0, 'sewer_rat_king')]), hero(1, 'Cole', [card(1, 'sewer_rat_king', 'weight_needed'), card(2, 'cellar_giant_rats', 'weight_needed')])];
+    const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ ...l, key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take' })));
+    const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, wm: {}, alerts: { list: () => lines } };
+    const shown = M.WA.shownAlerts(ctx).filter((a) => a.kind === 'tallyask');
+    const one = shown.find((a) => (a.keys || []).length === 2), why = M.IW.refusalWords('weight_needed');
+    if (shown.length !== 2 || !one) return 'one take\'s cards and another take\'s should be 2 lines, got ' + JSON.stringify(shown.map((a) => a.text));
+    const n = one.text.split(why).length - 1;
+    return (one.text.includes('Alma') && one.text.includes('Cole can\'t take it yet. ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
+  });
+
+  /* AL-TALLY-WEIGHT (QA mid 12-11): three recruits who never met Tamsin had no armor weight. The party's card read "Take it too? Brask, Tobin,
+     Mirela (Brask, Tobin, Mirela: Pick an armor weight first)", its Take was refused in those words (said twice on the line), and the reason
+     stood once a weight was set. A weight that suits (worn armor, else the role's) is no reason: the card's Take sets it (hr_tally_set) and
+     then answers; a hero with a weight just answers; a reason that holds back every hero listed names none of them again. */
+  await t('AL-TALLY-WEIGHT', async () => {
+    const id = (n) => '00000000-0000-4000-8000-00000000030' + n;
+    const hero = (slot, name, eq, role, weight) => {
+      const sec = { follow: false, asks: [{ id: id(slot), task: 'sewer_rat_king', hunt: null, from: 'Corwen', reason: 'weight_needed', at: null }] };
+      const tally = { per_day: 6, held_max: 3, paid_today: 0, held: [], weight: weight || null, order: [], recent: [] };
+      const set = { preset: 0, slots: [], store: [], role: role || null };
+      return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : k === 'tally' ? tally : k === 'equipment' ? eq : k === 'hunt_settings' ? set : undefined) };
+    };
+    const why = M.IW.refusalWords('weight_needed');
+    const lineOf = (heroes) => {
+      const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ ...l, key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take' })));
+      return { lines, shown: M.WA.shownAlerts({ character: heroes[0], peers: () => heroes, wm: {}, alerts: { list: () => lines } }).filter((a) => a.kind === 'tallyask') };
+    };
+    const party = [hero(0, 'Brask', { body: 'bronze_platebody', weapon: 'practice_club' }), hero(1, 'Tobin', { weapon: 'practice_bow' }, 'ranger'),
+      hero(2, 'Mirela', { body: 'apprentice_body' }), hero(3, 'Ada', {}, null, 'heavy'), hero(4, 'Wren', {})];
+    const { lines, shown } = lineOf(party);
+    const one = shown.length === 1 ? shown[0] : null;
+    if (!one) return 'one take\'s cards should be one line, got ' + JSON.stringify(shown.map((a) => a.text));
+    const said = (name) => one.text.split(name).length - 1;
+    if (said('Brask') !== 1 || said('Ada') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren can\'t take it yet. ' + why) || said(why) !== 1) return 'the line said ' + JSON.stringify(one.text) + ' (want the weight reason for Wren alone, whom nothing suits)';
+    const both = lineOf([hero(5, 'Vale', {}), hero(6, 'Wren', {})]).shown[0];
+    if (!both || both.text.split('Wren').length - 1 !== 1 || !both.text.endsWith('(' + why + ')')) return 'a reason for every hero listed said ' + JSON.stringify(both && both.text);
+    if (M.IW.withNote(one.text, why) !== one.text || M.IW.withNote('A', 'B') !== 'A B' || M.IW.withNote('A', '') !== 'A') return 'a refusal the line already says is said again: ' + M.IW.withNote(one.text, why);
+    const calls = [];
+    const account = { server: { rpc: async (name, args) => { calls.push(name.replace('hr_tally_', '') + ':' + args.p_slot + (name === 'hr_tally_set' ? ':' + args.p_weight : '')); return { ok: true, body: { ok: true } }; } }, characters: () => party };
+    const ctx = { character: party[0], account, peers: () => party, wm: {}, alerts: { list: () => lines, dismiss: () => {}, mark: () => {} } };
+    const keep = M.WA.renderAlerts.patch;
+    M.WA.renderAlerts.patch = () => {};
+    try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => one.key }); } finally { M.WA.renderAlerts.patch = keep; }
+    const want = 'set:0:heavy,ask_answer:0,set:1:medium,ask_answer:1,set:2:light,ask_answer:2,ask_answer:3,ask_answer:4';
+    return calls.join() === want || 'the card\'s Take sent ' + calls.join() + ', want ' + want;
+  });
+
   /* UI-NAMES (QA pass 16: a reader heard every seat as "Party leader", and "Not in a party" beside them): the crown is the leader's seat's alone to a
      reader as to the eye (the others carry `hidden`, not a style alone), and the empty line is hidden while seats stand. */
   await t('UI-NAMES', async () => {
@@ -617,15 +688,15 @@ async function pureRules(M, base) {
     srv.calls.length = 0;
     srv.reply = { ok: true };
     if (!(await M.PI.warnPartyGround(acc, c0, 'krells_hold')).ok) return 'CONTROL: a warning the server took is refused';
-    /* Live v0.2.11 "busy in town": an own character still fueling the Hearth is settled through the engine first
-       (set_activity idle collects before it switches), then the party starts. */
-    srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'artisan', active_id: 'fuel_bones' });
+    /* Live v0.2.11 "busy in town": an own character still training in town is settled through the engine first
+       (set_activity idle collects before it switches), then the party starts (the fuel run this read before left with its skill). */
+    srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'training', active_id: 'dummy' });
     await c0.load();
     srv.calls.length = 0;
     srv.reply = { ok: true };
     await M.PI.startPartyHunt(acc, c0, 'millrace_sewer');
     const order = srv.calls.map((c) => (c[0] === 'accrue' ? 'accrue:' + JSON.stringify(c[1].activity || c[1].verb || '') : c[0])).filter((x) => x !== 'hr_load');
-    if (!/^accrue:.*idle/.test(order[0] || '') || !order.includes('hr_hunt_party_start')) return 'a fueling own character was not settled before the start: ' + JSON.stringify(order);
+    if (!/^accrue:.*idle/.test(order[0] || '') || !order.includes('hr_hunt_party_start')) return 'a training own character was not settled before the start: ' + JSON.stringify(order);
     srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'idle', active_id: null });
     await c0.load();
     /* An ok re-reads every own character the verb touched: the party's, and the one that joined. */
@@ -640,6 +711,18 @@ async function pureRules(M, base) {
       if (!ok.ok || !srv.calls[0] || srv.calls[0][0] !== want || extra.length || sentArgs.p_slot !== 0) return fn + ' sent ' + JSON.stringify(srv.calls);
       if (loads !== reads) return fn + ' re-read slots [' + loads + '], want [' + reads + ']';
     }
+    /* BRING ALL, ONE PRESS (lane/ux-party-moment, 02-architecture 8b.1 finding 2): one own invite a hero, in order, by the same verb; the first
+       refusal stops it and says what was seated before it */
+    srv.calls.length = 0;
+    srv.reply = { ok: true };
+    const invites = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_invite_own').map((c) => c[1].p_other_slot).join();
+    const all = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+    if (!all.ok || all.joined.join() !== '1,2,3' || invites() !== '1,2,3') return 'Bring all sent ' + invites() + ' and answered ' + JSON.stringify(all);
+    srv.calls.length = 0;
+    srv.reply = { ok: false, error: 'party_full' };
+    const stop = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+    if (stop.ok || stop.joined.length || invites() !== '1') return 'a refused Bring all went on: ' + invites() + ' ' + JSON.stringify(stop);
+    srv.reply = { ok: true };
     /* QA pass 2: while either hero hunts the server seats nobody and answers ok + pending (1051 hr_party_seat_own); the answer must say so,
        and the menu must not toast "joined the party" over a party that does not exist. */
     srv.reply = { ok: true, pending: true, joins: 'Cade' };
@@ -958,7 +1041,7 @@ async function pureRules(M, base) {
     return want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, '', 'the next hunt');
   });
 
-  /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "If one comes home", the leader's line, the same on
+  /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "If one runs out", the leader's line, the same on
      every seat. The leader's board carries the switch "The rest hunt on | All come home" as the SERVER says (the party section's
      leave_together); every other seat sees the same switch read-only and who picks it; a section that does not say shows none. A
      press puts the server's pick straight back, sends ONE hr_party_leave_together_set naming only the slot, the yes/no and a key,
@@ -985,7 +1068,7 @@ async function pureRules(M, base) {
     const cs = (await acc.open(0)).session;
     if (!cs) return 'the fixture character did not open';
     const LABEL = M.PT.t('away.line_falls');
-    if (LABEL !== 'If one comes home' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
+    if (LABEL !== 'If one runs out' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
     /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
     const ruleOf = (dom, ctx) => {
       panelShown(M, dom, ctx);
@@ -1826,9 +1909,11 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.env[slot] ? s.next(slot) : { ok: false, error: 'no_character' })));
     if (name === 'hr_load') return json(s.env[body.p_slot] ? s.next(body.p_slot) : { ok: false, error: 'no_character' });
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next(body.slot)));
-    if (name === 'hr_put_client_state') { Object.assign(s.residue[body.p_slot], body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(s.residue[slot], p); return json({ ok: true }); }
     if (PARTY_RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, s.delayMs));
       return json(name === 'hr_hunt_party_start' && s.startReplies.length ? s.startReplies.shift() : name === 'hr_hunt_party_warn' && s.warnReplies.length ? s.warnReplies.shift()
@@ -1847,7 +1932,7 @@ async function openBoth(page, base) {
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   if (!(await wait(page, () => document.querySelector('#panel-world[data-slot="0"]') && document.querySelector('.hs-launchers')))) return false;
-  await page.click('[data-app="characters"]');
+  await pressAccount(page, 'characters');
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="1"]'));
   await page.click('[data-app="play"][data-slot="1"]');
   return wait(page, () => document.querySelectorAll('.char-tab[data-app="show"]').length === 2 && document.querySelector('#panel-world[data-slot="1"]') && document.querySelector('.hs-launchers'));
@@ -1863,7 +1948,8 @@ async function closeAll(page) {
 async function openWin(page, key, id) {
   await closeAll(page);
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  /* drawn: a window that loads on its first open (src/shell/renderers.js windowDoor) once its door's loading line is gone (tests/_alpha-windows.mjs openWin) */
+  return waitWin(page, id, 3000);
 }
 const sent = (s, name) => s.calls.filter((c) => c.name === name);
 
@@ -1964,7 +2050,7 @@ async function pageRules(overrides, shots) {
           inside: !!br && br.left >= pr.left - 0.5 && br.right <= pr.right + 0.5, picks: pick('rule-hunt-on') + ',' + pick('rule-all-home'),
           rowBoxes: document.querySelectorAll('.hp-party .hp-m .hp-together').length };
       });
-      if (!rule.shown || rule.label !== 'If one comes home' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
+      if (!rule.shown || rule.label !== 'If one runs out' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
         fails.push('PR-8 [' + tag + '] the party panel’s rule reads ' + JSON.stringify(rule));
       }
       /* PR-8b A SEAT'S LINE READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove): the longest state a seat says,
@@ -2306,13 +2392,21 @@ const PURE_MUTANTS = [
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
+  ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
+  ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],
+  /* AL-TALLY-WEIGHT (QA mid 12-11) */
+  ['a card\'s Take never sets the weight that suits (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', '  if (w) { const r = await setTally(account, cs, { weight: w }); if (!r.ok) return r; }\n', ''],
+  ['a weight that suits still reads as the reason (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', "k.reason && !(k.reason === 'weight_needed' && suits) ?", 'k.reason ?'],
+  ['a reason for every hero listed names them all again (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', 'hs.length && !all(hs) ?', 'hs.length ?'],
+  ['a refusal the line already says is said twice (AL-TALLY-WEIGHT)', 'src/shell/intent-words.js', 'note && !String(words).includes(note) ?', 'note ?'],
+  ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
   ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.slot,'],
   ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],
-  ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
+  ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) {\n    const at = a.fold", "  if (false) {\n    const at = a.fold"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
   /* AL-QA12 (QA pass 12) */
   ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (roomOfHunt(h.huntId) &&', '|| (false &&'],
@@ -2365,10 +2459,11 @@ const PURE_MUTANTS = [
   ['a kick names a user', 'src/session/character-session.js', "{ p_slot: this.slot, p_seat: seat, p_idem: newIdem() }", "{ p_slot: this.slot, p_seat: seat, p_user: this.uid, p_idem: newIdem() }"],
   ['a malformed seat is sent', 'src/session/character-session.js', "if (this._closed || !Number.isInteger(seat) || seat < 0 || seat > 7) return { ok: false, error: 'bad_intent' };", "if (this._closed) return { ok: false, error: 'bad_intent' };"],
   ['the server role pick is trusted over the weapon', 'src/session/party-sections.js', "role: roleForWeapon(w, pick),", "role: pick || roleForWeapon(w, null),"],
-  ['a training pointer runs with no Stop line', 'src/session/party-sections.js', "artisan: 'at the Great Hearth', training: 'training' });", "artisan: 'at the Great Hearth' });"],
-  ['a fuel run is not named', 'src/session/party-sections.js', "  .map((r) => ['artisan:' + r.id, 'fueling the Great Hearth with ' + r.name]));", "  .map((r) => ['artisan:' + r.id + ':x', 'fueling the Great Hearth with ' + r.name]));"],
+  ['a training pointer runs with no Stop line', 'src/session/party-sections.js', "const TOWN_KIND_WORDS = Object.freeze({ training: 'training' });", 'const TOWN_KIND_WORDS = Object.freeze({});'],
+  /* ('a fuel run is not named' retired with the fuel runs: the last artisan pointer left party-sections.js, lane/cloud-retire-flame-skill;
+     re-read by lane/sig-flame, GitHub 47617974531) */
   ['the Stop line ignores a town pointer that is not a bury', 'src/shell/windows/inventory/bury.js', "  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';", "  return '';"],
-  ['a party start re-reads nobody', 'src/session/party-intents.js', "    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));\n", ''],
+  ['a party start re-reads nobody', 'src/session/party-intents.js', "    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed')\n      .map((o) => (Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]) ? true : o.load())));\n", ''],
   ['the start does not settle a fueling own character first', 'src/session/party-intents.js', '  for (const o of peers) await settleTownActivity(o);\n', ''],
   ['an own invite names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }', '{ p_slot: cs.slot, p_other_slot: otherSlot, p_user: account.userId, p_idem: newIdem() }'],
   ['an own invite re-reads only the inviter', 'src/session/party-intents.js', '  const peers = partyPeersOf(account, cs).concat(other ? [other] : []);', '  const peers = partyPeersOf(account, cs);'],
@@ -2491,7 +2586,7 @@ const PAGE_MUTANTS = [
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
-  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', !!now);"],
+  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', !!now);"],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }", "  if (a.action === 'join') return;"],
@@ -2507,6 +2602,8 @@ const PAGE_MUTANTS = [
   ['Your party has no Leave', 'src/shell/windows/party-roster.js', "  return leaveOrDisband(ctx, ctx.character, sc, repaint, action);", "  return false;"],
   ['a tab press re-reads the character', 'src/app/boot.js', "    else if (what === 'show') goTo(slot, null);", "    else if (what === 'show') { goTo(slot, null); account.character(slot).load(); }"],
   ['the strip shows no badge', 'src/app/character-strip.js', "  text(badge, x.alerts ? String(x.alerts) : '');", "  text(badge, '');"],
+  /* the command centre loads on its first open (lane/boot-path-diet-2): UI-4 reads it once its door's line is gone */
+  ['the command centre names no hero (UI-4)', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-name'), x.name);", "text(li.querySelector('.hw-char-name'), '');"],
   ['the party note ignores the picked ground', 'src/shell/hunt-list.js', '  const g = Object.values(HUNT_GROUNDS).find((r) => r.hunt === hunt);', "  const g = HUNT_GROUNDS.millrace_sewer; void hunt;"],
 ];
 

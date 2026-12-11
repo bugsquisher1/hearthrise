@@ -149,6 +149,9 @@ function gearRow(doc, act, label) {
 export const gearPriceWords = (price, purse) => (purse !== null && purse < price ? t('training.gear_price_short', { gold: whole(price), short: whole(price - purse) })
   : t('training.gear_price', { gold: whole(price) }));
 
+/** Why Buy is off for a price this purse (the server's gold) cannot meet, or null. Unknown purse: null (the server judges). Pure. */
+export const gearBuyOff = (price, purse) => (Number.isSafeInteger(purse) && purse < price ? t('training.gear_short', { price: whole(price), purse: whole(purse) }) : null);
+
 function patchGear(root, tr, skill, sc, purse) {
   const box = root.querySelector('.tw-gear');
   prop(box, 'hidden', !tr.rate || !skill);
@@ -190,7 +193,11 @@ function patchGear(root, tr, skill, sc, purse) {
       text(row.querySelector('.tw-gear-fig'), gearPriceWords(o.price, purse));
       const b = row.querySelector('.tw-gear-press');
       attr(b, 'data-item', o.item);
-      prop(b, 'disabled', sc.pending);
+      /* live audit 2026-12-07: Buy looked live on a purse short of it; off by the server's gold, the why as its tooltip */
+      const why = gearBuyOff(o.price, purse);
+      prop(b, 'disabled', sc.pending || !!why);
+      attr(b, 'data-off-why', why);
+      attr(b, 'title', why);
     },
   });
   /* THE CONFIRM (the House dummy's pattern): Buy only asks; Buy in the confirm sends the one purchase at the price shown. An ask whose

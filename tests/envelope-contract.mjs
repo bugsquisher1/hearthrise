@@ -272,9 +272,10 @@ function contract(R, cs, body, tl) {
   need('gold_estimate', !!geg && isNum(ge.level) && geg.length > 0 && geg.every(([h, g]) => { const e = R.GE.estimateOf(cs, h); return !!e && e.open === g.open && e.xp === g.xp && e.gold === g.gold && isNum(g.pay) && R.GE.paysOf(cs)[h] === g.pay; })
     && R.GE.estimateOf(cs, 'the_burning_tower') === null,
     'paysOf yields ' + JSON.stringify(R.GE.paysOf(cs)) + ' from ' + JSON.stringify(ge));
-  // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111), no plan ground, no seat
+  // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111, Keep going off
+  // since 1184), no plan ground, no seat
   const co = R.CO.companyPlanOf(cs);
-  need('company', !!co && co.wearOn === true && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
+  need('company', !!co && co.wearOn === true && co.keepOn === false && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
     'companyPlanOf yields ' + JSON.stringify(co) + ' from ' + JSON.stringify(body.company));
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks
@@ -429,10 +430,16 @@ function contract(R, cs, body, tl) {
   const pc = R.PC.piecesOf(cs);
   need('pieces', !!body.pieces && Array.isArray(body.pieces.pieces) && !!pc && pc.pieces.length === 0 && isNum(pc.sellLeft) && R.PC.freePiecesOf(cs).length === 0,
     'piecesOf yields ' + JSON.stringify(pc) + ' from ' + JSON.stringify(body.pieces));
-  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): the switch is off, so the server projects null and the
-     return card's reader yields no hunt (tests/flame-client.mjs reads the lit section through the same reader, tests/flame-settle-db.mjs the server) */
-  need('flame', body.flame === null && R.FL.flameOf(cs) === null && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
-    'flameOf yields ' + JSON.stringify(R.FL.flameOf(cs)) + ' from ' + JSON.stringify(body.flame));
+  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): LIT at the chain end (1160-arm-inner-flame.sql), so
+     the reader yields the server's own numbers (Level, height, room, luck, burn rate, stoke rule, fuel bands) and the hero's hunts as the server
+     lists them, and no hunt the server did not list (tests/flame-client.mjs reads a planted section, tests/flame-settle-db.mjs the server) */
+  const fo = R.FL.flameOf(cs), fb = body.flame;
+  const fh = fb && Array.isArray(fb.hunts) && fb.hunts[0] ? R.FL.flameHuntOf(cs, fb.hunts[0].session) : null;
+  need('flame', !!fb && !!fo && fo.level === fb.level && fo.height === fb.height && fo.room === fb.room && fo.luckPm === fb.luck_pm
+    && fo.burnPpm === fb.burn_ppm && fo.keep === fb.stoke.keep && JSON.stringify(Object.keys(fo.fuel).sort()) === JSON.stringify(Object.keys(fb.fuel).sort())
+    && fo.hunts.length === fb.hunts.length && fb.hunts.length > 0 && !!fh && fh.units === fb.hunts[0].units
+    && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
+    'flameOf yields ' + JSON.stringify(fo) + ' from ' + JSON.stringify(fb));
   /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
      trades, each the server's own XP and Level, and a hunter reads no job. Its quotes, last job and stock are hr_trade_job_quotes' (jobsContract). */
   const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
@@ -479,6 +486,13 @@ function sheetContract(R, cs, body) {
   const wg = R.WG.weaponGlowOf(cs);
   need('weapon_glow', !!wg && wg.owned.length === 0 && wg.shown === null && !!wg.next && isNum(wg.next.price) && wg.next.price > 0,
     'weaponGlowOf yields ' + JSON.stringify(wg) + ' from ' + JSON.stringify(body.weapon_glow));
+  /* tally_party (1177-tally-party.sql): a hero in no party reads its setting off and no card */
+  const tp = R.TP.tallyPartyOf(cs);
+  need('tally_party', !!tp && tp.follow === false && tp.asks.length === 0, 'tallyPartyOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(body.tally_party));
+  /* hunt_equip (1175-hunt-equip.sql hr_hunt_equip_view): a hunter that put nothing on in its hunt has nothing on its way; the section is
+     projected (the key is there, null) and the reader yields none */
+  need('hunt_equip', 'hunt_equip' in body && body.hunt_equip === null && Array.isArray(R.HE.huntEquipOf(cs)) && R.HE.huntEquipOf(cs).length === 0,
+    'huntEquipOf yields ' + JSON.stringify(R.HE.huntEquipOf(cs)) + ' from ' + JSON.stringify(body.hunt_equip));
   const dl = R.CS.deathLogOf(cs);
   need('death_log', !!dl && dl.length === 1 && dl[0].monster === 'rat' && dl[0].xp === 5 && !!dl[0].hunt,
     'deathLogOf yields ' + JSON.stringify(dl) + ' from ' + JSON.stringify(body.death_log));
@@ -490,8 +504,8 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'name', 'bag_rules', 'shop', 'hunt_presets', 'role', 'party_invites', 'party_notices', 'time_blocks', 'blessings',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
-  'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works']);
+  'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
+  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works', 'hunt_equip']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -557,8 +571,10 @@ async function readers(root) {
     TL: await import(u('src/session/talent-sections.js')),
     TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
+    TP: await import(u('src/session/tally-party.js')),
     HW: await import(u('src/session/hall-works-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
+    HE: await import(u('src/session/hunt-equip-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
     TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),
     BQ: await import(u('src/session/boss-quote.js')), BHL: await import(u('src/data/boss-halls.js')),
@@ -760,6 +776,8 @@ const DB_MUTANTS = [
   ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
+  /* (lane/cloud-company-flame) the lit `flame` section (1160): a renamed luck reads as none */
+  ['flame', 'public.hr_flame_view(uuid,integer)', "'luck_pm', public.hr_flame_luck_pm(v_h),", "'luckpm', public.hr_flame_luck_pm(v_h),"],
   /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],
@@ -806,9 +824,10 @@ const DB_MUTANTS = [
   /* lane/c-hunt-itinerary: the hunt page's control and the analyzer's line read the grace and the running hunt's own choice */
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'grace_s', v_grace,", "'grace', v_grace,"],
   ['company', 'public.hr_company_view(uuid,integer)', "'wear_upgrades', coalesce(", "'wear', coalesce("],
+  ['company', 'public.hr_company_view(uuid,integer)', "'keep_going', coalesce(", "'keep', coalesce("],
   /* lane/c-recruits: the recruit pane, the Needs you row and the coach read whether the press is ready and the recruits' slots */
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'ready', v_lv >= r.at_level,", "    'is_ready', v_lv >= r.at_level,"],
-  ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:r.recruit_count]),", "    'free', to_jsonb(v_free[1:r.recruit_count]),"],
+  ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:v_need]),", "    'free', to_jsonb(v_free[1:v_need]),"],
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'job', public.hr_hunt_after_job(p_user, p_slot), 'now', v_now,", "'job', public.hr_hunt_after_job(p_user, p_slot), 'running', v_now,"],
   /* lane/watched-stamp: the away card judges a return from the mark's session and its Level XP */
   ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "  v_m := jsonb_build_object('s', v_s.id,", "  v_m := jsonb_build_object('session', v_s.id,"],

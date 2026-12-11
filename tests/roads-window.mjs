@@ -63,6 +63,8 @@
 //         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
 //         points, headed Spent as suggested while the rule is on; while the hero hunts both
 //         are off with Not during a hunt beside them and a press sends nothing
+//   RW-20 THE TOTAL GAINED (Tyler 2026-12-06, lane/teach-first-hunt): src/session/talent-sections.js totalsOf sums the build as the engine
+//         grants it at the hero's Level (core/talents.js grantsOf), and the Talents tab lists it under Total gained at Level N
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -78,8 +80,9 @@ import { nodeStates, routeTo, nextSuggested, planRoute, planLeft, plannedOf, nex
 import { spend, pointsAt, buildProblems, suggestedPick, borrowBand } from '../src/core/talents.js';
 import { tierOf, stepScale, zoomAbout, toMap, TIER_SCALE } from '../src/shell/windows/talents/camera.js';
 import { findTalents, stoneToward } from '../src/shell/windows/talents/find.js';
-import { talentsSectionOf } from '../src/session/talent-sections.js';
+import { talentsSectionOf, totalsOf } from '../src/session/talent-sections.js';
 import { TALENT_NODES, NODE_INDEX } from '../src/data/talents.js';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -187,6 +190,13 @@ function pure() {
   if (toward('power_strike.r3', 'power_strike.x1') !== 'power_strike.x1' || toward('power_strike.r3', 'power_strike.r2') !== 'power_strike.r2') {
     fails.push('RW-15 the ways from Power Strike stone 3 go to ' + toward('power_strike.r3', 'power_strike.x1') + ' / ' + toward('power_strike.r3', 'power_strike.r2'));
   }
+  /* RW-20 (pure): the total gained is the engine's own grant at the hero's Level (half size at Level 100), the picks with a rule of their own named */
+  const road = { 'turning_cut.r1': true, 'turning_cut.r2': true, 'turning_cut.r3': true, 'turning_cut.x1': 'wide_turn', 'turning_cut.r4': true, 'turning_cut.r5': true };
+  const t100 = totalsOf({ ...road, 'turning_cut.x2': 'reaping_turn' }, 'club', 100);
+  if (JSON.stringify(t100.moves) !== JSON.stringify([{ move: 'turning_cut', outPm: -125, r: 1 }]) || JSON.stringify(t100.extras.map((x) => x.n)) !== '["Reaping Turn"]')
+    fails.push('RW-20 a Wide Turn and Reaping Turn build at Level 100 totals ' + JSON.stringify(t100));
+  const guarded = totalsOf({ ...road, 'turning_cut.x2': 'guarded_turn' }, 'club', 200);
+  if (JSON.stringify(guarded.when) !== JSON.stringify([{ when: 'cast:turning_cut:4000', offense: 0, defense: 2.8 }])) fails.push('RW-20 Guarded Turn at Level 200 totals ' + JSON.stringify(guarded.when));
   return fails;
 }
 
@@ -199,6 +209,8 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(clone(s.env), { version: ++s.version, ok: true }))({ p_slot: slot })));
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
     if (name === 'hr_talent_spend') {
       await new Promise((res) => setTimeout(res, s.delay || 0));
@@ -538,6 +550,10 @@ async function checks(overrides, opts = {}) {
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
       await page.waitForTimeout(250);
       let one = await both();
+      /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: 4 unspent) */
+      const total = await page.evaluate(() => [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
+        ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]);
+      if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
       if (one.oneShot || one.tab !== 'Spend as suggested: Off' || one.tabPressed !== 'false' || one.band !== 'Spend as suggested: Off') fails.push('RW-19 with the server\'s auto off the tab and the band read ' + JSON.stringify(one));
       if (!(one.spent.length === 1 && /^Power Strike\b/.test(one.spent[0]) && /\b2 points\b/.test(one.spent[0]))) fails.push('RW-19 the tab\'s Spent list reads ' + JSON.stringify(one.spent));
       if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
@@ -759,6 +775,9 @@ async function checks(overrides, opts = {}) {
 
 /* each planted defect and the rule that must go red */
 const MUTANTS = [
+  /* RW-20 (lane/teach-first-hunt): the total gained reads the engine's grant at the hero's Level */
+  { name: 'the total gained ignores the Level', file: 'src/session/talent-sections.js', from: '  const g = grantsOf(nodes, discipline, L);', to: '  const g = grantsOf(nodes, discipline, 200);', want: /RW-20/ },
+  { name: 'the total gained hides the unspent points', file: 'src/session/talent-sections.js', from: 'extras, idle: g.idle };', to: 'extras, idle: 0 };', want: /RW-20/ },
   /* RW-19 (lane/talents-ux, QA pass 18 P2-1/P2-2): the one toggle, its state in its label, the press the setting's, off while hunting */
   { name: 'the tab\'s toggle never says Off', file: 'src/shell/windows/character/talents.js', from: "text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));", to: "text(go, t('talents.auto_on'));", want: /RW-19/ },
   { name: 'the tab\'s press spends once instead of setting the rule', file: 'src/shell/windows/character/talents.js',

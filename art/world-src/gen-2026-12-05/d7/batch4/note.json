@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-hold-a": {
+   "slots_n": 16,
+   "job": "8bc5f4fc-b4bf-4eae-b9a9-923aa1c5d5e9",
+   "object": "10f1d8e1-1a11-4f32-9c59-8f7764b80d54",
+   "styles": [
+    "../../world/pyre/pf_iron_brazier_cold.png",
+    "../../world/pyre/pf_water_buckets.png",
+    "../../world/pyre/pf_torch_stand.png"
+   ],
+   "ids": [
+    "kh_armor_stand",
+    "kh_whetstone_wheel",
+    "kh_arrow_bundles",
+    "kh_water_trough",
+    "kh_kit_chest"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1902,
+   "balance_after_submit": 1902,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-hold-b": {
+   "slots_n": 16,
+   "job": "f6700638-253b-4de0-9c20-c82fde1b5e50",
+   "object": "41bea144-fe97-4575-80cf-020d456614b9",
+   "styles": [
+    "../../world/pyre/pf_iron_brazier_cold.png",
+    "../../world/pyre/pf_water_buckets.png",
+    "../../world/pyre/pf_torch_stand.png"
+   ],
+   "ids": [
+    "kh_guard_stool_dice",
+    "kh_stocks",
+    "kh_hay_bales",
+    "kh_cannonball_stack",
+    "kh_shield_wall_rack"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1902,
+   "balance_after_submit": 1902,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-sewer-d": {
+   "slots_n": 16,
+   "job": "3eae103e-a585-4e09-9ca4-e95d78916b8c",
+   "object": "083f1f25-e422-44ae-81e1-d575b6ac7faa",
+   "styles": [
+    "../../world/sewer/barrels.png",
+    "../../world/sewer/rat_nest.png",
+    "../../world/sewer/drowned_lantern.png"
+   ],
+   "ids": [
+    "sw_drowned_cart_wheel",
+    "sw_bone_pile_rats",
+    "sw_cloak_snagged",
+    "sw_candle_shrine",
+    "sw_coin_purse"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1902,
+   "balance_after_submit": 1902,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-warren-c": {
+   "slots_n": 16,
+   "job": "94ad9030-f02e-4c8b-bcdf-6bd746ffde19",
+   "object": "a6641d7c-92e3-41ea-b565-7ee0edd522e2",
+   "styles": [
+    "../../world/warren/cw_mine_cart.png",
+    "../../world/warren/cw_tool_rack.png",
+    "../../world/warren/cw_copper_pots.png"
+   ],
+   "ids": [
+    "cw_rope_coil",
+    "cw_powder_keg",
+    "cw_crate_stolen",
+    "cw_bucket_chain",
+    "cw_drying_hides"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1902,
+   "balance_after_submit": 1902,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1862
+}

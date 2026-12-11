@@ -11,8 +11,9 @@
 //   SU-3  THE KEPT READINGS (tools/balance-program/redesign/foundations/*-ref.json, the Steady reference four on each measured ground at its
 //         refLevel): regeneration, heal spells and food each inside their band. A re-measured ground whose sustain leaves its band is red
 //         until the levers or the heal rows move (a reading, so a lane that moves sustain re-runs foundations/run.mjs)
-//   SU-4  THE READS' ANCHORS (tools/balance-sim/sustain-reads.mjs): a window a held-Level hero opened over its own max HP closes nothing (its regeneration
-//         is booked unread, the simulator never stops); any other window that moves HP with no event still stops it
+//   SU-4  THE READS' ANCHORS (tools/balance-sim/sustain-reads.mjs): both ends are the world's HP, so a held-Level window the settle clamped under
+//         the held max closes (the Mill Cellar's Level 1 floor, lane/regen-throw); a window with no world for the hero is booked unread; any
+//         window whose world moved HP with no event still stops the simulator
 // ════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -48,19 +49,32 @@ ok(secs >= mlo && secs <= mhi, 'SU-2 the reference healer at Level ' + L + ' hol
 /* SU-3 */
 /* SU-4 */
 {
-  const TALLY = await imp('src/core/hunt/tally.js'), SR = await imp('tools/balance-sim/sustain-reads.mjs');
-  const read = (from, to, maxHp) => {
+  const TALLY = await imp('src/core/hunt/tally.js'), SR = await imp('tools/balance-sim/sustain-reads.mjs'), WS = await imp('src/core/hunt/world-state.js');
+  /* one window of a lone bow (unit 1, a rat 9): its HP in the world at the start (the unit book, beside the world's max) and in the world the
+     window left (`end`; null: no world for it), the settle's HP (delta.hp, clamped under the state's max `maxHp`) and the window's events */
+  const read = ({ from, end, worldMax = 160, maxHp = 160, settled = Math.min(maxHp, end ?? maxHp), events = [] }) => {
     const h = { key: 'bow', ...SR.sustainTotals(TALLY) };
-    SR.readSustainWindow(TALLY, { units: { 1: ['ranger', 160, from] }, events: [], members: [{ key: 'bow', maxHp, summary: { unitIdEver: 1, deathLog: [] }, hunt: { paid_ms: 10000 }, delta: { hp: to } }] },
-      { heroes: [h], byKey: { bow: h }, live: {}, unitKey: { 1: 'bow' }, winFrom: 0 });
+    const world = end === null ? null
+      : JSON.stringify(WS.encode(WS.makeWorld({ ground: 'mill_cellar', units: [{ id: 1, side: 'hero', kind: 'ranger', alive: true, hp: end, maxHp: worldMax }] })));
+    SR.readSustainWindow(TALLY, { units: { 1: ['ranger', worldMax, from], 9: ['giant_rat', 30, 30] }, world, events,
+      members: [{ key: 'bow', maxHp, summary: { unitIdEver: 1, deathLog: [] }, hunt: { paid_ms: 10000 }, delta: { hp: settled } }] },
+    { heroes: [h], byKey: { bow: h }, live: {}, unitKey: { 1: 'bow' }, winFrom: 0 });
     return h;
   };
-  let held = null, moved = false;
-  try { held = read(156, 150, 150); } catch (e) { fails.push('SU-4 a held-Level window stopped the simulator: ' + e.message); }
-  ok(held && held.regenUnreadMs === 10000 && held.sus.healIn.regen === 0, 'SU-4 a held-Level window read ' + JSON.stringify(held));
-  try { read(156, 150, 160); } catch { moved = true; }
-  ok(moved, 'SU-4 6 HP moved with no event and nothing stopped');
-  ok(read(140, 150, 150).sus.healIn.regen === 10, 'SU-4 a plain window reads no regeneration');
+  /* THE MILL CELLAR'S WINDOW (lane/regen-throw): the LOW four held at Level 1 grew to Level 2 inside an earlier window, so the world stands the bow
+     at 160 max while the held state's is 150. It took 6 and healed 15 and the world ended it at 160; the settle clamped it to 150, and read off
+     that, 3 HP moved with no event and new-ground stopped on every floor seed */
+  const blows = [{ type: 'dmg', atMs: 100, u: 9, t: 1, amount: 6, ability: 'basic', element: null }, { type: 'heal', atMs: 100, u: 1, t: 1, amount: 15, ability: 'mend' }];
+  let cellar = null, opened = null, moved = false;
+  try { cellar = read({ from: 144, end: 160, maxHp: 150, events: blows }); } catch (e) { fails.push('SU-4 the Cellar\'s held window stopped the simulator: ' + e.message); }
+  ok(cellar && cellar.regenUnreadMs === 0 && cellar.sus.healIn.regen === 7, 'SU-4 the Cellar\'s held window read ' + JSON.stringify(cellar && cellar.sus.healIn) + ' (regeneration 7, none unread)');
+  try { opened = read({ from: 156, end: 160, maxHp: 150 }); } catch (e) { fails.push('SU-4 a held window opened over the held max stopped the simulator: ' + e.message); }
+  ok(opened && opened.regenUnreadMs === 0 && opened.sus.healIn.regen === 4, 'SU-4 a held window opened over the held max read ' + JSON.stringify(opened && opened.sus.healIn));
+  try { read({ from: 156, end: 150 }); } catch (e) { moved = /6 HP moved with no event/.test(e.message); }
+  ok(moved, 'SU-4 6 HP moved in the world with no event and nothing stopped');
+  ok(read({ from: 140, end: 150 }).sus.healIn.regen === 10, 'SU-4 a plain window reads no regeneration');
+  const gone = read({ from: 140, end: null });
+  ok(gone.regenUnreadMs === 10000 && gone.sus.healIn.regen === 0, 'SU-4 a window with no world for the hero was read: ' + JSON.stringify(gone.sus.healIn));
 }
 
 const DIR = join(ROOT, 'tools', 'balance-program', 'redesign', 'foundations');

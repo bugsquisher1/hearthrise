@@ -748,7 +748,7 @@ jobs:
         run: |
           node tests/hunt-tick-shards.mjs
           node tools/mutant-gate.mjs node tests/hunt-tick-shards.mjs --mutate
-      - name: Core model — curves JS = SQL, Level rows, Hearth fuel rate
+      - name: Core model — curves JS = SQL, Level rows, named fuels
         if: ${{ !cancelled() }}
         run: |
           node tests/core-curves.mjs
@@ -772,8 +772,6 @@ jobs:
           node tools/mutant-gate.mjs node tools/balance-sim/grade.mjs --selftest
           node tools/gen-level-curve.mjs --check
           node tools/mutant-gate.mjs node tools/gen-level-curve.mjs --selftest
-          node tests/hearth-fuel-rate.mjs
-          node tools/mutant-gate.mjs node tests/hearth-fuel-rate.mjs --mutate
           node tools/gen-hearth-catalogue.mjs --check
           node tools/mutant-gate.mjs node tools/gen-hearth-catalogue.mjs --selftest
       - name: Envelope contract — the real projections through the client's readers
@@ -954,6 +952,12 @@ jobs:
         run: |
           node tests/tally-hours.mjs --keep-world
           node tools/mutant-gate.mjs node tests/tally-hours.mjs --mutate --reuse-world
+      # tests/tally-ladder.mjs
+      - name: Tally ladder - after the rats her Thicket tasks step up a quarter hour, an hour, an hour and more
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-ladder.mjs
+          node tools/mutant-gate.mjs node tests/tally-ladder.mjs --mutate
       # tests/temper-steps.mjs
       - name: Temper on steps (ranks by Level, prices, the seat, the gear part both paths read) and carry-over's quote
         if: ${{ !cancelled() }}
@@ -2111,6 +2115,12 @@ jobs:
         run: |
           node tests/level-curve.mjs --shard=2/3 --keep-world
           node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=2/3 --reuse-world
+      # tests/tally-party.mjs
+      - name: Tamsin's tally in a party - a take asks the party, auto-accept takes the leader's with the browser closed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-party.mjs
+          node tools/mutant-gate.mjs node tests/tally-party.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-10: Hunt sessions settle, split out of db-replay-8 (lane a-ci-speed, 2026-11-01). db-replay-8 measured
@@ -2183,6 +2193,9 @@ jobs:
   # 2026-12-05 (lane/full-sweep-budget): + db-replay-8's four self-registered guards, at their full sweep there (47475933443): Early
   # pace 0.75 + Party pay 3.35 + Start food 0.25 + Storage first 0.68 = 5.0 min, + the chain built cold ~3.0. The full sweep: 8.0
   # (its slowest of 47475933443, 47485177151, 47486391292) + 8.0 = 16.0 min; x2 = 32, under 48.
+  # 2026-12-05 (lane/cloud-signatures-drop): + the two Signatures drop guards, measured locally on 4 shared cores: the engine guard 35 s
+  # with its 22 inline mutants and its generator's check and selftest, the DB guard 17 s and its --mutate 79 s (the chain restored from
+  # the job's own build) = 2.2 min, x1.5 for the runner = 3.3. The full sweep: 16.0 + 3.3 = 19.3 min; x2 = 39, under 48.
   in-page-9:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -2218,18 +2231,49 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chest-signatures-db.mjs
+      - name: Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1163)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/chest-signatures-db.mjs
+          node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
       # tests/early-pace.mjs
       - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}
         run: |
           node tests/early-pace.mjs
           node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
+      # tests/hunt-restock-storage.mjs
+      - name: Hunt restock from Storage - a hunt eats Storage before the store at the start and every settle, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-restock-storage.mjs
+          node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
       # tests/party-pay.mjs
       - name: Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
         if: ${{ !cancelled() }}
         run: |
           node tests/party-pay.mjs --keep-world
           node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
+      # tests/party-storage-draw.mjs
+      - name: Party storage draw - each hero draws its own even share of Storage and its town bar counts it, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-storage-draw.mjs
+          node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
+      # tests/signature-drop.mjs
+      - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-signature-drops.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
+          node tests/signature-drop.mjs
+      # tests/signature-drops-db.mjs
+      - name: Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1157)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/signature-drops-db.mjs
+          node tools/mutant-gate.mjs node tests/signature-drops-db.mjs --mutate
       # tests/start-food.mjs
       - name: Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
         if: ${{ !cancelled() }}
@@ -2247,6 +2291,8 @@ jobs:
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 48: the full sweep measured 23.7 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + Work blocks from db-replay-17 (263 s there; here it builds the chain cold, ~3 min).
   # The full sweep: 7.8 (its slowest of 47475933443, 47485177151, 47486391292) + 3.0 + 4.4 = 15.2 min; x2 = 31, under 48.
+  # 2026-12-08 (lane/work-storage-supplies): + Job took from (local: plain 4 s, --mutate 22 s on a warm chain; booked at 1.5 min for
+  # a runner): 16.7 min; x2 = 34, under 48.
   in-page-8:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -2282,6 +2328,12 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/job-took-from.mjs
+      - name: Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/job-took-from.mjs
+          node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
       # tests/work-blocks.mjs
       - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
         if: ${{ !cancelled() }}
@@ -2421,6 +2473,15 @@ jobs:
       - name: Guard hygiene — base run
         if: ${{ !cancelled() }}
         run: node tests/guard-hygiene.mjs
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boot-path-merge.mjs
+      - name: Boot path ceilings - two lanes' raises merge without a conflict, and the merged ceiling still bites
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boot-path-merge.mjs
+          node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 47: the full sweep measured 23.5 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + Inner Flame 236 s and Trait piece verbs 184 s from db-replay (47486391292), the first
@@ -2702,6 +2763,12 @@ jobs:
         run: |
           node tests/frame-delta.mjs
           node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate
+      # tests/frame-glance.mjs
+      - name: Frame glances - an off-screen hero's strip is the server's, at a glance's cost; viewed, tick and closed (1181)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/frame-glance.mjs
+          node tools/mutant-gate.mjs node tests/frame-glance.mjs --mutate
       # tests/personal-loot-db.mjs
       - name: Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
         if: ${{ !cancelled() }}
@@ -3262,6 +3329,15 @@ jobs:
           node tests/imports-resolve.mjs
           node tools/mutant-gate.mjs node tests/imports-resolve.mjs --selftest
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/glossary.mjs
+      - name: First hour - the glossary
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/glossary.mjs
+          node tools/mutant-gate.mjs node tests/glossary.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── in-page-40 ── PHONE TOUCH, SPLIT OUT OF in-page-24 2026-11-17 (lane/fix135-ci-budget). release/v0.2.135
   # (run 44118906758) took in-page-24 to 27.2 of its 30: setup 0.9 + Town stands 4.5 + Phone touch 4.0 plain +
   # 17.8 --mutate (clean control 4.0, then the mutants 13.8, each already on its own pages and stopping at its
@@ -3664,7 +3740,7 @@ jobs:
       - name: Install node modules (no browser)
         run: npm install --no-audit --no-fund
 
-      - name: The Great Hearth — Inner Flame from fuel, named fuels colour the square
+      - name: The Great Hearth — named fuels colour the square
         if: ${{ !cancelled() }}
         run: |
           node tests/inner-flame.mjs
@@ -3759,6 +3835,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/economy-watch.local.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/cut-sweep.mjs
+      - name: Cut sweep - a cut item's pending good (a carry, a piece, a key, a tally material, a job, a Trait piece) is cleared, journalled, and never delivered
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/cut-sweep.mjs
+          node tools/mutant-gate.mjs node tests/cut-sweep.mjs --mutate
       # tests/level-curve.mjs
       - name: Level hours, shard 1 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}
@@ -3771,6 +3853,12 @@ jobs:
         run: |
           node tests/one-town-work-cut.mjs
           node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate
+      # tests/retired-flame-skill.mjs
+      - name: Old Inner Flame - the skill, its XP and the fuel runs stay retired (data, edge, chain end, a hero's rows)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/retired-flame-skill.mjs
+          node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): hunts 1/1, return 1/1. 18.9 min here,
@@ -4906,10 +4994,10 @@ jobs:
         run: |
           node tests/per-player-cost.mjs --lit
       # tools/beta-load.mjs
-      - name: The v0.3.0 load test, 1,000 accounts x 4 heroes with the drop switches on, settle lag and per-hero cost in budget (nightly, PostgreSQL 17)
+      - name: The v0.3.0 load test, up to 1,000 accounts x 4 heroes as the runner's edge holds, settle lag on a clean sample and per-hero cost in budget (nightly, PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: |
-          node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --workers=3 --json=beta-load-lt.json
+          node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --json=beta-load-lt.json
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-57: the Phone touch mutants, shard 2 of 2 (lane/ci-inpage-shard, 2026-11-28; tests/phone-touch.mjs --shard, 1/2 beside the
@@ -5022,6 +5110,16 @@ jobs:
           node tools/mutant-gate.mjs node tools/new-migration.mjs --selftest
           node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest
           node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/keep-going.mjs
+      - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/keep-going.mjs
+          node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
+          node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-3 ── SPLIT OUT OF db-replay-2 2026-09-26 (CI-SPLIT-2, see the
   # note above db-replay-2 for the two cancelled runs that forced it). Same
@@ -5349,7 +5447,7 @@ jobs:
           node tests/field-contrast.mjs
           node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
       # tests/window-doors.mjs
-      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
+      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
         if: ${{ !cancelled() }}
         run: |
           node tests/window-doors.mjs
@@ -5857,6 +5955,17 @@ jobs:
           node tools/mutant-gate.mjs node tests/w0f-fun-content.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/apt-mirror-pick.mjs
+      - name: Apt mirror pick - a slow mirror goes behind one that answers, within its deadline, none dropped
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/apt-mirror-pick.mjs
+      # tests/boot-path-heavy.mjs
+      - name: Boot path - the hunt summary, the Tally and Storage load on their first open, never with the town
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boot-path-heavy.mjs
+          node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
       # tests/button-system.mjs
       - name: Presentation floor - one button system
         if: ${{ !cancelled() }}
@@ -5875,12 +5984,39 @@ jobs:
         run: |
           node tests/client-boot-pure.mjs
           node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
+      # tests/coach-needs.mjs
+      - name: Coach card needs - a docked town card is never blank
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/coach-needs.mjs
+      # tests/door-aware-waits.mjs
+      - name: Door-aware waits - a page test waits for a window through waitWin, never on data-hs-built alone
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/door-aware-waits.mjs
+          node tools/mutant-gate.mjs node tests/door-aware-waits.mjs --selftest
+      # tests/first-minute.mjs
+      - name: First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-minute.mjs
+      # tests/first-screen.mjs
+      - name: First screen - Chat small, Character list and Sign out in the Menu
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-screen.mjs
       # tests/flame-client.mjs
       - name: Inner Flame in the browser - the flame section's reader and the return card's line
         if: ${{ !cancelled() }}
         run: |
           node tests/flame-client.mjs
           node tools/mutant-gate.mjs node tests/flame-client.mjs --mutate
+      # tests/fx-pixel-clean.mjs
+      - name: FX pixel-clean - no blur, glow, gradient or smooth ellipse in world and hunt drawing
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/fx-pixel-clean.mjs
+          node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
       # tests/gold-estimate.mjs
       - name: Gold an hour - the Hunts window shows the server's estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}
@@ -5889,6 +6025,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest
           node tests/gold-estimate.mjs
           node tools/mutant-gate.mjs node tests/gold-estimate.mjs --mutate
+      # tests/ground-dressing.mjs
+      - name: Ground dressing - no floor repeats one tile, every ground dressed, clustered, on legal cells, never on a step
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/ground-dressing.mjs
+          node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
       # tests/hunt-event-names.mjs
       - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
         if: ${{ !cancelled() }}
@@ -5913,6 +6055,12 @@ jobs:
         run: |
           node tests/item-standing.mjs
           node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate
+      # tests/job-whys.mjs
+      - name: Job whys - every town job says why, plainly, with the server's numbers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/job-whys.mjs
+          node tools/mutant-gate.mjs node tests/job-whys.mjs --selftest
       # tests/lost-answers.mjs
       - name: Lost answers - one press is one key until the server says what it did, one charge, never "nothing changed" over a press that landed
         if: ${{ !cancelled() }}
@@ -5937,11 +6085,28 @@ jobs:
         run: |
           node tests/needs-you.mjs
           node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
+      # tests/open-ground-flinches.mjs
+      - name: Open-ground flinches - every body from Mill Cellar to Krell's Hold flinches in every facing it is drawn in
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/open-ground-flinches.mjs
+          node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
       # tests/page-mutant-shards.mjs
       - name: Page mutant shards - every mutant of a sharded page suite in exactly one shard, each job within budget
         if: ${{ !cancelled() }}
         run: |
           node tests/page-mutant-shards.mjs
+      # tests/party-one-unit-pure.mjs
+      - name: A party reads as one unit (the top bar's frame, the town formation, one end line, the party's summary rows)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-one-unit-pure.mjs
+          node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
+      # tests/path-reveal.mjs
+      - name: Path reveal - the top bar by the Path, the welcome back totals
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/path-reveal.mjs
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}
@@ -5954,6 +6119,12 @@ jobs:
         run: |
           node tests/play-gate-words.mjs
           node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest
+      # tests/portrait-frame.mjs
+      - name: Portrait frame - every creature portrait is its first idle frame facing front, standing, on its own sheet
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/portrait-frame.mjs
+          node tools/mutant-gate.mjs node tests/portrait-frame.mjs --mutate
       # tests/qa11-words.mjs
       - name: QA pass 11 words - the death cost, a far ground's gold, store prices, out of gold and the home's signs read as they happen
         if: ${{ !cancelled() }}
@@ -5984,12 +6155,22 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/return-card.mjs
+      - name: Return card - one results screen, one press, the party's lines once
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-card.mjs
       # tests/shop-window-pure.mjs
       - name: Shop window rules that need no browser (the server's seed gates on a Buy row, a refused press clears Paid)
         if: ${{ !cancelled() }}
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/stale-chunk-reload.mjs
+      - name: Stale chunk - a window file lost to a release asks for the Reload banner
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/stale-chunk-reload.mjs
       # tests/tally-first-task-fits.mjs
       - name: A tally task fits the kills its ground gives before it ends itself
         if: ${{ !cancelled() }}
@@ -6017,11 +6198,33 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs
+      # tests/work-job-ready.mjs
+      - name: Work job ready - a job's first amount is an hour, Collect only on the server's done, no "0 m" countdown
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/work-job-ready.mjs
+          node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate
+      # tools/lib/test-pool.mjs
+      - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest
+      # tools/lib/test-verdicts.mjs
+      - name: Test verdicts - a reused green holds only while every byte the test read holds (guards-for's cache)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest
       # tools/mutant-gate.mjs
       - name: Nightly gate - a release builds only on swept code
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs --nightly-gate
+      # tools/world-art/anim-audit.mjs
+      - name: Anim audit - every hero and monster clip keeps its feet, facings, frames and weapon
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/world-art/anim-audit.mjs --check
+          node tools/mutant-gate.mjs node tools/world-art/anim-audit.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # client-guards-3: the gold-sink family out of client-guards (lane a-ci-client-guards-time, 2026-11-10). With every
@@ -6688,7 +6891,7 @@ jobs:
           node tests/removed-by.mjs
           node tools/mutant-gate.mjs node tests/removed-by.mjs --mutate
       # tests/time-offer-card.mjs
-      - name: Block offer card - shown when the server offers, buttons off until it answers, gone for good after an answer
+      - name: Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
         if: ${{ !cancelled() }}
         run: |
           node tests/time-offer-card.mjs
@@ -6877,6 +7080,51 @@ jobs:
           node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 --minutes=3 --warm=60 --workers=2 --json=beta-load-krell4.json
       # ── END SELF-REGISTERED GUARDS ──
 
+  # in-page-63: THE REAL ENGINE IN A BROWSER WALK, ON NODE 26 (lane/inpage46-node, 2026-12-10). tests/hero-colors-world.mjs plays
+  # tools/qa/local-world.mjs, which loads the real hr-accrue index.ts by Node's own type stripping (23.6+) and module.registerHooks
+  # (23.5+). In in-page-46 on Node 20.20.2 it stopped at "local-world: needs Node 23.6+" after the chain replay, 2.1 min in, on next
+  # (48681625782). Node 20 has neither: running there means a second transpiler in front of the engine and module.register, a runtime
+  # deprecation on Node 26 (DEP0205), and Node 20 is past end of life (2026-04-30). It also broke PMS-4 (a shard's job runs that suite
+  # alone). So it has a job of its own on '26', the LTS the dev PCs run it on (26.13.0); a later walk of local-world joins it here.
+  # Estimated: setup 1.5 + the runner's replay 2.1 + the walk 0.7 (39 s on the dev PC from its cached template; 191 s cold, replay and
+  # all) = 4.3 min; x2 = 9, with 20 min for the install's own deadlines 25. Re-budget from its first run.
+  in-page-63:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-63
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hero-colors-world.mjs
+      - name: A hero's colors, played (play.html, two accounts on the replayed chain)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hero-colors-world.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
   # pg17: THE RACES PGLITE CANNOT RUN (lane/a-guard-proofs-2, 2026-11-14). PGlite is one backend, so a chain replay there
   # plays each order the locks admit one after the other and can never show that the locks admit ONLY those orders. These
   # guards replay the same chain on a real PostgreSQL 17 cluster (tools/pg-replay.mjs, production's major version), one
@@ -6927,6 +7175,33 @@ jobs:
       - name: Beta load audit — mutation proof (PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-equip-race.mjs
+      - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-equip-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate
+      # tests/hunt-restock-race.mjs
+      - name: Hunt restock from Storage races - a top-up beside a Withdraw, a deposit, a start and a second hunt (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-restock-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
+      # tests/tally-party-race.mjs
+      - name: Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-party-race.mjs
+          node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
+      # tests/time-offer-race.mjs
+      - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/time-offer-race.mjs
+          node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # ── edge ── THE DEPLOYED GATEWAY. One read-only probe against the live Edge
   # Functions with a garbage token, plus its control. It is alone in a job on

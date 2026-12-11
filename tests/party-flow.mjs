@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1127-party-start-leaves-away.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1183-play-cap-account.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -39,8 +39,8 @@
 //   PF-BLOCK    (#1, #3) a block either way, with the inviter or any member, refuses the invite
 //               and the accept
 //   PF-KICK-HUNT (#2) a kicked hunter leaves its hunt: a stale session gets leave_at (the next
-//               settle ends it, so it is out of every later split), a walking one pends at its
-//               live horizon (2026-10-31-live-horizon.sql: no door ends a hunt at once), and its
+//               settle ends it, so it is out of every later split), a walking one pends at the
+//               close its own Leave lands at (1191-leave-one-hero.sql: never at once), and its
 //               seat goes now
 //   PF-RESTART  (#60) the real Start twice on one party instance: the second hunt plays the
 //               server's density (0: the leader's tier pick that set it left with the tiers, 1072-retire-tier-chain.sql), never
@@ -98,6 +98,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, inventory, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
@@ -115,8 +116,8 @@ const STAM = '2026-10-28-hunt-enter-after-stamina.sql';
 const LIVE = '2026-10-31-live-horizon.sql';
 /* Party start (2026-12-07-party-finder.sql's seat readiness): their mutants plant there. */
 const FINDER = '2026-12-07-party-finder.sql';
-/* 2027-01-19-play-cap.sql restates hr_party_seat_ready and hr_hunt_party_start last (the play cap): their mutants plant there. */
-const PLAY = '2027-01-19-play-cap.sql';
+/* 1183-play-cap-account.sql restates hr_party_seat_ready and hr_hunt_enter_for last (the play cap per account only): their mutants plant there. */
+const ACCOUNT_CAP = '1183-play-cap-account.sql';
 /* 2027-02-10-party-instance-reset.sql restates hr_hunt_enter_for last (#60: the restart resets density and strikes). */
 const RESET = '2027-02-10-party-instance-reset.sql';
 /* 2027-02-11-party-nudge.sql made a party move reach another player's open client; 2027-04-09-own-hunt-nudge.sql restates
@@ -132,9 +133,10 @@ const TRUTH = '2027-02-18-party-truth.sql';
 /* 2027-02-20-party-leader-starts.sql restated hr_hunt_enter (only the leader starts); 1106-party-pending-start.sql restates it and
    hr_hunt_party_start last (a pending seat joins at the next Start): their mutants plant there. */
 const PENDING = '1106-party-pending-start.sql';
-/* 1127-party-start-leaves-away.sql restates hr_hunt_party_start last (an away seat stays in town, seat kept): its mutants plant there. */
-const AWAY = '1127-party-start-leaves-away.sql';
-const STOREFIRST = '1127-storage-first.sql';   // writes hr_hunt_enter_for last (qa15-server), where PF-RESTART's reset lives now
+/* 1183-boot-one-read.sql restates hr_hunt_party_start last (1127's away-seat rule, verbatim, and the caller's envelopes): its mutants plant there. */
+const AWAY = '1183-boot-one-read.sql';
+/* hr_hunt_enter_for: 1127-storage-first.sql writes it last whole and 1176-hunt-restock-storage.sql SPLICES it (the top-up after the draw): PF-RESTART's
+   reset mutant is the fn form, planted in the live body (PF-PLANT refused the file plant once 1176 spliced it). */
 /* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
@@ -665,17 +667,16 @@ const ARMS = {
     const s = (await db.query('select leave_at, ended_at from public.hunt_sessions where id = $1', [sb])).rows[0];
     if (err(k) !== 'ok' || k.leaving !== true || (s.leave_at === null && s.ended_at === null)) p.push('a kicked hunter keeps hunting: ' + JSON.stringify([k, s]));
     if (await partyOf(db, B)) p.push('a kicked hunter keeps its seat');
-    /* A/1 is still walking in (settled_to ahead): the kick pends at its live horizon, as its own Leave would,
-       never at once — a death the viewer saw in its seeds cannot be kicked around (Tyler 2026-10-20, live-horizon). */
+    /* A/1 is still walking in (settled_to ahead): the kick pends at the one close, exactly as its own Leave would (hr_hunt_close_at,
+       1191-leave-one-hero.sql: the exit window, never before a settled step), never at once. */
     const s1 = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]);
     await kick(db, A, await seatOf(A, 1));
     /* ON THE HUNT CLOCK (lane/us-clock-class): hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts leave_at as it is
-       written) and the horizon is now() + 34 s once the save is behind, microseconds and all on PostgreSQL 17, so the stored leave
-       is the horizon cut to its millisecond (no engine swing, whole ms and before the horizon, lies after it). */
-    const w = (await db.query(`select ended_at, leave_at, leave_at = date_trunc('milliseconds', public.hr_hunt_live_horizon_at(settled_to)) as at_horizon,
-                                      settled_to::text as settled_to, now()::text as now, public.hr_hunt_live_horizon_at(settled_to)::text as horizon
+       written), so the stored leave is the close cut to its millisecond; one transaction, so now() is the kick's */
+    const w = (await db.query(`select ended_at, leave_at, leave_at = date_trunc('milliseconds', public.hr_hunt_close_at(id)) as at_close,
+                                      settled_to::text as settled_to, now()::text as now, public.hr_hunt_close_at(id)::text as close
                                  from public.hunt_sessions where id = $1`, [s1])).rows[0];
-    if (w.ended_at !== null || w.at_horizon !== true) p.push('a kicked walking hunter did not pend at its live horizon: ' + JSON.stringify(w));
+    if (w.ended_at !== null || w.at_close !== true) p.push('a kicked walking hunter did not pend at the close its own Leave lands at: ' + JSON.stringify(w));
     if (await partyOf(db, A, 1)) p.push('a kicked walking hunter keeps its seat');
     if (await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null and leave_at is null', [pid]) !== 1) {
       p.push('the instance still holds a kicked hunter with no leave scheduled');
@@ -748,7 +749,7 @@ const ARMS = {
     await db.query("update public.profiles set display_name = null where id = $1", [B]);
     await db.query("update public.hr_flags set enabled = true where key = 'town_presence'");
     /* B stands in the Common (its keepalive: the server stands it on its stand, 2027-01-28-town-stands.sql) and A reads the town */
-    await as(db, B, "select public.hr_town_here(0, 'town_common')");
+    await as(db, B, "select public.hr_town_here(array[0], 'town_common')");
     const walkers = await as(db, A, "select public.hr_town_view(0, 'town_common', null, null, null, null, null)");
     const raw = (walkers && walkers.walkers || []).find((w) => w.id === B);
     if (!raw) return ['HARNESS: hr_town_view did not list B: ' + JSON.stringify(walkers).slice(0, 200)];
@@ -785,8 +786,11 @@ const ARMS = {
   },
 
   /* LIVE v0.2.11 "busy in town": a member at town work does not hold the start back; its activity yields. The town run the bench cut
-     keeps is the Great Hearth's fuel run (09-crafting.md 4.17: no gather activity survives). */
+     keeps is the Great Hearth's fuel run (09-crafting.md 4.17: no gather activity survives). The fuel runs left with the old Inner
+     Flame skill (lane/cloud-retire-flame-skill): the artisan pointer is inert machinery until its own retirement, so the fixture rows
+     are planted here (tests/_fuel-runs.mjs). */
   'PF-TOWN': async (db) => {
+    await plantFuelRuns(db);
     const { hunt } = await world(db);
     const p = [];
     await invite(db, A, 'Flow B');
@@ -1326,8 +1330,8 @@ const MUTANTS = [
   { arm: 'PF-OWN', file: '1051-company-start.sql', why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;
-     hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; both are restated
-     last by 2027-01-19-play-cap.sql (the play cap), where their mutants plant. hr_hunt_enter_check is spliced since
+     hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; hr_party_seat_ready and
+     hr_hunt_enter_for are restated last by 1183-play-cap-account.sql, where their mutants plant. hr_hunt_enter_check is spliced since
      (2027-04-16-combat-training.sql), so its mutants plant in the chain end's body. */
   { arm: 'PF-OWN', fn: 'hr_hunt_enter_check', why: 'a ground-less party matches any hunt',
     find: '    if v_ph is distinct from p_hunt then\n      return jsonb_build_object(\'ok\', false, \'error\', \'party_hunt_mismatch\'',
@@ -1335,7 +1339,7 @@ const MUTANTS = [
   { arm: 'PF-DISBAND', file: TRUTH, why: 'the party is disbanded mid-hunt',
     find: "  if exists (select 1 from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'party_hunting')); end if;\n  -- PARTY-TRUTH (2027-02-18-party-truth.sql): every other seat hears",
     repl: '  -- PARTY-TRUTH (2027-02-18-party-truth.sql): every other seat hears' },
-  { arm: 'PF-START', file: PLAY, why: 'the start marches an away member in',
+  { arm: 'PF-START', file: ACCOUNT_CAP, why: 'the start marches an away member in',
     find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then',
     repl: '  if false then' },
   { arm: 'PF-START', file: AWAY, why: 'the start never writes the leader\'s ground',
@@ -1377,15 +1381,16 @@ MUTANTS.push(
     repl: '  if false then' },
   { arm: 'PF-BLOCK', file: INV, why: 'an invite ignores a member’s block',
     find: 'and m.user_id <> p_t_user and public.hr_social_blocked(p_t_user, m.user_id))) then', repl: 'and false)) then' },
-  { arm: 'PF-RESTART', file: STOREFIRST, why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
+  { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
     repl: '                                       version = version + 1\n' },
   { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
     find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
-  { arm: 'PF-KICK-HUNT', file: REMOVED, why: 'a kicked hunter keeps hunting and sharing',
+  /* the kick's body as the chain ends it: 1191-leave-one-hero.sql splices it in place (its close is hr_hunt_close_at, the Leave's) */
+  { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kicked hunter keeps hunting and sharing',
     find: '  if v_s.id is not null and v_s.instance_id = v_pid then\n    v_leaving := true;', repl: '  if false then\n    v_leaving := true;' },
-  { arm: 'PF-KICK-HUNT', file: REMOVED, why: 'a kick pends a walking hunter at now(), inside the look-ahead its viewer was shown',
-    find: '      update public.hunt_sessions set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1,\n             removed_by_user',
+  { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kick lands a walking hunter at now(), not at the close its own Leave lands at',
+    find: '      update public.hunt_sessions set leave_at = public.hr_hunt_close_at(v_s.id), version = version + 1,\n             removed_by_user',
     repl: '      update public.hunt_sessions set leave_at = now(), version = version + 1,\n             removed_by_user' },
 );
 
@@ -1409,7 +1414,7 @@ MUTANTS.push(
     repl: '(v_own = p_party)' },
   { arm: 'PF-NOTICE', file: TRUTH, why: 'a refused invite tells nobody',
     find: "  perform public.hr_party_notice(v_from, v_from_slot, 'declined', v_uid, p_slot);\n", repl: '' },
-  { arm: 'PF-NOTICE', file: REMOVED, why: 'a removed hero is told nothing',
+  { arm: 'PF-NOTICE', fn: 'hr_hunt_party_kick', why: 'a removed hero is told nothing',
     find: "  perform public.hr_party_notice(v_t.user_id, v_t.slot, 'removed', v_uid, p_slot);\n", repl: '' },
   { arm: 'PF-NOTICE', file: TRUTH, why: 'a closed party tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'disbanded', v_uid, p_slot);\n", repl: '    perform 1;\n' },
@@ -1496,7 +1501,7 @@ MUTANTS.push(
     repl: '  delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n  if not public.hr_party_close_if_alone(v_pid) then\n' },
   { arm: 'PF-ALONE', file: ALONE, why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
     find: '    if not public.hr_party_close_if_alone(v_m.party_id, true, v_m.user_id, v_m.slot) then\n', repl: '    if true then\n' },
-  { arm: 'PF-ALONE', file: REMOVED, why: 'a kick leaves its leader in a party of one',
+  { arm: 'PF-ALONE', fn: 'hr_hunt_party_kick', why: 'a kick leaves its leader in a party of one',
     find: "  perform public.hr_party_close_if_alone(v_pid);\n  v_r := jsonb_build_object('ok', true, 'leaving'", repl: "  v_r := jsonb_build_object('ok', true, 'leaving'" },
   { arm: 'PF-ALONE', file: ALONE, why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
     find: '     where p.closed_at is null and public.hr_party_alone(p.id)\n     order by p.created_at, p.id\n     limit greatest',

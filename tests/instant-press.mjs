@@ -52,6 +52,7 @@ import { ROOT, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
 const { BUILD } = await import(pathToFileURL(join(ROOT, 'src/build-info.js')).href);
@@ -116,6 +117,8 @@ async function stub(page, s) {
     const name = r.request().url().split('?')[0].split('/').pop();
     s.calls.push(name);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') { if (s.loadDelay) await sleep(s.loadDelay); return json(bootAnswer(r.request().postDataJSON() || {}, () => Object.assign(clone(s.env), { version: ++s.version, ok: true }))); }
     if (name === 'hr_load') { if (s.loadDelay) await sleep(s.loadDelay); return json(Object.assign(clone(s.env), { version: ++s.version, ok: true })); }
     if (name === 'hr-accrue') {
       const body = r.request().postDataJSON() || {};
@@ -125,6 +128,11 @@ async function stub(page, s) {
       return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
     }
     if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
+    /* THE AMOUNT's read (hr_trade_job_count_quote): a row's first amount is about an hour's tries (work-jobs.js defaultCountOf), asked of the server */
+    if (name === 'hr_trade_job_count_quote' && s.env.trade_jobs) {
+      const q = r.request().postDataJSON() || {};
+      return json({ ok: true, at: s.env.now, quote: { ok: true, count: q.p_count, fee: 0, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
+    }
     if (s.rpcNo && s.rpcNo[name]) return json(s.rpcNo[name]);
     if (name === 'hr_blessing_buy') {
       await sleep(300);
@@ -171,27 +179,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   /* a tap: its pointerdown holds the scroll region it lands in (window-fit.js), as a finger does; a bare click() left the body to be re-trimmed under the answer */
   const press = (page, q) => page.evaluate((x) => { const b = document.querySelector(x); if (!b || b.disabled) return false; b.scrollIntoView({ block: 'nearest' }); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true; }, q);
   const answered = (page, q) => wait(page, (x) => { const m = document.querySelector(x); return m && m.textContent && !/…$/.test(m.textContent); }, q, 4000);
-  /* IP-7: scroll the body until the control sits at its foot, where the window's answer stands, then press it there */
+  /* IP-7: scroll the box that scrolls under the control (the body; on a phone the Shop's shown pane, windows.css) until the control sits at its
+     foot, where the window's answer stands, then press it there */
   const pressAtFoot = (page, q) => page.evaluate((x) => {
     const b = document.querySelector(x); if (!b || b.disabled) return false;
-    const body = b.closest('[data-hs-body]');
+    const top = b.closest('[data-hs-body]');
+    let body = b.parentElement;
+    while (body !== top && !(body.scrollHeight > body.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(body).overflowY))) body = body.parentElement;
     body.scrollTop += b.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - 4);
     b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true;
   }, q);
-  /* ...and a job's Start at the foot of Work's own list, the box its answer comes off (QA pass 13): the list scrolled until the row's bottom is its
-     bottom, in a body that shows the whole list. Answers false when the row cannot stand there (no list that scrolls, or no rows above it). */
-  const pressAtListFoot = (page, q) => page.evaluate((x) => {
-    const b = document.querySelector(x); if (!b || b.disabled) return false;
-    const list = b.closest('.hw-trade-list'), body = b.closest('[data-hs-body]');
-    if (!list || list.scrollHeight <= list.clientHeight + 1) return false;
-    list.scrollIntoView({ block: 'nearest' });
-    list.scrollTop += b.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
-    const r = b.getBoundingClientRect(), l = list.getBoundingClientRect(), v = body.getBoundingClientRect();
-    if (Math.abs(r.bottom - l.bottom) > 2 || l.bottom > v.bottom + 1) return false;
-    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true;
-  }, q);
-  /* IP-7's list: open jobs enough that the last stands at the list's foot (the jobs list puts the open ones first, work-jobs.js) */
-  const LAST_OPEN = 'meal_o8';
+  /* IP-7's list: open jobs enough that the Jobs board's list scrolls (work-jobs.js: the picked job's Start is in the card under it) */
   const manyOpen = () => {
     const e = townEnv(), job = e.trade_jobs.recipes[0];
     for (let i = 1; i <= 8; i++) e.trade_jobs.recipes.splice(i, 0, Object.assign({}, job, { id: 'meal_o' + i }));
@@ -236,16 +234,19 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const b = body.getBoundingClientRect(), r = m.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     const pb = w.querySelector(p0);
-    /* what scrolls under the press: the window's body, or Work's own list (its answer stands under that list, QA pass 10) */
-    const sc = pb.closest('.hw-trade-list') || body, v = sc.getBoundingClientRect();
+    /* what scrolls under the press: the window's body, or a list of its own with the answer under it (Work's Jobs list, QA pass 10; the Shop's
+       shown pane on a phone, fast-forward playtest 2026-12-06) */
+    let sc = pb.parentElement;
+    while (sc !== body && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    const v = sc.getBoundingClientRect();
     const p = pb.getBoundingClientRect();
     const under = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
     return { text: m.textContent, room: sc.scrollHeight - sc.clientHeight, px: parseFloat(getComputedStyle(m).fontSize),
       inBody: r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.height > 0, onTop: !!hit && m.contains(hit),
       pressedIn: p.top >= v.top - 1 && p.bottom <= v.bottom + 1 && !!under && pb.contains(under) };
   }, [win, line, pressed]);
-  const inViewRule = (tag, door, a) => {
-    if (a.room < 40) fails.push('IP-7 [' + tag + '] ' + door + ': HARNESS: this window does not scroll here: ' + JSON.stringify(a));
+  const inViewRule = (tag, door, a, scrolls = true) => {
+    if (scrolls && a.room < 40) fails.push('IP-7 [' + tag + '] ' + door + ': HARNESS: this window does not scroll here: ' + JSON.stringify(a));
     if (!a.text || !a.inBody || !a.onTop || !(a.px >= 12)) fails.push('IP-7 [' + tag + '] ' + door + ': the answer is off screen: ' + JSON.stringify(a));
     if (!a.pressedIn) fails.push('IP-7 [' + tag + '] ' + door + ': the answer moved the pressed row away: ' + JSON.stringify(a));
   };
@@ -309,17 +310,16 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
-    // IP-6: each size, a job Start and a hunt Enter; the two refusals, each with its own words.
-    const HERE = 'Four heroes already playing on this connection';
-    const OWN = 'Four heroes already playing, stop one first';
+    // IP-6: each size, a job Start and a hunt Enter, each refused by the play cap (per account only: 1183-play-cap-account.sql).
+    const OWN = 'Four heroes already playing on this account, stop one first';
     for (const [tag, viewport] of [['1440x900', { width: 1440, height: 900 }], ['922x423', { width: 922, height: 423 }], ['667x375', { width: 667, height: 375 }]]) {
       const { ctx, page, errors, s } = await inTown(viewport);
-      s.rpcNo = { hr_trade_job_start: { ok: false, error: 'too_many_playing_here' }, hr_hunt_enter: { ok: false, error: 'too_many_playing', max: 4 } };
+      s.rpcNo = { hr_trade_job_start: { ok: false, error: 'too_many_playing', max: 4 }, hr_hunt_enter: { ok: false, error: 'too_many_playing', max: 4 } };
       await openJobs(page);
       await press(page, JOB_START + ':not([disabled])');
       await answered(page, POPUP);
       await sleep(50);
-      popupRule(tag, 'a job Start', await readPopup(page), HERE);
+      popupRule(tag, 'a job Start', await readPopup(page), OWN);
       if (SHOTS) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, 'play-cap-job-' + tag + '.png') }); }
       await press(page, '[data-hs-act="play-cap-ok"]');
       if (!(await wait(page, () => !document.querySelector('[data-hs-win="play-cap"]'), null, 2000))) fails.push('IP-6 [' + tag + '] OK did not close the popup');
@@ -352,14 +352,14 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       env.party = { id: '5d1c0f2e-0000-4000-8000-0000000000aa', leader_seat: 0, self_seat: 0, max: 4, members: [
         { seat: 0, name: 'Tyler', level: 24, weapon: 'shield', hunting: false }, { seat: 1, name: 'Mira', level: 22, weapon: 'bow', hunting: false }] };
       const { ctx, page, s } = await inTown(null, env);
-      s.rpcNo = { hr_hunt_party_start: { ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'too_many_playing_here' }] } };
+      s.rpcNo = { hr_hunt_party_start: { ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'too_many_playing' }] } };
       await page.keyboard.press('h');
       await wait(page, () => /Enter with party/.test((document.querySelector('.hw-hunt-enter') || {}).textContent || ''), null, 4000);
       await press(page, '.hw-hunt-enter');
       await answered(page, POPUP);
       await sleep(50);
       const p = await readPopup(page);
-      popupRule('1440x900', 'a party Start', p, HERE);
+      popupRule('1440x900', 'a party Start', p, OWN);
       if (p && !/Mira would be a fifth hero/.test(p.seats)) fails.push('IP-6 a party Start does not name the seat: ' + JSON.stringify(p && p.seats));
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'play-cap-party-1440x900.png') });
       await ctx.close();
@@ -396,13 +396,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'answer-buy-' + tag + '.png') });
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="play-cap"]'))) fails.push('IP-7 [' + tag + '] a refused Buy opened the play-cap popup');
       await openJobs(page);
-      /* on the phone the Start stands at its list's foot, where the answer's room comes off (press-ack.js clearOfAnswer); on the desktop, high in it */
-      const startAt = '.hw-work-row[data-id="' + (tag === '667x375' ? LAST_OPEN : 'meal_b0') + '"] [data-hs-act="work-go"]';
-      if (tag !== '667x375') await press(page, JOB_START + ':not([disabled])');
-      else if (!(await pressAtListFoot(page, '[data-hs-win="skills-trade"] ' + startAt))) fails.push('IP-7 [' + tag + '] HARNESS: no Start to press at the Jobs list\'s foot');
+      /* the Start is the picked job's card's, at the board's foot on the phone, where the answer's room comes off (press-ack.js clearOfAnswer) */
+      const startAt = '.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]';
+      await press(page, JOB_START + ':not([disabled])');
       await answered(page, '.hw-trade > .hh-intent-msg');
       await sleep(50);
-      if (tag === '667x375') inViewRule(tag, 'a refused job Start', await readInView(page, 'skills-trade', '.hw-trade > .hh-intent-msg', startAt));
+      /* (the Jobs board's Start is in the picked job's card, outside the list that scrolls: the case needs no scroll, only the answer and the press in view) */
+      if (tag === '667x375') inViewRule(tag, 'a refused job Start', await readInView(page, 'skills-trade', '.hw-trade > .hh-intent-msg', startAt), false);
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'answer-start-' + tag + '.png') });
       await ctx.close();
     }

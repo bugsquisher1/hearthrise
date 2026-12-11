@@ -33,6 +33,10 @@
 .hw-ledger { margin: 0 0 6px; padding: 0; list-style: none; }
 /* Shown (.is-on), it is a Forged Steel section head (shell.css). */
 .hw-ledger-head { display: none; margin: 10px 2px 4px; }
+/* THE GREAT HEARTH (windows/hearth.js): its one plain line leads, the fire is a bar under the luck */
+.hfl-lead { margin: 4px 2px 0; color: var(--ink); font-size: var(--t-small); line-height: 1.35; }
+.hfl-bar.hw-skill-bar { height: 8px; margin: 2px 2px 4px; }
+.hw-hearth .hs-note:empty { display: none; }
 .hw-cap.hw-buy-note { display: none; margin-bottom: 6px; }
 .hw-cap.hw-buy-note.is-on { display: block; }
 .hw-line { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 2px 0; border-top: 2px solid var(--steel-sep); }
@@ -48,6 +52,11 @@
 /* A long name wraps rather than clips beside the count and the price (667 wide, a wide fallback font). */
 .hw-shop .hw-line-name b { white-space: normal; line-height: 1.15; }
 .hw-shop .hw-line-name small { font-size: clamp(var(--t-micro), var(--t-micro) + (100vw - 1024px) / 170, var(--t-small)); }
+/* The Buy tab's goal rows (12-targets 26.5 SG-1, shop.js patchGoals): a Shop line's shape under their own class, so the gear, tool and
+   seed lists' rows stay the Shop's offers alone; the next buy and the hunting block, each with its Show. */
+.hw-goal-row { display: flex; align-items: center; gap: 8px; min-height: round(down, clamp(52px, 52px + (100vw - 1024px) / 64, 56px), 2px); padding: 2px 0; border-top: 2px solid var(--steel-sep); }
+.hw-goal-row .hw-ico { width: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); height: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); background: var(--bg-1); box-shadow: var(--hw-well); }
+.hw-goal-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 /* The one primary: the gold plate (shell.css, Forged Steel). Here only when it shows. */
 /* The Game Master window (windows/game-master-body.js): plain rows under Forged Steel section heads. */
 .gm-part { margin-bottom: 12px; }
@@ -529,9 +538,18 @@
 .hw-tiers { display: none; align-items: center; gap: 8px; }
 .hw-tiers.is-on { display: flex; }
 .hw-tiers .hh-seg { min-height: 36px; padding: 0 12px; }
-/* THE RISK on a Danger scale ground (company-pane.js stanceHtml): its name beside the pick, and its two lines as quiet as the tier's note. */
-.hw-stance { margin: 4px 0 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
+/* THE RISK on a Danger scale ground (company-pane.js stanceHtml), BESIDE ENTER (hunts.js: the page's foot; newcomer audit 2026-12-05, under Packs
+   it sat below the page's fold): its name and the pick on Enter's own row, then its line and the depth beside it, and what Bold costs, as quiet as
+   the tier's note. Its parts are the foot's own items (contents), and the hour's estimate stays off the foot (the window's head says the advised
+   ground's), so the page keeps its room (AW-93 at 1024x768; a phone keeps the pick, its line and Bold's: the phone query) */
+.hw-stance { display: contents; }
+.hw-stance[hidden] { display: none; }
+.hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
+.hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
+.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
+.hw-stance-note { margin-right: 16px; }
+.hw-hd-foot .hw-stance-gold { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
@@ -567,6 +585,11 @@
 .hw-after .hw-after-pick { width: 100%; max-width: 100%; }
 .hw-after-note { margin: 4px 0 0; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .hw-after-note:empty { display: none; }
+/* the company's Wear upgrades under it: its name, then its two presses (hunt-after-pane.js; the return card's switch until 2026-12-07) */
+.hw-after-wear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; }
+.hw-after-wear[hidden] { display: none; }
+.hw-after-wear-name { min-width: 96px; font-size: var(--t-small); color: var(--ink-2); }
+.hw-after-wear .hh-seg { min-height: 32px; }
 /* With a party: the way to one, from the ground that wants one. */
 .hw-hd-party[hidden] { display: none; }
 .hw-hd-party-why { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
@@ -614,12 +637,12 @@
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
 .hw-hall-bars { margin-top: var(--gap); }
-.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
+.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .hw-hd-foot .hh-intent-msg { flex: 1; min-width: 0; margin: 0; }
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
 /* A message or a block reason takes its own row above the buttons, never squeezed to a word a line beside them (play pass 11-28). */
-.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; }
+.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }
@@ -668,7 +691,6 @@
 .hw-trade { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .hw-trade-list { min-height: 0; overflow-y: auto; }
 .hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }
-.hw-trade .hw-work-now { margin: 0 0 8px; }
 /* a trade whose XP is not inside the Level the server says draws no bar (skills.js tradeProgress): the XP alone, the row's shape kept */
 .hw-skill.is-nobar .hw-skill-bar { visibility: hidden; }
 /* A count the server's engine has done and not yet paid reads as pending, never as a control (the hunt analyzer's skill line): italic in a
@@ -842,8 +864,12 @@
   .hw-store-well { min-height: 0; overflow: visible; }
   .hw-store > .hw-store-do { margin-top: 6px; padding-top: 0; border-top: 0; }
   .hw-store > .hw-store-bankhead { margin-top: 14px; }
-  .hw-shop > .hw-tabs { top: -8px; margin-top: -8px; padding-top: 8px; }   /* the sheet's body padding */
-  .hw-sell-ask { top: 40px; }
+  /* THE ANSWER UNDER THE LIST, NEVER OVER A ROW (fast-forward playtest 2026-12-06, 750x342: "Paid 8 gp." stuck to the sheet's foot lay over
+     the next Buy): the tabs and the purse stand, the shown pane scrolls between them and the answer, as Work's Jobs list does. */
+  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }
+  .hw-shop { flex: 1; min-height: 0; display: flex; flex-flow: column; }
+  .hw-shop > .hw-pane { min-height: 0; overflow-y: auto; }
+  .hw-sell-ask { top: 0; }
   /* A Shop row on the half-wide sheet: the icon and name on one line, the count and the price under them (the name had 23 px and read "C…"). */
   .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }
   .hw-shop .hw-line-name { flex: 1 1 calc(100% - 52px); }
@@ -881,8 +907,10 @@
   [data-hs-win="inventory"] .hw-inv-foot > .hw-capacity { flex-basis: 100%; }
   /* ...and that foot sticks to the sheet's bottom edge (phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px screen, under
      the bag): the gold and Dispatch loot in reach as the sheet opens, the bag scrolling under them. In a hunt the sheet ends above the bar,
-     too short to give a picked item's Equip room beside a stuck foot, and Dispatch loot works in town only, so there it scrolls with the bag. */
-  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
+     too short to give a picked item's Equip room beside a stuck foot, and Dispatch loot works in town only, so there it scrolls with the bag.
+     A picked item's line takes the foot's place (fast-forward playtest 2026-12-06, 750x342: the two stuck on one edge, Dispatch loot on top
+     took Equip's press); the foot waits at the bag's end. */
+  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
   [data-hs-win="inventory"] .hw-inv-head > .hw-tabs { margin-bottom: 8px; }
   [data-hs-win="inventory"] .hw-inv-head > .hw-find { margin-bottom: 6px; }
   .hw-tab { min-height: 36px; }
@@ -930,10 +958,18 @@
   .hw-hd-name { font-size: var(--t-h2); }
   /* A refusal gets the foot's width, on its own line over the press (panel 2026-11-01: one word per line in 45 px): the rule
      outside this query does it at every size since the play pass of 11-28, so the sheet keeps only its own padding. */
-  .hw-hd-foot { flex-wrap: wrap; gap: 8px; padding: 6px 12px 8px; }
+  .hw-hd-foot { flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px 8px; }
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
   .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
+     hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
+  .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
+  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
+  /* ...the pick and Enter share the first row, Set as next hunt the next, the lines under them */
+  .hw-hd-foot .hw-plan-here { order: 1; }
+  /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
+  .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
   .hw-hd-head > .hw-hd-near { margin: 0; }
@@ -1060,6 +1096,9 @@
 .hw-alert-share { flex: none; }
 .hw-alert-x { flex: none; }
 .hw-alert-x .hs-glyph { width: 14px; height: 14px; }
+/* A party tally card's "Auto-accept the party leader's choices" (the hero's own setting, beside Take and No thanks). */
+.hw-alert-follow { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-alert-follow[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
@@ -1067,7 +1106,8 @@
   .hw-alert { font-size: var(--t-micro); padding: 0 0 0 10px; background: var(--bg-2); }
   .hw-alert-list > .hw-alert:not(:first-child) { display: none; }
   .hw-alerts-more:not(:empty) { display: block; }
-  .hw-alert-do, .hw-alert-no, .hw-alert-share { min-height: 40px; }
+  .hw-alert-do, .hw-alert-no, .hw-alert-share, .hw-alert-follow { min-height: 40px; }
+  .hw-alert-follow input { width: 20px; height: 20px; margin: 0; }
   .hw-alert-x { width: 40px; height: 40px; }
   /* The analyzer is the player's ask, as a window is (hunt.css): the alert waits till it closes, the strip's count says so. */
   .app:has(.hs-widget.is-analyzer) .hs-widget.is-alerts { visibility: hidden; }
@@ -1087,12 +1127,10 @@
   .hw-icon-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; margin: 0 0 8px; padding: 0; list-style: none; }
   .hw-icon-name { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); padding: 0 4px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }
   .hw-icon-name .hs-glyph { flex: none; }
-  .hw-account { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
-  .hw-account .hh-tool { min-height: var(--tap); }
 }
-/* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count at the card's foot, in the
-   room left of its presses (QA pass 11: on the card's top edge it lay on the hero at 844x390). */
-.hw-alerts-more { display: none; position: absolute; bottom: 10px; left: 22px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); pointer-events: none; }
+/* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count on its own line under
+   the card, in flow (QA pass 11: on its top edge it lay on the hero; live audit 2026-12-07: laid in the card it covered No thanks). */
+.hw-alerts-more { display: none; margin: 2px 0 0 10px; font-size: var(--t-micro); color: var(--ink-2); pointer-events: none; }
 .is-alerts[data-shown] .hw-alerts-more:not(:empty) { display: block; }
 
 /* ── Report a problem (src/shell/windows/report.js): one text box, the details ride along ── */
@@ -1304,6 +1342,9 @@
 .ht-head small:empty { display: none; }
 /* YOUR TALLIES: one entry a held task. */
 .ht-mine { list-style: none; margin: 4px 0 6px; padding: 0; }
+/* what she paid over the last day (windows/tally.js): a quiet row a task, under the tallies held */
+.ht-paid { list-style: none; margin: 2px 0 8px; padding: 0; }
+.ht-paid-row { margin: 0 0 3px; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .ht-entry { display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 10px; row-gap: 4px; align-items: center; padding: 8px 6px 8px 4px; border-top: 2px solid var(--steel-sep); }
 .ht-entry:first-child { border-top: 0; }
 .ht-entry-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }

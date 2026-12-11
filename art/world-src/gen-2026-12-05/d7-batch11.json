@@ -1,0 +1,69 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, the yard and rooms of a roadside coaching inn in the hills with a brewhouse and stable, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm timber, straw, copper and ale colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-inn-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the yard and rooms of a roadside coaching inn in the hills with a brewhouse and stable, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm timber, straw, copper and ale colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/morrow/cr_brew_kettle.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/havora/havora_prep_table.png"
+   ],
+   "items": {
+    "cr_cellar_casks": "a big wine cask on a cradle with a spigot",
+    "cr_brew_mash_tub": "a wooden mash tub with a long paddle",
+    "cr_bottle_crate": "a crate of green glass bottles with straw",
+    "cr_coach_wheel": "a spare painted coach wheel leaning on a post",
+    "cr_kitchen_scraps": "a pail of kitchen scraps with a cat nosing it"
+   }
+  },
+  "d7-ox-d": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a hill road where a train of ox-drawn ore wagons was abandoned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, timber, ore and grass colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "items": {
+    "ox_tumbled_load": "a tumbled load of ore sacks and a broken basket on the road",
+    "ox_carved_waymark": "a wooden waymark post with an arrow",
+    "ox_rock_with_moss": "a mossy roadside boulder with a coal smudge",
+    "ox_drovers_sign": "a hand painted wooden sign stuck in the ground",
+    "ox_spare_wheel": "a spare iron rimmed wagon wheel lying flat"
+   }
+  },
+  "d7-town-d": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the common square of a small medieval market town around a great hearth fire, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm stone, timber, cloth and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "items": {
+    "tc_hay_bale_seat": "a hay bale with a folded blanket used as a seat",
+    "tc_child_toys": "a wooden toy horse and a ball on the ground",
+    "tc_herb_drying_rack": "a small rack of drying herb bundles",
+    "tc_water_butt": "a wooden water butt with a lid and a cup",
+    "tc_pottery_stack": "a stack of plain clay pots and jugs for sale"
+   }
+  },
+  "d7-town-e": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the common square of a small medieval market town around a great hearth fire, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm stone, timber, cloth and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "items": {
+    "tc_smith_quench_tub": "a smith quench tub with tongs in it",
+    "tc_grain_scale": "a market grain scale with brass pans",
+    "tc_pie_cart": "a little pie seller cart with a cloth cover",
+    "tc_lost_hat": "a felt hat dropped on the cobbles",
+    "tc_rope_coils_dock": "two coils of rope and a pulley block"
+   }
+  }
+ }
+}

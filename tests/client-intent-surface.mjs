@@ -56,6 +56,7 @@ const ASK_BUILDER = 'exportfunctionaskBody(slot,huntOpen,wholeAt,confirm){constb
 /* The client's whole RPC surface, each with what it is for. */
 export const CLIENT_RPCS = Object.freeze({
   hr_load: 'the full read of one character (CharacterSession.load)',
+  hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1183-boot-one-read.sql)',
   /* THE GAME MASTER (2027-03-13-gm-tools.sql; src/session/gm-intents.js, loaded only once the server says `gm`): each refuses everyone without the server-written row. */
   hr_gm_online: 'who is online or playing; names, ground or job, Level',
   hr_gm_hero: 'one hero as the server holds it, by a name or an account id and slot',
@@ -69,7 +70,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_grant_level: 'a Level to the caller\'s own walled account, raise-only; the slot and a reason, never an account',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
-  hr_put_client_state: 'the allowlisted display residue (CharacterSession.flushResidue)',
+  hr_put_client_states: 'the allowlisted display residue of every open hero of the account, one put a burst (src/session/residue-put.js; CharacterSession.flushResidue)',
   hr_frame_rebase: 'the next pushed frame to one of the caller\'s own heroes is whole: a join, or a delta with no copy to build on; one slot, deletes only its own push memo, no value (CharacterSession._rebase; 1076-frame-delta.sql)',
   hr_action_set_options: 'the per-hero hunt settings intent, catalogue-validated and refused not clamped (CharacterSession.setHuntOptions)',
   hr_hunt_target_kind_set: 'the hero’s First target on one hunt ground, a ground id and a monster id or none; the server checks the kind against its catalogue of that ground, refused not clamped, no value (target-intents.js setTargetKind; 2027-04-22-target-kind.sql)',
@@ -99,13 +100,14 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_room_risk_set: 'this hero\'s Risk for one boss room, the room\'s hunt id and a catalogue word; refused not clamped, the party leader\'s only, plays from the next opening (room-risk.js setRoomRisk; 1117-boss-room-risk.sql)',
   hr_ground_setup_set:'this ground points at one of this hero\'s saved Setups: a ground id and a Setup number the server checks against its rows (company-intents.js setGroundSetup)',
   hr_party_lead_set: 'pin (or unpin) the leader of a party of this account\'s own heroes: an own hero\'s slot or null; the server refuses any other party (company-intents.js setPartyLead)',
-  hr_company_line_set: 'one plan line for the caller\'s whole company: wear_upgrades on or off, if_one_falls hunt_on or all_home; a line and a word, no slot, value or price (carry-on-intents.js setCompanyLine; 1051-company-start.sql)',
+  hr_company_line_set: 'one plan line for the caller\'s whole company: wear_upgrades on or off, if_one_falls hunt_on or all_home, keep_going on or off (the Carry on press given in advance, 1186-keep-going.sql); a line and a word, no slot, value or price (carry-on-intents.js setCompanyLine; 1051-company-start.sql)',
   hr_carry_on: 'ONE press sends the caller\'s own heroes back to their last hunt through the existing doors: the slots (or none for the account), the Blessings gold the plan showed (it only refuses: quote_changed) and a key; no ground, count, item or price (carry-on-intents.js carryOn)',
   /* Tyler RD-Q6 a (1053-recruits.sql): a GRANT once an account. The Level, XP, jobs, slots, kit and colors are the server's. */
   hr_recruit_company: 'the recruit press, once an account: a name the player typed (or none: the server names that recruit) for each recruit and a key; no Level, XP, slot, job or count (recruit-intents.js recruitCompany)',
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   /* Tyler 2026-11-02 "Yes, add a press" (2027-02-21-hunt-carry-in.sql): an item id and a count; catalogue, stock and the open hunt are the server’s. */
   hr_hunt_restock: 'carry a hunt supply from this hero\'s bag into its running hunt, value-neutral, one key moves once (carry-intents.js carryIntoHunt)',
+  hr_hunt_equip: 'a hunting hero puts on pieces from its own bag (slot -> item id), armor freely and the weapon only for one of its type; value-neutral, goes on at the seed horizon, one key moves once (hunt-equip.js huntEquip; 1175-hunt-equip.sql)',
   /* The alpha windows (2026-10-18; CONFLICTS.md): staged for the server lane, refused as http_404 until it lands. */
   hr_item_lock: 'lock or unlock an item so no bulk sale can name it (CharacterSession.lockItem)',
   hr_item_lock_many: 'lock or unlock many items in one call, all or nothing; moves no value (storage-intents.js lockItems)',
@@ -210,6 +212,9 @@ export const CLIENT_RPCS = Object.freeze({
   hr_talent_build_save: 'a saved build (a plan, past the Level allowed) for one ground: a ground id and node ids with their picks, checked whole against the server catalogue; spends nothing. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',
   /* 1069-talent-standing-rule.sql: the standing rule, a setting */
   hr_talent_auto_set: 'the hero\'s "Spend as suggested" setting, a plan word or null (off); on spends every point left, the saved plan for the planned hunt first (1073), then the server\'s suggested road, never a vow (talent-intents.js setTalentAuto)',
+  /* 1063-level-costs.sql / 1064-roads-sample.sql: the Reset (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3); granted since 1064, called
+     by the client now; MONEY (a gold sink), on the pre-EA Security list as S-8 */
+  hr_talent_reset: 'every Talent point back at the price the section\'s `reset` quote names (0 for a free one): the price only compared under the hero\'s lock (quote_changed), the day\'s cap and the gold the server\'s; journalled (talent-intents.js resetTalents)',
   /* 1073-talents-plan-server.sql: Spend on plan, one press the server walks */
   hr_talent_spend_plan: 'Spend on plan: every Talent point the saved build for the hero\'s planned hunt can take now, walked by the server in map order; a ground id only compared with the server\'s (plan_changed), never a node, count or Level (talent-intents.js spendPlan)',
   hr_farm_tend: 'harvest every ready plot, plant it again and water the field in one press at the farm_tend bill’s gold; the server plans, compares and refuses quote_changed (farm-tend.js tendField)',
@@ -225,9 +230,16 @@ export const CLIENT_RPCS = Object.freeze({
   hr_tally_accept: 'take a kill task by id at her board in town, with the armour weight the first time; no count, no price (tally-intents.js takeTask)',
   /* The Great Hearth (2027-01-31-inner-flame.sql): a slot, a catalogue id and a key; the XP, colour, time and clamps are the server’s. */
   hr_hearth_burn: 'burn ONE named fuel from the bag in the Great Hearth by its catalogue id and a fresh key; never an amount, an XP figure or a colour (hearth-intents.js burnNamedFuel)',
+  /* THE COMPANY FLAME (1063-flame-temper.sql, 1130-lever-sweep.sql; src/session/flame-intents.js, the Hearth panel): the server prices, rooms and journals every unit */
+  hr_flame_burn: 'burn up to a count of one Remains from the bag onto the account fire by its catalogue id and a fresh key; never a height, a worth or a luck (flame-intents.js burnRemains)',
+  hr_flame_stoke_set: 'set the stoke rule (Keep full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
   hr_tally_drop: 'give up a held kill task by id; its count is lost (tally-intents.js dropTask)',
   hr_tally_set: 'keep a task, the armour weight she picks for or her slot order, ids only (tally-intents.js setTally)',
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',
+  /* Tamsin's tally in a party (1177-tally-party.sql; Security S-82, lane/sec-tally 2026-12-06): this hero's own card and its own setting.
+     Never a task, a count, a party, a leader or another hero: the server reads the task off the card the caller's hero holds. */
+  hr_tally_ask_answer: 'Take or No thanks on one of this hero\'s own party tally cards, by the card\'s id, with a fresh key; the task is the card\'s (tally-party.js answerAsk)',
+  hr_party_follow_set: 'this hero\'s "Auto-accept the party leader\'s choices" on or off, with a fresh key; only the caller\'s own hero (tally-party.js setFollow)',
   /* The social side (2026-10-25-chat-channels.sql, 2026-10-25-social.sql): a slot, a channel KIND, a body,
      a target (a user id or a claimed name) and a yes/no — never a name, level, zone or role of the sender. */
   hr_chat_send: 'post a line to global / party / clan, one line a key; the server names the sender and the channel, and holds Global’s slow mode (ChatStore.send; 1041-social-clans.sql)',
@@ -266,7 +278,7 @@ export const CLIENT_RPCS = Object.freeze({
      a window centre and the last answer's cursor, never a stand, a tile of a parked body, a user or a time. */
   hr_town_move: 'where this character stands and walks to in a town, or a null map to leave; display presence (TownPresence.publish)',
   hr_town_view: 'who stands around this character in its town instance, only what changed since its cursor, and its own server stand, a read (TownPresence.read)',
-  hr_town_here: 'an unviewed character is present in town, no tile: the server stands it on its stand (TownPresence.here)',
+  hr_town_here: 'the account\'s heroes nothing reads are present in town, no tile, one call for all of them: the server stands each on its stand (src/session/town-here.js; TownPresence.here)',
   hr_town_go: 'send this character’s body to a counter or back to its work: a station id only (TownPresence.go)',
   hr_outfit_set: 'wear an owned outfit; free and it carries no color, the server checks ownership (CharacterSession.saveOutfit)',
 });

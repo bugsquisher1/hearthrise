@@ -33,7 +33,9 @@
 //   T7 a step that does not move the unit (an anchor on the tile it already holds) adds nothing.
 //   T8 REBASE (the live view's reconcile, src/hunt-view/live-engine.js): every step and queued
 //      event after the instant is dropped and each unit gets ONE step toward where it truly
-//      stands, rolled over max(easeMs, its distance x EASE_MS_PER_TILE), never a teleport. A dropped
+//      stands, rolled over max(easeMs, its distance x EASE_MS_PER_TILE), never a teleport. Further than FADE_TILES the
+//      ease is a FADE (positionAt's `fade`, the scene's alpha): out at the start, unseen across the ground, in on its tile, as
+//      a straight ease drawn whole slid units through walls at ~16 tiles/s (QA 12-06 #6). A dropped
 //      event is forgotten with its HP change (T1 lets the restarted prediction play it again).
 //   T9 the delay can be changed (setDelay): the live view plays a hair behind real time, a
 //      server-paced character a poll behind.
@@ -81,6 +83,13 @@ const isInt = (v) => Number.isSafeInteger(v);
 const CLOCK_STOOD_MS = 8000;
 /* T8: an eased unit rolls at most this fast (a tile in 60 ms is a quarter tile a 60 fps frame). */
 const EASE_MS_PER_TILE = 60;
+/* T8: a rebase further than this (tiles) fades the unit out and in instead of drawing it sliding across the ground */
+const FADE_TILES = 1.5;
+/* T8: the share of a far ease at each end the unit is still (or already) seen in; between them it is drawn unseen */
+const FADE_EDGE = 0.1;
+/* T2b: a walk step that followed its previous one within this many of that step's tile times is part of a walk: its
+   pace (the unit's speed; a diagonal 1.414 x) is the one measured from that previous step */
+const STRIDE_SLACK = 2;
 
 /** The id an event is de-duplicated by: the server's, or one derived from its fields. */
 function eventKey(ev) {
@@ -137,7 +146,7 @@ export function createTimeline(o) {
     }
   }
 
-  function addStep(u, x, y, atMs, dur) {
+  function addStep(u, x, y, atMs, dur, far) {
     if (![u, x, y, atMs].every(isInt)) return false;
     let a = steps.get(u);
     if (!a) { if (past(u, atMs)) return false; a = []; steps.set(u, a); }
@@ -146,6 +155,7 @@ export function createTimeline(o) {
     while (i > 0 && a[i - 1].atMs > atMs) i--;
     if (i > 0 && a[i - 1].x === x && a[i - 1].y === y) return false;   // T7: holds its tile already
     a.splice(i, 0, isInt(dur) && dur > 0 ? { x, y, atMs, d: 0, hx: 0, hy: 1, dur } : { x, y, atMs, d: 0, hx: 0, hy: 1 });
+    if (far) a[i].far = true;   // T8: a far ease, drawn as a fade
     derive(a, i);
     if (a.length > cfg.maxSteps) a.splice(0, a.length - cfg.maxSteps);
     return true;
@@ -219,7 +229,7 @@ export function createTimeline(o) {
    * Where unit `u` stands at client time `now`, or null: {x, y, moving} in tiles, plus
    * `d` (its odometer, tiles walked: a walk cycle's frame is a function of it) and
    * (hx, hy), the heading of its latest move (a held unit keeps facing that way), and `since`, the server
-   * instant that move began (what it acted on before it is behind it: scene.js facing).
+   * instant that move began (what it acted on before it is behind it: scene.js facing); moving, (tx, ty) is the tile it rolls to.
    */
   function positionAt(u, now) {
     const a = steps.get(u);
@@ -230,10 +240,32 @@ export function createTimeline(o) {
     const cur = a[i];
     if (cur.atMs > t || i === 0) return { x: cur.x, y: cur.y, moving: false, d: cur.d, hx: cur.hx, hy: cur.hy, since: cur.atMs };
     const prev = a[i - 1];
-    const f = Math.min(1, (t - cur.atMs) / (cur.dur || cfg.tileMs));
+    const roll = rollMs(a, i);
+    const f = Math.min(1, (t - cur.atMs) / roll);
     const moving = f < 1 && (cur.x !== prev.x || cur.y !== prev.y);
-    return { x: prev.x + (cur.x - prev.x) * f, y: prev.y + (cur.y - prev.y) * f, moving,
-      d: prev.d + (cur.d - prev.d) * f, hx: cur.hx, hy: cur.hy, since: cur.atMs };
+    /** @type {{x:number,y:number,moving:boolean,d:number,hx:any,hy:any,since:number,until:number,tx:number,ty:number,fade?:number}} */
+    const out = { x: prev.x + (cur.x - prev.x) * f, y: prev.y + (cur.y - prev.y) * f, moving,
+      d: prev.d + (cur.d - prev.d) * f, hx: cur.hx, hy: cur.hy, since: cur.atMs, until: cur.atMs + roll, tx: cur.x, ty: cur.y };
+    if (cur.far && f < 1) out.fade = Math.max(0, 1 - Math.min(f, 1 - f) / FADE_EDGE);
+    return out;
+  }
+
+  /**
+   * T2b: how long step a[i] rolls. Its own `dur` (the live engine's timing, a rebase) when it carries one; else, from the
+   * track itself: the unit's pace per tile measured from its previous step (its speed) x this step's length (a diagonal
+   * 1.414 x), else tileMs per tile. It reads only steps before it, so a later batch never re-times a roll in play (T3).
+   * A fixed tileMs rushed a slow monster's tile and stood at each boundary, and rushed every diagonal (QA 12-06 #8).
+   */
+  function rollMs(a, i) {
+    const cur = a[i];
+    if (cur.dur) return cur.dur;
+    const len = Math.hypot(cur.x - a[i - 1].x, cur.y - a[i - 1].y) || 1;
+    const prev = i >= 2 ? a[i - 1] : null;
+    if (prev && !prev.dur) {
+      const g = cur.atMs - prev.atMs, l = Math.hypot(prev.x - a[i - 2].x, prev.y - a[i - 2].y);
+      if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);
+    }
+    return Math.round(cfg.tileMs * len);
   }
 
   /** The client time a server instant plays at (null before the first batch). */
@@ -309,7 +341,7 @@ export function createTimeline(o) {
       const last = a && a[a.length - 1];
       const dist = last ? Math.hypot(xy[0] - last.x, xy[1] - last.y) : 0;
       const dur = Math.max(easeMs || 250, Math.ceil(dist * EASE_MS_PER_TILE));
-      if (addStep(u, xy[0], xy[1], atMs + 1, dur)) { n++; if (ends instanceof Map) ends.set(u, atMs + 1 + dur); }
+      if (addStep(u, xy[0], xy[1], atMs + 1, dur, dist > FADE_TILES)) { n++; if (ends instanceof Map) ends.set(u, atMs + 1 + dur); }
     }
     return n;
   }

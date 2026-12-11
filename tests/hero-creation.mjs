@@ -43,7 +43,8 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT } from '../src/app/hero-create.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
+import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { roveStep } from '../src/utils/dom.js';
 import { HOW_YOU_FIGHT, validate as validateHowToPlay, STARTER_PICKS } from '../src/data/how-to-play.js';
@@ -98,7 +99,7 @@ const OLD_SHOP = { offers: [{ offer: 'supply.cooked_shrimp', item: 'cooked_shrim
   { offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }], bids: {}, refill: { lines: [], total: 0 } };
 const WINDOWS = { shop: renderShop, summary: renderHuntSummary, prep: renderHuntPrep };
 export function checkClient({ cells = previewDyes, text = refusalText, shop = shopOf, windows = WINDOWS, howHtml = howYouFightHtml, howValidate = validateHowToPlay,
-  start = startWords, region = regionWords, swatches = swatchesHtml, rove = roveStep, shown = regionShown, noColors = noColorsWords, howHtmlOf = (set) => colorsHtml(BASE_DEFAULT_COLORS, set) } = {}) {
+  afterPick = lineAfterPick, start = startWords, region = regionWords, swatches = swatchesHtml, rove = roveStep, shown = regionShown, noColors = noColorsWords, howHtmlOf = (set) => colorsHtml(BASE_DEFAULT_COLORS, set) } = {}) {
   const out = [];
   const colorOf = (t) => TOKENS[t];
   const a = cells(BASE_DEFAULT_COLORS, colorOf);
@@ -117,6 +118,9 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     if (!s || /could not be made|did not go through/.test(s)) out.push(`H-C2 ${r} reads as the generic failure`);
   }
   if (!/3 letters/.test(text({ ok: false, reason: 'bad_name', nameReason: 'short' }))) out.push('H-C2 a short name does not say why');
+  /* H-C10 (live audit 2026-12-07): 'Pick how this hero fights first' stayed on screen after a pick */
+  if (afterPick(text({ ok: false, reason: 'bad_set' })) !== '') out.push('H-C10 the pick-first line stays after a pick');
+  if (afterPick('That name is taken') !== 'That name is taken') out.push('H-C10 a pick clears an unrelated refusal');
   // H-C3 no supplies for sale anywhere, no refill, no Restock.
   const sh = shop({ read: (k) => (k === 'shop' ? OLD_SHOP : undefined) });
   if (!sh || sh.offers.map((o) => o.item).join() !== 'bronze_axe' || 'refill' in sh) out.push('H-C3 the session reads the shop as ' + JSON.stringify(sh));
@@ -148,17 +152,26 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const r of STARTER_PICKS) {
     const row = (new RegExp('<button[^>]*data-hero-set="' + r.set + '"[^>]*>(.*?)</button>').exec(how) || [])[1] || '';
     const aloud = row.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
-    const want = [r.name, r.mark, r.does + ' · ' + r.uses, r.tag, r.cost].filter(Boolean).join(' ');
+    const want = [r.name, r.mark, r.uses ? r.does + ' · ' + r.uses : r.does, r.tag, r.cost].filter(Boolean).join(' ');
     if (aloud !== want) out.push('H-C6 the ' + r.name + ' card reads aloud as ' + JSON.stringify(aloud));
   }
+  /* H-C8 (Tyler's playtest 2026-12-06): a line on most cards sets nothing apart ("Uses food" on every way); every hero eats food */
+  const usesSaid = STARTER_PICKS.map((r) => r.uses).filter(Boolean);
+  for (const u of new Set(usesSaid)) if (usesSaid.filter((v) => v === u).length > 2) out.push('H-C8 ' + JSON.stringify(u) + ' is on more than two cards');
+  if (usesSaid.some((u) => /food/i.test(u))) out.push('H-C8 a card says it uses food, which every hero does: ' + JSON.stringify(usesSaid));
   /* H-C7 (audit 2026-11-29 R-20): before a pick no outfit is named (it read "Starting outfit: Plate Harness" over every weapon); a pick names
      its own; every color region's legend says what it dyes on the outfit shown. ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"
      offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and an outfit that
      dyes nothing (the Staff's Grove Robe) says so in its own words */
+  /* H-C11 (designer re-read 2026-12-11): before a pick the preview is a blank figure with its weapon cut away, never the knight's sword and shield */
+  const blank = previewLook(null), picked = previewLook('tank');
+  if (!blank.blank || blank.sprite === OUTFITS[START_OUTFIT] || blank.sprite !== OUTFITS[BLANK_OUTFIT] || BLANK_CUT !== 'hunt-weapons')
+    out.push('H-C11 before a pick the preview draws ' + JSON.stringify(blank) + ' (want the blank ' + OUTFITS[BLANK_OUTFIT] + ')');
+  if (picked.blank || picked.sprite !== OUTFITS[outfitFor('tank')]) out.push('H-C11 a pick draws ' + JSON.stringify(picked) + ', want its own outfit');
   if (/Plate Harness|Starting outfit/.test(start(null))) out.push('H-C7 before a pick the step names an outfit: ' + start(null));
   if (!/Fur Wraps/.test(start('club')) || !/Grove Robe/.test(start('healer'))) out.push('H-C7 a pick names another outfit: ' + start('club') + ' / ' + start('healer'));
   for (const set of [null, 'tank', 'healer', 'club', 'ranger', 'mage', 'dual_axes']) {
-    const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+    const row = set ? OUTFIT_ROWS[outfitFor(set)] : { regions: [] };   // H-C11: the blank figure before a pick dyes nothing, so offers nothing
     const offered = BASE_REGIONS.filter((g) => shown(g, set));
     if (offered.join() !== BASE_REGIONS.filter((g) => row.regions.includes(g)).join()) out.push('H-C7 ' + (set || 'no pick') + ' offers colors for ' + offered.join(', ') + ', its outfit dyes ' + row.regions.join(', '));
     const html = howHtmlOf(set);
@@ -293,6 +306,7 @@ const DATA_MUTANTS = {
   summary_restock: { why: 'the hunt summary offers Restock again', run: () => checkClient({ windows: { ...WINDOWS, summary: () => renderHuntSummary() + '<button data-hs-act="restock">Restock</button>' } }) },
   creation_silent_on_styles: { why: 'the creation step says nothing about how you fight', run: () => checkClient({ howHtml: () => '' }) },
   styles_read_as_a_menu: { why: 'the lead says there is nothing to pick again (M-02)', run: () => checkClient({ howHtml: () => howYouFightHtml().replace('No classes.', 'No classes, nothing to pick.') }) },
+  pick_line_kept: { why: 'a pick leaves the pick-first line up', run: () => checkClient({ afterPick: (l) => l }) },
   style_row_dropped: { why: 'the Staff (Healer) card leaves the pick', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<button[^>]*data-hero-set="healer"[^>]*>.*?<\/button>/, '') }) },
   way_picked_for_the_player: { why: 'a way is picked before the player picks (GR-24)', run: () => checkClient({ howHtml: () => howYouFightHtml('club') }) },
   /* N8 (QA audit 2026-11-18) */

@@ -21,8 +21,8 @@
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
 // falls, no resume. THE PARTY'S ONE RULE
-// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, out
-// of stamina or supplies ...; never a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
+// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (out of
+// stamina or supplies ...; never a Leave, LEAVES_ALONE, nor a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
 // hero.leaveTogether, the server's one value a party: its leader's line), every
 // other member standing in the world ends at its own next boundary,
 // `party_member_died` or `party_member_left`, paid for every swing up to it and
@@ -46,7 +46,7 @@
 
 import { COMBAT_BALANCE } from './combat.js';
 import { endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
-import { ENDS_ALONE } from '../data/hunt-sessions.js';
+import { ENDS_ALONE, LEAVES_ALONE } from '../data/hunt-sessions.js';
 import { createRng } from './rng.js';
 import { charLevelFromXp } from './xp.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
@@ -153,7 +153,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    raise-only inside a hunt (a Level is never lost in one: a death ends it).
    `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
-const PIPELINE_SNAP = Object.freeze(['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']);
+const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
 function syncUnit(u, m, roles, atMs) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
@@ -165,8 +165,8 @@ function syncUnit(u, m, roles, atMs) {
   u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;
   /* THE SKILL PART (the same power step, lane/foundations-block), the same: never persisted. */
   u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;
-  /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted. */
-  for (const k of PIPELINE_SNAP) u[k] = Number.isInteger(snap[k]) ? snap[k] : 0;
+  /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
+  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). */
@@ -227,14 +227,14 @@ function die(m, f, out, share) {
 }
 
 /* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a
-   trigger, so two ticked heroes never send each other home in a loop; nor is any end of a member the leader removed (a kick sends nobody
-   home, Coordinator ruling 2026-10-23: hs.kicked, the server's read), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
+   trigger, so two ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room
+   too), nor any end of a member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
    death; lane/bag-full-party), except in a boss room (`room`: one fight). The cascade reaches each OTHER member standing in the world, or walking
    in and arriving by `at` (it ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own
    at this instant (`own`), once (the first trigger names the reason). The flagged member ends at its next boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
 function cascadeFrom(m, why, members, own, at, room) {
-  if (!why || CASCADE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;
+  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;
   for (const o of members) {
     if (o === m || o.left || o.hs.died || o.hs.partyEnd || (own && own.has(o))) continue;
     if (o.unitId === null && !(o.hs.nextSwingAtMs <= at)) continue;
@@ -302,7 +302,7 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
@@ -368,7 +368,7 @@ export function simulateHuntInstance(inst, ctx) {
   const startMs = atMs;
   const out = new Map(members.map((m) => [m.key, { ticks: 0, kills: 0, deaths: 0, deathLog: [],
     xpLost: {}, events: [], killsBefore: m.hs.tally.kills, unitEver: m.unitId, floors: [] }]));
-  const track = []; const worldEvents = [];
+  const track = []; const worldEvents = []; const traitTables = new Map(); const sigTables = new Map();   /* (the drop rolls' tables, read once a span) */
   /* Every unit's kind as it was seen (a corpse is cleared after corpseMs): the analyzer's 'taken by monster'. */
   const kinds = {};
   /* THE PLAYBACK'S UNIT BOOK (visual only, never value): each unit (monster or hero) seen this window as
@@ -517,10 +517,10 @@ export function simulateHuntInstance(inst, ctx) {
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
       const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: play.monsters || ctx.monsters, tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
-        ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e),
+        ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e), ...(ctx.signatureDrops && !train ? { signatureDrops: ctx.signatureDrops, sigStep: scale ? world.danger : null, sigStreamOf: (u) => createRng(seedOf(ctx, 'n:' + u, sw)), sigTables } : {}),
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
-        ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw))) } : {}),
+        ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw)), traitTables) } : {}),
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */
         ...(ctx.personalLoot === true ? { personal: true, lootRngOf: lootStreams(ctx, sw) } : {}),

@@ -175,7 +175,8 @@ const CASES = {
       return m.target;
     };
     if (hook(0) !== 2) return 'the fight\'s target hook left an unheld stalker on ' + hook(0) + ', not the weakest';
-    if (hook(5000) !== 1) return 'the fight\'s target hook turned a held stalker to ' + hook(5000);
+    const fresh = M.huntRoles.CHALLENGE.holdMs - 1000;
+    if (hook(fresh) !== 1) return 'a held stalker was turned by the fight hook to ' + hook(fresh);
     return null;
   },
   /* THE CLOSE, HELD IN MELEE (12-targets 8.9.1; roles.js rangedPos): a ranger (chase on, distance 4) with a brute beside it, on it, in the
@@ -268,7 +269,7 @@ const CASES = {
       const ground = groundRow(), grid = gridOf(M);
       const ms = [member(M, 'a', { seat: 0, maxHp: 60, hp: 60, maxHit: 12 }), member(M, 'b', { seat: 1, maxHp: 30, hp: 30, maxHit: 12 })].slice(0, seats.length);
       for (const m of ms) m.hero = { ...m.hero, ...(plan || {}) };
-      ms.forEach((m, i) => { const st = seats[i]; if (st.role) m.hero = { ...m.hero, role: st.role, range: 7 }; m.hero.settings = st.row ? { row: st.row } : null; });
+      ms.forEach((m, i) => { const st = seats[i]; if (st.role) m.hero = { ...m.hero, role: st.role, range: 7 }; m.hero.settings = st.row ? { row: st.row } : (st.settings || null); });
       const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('roles', 3, d, i), monsters: M.MONSTERS, ground, grid };
       const edges = [T0, ...cuts, T0 + SPAN];
       let w = null, next = T0;
@@ -295,13 +296,16 @@ const CASES = {
     if (run(null, 'brute', []).key !== run(null, undefined, []).key) return 'with no stance a role changed the hunt';
     /* THE CLOSE, BOTH PATHS (12-targets 8.9.1): a frontless pair (a Ranger pulls, a Mage behind it) against brutes. With no front row the
        brutes run to the hero nearest them, so the Mage takes blows (none with no role: every monster on the puller), and the pair, pinned
-       where it is caught, walks under four fifths of the tiles; the same hunt in one window and in 10 s windows */
-    const pair = [{ role: 'ranger' }, { role: 'mage' }];
-    const fl = run(plan, 'brute', [], pair), flPlain = run(plan, undefined, [], pair);
+       where it is caught, walks under four fifths of the tiles; the same hunt in one window and in 10 s windows. The Mage closes in (Chase on,
+       distance 2): since lane/engine-movement a kiting Mage stands and shoots from behind its puller, out of every brute's way, so the
+       pack's nearest hero was always the Ranger it pinned, and only the old kite's back-and-forth ever brought the Mage within reach */
+    const pair = [{ role: 'ranger' }, { role: 'mage', settings: { chase: true, dist: 2 } }];
+    /* the Warder: the Brute's front reach and pin with no splash (a Brute's 800 splash on the puller lands on the Mage beside it, lane/movement-dials) */
+    const fl = run(plan, 'warder', [], pair), flPlain = run(plan, undefined, [], pair);
     if (flPlain.b !== 0 || !(flPlain.a > 0)) return 'CONTROL: with no role the frontless pair\'s Mage took ' + flPlain.b + ' blows, the puller ' + flPlain.a;
     if (!(fl.b > 0)) return 'with no front row the brutes never reached the Mage behind the puller (the pack took the puller alone)';
     if (!(fl.steps * 5 < flPlain.steps * 4)) return 'the frontless pair walked ' + fl.steps + ' tiles with the brutes on it, ' + flPlain.steps + ' with no role (a pinned hero walks off)';
-    if (run(plan, 'brute', tens, pair).key !== fl.key) return 'the close moved with 10 s windows: a viewed hunt and a closed one differ';
+    if (run(plan, 'warder', tens, pair).key !== fl.key) return 'the close moved with 10 s windows: a viewed hunt and a closed one differ';
     /* THE CLOSE ALONE, BOTH PATHS (data CLOSE.slipsAlone, lane/lone-ranged): a Ranger hunting alone against the same brutes slips them, so it
        walks as it does with no role (the held pair walked under four fifths); the same hunt in one window and in 10 s windows */
     const lone = [{ role: 'ranger' }];

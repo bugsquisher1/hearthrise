@@ -200,7 +200,7 @@ const MUTANTS = [
   { name: 'the idle pick is not allowlisted', file: 'src/session/residue.js', from: '  idleMotion: sanitizeSwitch,', to: '', want: 'round-trip' },
   { name: 'the names pick is not allowlisted', file: 'src/session/residue.js', from: '  monsterNames: sanitizeSwitch,', to: '', want: 'names switch: a pick must round-trip' },
   { name: 'monster names default on', file: 'src/data/world/monster-names.js', from: 'defaultOn: false,', to: 'defaultOn: true,', want: 'not off by default' },
-  { name: 'the hunt reads the viewed hero alone', file: 'src/hunt-view/scene.js', from: 'names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),', to: 'names: switchOn([cs], MONSTER_NAMES),', want: 'every open hero' },
+  { name: 'the hunt reads the viewed hero alone', file: 'src/hunt-view/scene-read.js', from: 'names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),', to: 'names: switchOn([cs], MONSTER_NAMES),', want: 'every open hero' },
   { name: 'a slider pick is not snapped to its step', file: 'src/session/player-switch.js', from: 'sw.min + Math.round((n - sw.min) / sw.step) * sw.step', to: 'n', want: 'snapped to its step' },
   { name: 'Danger marks go under half', file: 'src/data/fx-alpha.js', from: "label: 'Danger marks', min: 50,", to: "label: 'Danger marks', min: 0,", want: 'never go under half' },
   { name: 'a slider drag writes one hero only', file: 'src/shell/settings-model.js', from: 'setSwitchValue(peersOf(ctx), b.sw, value,', to: 'setSwitchValue([ctx.character], b.sw, value,', want: 'every open hero' },

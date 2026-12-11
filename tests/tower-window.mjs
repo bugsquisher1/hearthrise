@@ -96,6 +96,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
+import { bootAnswer } from './_boot-answer.mjs';
 /* the reveal's frame lays the chest's frame centred on its foot (tools/world-art/tower-art.mjs): CSS px from the reveal's left to the chest's */
 const REVEAL_IN = (TOWER_ART.CHEST_AT.x - TOWER_ART.REVEAL_AT.x) * SCALE;
 
@@ -143,14 +144,17 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_load' || name === 'hr-accrue') {
+    const loadEnv = () => {
       const env = Object.assign(clone(s.env), { version: ++s.version, ok: true, hunt_server_now_ms: Date.now(), client_state: clone(s.residue) });
       if (s.tower) env.tower = clone(s.tower); else delete env.tower;
       /* THE DOOR'S LEVEL (2027-05-05-entry-gates.sql): open by default (the hero at the Level), `gates: null` sends none, TW-10 its own */
       if (s.gates === null) delete env.entry_gates; else env.entry_gates = clone(s.gates || OPEN_GATES);
-      return json(env);
-    }
-    if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
+      return env;
+    };
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, () => loadEnv()));
+    if (name === 'hr_load' || name === 'hr-accrue') return json(loadEnv());
+    if (name === 'hr_put_client_states') { for (const p of Object.values(body.p_puts || {})) Object.assign(s.residue, p); return json({ ok: true }); }
     if (/^hr_(tower|chest)_/.test(name)) return json(s.answer ? s.answer(name, body) : { ok: true });
     return json({ ok: true });
   });
@@ -1185,7 +1189,7 @@ const MUTANTS = [
   /* TW-11, When the hunt ends at the door (lane/d-catacomb-gold-platinum, the designer's ruling 2026-11-18) */
   ['TW-11 the Climb\'s door hides When the hunt ends', 'src/shell/windows/tower.js', "    + afterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
   ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "  if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });\n", ''],
-  ['TW-11 a change of plan at the door is never sent', 'src/shell/windows/tower.js', "  if (action === 'after') return actAfter(", "  if (action === 'after-x') return actAfter("],
+  ['TW-11 a change of plan at the door is never sent', 'src/shell/windows/tower.js', "  if (action === 'after' || action === 'after-wear') return actAfter(", "  if (action === 'after-x') return actAfter("],
   /* TW-10, the door's Level (lane/c-entry-gates) */
   ['TW-10 Enter ignores the door\'s Level', 'src/shell/windows/tower.js', "  if (!gate.ok) return t('tower.off_level', { level: gate.need });", '  if (false) return \'\';'],
   ['TW-10 a gate not read yet opens Enter', 'src/shell/windows/tower.js', "  if (!gate) return t('tower.off_checking');", "  if (!gate) return '';"],
@@ -1196,7 +1200,7 @@ const MUTANTS = [
   ['TW-4 a super-rare find is drawn as plain loot', 'src/shell/windows/tower-chest.js', '  const finds = r.opens.filter((o) => o.bundle);', '  const finds = [];'],
   ['TW-4 a found piece never says the Level it asks (qa13-ui)', 'src/shell/windows/tower-chest.js', 'esc(withNeed(cs, id, sub))', 'esc(sub)'],
   ['TW-4 the reveal ignores the outfit', 'src/shell/windows/tower-chest.js', '  const bundle = r.opens.map((o) => o.bundle).find(Boolean) || null;', '  const bundle = null;'],
-  ['TW-4 the open\'s answer drops the outfit', 'src/session/tower-intents.js', '    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null }));', '    outfit: null, bundle: null }));'],
+  ['TW-4 the open\'s answer drops the outfit', 'src/session/tower-intents.js', '    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,', '    outfit: null, bundle: null,'],
   ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],
   ['TW-1 the Havora door shows with the switch off', 'src/shell/windows/havora/index.js', "  prop(root.querySelector('.hv-tower'), 'hidden', !towerOf(cs));", "  prop(root.querySelector('.hv-tower'), 'hidden', false);"],
   ['TW-3 the parser keeps a forged checkpoint', 'src/session/tower-sections.js', '  const out = v.slice(0, max).map((x) => (Number.isSafeInteger(x) && x >= 0 ? x : null));', '  const out = v.slice(0, max);'],

@@ -18,6 +18,11 @@ import { rows, text, cls, attr, style, element } from '../../render/paint.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { t } from '../../render/player-text.js';
 
+/** The one held task the hunt bar already says (hunt-topbar.js taskLine): one task, on the ground being hunted, still counting. Pure. */
+export function tallyInBar(held, h) {
+  return !!h && !h.ended && held.length === 1 && held[0].hunt === h.huntId && !held[0].done;
+}
+
 /** The skeleton (built once). Its title opens her window on a press and drags the widget on a drag. */
 export function renderTallyHud() {
   return '<section class="hs-tally" aria-label="' + t('hud.tally_aria') + '"><div class="hs-tally-head">'
@@ -35,7 +40,9 @@ renderTallyHud.patch = function patchTallyHud(el, ctx) {
   /* Nothing held and Tamsin never met (no armor weight asked, nothing paid): quiet too, so a new hero's first screen
      and first return hold one instruction, the coach's, which brings her in with her own card (board 2026-10-25 #13). */
   const met = !!tl && (!!tl.weight || tl.recent.length > 0);
-  cls(el, 'is-quiet', !tl || (!held.length && (hunting || !met)));
+  /* ...and while the hunt's own bar carries the one task held, on this ground and counting (hunt-topbar.js taskLine): one line, never two */
+  const inBar = tallyInBar(held, h);
+  cls(el, 'is-quiet', !tl || inBar || (!held.length && (hunting || !met)));
   text(el.querySelector('.hs-tally-none'), !tl || held.length ? '' : t('hud.tally_none', { board: TALLY_KEEPER.board }));
   /* Folded (it starts so below --hud-fold-below), the title keeps the first open task's server count: "Tally 17/25". */
   const lead = held.find((x) => !x.done);

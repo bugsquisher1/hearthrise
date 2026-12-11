@@ -88,7 +88,8 @@ export const ROWS = Object.freeze(['front', 'back']);
 const windup = (row) => Object.freeze({ ...row, element: row.element === undefined ? null : row.element });
 
 export const MONSTER_ROLES = Object.freeze({
-  brute: Object.freeze({ name: 'Brute', reach: 'front', range: 0, pins: true, targets: 'Targets: front row', answer: 'Countered by: shields, armor',
+  /* SPLASH 800 (designer, lane/movement-dials 12-06, 12-targets 8.9.1 V4-3): a back row that stands bunched with no front takes the brute's swing together */
+  brute: Object.freeze({ name: 'Brute', reach: 'front', range: 0, pins: true, splash: Object.freeze({ r: 1, pm: 800 }), targets: 'Targets: front row', answer: 'Countered by: shields, armor',
     armor: 0.5, secondsToKill: 6, pressure: 0.03, windupShare: 0.28, windupSize: 0.13,
     windup: windup({ n: 'Heavy Blow', shape: 'cone', len: 2, range: 1, windupMs: 1600 }) }),
   shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Countered by: Challenge, back-row armor',

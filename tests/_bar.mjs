@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { SHELL_WINDOWS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
+const { SHELL_WINDOWS, LAUNCHER_GROUPS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
 
 /** The group a window's icon lives in, or null (its icon stands in the row). */
 export const groupOf = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && r.group ? r.group : null; };
@@ -36,6 +36,21 @@ export async function pressBar(page, id, o = {}) {
   if (!g) { await press(barItem(id)); return 1; }
   if (!(await page.$(barItem(id)))) await press('.hs-launchers [data-hs-group="' + g + '"]');
   await press(barItem(id));
+  return 2;
+}
+
+/**
+ * Press an account press of the game screen (src/data/shell-windows.js MENU_ACCOUNT: 'characters' Character list, 'sign-out' Sign out), as a
+ * player does: the group that holds it opens first unless its menu is open already. `o.tap`, `o.timeout` as pressBar. Answers the presses made.
+ */
+export async function pressAccount(page, app, o = {}) {
+  const opts = { timeout: o.timeout || 2500 };
+  const press = (q) => (o.tap ? page.tap(q, opts) : page.click(q, opts));
+  const g = (LAUNCHER_GROUPS.find((x) => (x.account || []).some((p) => p.app === app)) || {}).id;
+  if (!g) throw new Error('_bar.mjs: no group holds the account press ' + app);
+  const item = '.hs-launch-menu [data-app="' + app + '"]';
+  if (!(await page.$(item))) await press('.hs-launchers [data-hs-group="' + g + '"]');
+  await press(item);
   return 2;
 }
 

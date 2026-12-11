@@ -55,6 +55,13 @@ update hr_ops.capacity_config set ledger_prune_rows_day = 5760000 where id;
 -- (a) one active job, every 5 minutes, the same batch; (b) the wall reads its capacity (12 runs an hour x 24 x 20,000);
 -- (c) the prune's batch has an index range scan on the primary key (at, id) to take, in its own order (sequential and bitmap
 --     scans off: an empty replay has no statistics; measured with 60,000 rows the planner takes it unprompted), rolled back.
+--     The Sort is off too (lane/prune-plan-check, 2026-12-09), so the planner is left ONE path without a disabled step, the
+--     key's ordered range, and the plan reads the schema, never the statistics. With only the scans off it still costed
+--     player_ledger_user_idx + Sort against the key, and the statistics chose: GitHub run 48240952917 (pg17) refused this file
+--     because autovacuum had analyzed player_ledger mid-replay, and the next build in the same job passed. A key that cannot
+--     serve `order by at, id` still plans a Sort, and the range must bound `at` in the key's Index Cond (a run with nothing
+--     due stops at the cutoff). tests/ledger-rollup.mjs arm 6 replays this behind skewed statistics; its mutants bite.
+--     A self-check edit only: no object, row or dial moves, so the applied database is what this text builds.
 do $$
 declare v_plan text; v_r record;
 begin
@@ -69,12 +76,13 @@ begin
   begin
     perform set_config('enable_seqscan', 'off', true);
     perform set_config('enable_bitmapscan', 'off', true);   -- (an empty replay has no statistics: the table's own size picks the scan)
+    perform set_config('enable_sort', 'off', true);
     v_plan := '';
     for v_r in execute 'explain select id, at from public.player_ledger where at < now() - interval ''90 days'' and kind <> ''wallet''
                          order by at, id limit 20000 for update skip locked' loop
       v_plan := v_plan || v_r."QUERY PLAN" || ' / ';
     end loop;
-    if v_plan !~ 'Index Scan using player_ledger_pkey' or v_plan ~ 'Sort' then
+    if v_plan !~ 'Index Scan using player_ledger_pkey on player_ledger [^/]*/ +Index Cond: \(at < ' or v_plan ~ 'Sort' then
       raise exception 'VERIFY(c): the prune''s batch plan is %', v_plan; end if;
     raise exception using errcode = 'HRLP1', message = 'plan read - rolling back';
   exception when sqlstate 'HRLP1' then null;

@@ -11,11 +11,9 @@
 //   sheet             {}                                               compute the character sheet
 //   unlock_buy        { offer, shown }                                 a house tier or room rung (the
 //                                                                      server prices, gates and debits it)
-//   set_activity      { activity: { kind: 'artisan', id: 'fuel_<item>', count? } | { kind: 'idle' } }  (count: a run of N; none
-//                                                                      burns the stack) start a run of fuel into the Great
-//                                                                      Hearth (src/shell/windows/inventory/bury.js) / stop; the engine
-//                                                                      collects before it switches. Since the bench cut (09
-//                                                                      4.17) there is no gathering node and no bench row
+//   set_activity      { activity: { kind: 'idle' } }                  stop a training session; the engine collects before it
+//                                                                      switches. No town run is left to start: no gathering
+//                                                                      node (09 4.17), no fuel run (2026-12-05)
 //   gm_stop           { gm: { target, slot, reason } }                the Game Master stops a hero (gm-intents.js)
 //   market_*          { market: { ... } }                             the Weighhouse (market lane 2): list,
 //                                                                      cancel, buy and three reads, each with
@@ -71,8 +69,6 @@ const MARKET_OPTIONAL = Object.freeze({ market_browse: true });
 /* The engine's own bounds (request.js MAX_SELL_LINES, MAX_QTY, CATALOGUE_ID_RE, OFFER shape). */
 export const EDGE_LIMITS = Object.freeze({ sellLines: 64, qty: 1000, marketQty: 100000000, marketPrice: 1000000000, marketItems: 50, shown: 1000000000000 });
 const ID = /^[a-z0-9_]{1,64}$/;
-/* A Hearth fuel row's id (src/data/hearth.js fuelRecipeId). */
-const FUEL_ID = /^fuel_[a-z0-9_]+$/;
 const OFFER = /^[a-z0-9_]{1,40}(?:\.[a-z0-9_]{1,40}){1,3}$/;
 const SLOT = /^[a-z0-9_]{1,32}$/;
 const qtyOk = (n) => Number.isInteger(n) && n >= 1 && n <= EDGE_LIMITS.qty;
@@ -144,16 +140,12 @@ const FIELD = Object.freeze({
         || !Number.isInteger(v.slot) || typeof v.reason !== 'string') return null;
     return { target: v.target, slot: v.slot, reason: v.reason.slice(0, 200) };
   },
-  /* Only the declarations the client makes: a run of fuel into the Great Hearth by its recipe id (the one artisan row the bench cut
-     keeps, 09-crafting 4.17: hr-accrue set-activity.js refuses every other), or stop. Never `gather` (no node is town work), never
-     `combat` (a hunt is hr_hunt_enter's) and never `training`. */
+  /* The one declaration the client makes is stop. Never `gather` (no node is town work), never `combat` (a hunt is hr_hunt_enter's),
+     never `training`, and never `artisan`: the Great Hearth's fuel runs, the last artisan rows, retired with the old Inner Flame skill
+     (lane/cloud-retire-flame-skill, 2026-12-05). */
   activity(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
-    if (v.kind === 'idle' && (v.id === undefined || v.id === null)) return { kind: 'idle' };
-    if (!(v.kind === 'artisan' && typeof v.id === 'string' && ID.test(v.id) && FUEL_ID.test(v.id)) || v.next !== undefined) return null;
-    /* A run may carry a whole count 1..100000 ("Burn" is one); the server stops there. With none it burns the stack. */
-    if (v.count === undefined || v.count === null) return { kind: v.kind, id: v.id };
-    return Number.isInteger(v.count) && v.count >= 1 && v.count <= 100000 ? { kind: v.kind, id: v.id, count: v.count } : null;
+    return v.kind === 'idle' && (v.id === undefined || v.id === null) ? { kind: 'idle' } : null;
   },
 });
 

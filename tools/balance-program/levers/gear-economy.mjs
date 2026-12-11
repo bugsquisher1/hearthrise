@@ -403,7 +403,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('party.positioning', 'party', 'archetype', 'Where heroes stand and how they move', {
     at: [at('src/data/rule-subjects.js', 'export const HERO_DISTANCE = '), at('src/data/hunt-roles.js', 'export const KITE = ')],
-    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count')]),
+    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count'), home('src/core/hunt/roles.js#rangedPos', 'count')]),
     def: 'a back hero keeps 3 (ranger), 5 (healer) or 6 (mage) tiles behind, 1..8 allowed; a kiter looks 5 tiles for a spot; the tank holds a room\'s box; repaths every 0.5 to 1.5 s',
     range: 'tiles and ms; HERO_DISTANCE 1..8',
     touches: 'who a pack and a shooter reach, so who takes damage', out: SURVIVE, f: ['C-TARGET', 'E12'],
@@ -785,12 +785,12 @@ export const GEAR_ECONOMY = [
     perturb: NP('harness-fixed', 'a cell carries no companion'),
     flags: [flag('contradictory', 'Added after the +20% permanent cap, on its own curve', '44 P-X27, HYPOTHESIS')],
     ev: 'CONFIRMED (read)' }),
-  L('econ.hearth', 'economy', 'content', 'The Hearth: fuels and burns', {
-    at: [at('src/data/hearth.js', 'export const HEARTH_FUELS'), at('src/data/core-model.js', 'export const FLAME_FUEL = ')],
-    rows: rows('fuel values and the burn rule', [home('src/data/hearth.js#NAMED_FUELS', 'keys'), home('src/data/hearth.js#HEARTH_RULE', 'count')]),
-    def: 'burning bones and named fuels trains Inner Flame (15.6 XP a bone, recipe XP 40 x 0.39)',
+  L('econ.hearth', 'economy', 'content', 'The Hearth: named fuels and their burn', {
+    at: [at('src/data/hearth.js', 'export const NAMED_FUELS'), at('src/data/hearth.js', 'export const HEARTH_RULE = ')],
+    rows: rows('named fuel burns and the burn rule', [home('src/data/hearth.js#NAMED_FUELS', 'keys'), home('src/data/hearth.js#HEARTH_RULE', 'count')]),
+    def: 'a named fuel colours the Great Hearth for its seconds (60 to 90), at most 20 a day a hero, a 600 s queue; it bursts a lit company flame. No skill trains there since the old Inner Flame skill retired (2026-12-05)',
     range: 'whole',
-    touches: 'Inner Flame, so regeneration', out: [], f: ['P12'],
+    touches: 'the Hearth\'s fire colour and a company flame\'s burst', out: [], f: ['P12'],
     perturb: NP('outside-hunt'),
     ev: 'CONFIRMED (read)' }),
   L('econ.clans', 'economy', 'global', 'Founding a clan', {

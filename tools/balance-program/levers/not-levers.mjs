@@ -6,6 +6,7 @@
 // lever's valid range (field 3), not listed as levers.
 
 export const NOT_LEVERS = Object.freeze([
+  { at: 'src/data/keep-going.js#KEEP_GOING', why: 'the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day' },
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
   /* targets */
   { at: 'src/data/balance-sheet.js#BALANCE_SHEET', why: 'balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3\'s target spec, not a gameplay number' },
@@ -28,6 +29,10 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/inner-flame.js#decay', why: 'units: 60 minutes x a million parts (decayPpm is the lever)' },
   { at: 'src/core/imbue.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (IMBUE.hours is the lever)' },
   { at: 'src/data/party.js#PITY_UNIT', why: 'a unit: hero_pity holds billionths of a find owed (the one pity, 12-targets 8.6.1)' },
+  { at: 'src/core/talents.js#suggestedOrder', why: 'a recursion guard: the way to a road walks at most 8 roads back (no Roads tree is that deep); it shapes no pick and no number a hero plays' },
+  { at: 'src/core/chest-signatures.js#WEEK_DAYS', why: 'a unit: the days in a week (a Tower key family\'s week of the free hunting day; the hunting day is STAMINA_MAX_MS, its own lever)' },
+  { at: 'src/core/chest-signatures.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (a key\'s worth in hunted hours)' },
+  { at: 'src/core/chest-signatures.js#chestHomes', why: 'a unit: a Hearth Chest Signature\'s chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key\'s hours, lever gear.signatures)' },
   { at: 'src/core/temper-steps.js#rankQuote', why: 'units: milli-hours x permille (TEMPER_STEPS is the lever)' },
   { at: 'src/core/temper-steps.js#seatPrice', why: 'units: milli-hours x permille (TEMPER_STEPS.carryPm is the lever)' },
   /* validators and audit bands: quoted as ranges */
@@ -46,9 +51,12 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/whats-new.js#semverCmp', why: 'a semver compare: its three parts' },
   { at: 'src/data/world/**', why: 'the pixel world: layout, palettes, art budgets, ambient life, house layouts (no fight, purse or clock reads them)' },
   { at: 'src/data/grounds/*/map.js#default', why: 'a ground\'s tile map (pathing and art); its rooms\' monsters are the pack\'s' },
+  { at: 'src/data/grounds/*/grid.js#default', why: 'the grid the engine walks, generated from the ground\'s map.js (its tiles and the props that block): pathing, never a balance number' },
   { at: 'src/data/grounds/shape.js#*', why: 'the pack builders\' defaults (a box\'s full density 8, the gather slider\'s shares): structure, the levers are the packs\' rows' },
   { at: 'src/data/alerts.js#*', why: 'UI alerts' }, { at: 'src/data/hud-widgets.js#*', why: 'HUD layout' }, { at: 'src/data/shell-windows.js#*', why: 'window layout' },
   { at: 'src/data/hunt-hud.js#*', why: 'the hunt HUD' }, { at: 'src/data/hunt-vfx.js#*', why: 'effects timing (display)' }, { at: 'src/data/fx-alpha.js#*', why: 'effects alpha' },
+  { at: 'src/data/hunt-motion.js#*', why: 'how a hero stands and swings in the hunt view (clip frames, the engaged hold in ms): display, the engine never reads it' },
+  { at: 'src/data/glossary.js#*', why: 'the glossary\'s words and the units its tips print (an hour in ms, the numbers a row\'s words quote): display, read by no fight, purse or clock' },
   { at: 'src/data/panel-alpha.js#*', why: 'panel alpha' }, { at: 'src/data/combat-text.js#*', why: 'combat log length' }, { at: 'src/data/outfits.js#*', why: 'cosmetic outfits and dyes' },
   { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/titles.js#*', why: 'cosmetic titles' }, { at: 'src/data/honor-roll.js#*', why: 'the honor roll\'s length' },
   { at: 'src/data/chat-channels.js#*', why: 'chat limits' }, { at: 'src/data/town-criers.js#*', why: 'town crier timing (words)' }, { at: 'src/data/town-presence.js#*', why: 'who shows in town' },
@@ -90,7 +98,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/work-day.js#*', why:'calendar arithmetic of the work day (ms a UTC day, ms a minute, the YYYY-MM-DD fields, a window\'s days scanned): the hours are the levers (econ.work-day, econ.work-premium)' },
   /* player choice bounds and history */
   { at: 'src/data/hunt-sessions.js#SESSION_LIMITS', why: 'the hours a player may set a hunt to (1..24) and the bag lines shown' },
-  { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
+  { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#BAG_NEAR_FULL_PM', why: 'a nearly-full bag warning (Enter\'s ask, the checklist, the crier): moves no outcome' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
   { at: 'src/data/hunt-sessions.js#ANALYZER_RATE_AFTER_MS', why: 'when the analyzer shows a rate' }, { at: 'src/data/hunt-sessions.js#NO_FIGHT_END_MIN', why: 'a stall stop (a hunt with no fight for 10 minutes ends): a safety rule, and the matrix\'s TOOL RED' }, { at: 'src/data/hunt-sessions.js#NO_KILL_END_MIN', why: 'a stall stop (a hunt with no kill for 90 minutes ends): a safety rule, set over the longest gap between kills at every floor (tools/balance-program/redesign/kill-gaps.mjs)' },
   { at: 'src/data/hunt-sessions.js#VALUE_HEADROOM', why: 'a server bound\'s headroom on a hunt\'s value' },
   { at: 'src/data/hunt-after.js#*', why: 'what a hero does after a hunt: the player\'s job counts and a grace' },

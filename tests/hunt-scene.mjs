@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -52,6 +52,11 @@
 //   SC-12 THE LEVEL-UP MOMENT: "Level N" rises over the viewed hero once when the
 //         server's Level goes up, never on a mount or reload, and not when its
 //         Combat text toggle is off (designer 2026-10-22)
+//   SC-27 A BLOW MID-STEP (QA 12-06 #2): a unit whose blow lands while it walks turns to its foe and swings
+//   SC-28 PASSING BY (QA 12-06 #7): a monster walking past a hero, fighting someone else, keeps its line (no S12 bow-out)
+//   SC-25 ITS OWN PACE (QA 12-06 #8): a server-track step rolls at the unit's measured pace, never a fixed tile time
+//   SC-26 FAR CORRECTION (QA 12-06 #6): a restart that moves a unit several tiles fades it out and in, never a slide through walls
+//   SC-29 A MONSTER'S SHOT (Tyler 12-06): a monster that shoots or casts throws a projectile when it strikes from range
 //   SC-14 A BLOW THAT DID NO HARM IS A SPARK, NOT A WORD (Tyler 2026-11-04): a miss, a dodge and a barrier's 0 on a
 //         hero draw the spark on the side the blow came from, a hero's miss the scuff on the monster, and none of them
 //         a float; one shows at a time on a unit under a full box's blows; 150 ms and gone; its toggle hides it
@@ -63,6 +68,12 @@
 //         server's own tiles (marks.js markOfEvent on the ground's grid) and the mark fills in even steps over its windup, on the
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
+//   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
+//   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
+//         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
+//   SC-34 THE SCREEN'S KICK (lane/visual-alive-1211): a heavy blow on or by the viewed hero jolts the World whole art px, then rests
+//   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): torch halos on the map's own lights, drips off a wall's foot, the
+//         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
 //         client_state holds it) draws each effect at its OWNER's opacity: the viewed hero's, another hero's, a monster's (0 draws
@@ -71,6 +82,13 @@
 //         is named; turned on in Settings it is put with the residue, and after a reload every LIVING monster wears its name
 //         (bits.js monsterName) as a plate that gives way in a crowd (core/plates.js), the boss keeps its own; a corpse is
 //         never named; turned off, no name from the next frame
+//   SC-21 SIDE BY SIDE (lane/hunt-overlap 12-06): a monster on the tile straight north of the standing hero is drawn
+//         0.3-0.5 tile aside (scene.js S12), never stacked on his head
+//   SC-22 ON THE DRAWN BODY (lane/hunt-polish 12-06): a blow on that monster sparks and floats where it is drawn, and the painted
+//         float starts over its head (core/compose.js), naming its unit so the backend lifts it over that unit's name plate
+//   SC-23 PROPS BEHIND, NEVER ON A HEAD: a unit on the tile straight south of a standing prop is drawn PROP_ASIDE tile aside
+//   SC-24 THE FALL IS SEEN (src/session/fall-hold.js F1-F3): a died end of a watched hunt holds the hunt view and the Defeated
+//         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
@@ -88,6 +106,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { withoutFacings } from './_art-without.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -114,6 +133,10 @@ async function load(base) {
     AB: await u('src/data/world/art-budget.js'),
     XP: await u('src/core/xp.js'),
     MK: await u('src/core/hunt/marks.js'),
+    AT: await u('src/world/core/hunt-atmos.js'),
+    CJ: await u('src/hunt-view/combat-juice.js'),
+    MON: await u('src/data/monsters.js'),
+    ATD: await u('src/data/world/hunt-atmos.js'),
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
@@ -185,6 +208,14 @@ function viewer(M, cs) {
 const unitOf = (f, u) => (f.hero && f.hero.unit === u ? f.hero : f.units.find((d) => d.unit === u));
 const strip = (f) => JSON.stringify({ h: f.hero, u: f.units, fl: f.floats, fx: f.fx });
 
+/* The world with sprite `id`'s flinch taken off `faces`: the recoil (clip-hook.js H2) read on art that lacks one, whatever the atlas draws since. */
+function withoutFlinch(M, id, faces) {
+  const manifests = withoutFacings(M.manifests, id, 'hit', faces);
+  const book = M.B.createBook(manifests);
+  const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || M.B.STUB_SPRITE });
+  return Object.assign({}, M, { manifests, book, tables: Object.assign({}, M.tables, { sprites }) });
+}
+
 async function rules(M) {
   const fails = [];
   const ok = (id, cond, msg) => { if (!cond) fails.push(id + ': ' + msg); };
@@ -194,11 +225,11 @@ async function rules(M) {
     const cs = session(M, clock, [envelope(7, S0), envelope(8, S0 + 500)]);
     await cs.load();
     const v = viewer(M, cs);
-    clock.t = at(S0 + 174);               // the tank rolls 12,8 -> 13,9 (a diagonal), the strike playing
+    clock.t = at(S0 + 174);               // the tank rolls 12,8 -> 13,9 (a diagonal), its strike landing mid-step (QA 12-06 #2)
     const a = v.at(clock.t);
     const h0 = unitOf(a, 1);
     const fx0 = a.fx.find((e) => e.id === 'fx_power_strike');
-    ok('SC-1', h0 && h0.anim === 'walk' && h0.x > 12 && h0.x < 13 && h0.diag === 'se', 'the tank must be mid-diagonal, got ' + JSON.stringify(h0 && { x: h0.x, anim: h0.anim, diag: h0.diag }));
+    ok('SC-1', h0 && h0.anim === 'attack' && h0.x > 12 && h0.x < 13, 'the tank must be mid-diagonal, swinging, got ' + JSON.stringify(h0 && { x: h0.x, anim: h0.anim, diag: h0.diag }));
     ok('SC-1', fx0 && fx0.age > 0, 'the power strike must be playing, got ' + JSON.stringify(a.fx.map((e) => e.id)));
     const played = v.scene.stats().played;
     clock.t = C0 + 500;                   // the next envelope arrives on the same clock relation
@@ -208,7 +239,7 @@ async function rules(M) {
     const b = v.at(now);
     const h1 = unitOf(b, 1);
     const fx1 = b.fx.filter((e) => e.id === 'fx_power_strike');
-    ok('SC-1', h1 && h1.anim === 'walk' && h1.x > h0.x && h1.x - h0.x < 0.1 && h1.frame >= h0.frame && h1.frame <= h0.frame + 1,
+    ok('SC-1', h1 && h1.anim === h0.anim && h1.x > h0.x && h1.x - h0.x < 0.1 && h1.frame >= h0.frame && h1.frame <= h0.frame + 1,
       'a new envelope moved or restarted the walk: ' + JSON.stringify({ before: h0 && [h0.x, h0.frame], after: h1 && [h1.x, h1.frame] }));
     ok('SC-1', fx1.length === 1 && fx0 && Math.abs(fx1[0].age - fx0.age - 16) < 1e-6, 'a new envelope restarted or doubled an effect: ' + JSON.stringify({ before: fx0 && fx0.age, after: fx1.map((e) => e.age) }));
     ok('SC-2', v.scene.stats().played === played, 'a restated batch played again: ' + played + ' -> ' + v.scene.stats().played);
@@ -239,6 +270,73 @@ async function rules(M) {
     ok('SC-3', !bad, 'a unit left its track: ' + JSON.stringify(bad));
     const end = unitOf(v.at(C0 + DELAY + 60000), 1);
     ok('SC-3', end && end.x === 13 && end.y === 9 && end.anim !== 'walk', 'the track end must hold its last tile, got ' + JSON.stringify(end && [end.x, end.y, end.anim]));
+  }
+
+  { // SC-21: a monster on the tile straight north of the standing hero is drawn aside (scene.js S12), never on his head
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt.pose.units.find((x) => x.u === 103).x = 13; body.hunt.pose.units.find((x) => x.u === 103).y = 8;
+    const s = body.hunt_track.find((x) => x.u === 103); s.x = 13; s.y = 8;
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = C0 + DELAY + 60000;
+    const f = v.at(clock.t), h = unitOf(f, 1), q = unitOf(f, 103);
+    ok('SC-21', h && q && h.x === 13 && h.y === 9 && q.y === 8 && Math.abs(q.x - h.x) >= 0.3 && Math.abs(q.x - h.x) <= 0.5,
+      'a monster straight above the hero must stand aside 0.3-0.5 tile, got ' + JSON.stringify({ hero: h && [h.x, h.y], foe: q && [q.x, q.y] }));
+    /* SC-22: a blow on it sparks and floats where it is DRAWN, never at its server tile */
+    const hitAt = S0 + 60500;
+    v.scene.onEvent({ key: 'i:sc22', id: 'sc22', type: 'dmg', atMs: hitAt, u: 1, t: 103, amount: 9, ability: 'basic', element: null }, clock.t);
+    const g = v.at(at(hitAt) + 40), q2 = unitOf(g, 103), num = g.floats.find((x) => x.text === '9');
+    const spark = g.fx.find((e) => e.x !== h.x && Math.abs(e.y - 8) < 1e-9);
+    ok('SC-22', q2 && num && num.unit === 103 && Math.abs(num.x - q2.x) < 1e-9, 'the number floats over the drawn body (S12 shift) and names it, got ' + JSON.stringify({ num, foe: q2 && q2.x }));
+    ok('SC-22', q2 && spark && Math.abs(spark.x - q2.x) < 1e-9, 'the hit spark lands on the drawn body, got ' + JSON.stringify({ fx: g.fx.map((e) => [e.id, e.x, e.y]), foe: q2 && q2.x }));
+    /* ...and the painted frame starts that number at the body's head, over its bar, never at its tile's row (core/compose.js) */
+    const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(hitAt) + 40, roofAlpha: {} }, g), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32);
+    const painted = list.floats.find((x) => x.text === '9'), bar = list.bars.find((b) => Math.abs(b.x - (q2.x + 0.5) * 32) < 2);
+    ok('SC-22', painted && painted.unit === 103 && bar && Math.abs(painted.x - bar.x - num.dx) < 1e-6 && painted.base <= bar.y && painted.y < painted.base,
+      'the painted float starts over the drawn head and names its unit for the backend\'s plate lift, got ' + JSON.stringify({ painted, bar }));
+  }
+
+  { // SC-23: a unit straight south of a standing prop (a rock pile, a crate) is drawn aside (core/compose.js besideProp), never under it
+    const K = 32, map = M.map;
+    const tall = map.objects.find((o) => { const s = M.book.sprite(o.id); return s && s.layer !== 'decal' && (s.height || 0) >= K / 2 && o.fw === 1; });
+    const drawnX = (x, y) => {
+      const l = M.K.composeFrame(map, M.book, { t: 0, roofAlpha: {}, hero: { id: 'out_knight', unit: 1, x, y, anim: 'idle', dir: 's', plate: { text: 'Pip', kind: 'self' } } }, { ox: 0, oy: 0, w: map.w * K, h: map.h * K }, M.tables, K);
+      const p = l.plates.find((q) => q.text === 'Pip');
+      return p ? p.x / K - 0.5 - x : null;
+    };
+    const near = tall && drawnX(tall.x, tall.y + tall.fh), free = drawnX(1, 1);
+    ok('SC-23', map.kind === 'hunt' && tall && near !== null && free !== null && Math.abs(Math.abs(near - free) - M.K.PROP_ASIDE) <= 1 / K + 1e-9,   // a sprite is placed on whole art px
+      'a hero on the tile south of ' + (tall && tall.id) + ' must stand ' + M.K.PROP_ASIDE + ' tile aside, got ' + JSON.stringify({ near, free }));
+  }
+
+  { // SC-24: THE FALL IS SEEN (session/fall-hold.js): the scene reports the viewed hero's fall; the town and the card wait for it
+    const FH = await import(pathToFileURL(join(ROOT, 'src/session/fall-hold.js')).href + V);
+    const cs = {}, t0 = 5000;
+    FH.noteHuntFrame(cs, t0, null);
+    ok('SC-24', FH.fallHoldLeft(cs, 's1', t0 + 200) === FH.FALL_HOLD.MAX_MS, 'a died end on a watched hunt holds (F1), up to MAX_MS before the kill plays (F2)');
+    FH.noteHuntFrame(cs, t0 + 400, 900);
+    ok('SC-24', FH.fallHoldLeft(cs, 's1', t0 + 400) === 900 + FH.FALL_HOLD.BEAT_MS, 'once falling, it holds for the clip left and a beat (F2), got ' + FH.fallHoldLeft(cs, 's1', t0 + 400));
+    FH.noteHuntFrame(cs, t0 + 1300, 0);
+    ok('SC-24', FH.fallHoldLeft(cs, 's1', t0 + 400 + 900 + FH.FALL_HOLD.BEAT_MS) === 0, 'the fall\'s end is fixed by its first frame: a later frame never pushes it on');
+    const away = {};
+    FH.noteHuntFrame(away, t0, null);
+    ok('SC-24', FH.fallHoldLeft(away, 's2', t0 + FH.FALL_HOLD.WATCH_MS + 1) === 0 && FH.fallHoldLeft(away, 's2', t0 + 10) === 0, 'a hunt not on screen holds nothing, and a session is decided once (F1, F3)');
+    /* the scene's own report: a hero with a death clip, felled, says how long his fall has left */
+    const clock = { t: C0 };
+    const cs2 = session(M, clock, [envelope(7, S0)]);
+    await cs2.load();
+    const v = viewer(M, cs2);
+    clock.t = C0 + DELAY + 60000;
+    const standing = v.at(clock.t);
+    const hid = standing.hero && standing.hero.id;
+    const clip = hid && M.book.sprite(hid).anims && M.book.sprite(hid).anims.death;
+    v.scene.onEvent({ key: 'i:sc24', id: 'sc24', type: 'kill', atMs: S0 + 60100, u: 101, t: 1 }, clock.t);
+    const len = clip ? Math.round((M.book.frames(hid, 'death', 's') * 1000) / clip.fps) : 0;
+    const f1 = v.at(at(S0 + 60100) + 100);
+    ok('SC-24', standing.fall === null && !!clip && !!f1.hero && f1.hero.under && Math.abs(f1.fall - (len - 100)) <= 1,
+      'the frame reports the viewed hero\'s fall left (' + len + ' ms clip), got ' + JSON.stringify({ before: standing.fall, after: f1.fall, under: f1.hero && f1.hero.under }));
   }
 
   { // SC-4: 30 fps vs 144 fps
@@ -288,6 +386,14 @@ async function rules(M) {
     }
   }
 
+  { // SC-5b: a crit, a boss's blow and a typed blow each draw their own shipped spark (visual program #3, 2026-12-07)
+    const vfx = M.manifests.vfx.sprites, plays = (id) => !!(id && vfx[id] && vfx[id].anims.play);
+    ok('SC-5b', M.X.HIT_FX.crit === 'fx_hit_crit' && plays(M.X.HIT_FX.crit), 'a crit must draw the shipped fx_hit_crit: ' + M.X.HIT_FX.crit);
+    ok('SC-5b', M.X.HIT_FX.boss === 'fx_boss_impact' && plays(M.X.HIT_FX.boss), 'a boss blow must draw the shipped fx_boss_impact: ' + M.X.HIT_FX.boss);
+    for (const el of ['ember', 'frost', 'poison']) ok('SC-5b', /^fx_hit_/.test(M.X.HIT_FX.element[el] || '') && plays(M.X.HIT_FX.element[el]), 'element ' + el + ' must draw its own shipped hit spark: ' + M.X.HIT_FX.element[el]);
+    ok('SC-5b', M.X.HIT_FX.role.monster === 'fx_hit_physical', 'a monster bite must draw fx_hit_physical: ' + M.X.HIT_FX.role.monster);
+  }
+
   { // SC-6: a caster's basic attack flies its own bolt to the target, then draws its hit there (the wand's, the staff's)
     for (const [weapon, want, bolt] of [['wand', 'fx_wand_bolt_impact', 'fx_wand_bolt'], ['staff', 'fx_staff_bolt_impact', 'fx_staff_bolt']]) {
       const clock = { t: C0 };
@@ -303,6 +409,49 @@ async function rules(M) {
     }
   }
 
+  { // SC-34 (lane/visual-alive-1211, visual program #3 impact): a heavy blow on or by the viewed hero kicks the World whole art
+    // px and the kick dies out; a light blow kicks nothing
+    const body = envelope(7, S0);
+    body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 106, side: 'monster', kind: 'rat', x: 8, y: 11, hp: 30, hp_max: 30 }]);
+    body.hunt_track = body.hunt_track.concat([{ u: 106, x: 8, y: 11, atMs: S0 - 1000 }]);
+    body.hunt_events = body.hunt_events.concat([
+      { id: 'q:1', type: 'dmg', atMs: S0 + 1000, u: 1, t: 106, amount: 2, ability: 'basic', element: null },
+      { id: 'q:2', type: 'dmg', atMs: S0 + 3000, u: 1, t: 106, amount: 12, ability: 'basic', element: null }]);
+    const cs = session(M, { t: C0 }, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const kicks = (a, b) => { const out = []; for (let t = a; t <= b; t += 10) out.push(v.at(at(t)).kick || { x: 0, y: 0 }); return out; };
+    const light = kicks(S0 + 900, S0 + 1900), heavy = kicks(S0 + 2900, S0 + 3900), after = kicks(S0 + 4500, S0 + 4600);
+    const moved = (l) => l.filter((k) => k.x || k.y);
+    ok('SC-34', moved(light).length === 0, 'a light blow kicks nothing, drew ' + JSON.stringify(moved(light).slice(0, 3)));
+    ok('SC-34', moved(heavy).length > 0, 'a heavy blow by the viewed hero kicks the World');
+    ok('SC-34', heavy.every((k) => Number.isInteger(k.x) && Number.isInteger(k.y) && Math.abs(k.x) <= M.X.SCREEN_KICK.dealt && Math.abs(k.y) <= M.X.SCREEN_KICK.dealt), 'a dealt kick is whole art px within its size');
+    ok('SC-34', moved(after).length === 0, 'the kick dies out');
+    const K = M.CJ.kickOf, L = M.X.SCREEN_KICK.lifeMs, one = [{ at: 0, amp: 2 }];
+    ok('SC-34', K(one, 0).x === 2 && (K(one, L - 1).x || K(one, L - 1).y) && !K(one, L).x && !K(one, -1).x, 'kickOf: full at the landing, live to its last ms, none before or after');
+  }
+
+  { // SC-33 (lane/art-gen-1209-combat, visual program #3): the viewed hero's plain blow sparks by its worn weapon, its arrow flies
+    // its worn ammo's tier, and the monster it strikes wears the target ring; the party's own keep their role's
+    for (const [weapon, roleWeapon, ammo, spark, shot] of [['stone_maul', 'club', null, 'fx_hit_blunt', null], ['shortbow', 'bow', 'steel_arrows', 'fx_hit_pierce', 'fx_arrow_steel']]) {
+      const clock = { t: C0 };
+      const body = envelope(7, S0);
+      body.equipment = Object.assign({ weapon }, ammo ? { ammo } : {});
+      body.party.members[0].weapon = roleWeapon;
+      body.hunt_events.push({ id: 'k:8', type: 'dmg', atMs: S0 + 600, u: 1, t: 103, amount: 4, ability: 'basic', element: null });
+      const cs = session(M, clock, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const seen = new Set();
+      for (let s = S0 + 500; s <= S0 + 600 + M.X.PROJECTILE.flightMs + 200; s += 10) for (const e of v.at(at(s)).fx) seen.add(e.id);
+      ok('SC-33', seen.has(spark), 'a ' + weapon + "'s plain blow must spark " + spark + ', drew ' + JSON.stringify(Array.from(seen)));
+      ok('SC-33', seen.has('fx_target_lock'), 'the monster the viewed hero strikes must wear the target ring, drew ' + JSON.stringify(Array.from(seen)));
+      if (shot) ok('SC-33', seen.has(shot) && !seen.has('fx_crossbow_bolt_projectile'), 'worn ' + ammo + ' must fly ' + shot + ', drew ' + JSON.stringify(Array.from(seen)));
+    }
+    const vfx = M.manifests.vfx.sprites;
+    for (const id of [...Object.values(M.X.HIT_FX.weapon), ...Object.values(M.X.PROJECTILE.ammo), M.X.TARGET_FX.fx]) ok('SC-33', !!(vfx[id] && vfx[id].anims.play), id + ' must ship in the vfx atlas');
+  }
+
   { // SC-6, SC-7: the composed frame
     const clock = { t: C0 };
     const cs = session(M, clock, [envelope(7, S0)]);
@@ -315,7 +464,7 @@ async function rules(M) {
     const g = v.at(at(S0 - 350 + 220 + 40));        // 40 ms after the ranger's bolt lands on the rat
     const ratHit = g.units.find((d) => d.unit === 101);
     ok('SC-7', g.floats.some((x) => x.text === '6' && x.kind === 'hit'), 'the dealt number must float when the bolt lands: ' + JSON.stringify(g.floats));
-    const mid = at(S0 + 174);
+    const mid = at(S0 + 440);               // still on the diagonal (to S0 + 465), its strike played
     const f = v.at(mid);
     const list = compose(f, mid);
     const tank = list.sprites.find((d) => d.id === 'outfit_knight');
@@ -410,8 +559,66 @@ async function rules(M) {
       return Array.from(seen);
     };
     const near = await walkedOn(S0 + 3000), far = await walkedOn(S0 + 7000);
-    ok('SC-18', near.length === 1 && near[0] === 'idle:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
-    ok('SC-18', far.length === 1 && far[0] === 'idle:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
+    /* (S13: an engaged knight holds its shield up, its drawn guard clip (lane/combat-anim-art), where it once breathed its idle) */
+    ok('SC-18', near.length === 1 && near[0] === 'guard:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
+    ok('SC-18', far.length === 1 && far[0] === 'guard:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
+  }
+
+  { // SC-30 (lane/combat-actions, Tyler 12-07): a heal sized to the heal, and the archer looses with the bow raised
+    const body = envelope(7, S0);
+    body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 105, side: 'monster', kind: 'rat', x: 8, y: 11, hp: 30, hp_max: 30 }]);
+    body.hunt_track = body.hunt_track.concat([{ u: 105, x: 8, y: 11, atMs: S0 - 1000 }]);
+    body.hunt_events = body.hunt_events.concat([
+      { id: 'h:1', type: 'heal', atMs: S0 + 1000, u: 2, t: 2, amount: 3, ability: 'mending' },
+      { id: 'h:2', type: 'heal', atMs: S0 + 3000, u: 2, t: 2, amount: 40, ability: 'greater_mend' },
+      { id: 'h:3', type: 'heal', atMs: S0 + 5000, u: 2, t: 2, amount: 4, item: 'bread' },
+      { id: 'r:1', type: 'dmg', atMs: S0 + 7000, u: 2, t: 105, amount: 6, ability: 'basic', element: null }]);
+    const cs = session(M, { t: C0 }, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const fxIn = (a, b) => { const s = new Set(); for (let t = a; t <= b; t += 50) for (const e of v.at(at(t)).fx) if (/heal/.test(e.id)) s.add(e.id); return Array.from(s); };
+    const tick = fxIn(S0 + 1000, S0 + 1400), big = fxIn(S0 + 3000, S0 + 3400), food = fxIn(S0 + 5000, S0 + 5400);
+    ok('SC-30', tick.length === 1 && tick[0] === 'fx_heal_glyph', 'a Mending tick is a ring under the feet, drew ' + JSON.stringify(tick));
+    ok('SC-30', big.includes('fx_nature_heal_motes') && !big.includes('fx_heal_glyph'), 'a Greater Mend bursts, drew ' + JSON.stringify(big));
+    ok('SC-30', food.length === 1 && food[0] === 'fx_heal_glyph', 'a bite of food is a ring under the feet, drew ' + JSON.stringify(food));
+  }
+
+  { // SC-32 (lane/archer-ns-aim, Tyler 12-07 on v0.3.4): a bow shot at a foe north, east, south or west raises the bow (an aim facing, east or
+    // west: no north or south roll raises it) and the arrow leaves the bow hand on that side at the shoulder, never the chest; the dual
+    // hatchets' north cross-slash is the X roll, not the first roll's arms spread wide
+    const aimOf = Object.freeze({ n: [8, 7], e: [10, 9], s: [8, 11], w: [6, 9] });
+    for (const [foe, [fx0, fy0]] of Object.entries(aimOf)) {
+      const body = envelope(7, S0);
+      body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 105, side: 'monster', kind: 'rat', x: fx0, y: fy0, hp: 30, hp_max: 30 }]);
+      body.hunt_track = body.hunt_track.concat([{ u: 105, x: fx0, y: fy0, atMs: S0 - 1000 }]);
+      body.hunt_events = body.hunt_events.concat([{ id: 'r:1', type: 'dmg', atMs: S0 + 7000, u: 2, t: 105, amount: 6, ability: 'basic', element: null }]);
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const faced = new Set(), arrows = [];
+      for (let t = S0 + 6750; t <= S0 + 7200; t += 25) {
+        const f = v.at(at(t)), h = unitOf(f, 2);
+        if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag);
+        for (const e of f.fx) if (e.angle !== undefined && Math.abs(e.y - 9) < 0.01 + Math.abs(fy0 - 9) * 0.05) arrows.push(e);
+      }
+      const side = foe === 'e' || foe === 'w' ? [foe] : ['e', 'w'];
+      ok('SC-32', faced.size === 1 && side.some((d) => faced.has(d + '/null')), 'a shot at the rat ' + foe + ' of the ranger raises the bow (east or west), drew ' + JSON.stringify(Array.from(faced)));
+      const d = faced.size === 1 ? Array.from(faced)[0][0] : null, first = arrows[0];
+      const want = d === 'e' ? 0.35 : -0.35;
+      ok('SC-32', !!first && Math.abs(first.x - 8 - want) < 0.06 && first.lift === 0.65,
+        'the arrow at the rat ' + foe + ' leaves the bow (' + want + ' tile, lift 0.65), not the chest: ' + JSON.stringify(first && [first.x - 8, first.lift]));
+    }
+    const bz = JSON.parse(readFileSync(join(ROOT, 'art/world/heroes/outfit_berserker.json'), 'utf8'));
+    const laid = (bz.pixellab && bz.pixellab.clips) || {};
+    const north = (laid.skill || {}).n || '';
+    /* lane/anim-audit: the basic swing's north is the overhead chop, not brief 40's arms held out level (anim-audit [pop]) */
+    ok('SC-32', ((laid.attack || {}).n || '').endsWith('berserker-skill/north lay 0 3 4 5 6 8'), 'the dual hatchets\' north swing is the overhead chop, laid ' + JSON.stringify((laid.attack || {}).n));
+    /* every hero's idle breathes from the waist up: no idle frame moves a leg pixel off its still (Tyler 12-07: the knees bounced) */
+    const { heroSidecars, holdLegs } = await import(pathToFileURL(join(ROOT, 'tools/world-art/idle-legs.mjs')).href);
+    const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
+    const bounce = heroSidecars().map(({ file, sc }) => [sc.id, holdLegs(decodePNG(readFileSync(file)), sc)]).filter(([, n]) => n > 0);
+    ok('SC-32', bounce.length === 0, 'a standing hero\'s idle moves its legs: ' + JSON.stringify(bounce));
+    ok('SC-32', north.endsWith('berserker-skill-r1/north lay 0 1 3 4 5 8'), 'the dual hatchets\' north cross-slash is the X roll, laid ' + JSON.stringify(north));
   }
 
   { // SC-7: a hidden type never shows
@@ -426,9 +633,72 @@ async function rules(M) {
     ok('SC-7', !fl.some((x) => x.kind === 'hit'), 'damage dealt is switched off but floated: ' + JSON.stringify(fl));
   }
 
-  { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 24, the rat at 14,9 (due east)
+  { // SC-27 (QA 12-06 #2): a hero whose blow lands while it walks AWAY turns to its foe and swings, never fires from its back
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 1).concat([{ u: 1, x: 13, y: 9, atMs: S0 - 1000 }, { u: 1, x: 12, y: 9, atMs: S0 + 24 }]);
+    body.hunt_events = [{ id: 'w:1', type: 'dmg', atMs: S0 + 100, u: 1, t: 101, amount: 4, ability: 'basic', element: null }];
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = at(S0 + 150);
+    const h = unitOf(v.at(clock.t), 1);
+    ok('SC-27', h && h.x > 12 && h.x < 13 && h.anim === 'attack' && h.dir === 'e',
+      'walking west while its blow lands on the rat due east, the tank must swing facing east, got ' + JSON.stringify(h && { x: h.x, anim: h.anim, dir: h.dir }));
+  }
+  { // SC-28 (QA 12-06 #7): a monster WALKING past a hero to no blow of his is not drawn aside (S12 is for one standing or fighting him)
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_events = [];
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([{ u: 103, x: 13, y: 7, atMs: S0 - 1000 }, { u: 103, x: 13, y: 8, atMs: S0 + 24 }]);
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = at(S0 + 24 + 250);
+    const q = unitOf(v.at(clock.t), 103);
+    ok('SC-28', q && q.y > 7.5 && q.y < 8 && q.x === 13, 'a wasp walking down past the hero must keep its line, got ' + JSON.stringify(q && [q.x, q.y]));
+  }
+  { // SC-25 (QA 12-06 #8): a server-track step with no duration rolls at the unit's own pace, never a fixed 312 ms then a stop
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([
+      { u: 103, x: 15, y: 7, atMs: S0 - 1000 }, { u: 103, x: 16, y: 7, atMs: S0 - 583 }, { u: 103, x: 17, y: 7, atMs: S0 - 166 }]);
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const q = unitOf(v.at(at(S0 - 166 + 312)), 103);
+    ok('SC-25', q && q.x > 16.6 && q.x < 16.9 && q.anim === 'walk', 'a 417 ms-a-tile wasp must be three quarters across 312 ms into its step, got ' + JSON.stringify(q && [q.x, q.anim]));
+  }
+  { // SC-26 (QA 12-06 #6): a restart's far correction fades the unit out and in, never draws it sliding across the ground
+    const clock = { t: C0 };
+    const cs = session(M, clock, [envelope(7, S0)]);
+    await cs.load();
+    const v = viewer(M, cs);
+    cs.timeline.rebase(S0 + 600, new Map([[2, [2, 9]]]), 250);
+    const mid = v.at(at(S0 + 601 + 180)), u2 = unitOf(mid, 2);
+    const end = unitOf(v.at(at(S0 + 601 + 400)), 2);
+    ok('SC-26', u2 && u2.alpha === 0 && end && end.x === 2 && end.alpha === 1,
+      'a 6-tile correction must be unseen mid-way and stand on its tile after, got ' + JSON.stringify({ mid: u2 && [u2.x, u2.alpha], end: end && [end.x, end.alpha] }));
+  }
+  { // SC-29 (Tyler 12-06): a monster that shoots (a Sewer Kobold, role shooter) throws its shot from range: something flies to its target
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt.pose.units.find((x) => x.u === 103).kind = 'kobold_tosher';
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([{ u: 103, x: 13, y: 5, atMs: S0 - 1000 }]);
+    body.hunt_units = Object.assign({}, body.hunt_units || {}, { 103: ['kobold_tosher', 70, 70] });
+    body.hunt_events = [{ id: 'ks:1', type: 'dmg', atMs: S0 + 600, u: 103, t: 1, amount: 5, ability: 'basic', element: null }];
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = at(S0 + 600) + 60;
+    const g = v.at(clock.t);
+    const flying = g.fx.filter((e) => e.id === M.X.PROJECTILE.kind.kobold_tosher);
+    ok('SC-29', flying.length === 1, 'a kobold shooting from 4 tiles must throw its shot, got ' + JSON.stringify(g.fx.map((e) => e.id)));
+  }
+  { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 341 (its diagonal from S0 - 100 at its 312 ms pace), the rat at 14,9 (due east)
     const glances = () => {
       const body = envelope(7, S0);
+      body.hunt_track.find((s) => s.u === 1 && s.x === 13).atMs = S0 - 100;
       body.hunt_events = [
         { id: 'g:1', type: 'miss', atMs: S0 + 400, u: 101, t: 1 },
         { id: 'g:2', type: 'miss', atMs: S0 + 800, u: 101, t: 1, dodge: true },
@@ -473,16 +743,17 @@ async function rules(M) {
     ok('SC-14', !hidden.some((id) => /glance/.test(id)), 'the toggle hides the spark as it hid the word, got ' + JSON.stringify(hidden));
   }
 
-  { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH,
-    // where its flinch is not drawn (the verdict dropped it, and no NE or NW is drawn), so the hook plays the recoil.
+  { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH. Every shipped
+    // combatant now has a flinch within one step of every facing, so the recoil is read on the rat with its north three taken out.
+    const N = withoutFlinch(M, 'rat', ['n', 'ne', 'nw']);
     const clock = { t: C0 };
     const body = envelope(7, S0);
     body.hunt_track = body.hunt_track.filter((st) => st.u !== 101).concat([{ u: 101, x: 14, y: 10, atMs: S0 - 2000 }, { u: 101, x: 14, y: 9, atMs: S0 - 1000 }]);
-    const cs = session(M, clock, [body]);
+    const cs = session(N, clock, [body]);
     await cs.load();
-    const v = viewer(M, cs);
+    const v = viewer(N, cs);
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
-    const list = (s) => M.K.composeFrame(M.map, M.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, M.tables, 32);
+    const list = (s) => M.K.composeFrame(M.map, N.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, N.tables, 32);
     const rat = (l) => l.sprites.find((d) => d.id === 'rat' && d.tx === 14 && d.ty === 9);
     const landed = S0 - 350 + M.X.PROJECTILE.flightMs;
     const struck = list(landed + 40), passed = list(landed + M.H.CLIP_RULES.recoilMs + 10);
@@ -492,9 +763,9 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && M.book.frame('rat', 'idle', M.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * M.book.sprite('rat').anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame('rat', 'idle', N.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite('rat').anims.idle.fps / 1000) + 101);
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
-    const cx = b && b.x + M.book.sprite('rat').anchor[0];
+    const cx = b && b.x + N.book.sprite('rat').anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
 
     /* ...and facing SOUTH (the fixture's own track), where its flinch is drawn, the rat plays it in place: the clip is the
@@ -617,8 +888,12 @@ async function rules(M) {
     const inCaster = (r) => r[0] >= 15 * 32 && r[0] < 16 * 32 && r[1] >= 7 * 32 && r[1] < 8 * 32;
     ok('SC-16', list.marks.length === 1 && painted.line.length > 0 && painted.fill.length === want.length + 1
       && want.every(([x, y]) => painted.fill.some((r) => tileAt(r, x, y))) && painted.fill.some((r) => tileAt(r, 15, 7)) && !painted.line.some(inCaster)
-      && Math.abs(painted.fillAlpha - 0.4) < 1e-9 && Math.abs(painted.hatchAlpha - 0.55) < 1e-9,
-      'the canvas list must hold the mark as whole tiles of wash and hatch with its outer line: ' + JSON.stringify(painted && { n: painted.fill.length, lines: painted.line.length, a: painted.fillAlpha, h: painted.hatchAlpha }));
+      && painted.fill.every((r) => Number.isInteger(r[4]) && r[4] >= 1 && r[4] <= 16)
+      && painted.fill.find((r) => tileAt(r, 15, 7))[4] > Math.min(...painted.fill.map((r) => r[4])),
+      'the canvas list must hold the mark as whole tiles of dither, filling from its middle out, with its outer line: ' + JSON.stringify(painted && { n: painted.fill.length, lines: painted.line.length, d: painted.fill.map((r) => r[4]) }));
+    const done = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 1700), roofAlpha: {} }, v.at(at(S0 + 1700))), view, M.tables, 32).marks[0];
+    ok('SC-16', done && Math.min(...done.fill.map((r) => r[4])) > Math.min(...painted.fill.map((r) => r[4])) && !('hatchAlpha' in done),
+      'the telegraph thickens as the windup ends, and no hazard hatch is left: ' + JSON.stringify(done && done.fill.map((r) => r[4])));
     ok('SC-16', v.at(at(S0 + 1850)).marks.length === 0 && v.scene.stats().marks === 0, 'spell_end must clear the mark: ' + JSON.stringify(v.at(at(S0 + 1850)).marks));
     const g = v.at(at(S0 + 2500));
     const tank = unitOf(g, 1), ranger = unitOf(g, 2);
@@ -632,6 +907,66 @@ async function rules(M) {
     ok('SC-16', v.at(at(S0 + 4100)).marks.length === 0, 'the group strike\'s spell_end clears every hero\'s mark');
   }
 
+  { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
+    // names the engine's hero; a blow taking a quarter of the rat's max HP prints heavy, a light one does not; a landed blow throws chips
+    const clock = { t: C0 };
+    const e = envelope(7, S0);
+    e.hunt_events.push({ id: 'k:t1', type: 'target', atMs: S0 + 50, u: 103, t: 1 }, { id: 'k:t2', type: 'target', atMs: S0 + 800, u: 103, t: 2 },
+      { id: 'k:h1', type: 'dmg', atMs: S0 + 300, u: 1, t: 101, amount: 1, ability: 'basic', element: null },
+      { id: 'k:h2', type: 'dmg', atMs: S0 + 600, u: 1, t: 101, amount: 999, ability: 'basic', element: 'frost' });
+    const cs = session(M, clock, [e]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const f = v.at(at(S0 + 650));
+    const boss = unitOf(f, 103), tank = f.hero && f.hero.unit === 1 ? f.hero : unitOf(f, 1), ranger = unitOf(f, 2);
+    ok('SC-30', boss && boss.aim && boss.aim.self === true && tank && boss.aim.x === tank.x && boss.aim.y === tank.y,
+      'the boss aim must point at the tank the engine names, marked as you: ' + JSON.stringify(boss && boss.aim));
+    ok('SC-30', !(unitOf(f, 101) || {}).aim, 'a fallen monster aims at no one');
+    const g = v.at(at(S0 + 900)), boss2 = unitOf(g, 103), ranger2 = unitOf(g, 2);
+    ok('SC-30', boss2 && boss2.aim && boss2.aim.self === false && ranger2 && boss2.aim.x === ranger2.x && boss2.aim.y === ranger2.y,
+      'when the engine turns the boss on the ranger, its aim follows, marked as another hero: ' + JSON.stringify(boss2 && boss2.aim));
+    ok('SC-30', !(f.hero && f.hero.aim) && !(ranger && ranger.aim), 'a hero carries no aim');
+    const nums = f.floats.filter((x) => (x.unit === 101 || x.unit === 102) && x.kind === 'hit');
+    ok('SC-30', nums.some((x) => x.text === '999' && x.heavy) && nums.some((x) => x.text === '1' && !x.heavy), 'a heavy blow must print heavy and a light one plain: ' + JSON.stringify(nums));
+    const chips = f.fx.filter((x) => x.chip);
+    ok('SC-30', chips.some((x) => x.chip.tone === M.X.IMPACT_CHIPS.element.frost), 'a frost blow must throw frost chips: ' + JSON.stringify(chips));
+    const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 650), roofAlpha: {} }, f), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32);
+    ok('SC-30', list.aims.length === 1 && list.aims[0].self && list.chips.length >= M.X.IMPACT_CHIPS.n,
+      'the canvas list must hold the boss aim (yours) and the chips: ' + JSON.stringify({ aims: list.aims, chips: list.chips.length }));
+  }
+
+  { // SC-30 (art): a thrown shot turns by the way its art points, a round one never turns; a death bursts by kind, else family
+    const sp = M.CJ.spin('fx_thrown_spear', 0), rock = M.CJ.spin('fx_thrown_rock', 1.2), bolt = M.CJ.spin('fx_crossbow_bolt_projectile', 0.5);
+    ok('SC-30', Math.abs(sp - Math.PI / 4) < 1e-9 && rock === 0 && bolt === 0.5, 'a spear drawn up-right flies east turned by its heading, a rock upright: ' + JSON.stringify([sp, rock, bolt]));
+    ok('SC-30', M.CJ.deathFx(M.MON.MONSTERS.slime, 'slime') === 'fx_death_slime' && M.CJ.deathFx(M.MON.MONSTERS.skeleton, 'skeleton') === 'fx_death_wisp'
+      && M.CJ.deathFx(M.MON.MONSTERS.rat, 'rat') === 'fx_death_vermin' && M.CJ.deathFx(M.MON.MONSTERS.yard_dummy, 'yard_dummy') === null, 'a death bursts by its kind, else its family, else the poof');
+    for (const id of Object.keys(M.X.PROJECTILE.heading)) ok('SC-30', M.X.effectIds().includes(id), 'a turned shot ' + id + ' must be one the table plays');
+  }
+
+  { // SC-31: A GROUND'S AIR (src/data/world/hunt-atmos.js, src/world/core/hunt-atmos.js): drawn from its row and its map's own lights, display only
+    const A = M.AT, D = M.ATD;
+    const sewer = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'millrace_sewer'), M.tables);
+    const view = { ox: 0, oy: 0, w: sewer.w * 32, h: sewer.h * 32 };
+    const a = A.atmosOf(sewer, 32);
+    ok('SC-31', a && a.halos.length === sewer.lights.filter((l) => D.HUNT_ATMOS.millrace_sewer.flicker.tints.includes(l.tint)).length && a.halos.length > 0
+      && a.halos.every((h) => sewer.lights.some((l) => l.x * 32 === h.x && l.y * 32 === h.y)), 'every torch halo must stand on one of the map\'s own lights: ' + JSON.stringify(a && a.halos.length));
+    ok('SC-31', a.drips.length > 0 && a.drips.every((d) => sewer.mask[(d.y / 32) * sewer.w + (d.x / 32 | 0)] === 0 && sewer.mask[(d.y / 32 - 1) * sewer.w + (d.x / 32 | 0)] === 1),
+      'a drip must fall only from a wall onto the open floor at its foot');
+    ok('SC-31', a.still.length > 0 && a.still.every((s) => sewer.ground[(s.y / 32 | 0) * sewer.w + (s.x / 32)] === 'sewage'), 'the shimmer must lie on the sewage only');
+    const lit = (x, y) => a.halos.length && sewer.lights.some((l) => (x - l.x * 32) ** 2 + ((y - l.y * 32) * 1.15) ** 2 <= (l.radius * 32 * 0.7) ** 2);
+    ok('SC-31', a.motes.length > 0 && a.motes.every((m) => lit(m.x, m.y)), 'the Sewer\'s dust must hang only in its torchlight');
+    const d0 = A.atmosDraws(sewer, 0, view, 32), d1 = A.atmosDraws(sewer, D.ATMOS_BEAT_MS, view, 32), dh = A.atmosDraws(sewer, D.ATMOS_BEAT_MS / 2, view, 32);
+    ok('SC-31', JSON.stringify(d0) !== JSON.stringify(d1) && JSON.stringify(d0) === JSON.stringify(dh), 'the air moves on the beat and only on it');
+    const all = d0.floor.concat(d0.air, d0.glow);
+    ok('SC-31', all.every((r) => Number.isInteger(r.x) && Number.isInteger(r.y) && Number.isInteger(r.w) && Number.isInteger(r.h) && Number.isInteger(r.n) && r.n >= 1 && r.n <= 16 && /^atmos-/.test(r.tone)),
+      'every piece must be whole art px in an atmos tone at a dither density');
+    const still = A.atmosDraws(sewer, 0, view, 32, { still: true });
+    ok('SC-31', still.air.length === 0 && still.glow.length === 0 && still.floor.length === 0, 'Idle animations off draws no air');
+    ok('SC-31', A.atmosOf(M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'town_common'), M.tables), 32) === null, 'a map with no row has no air');
+    const list = M.K.composeFrame(sewer, M.book, { t: 0, roofAlpha: {}, hero: null }, view, M.tables, 32);
+    ok('SC-31', list.atmos && list.atmos.floor.length === d0.floor.length, 'the hunt\'s draw list must carry its air');
+  }
+
   { // SC-17: the Effects sliders, set in Settings, put with the residue, back on a reload, drawn by owner
     const clock = { t: C0 };
     const e = envelope(7, S0);
@@ -640,7 +975,7 @@ async function rules(M) {
       { id: 'k:s1', type: 'spell', atMs: S0 + 100, u: 103, t: 1, spell: 'venom_spray', shape: 'ring', x: 15, y: 7, dx: 0, dy: 0, r: 1, len: 0, ms: 1600 },
       { id: 'k:l1', type: 'level', atMs: S0 + 100, u: 1, level: 25 });
     const puts = [];
-    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_state') { puts.push(args.p_patch); return { ok: true, body: {} }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
+    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_states') { puts.push(...Object.values(args.p_puts)); return { ok: true, body: { ok: true } }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
     const make = () => new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555', server, setTimer: () => 0, clearTimer: () => {}, now: () => clock.t });
     const before = make();
     await before.load();
@@ -676,7 +1011,7 @@ async function rules(M) {
     const clock = { t: C0 };
     const e = envelope(7, S0);
     const puts = [];
-    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_state') { puts.push(args.p_patch); return { ok: true, body: {} }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
+    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_states') { puts.push(...Object.values(args.p_puts)); return { ok: true, body: { ok: true } }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
     const make = () => new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555', server, setTimer: () => 0, clearTimer: () => {}, now: () => clock.t });
     const row = M.SD.SETTINGS.find((r) => r.id === 'ui.monsterNames');
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
@@ -770,6 +1105,11 @@ const MUTANTS = [
   ['a hero the live view knows first has left (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'if (!m.seated) here.add(u);'],
   ['an unnamed hero reads Hero (SC-20)', 'src/hunt-view/scene.js', "(m && m.name) || (u === read.viewed ? 'Hero' : null), title:", "(m && m.name) || 'Hero', title:"],
   ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
+  ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
+  ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
+  ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "aim: Object.freeze(['e', 'w'])", "aim: Object.freeze(['e', 'w', 'n', 's'])"],
+  ['the arrow leaves the chest (SC-32)', 'src/hunt-view/scene.js', 'const mz = st && st.aim && st.muzzle', 'const mz = false && st'],
+  ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene-pose.js', "anim = 'guard'; frame =", 'frame ='],
   ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
   ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],
   ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor(((now + u * 37) * idle.fps) / 1000) + u : 0;'],
@@ -777,11 +1117,22 @@ const MUTANTS = [
   ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
   ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],
   ['an effect starts when it is delivered', 'src/hunt-view/scene.js', 'const start = tl.clientAt(ev.atMs) ?? now;', 'const start = now;'],
-  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / (cur.dur || cfg.tileMs));', 'const f = (t - cur.atMs + 200) / (cur.dur || cfg.tileMs);'],
+  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / roll);', 'const f = (t - cur.atMs + 200) / roll;'],
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
-  ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "heal: row({ fx: 'fx_nature_heal_motes'", "heal: row({ fx: 'fx_heal_glow'"],
+  ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
-  ['monster names never show (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
+  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
+  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;', 'ox = p.x, oy = p.y;'],
+  ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
+  ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
+  ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],
+  ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/scene.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
+  ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + (aside.get(u) || 0), y: p.y, dx, dy,', 'x: p.x, y: p.y, dx, dy,'],
+  ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
+  ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
+  ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
+  ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
+  ['monster names never show (SC-19)','src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
   ['the names pick is not kept in the residue (SC-19)', 'src/session/residue.js', '  monsterNames: sanitizeSwitch,', '  monsterNamesX: sanitizeSwitch,'],
   ['a corpse keeps its name (SC-19)', 'src/hunt-view/scene.js', '      if (out.plate && !out.plate.text) delete out.plate;', '      if (out.plate && !out.plate.text) delete out.plate;\n    } else if (read.names && !hero) { out.plate = { text: monsterName(kindOf(u)), kind: \'ambient\', yields: true };'],
   ['compose drops a name\'s yield (SC-19)', 'src/world/core/compose.js', 'yields: u.plate.yields === true, ', ''],
@@ -797,7 +1148,10 @@ const MUTANTS = [
   ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u))) return;\n', ''],
   ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
   ['bars from the events, not the snapshot', 'src/hunt-view/scene.js', 'const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;', 'const hp = 1;'],
-  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
+  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
+  ['the viewed hero\'s worn weapon and ammo are ignored (SC-33)', 'src/hunt-view/scene.js', 'const worn = ev.u === read.viewed && read.worn ? read.worn : null;', 'const worn = null;'],
+  ['the struck monster wears no target ring (SC-33)', 'src/hunt-view/scene.js', '      addFx(TARGET_FX.fx, land,', '      void (land,'],
+  ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'roleBolt || shot || null;', 'roleBolt || null;'],
   ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
@@ -811,7 +1165,7 @@ const MUTANTS = [
   ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t))) return;\n", ''],
   ['a full box sparks on every blow (SC-14)', 'src/hunt-view/scene.js', '    if (last !== undefined && Math.abs(start - last) < GLANCE_FX.gapMs) return;\n', ''],
   ['every spark lands on one pixel (SC-14)', 'src/hunt-view/scene.js', '{ follow: ev.t, ox: (dx / d) * GLANCE_FX.reach, oy: (dy / d) * GLANCE_FX.reach }', '{ follow: ev.t }'],
-  ['the offset is dropped when the frame reads it (SC-14)', 'src/hunt-view/scene.js', 'x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age', 'x: p.x, y: p.y, age'],
+  ['the offset is dropped when the frame reads it (SC-14)', 'src/hunt-view/scene-fx.js', 'x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age', 'x: p.x, y: p.y, age'],
   ['a monster wears the hero\'s spark (SC-14)', 'src/hunt-view/scene.js', 'isHero(ev.t) ? GLANCE_FX.hero : GLANCE_FX.monster', 'GLANCE_FX.hero'],
   ['a barrier floats a 0 (SC-14)', 'src/hunt-view/scene.js', 'if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(', 'num('],
   ['the spark names art the atlas lacks (SC-5)', 'src/data/hunt-vfx.js', "hero: 'fx_glance_spark'", "hero: 'fx_glance_sparks'"],
@@ -820,10 +1174,18 @@ const MUTANTS = [
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],
   ['a mark fills on a clock of its own (SC-16)', 'src/hunt-view/spell-marks.js', 'const f = Math.min(1, (now - m.start) / (m.lands - m.start));', 'const f = 1;'],
-  ['the mark is not handed to the canvas (SC-16)', 'src/world/core/compose.js', 'marks: markShapes(state.marks, T) };', 'marks: [] };'],
+  ['the mark is not handed to the canvas (SC-16)', 'src/world/core/compose.js', 'marks: markShapes(state.marks, T),', 'marks: [],'],
   ['a ring draws a box round its caster (SC-16)', 'src/world/core/mark-shapes.js', '    if (!has(hx, hy) && has(hx - 1, hy)', '    if (false && has(hx - 1, hy)'],
   ['the group ring never closes in (SC-16)', 'src/world/core/mark-shapes.js', '(MARK_LOOK.ringFrom - MARK_LOOK.ringTo) * m.fill', '0'],
-  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene.js', 'const age = now - e.start, alpha = alphaOf(e.by);', 'const age = now - e.start, alpha = 1;'],
+  ['a monster aims at its own guess (SC-30)', 'src/hunt-view/scene.js', '(u) => target.get(u) ?? (read.units.get(u) || {}).target', '() => 1'],
+  ['a spear flies unturned (SC-30)', 'src/hunt-view/combat-juice.js', 'return h === null ? 0 : angle - h;', 'return angle;'],
+  ['a death burst ignores the family (SC-30)', 'src/hunt-view/combat-juice.js', '|| (row && DEATH_FX.family[row.family])', ''],
+  ['the World never kicks (SC-34)', 'src/hunt-view/combat-juice.js', 'if (a > best) { best = a; from = k.at; }', ''],
+  ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', 'amount >= HIT_WEIGHT.heavyShare * hpMax', 'false'],
+  ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
+  ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],
+  ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
+  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by);', 'const age = now - e.start, alpha = 1;'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['a slider pick is not kept in the residue (SC-17)', 'src/session/residue.js', "  fxSelf: valuePick(FX_ALPHA_ROW.self),", "  fxSelfX: valuePick(FX_ALPHA_ROW.self),"],
   ['the canvas list drops the opacity (SC-17)', 'src/world/core/compose.js', "angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });", "angle: Number.isFinite(e.angle) ? e.angle : 0 });"],

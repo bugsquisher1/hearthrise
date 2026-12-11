@@ -1,0 +1,349 @@
+{
+ "conc": 4,
+ "jobs": {
+  "sump_slime": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "sump_slime",
+   "body": {
+    "description": "a low faceless jelly creature in murky sewer grey-brown, a rusted iron grate bar and an old boot suspended inside it, a wet pale highlight on its upper left, single color black outline, nothing else appears in the frame",
+    "name": "sump slime v2",
+    "view": "high top-down",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "d2-b45/rot/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "style, angle and size: the same family as this slime, a different colour and contents"
+    }
+   }
+  },
+  "grayjaw": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "grayjaw",
+   "body": {
+    "description": "a huge old grey wolf, the pack leader, a pale scarred lower jaw, one torn ear, a heavy dark ruff of fur on the neck, ribs showing along its flank, standing on four legs, single color black outline, nothing else appears in the frame",
+    "name": "grayjaw v2",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "styles/graywolf48.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "style, angle and pixel size of the game wolves; this one is bigger and older"
+    }
+   }
+  },
+  "ox-road-cart": {
+   "path": "/generate-image-v2",
+   "max": 40,
+   "out": "ox-road-cart",
+   "body": {
+    "description": "pixel art game map landmark, a big overturned ox cart on a rutted road, a broken yoke, spilled sacks and a cracked wheel, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_options": {
+     "color_palette": false
+    },
+    "style_image": {
+     "image": {
+      "$file": "../../../art/world/cottage/neighbour_cottage.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 138
+     }
+    }
+   }
+  },
+  "ox-road-shrine": {
+   "path": "/generate-image-v2",
+   "max": 40,
+   "out": "ox-road-shrine",
+   "body": {
+    "description": "pixel art game map landmark, a roadside drovers' shrine: a stone milestone with a small wooden roof over it, horseshoes nailed to a post beside it, a water trough, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_options": {
+     "color_palette": false
+    },
+    "style_image": {
+     "image": {
+      "$file": "../../../art/world/cottage/neighbour_cottage.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 138
+     }
+    }
+   }
+  }
+ }
+}

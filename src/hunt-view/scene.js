@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/hunt-view/scene.js — THE LIVE HUNT, ONE FRAME AT A TIME (parity VW-*, FX-*).
 //
-// PURE (but liveSceneOf, which keeps each character's one scene: S5). The character's timeline (timeline.js: the server's track and events)
+// PURE (each character's one scene is kept by liveSceneOf: S5, live-scene.js). The character's timeline (timeline.js: the server's track and events)
 // plus the snapshot sections (hunt, party: REPLACED by every envelope) go in;
 // out comes the state src/world/core/compose.js draws: the viewed hero, every
 // other unit, the floating numbers, the effects and the bleed badges.
@@ -19,7 +19,7 @@
 //   S3 numbers are the server's: HP and mana bars read the snapshot sections,
 //      never a tally of the events; a float is only ever the event's own number.
 //   S4 bounded: at most MAX_FX effects and MAX_FLOATS floats live at once.
-//   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf): the scene remembers what it
+//   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf, live-scene.js): the scene remembers what it
 //      has played (deaths, bleed stacks, effects), and a World pane is remounted on
 //      every switch of the viewed character, so the scene is the character's, never
 //      the pane's (Andy 10-21: "tab away to another character while monsters are
@@ -38,30 +38,36 @@
 //      HP, or at 0: an empty bar) until a restart felled them anew (e-20261021-mobs, Andy #65).
 //   S11 A HERO WHO LEFT IS GONE: once the screen has reached the snapshot's instant, a hero unit the hunt no longer holds (hero-roster.js
 //      R2) is not drawn, and the timeline drops it. Its corpse, if it died, lies as ever.
+//   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a hero (standing or fallen) is drawn
+//      STAGGER tiles to one side, so a body taller than its tile never stacks on the hero's head or hides his legs (a Thicket
+//      creature on the hero's head, a Muster pauper under him). Display only: the track keeps the server's tile, the shift
+//      eases with the distance to that spot (no pop as it walks in), and a corpse lies where it was drawn standing. Its sparks, bolts and
+//      floats meet it where it is DRAWN (lane/hunt-polish 12-06), and frame().fall tells the World pane how long the viewed hero's fall
+//      has left (session/fall-hold.js: the town and the Defeated card wait for it).
 //   S10 THE ANIMATION HOOK (clip-hook.js H1-H4): a standing unit swings on its own blow event,
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
+import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
-import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
-import { partyPeopleOf } from '../session/party-sections.js';
-import { floatShown } from './float-prefs.js';
-import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
-import { entranceOf, idleFrame, facingOf } from './scene-pose.js';
+import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
+import { idleFrame, facingOf, aimSide, guardPose } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
-import { HUNT_INDEX } from '../data/hunts.js';
-import { levelOf, wornTitleOf } from '../session/character-sections.js';
+import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { createSpellMarks } from './spell-marks.js';
-import { fxAlphaOf, ownerAlpha, ownerOf } from './fx-prefs.js';
-import { createClipHook, struckBy } from './clip-hook.js';
-import { switchOn } from '../session/player-switch.js';
-import { MONSTER_NAMES } from '../data/world/monster-names.js';
-import { towerLookOf, liveFloorOf } from './tower-look.js';
-import { heroesOf, createRoster } from './hero-roster.js';
+import { ownerAlpha, ownerOf } from './fx-prefs.js';
+import { createClipHook, struckBy, isSkill } from './clip-hook.js';
+import { towerLookOf } from './tower-look.js';
+import { createRoster } from './hero-roster.js';
+import { readHunt } from './scene-read.js';
+import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
+import { effectsAt, fxLifeOf } from './scene-fx.js';
+import { liveScenes } from './live-scene.js';
+export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
 export const SCENE_TIMING = Object.freeze({
   deathFadeMs: 400,     // VW-05: colour to a grey corpse
@@ -75,77 +81,29 @@ export const SCENE_TIMING = Object.freeze({
 const MAX_FX = 96, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: a target's numbers cycle through four offsets so a burst never stacks into one;
    an ability's name sits above them (FX-03) and the big numbers higher still (FX-02). */
-const OFFSETS = Object.freeze([[0, 0], [7, -4], [-7, -4], [0, -9]]);
-const NAME_DY = -14, BIG_DY = -18, LEVEL_DY = -30;
-
-/* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
-const openHeroes = (cs, peers) => {
-  const all = typeof peers === 'function' ? peers() || [] : [];
-  return !cs || all.includes(cs) ? all : all.concat(cs);
-};
-
-/**
- * What the scene reads from ONE character, every frame (the snapshot, never cached).
- * @param {object} cs  a CharacterSession
- * @param {() => object[]} [peers]  the account's open CharacterSessions (own heroes' looks)
- */
-export function readHunt(cs, peers) {
-  const h = huntOf(cs);
-  const p = partyOf(cs);
-  const people = partyPeopleOf(cs);
-  const live = livesOf(cs);
-  const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
-  return {
-    units: h ? h.units : new Map(),
-    heroes,
-    people,
-    viewed: h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null),
-    /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
-    play: playedSince(cs, 0)?.heroes,
-    viewedShield: h ? h.hero.shield : null,
-    /* the server instant the snapshot's units stand at (S9), or null */
-    poseAtMs: h ? h.poseAtMs : null,
-    entrance: h ? entranceOf(h.huntId) : null,
-    huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
-    huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
-    huntFromMs: h ? h.huntFromMs : null,
-    self: selfMemberOf(p),
-    /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
-    look: heroSprite(cs),
-    /* ...and its colors, the same section's (hero-look.js) */
-    dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
-    /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
-    level: (levelOf(cs) || {}).level ?? null,
-    /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
-    title: wornTitleOf(cs),
-    shown: (type, boss) => floatShown(cs, type, boss ? 'boss' : 'regular'),
-    /* the Monster names switch (src/data/world/monster-names.js): the newest pick any open hero holds, read each frame */
-    names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),
-    /* the Burning Tower's fire: which pour a monster stands in (towerLookOf) */
-    tower: towerLookOf(h ? h.huntId : null, liveFloorOf(cs)),
-  };
-}
+const OFFSETS = Object.freeze([[0, 0], [12, -5], [-12, -5], [0, -10]]);
+const STAGGER = 0.4;   // S12: tiles a monster straight above or below a hero is drawn aside
+const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (core/compose.js: a float over a drawn unit starts clear of its name)
 
 /**
  * @param {{timeline: object, book: object, read: () => object}} o
  *   timeline  the character's timeline (positionAt, clientAt, tileMs)
  *   book      the world's sprite book (core/book.js): clip fps and lengths
- *   read      readHunt(cs) for the character: re-read for every event and every
- *             frame, so an event delivered by any caller of advance() (the shell's
- *             display tick too) is staged against the snapshot as it is now
+ *   read      readHunt(cs) (scene-read.js), re-read every event and frame so any advance() caller stages on the snapshot as it is now
  */
 export function createHuntScene(o) {
   const tl = o.timeline, book = o.book;
   const keys = new Set();
-  let fx = [], floats = [];
+  let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
   const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map();
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
+  const aside = new Map();   // S12: unit -> the sideways shift it was last drawn standing with
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced];
+  const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
-  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t) });
-  /* S7: the client instant of the last frame drawn and the units it drew standing */
+  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
@@ -184,22 +142,19 @@ export function createHuntScene(o) {
   };
   const glowOf = (u) => { const m = read.heroes.get(u), who = m ? read.people.get(m.seat) : null; return u === read.viewed ? read.glow : who ? who.glow : null; };   // a weapon glow, as the colors
   const unnamed = new Set();
-  /* How long a one-shot effect plays (its frames at its fps); a loop shows for its row's lifeMs. */
-  function lifeOf(id, lifeMs) {
-    const s = book.sprite(id);
-    const clip = s.anims && s.anims.play;
-    if (!clip || !clip.fps) return lifeMs || 500;
-    if (clip.loop) return lifeMs || 1000;
-    return Math.round((book.frames(id, 'play', 's') * 1000) / clip.fps);
-  }
+  /* A death clip's length (its south frames at its fps), 0 without one. */
+  const fallMsOf = (id) => {
+    const c = id && book.sprite(id) && book.sprite(id).anims && book.sprite(id).anims.death;
+    return c && c.fps ? Math.round((book.frames(id, 'death', 's') * 1000) / c.fps) : 0;
+  };
   /* `on`: the unit whose art height the lift is a fraction of; `by`: whose effect it is (its owner's slider dims it), none for a reward. */
   function addFx(id, start, place, lift, lifeMs, on, by) {
     if (!id) return;
     const u = on !== undefined ? on : place.follow;
-    fx.push({ id, start, life: lifeOf(id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, ...place });
+    fx.push({ id, start, life: fxLifeOf(book, id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, ...place });
     if (fx.length > MAX_FX) fx.splice(0, fx.length - MAX_FX);
   }
-  function addFloat(u, type, text, kind, start, big) {
+  function addFloat(u, type, text, kind, start, big, heavy) {
     if (!read.shown(type, isBoss(u))) return;
     const p = tl.positionAt(u, start);
     if (!p) return;
@@ -209,23 +164,44 @@ export function createHuntScene(o) {
       cycle.set(u, n);
       [dx, dy] = OFFSETS[n];
     }
-    floats.push({ text, kind, x: p.x, y: p.y, dx, dy, start, life: SCENE_TIMING.floatMs, big: !!big });
+    floats.push({ text, kind, unit: u, x: p.x + (aside.get(u) || 0), y: p.y, dx, dy, start, life: SCENE_TIMING.floatMs, big: !!big, heavy: !!heavy });
     if (floats.length > MAX_FLOATS) floats.splice(0, floats.length - MAX_FLOATS);
   }
   const at = (u) => ({ follow: u });
-  const fixed = (u, t) => { const p = tl.positionAt(u, t); return p ? { x: p.x, y: p.y } : null; };
+  let marked = { t: null, at: -Infinity };   // the viewed hero's last target ring (TARGET_FX)
+  /* where a unit is DRAWN (S12: its tile, and the shift it stands aside with), so a spark or a bolt meets the body on screen */
+  const fixed = (u, t) => { const p = tl.positionAt(u, t); return p ? { x: p.x + (aside.get(u) || 0), y: p.y } : null; };
 
   function hit(ev, start) {
     const role = roleOf(ev.u);
     /* What flies before the hit lands: the ability's own row (null: it strikes where it stands), else the role's bolt. */
-    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || null;
+    const a = fixed(ev.u, start), b = fixed(ev.t, start);
+    /* a monster that shoots or casts (its row's role, or a row `range`) throws its shot when it strikes from past the next tile */
+    const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
+    const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
+    const shot = row && far ? PROJECTILE.kind[kindOf(ev.u)] || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
+    /* the viewed hero's own worn weapon and ammo (scene-read.js worn): its arrow by tier, its plain blow's spark by weapon */
+    const worn = ev.u === read.viewed && read.worn ? read.worn : null;
+    const roleBolt = PROJECTILE.role[role] ? (worn && PROJECTILE.ammo[worn.ammo]) || PROJECTILE.role[role] : null;
+    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
-    const a = fixed(ev.u, start), b = fixed(ev.t, start);
-    if (flies && a && b) addFx(bolt, start, { x: a.x, y: a.y, tx: b.x, ty: b.y }, PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
-    const id = HIT_FX.ability[ev.ability] || HIT_FX.element[ev.element] || (ev.dot ? null : HIT_FX.role[role]) || null;
+    /* S13: an aim-only shooter's shot leaves its drawn bow on the side it turns to (STANCE muzzle), never its chest */
+    const st = flies && a && b && isHero(ev.u) ? STANCE[spriteOf(ev.u)] : null;
+    const mz = st && st.aim && st.muzzle ? st.muzzle[aimSide(st.aim, b.x - a.x, b.y - a.y, aimed.get(ev.u))] : null;
+    if (flies && a && b) addFx(bolt, start, { x: a.x + (mz ? mz[0] : 0), y: a.y, tx: b.x, ty: b.y }, mz ? mz[1] : PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
+    /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
+    const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
+    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
+      || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
+    /* the viewed hero's target: a ring under the monster its blow lands on, set again on a new target or once half spent (TARGET_FX) */
+    if (worn && !ev.dot && !isHero(ev.t) && (marked.t !== ev.t || land > marked.at + TARGET_FX.lifeMs / 2)) {
+      marked = { t: ev.t, at: land };
+      addFx(TARGET_FX.fx, land, at(ev.t), TARGET_FX.lift, TARGET_FX.lifeMs, undefined, ev.u);
+    }
+    const chip = chipsOf(ev, isHero(ev.t)); if (chip) fx.push({ chip, start: land, life: SCENE_TIMING.floatMs, show: IMPACT_CHIPS.lifeMs, lift: HIT_FX.lift, follow: ev.t, by: ev.u });
     /* The struck unit flinches as the blow lands (its hit clip, else 1 art px away from the blow). It is never tinted:
        ART_DIRECTION §2, and a white body hid its armor and the miss spark. A status tick is no blow. */
     const d = a && b ? Math.hypot(b.x - a.x, b.y - a.y) || 1 : 1;
@@ -254,14 +230,26 @@ export function createHuntScene(o) {
     read = fresh();
     if (keys.size > MAX_KEYS) keys.delete(keys.values().next().value);
     const start = tl.clientAt(ev.atMs) ?? now;
-    const num = (u, n, land) => addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land);
+    const num = (u, n, land) => {
+      const heavy = weightOf(n, (read.units.get(u) || {}).hpMax);
+      addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, heavy);
+      /* a heavy blow on or by the viewed hero kicks the World (SCREEN_KICK); a status tick never does */
+      const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
+      if (kick) kicks.push({ at: land, amp: kick });
+    };
     hook.played(ev, start);
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
       /* (a status_tick floats nothing: its own `dmg` or `heal` carries what landed and on whom, a Mending tick's never a damage number) */
       case 'dmg': if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(ev.t, ev.amount, hit(ev, start)); break;
       case 'miss': glance(ev, start); break;
-      case 'heal': if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start); break;
+      case 'heal': {
+        if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start);
+        /* sized to the heal (HEAL_FX): a tick or a bite of food is a ring under the feet, only a big heal bursts */
+        const h = ev.amount > 0 && Number.isInteger(ev.t) ? healFxOf(ev) : null;
+        if (h) addFx(h.fx, start, at(ev.t), h.lift, undefined, ev.t, Number.isInteger(ev.u) ? ev.u : ev.t);
+        break;
+      }
       case 'cast': {
         const r = CAST_FX.ability[ev.ability] || CAST_FX.role[roleOf(ev.u)];
         if (r) addFx(r.fx, start, at(ev.u), r.lift, Math.min(CAST_FX.maxMs, r.lifeMs || CAST_FX.maxMs), undefined, ev.u);
@@ -292,7 +280,7 @@ export function createHuntScene(o) {
         }
         break;
       }
-      case 'boss_phase': { const p = fixed(ev.u, start); if (p) floats.push({ text: BOSS_CALL_WORDS.shout[ev.phase], kind: 'hurt', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); break; }
+      case 'boss_phase': { const p = fixed(ev.u, start); if (p) floats.push({ text: BOSS_CALL_WORDS.shout[ev.phase], kind: 'hurt', unit: ev.u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life: SCENE_TIMING.levelMs, big: true }); break; }
       case 'eat': case 'drink': addFloat(ev.u, 'supply', itemName(ev.item), 'supply', start); break;
       case 'rare_drop': { const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
       case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); break;
@@ -305,12 +293,13 @@ export function createHuntScene(o) {
     const r = EVENT_FX[ev.type];
     if (r && !(r.monsterOnly && isHero(ev.t))) {
       const who = r.at === 'viewed' ? read.viewed : ev[r.at];
-      if (Number.isInteger(who)) addFx(r.fx, start, ev.type === 'kill' ? fixed(who, start) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who);
+      if (Number.isInteger(who)) addFx(ev.type === 'kill' ? deathFx(MONSTERS[kindOf(who)], kindOf(who)) || r.fx : r.fx, start, ev.type === 'kill' ? fixed(who, start) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who);
     }
     return true;
   }
 
-  /* The viewed hero before its unit exists: its outfit at the entrance, walking out the travel. */
+  /* The viewed hero before its unit exists: its outfit at the entrance while the server's travel time runs. It STANDS there, breathing its
+     idle as every standing unit does: a walk cycle on a body that does not move is running on the spot (Tyler 2026-12-08). */
   function standIn(now) {
     const e = read.entrance;
     const m = read.self;
@@ -318,20 +307,35 @@ export function createHuntScene(o) {
     if (!e || !id) return null;
     const server = typeof tl.serverNowAt === 'function' ? tl.serverNowAt(now) : null;
     const left = Number.isFinite(read.huntFromMs) && server !== null ? Math.max(0, read.huntFromMs - server) : 0;
-    const sp = book.sprite(id);
-    const walk = sp.anims && sp.anims.walk;
-    const walking = left > 0 && !!walk;
+    const clips = book.sprite(id).anims || {};
     const { dir, diag } = facingOf(0, 1);
     const name = read.huntName || 'the hunt';
-    return { id, unit: read.viewed !== null ? read.viewed : -1, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
-      anim: walking ? 'walk' : sp.anims && sp.anims.idle ? 'idle' : 'walk',
-      frame: walking ? Math.floor((now / 1000) * walk.fps) : 0,
+    const unit = read.viewed !== null ? read.viewed : -1;
+    return { id, unit, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
+      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(clips.idle, now, Math.max(0, unit)),
       plate: { text: left > 0 ? 'Walking to ' + name + ' (' + Math.ceil(left / 1000) + ' s)' : (m && m.name) || 'Hero', kind: 'self' } };
+  }
+
+  /* S12: the heroes drawn this frame (frame() draws them before the monsters); a monster's stand-aside reads them */
+  let upright = [];
+  /* S12: monster `u`'s sideways shift at `p`: beside a hero, or engaged with him straight above or below (its swing, queued or last
+     blow at him), so one walking past a hero never bows out sideways (QA 12-06 #7). Kept in `aside` (a corpse lies where it stood). */
+  function asideOf(u, p, foe) {
+    let shift = 0;
+    for (const h of upright) {
+      if (p.moving && foe !== h.unit) continue;   // walking: only toward the hero it fights (a monster passing by keeps its line)
+      const dx = p.x - h.x, w = Math.max(0, 1 - Math.abs(dx) / 0.5) * Math.max(0, 1 - Math.abs(Math.abs(p.y - h.y) - 1) / 0.5);
+      /* the side it took is kept while it stands aside, so a hero walking past beneath it never flips it across (LV-8) */
+      const was = aside.get(u) || 0, side = was ? Math.sign(was) : dx > 0 || (dx === 0 && u % 2) ? 1 : -1;
+      if (w > 0) { shift = side * STAGGER * w; break; }
+    }
+    aside.set(u, shift);
+    return shift;
   }
 
   /** One unit's draw record at `now`, or null when it is gone (`at`: a stand-in position). */
   function unitAt(u, now, at) {
-    const p = at || tl.positionAt(u, now);
+    let p = at || tl.positionAt(u, now);
     if (!p) return null;
     const id = spriteOf(u);
     if (!id || !book.sprite(id) || book.sprite(id) === STUB_SPRITE) {
@@ -345,8 +349,23 @@ export function createHuntScene(o) {
     /* Facing: the way it walks; standing, toward the blow it is winding up or swinging, else the foe its next blow is
        queued at (the one it walked up to), else what it last acted on since its last move (no turning back between
        swings, never toward the body it walked away from: Tyler 11-14); else its last heading. */
+    /* A blow lands mid-step too (the engine strikes while it walks): a walking unit's swing is asked as well (QA 12-06 #2) */
+    const swing = hook.swingAt(u, id, now);
+    /* ...a blow landing before the step it walks is over; the wind-up of a blow at its walk's end waits for it to arrive */
+    const act = swing && (!p.moving || !Number.isFinite(p.until) || swing.at <= tl.clientAt(p.until)) ? swing : null;
+    /* S12 BEFORE facing, so a monster drawn aside faces the hero from where it is drawn, never the floor beside him */
+    if (!hero && !dead.has(u)) {
+      const foe = (act || hook.next(u) || hook.last(u) || {}).t;
+      const shift = asideOf(u, p, foe);
+      if (shift) p = Object.assign({}, p, { x: p.x + shift });
+    }
     let hx = p.hx, hy = p.hy;
-    const act = p.moving ? null : hook.swingAt(u, id, now);
+    if (p.moving && act) {
+      /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing), from the
+         tile its step rolls to, where the server struck from: the draw rolls behind at its own pace (SC-25), so it never swings past its foe (SC-10) */
+      const q = tl.positionAt(act.t, now), ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;
+      if (q && (q.x !== ox || q.y !== oy)) { hx = q.x - ox; hy = q.y - oy; }
+    }
     if (!p.moving) {
       const was = hook.last(u);
       const s = act || hook.next(u) || (was && now - was.at >= 0 && !(tl.clientAt(p.since) > was.at) ? was : null);
@@ -354,9 +373,17 @@ export function createHuntScene(o) {
       if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
     }
     let { dir, diag } = facingOf(hx, hy);
+    /* S13 HOW A HERO STANDS IN A FIGHT (scene-pose.js aimSide, guardPose): an aim-only shooter turns to its foe's side */
+    const stance = hero ? STANCE[id] || null : null;
+    if (stance && stance.aim && (act || (!p.moving && hook.next(u)))) {
+      const side = aimSide(stance.aim, hx, hy, aimed.get(u));
+      aimed.set(u, side);
+      if (stance.aim.includes(side)) { dir = side; diag = null; }
+    }
     let alpha = 1, grey = 0, under = false, corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
+    if (Number.isFinite(p.fade)) alpha *= p.fade;   // timeline.js T8: a far correction fades out and in, never slides across the ground
     const died = dead.get(u);
     if (died !== undefined) {
       /* a unit the server walks again is not dead (HP above 0 at this instant, read as its bar reads it) */
@@ -371,7 +398,7 @@ export function createHuntScene(o) {
              dead frame. A step the timeline holds past the death (a walk the live engine draws rolling on from the
              last one, a restart dropping the steps after its instant) never moves it (Andy a16, v0.2.33: a corpse
              glided 1.5 tiles after the kill). */
-          if (!lie.has(u)) { const at = tl.positionAt(u, died) || p; lie.set(u, { dir, diag, hx, hy, x: at.x, y: at.y }); }
+          if (!lie.has(u)) { const at = tl.positionAt(u, died) || p; lie.set(u, { dir, diag, hx, hy, x: at.x + (aside.get(u) || 0), y: at.y }); }
           const fell = lie.get(u);
           ({ x, y } = fell);
           /* VW-05: the sprite's own death clip in the nearest facing it has, then its corpse frame; only art without them greys. */
@@ -388,8 +415,18 @@ export function createHuntScene(o) {
     let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);
     let anim = corpse ? corpse.anim : moving ? 'walk' : clips.idle ? 'idle' : walk ? 'walk' : 'idle';
     /* A STANDING unit plays the one-shot its events give it (clip-hook.js): a swing, a flinch, or 1 art px of recoil. */
-    const shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
+    let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
+    if (!under && p.moving && act) {
+      const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
+      shot = swing && (swing.anim === 'attack' || swing.anim === 'skill') ? swing : null;
+      if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
+    }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
+    else if (!shot && !under && !p.moving && stance && stance.guard) {
+      /* a guard holder holds its guard frame while engaged and not swinging */
+      const pose = guardPose(stance.guard, { dir, diag, clips, frames: (a, d) => book.frames(id, a, d), next: hook.next(u), was: hook.last(u), now });
+      if (pose) ({ anim, frame } = pose);
+    }
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
     if (!under) out.glow = glowOf(u);   // its weapon glow (a hero's shown tier, the server's), never on a corpse
@@ -440,7 +477,7 @@ export function createHuntScene(o) {
     lastLevel = lv;
     if (!up || read.viewed === null || !read.shown('level', false)) return;
     const p = tl.positionAt(read.viewed, now);
-    if (p) floats.push({ text: 'Level ' + lv, kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
+    if (p) floats.push({ text: 'Level ' + lv, kind: 'xp', unit: read.viewed, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: now, life: SCENE_TIMING.levelMs, big: true });
   }
 
   /**
@@ -468,7 +505,10 @@ export function createHuntScene(o) {
     for (const u of ids) if (!dead.has(u) && serverDead(u)) dead.set(u, onScreen && standing.has(u) ? now : now - SCENE_TIMING.corpseMs);
     drawnAt = now;
     standing.clear();
-    for (const u of ids) {
+    /* heroes first (S12 reads where they are drawn), the frame's order kept */
+    const got = new Map();
+    upright = [];
+    for (const u of ids.filter((v) => isHero(v)).concat(ids.filter((v) => !isHero(v)))) {
       if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11
       const d = unitAt(u, now);
       if (!d) {
@@ -478,41 +518,36 @@ export function createHuntScene(o) {
         continue;
       }
       if (!d.under) standing.add(u);
-      if (u === read.viewed) hero = d;
-      else units.push(d);
+      if (isHero(u)) upright.push(d);
+      got.set(u, d);
     }
-    /* BEFORE THE FIRST SWING (just entered, travelling, or reloaded): the viewed hero is at the
-       ground's entrance instead of leaving the screen empty, walking while the server's travel
-       time runs ("Walking to Mill Cellar · 18 s"; travel_s is the server's one data value). */
+    for (const u of ids) { const d = got.get(u); if (!d) continue; if (u === read.viewed) hero = d; else units.push(d); }
+    /* BEFORE THE FIRST SWING (just entered, travelling, or reloaded): the viewed hero stands at the
+       ground's entrance instead of leaving the screen empty, its line counting the server's travel
+       time ("Walking to Mill Cellar (18 s)"; travel_s is the server's one data value). */
     if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);
+    /* S12 (a monster engaged straight above or below a hero stands aside) is drawn in unitAt: asideOf */
     const tgt = read.viewed !== null ? target.get(read.viewed) : undefined;
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
+    const aims = aimsOf((hero ? [hero] : []).concat(units), (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, read.viewed);   // combat-juice.js
+    for (const d of units) if (aims.has(d.unit)) d.aim = aims.get(d.unit);
     /* VW-06: the viewed hero's shield bubble while the server says it holds one. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
     const shields = (read.play?.[read.viewed] ? read.play[read.viewed].shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
     fx = fx.filter((e) => now - e.start < e.life);
     floats = floats.filter((e) => now - e.start < e.life);
-    const where = (e) => {
-      if (e.follow === undefined) return { x: e.x, y: e.y };
-      const p = tl.positionAt(e.follow, now);
-      return p ? { x: p.x, y: p.y } : null;
-    };
-    const effects = shields;
-    for (const e of fx) {
-      if (now < e.start) continue;
-      const age = now - e.start, alpha = alphaOf(e.by);
-      if (alpha <= 0) continue;
-      if (e.tx !== undefined) {
-        const k = Math.min(1, age / e.life);
-        effects.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: Math.atan2(e.ty - e.y, e.tx - e.x), alpha });
-        continue;
-      }
-      const p = where(e);
-      if (p) effects.push({ id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha });
-    }
-    const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big }));
+    kicks = kicks.filter((k) => now - k.at < SCREEN_KICK.lifeMs);
+    /* the shield, then each blow's effect or chip spray, one that follows a unit where it is DRAWN this frame (scene-fx.js) */
+    const drawn = new Map((hero ? [hero] : []).concat(units).map((d) => [d.unit, d]));
+    const effects = effectsAt(fx, now, { first: shields, drawn, tl, alphaOf });
+    const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy }));
     const heroes = (hero ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit))).map((d) => ({ x: d.x, y: d.y }));   // a group spell marks each (spell-marks.js)
-    return { hero, units, floats: shown, fx: effects, marks: marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */
+    const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
+    const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
+    /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands */
+    const fight = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES).flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y }))) : [];   // a party member counts twice: the camera keeps its own party in view first
+    return { hero, units, fight, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {
@@ -549,30 +584,5 @@ export function createHuntScene(o) {
   };
 }
 
-/* S5: CharacterSession -> { key, scene, off }. Weak: a closed character takes its scene with it. */
-const SCENES = new WeakMap();
-
-/**
- * THE CHARACTER'S ONE LIVE SCENE for the hunt `key` names (its map and session): made on the first
- * view, subscribed to the character's timeline from then on, and handed to every World pane that shows
- * the character, so a switch away and back keeps every death, bleed stack and effect it played (S5).
- * A new key (another hunt) replaces it.
- * @param {object} cs  a CharacterSession
- * @param {{key: string, book: object, peers?: () => object[]}} o
- */
-export function liveSceneOf(cs, o) {
-  const had = SCENES.get(cs);
-  if (had && had.key === o.key) return had.scene;
-  endLiveScene(cs);
-  const scene = createHuntScene({ timeline: cs.timeline, book: o.book, read: () => readHunt(cs, o.peers) });
-  SCENES.set(cs, { key: o.key, scene, off: cs.timeline.subscribe((ev) => scene.onEvent(ev, cs.now())) });
-  return scene;
-}
-
-/** The character's hunt is over (or shows no live scene): its scene stops listening and is forgotten. */
-export function endLiveScene(cs) {
-  const had = cs && SCENES.get(cs);
-  if (!had) return;
-  had.off();
-  SCENES.delete(cs);
-}
+/* S5 THE CHARACTER'S ONE LIVE SCENE for a hunt, kept across a switch of the viewed character (live-scene.js liveScenes) */
+export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, read: () => readHunt(cs, o.peers) }));

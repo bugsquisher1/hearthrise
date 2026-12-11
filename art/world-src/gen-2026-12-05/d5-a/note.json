@@ -1,0 +1,95 @@
+{
+ "calls": {
+  "wm-attack-north-r3": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "jobs": [
+    [
+     "north",
+     "f0328d01-765e-447f-b3cf-718adab9b34f"
+    ]
+   ],
+   "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+   "group": "79b7636e-1bb7-4b5b-aebe-80295c158dd7",
+   "balance_before": 3317,
+   "balance_after_submit": 3317,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 3300
+  },
+  "flamebearer-north-pose3": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "b425937b-f156-4082-acc4-06ef99c76f28"
+    ]
+   ],
+   "balance_before": 3317,
+   "balance_after_submit": 3317,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3307
+  },
+  "wm-walk-east-r3": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "jobs": [
+    [
+     "east",
+     "3241acb7-279d-471d-b0d7-69f67a373c2f"
+    ]
+   ],
+   "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+   "group": "03f475fc-0189-411c-9bf0-79cf00b434dc",
+   "balance_before": 3317,
+   "balance_after_submit": 3317,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 3300
+  },
+  "sweeps_coat-north-pose3": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "c5d9dadb-2c9a-4212-a632-48126d42649e"
+    ]
+   ],
+   "balance_before": 3317,
+   "balance_after_submit": 3317,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3302
+  },
+  "emberkeeper-north-pose3": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "87c5ee89-127a-4735-9ef5-bd1ec7d879f5"
+    ]
+   ],
+   "balance_before": 3317,
+   "balance_after_submit": 3317,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3307
+  }
+ },
+ "balance_after_all": 3300,
+ "lane": "batch 5 A: three north strike poses (the arm raised up-screen, away from the viewer) and the wagonmaster walk east and attack north",
+ "read": {
+  "north poses": "PASS all three: arms or fist raised up the picture from behind; laid as d5-attacks/<outfit>/north/script",
+  "wm-walk-east-r3": "PASS: slow stiff walk, nothing over the head",
+  "wm-attack-north-r3": "PASS: the whip goes up and over from behind, nothing added"
+ }
+}

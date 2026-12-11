@@ -1,0 +1,1279 @@
+{
+ "conc": 10,
+ "jobs": {
+  "rat-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "culvert_bat/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/culvert_bat/south-east.png"
+    },
+    "action": "the bat jolts back by one pixel in the air as if struck from the side it faces, then returns, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "culvert_bat/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/culvert_bat/south-west.png"
+    },
+    "action": "the bat jolts back by one pixel in the air as if struck from the side it faces, then returns, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "culvert_bat/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/culvert_bat/north-east.png"
+    },
+    "action": "the bat jolts back by one pixel in the air as if struck from the side it faces, then returns, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "culvert_bat-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "culvert_bat/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/culvert_bat/north-west.png"
+    },
+    "action": "the bat jolts back by one pixel in the air as if struck from the side it faces, then returns, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "cistern_spider/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/cistern_spider/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "cistern_spider/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/cistern_spider/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "cistern_spider/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/cistern_spider/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "cistern_spider-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "cistern_spider/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/cistern_spider/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "kobold_tosher/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/kobold_tosher/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "kobold_tosher/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/kobold_tosher/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "kobold_tosher/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/kobold_tosher/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kobold_tosher-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "kobold_tosher/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/kobold_tosher/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat_king/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat_king/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat_king/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat_king/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat_king/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat_king/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat_king/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat_king/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "slate_thrower-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "the_landlord-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_brewer-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "troll_picker-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "coal_runner-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "dead_teamster-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "drover-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north-east.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-hit-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/hit/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north-west.png"
+    },
+    "action": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-r2-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/attack-r2/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-east.png"
+    },
+    "action": "swings what it holds forward at the target in front once and brings it back, it keeps facing the same way the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-r2-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/attack-r2/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-east.png"
+    },
+    "action": "swings what it holds forward at the target in front once and brings it back, it keeps facing the same way the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-r2-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/attack-r2/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-west.png"
+    },
+    "action": "swings what it holds forward at the target in front once and brings it back, it keeps facing the same way the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-attack-r2-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/attack-r2/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-east.png"
+    },
+    "action": "swings what it holds forward at the target in front once and brings it back, it keeps facing the same way the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-attack-r2-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/attack-r2/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-west.png"
+    },
+    "action": "swings what it holds forward at the target in front once and brings it back, it keeps facing the same way the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-r2-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/attack-r2/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-east.png"
+    },
+    "action": "swings what it holds forward at the target in front once and brings it back, it keeps facing the same way the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

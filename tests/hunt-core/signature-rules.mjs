@@ -1,5 +1,5 @@
-// tests/hunt-core/signature-rules.mjs — A WORN SIGNATURE IN THE FIGHT: the sample of 5 and batches 2 and 3 play their rules, dark for
-// players (lane/signatures-sample, lane/signatures-batch-2 and lane/signatures-batch-3, systems, 2026-11-26 and 27; src/core/hunt/signature-rules.js, src/data/signatures.js,
+// tests/hunt-core/signature-rules.mjs — A WORN SIGNATURE IN THE FIGHT: the sample of 5 and batches 2 and 3 play their rules, live in
+// v0.3.0 (lane/signatures-sample, lane/signatures-batch-2 and lane/signatures-batch-3, systems, 2026-11-26 and 27; src/core/hunt/signature-rules.js, src/data/signatures.js,
 // src/core/hunt/reactions.js, docs/design/redesign/15-signature-candidates.md "Decision: count and size"). Run by run-all.mjs.
 //
 //   worn-signature    the id the engine plays: an unknown id dropped, a list plays its first known one; heroSetup and the frozen peer carry it;
@@ -112,8 +112,9 @@
 //                     Blunted, the Hat's reflected blows, the Tooth's second hit, the Ring's Stoked caster and the Key's heal show on its
 //                     events, and each settles the same in 10-minute and 100-second windows; batch 5's on Carter's Rest, whose monsters wind
 //                     up (the Brace, the Maul's shields, the Hooks' Whetted, the Candle's saved Lance, the Apron's second heal)
-//   dark              SIGNATURE_RULES.live is false and no src or server file but the engine's three readers names `wornSignature`; a hero
-//                     with none writes no field (the switch off plays as before: engine-parity holds with no re-pin)
+//   live              (lane/cloud-signatures-drop, 2026-12-05) SIGNATURE_RULES.live is true (1158-arm-signatures.sql lights the server's
+//                     `signatures`: a red if a release turns it back off), and still no src or server file but the engine's three readers and
+//                     the settle's projection of the server's read names `wornSignature`; a hero with none writes no field
 //
 // mutant-anchors: src/core/hunt/signature-auras.js src/core/hunt/signature-costs.js src/core/hunt/fall-save.js src/core/hunt/status-effects.js
 // mutant-anchors: src/core/hunt/signature-casts.js src/core/hunt/monster-spells.js src/core/hunt-rewards.js
@@ -140,6 +141,7 @@ async function load(root) {
   M.ST = await imp('src/data/statuses.js');
   M.DG = await imp('src/data/danger.js');
   M.RO = await imp('src/data/hunt-roles.js');
+  M.RS = await imp('src/data/rule-subjects.js');
   M.SPAWN = await imp('src/core/hunt-spawn.js');
   M.SE = await imp('src/core/hunt/status-effects.js');
   M.MON = await imp('src/data/monsters.js');
@@ -1580,13 +1582,14 @@ const cases = {
     const SIG6 = ['lead_rein', null, 'pyre_priests_hood', 'convoy_bell'];
     const SIG7 = ['teamsters_mitts', null, null, 'throwers_ring'];
     const SIGB = [null, null, null, 'hearth_masons_cloak'];
-    const go = (sig, windowMs, risk) => {
+    const go = (sig, windowMs, risk, span) => {
       const seen = { boon: 0, bleed: 0, blunted: 0, reflect: 0, burst: 0, stoked: 0, echo: 0, key: 0, guarded: 0, free: 0, freeXp: 0, paidHp: 0, saved: 0, deaths: 0,
         fallAtSave: 0, again: 0, braced: 0 };
       const saves = new Set();
-      /* (the Bold four: a Level 55 four at step 680, at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 145 s, past its
-         span of 140 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: risk === 'bold' ? 140000 : 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
+      /* (the Bold four: a Level 55 four at step 680, at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
+         span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
+         lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),
         ...(sig ? { signature: (role, i) => sig[i] } : {}),
@@ -1605,7 +1608,10 @@ const cases = {
           { action: { type: 'ability', id: 'challenge' }, conditions: [], join: 'and' },
           /* (and strikes with Power Strike, which the Teamster's Mitts read: lane/signatures-batch-4) */
           { action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' },
-          ...P.refBar('muster_barrows')],
+          ...P.refBar('muster_barrows'),
+          /* (and the ranger plays its own default set, Hunter's Mark first, whose marks the Collar reads: written here since a bar holding any
+             move no longer gets the role's set placed, 1179-saved-bar-untouched.sql; the same slots in the same places as before) */
+          ...M.RS.ROLE_RULES.ranger.map((s) => JSON.parse(JSON.stringify(s)))],
         onWindow: (out) => { for (const e of out.events || []) {
           if (e.type === 'status_on' && e.status === 'emboldened') seen.boon++;
           /* (no seat of this four lays a Bleed of its own: every Bleed is the Collar's) */
@@ -1637,9 +1643,11 @@ const cases = {
     if (!closed.seen.bleed) return 'Lurcher\'s Collar never laid a Bleed on the real settle: ' + JSON.stringify(closed.seen);
     if (plain.sig === closed.sig) return 'the four with Signatures played exactly the hunt of the four with none';
     if (closed.sig !== viewed.sig) return 'the same Signatures settled in 10-minute and 100-second windows played two hunts';
-    const closed2 = go(SIG2, 600000), viewed2 = go(SIG2, 100000);
+    /* batch 2 over half an hour, beside a plain four of the same span (lane/solid-props): the Wand's burst needs a Fireball kill beside another
+       monster, and with the Muster's props solid this seed's first 15 minutes killed four by Fireball with nobody beside them (6 bursts in 30) */
+    const plain2 = go(null, 600000, undefined, 1800000), closed2 = go(SIG2, 600000, undefined, 1800000), viewed2 = go(SIG2, 100000, undefined, 1800000);
     if (!closed2.seen.blunted || !closed2.seen.reflect || !closed2.seen.burst) return 'batch 2 on the real settle: ' + JSON.stringify(closed2.seen);
-    if (plain.sig === closed2.sig) return 'the four with batch 2\'s Signatures played exactly the hunt of the four with none';
+    if (plain2.sig === closed2.sig) return 'the four with batch 2\'s Signatures played exactly the hunt of the four with none';
     if (closed2.sig !== viewed2.sig) return 'batch 2\'s Signatures settled in 10-minute and 100-second windows played two hunts';
     if (plain.seen.stoked || plain.seen.echo || plain.seen.key || plain.seen.guarded) return 'a four with no Signature played batch 3\'s: ' + JSON.stringify(plain.seen);
     const closed3 = go(SIG3, 600000), viewed3 = go(SIG3, 100000);
@@ -1705,15 +1713,17 @@ const cases = {
     }
     /* THE FALL-BACK SAVE ON BOTH DOORS (CLAUDE.md section 4: a rule that touches a death): a Bold four deep enough to die, with the Cloak,
        saves a death and breaks that pull off at the save, and the closed and viewed hunts play the same; the plain Bold four dies */
-    /* (the viewed door in 20 s windows: seven settle cuts across the save, its clock and its fall back) */
+    /* (the viewed door in 20 s windows: five settle cuts across the save, its clock and its fall back) */
     const boldPlain = go(null, 600000, 'bold'), boldClosed = go(SIGB, 600000, 'bold'), boldViewed = go(SIGB, 20000, 'bold');
     if (!boldPlain.seen.deaths) return 'CONTROL: the plain Bold four never died in 15 minutes: ' + JSON.stringify(boldPlain.seen);
     if (!boldClosed.seen.saved || boldClosed.seen.fallAtSave !== boldClosed.seen.saved) return 'the Cloak on the real settle: ' + JSON.stringify(boldClosed.seen) + ' (want a save, each breaking its pull off at once)';
     if (boldClosed.sig !== boldViewed.sig) return 'the Cloak settled in one window and in 20-second windows played two hunts';
     return null;
   },
-  dark: (M) => {
-    if (M.SG.SIGNATURE_RULES.live !== false) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures are dark until wave 4';
+  live: (M) => {
+    /* LIVE (lane/cloud-signatures-drop, 2026-12-05): the 23 drop and a worn one plays in v0.3.0, on the server's switch (1158-arm-signatures.sql
+       lights `signatures`); the data's twin says so, and a release that turns them back off turns this red */
+    if (M.SG.SIGNATURE_RULES.live !== true) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures play in v0.3.0 (1158-arm-signatures.sql)';
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_signature`, null while
        the server's `signatures` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
     const allowed = new Set(['src/core/hunt/signature-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js']);
@@ -1728,7 +1738,7 @@ const cases = {
     };
     const files = [...walk(join(M.root, 'src'), 'src', []), ...walk(join(M.root, 'supabase', 'functions'), 'supabase/functions', [])];
     if (files.length < 50) return 'CONTROL: ' + files.length + ' files read';
-    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornSignature\b/.test(strip(text))) return rel + ' names wornSignature: it hands a hero a Signature while Signatures are dark';
+    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornSignature\b/.test(strip(text))) return rel + ' names wornSignature: it hands a hero a Signature the server\'s read did not';
     /* the settle hands only the read's own field, never a value of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
     if (settle && /\bwornSignature\b/.test(strip(settle[1])) && !/_wornSignature: typeof m\.worn_signature === 'string' && m\.worn_signature \? m\.worn_signature : null,/.test(settle[1])) return 'hunt-settle.js hands a Signature that is not the server read\'s worn_signature';
@@ -1764,7 +1774,7 @@ const mutants = [
   { name: 'no Signature plays at all', case: 'worn-signature', edits: [['src/data/signatures.js', '  perHero: 1,', '  perHero: 0,']] },
   { name: 'heroSetup drops the Signature', case: 'worn-signature', edits: [['src/core/hunt-spawn.js', '    ...(sg ? { wornSignature: sg } : {}),\n', '']] },
   { name: 'a boundary adds the rows again', case: 'worn-signature', edits: [[SR, '.filter((r) => r.sig !== true)', '.filter(() => true)']] },
-  { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, '    u.reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);', '    u.reacts = signatureReacts(id);']] },
+  { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, '    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);', '    const reacts = signatureReacts(id);']] },
   { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['src/data/talents.js', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
   { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
@@ -1935,11 +1945,11 @@ const mutants = [
   { name: 'the Apron heals again at half', case: 'circle-again', edits: [[SG, "do: 'heal', to: 'again', pm: 1000 }", "do: 'heal', to: 'again', pm: 500 }"]] },
   { name: 'the settle never syncs the Signature', case: 'real-settle', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  void syncSignature;']] },
   { name: 'the member drops the Signature', case: 'real-settle', edits: [['src/core/member.js', "        ...(typeof h.wornSignature === 'string' && h.wornSignature ? { wornSignature: h.wornSignature } : {}),\n", '']] },
-  { name: 'Signatures switched on', case: 'dark', edits: [['src/data/signatures.js', '  live: false,', '  live: true,']] },
-  { name: 'the settle hands a hero its Signature', case: 'dark', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  syncSignature(u, { wornSignature: m.hero.wornSignature });']] },
+  { name: 'Signatures switched back off', case: 'live', edits: [['src/data/signatures.js', '  live: true,', '  live: false,']] },
+  { name: 'the settle hands a hero its Signature', case: 'live', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  syncSignature(u, { wornSignature: m.hero.wornSignature });']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
-  { name: 'another server file hands a Signature', case: 'dark', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornSignature = null;\nexport function accrueHunt(inp) {']] },
-  { name: 'the settle hands a Signature of its own making', case: 'dark', edits: [['supabase/functions/hr-accrue/hunt-settle.js', "_wornSignature: typeof m.worn_signature === 'string' && m.worn_signature ? m.worn_signature : null,", "_wornSignature: 'cairn_belt',"]] },
+  { name: 'another server file hands a Signature', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornSignature = null;\nexport function accrueHunt(inp) {']] },
+  { name: 'the settle hands a Signature of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', "_wornSignature: typeof m.worn_signature === 'string' && m.worn_signature ? m.worn_signature : null,", "_wornSignature: 'cairn_belt',"]] },
 ];
 
 const R = makeReport('signature-rules');

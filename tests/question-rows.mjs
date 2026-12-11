@@ -20,7 +20,7 @@
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
-import { tradeJobsFixture } from './_client-harness.mjs';
+import { tradeJobsFixture, waitWin } from './_client-harness.mjs';
 
 const block = (kind) => ({ kind, available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 4, level: 10 });
 const town = (e) => {
@@ -74,15 +74,21 @@ async function checks(overrides, shots, opts = {}) {
         await page.click(W + '.hw-tab[data-tab="sell"]');
         await page.waitForTimeout(400);
         for (const [what, at] of [['the sale of the first stack', 0], ['the sale of a stack scrolled to', 1]]) {
-          if (at) { await page.evaluate((q) => { const b = document.querySelector(q); b.scrollTop = Math.min(90, b.scrollHeight); }, body); await page.waitForTimeout(250); }
+          /* scrolled in the box that scrolls the list (the window body on a desk, the Sell pane on a phone), so the sticky question is pinned */
+          if (at) { await page.evaluate((q) => { let b = document.querySelector(q); while (b && !(b.scrollHeight > b.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(b).overflowY))) b = b.parentElement; if (b) b.scrollTop = Math.min(90, b.scrollHeight); }, list); await page.waitForTimeout(250); }
           await holds(page, 'QR-SELL', '[' + tag + '] ' + what, list, () => tap(page, list + ' [data-hs-act="sell"]:not([disabled])', at ? 3 : 0));
-          const r = await page.evaluate((q) => {
+          const r = await page.evaluate(([q, scrolled]) => {
             const box = (x) => { const e = document.querySelector(q + x); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; };
             const c = box('[data-pane="sell"] .hw-confirm'), t = box('.hw-tabs'), b = box('.hs-win-body'), y = box('[data-hs-act="confirm-yes"]');
             if (!c || !y) return 'is not drawn';
             const hit = document.elementFromPoint(y.left + y.width / 2, y.top + y.height / 2);
-            return c.top < t.bottom - 3 ? 'stands ' + Math.round(t.bottom - c.top) + ' px under the tabs' : c.bottom > b.bottom + 1 ? 'ends under the window\'s foot' : !hit || !hit.closest('[data-hs-act="confirm-yes"]') ? 'has its Sell covered' : '';
-          }, W);
+            /* ...and, scrolled past, pinned flush to the top of what shows the list (the tabs on a desk, the Sell pane's top on a phone),
+               never floated down over the rows (the phone's sticky top read 40 px and the question hung 40 px into the list) */
+            let s = document.querySelector(q + '.hw-sell-list');
+            while (s && !(s.scrollHeight > s.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+            const top = Math.max(t.bottom, s ? s.getBoundingClientRect().top : t.bottom), over = scrolled ? Math.round(c.top - top) : 0;
+            return c.top < t.bottom - 3 ? 'stands ' + Math.round(t.bottom - c.top) + ' px under the tabs' : c.bottom > b.bottom + 1 ? 'ends under the window\'s foot' : !hit || !hit.closest('[data-hs-act="confirm-yes"]') ? 'has its Sell covered' : over > 3 ? 'hangs ' + over + ' px below the top of the list it is pinned to' : '';
+          }, [W, at]);
           if (r) fails.push('QR-SELL [' + tag + '] the question of ' + what + ' ' + r);
           await shot(page, 'question-rows-sell-' + tag + at);
           await tap(page, W + '[data-hs-act="confirm-no"]');
@@ -121,8 +127,9 @@ async function checks(overrides, shots, opts = {}) {
         s.onCall = null;
         s.env.work_day = { cap_ms: 36000000, today_ms: 36000000, left_ms: 0, premium: false };
         await pushEnvelope(page, s);
-        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs');
-          return !!b && !!j && !b.hidden && !!(b.compareDocumentPosition(j) & 4); }, W, 3000);
+        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs-detail');
+          /* the Jobs board (work-jobs.js): the bought hours over the picked job's card */
+          return !!b && !!j && !b.hidden && b.getClientRects().length > 0 && b.getBoundingClientRect().bottom <= j.getBoundingClientRect().top + 1; }, W, 3000);
         if (!over) fails.push('QR-ASK [' + tag + '] CONTROL: on a spent day the bought hours do not stand over the jobs');
         else {
           await page.waitForTimeout(300);
@@ -137,7 +144,7 @@ async function checks(overrides, shots, opts = {}) {
         const hunting = clone(s.env);
         await openWin(page, 'q', 'tally');
         await page.keyboard.press('h');
-        await wait(page, () => document.querySelector('[data-hs-win="hunts"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunts', 3000);
         await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
         await page.waitForTimeout(400);
         if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
@@ -158,15 +165,15 @@ async function checks(overrides, shots, opts = {}) {
 const MUTANTS = [
   ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
   ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
-  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 40px; }\n', '  .hw-sell-ask { top: 20px; }\n'],
+  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],
   ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
   ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
   ['QR-ASK a question drawn over the rows opens cut at the fold', 'src/shell/press-ack.js', "    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');\n", ''],
   ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
-  ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', '  if (!v.job) patchParts(quote, short ?', '  patchParts(quote, short ?'],
+  ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', "style(quote, 'visibility', v.job ? 'hidden' : '');", "style(quote, 'visibility', '');"],
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
   ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "|| '\\u00a0');", "|| '');"],
-  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", 'above = dayEl'],
+  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); });", ' });'],
 ];
 

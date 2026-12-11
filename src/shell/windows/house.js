@@ -126,6 +126,7 @@ export function renderHouse() {
     + '<header class="hw-house-head"><span class="hw-house-pic" aria-hidden="true" hidden></span>'
     + '<span class="hw-house-id"><b class="hw-house-name"></b><small class="hw-house-note"></small></span></header>'
     + '<h3 class="hs-sub">' + esc(t('house.deed_head')) + '</h3><ol class="hw-ledger hw-deed" aria-label="' + esc(t('house.deed_aria')) + '"></ol>'
+    + '<p class="hw-deed-max" hidden>' + esc(t('house.deed_max')) + '</p>'
     + '<h3 class="hs-sub">' + esc(t('house.rooms_head')) + '</h3><ul class="hw-ledger hw-rooms" aria-label="' + esc(t('house.rooms_head')) + '"></ul>'
     + '<h3 class="hs-sub">' + esc(t('house.chests_head')) + ' <small class="hw-chest-n"></small></h3><ul class="hw-ledger hw-chests" aria-label="' + esc(t('house.chests_head')) + '"></ul>'
     + WORKS_HTML
@@ -167,7 +168,10 @@ renderHouse.patch = function patchHouse(body, ctx) {
   text(root.querySelector('.hw-house-note'), !home ? t('house.loading') : who ? t('house.head_note_named', { name: who }) : t('house.head_note'));
   /* THE DEED */
   const next = home ? home.tiers.find((x) => !x.owned) : null;
-  rows(root.querySelector('.hw-deed'), home ? home.tiers : [], {
+  /* only the next size is offered (Tyler's playtest 2026-12-07: every deed listed beside room "Upgrade" buttons read as
+     upgrading the house by clicking the Cellar); the head already names the size held */
+  prop(root.querySelector('.hw-deed-max'), 'hidden', !home || !!next);
+  rows(root.querySelector('.hw-deed'), next ? [next] : [], {
     key: (tier) => tier.offer,
     build: () => element(ctx.doc, LINE(ASK_BTN)),
     patch: (li, tier) => {
@@ -178,7 +182,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
       text(li.querySelector('small'), tier.owned ? (tier.tier === home.tier ? t('house.deed_yours_home') : t('house.deed_yours'))
         : isNext ? (opens.length ? t('house.deed_opens', { rooms: opens.join(', ') }) : t('house.deed_next_home')) : t('house.deed_after', { tier: tierName(tier.tier - 1) }));
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), isNext ? tier : null, purse, bag, bank);
-      patchAsk(li.querySelector('[data-hs-act="house-ask"]'), 'home', isNext ? tier.offer : null, t('controls.buy'), isNext && afford && !sc.pending);
+      patchAsk(li.querySelector('[data-hs-act="house-ask"]'), 'home', isNext ? tier.offer : null, t('house.upgrade_house'), isNext && afford && !sc.pending);
       cls(li, 'is-held', tier.owned);
       cls(li, 'is-next', isNext);
     },
@@ -208,7 +212,7 @@ renderHouse.patch = function patchHouse(body, ctx) {
       text(li.querySelector('small'), capital(line));
       const buyable = open && useful && n && !gated;
       const afford = patchCost(ctx, li.querySelector('.hw-mats'), buyable ? n : null, purse, bag, bank);
-      patchAsk(li.querySelector('[data-hs-act="house-ask"]'), 'home', buyable ? n.offer : null, r.level ? t('house.upgrade') : t('house.build'), buyable && afford && !sc.pending);
+      patchAsk(li.querySelector('[data-hs-act="house-ask"]'), 'home', buyable ? n.offer : null, r.level ? t('house.upgrade_room') : t('house.build_room'), buyable && afford && !sc.pending);
       cls(li, 'is-locked', !open);
     },
   });

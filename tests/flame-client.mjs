@@ -11,14 +11,20 @@
 // ci-run: node tests/flame-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-client.mjs --mutate
 //
-// mutant-anchors: src/session/flame-sections.js src/shell/windows/away.js
+// mutant-anchors: src/session/flame-sections.js src/shell/windows/away.js src/shell/hearth-model.js src/session/flame-intents.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   FC-1  THE READER (src/session/flame-sections.js): dark (no section) reads null and no hunt; lit, the section reads as the server sent it,
 //         a malformed hunt row is dropped, and a hunt's flame is the row of ITS session (the luck it froze, the Remains it burned)
 //   FC-2  THE RETURN CARD (src/shell/windows/away.js awayBlockOf): a hunt's block says what it burned and the Rare chance it rolled at, the
-//         server's numbers ("Flame: burned 41 Remains · Rare chance +26%"); only the burn, or only the chance, when the other is none;
+//         server's numbers ("Hearth: burned 41 Remains · Luck +26%"); only the burn, or only the chance, when the other is none;
 //         nothing for a hunt the section does not list, a town job or a dark section
+//   FC-3  THE HEARTH PANEL (src/shell/hearth-model.js, lane/cloud-company-flame): the head reads the section as sent (Level, height / room to
+//         the tenth, floored, the Rare chance, the burn an hour from the server's rate), the Remains the bag holds best band first and never
+//         a good the fire does not take, Burn off while full or while a press is in flight, the stoke rule's target on and the others offered
+//   FC-4  THE TWO PRESSES (src/session/flame-intents.js): hr_flame_burn names only the item, count, slot and key; hr_flame_stoke_set sends
+//         the server's rule with its one changed part; the answer's envelope is the hero and the account's other open heroes are read
+//         again (the flame is the account's); a refusal re-reads once and says the server's code; a malformed press never leaves
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -55,18 +61,90 @@ async function pure(base) {
   /* FC-2 */
   const block = (cs, sid, o = {}) => AW.awayBlockOf(cs, { session: sid, facts: { hunt: 'muster_barrows' }, ...o });
   const both = block(lit, S1).flame, burned = block(lit, S2).flame, luck = block(lit, S3).flame;
-  if (both !== 'Flame: burned 41 Remains · Rare chance +26%') out.push('FC-2 the burn and the chance read ' + JSON.stringify(both));
-  if (burned !== 'Flame: burned 12 Remains') out.push('FC-2 a burn with no chance reads ' + JSON.stringify(burned));
-  if (luck !== 'Flame: Rare chance +20%') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
+  if (both !== 'Hearth: burned 41 Remains · Luck +26%') out.push('FC-2 the burn and the chance read ' + JSON.stringify(both));
+  if (burned !== 'Hearth: burned 12 Remains') out.push('FC-2 a burn with no chance reads ' + JSON.stringify(burned));
+  if (luck !== 'Hearth: Luck +20%') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
   if (block(lit, '55555555-5555-4555-8555-555555555555').flame !== '' || block(dark, S1).flame !== '') out.push('FC-2 an unlisted hunt or a dark section says a flame');
   if (AW.awayBlockOf(lit, { session: S1, work: 'w1', facts: {} }).flame !== '') out.push('FC-2 a town job\'s card says a flame');
   /* THE ABSENCE'S BURN (QA pass 11's class): what the hunt burned past its stamp, and nothing where it burned none since */
   const since = [block(lit, S1, { stamp: { s: S1, n: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 41 } }).flame];
-  if (since.join('|') !== 'Flame: burned 11 Remains · Rare chance +26%|Flame: Rare chance +26%') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
+  if (since.join('|') !== 'Hearth: burned 11 Remains · Luck +26%|Hearth: Luck +26%') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
+
+  /* FC-3 THE HEARTH PANEL (src/shell/hearth-model.js): the section's numbers as sent, the Remains the bag holds best band first, Burn and
+     the stoke rule off while a press is in flight, Burn off while the fire is full, nothing while dark */
+  const HM = await u('src/shell/hearth-model.js');
+  const bag = [{ id: 'bones', qty: 30 }, { id: 'oak_logs', qty: 5 }, { id: 'grave_dust', qty: 2 }];
+  const lit3 = csOf({ flame: { ...SECTION, fuel: { bones: 1, grave_dust: 45 }, stoke: { keep: 'two_thirds', own_first: true } } });
+  const m = HM.hearthModel(FS.flameOf(lit3), bag, false);
+  if (!m || m.title !== 'Hearth Level 7 · holds more fire as it rises' || m.height !== 'Fire 14.2 / 19.6' || m.luck !== 'Luck +21.7% rare drops') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.luck]));
+  /* the plain lead line and the luck readout (lane/hearth-clarity, Tyler 2026-12-07: the window explained itself in invented words): the
+     skeleton leads with what the window is for, the luck is the envelope's permille as a percent at the tenth, and the bar is its share of the room */
+  const HW = await u('src/shell/windows/hearth.js');
+  const lead = 'Burn monster Remains here to raise your luck. More luck means more rare drops.';
+  if (m.lead !== lead || !HW.renderHearth().includes('<p class="hfl-lead">' + lead + '</p>') || /Inner Flame|Stoke/.test(HW.renderHearth())) out.push('FC-3 the lead line reads ' + JSON.stringify(m && m.lead));
+  if (Math.abs(m.fill - 14200 / 19660) > 1e-9) out.push('FC-3 the bar reads ' + m.fill);
+  const ember1 = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, luck_pm: 1 } })), [], false);
+  if (ember1.luck !== 'Luck +0.1% rare drops') out.push('FC-3 a first burn luck reads ' + JSON.stringify(ember1.luck));
+  /* the burn an hour is the height times the server's rate: 14,200 x 79,000 / 1,000,000 = 1,121 milli-points */
+  if (!m || m.burns !== 'Hunting uses 1.1 an hour per hero') out.push('FC-3 the burn reads ' + JSON.stringify(m && m.burns));
+  if (!m || m.remains.map((r) => r.id + ':' + r.qty).join(',') !== 'grave_dust:2,bones:30' || !m.remains.every((r) => r.canBurn)) out.push('FC-3 the Remains read ' + JSON.stringify(m && m.remains));
+  if (!m || m.keeps.map((k) => k.keep + (k.on ? '*' : '') + (k.can ? '' : '-')).join(',') !== 'full,two_thirds*-,off') out.push('FC-3 the stoke reads ' + JSON.stringify(m && m.keeps));
+  const busy = HM.hearthModel(FS.flameOf(lit3), bag, true);
+  if (busy.remains.some((r) => r.canBurn) || busy.keeps.some((k) => k.can)) out.push('FC-3 a press in flight leaves a control on');
+  const fullFire = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 19660 } })), bag, false);
+  if (!fullFire.full || fullFire.remains.some((r) => r.canBurn) || !fullFire.keeps.some((k) => k.can)) out.push('FC-3 a full fire offers a burn, or holds the stoke');
+  if (HM.hearthModel(FS.flameOf(dark), bag, false) !== null) out.push('FC-3 a dark section shows a panel');
+  const cold = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 0, luck_pm: 0 } })), [], false);
+  if (cold.burns !== '' || cold.luck !== 'Luck +0% rare drops' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
+  /* a fire a few Bones high burns under a tenth an hour: no "Burns 0 an hour" line (lane/sig-flame visual gate: 6 Big Bones, 60 milli-points) */
+  const ember = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 60, luck_pm: 0 } })), [], false);
+  if (ember.burns !== '') out.push('FC-3 a fire under a tenth of a point an hour reads ' + JSON.stringify(ember.burns));
+
+  /* FC-4 THE TWO PRESSES (src/session/flame-intents.js): each names only the item, the count, the slot and a key (or the rule with its one
+     changed part); the answer's envelope is the hero, the account's other heroes are read again; a refusal says the server's code */
+  const FI = await u('src/session/flame-intents.js');
+  const calls = [];
+  const loaded = [];
+  const hero = (slot, data) => ({ slot, status: 'ready', read: (k) => data[k], load: async (env) => { loaded.push([slot, env ? 'env' : 'read']); }, resync: async () => { loaded.push([slot, 'resync']); } });
+  const h0 = hero(0, { flame: { ...SECTION, stoke: { keep: 'full', own_first: false, buy_per_day: 3 } } }), hB = hero(1, {}), gone = { ...hero(2, {}), status: 'closed' };
+  const acct = (answer) => ({ characters: () => [h0, hB, gone], server: { rpc: async (fn, args) => { calls.push([fn, args]); return answer; } } });
+  const ENV = { slot: 0, flame: SECTION };
+  let r = await FI.burnRemains(acct({ ok: true, body: { ok: true, burned: 20, kept: 10, envelope: ENV } }), h0, 'bones', 30);
+  const c0 = calls[0];
+  if (!r.ok || r.burned !== 20 || r.kept !== 10 || !c0 || c0[0] !== 'hr_flame_burn' || Object.keys(c0[1]).sort().join(',') !== 'p_count,p_idem,p_item,p_slot'
+      || c0[1].p_item !== 'bones' || c0[1].p_count !== 30 || c0[1].p_slot !== 0) out.push('FC-4 the burn sent ' + JSON.stringify(c0) + ' and read ' + JSON.stringify(r));
+  if (loaded.map((x) => x.join(':')).join(',') !== '0:env,1:read') out.push('FC-4 after a burn the heroes read ' + JSON.stringify(loaded));
+  calls.length = 0; loaded.length = 0;
+  r = await FI.setStoke(acct({ ok: true, body: { ok: true, stoke: { keep: 'off' }, envelope: ENV } }), h0, 'off');
+  const c1 = calls[0];
+  if (!r.ok || !c1 || c1[0] !== 'hr_flame_stoke_set' || JSON.stringify(c1[1].p_rule) !== JSON.stringify({ keep: 'off', own_first: false, buy_per_day: 3 })) out.push('FC-4 the stoke sent ' + JSON.stringify(c1));
+  if (loaded.map((x) => x.join(':')).join(',') !== '0:env,1:read') out.push('FC-4 after a stoke the heroes read ' + JSON.stringify(loaded));
+  calls.length = 0; loaded.length = 0;
+  r = await FI.setStoke(acct({ ok: true, body: { ok: false, error: 'hunt_open' } }), h0, 'full');
+  if (r.ok || r.error !== 'hunt_open' || r.verb !== 'flame_stoke' || loaded.map((x) => x.join(':')).join(',') !== '0:resync') out.push('FC-4 a refused stoke reads ' + JSON.stringify(r) + ' ' + JSON.stringify(loaded));
+  calls.length = 0;
+  for (const bad of [() => FI.burnRemains(acct({}), h0, 'bones', 0), () => FI.burnRemains(acct({}), h0, 'Bones!', 3), () => FI.setStoke(acct({}), h0, 'half')]) {
+    const x = await bad();
+    if (x.ok || x.error !== 'bad_intent') out.push('FC-4 a malformed press reads ' + JSON.stringify(x));
+  }
+  if (calls.length) out.push('FC-4 a malformed press reached the server: ' + JSON.stringify(calls));
+  /* the refusals the panel can meet read in the Hearth's own words (src/data/refusal-words.js) */
+  const RW = await u('src/data/refusal-words.js');
+  if (RW.REFUSAL_VERB_WORDS.flame_burn.flame_full !== 'Flame is full · 0 burned' || !RW.REFUSAL_VERB_WORDS.flame_stoke.hunt_open) out.push('FC-4 the refusal words are missing');
   return out;
 }
 
 const MUTANTS = [
+  ['the panel shows the fire\'s height past the room', 'src/shell/hearth-model.js', 'const full = flame.room !== null && flame.height >= flame.room;', 'const full = false;'],
+  ['the panel rounds the height up', 'src/shell/hearth-model.js', 'const d = Math.floor(Math.max(0, Number(mpts) || 0) / 100);', 'const d = Math.ceil(Math.max(0, Number(mpts) || 0) / 100);'],
+  ['the panel says a fire burns 0 an hour', 'src/shell/hearth-model.js', 'burns: burnMpts >= 100 ?', 'burns: burnMpts > 0 ?'],
+  ['the panel offers wood to the fire', 'src/shell/hearth-model.js', "filter((r) => r && Object.hasOwn(flame.fuel, r.id) &&", 'filter((r) => r &&'],
+  ['a press in flight leaves Burn on', 'src/shell/hearth-model.js', 'canBurn: !full && !pending', 'canBurn: !full'],
+  ['the stoke on the server\'s target can be pressed again', 'src/shell/hearth-model.js', 'can: !pending && k !== flame.keep', 'can: !pending'],
+  ['the stoke forgets the rest of the rule', 'src/session/flame-intents.js', 'const rule = { ...((f && f.stoke) || {}), keep };', 'const rule = { keep };'],
+  ['a burn re-reads no other hero', 'src/session/flame-intents.js', '  await rereadOthers(account, cs);\n}', '}'],
+  ['a burn drops its envelope', 'src/session/flame-intents.js', 'await cs.load(isObj(b.envelope) ? b.envelope : null);', 'await cs.load(null);'],
+  ['the section forgets the stoke', 'src/session/flame-sections.js', "keep: stoke && STOKE_KEEPS.includes(stoke.keep) ? stoke.keep : null,", 'keep: null,'],
   ['the card drops the flame', 'src/shell/windows/away.js', "flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',", "flame: '',"],
   ['the chance is the permille', 'src/shell/windows/away.js', 'const pct = Math.round(h.luckPm / 10);', 'const pct = h.luckPm;'],
   ['a burn with no chance says nothing', 'src/shell/windows/away.js', "  if (units > 0) return t('away.card_flame_burned', { n: whole(units) });\n", ''],

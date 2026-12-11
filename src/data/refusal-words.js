@@ -133,6 +133,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   talent_auto: TALENT_WORDS,
   talent_build: TALENT_WORDS,
   talent_plan: TALENT_WORDS,
+  /* Reset (1063-level-costs.sql hr_talent_reset): the price is the server's quote, re-read when it moved */
+  talent_reset: Object.freeze({ quote_changed: 'Price changed, check it again', reset_limit: 'No more resets today', insufficient_gold: 'Not enough gold' }),
   /* A kit-trade job (1073-k1-job-slice.sql hr_trade_job_start / hr_trade_job_end): the server's own reasons, in its order. */
   trade_job: Object.freeze({
     not_open: 'Jobs are not open yet',
@@ -169,6 +171,11 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_hunt: 'No monsters to pick here',
     bad_kind: 'Monster not on this hunt',
   }),
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql): its own lines where they read better; the rules' are shared (below) */
+  hunt_equip: Object.freeze({
+    no_hunt: 'Not hunting',
+    no_change: 'Already wearing that',
+  }),
   /* Carrying supplies into a running hunt (2027-02-21-hunt-carry-in.sql hr_hunt_restock). */
   hunt_restock: Object.freeze({
     no_hunt: 'Not hunting',
@@ -176,6 +183,20 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     too_many_lines: 'Max 10 supply kinds per hunt',
     unknown_supply: 'Only food, drinks, ammo and runes',
     bad_qty: 'Carry 1 to 100,000 at a time',
+  }),
+  /* the company flame's burn (src/session/flame-intents.js); a burn past the room takes nothing (21 section 1.5) */
+  flame_burn: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    flame_full: 'Flame is full · 0 burned',
+    none_held: 'None in bag',
+    bad_item: 'Not a Remains',
+    bad_count: 'Burn 1 to 100,000 at a time',
+  }),
+  /* the stoke rule is read by every hunt's settle, so it changes while no hero of the account hunts (Security C-2) */
+  flame_stoke: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    hunt_open: 'Not while a hero is hunting',
+    bad_rule: 'Keep full, Keep 2/3 or Off only',
   }),
   /* A named fuel in the Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn): the Hearth is in Havora's square. */
   hearth_burn: Object.freeze({
@@ -249,7 +270,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   house_dummy: Object.freeze({
     quote_changed: 'Price changed, check it and try again',
-    no_home: 'Requires the Hearthside Homestead',
+    no_home: 'Needs a House (House → Deed)',
     insufficient_gold: 'Not enough gold',
     dummy_max: 'Every skill unlocked',
     already_owned: 'Already unlocked',
@@ -368,10 +389,11 @@ export const REFUSAL_WORDS = Object.freeze({
   trade_too_large: MARKET_WORDS.trade_too_large,
   /* The connection and the session. */
   rate_limited: 'Too many changes, try again',
-  /* The Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn; intent-words.js adds the numbers it sent) */
+  /* The Great Hearth (hr_hearth_burn, 1155-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
   not_a_fuel: 'Not a named fuel',
   no_item: 'Not in bag',
-  flame_too_low: 'Inner Flame too low',
+  /* The company flame (hr_flame_burn): the fire stands at its room, nothing burned (the Hearth panel's own line is REFUSAL_VERB_WORDS') */
+  flame_full: 'Flame is full',
   hearth_limit: 'Daily fuel limit reached',
   hearth_busy: 'Great Hearth busy, try again soon',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */
@@ -452,12 +474,12 @@ export const REFUSAL_WORDS = Object.freeze({
   start_kit: 'Shop doesn\'t buy starting kit',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',
-  prereq_property_tier: 'Requires the next home',
+  prereq_property_tier: 'Needs a bigger home (House → Deed)',
   prereq_item: 'Requires a plan',
   unlock_daily_cap: 'Daily building limit reached',
   already_built: 'Chest already built',
   needs_previous_chest: 'Build the previous chest first',
-  needs_property_tier: 'House too small for that chest',
+  needs_property_tier: 'Needs a bigger home (House → Deed)',
   unknown_chest: 'Unknown chest',
   version_conflict: 'Hero changed, check the price and try again',
   quote_changed: 'Prices changed, check the total and try again',
@@ -558,6 +580,14 @@ export const REFUSAL_WORDS = Object.freeze({
   hunting: 'Not during a hunt',
   hunt_leaving: 'Already heading back to town',
   no_hunt: 'No hunt running',
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql); the bag names the weapon type first (gear-gate.js huntSwapWords) */
+  training_open: 'Stop training to change gear',
+  hunt_weapon_type: 'Same weapon type only while hunting',
+  hunt_role: 'Changes your role, swap in town',
+  hunt_vitals: 'Lowers max health or mana, swap in town',
+  hunt_ammo: 'Ammo stays as it is while hunting',
+  hunt_take_off: 'Take gear off in town',
+  equip_pending: 'Already going on',
   no_ground: 'Hunt not open yet',
   hunts_paused: 'Hunts paused, try again soon',
   no_stamina: 'No stamina left',
@@ -596,11 +626,10 @@ export const REFUSAL_WORDS = Object.freeze({
   buy_limit: 'Daily limit reached',
   still_open: 'Training item already active',
   none_held: 'None in bag or Storage',
-  /* The play cap (2027-01-19-play-cap.sql; Tyler 2026-10-17): at most four heroes play at once per account and per
-     internet connection. The number is SESSION_CONFIG.maxConcurrentCharacters (tests/play-cap.mjs holds the words to it). */
-  /* These two open the centered popup (src/shell/windows/play-cap.js), never a window's foot line. */
-  too_many_playing: 'Four heroes already playing, stop one first',
-  too_many_playing_here: 'Four heroes already playing on this connection',
+  /* The play cap (1183-play-cap-account.sql; Tyler 2026-12-07): at most four heroes play at once per ACCOUNT, never per
+     connection. The number is SESSION_CONFIG.maxConcurrentCharacters (tests/play-cap.mjs holds the words to it). */
+  /* It opens the centered popup (src/shell/windows/play-cap.js), never a window's foot line. */
+  too_many_playing: 'Four heroes already playing on this account, stop one first',
   unknown_hunt: 'Unknown hunt',
   unknown_preset: 'Setup gone, pick another',
   /* hr_hunt_preset_apply: a piece the setup wears is no longer in the bag (Go as on the Hunts window stops there). */
@@ -730,6 +759,7 @@ export const REFUSAL_WORDS = Object.freeze({
   already_held: 'Task already held',
   bad_order: 'Each slot once in the order',
   bad_weight: 'Pick heavy, medium or light',
+  ask_gone: 'Offer gone', // a party tally card answered, expired, or its party changed (1177-tally-party.sql)
   /* Older features a server body can still answer with. */
   on_cooldown: 'On cooldown',
   not_yet: 'Not yet, try again later',

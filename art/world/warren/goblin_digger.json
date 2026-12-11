@@ -82,6 +82,9 @@
         "e": 5,
         "n": 5,
         "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
         "nw": 5
       }
     },
@@ -170,6 +173,9 @@
         "e": "art/world-src/gen-2026-11-08b/goblin_digger-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/goblin_digger-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/goblin_digger-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d5-hits/goblin_digger/south-east lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-05/d5-hits/goblin_digger/south-west lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-05/d5-hits/goblin_digger/north-east lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-11-09/m3-flinch-diagonals-sample/goblin_digger/m3/hit/north-west lay 0 1 2 3 4"
       },
       "death": {

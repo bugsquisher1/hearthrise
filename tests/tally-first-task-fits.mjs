@@ -4,7 +4,7 @@
 // (audit 2026-11-29b B-02: Tamsin's first task asked 25 Giant Rats, the Cellar ended `outgrown` at Level 5 with 22, then refused re-entry).
 //
 //   node tests/tally-first-task-fits.mjs            the guard
-//   node tests/tally-first-task-fits.mjs --mutate   a planted count of 25 must turn it red
+//   node tests/tally-first-task-fits.mjs --mutate   a planted count of 40 must turn it red
 //
 // ci-step: client-guards | A tally task fits the kills its ground gives before it ends itself
 // ci-run: node tests/tally-first-task-fits.mjs
@@ -22,7 +22,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 29 });
+/* re-measured 2026-12-08 (lane/levers-1208: the Cellar's monsters at hpPm 400, its kill rate 340): 59 kills to Level 5 in about 14 min (was 29) */
+const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 59 });
 const MARGIN = 0.9;
 
 export function check(tasks, grounds) {
@@ -45,9 +46,9 @@ async function main() {
   const { HUNT_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).href);
   if (!TALLY_TASKS.some((t) => HUNT_GROUNDS[t.hunt] && HUNT_GROUNDS[t.hunt].endsAtLevel !== undefined)) { console.error('HARNESS: no tally task on a ground with an exit'); process.exit(2); }
   if (process.argv.includes('--mutate')) {
-    const planted = TALLY_TASKS.map((t) => (t.id === 'cellar_giant_rats' ? { ...t, count: 25 } : t));
+    const planted = TALLY_TASKS.map((t) => (t.id === 'cellar_giant_rats' ? { ...t, count: 40 } : t));
     const hit = check(planted, HUNT_GROUNDS).length > 0;
-    console.log((hit ? '  caught ' : '  ESCAPED') + ' the Cellar task back at 25 rats');
+    console.log((hit ? '  caught ' : '  ESCAPED') + ' the Cellar task at 40 rats (more than the 59 kills to the exit hold)');
     process.exit(hit ? 0 : 1);
   }
   const bad = check(TALLY_TASKS, HUNT_GROUNDS);

@@ -109,6 +109,40 @@ armour line), then snapped in Lab to the palette (metal tiers to their own ramp)
 - Contact sheets (60 per sheet, read at x3): `docs/art-experiments/pixel-icons/`.
 - Out of scope: monster portraits, skill medallions, building art (unchanged).
 
+### Art import 3 (2026-12-06, lane/art-import-1206, Asset Director) — the generation of 2026-12-05, what reaches a surface
+Source: `art/world-src/gen-2026-12-05/` (the lane/art-gen-2026-12-05 branch). Imported, each to a real surface:
+- **163 clip facings** for 19 bodies of the later grounds (the March, Muster, Slake, Pyre, Morrow Hills and Ox Road folk) and the slime's north swing and
+  the Rat King's south swing (2 more, batch 7, `d7-a`): `tools/world-art/clip-facings-2026-12-06.mjs`
+  (WRITTEN by `art/world-src/gen-2026-12-05/d6-clip-rows.mjs` from `d6-import-list.json`; its header says how each lay is chosen), added to the
+  rows of hunt-clips, barrow-clips and catacomb-clips by `withFacings` in `import-clips.mjs` (`--check` for drift). `d6-import-list.json` now carries a
+  `status` on every row: 237 of its 249 passes are in the sheets, 12 are left (the three twin bodies' falls, which need a recolour, and the rat's north flinch).
+- **Seven title badges** `assets/icons-bundle/pixel/titles/<title id>.png` (`import-title-badges-2026-12-06.mjs`, `TITLE_ART` in `src/shell/windows/character/title-art.js`, off the art manifests every page loads), on the
+  Titles tab of the Character window beside each row (`title-art.js titleBadgeHtml`). `tests/pixel-icons.mjs` holds the list to exactly `TITLES`.
+- **28 placeholder icons** replaced by PixelLab picks from `d4-icons/picks` (`ITEM_PICK_IDS_D4B`): the six named pieces, the cobalt and wolfram bars and ores,
+  rune ore, the eight tempering salts, the five imbuements, the four ladder hatchets and the Duskwood codex. `twin-icons`, `ladder-icons`,
+  `job-face-icons` and `named-piece-icons` no longer draw these ids (`withoutPicks`).
+- **The Charred Sabre** from the second round (`d8-s4/picks`); the other 45 second-round Signature candidates did not beat the shipped pick.
+- **33 flat ground story props** (lane/ground-variety, 2026-12-06) from `d3/picks.json`, as decals: the Sewer's 11 (`sw_*`, set `sewer`), Hask's Ford's 11
+  (`hf_*`, set `ford`) and the Muster Barrows' 11 (`mb_*`, set `muster`): `tools/world-art/import-ground-props-2026-12-06.mjs`, then `build.mjs --set`. They are
+  placed by the ground dressing rows (`src/data/world/dressing/<ground id>.js`, laid by `dress.js`, held by `tests/ground-dressing.mjs`) and listed in the
+  `greenhaven` and `barrow_march` kit props. HELD from d3: the tall pieces (Hask's banner, signpost, hook totem, stake, tent, rope post, the Muster's spear rack,
+  banner rags, candle stone, shield wall) and the glade's 12 stones: a standing prop is solid, moves a mask hash and needs the engine's class table, so each
+  waits for a brief that places it.
+- **33 more flat story props, one small set per open ground** (lane/art-gen-1209-env, 2026-12-09, Tyler's visual program #4) from
+  `art/world-src/gen-2026-12-09/picks.json` (8 create-1-direction-object calls, 125 subscription generations, sheets beside it), all decals
+  (decorative, never solid): Wickstead 5 (`wk_*`, `stead`; the bedroll recoloured one ramp step down in pixelart_workbench), Mill Cellar 4 (`mc_*`),
+  Sewer 3 (`sw_*`), Thicket 4 (`mb_*`, `forest`), Glade 3 (`mg_*`), Warrens 3 (`cw_*`), Ford 2 (`hf_*`), Muster 2 (`mu_*`), Slake 2 (`sl_*`), Pyre 3
+  (`pf_*`), Hold 2 (`kh_*`): `tools/world-art/import-story-props-2026-12-09.mjs`, then `build.mjs --set`. Placed by appended dressing rows; listed
+  in the kit props. HELD from the calls: the Hold's hung banner (drawn hanging, not lying) and the extra unasked slots.
+HELD, with the reason (nothing here is deleted; all of it stays under `art/world-src/gen-2026-12-05/`):
+- the four unarmed outfits (`d7-outfits`) and the pony and rider (`d7-mount`): every outfit needs a server row (`hr_outfits`, a generated catalogue
+  migration, the pre-EA Security list), an owner and a label from the designer, a hero set with its mask and weapon sets (ATLAS_MAX), and the mounts need the
+  riding system, which is not built. The art reads well (read at x3, all eight facings of idle, walk, attack, hit and death).
+- the hall-fire tints (`d7-hallfire`): bluewhite, green and deepred repeat the shipped Quicklime, Borax and Cinnabar flames, and no surface sells a new one.
+- the 25 ability emblems: a bar is never half one family and half another, and the emblems (22 px, flat) read below the shipped tiles (framed, shaded) for all 24.
+- the crop stages: the Carrot's ripe stage is a beetroot and the Wheat's a stump, on a soil mound the shipped crops (art/world/yard) do not carry.
+- the busts (NPCs and recruits: no portrait surface exists) and the Trait icons (the tooltip names a Trait in words; an icon is a layout call for the Art Director).
+
 ### Shop supply icons, drinks, practice kit, Cleave (2026-10-21, Asset Director)
 Drawn with the pixel scripts (no PixelLab credits spent), on the locked palette, 32x32, dark outline, light from the upper left.
 - `pixel/supplies/<id>.png`: one per `BASIC_SUPPLIES` row (src/data/supply-basics.js), 19 files. Not items, so not under

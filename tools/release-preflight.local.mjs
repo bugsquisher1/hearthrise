@@ -41,6 +41,9 @@ const WORKFLOW = join(ROOT, '.github', 'workflows', 'smoke.yml');
 export const PINNED = ['node tests/mutant-anchors.mjs', 'node tests/ci-shape.mjs', 'bash bump-version.sh --check', 'node tests/apply-order-honesty.mjs'];
 const CHECK = /(?:^|\s)--check(?:\s|$)/;
 const PIN_LIMIT_S = 240;
+/* smoke.yml's paths-ignore reads at most 300 files of a push: a FIRST push of release/vX.Y.Z past that starts no run (v0.2.93, v0.3.7). */
+export const FIRST_PUSH_FILES = 300;
+export const firstPushWords = (n) => `${n} changed files: a FIRST push of release/vX.Y.Z past ${FIRST_PUSH_FILES} starts no GitHub run (paths-ignore reads ${FIRST_PUSH_FILES} files of a push). Push the last commit next judged to release first, then this one`;
 const COMMAND_LIMIT_S = 120;
 
 const browserJobs = (jobs) => new Set(jobs.filter((j) => j.steps.some((s) => /playwright-chromium/.test(s.uses || ''))).map((j) => j.name));
@@ -170,6 +173,7 @@ function selftest() {
   ok(!real.errors.length, `every PINNED command is one smoke.yml runs (${real.errors.join('; ') || 'all of them'})`);
   const names = real.run.map((r) => r.cmd);
   ok(names.includes('node tools/gen-town-stations.mjs --check') && names.includes('node tests/mutant-anchors.mjs'), 'the real pins hold gen-town-stations --check and mutant-anchors');
+  ok(FIRST_PUSH_FILES === 300 && /starts no GitHub run/.test(firstPushWords(301)), 'a first release push past 300 changed files is named before it is made (v0.3.7: 13,343 files, no run)');
   ok(gens.length >= 30 && gens.every((g) => names.includes(g)), `the real pins hold every tools/gen-*.mjs with a --check mode (${gens.length}) and ${names.length - gens.length} other pins`);
   console.log(fails.length ? `\nrelease-preflight --selftest: ${fails.length} failed` : `\nrelease-preflight --selftest: the pins are read from every job, the touched runs from every job with no browser; ${planted.length}/${planted.length} mutants caught`);
   return fails.length ? 1 : 0;
@@ -196,6 +200,10 @@ async function main(argv) {
   const more = touchedPlan(text, touched, new Set([...pinned, ...cheap.map((r) => r.cmd), ...plan.left.map((l) => l.cmd)]));
   console.log(`release-preflight: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)} (${base}); ${pins.run.length} pins, ${cheap.length} cheap, ${more.length} touched; budget ${budgetS / 60} min`);
   if (d.dirty) console.log('release-preflight: UNCOMMITTED changes here; GitHub judges the commit, not this tree');
+  /* A FIRST PUSH OF release/vX.Y.Z OVER 300 CHANGED FILES STARTS NO RUN (v0.2.93 at 428; v0.3.7 at 13,343, art sources): smoke.yml's
+     paths-ignore reads at most 300 files of a push, so GitHub ran nothing and said nothing. preflight.local.mjs says so in its header;
+     this is the line the Coordinator reads before the push. */
+  if (d.files.length > FIRST_PUSH_FILES) console.log(`release-preflight: ${firstPushWords(d.files.length)}`);
   for (const l of pushSays(pushVerdictOf(text, d)).lines) console.log(`release-preflight: ${l}`);
   if (argv.includes('--list')) {
     for (const [part, list] of [['pin', pins.run], ['cheap', cheap], ['touched', more]]) for (const r of list) console.log(`  ${part.padEnd(7)} ${r.cmd}   (${r.why})`);

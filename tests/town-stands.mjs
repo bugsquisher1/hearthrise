@@ -6,7 +6,7 @@
 //   node tests/town-stands.mjs --load     + the synthetic load: 60 viewers reading every 2 s over 240 bodies
 //   node tests/town-stands.mjs --mutate   every planted defect in the migration must turn a rule RED
 //
-// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1086-bench-cut-town-stations.generated.sql
+// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql
 //
 // supabase/migrations/2027-01-28-town-stands.sql proves its contract inside ONE
 // transaction (its §6, on every replay). This guard plays it the way the game
@@ -54,6 +54,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.mjs';
@@ -170,6 +171,7 @@ async function nextCatalogue(patches) {
 async function rules(db) {
   const fails = [];
   const fail = (m) => fails.push(m);
+  await plantFuelRuns(db);
   await people(db, 6, [0, 1]);
   const V = U(6);   // the viewer: its own account, idle
   /* WHERE TO LOOK: the catalogue's own tiles (the town is whatever the generated catalogue says, today Havora) */
@@ -214,7 +216,9 @@ async function rules(db) {
   const fw = fresh && (fresh.walkers || []).find((w) => w.id === V && w.slot === 0);
   if (!cw || cw.name !== 'Stand 6' || !fw || fw.name !== 'Renamed Six')
     fail('TS-2 a walker\'s look is not the minute-old one, then the new one: ' + JSON.stringify(cw && cw.name) + ' then ' + JSON.stringify(fw && fw.name));
-  await work(db, V, 0, 'artisan', 'fuel_bones');   // the Great Hearth's fuel run: the one hosted town work the bench cut keeps
+  /* the Great Hearth's fuel run: it retired with the old Inner Flame skill (1162-1166) and the hosting machinery is inert until its own
+     retirement, so its catalogue rows and the Hearth's host are the fixture's (tests/_fuel-runs.mjs, planted above) */
+  await work(db, V, 0, 'artisan', 'fuel_bones');
   const moved = await view(db, V, 0, W.x, W.y);      // its own pending change first: `me` is its new stand at once
   const cook = await one(db, "select public.hr_town_station_for('town_common', 'artisan', 'fuel_bones')");
   const vb = await standOf(db, V, 0);
@@ -227,28 +231,30 @@ async function rules(db) {
     fail('TS-2 hr_town_go: counter ' + JSON.stringify(go && go.me) + ', back ' + JSON.stringify(back && back.me) + ', a work station ' + JSON.stringify(refused));
   // TS-3 OUT AND BACK (a parked hero: U(1) slot 1, idle, kept alive by hr_town_here)
   const P = U(1);
-  const here = await as(db, P, "select public.hr_town_here(1, 'town_common')");
-  if (!here || !here.me || here.me.station !== idle) fail('TS-3 a parked idle hero is not on the idle station: ' + JSON.stringify(here));
+  const here = await as(db, P, "select public.hr_town_here(array[1], 'town_common')");
+  if (!here || !here.me || !here.me['1'] || here.me['1'].station !== idle) fail('TS-3 a parked idle hero is not on the idle station: ' + JSON.stringify(here));
   const c1 = await view(db, V, 0, I.x, I.y);          // the viewer looks at the square, where the parked hero stands
   const inst = await one(db, 'select gen_random_uuid()');
   await db.query("insert into public.hunt_instances (id, hunt_id, settled_to, next_swing_at) values ($1, 'mill_cellar', now(), now())", [inst]);
   await db.query("insert into public.hunt_sessions (id, user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id) values (gen_random_uuid(), $1, 1, 'mill_cellar', now(), now(), now(), now(), $2)", [P, inst]);
   await db.query("select public.hr_hunt_point($1, 1, 'mill_cellar')", [P]);
-  const refusedHere = await as(db, P, "select public.hr_town_here(1, 'town_common')");
-  if (!refusedHere || refusedHere.error !== 'hunting') fail('TS-3 a hunting hero was answered present: ' + JSON.stringify(refusedHere));
+  /* the account's one keepalive (1183-presence-batch.sql): the hunter is refused alone, its idle other hero stands */
+  const refusedHere = await as(db, P, "select public.hr_town_here(array[0, 1], 'town_common')");
+  if (!refusedHere || refusedHere.ok !== true || !refusedHere.refused || refusedHere.refused['1'] !== 'hunting' || refusedHere.me['1'] !== undefined || !refusedHere.me['0'])
+    fail('TS-3 a hunting hero was answered present, or refused its account\'s other hero: ' + JSON.stringify(refusedHere));
   await view(db, V, 0, I.x, I.y, c1.cursor, I.x, I.y);   // applies the hunt-start note after its read
   const c2 = await view(db, V, 0, I.x, I.y, c1.cursor, I.x, I.y);
   if (!c2 || c2.full !== false || !(c2.gone || []).some((g) => g.id === P && g.slot === 1)) fail('TS-3 the hunter is not gone from a delta read: ' + JSON.stringify(c2).slice(0, 300));
   await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where user_id = $1 and slot = 1 and ended_at is null", [P]);
   await db.query('select public.hr_hunt_point($1, 1, null)', [P]);
-  const home = await as(db, P, "select public.hr_town_here(1, 'town_common')");
+  const home = await as(db, P, "select public.hr_town_here(array[1], 'town_common')");
   const arrive = await one(db, "select public.hr_town_station_for('town_common', 'combat', 'mill_cellar')");
-  if (!home || !home.me || home.me.station !== arrive) fail('TS-3 back from its hunt the hero is not on the arrival (' + arrive + '): ' + JSON.stringify(home));
+  if (!home || !home.me || !home.me['1'] || home.me['1'].station !== arrive) fail('TS-3 back from its hunt the hero is not on the arrival (' + arrive + '): ' + JSON.stringify(home));
   const c3 = await view(db, V, 0, A.x, A.y, c2.cursor, I.x, I.y);   // ...then pans to the gate
   if (!(c3.walkers || []).some((w) => w.id === P && w.slot === 1)) fail('TS-3 the hero back from its hunt is not in the next delta: ' + JSON.stringify(c3).slice(0, 300));
   await new Promise((r) => setTimeout(r, 6000));      // past the commit slack: nothing changed since c3
-  for (let i = 1; i <= 5; i++) await as(db, U(i), "select public.hr_town_here(0, 'town_common')");   // keepalives move nothing
-  await as(db, P, "select public.hr_town_here(1, 'town_common')");
+  for (let i = 1; i <= 5; i++) await as(db, U(i), "select public.hr_town_here(array[0], 'town_common')");   // keepalives move nothing
+  await as(db, P, "select public.hr_town_here(array[1], 'town_common')");
   /* a cursor re-reads what changed in the 5 s slack before it (commit order), so the read after the next one is the empty one */
   const c4 = await view(db, V, 0, A.x, A.y, c3.cursor, A.x, A.y);
   const c5 = await view(db, V, 0, A.x, A.y, c4.cursor, A.x, A.y);
@@ -266,7 +272,7 @@ async function load(db) {
   const N = 120;
   await people(db, N, [0, 1]);
   const t0 = Date.now();
-  for (let i = 1; i <= N; i++) for (const slot of [0, 1]) await as(db, U(i), "select public.hr_town_here($1, 'zz_load')", [slot]);
+  for (let i = 1; i <= N; i++) for (const slot of [0, 1]) await as(db, U(i), "select public.hr_town_here(array[$1::int], 'zz_load')", [slot]);
   const placeMs = (Date.now() - t0) / (2 * N);
   const bodies = await one(db, "select count(*)::int from public.town_bodies where map_id = 'zz_load' and station_id is not null");
   const insts = await one(db, "select count(distinct inst)::int from public.town_bodies where map_id = 'zz_load' and station_id is not null");
@@ -312,9 +318,9 @@ const MUTANTS = [
 /* ...and in the next generated catalogue (TS-4): [name, file, from, to]. A regenerated catalogue keeps these lines
    (tools/gen-town-stations.mjs writes them); a new OUT_FILE moves the file named here (the harness refuses a mismatch). */
 const NEXT_MUTANTS = [
-  ['a released worker is not noted again', 'supabase/migrations/1086-bench-cut-town-stations.generated.sql',
+  ['a released worker is not noted again', 'supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql',
     "       where ps.active_kind in ('gather', 'artisan', 'training')", "       where false and ps.active_kind in ('gather', 'artisan', 'training')"],
-  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1086-bench-cut-town-stations.generated.sql',
+  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql',
     '       where b.station_id is not null\n         and not exists', '       where false and b.station_id is not null\n         and not exists'],
 ];
 /* every mutant as [name, migration file, from, to] */

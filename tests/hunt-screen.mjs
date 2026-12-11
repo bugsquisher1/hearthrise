@@ -92,9 +92,9 @@
 //         back: cleared on the answer, the reason on a refusal, a plain line on the timeout
 //   HS-20 every struck or waiting slot says why (glyph + the tooltip's first line), one slot a reason
 //   HS-26 A DOCKED WINDOW NEVER COVERS THE ANALYZER (r11), at 1920x1080, 1440x900 and 922x423:
-//         with Gathering and crafting docked, then the Character window, the analyzer's box crosses
-//         no docked window; where the row has room right of the fight (1920 with Gathering) it moves
-//         beside the dock instead of hiding; docking never moves the camera on a desktop. The chat
+//         with the Shop docked, then Work (760, over the dock), then the Character window, the analyzer's box
+//         crosses no docked window; where the row has room right of the fight (1920 with the 480 Shop) it
+//         moves beside the dock instead of hiding; hidden, it is back the moment the windows close; docking never moves the camera on a desktop. The chat
 //         is no docked window (Tyler 10-22: home bottom-left): on a desktop it opens in the World's
 //         left half, low, and never over the action bar
 //   HS-22 THE PHONE BAR (922x423; the height also at 844x390 and 667x375), in a hunt and in town: at most 100 px tall, the alerts dock
@@ -124,6 +124,9 @@
 //         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
 //   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, In progress, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
+//   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
+//         its Session sections and the party's DPS and HPS start folded, a press is kept in the residue (hudFolds) and holds over a
+//         reload; a seat's health bar leads its row; no text on either panel under 12 px
 //   HS-31 ITS ANALYZER shows the trained skill's level, its XP an hour, the fee and the gold paid (the server's training section and
 //         skill_levels), and none of the hunt's rows (it read "Monsters killed 0, Level XP 0, Gold 0")
 //
@@ -153,6 +156,7 @@ import { scopeMutants, gateScope, planShards, checkShards } from '../tools/lib/m
 import { judge, report, exitOf, cleanControl, guardLines } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 /* Level totals on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const { charXpForLevel, skillXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 /* The Risk picker's words, never typed: HS-14 reads them from the text table (src/data/text/hunts.js). */
@@ -308,6 +312,8 @@ async function stub(page, s) {
     const name = url.split('?')[0].split('/').pop();
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => s.next())({ p_slot: slot })));
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') {
       if (s.holdAccrue) await hold(page, r, s, 'accrue');
@@ -332,10 +338,11 @@ async function stub(page, s) {
       return json(s.kindReply.ok ? Object.assign({ hunt: body.p_hunt, kind: body.p_kind }, s.kindReply) : s.kindReply);
     }
     if (name === 'hr_hunt_leave' && s.onLeave) { await sleep(400); const out = s.onLeave(); await json(out); s.leaveAnswered = true; return undefined; }
-    /* `keepResidue`: the server keeps what hr_put_client_state sends and hands it back in every envelope (as hr_state_of does). */
+    /* `keepResidue`: the server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
     /* `residueLate`: the server has not stored the put yet when the next re-read is built (s.lateResidue holds it until the test lands it). */
-    if (name === 'hr_put_client_state' && s.keepResidue && s.residueLate) s.lateResidue = Object.assign({}, s.lateResidue, body.p_patch);
-    else if (name === 'hr_put_client_state' && s.keepResidue) s.env.client_state = Object.assign({}, s.env.client_state, body.p_patch);
+    const patch = name === 'hr_put_client_states' ? Object.assign({}, ...Object.values(body.p_puts || {})) : null;
+    if (patch && s.keepResidue && s.residueLate) s.lateResidue = Object.assign({}, s.lateResidue, patch);
+    else if (patch && s.keepResidue) s.env.client_state = Object.assign({}, s.env.client_state, patch);
     return json({ ok: true });
   });
 }
@@ -374,6 +381,10 @@ async function pushEnvelope(page, s) {
 }
 
 const FLOAT_IDS = ['dealt', 'taken', 'heal', 'xp', 'miss', 'supply', 'loot', 'ability', 'bleed_badge'];
+/* Every secondary HUD row open (residue hudFolds, src/shell/hud-folds.js): the rules that read the analyzer's Session rows open them
+   as a player would, since they start folded under the hero line (HS-33). */
+const OPEN_FOLDS = Object.freeze({ 'an.totals': true, 'an.rates': true, 'an.supplies': true, 'an.loot': true, 'pp.stats': true });
+
 const NODES = `({ row: document.querySelector('.hp-m[data-key="0"]'), kills: document.querySelector('[data-sec="totals"] dd[data-stat="kills"]'),
   slot: document.querySelector('.hb-slot[data-slot="3"]'), hp: document.querySelector('.hb-read-v[data-v="hp"]') })`;
 
@@ -474,7 +485,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     }
 
     if (run('HS-1', 'HS-2', 'HS-4', 'HS-6', 'HS-18', 'HS-17')) { // HS-1, HS-2, HS-4 numbers, HS-6
-      const { ctx, page, errors, s, up } = await open();
+      const { ctx, page, errors, s, up } = await open({ prep: (s) => { s.env.client_state = { hudFolds: OPEN_FOLDS }; } });
       if (!up) fails.push('HS-1 the hunt panels did not mount for the fixture character' + (errors.length ? ' (' + errors.slice(0, 3).join(' | ') + ')' : ''));
       else {
         await page.evaluate((src) => { window.__nodes = (0, eval)(src); }, NODES);
@@ -555,14 +566,16 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* the icons this rule draws finish loading while they stand: a fetch the browser still held back (an image is a delayable request) landed
            inside HS-17's five repaints on a loaded runner (run 47304155447, in-page-8: cooked_shrimp and salted_shrimp, this rule's icons) */
         const iconsIn = () => wait(page, () => Array.from(document.images).every((i) => i.complete), null);
-        s.env.hunt = Object.assign({}, s.env.hunt, { session: { bag: [{ item: 'cooked_shrimp', left: 20, loaded: 20, essential: true }, { item: 'chalked_fire_rune', left: 50, loaded: 50, essential: true }] } });
+        /* the fixture's bar names Cooked Trout: the socket counts the food a slot names (fast-forward playtest 2026-12-06: "Food ×400" over
+           400 Cooked Shark no slot named while the hunt bought store Lobster) */
+        s.env.hunt = Object.assign({}, s.env.hunt, { session: { bag: [{ item: 'cooked_trout', left: 20, loaded: 20, essential: true }, { item: 'chalked_fire_rune', left: 50, loaded: 50, essential: true }] } });
         await pushEnvelope(page, s);
         await iconsIn();
         const f1 = await foodK();
         s.env.hunt.session.bag[0].left = 17;
         await pushEnvelope(page, s);
         const f2 = await foodK();
-        if (f1 !== 'Food ×20' || f2 !== 'Food ×17') fails.push('HS-18 the food socket reads ' + JSON.stringify([f1, f2]) + ' while the hunt bag held 20 then 17 Cooked Shrimp');
+        if (f1 !== 'Food ×20' || f2 !== 'Food ×17') fails.push('HS-18 the food socket reads ' + JSON.stringify([f1, f2]) + ' while the hunt bag held 20 then 17 Cooked Trout');
         /* Out of own food with a store food on the bar it says so and names the price (blind playtest 2026-10-31: "Food ×0" while the hero ate store shrimp). */
         s.env.hunt.session.bag = [];
         const barWas = s.env.hunt_settings.slots;
@@ -571,6 +584,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await iconsIn();
         const f3 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
         if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in hunt bag · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
+        /* own food no slot names is not counted and is said: the bar buys the store's past it */
+        s.env.hunt.session.bag = [{ item: 'cooked_shark', left: 400, loaded: 400, essential: true }];
+        await pushEnvelope(page, s);
+        await iconsIn();
+        const f5 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
+        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'Cooked Shark ×400 in hunt bag, not on the bar · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
+        s.env.hunt.session.bag = [];
         s.env.hunt_settings.slots = [];
         await pushEnvelope(page, s);
         const f4 = await foodK();
@@ -876,7 +896,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     }
 
     if (run('HS-4', 'HS-5')) { // HS-4 no section / free character; HS-5 badge defaults
-      const { ctx, page, s, up } = await open();
+      const { ctx, page, s, up } = await open({ prep: (sv) => { sv.env.client_state = { hudFolds: OPEN_FOLDS }; } });
       if (up) {
         delete s.env.hunt_analyzer;
         await pushEnvelope(page, s);
@@ -1263,7 +1283,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const tag = vp.width + 'x' + vp.height, narrow = vp.width < 1280;
       const { ctx, page, up } = await open({ viewport: vp, heroes: 1, prep: (sv) => {
         sv.env.party = Object.assign({}, sv.env.party, { members: [sv.env.party.members[0]] });
-        sv.env.tally = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: sv.env.hunt.hunt_id, monster: 'rat', kills: 4, target: 120, keep: false, done: false }],
+        /* two held: ONE task on this ground is the hunt bar's line and the Tally stands quiet (tally-hud.js tallyInBar, lane/first-minute) */
+        sv.env.tally = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: sv.env.hunt.hunt_id, monster: 'rat', kills: 4, target: 120, keep: false, done: false },
+          { place: 2, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 0, target: 45, keep: false, done: false }],
           paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [] };
       } });
       if (up) {
@@ -1333,7 +1355,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await page.keyboard.press('Escape');
           await wait(page, () => !document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'));
         }
-        for (const [key, id] of [['g', 'skills-trade'], ['c', 'character']]) {
+        /* (the 1920 "moves beside" case was Gathering, 440 wide; the Work board is 760 and lies over the dock, so no row beside it clears the
+           fight at 1920 and the analyzer rightly waits hidden: the Shop, 480, is the narrow docked window that leaves the room) */
+        for (const [key, id] of [['v', 'shop'], ['g', 'skills-trade'], ['c', 'character']]) {
           await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
           await page.keyboard.press(key);
           await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]:not(.is-entering)'), id);
@@ -1342,9 +1366,15 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           for (const end = Date.now() + LOAD_MS; ;) { r = await cover(); if ((r.n && !r.hits.length) || Date.now() > end) break; await sleep(100); }
           if (!r.n) fails.push('HS-26 at ' + tag + ' no window docked after ' + key);
           if (r.hits.length) fails.push('HS-26 at ' + tag + ' the docked ' + r.hits.join(', ') + ' covers the analyzer');
-          if (vp.width >= 1920 && id === 'skills-trade' && !r.shown) fails.push('HS-26 at ' + tag + ' the analyzer hid with Gathering docked instead of moving beside it');
+          if (vp.width >= 1920 && id === 'shop' && !r.shown) fails.push('HS-26 at ' + tag + ' the analyzer hid with the Shop docked instead of moving beside it');
           if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-docked-' + id + '.png') });
         }
+        /* ...and a hidden analyzer waits only while the dock is wide: every window closed, it is drawn again */
+        for (let k = 0; k < 4; k++) { await page.evaluate(() => { const c = document.querySelector('.hs-win:not(.is-leaving):not(.is-floating):not(.is-modal) .hs-close'); if (c) c.click(); }); await sleep(250); }
+        let back;
+        for (const end = Date.now() + LOAD_MS; ;) { back = await cover(); if ((!back.n && back.shown) || Date.now() > end) break; await sleep(100); }
+        if (back.n) fails.push('HS-26 at ' + tag + ' CONTROL: Escape left ' + back.n + ' window(s) docked');
+        else if (!back.shown) fails.push('HS-26 at ' + tag + ' the analyzer stays hidden with every window closed');
         const insets = await page.evaluate(() => window.__insets);
         /* Desktop only: the phone sheet hides the top bar's ground name (hunt.css), which moved the inset before r11 too. */
         if (!phone && insets.length) fails.push('HS-26 at ' + tag + ' docking a window moved the camera inset: ' + insets.slice(0, 2).join(' -> '));
@@ -1716,8 +1746,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* THE CROSSED RE-READ, forced (it was a 1-in-N flake, 2026-10-22): the put has gone (nothing is pending in
            the page) but the server has not stored it, so the next re-read's client_state has no card. The card
            must stay; then the server lands the put and echoes it, and it still stays. */
-        for (let i = 0; i < 100 && !s.sent('hr_put_client_state').some((c) => Array.isArray(c.body.p_patch.huntSummaries)); i++) await sleep(50);
-        const putGone = s.sent('hr_put_client_state').some((c) => Array.isArray(c.body.p_patch.huntSummaries));
+        const carries = (c) => Object.values(c.body.p_puts || {}).some((p) => Array.isArray(p.huntSummaries));
+        for (let i = 0; i < 100 && !s.sent('hr_put_client_states').some(carries); i++) await sleep(50);
+        const putGone = s.sent('hr_put_client_states').some(carries);
         await pushEnvelope(page, s);
         const crossed = await page.evaluate(() => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-card.is-on'));
         s.residueLate = false;
@@ -1748,11 +1779,53 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await ctx.close();
     }
 
+    if (run('HS-33')) { // HS-33 ONE HERO LINE A PANEL, SECONDARY ROWS FOLDED AND REMEMBERED (Tyler 2026-12-06)
+      const { ctx, page, s, up } = await open({ prep: (sc) => { sc.keepResidue = true; sc.env.client_state = { hudLayout: { desktop: { analyzer: { folded: false } } } }; } });
+      if (!up) fails.push('HS-33 the screen did not mount');
+      else {
+        await wait(page, () => /\d/.test((document.querySelector('.ha-hero [data-hero="xp"]') || {}).textContent || ''), null, 4000);
+        const look = () => page.evaluate(() => {
+          const q = (sel) => document.querySelector(sel), px = (el) => (el ? parseFloat(getComputedStyle(el).fontSize) : 0);
+          const shown = (el) => !!el && el.getClientRects().length > 0;
+          const folded = Object.fromEntries(['totals', 'rates', 'supplies', 'loot'].map((id) => [id, q('[data-sec="' + id + '"]').classList.contains('is-folded') && !shown(q('[data-sec="' + id + '"] .ha-sec-body'))]));
+          /* text under 12 px anywhere on the two panels (ART_DIRECTION: the floor) */
+          const small = Array.from(document.querySelectorAll('.ha-analyzer *, .hp-party *')).filter((e) => shown(e) && e.childNodes.length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) && px(e) < 12).map((e) => e.className + ':' + px(e));
+          return { xp: q('[data-hero="xp"]').textContent, profit: q('[data-hero="profit"]').textContent, label: q('[data-hero-label]').textContent,
+            rateXp: q('[data-sec="rates"] [data-stat="perHour.levelXp"]').textContent, rateProfit: q('[data-sec="rates"] [data-stat="perHour.balance"]').textContent,
+            heroPx: px(q('[data-hero="xp"]')), rowPx: px(q('.ha-stats dt')), heroTop: q('.ha-hero').getBoundingClientRect().top, tabsTop: q('.ha-tabs').getBoundingClientRect().top,
+            folded, stats: shown(q('.hp-stats')), hpBar: q('.hp-m .hh-gauge.is-hp').getBoundingClientRect().height, hpPx: px(q('.hp-m .hh-gauge.is-hp .hh-gauge-text')), statePx: px(q('.hp-state')), small };
+        });
+        const a = await look();
+        /* the hero line is the server's own rates (the rows under it say the same figures), large, above the tabs */
+        if (!/\d/.test(a.xp) || a.xp !== a.rateXp || a.profit !== a.rateProfit || a.label !== 'Profit/h') fails.push('HS-33 the hero line is not the server\'s XP and profit an hour (the fixture is premium): ' + JSON.stringify(a));
+        if (!(a.heroPx >= 1.4 * a.rowPx) || !(a.heroTop < a.tabsTop)) fails.push('HS-33 the hero line does not lead the analyzer (its size ' + a.heroPx + ' px over the rows\' ' + a.rowPx + ', above the tabs: ' + (a.heroTop < a.tabsTop) + ')');
+        if (Object.values(a.folded).some((f) => !f)) fails.push('HS-33 the Session sections do not start folded: ' + JSON.stringify(a.folded));
+        if (a.stats) fails.push('HS-33 the Party panel\'s DPS and HPS show before they were asked for');
+        if (!(a.hpBar >= 20) || !(a.hpPx > a.statePx)) fails.push('HS-33 a seat\'s health bar does not lead its row: ' + a.hpBar + ' px tall, its number ' + a.hpPx + ' px beside the state\'s ' + a.statePx);
+        if (a.small.length) fails.push('HS-33 text under 12 px: ' + a.small.slice(0, 4).join(', '));
+        /* a press opens Per hour and is kept: one residue put, and the same fold after a reload */
+        await page.click('[data-sec="rates"] .ha-fold');
+        await page.click('.hp-party [data-hs-act="expand"]');
+        const folds = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).hudFolds;   // one put an account (residue-put.js)
+        for (let i = 0; i < 60 && !s.sent('hr_put_client_states').some((c) => folds(c) && folds(c)['pp.stats'] === true); i++) await sleep(50);
+        const put = s.sent('hr_put_client_states').map(folds).filter(Boolean).pop();
+        if (!put || put['an.rates'] !== true || put['pp.stats'] !== true) fails.push('HS-33 the folds pressed were not kept in the residue: ' + JSON.stringify(put));
+        await page.reload({ waitUntil: BOOTED });
+        if (!(await signInAndPlay(page, ''))) fails.push('HS-33 the screen did not mount after a reload');
+        else {
+          await wait(page, () => /\d/.test((document.querySelector('.ha-hero [data-hero="xp"]') || {}).textContent || ''), null, 4000);
+          const b = await look();
+          if (b.folded.rates || !b.folded.totals || !b.stats) fails.push('HS-33 after a reload the folds are not the player\'s: ' + JSON.stringify({ folded: b.folded, stats: b.stats }));
+        }
+      }
+      await ctx.close();
+    }
+
     if (run('HS-32')) { // HS-32 SUMMARY IN A HUNT IS THE HUNT ON NOW; THE ANALYZER ENDS ON A WHOLE ROW (UI audit 2026-11-18)
       /* a hero with an earlier hunt stored (Wickstead), hunting the Cellar; the analyzer opened (it starts folded below the fold width) */
       const OLD = { id: 'old-1', hunt: 'wickstead', at: Date.parse('2026-10-18T09:00:00Z'), reason: 'stamina', kills: 9, xp: 90, gold: 12, ms: 3600000, loot: [], supplies: [], preset: 1, bag: [], deaths: [] };
       for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 640 }]) {
-        const { ctx, page, up } = await open({ viewport: vp, prep: (s) => { s.env.client_state = { huntSummaries: [OLD], hudLayout: { desktop: { analyzer: { folded: false }, tally: { folded: false } } } }; } });
+        const { ctx, page, up } = await open({ viewport: vp, prep: (s) => { s.env.client_state = { huntSummaries: [OLD], hudFolds: OPEN_FOLDS, hudLayout: { desktop: { analyzer: { folded: false }, tally: { folded: false } } } }; } });
         const at = vp.width + 'x' + vp.height;
         if (!up) { fails.push('HS-32 the ' + at + ' screen did not mount'); await ctx.close(); continue; }
         await wait(page, () => document.querySelector('.ha-analyzer [data-stat="kills"]') && document.querySelector('.ha-analyzer [data-stat="kills"]').textContent !== '');
@@ -1889,8 +1962,21 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             + JSON.stringify(await page.evaluate(() => [document.querySelector('.ca-weapon').textContent, document.querySelector('.ca-req').textContent])));
         }
       }
+      /* The rune section is the PICK's supply: a rune spell picked shows it, and a hovered shot under that slot never does (Tyler
+         2026-12-06: Iron Bolts read "Use carried runes, No Water runes"). */
+      if (await page.$('.ca-run[data-run="spells"] .ca-row[data-id="flame_strike"]')) {
+        await page.click('.ca-run[data-run="spells"] .ca-row[data-id="flame_strike"]');
+        const onPick = await wait(page, () => !!document.querySelector('.ca-runes.is-on'), null, 3000);
+        await page.click('.ca-tab[data-tab="ammo"]');
+        await wait(page, () => document.querySelectorAll('.ca-runs .ca-row').length > 0, null, 3000);
+        const shot = await page.$eval('.ca-runs .ca-row', (b) => b.getAttribute('data-id'));
+        await page.hover('.ca-runs .ca-row[data-id="' + shot + '"]');
+        const offHover = await wait(page, (id) => (document.querySelector('.ca-d-name') || {}).textContent && !document.querySelector('.ca-runes.is-on')
+          && document.querySelector('.ca-row:hover') && document.querySelector('.ca-row:hover').getAttribute('data-id') === id, shot, 3000);
+        if (!onPick || !offHover) fails.push('HS-8 the rune section is not the pick\'s alone (on for a picked rune spell ' + onPick + ', off over ' + shot + ' ' + offHover + ')');
+      } else fails.push('HS-8 Flame Strike is not on the Spells list to pick');
       await page.click('.ca-tab[data-tab="food"]');
-      const food = await page.$$eval('.ca-run[data-run="food"] .ca-list .ca-row', (n) => n.map((b) => ({ id: b.getAttribute('data-id'),
+      const food =await page.$$eval('.ca-run[data-run="food"] .ca-list .ca-row', (n) => n.map((b) => ({ id: b.getAttribute('data-id'),
         cells: Array.from(b.querySelectorAll('.ca-c')).map((c) => c.textContent) })));
       const heals = FIXTURE.hunt_settings.store.filter((r) => r.kind === 'heal');
       const priced = food.filter((r) => r.cells[2] !== '—');
@@ -1912,6 +1998,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
       if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gold a use', '2.5× the gold per HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
+      /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
+      const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;
+        const pin = document.querySelector('.ca-pinned.is-on').getBoundingClientRect(), h = document.querySelector('.ca-run .ca-head').getBoundingClientRect();
+        const bg = getComputedStyle(document.querySelector('.ca-run .ca-head')).backgroundColor;
+        return { pin: Math.round(pin.bottom), head: Math.round(h.top), top: w.scrollTop, bg }; });
+      if (!stick.top || stick.head < stick.pin - 1 || !/^rgb\(/.test(stick.bg)) fails.push('HS-8 scrolled, the list\'s heads hide behind the pinned pick: ' + JSON.stringify(stick));
+      await page.evaluate(() => { document.querySelector('.ca-well').scrollTop = 0; });
       /* A food slot starts at HP below 50% (Eat at is gone); the player moves it to 60. */
       if ((await page.$$eval('.ca-cond.is-on', (n) => n.length)) !== 1) fails.push('HS-8 a new food slot does not start with its HP condition');
       await page.fill('.ca-cond[data-cond="0"] [data-f="value"]', '60');
@@ -2132,6 +2225,16 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 const MUTANTS = [
   /* The mutants planted in modules with no DOM are proven in Node (tests/hunt-screen-pure.mjs): a new one goes there, by the rule
      id that catches it here. These need the page: the widgets, the windows, the stylesheets, the layout data and the clocks. */
+  /* Tyler 2026-12-06 (HS-8): Configure action's heads hide behind the pinned pick; a hovered shot shows the slot's rune section */
+  ['Configure\'s heads stick behind the pinned pick again (HS-8)', 'src/styles/hunt.css', '.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }\n', ''],
+  ['Configure\'s heads go see-through again, rows read through them (HS-8)', 'src/styles/hunt.css', 'min-height: 28px; background: var(--bg-1);', 'min-height: 28px; background: var(--surf-sunken);'],
+  ['a hovered row shows the pick\'s rune section again (HS-8)', 'src/shell/windows/configure-action.js', 'patchRunes(root, showsPick ? d : { action: {} }, {', 'patchRunes(root, d, {'],
+  /* Tyler 2026-12-06 (HS-33): one hero line a panel, the secondary rows folded and the pick kept */
+  ['the analyzer\'s Per hour starts open again (HS-33)', 'src/shell/hud-folds.js', "  'an.rates': false,", "  'an.rates': true,"],
+  ['the hero line is set at the rows\' size (HS-33)', 'src/styles/hunt.css', '.ha-big b { font-size: var(--t-num);', '.ha-big b { font-size: var(--t-micro);'],
+  ['a fold press is not kept (HS-33)', 'src/shell/hud-folds.js', "  if (cs && typeof cs.setResidue === 'function') cs.setResidue('hudFolds', next);\n", ''],
+  ['the fold residue is not allowlisted (HS-33)', 'src/session/residue.js', '  hudFolds: sanitizeHudFolds,', ''],
+  ['a seat\'s health bar is the small gauge again (HS-33)', 'src/styles/hunt.css', '.hp-main > .hh-gauge { height: 22px; }', '.hp-main > .hh-gauge { height: 18px; }'],
   /* UI audit 2026-11-18 (HS-32): Summary in a hunt is the hunt on now; the analyzer's list ends on a whole row */
   ['Summary in a hunt shows the hunt before again (HS-32)', 'src/shell/windows/hunt-summary.js', 'const list = [...(now ? [now] : []), ...sanitizeSummaries(summariesOf(cs))];', 'const list = sanitizeSummaries(summariesOf(cs));'],
   ['the analyzer\'s list ends mid-row again (HS-32)', 'src/shell/widgets/analyzer.js', "  if (cut < foot) box.style.maxHeight = Math.max(0, Math.floor(cut - top)) + 'px';", ''],
@@ -2143,13 +2246,15 @@ const MUTANTS = [
   /* playtest v0.2.127: the Effects door opens Settings, but not on Effects (HS-12) */
   ['the Effects door opens Settings on its first page (HS-12)', 'src/shell/windows/settings.js', "if (want && SETTING_CATEGORIES.some((c) => c.id === want))", 'if (false)'],
   ['the shell rebuilds a component on every paint', 'src/shell/shell.js', 'if (render.patch) render.patch(el, ctx);', 'if (render.patch) { el.innerHTML = render(ctx); render.patch(el, ctx); }'],
-  ['keyed rows rebuild every row', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
+  ['keyed rows rebuild every row (HS-2: a new envelope patches the party row it drew)', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
   ['a setting shows before the server confirms', 'src/shell/widgets/settings-intent.js', [["  attr(root, 'data-pending', true);\n", "  attr(root, 'data-pending', true);\n  root.__want = el;\n"],
     ["else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));", "else if (key === 'stance') attr(el, 'aria-pressed', String(pending ? root.__want === el : v === el.getAttribute('data-val')));"]]],
   ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null);", "prop(el, 'disabled', v === null);"],
   /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
   ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
-    ['  const food = foodOf(carriedNow(cs));', '  const food = foodOf(bagOf(cs));']]],
+    ['  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],
+  /* the fast-forward playtest 2026-12-06 (HS-18): 400 Cooked Shark no slot named read "Food ×400" */
+  ['the hub counts food no bar slot names (HS-18)', 'src/shell/widgets/vitals-hub.js', '  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);', '  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), null);'],
   ['the analyzer ignores the premium gate', 'src/shell/widgets/analyzer.js', 'const premium = isPremium(ctx.character);', 'const premium = true;'],
   ['a null per_hour shows dashes, not "Per hour after 10 min."', 'src/shell/widgets/analyzer.js', "prop(sec.querySelector('.ha-later'), 'hidden', v.rated);", "prop(sec.querySelector('.ha-later'), 'hidden', true);"],
   ['Configure action never warns a heal slot', 'src/shell/windows/configure-action.js', "healWarning(d, set, blow, vitalsOf(cs).hpMax)", "''"],
@@ -2213,7 +2318,7 @@ const MUTANTS = [
   ['the ember stands still', 'src/shell/widgets/action-bar.js', "style.height = (Math.round((1 - left / r.cdMs) * 1000) / 10) + '%';", "style.height = '50%';"],
   ['a slot that comes back builds a new icon', 'src/render/paint.js', '  const el = k ? (m.get(k) || build()) : null;', '  const el = k ? build() : null;'],
   ['a loot line that comes back is built again', 'src/shell/widgets/analyzer.js', '    keep: true,\n', ''],
-  ['an atlas is decoded once per caller', 'src/world/atlas.js', 'return heldImage(o.doc, urlOf(o, atlasPaths(set).image));', "return heldImage(o.doc, urlOf(o, atlasPaths(set).image) + '&n=' + Math.random());"],
+  ['an atlas is decoded once per caller', 'src/world/atlas.js', 'return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url));', "return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url + '&n=' + Math.random()));"],
   ['the phone bar keeps the whole panel (HS-22)', 'src/styles/hunt.css', '  .hb-pl-more { position: fixed;', '  .hb-pl-more { display: contents; } .hb-xx { position: fixed;'],
   ['the desktop bar keeps the settings form open (HS-12)', 'src/styles/hunt.css', 'transform: translateY(8px); visibility: hidden;', 'transform: translateY(8px); visibility: visible;'],
   ['the phone hub keeps the big medal (HS-22)', 'src/styles/hunt.css', '  .hb-medal { width: 72px; height: 72px; align-self: center; }', '  .hb-medal { width: 88px; height: 88px; align-self: center; }'],

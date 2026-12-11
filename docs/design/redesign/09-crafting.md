@@ -1200,10 +1200,10 @@ A test belongs to the layer of the thing it proves. The replay guards with a gat
 
 | Price | Asks | Book |
 |---|---|---|
-| Fieldworth Farmstead | 10 Cooked Shrimp, 25 Copper Ore, **40 Normal Planks**, 4 Wolf Pelts | 695, 1,015 |
-| Stonecross Manor | 24 Iron Bars, 40 Iron Ore, **65 Oak Planks, 1 Road Carnelian**, 8 Silk Thread | 4,210, 3,710 |
-| Ironvale Keep | **1 Bear Claw**, 5 Bear Pelts, 20 Big Bones, 48 Iron Bars, 60 Oak Planks, **1 Seam Jasper**, 35 Steel Bars, **50 Willow Planks** | 12,225, 12,155 |
-| Hearthrise Castle | 10 Gatekeeper's Chains, 120 Iron Bars, 150 Oak Planks, **20 Rune Bars, 60 Yew Planks** | 35,100, 28,200 |
+| Farmstead | 10 Cooked Shrimp, 25 Copper Ore, **40 Normal Planks**, 4 Wolf Pelts | 695, 1,015 |
+| Manor | 24 Iron Bars, 40 Iron Ore, **65 Oak Planks, 1 Road Carnelian**, 8 Silk Thread | 4,210, 3,710 |
+| Keep | **1 Bear Claw**, 5 Bear Pelts, 20 Big Bones, 48 Iron Bars, 60 Oak Planks, **1 Seam Jasper**, 35 Steel Bars, **50 Willow Planks** | 12,225, 12,155 |
+| Castle | 10 Gatekeeper's Chains, 120 Iron Bars, 150 Oak Planks, **20 Rune Bars, 60 Yew Planks** | 35,100, 28,200 |
 | Kitchen 1, 2, 5 | **60 Bronze Bars, 50 Cooked Shrimp, 60 Normal Planks**; **50 Cooked Trout**, 100 Iron Bars, **60 Oak Planks**; **100 Cooked Lobster, 8 Rune Bars, 40 Yew Planks** | 4,000, 2,730; 6,450, 5,200; 16,200, 11,000 |
 | Forge 1, 2, 5 | **240 Bronze Bars, 60 Normal Planks**; 348 Iron Bars, **60 Oak Planks**; 160 Iron Bars, 20 Rake Tines, **30 Rune Bars** | 9,000, 7,080; 15,440, 12,240; unchanged |
 | Workshop 1, 2 | **20 Bronze Bars, 250 Normal Planks**; **160 Oak Planks** | 8,100, 5,000; 6,800, 4,800 |
@@ -1224,14 +1224,14 @@ The gold is each rung's hours of wage and none moved, so no sink changed size. T
 | 4 | Cook Shrimp | 10 Shrimp, the fee 113 a meal from 3,200 gold | `meal_b0`, 1 `shrimp` | Yes once lit |
 | 5 | Catch Shrimp | Nothing needed, band 0 | `fish_b0` | Yes once lit |
 | 6 | Chop Normal Logs, Mine Copper Ore | Nothing needed | `log_b0`, `ore_b0` | Yes once lit |
-| 7 | Buy the Hearthside Homestead | 20 Copper Ore and 30 Normal Logs from step 6 (or Tamsin's ore), 400 gold of the kit's 3,200 | `property.homestead`: 4.7 work-hours of one hero, inside one free day (8 h) | Yes once lit |
+| 7 | Buy the House | 20 Copper Ore and 30 Normal Logs from step 6 (or Tamsin's ore), 400 gold of the kit's 3,200 | `property.homestead`: 4.7 work-hours of one hero, inside one free day (8 h) | Yes once lit |
 | 8 | Saw Normal Planks, Smelt Bronze Bars | Logs and ore from step 6 | `shaft_b0`, `bar_b0` | Yes once lit |
 | 9 | Forge Bronze Arrowheads, Fletch Bronze Arrows | Bars and planks from step 8 | `arrowhead_b0`, `arrow_b0` | Yes once lit |
 | 10 | Grind Coarse Whetstones | Bars from step 8 | `honing_stone_b0`, 2 `bronze_bar` | Yes once lit |
 | 11 | Mine Rune Essence, Cut Blank Runes, Cut Chalked runes | Bones from step 0 | `rune_stone_b0`, `cut_stone_b0`, `rune_<family>_b0` | Yes once lit |
 | 12 | Press Turnip Juice | Turnips from step 3, or Pull Turnips | `drink_b0`, `grain_b0` | Yes once lit |
 | 13 | Hunt the Thicket at Level 5 | 0.6 hunted hours in | `hunts.js meadowbrook_thicket`: Wolf Pelts (Briarcoat Wolf, Old Grayjaw), Klappa's Klub (Gray Wolf Pup), the Graypelt Cloak (Gray Wolf) | Yes |
-| 14 | Save for the Fieldworth Farmstead | 25 Copper Ore and 40 Normal Planks (steps 6 and 8, 11.2 work-hours with the meals), 4 Wolf Pelts (step 13), 10 Cooked Shrimp (the kit or step 4), 25,000 gold (1.9 hours of wage at step 10) | `property.farmstead`: no record asked | Yes, its gold past the first day |
+| 14 | Save for the Farmstead | 25 Copper Ore and 40 Normal Planks (steps 6 and 8, 11.2 work-hours with the meals), 4 Wolf Pelts (step 13), 10 Cooked Shrimp (the kit or step 4), 25,000 gold (1.9 hours of wage at step 10) | `property.farmstead`: no record asked | Yes, its gold past the first day |
 | 15 | The first Kitchen, the Thicketwood Chest, then the Workshop and Forge | Bronze, shrimp and normal wood (steps 4 to 8): 30.5 work-hours for the Kitchen, about a planned free day of a company of four | `room.kitchen.1`, `thicketwood_chest`, `room.workshop.1`, `room.forge.1`: band 0 goods whole | Yes, its gold past the first day |
 
 No step needs a depth record, a bench or a good only the store makes. The walk found one thing more, ruled in call 5a: a crossbow Ranger's first paid arrow.
@@ -1419,7 +1419,7 @@ Every craft is a request the server answers. The client never names an output, a
 | **Trade state** | One row for the company and trade: XP as a Level and a share, and the Mastery flag. Masteries are counted on the server against `masteryCap` |
 | **Stacks** | Keyed by item kind, band and quality. A stack exists only in bands the account has touched, so storage grows with a company's own range and not with the world's |
 | **Storage** | Counted in stacks, not in units: an existing stack always grows, and only a new kind, band or quality needs room. Base room (`storageBase`) is sized by the Lab so a company working all its trades in its nearest three bands never fills it. The hall's storage rung adds room, and Crowns tabs add room for good (`10-premium.md` section 4). A full store refuses only a new stack, and the loot rule then lists or sells it. Nothing is ever deleted, and the return card says what happened |
-| **A job** | One row: the hero, the recipe, the count asked, the start time on the server's clock, and a seed. The intent is "start this recipe, this many, with this hero". Inputs are debited at the start. The result is one calculation at the end or at a stop: attempts from elapsed time, yield and quality from the seeded dice. Three writes a job, the closed form the cost study requires |
+| **A job** | One row: the hero, the recipe, the count asked, the start time on the server's clock, and a seed. The intent is "start this recipe, this many, with this hero". Inputs are debited at the start, from the hero's bag first, then the account's Storage. The result is one calculation at the end or at a stop: attempts from elapsed time, yield and quality from the seeded dice. Three writes a job, the closed form the cost study requires. The start's answer and the result say what was taken from each place (`took`), and the result what a stop or a yield handed back and where (`back`, always Storage: `1190-job-took-from.sql`), so the Work window says "Used 146 Raw Shrimp from Storage" |
 | **Stock rules** | Rows in the company plan. The server builds the job list from them. The client sends targets and price limits, never jobs it has decided were finished |
 | **Enhancement** | One request each for imbue, Temper, carry-over and salvage. Each names pieces the server already owns. The server checks ownership, reads the price from the catalogue, rolls anything that rolls, and writes the piece |
 | **The store** | Ask and bid are computed on the server from the catalogue value and the hero's own band. The bid's daily budget is a counter on the account |

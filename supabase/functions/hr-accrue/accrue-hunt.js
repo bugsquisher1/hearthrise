@@ -108,6 +108,13 @@ function fightOf(sim, unitId, call) {
   return { boss_pm: boss ? Math.floor((boss.hp * 1000) / boss.maxHp) : 0, fired };
 }
 
+/* A DISPLAY FAULT NEVER STOPS A SETTLE (2026-12-08: a party hunt froze 8 h on a tally throw). The analyzer and fight record are display
+   only; a throw leaves one out of this window, noted on `faults` (hunt-settle.js noteFaults). Every value the settle proposes is built
+   outside this guard, so a fault there still refuses the window. */
+function displayOnly(faults, key, part, build) {
+  try { return build(); } catch (e) { faults.push({ key, part, why: String((e && e.message) || e).slice(0, 160) }); return null; }
+}
+
 /**
  * ONE SETTLE OF ONE HUNT INSTANCE (spec §1.3). A solo hunt is a party of one.
  *
@@ -128,6 +135,8 @@ function fightOf(sim, unitId, call) {
  *        the highest floor its heroes cleared + 1); required on the Tower's ground (src/core/hunt/tower.js), never read elsewhere
  * @param inp.traitDrops  the Trait roll (hunt-settle.js traitDropsOf: { luckPm, pity, found }), only when the server's read says it is on;
  *        the engine pushes what it finds onto `found` and counts `pity` in place (src/core/trait-roll.js)
+ * @param inp.signatureDrops  the Signature roll (hunt-settle.js signatureDropsOf: { found }), only when the server's read says it is on;
+ *        the engine pushes what it finds onto `found` (src/core/signature-roll.js)
  * @param inp.flameDrops  the Inner Flame's note (hunt-settle.js flameDropsOf: { fuel, list, seq }), only when the server's read says the fire
  *        is lit; the engine pushes each Remains picked up onto `list` (src/core/hunt-rewards.js giveDrop)
  * @param inp.personalLoot  true when the instance rolls PERSONAL LOOT (hr_hunt_instance_read `personal_loot`, frozen on the instance when its
@@ -168,6 +177,9 @@ export function accrueHunt(inp) {
       /* THE TRAIT ROLL (hunt-settle.js traitDropsOf, only when the server's read says it is on; 1071-trait-pieces.sql): its found list and
          pity are the objects the caller reads back */
       ...(inp.traitDrops ? { traitDrops: inp.traitDrops } : {}),
+      /* THE SIGNATURE ROLL (hunt-settle.js signatureDropsOf, only when the server's read says it is on; 1157-signature-drops.sql): its found
+         list is the object the caller reads back */
+      ...(inp.signatureDrops ? { signatureDrops: inp.signatureDrops } : {}),
       /* THE INNER FLAME (hunt-settle.js flameDropsOf, only when the server's read says the fire is lit; 1074-inner-flame-luck.sql): the
          engine notes each Remains a hero picks up, and when, onto its list; the server walks the company's fire from it */
       ...(inp.flameDrops ? { flameDrops: inp.flameDrops } : {}),
@@ -180,20 +192,22 @@ export function accrueHunt(inp) {
       .map((s) => [sim.members[s.mi.key].unitIdEver, s.mi.seat])) } : null;
 
   const out = [];
+  const faults = [];
   for (const s of sides) {
     const summary = sim.members[s.mi.key];
     const hs = s.hs;
     if (hs.swingIndex === swingFrom.get(s.mi.key) && !hs.endedReason) continue;   // walked nothing: nothing to settle
-    out.push({ key: s.mi.key, user: s.mi.user, slot: s.mi.slot, ...memberDelta(s, summary, fromMs, toMs, tickMs),
-      analyzer: analyzerOf(sim, unitIds, summary.unitIdEver, s, ledger) });
-    if (inp.ground.call && Number.isInteger(summary.unitIdEver)) {
-      const row = out[out.length - 1];
-      row.analyzer = { ...(row.analyzer || {}), fight: fightOf(sim, summary.unitIdEver, BOSS_CALLS[inp.ground.call]) };
-    } else if (inp.ground.hall && Number.isInteger(summary.unitIdEver)) {
-      /* A KEYED HALL keeps the same record (src/core/hunt/boss-room.js: its boss is the room's one spawn), read by the same losing line. */
-      const room = roomOf(inp.ground);
-      const row = out[out.length - 1];
-      if (room) row.analyzer = { ...(row.analyzer || {}), fight: fightOf(sim, summary.unitIdEver, room) };
+    const unit = summary.unitIdEver;
+    const row = { key: s.mi.key, user: s.mi.user, slot: s.mi.slot, ...memberDelta(s, summary, fromMs, toMs, tickMs),
+      analyzer: displayOnly(faults, s.mi.key, 'analyzer', () => analyzerOf(sim, unitIds, unit, s, ledger)) };
+    out.push(row);
+    /* A CALLED ROOM or A KEYED HALL (boss-room.js: its boss is the room's one spawn) keeps the record the losing line reads. */
+    if ((inp.ground.call || inp.ground.hall) && Number.isInteger(unit)) {
+      const fight = displayOnly(faults, s.mi.key, 'fight', () => {
+        const room = inp.ground.call ? BOSS_CALLS[inp.ground.call] : roomOf(inp.ground);
+        return inp.ground.call || room ? fightOf(sim, unit, room) : null;
+      });
+      if (fight) row.analyzer = { ...(row.analyzer || {}), fight };
     }
   }
   if (!out.length) return { accrued: false, reason: SKIP.NOTHING };
@@ -211,6 +225,7 @@ export function accrueHunt(inp) {
     tickMs,
     track: sim.track, events: sim.events, units: sim.units,
     members: out,
+    ...(faults.length ? { faults } : {}),
   };
 }
 

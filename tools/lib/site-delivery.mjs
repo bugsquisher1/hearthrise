@@ -62,6 +62,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/wiki-body.js': 'src/shell/windows/wiki.js imports the Book (the Chronicle and the wiki) by URL on the window\'s first open (lane/set-reds-1202)',
   'src/shell/windows/farm-body.js': 'src/shell/windows/farm.js imports the Farm by URL on the window\'s first open (lane/set-reds-1202c)',
   'src/shell/windows/honor.js': 'src/shell/windows/honor-door.js imports the Leaderboards by URL on the window\'s first open (lane/qa10-confirm)',
+  'src/shell/windows/hearth.js': 'src/shell/windows/hearth-door.js imports the Hearth panel (the company flame) by URL on the window\'s first open (lane/cloud-company-flame)',
   'src/shell/windows/market/index.js': 'src/shell/windows/market-door.js imports the Weighhouse by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/tower.js': 'src/shell/windows/tower-door.js imports the Tower, the Hearth Chest and the Catacombs by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
@@ -69,6 +70,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': 'src/shell/windows/boss-door.js imports the keyed hall by URL on the first ground that has one (lane/qa11-design)',
   'src/shell/windows/plan-share.js': 'src/shell/windows/plan-share-door.js imports Share plan by URL on the window\'s first open (lane/qa12-fixes)',
   'src/shell/windows/clan.js': 'src/shell/windows/clan-door.js imports the Clan by URL on the window\'s first open (lane/boot-doors)',
+  'src/shell/windows/work.js': 'src/shell/windows/work-door.js imports the Work window by URL on its first open (lane/merge-reds-1206b)',
   'src/shell/windows/house.js': 'src/shell/windows/house-door.js imports the House and its training dummy by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/settings.js': 'src/shell/windows/settings-door.js imports Settings by URL on the window\'s first open (lane/boot-doors2)',
   'src/shell/windows/report.js': 'src/shell/windows/report-door.js imports Report a problem by URL on the window\'s first open (lane/boot-doors2)',
@@ -89,6 +91,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/slot-doors.js imports the Imbue block by URL the first time a slot line opens on an imbuable slot while the server sends imbues (lane/boot-path-cut)',
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/slot-doors.js imports the Carry over panel by URL the first time a slot line shows a free Trait piece (lane/boot-path-cut)',
   'src/shell/windows/character/talents.js': 'src/shell/windows/character/talents-door.js imports the Talents tab\'s card by URL the first time the tab is shown (lane/boot-path-cut)',
+  'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
+  'src/data/item-descriptions.js':'src/shell/item-flavour-door.js imports the items\' flavour lines by URL once the town is idle, or for the first card that wants one (lane/boot-path-cut-2)',
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';

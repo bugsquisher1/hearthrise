@@ -9,6 +9,7 @@
 //   join              and / or
 //   ally-subject      a heal slot on "the tank below 80%" heals the tank, never the lower mage; 85% = no heal
 //   consume-slot      an explicit eat slot replaces the eat-at default; a kind slot falls back when its item is gone
+//   saved-bar-untouched a bar whose moves are all another weapon's keeps its empty slot: the role's moves stand only on an empty ability lane
 //   attack-item       an area shot hits its whole footprint for ONE unit; an empty stack falls back to the next slot
 //   metrics-misc      target_is_boss, item_qty, effect_missing
 //   stop-rule         a stop rule ends the hunt `rule` only after holding forMs; a break resets the hold
@@ -66,9 +67,11 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05): the last full replace of the rows. */
 const METRICS_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
-/* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), then its literal spliced to
-   drink the account's own Turnip Juice before the store's (QA pass 14, lane/qa14-server): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
-const VIEW_MIGRATION = 'supabase/migrations/1125-drink-own-first.sql';
+/* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
+   drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
+   by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
+   preset read both call, hr_hunt_place_bar (1181-prep-bar-one-rule.sql, lane/prep-bar-tally): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
+const VIEW_MIGRATION = 'supabase/migrations/1181-prep-bar-one-rule.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
@@ -496,6 +499,17 @@ const cases = {
     if (cast(M.cond.heroSlots([], 'mage').filter((r) => r.slot.action.id === 'arcane_barrier')) !== '') return 'the default Arcane Barrier fired at 95% HP';
     const start = M.cond.suggestedConditions({ type: 'ability', id: 'greater_mend' });
     return JSON.stringify(start) === JSON.stringify([c('ally_hp_pct', 'lt', M.AD.ABILITIES.greater_mend.whenBelowPct, 'lowest')]) ? null : 'a new Greater Mend slot starts with ' + JSON.stringify(start);
+  },
+  /* A SAVED BAR IS NEVER TOUCHED (Tyler, live 2026-12-06: a sword's last own move changed in Configure action came back in the next empty
+     slot, read as a spell added; 1179-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
+  'saved-bar-untouched': (M) => {
+    const sword = (id) => M.AD.ABILITIES[id] && (M.AD.ABILITIES[id].universal || M.AD.ABILITIES[id].disciplines.includes('sword'));
+    const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
+    if (!ids([]).includes('power_strike')) return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+    const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
+    const got = ids(saved);
+    return got.some((id) => ['power_strike', 'turning_cut', 'rend'].includes(id))
+      ? 'a saved bar with no move of its weapon got the role\'s moves back in its empty slot: ' + got.join() : null;
   },
   /* ON / OFF AND IGNORED MONSTERS (Tyler 2026-10-19 Configure action; c23): a slot switched Off never fires (and still holds
      its lane: no role default stands in); a slot never fires while its hero fights a monster it ignores, never takes one as
@@ -1250,8 +1264,7 @@ const cases = {
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
-    /* the chain end's settings view (2027-03-08-rune-ladder-slots.sql restates it, 1125-drink-own-first.sql splices its literal: the splice's
-       find comes first in that file and its replace last, so the last block is the one that lands) */
+    /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();
     let bar = null;
     try { bar = sb ? JSON.parse(sb[1].replace(/''/g, "'")) : null; } catch { bar = null; }
@@ -1305,7 +1318,7 @@ const mutants = [
   { name: '[area-engine] a neutral element reads as weak', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', '  target_weak: (cx) => { const pm = elementVs(cx); return pm !== null && pm > 1000; },', '  target_weak: (cx) => { const pm = elementVs(cx); return pm !== null && pm >= 1000; },']] },
   { name: '[area-engine] the element test ignores the slot\'s aim', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', '  const t = cx.aim && cx.aim.alive ? cx.aim : Number.isInteger(cx.u.target)', '  const t = Number.isInteger(cx.u.target)']] },
   { name: '[area-engine] a line aims past its own reach', case: 'line-and-ring-aims', edits: [['src/core/hunt/conditions.js', '    if (!covers(s, c.x, c.y)) continue;\n', '']] },
-  { name: '[area-engine] a ring past its maxHits', case: 'line-and-ring-aims', edits: [['src/core/hunt/conditions.js', 'count: Math.min(hit.length, Number.isInteger(row.maxHits) ? row.maxHits : hit.length) }', 'count: hit.length }']] },  { name: 'enemies_in_aoe counts the 1x1 always', case: 'enemies-in-aoe', edits: [['src/core/hunt/conditions.js', '    const b = bestAim(cx.inst, cx.u, cx.h && cx.h.range, footprintOf(cx.slot, cx.h), cx.slot);', '    const b = bestAim(cx.inst, cx.u, cx.h && cx.h.range, 3, cx.slot);']] },
+  { name: '[area-engine] a ring past its maxHits', case: 'line-and-ring-aims', edits: [['src/core/hunt/conditions.js', 'count: Math.min(hits, Number.isInteger(row.maxHits) ? row.maxHits : hits) }', 'count: hits }']] },  { name: 'enemies_in_aoe counts the 1x1 always', case: 'enemies-in-aoe', edits: [['src/core/hunt/conditions.js', '    const b = bestAim(cx.inst, cx.u, cx.h && cx.h.range, footprintOf(cx.slot, cx.h), cx.slot);', '    const b = bestAim(cx.inst, cx.u, cx.h && cx.h.range, 3, cx.slot);']] },
   { name: 'slots fire in reverse order', case: 'priority-fallback', edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot']] },
   { name: 'or is read as and', case: 'join', edits: [['src/core/hunt/conditions.js', "(slot.join === 'or' ? mask !== 0 : mask === all)", '(mask === all)']] },
   { name: 'the ally subject is ignored (lowest is healed)', case: 'ally-subject', edits: [['src/core/hunt/abilities.js', '      if (cx && cx.ally) return ok(cx.ally) ? cx.ally : null;\n', '']] },
@@ -1323,7 +1336,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', "  if (subject === 'self') return cx.u.alive ? cx.u : null;\n", '']] },
   { name: 'an ignore list holds back a food slot', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', "  if (a.type === 'attack_with_item') return true;\n", "  if (a.type === 'attack_with_item' || a.type === 'consume') return true;\n"]] },
   { name: 'an ignore list holds back an ally heal', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', "const MONSTER_TARGETS = Object.freeze(['taunt', 'mark', 'enemy', 'area', 'line', 'ring']);", "const MONSTER_TARGETS = Object.freeze(['taunt', 'mark', 'enemy', 'area', 'line', 'ring', 'ally']);"]] },
-  { name: 'an area slot aims at an ignored monster', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '  const cand = mons.filter((m) => reaches(inst, hero, range, m) && !ignores(slot, m))', '  const cand = mons.filter((m) => reaches(inst, hero, range, m))']] },
+  { name: 'an area slot aims at an ignored monster', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '    if (!reaches(inst, hero, range, c) || ignores(slot, c)) continue;\n    let count = 0;\n    for (const m of mons) {', '    if (!reaches(inst, hero, range, c)) continue;\n    let count = 0;\n    for (const m of mons) {']] },
   { name: 'an ignored monster may be a single-target ability\'s target', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/abilities.js', '  const near = mons.filter((m) => inReach(inst, hero, h.range, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero));', '  const near = mons.filter((m) => inReach(inst, hero, h.range, m)).sort(byPreference(hero));']] },
   { name: 'an unknown monster may be ignored', case: 'validation', edits: [['src/core/hunt/conditions.js', "  if (!s.ignore.every((id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(MONSTERS, id)) || new Set(s.ignore).size !== s.ignore.length) return { error: 'bad_ignore' };\n", '']] },
   { name: 'a whetstone attack slot is accepted (Andy a41)', case: 'validation',
@@ -1365,6 +1378,8 @@ const mutants = [
   /* QA pass 18 P2-8: the old 78% gate, which a Healer healing itself never reached */
   { name: '[alone rule] the Healer\'s default Green Sickness waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
+  { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
+    edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

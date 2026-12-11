@@ -7,8 +7,10 @@
 // where each animation frame sits in which atlas. createBook() indexes them so
 // compose.js can ask:
 //   sprite(id)                  the record, or a stub record for a missing id
-//   frame(id, anim, dir, i)     { set, sx, sy, w, h, ax, ay, hover } — set
-//                               '' marks a stub (the backend paints a box)
+//   frame(id, anim, dir, i)     { set, sx, sy, w, h, ax, ay, hover } — set is the
+//                               SHEET the frame is on (the set's own name, or
+//                               `<set>.<n>` for a sprite on page n: art-budget.js
+//                               sheetOf); '' marks a stub (the backend paints a box)
 //   frames(id, anim, dir)       how many frames that clip has
 //   tile(terrainId, key, n)     a terrain tile's { set, sx, sy } (key NWNESWSE)
 //   facing(id, anim, dir, diag) the facing to draw: the diagonal when the clip
@@ -19,6 +21,7 @@
 // PURE: no DOM, no window, no G — the node tests read the same book.
 // ════════════════════════════════════════════════════════════════════════
 import { pickFacing } from './facing.js';
+import { sheetOf } from '../../data/world/art-budget.js';
 
 /** The record a sprite id with no art gets: a small solid box on one tile. */
 export const STUB_SPRITE = Object.freeze({
@@ -29,10 +32,12 @@ export const STUB_SPRITE = Object.freeze({
 /** @param {{[set: string]: object}} manifests  set name → parsed manifest */
 export function createBook(manifests) {
   const sprites = Object.create(null), terrains = Object.create(null), home = Object.create(null), areas = Object.create(null);
+  /* a sprite or terrain is drawn from its page's sheet (art-budget.js MANIFEST: `page`, `pages`) */
   const add = (set, m) => {
     areas[set] = m.size ? m.size[0] * m.size[1] : 0;
-    for (const [id, s] of Object.entries(m.sprites || {})) { sprites[id] = s; home[id] = set; }
-    for (const [id, t] of Object.entries(m.terrain || {})) terrains[id] = Object.assign({ set }, t);
+    (m.pages || []).forEach((p, i) => { areas[sheetOf(set, i + 2)] = p.size[0] * p.size[1]; });
+    for (const [id, s] of Object.entries(m.sprites || {})) { sprites[id] = s; home[id] = sheetOf(set, s.page); }
+    for (const [id, t] of Object.entries(m.terrain || {})) terrains[id] = Object.assign({}, t, { set: sheetOf(set, t.page) });
   };
   for (const [set, m] of Object.entries(manifests || {})) add(set, m);
   const sprite = (id) => sprites[id] || STUB_SPRITE;
@@ -43,7 +48,7 @@ export function createBook(manifests) {
     /** A set that arrived after the book was made (a worn set, src/world/worn-sets.js): its sprites answer from now on. */
     add,
     has: (id) => !!sprites[id],
-    /** How many pixels a set's sheet has: its weight, before any of it is fetched. */
+    /** How many pixels a sheet has (a set's page 1, or a later page): its weight, before any of it is fetched. */
     area: (set) => areas[set] || 0,
     /** The facing a unit facing `dir` (cardinal) on a step `diag` (diagonal or null) is drawn in (core/facing.js). */
     facing(id, anim, dir, diag) { const s = sprites[id]; return s ? pickFacing(anim0(s, anim).dirs, dir || 's', diag) : dir || 's'; },

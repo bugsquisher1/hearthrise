@@ -38,10 +38,11 @@ import { bagOf, equipmentOf, blessingsOf } from '../../session/item-sections.js'
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
-import { startPartyHunt, settleTownActivity, inviteOwn, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
+import { startPartyHunt, settleTownActivity, inviteOwn, bringOwnHeroes, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
+import { wearForStart } from '../../session/carry-on-intents.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
-import { whole, sepHtml, withSeps } from '../../render/format.js';
+import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
@@ -203,9 +204,10 @@ export function renderHunts(ctx) {
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
     /* The page scrolls in its own box and Enter stands below it (windows.css), never over the lineup or the drops. */
     + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '"><div class="hw-hd-page">' + detailHtml()
-    + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>' + stanceHtml()
+    + '<h4 class="hw-hd-h">' + t('hunts.head_packs') + '</h4><div class="hw-pull"><p class="hw-hunt-facts"></p></div>'
     + '<p class="hw-hunt-pack"></p>' + goHtml() + callHtml() + hallHtml() + '</div>'
-    + '<div class="hw-hd-foot"><p class="hh-intent-msg" role="status" aria-live="polite"></p>'
+    /* THE RISK BESIDE ENTER (newcomer audit 2026-12-05: under Packs it sat ~1,100 px below the page's fold, so a first Enter never met it) */
+    + '<div class="hw-hd-foot">' + stanceHtml() + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<p class="hw-enter-why"></p>' + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
     /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
     + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
@@ -351,7 +353,7 @@ function patchPage(det, ctx, sc, v) {
     } : null,
   });
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
-  patchAfter(det, ctx, { off: sc.pending, now: !!now });
+  patchAfter(det, ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt;
   const ask = now ? null : enterAskOf({ r, party, level, risk, free, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
@@ -369,7 +371,8 @@ function patchPage(det, ctx, sc, v) {
   text(enter, armed ? askedPressWords(ask) : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
-  for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);
+  /* the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
+  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || !!now);
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out. */
   /* ...and a ground this hero or a seat has outgrown (blind playthrough 2026-11-19, P1: a Level 5 leader's Enter with party stayed on for the
      Cellar and the refusal blamed the friend), by the server's Levels */
@@ -392,7 +395,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
      Every other key is the control's own or the shell's. */
   if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
   /* When the hunt ends: the one select on the page (its change, not a click). */
-  if (action === 'after') {
+  if (action === 'after' || action === 'after-wear' || action === 'after-keep') {
     const sc0 = scratchOf(ctx.character);
     const again = () => renderHunts.patch(body, ctx);
     return actAfter(ctx, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', ctx.character));
@@ -429,6 +432,14 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
       () => t('bag.store_took', { n: whole(qty), item: itemNameFor(item, qty) }), cs);
     return true;
   }
+  if (action === 'bring-all') {
+    const free = freeHeroes(cs, ctx.peers());
+    if (free.length) {
+      runIntent(sc, repaint, () => bringOwnHeroes(ctx.account, cs, free.map((x) => x.slot)), t('hunts.bringing_all'),
+        () => t('hunts.joined_all', { names: listWords(free.map((x) => x.name), 4) }), cs);
+    }
+    return true;
+  }
   if (action === 'bring') {
     const slot = Number(el.getAttribute('data-slot'));
     const who = freeHeroes(cs, ctx.peers()).find((x) => x.slot === slot);
@@ -462,6 +473,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const live = huntOf(cs);
   const rejoining = action === 'enter' && !!hunt && rejoinOf(partyMembershipOf(cs), live && !live.ended ? live : null) === hunt;
   if (action === 'enter') {
+    if (sc.pending) return true;   // one Enter in flight at a time (live audit 2026-12-07: double-click)
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);
     if (lead && !lead.isLeader && !rejoining) return true;
@@ -475,13 +487,14 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
       return true;
     }
     dropAsk(sc);
+    /* "Wear upgrades" on this page is kept by its Enter too (carry-on-intents.js wearForStart): the going heroes are dressed first */
     if (lead && !rejoining) {
-      runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), () => startPartyHunt(ctx.account, cs, hunt)), t('hunts.gathering', { ground: huntName(hunt) }),
-        (res) => partyWentWords(hunt, res), cs).then(thenClose);
+      runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, lead, false)).then(() => startPartyHunt(ctx.account, cs, hunt))),
+        t('hunts.gathering', { ground: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs).then(thenClose);
       return true;
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */
-    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => cs.enterHunt(hunt, packFor(bagOf(cs)), preset), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

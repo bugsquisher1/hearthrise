@@ -102,6 +102,8 @@ export const SUMMARY_TEXT = Object.freeze({
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
   alone_to: 'Go on alone to {ground}',
+  /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
+  alone_go: 'Go',
   /* The answers. */
   selling: 'Selling…',
   depositing: 'Depositing…',
@@ -127,6 +129,14 @@ export const SUMMARY_TEXT = Object.freeze({
   no_find: 'No find for {name}',
   mate_loot: '{name}: {items}',
   ended_in: '{name}’s hunt in {ground} has ended · {why}',
+  /* ONE PARTY, ONE END LINE (src/shell/party-end-lines.js partyEndFold): every own hero of the party, one line */
+  party_ended: 'Party ended: {why}',
+  /* A PARTY HUNT'S CARD NAMES THE WHOLE PARTY (src/shell/party-result.js): its head and columns */
+  party_head: 'Party',
+  party_col_hero: 'Hero',
+  party_col_level: 'Level',
+  party_col_xp: 'Level XP',
+  party_col_gold: 'Gold',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
   end_fell_back: 'Fell back',
   end_fell_at: 'Fell back, {name} at {pct}% ({monster})',
@@ -178,6 +188,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Hunt again, off for a party member */
   again_elsewhere: 'Party hunting elsewhere',
   again_leader: 'Party leader picks the hunt',
+  again_alone: 'Go alone',
   /* ...and off on a ground this hero has outgrown (the server refuses it: 2027-05-28-cellar-outgrown.sql) */
   /* Hunt again off, beside it: why (a hero at a job, src/shell/job-words.js) */
   again_off: 'Hunt again off: {why}',

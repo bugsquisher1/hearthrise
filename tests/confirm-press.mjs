@@ -31,7 +31,7 @@
 //             the envelope; a leader's press on Bold tells the other accounts' seats first, and asks nothing if that was refused; a member reads its leader's
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-GOLD   QA pass 12: gold for a service or a thing kept asks once, with what is left, before any of it goes: founding a clan (100,000 gp on a double-click), a title's
-//             claim, a powder and a round, the Town Crier's line, the farm's soil, and a gift to the Works of more than half the purse ("Give all 27,449 gp" left 0).
+//             claim, a powder and a round, the Town Crier's line, the farm's soil, and every gift to the Works ("Give all 27,449 gp" left 0; live audit 2026-12-07: "Give 1,000 gp" went on one press).
 //             QA pass 15 B: a clan's name is checked (its shape, then whether a clan has it) before the price is asked, and Make leader asks once, naming who gets it.
 //             Security part D, D-2: the server's word on the name (hr_clan_name_check: a staff word like "Game Master", a taken name) is said before the price
 //   CP-CLAN-NO Security part D, D-3: a clan invite's alert reads Accept and Decline; Decline sends ONE hr_clan_invite_decline naming the clan
@@ -43,7 +43,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
-import { ROOT } from './_client-harness.mjs';
+import { ROOT, waitWin } from './_client-harness.mjs';
 
 const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN = 'mosslight_glade';
 const UID_ME = 'eeeeeeee-0000-4000-8000-00000000f001', UID_KELL = 'eeeeeeee-0000-4000-8000-00000000f002';   // CP-HAND's clan: this account leads, Kell is a member
@@ -139,7 +139,7 @@ async function checks(overrides, shots, opts = {}) {
       await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
       await page.keyboard.press(key);
       await page.waitForTimeout(400);   // a window opened again inside its slide-out is drawn by the display tick
-      return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving) [data-hs-built]'), id, 4000);
+      return waitWin(page, id, 4000);
     };
     /* the page's clock moved on, and a display tick for it */
     const older = async (page, ms) => { await page.evaluate((n) => { const real = Date.now.bind(Date); Date.now = () => real() + n; }, ms); await page.waitForTimeout(700); };
@@ -308,6 +308,7 @@ async function checks(overrides, shots, opts = {}) {
           const k = await off(I + '[data-hs-act="ring-unlock"]');
           if (k !== 'off: Need 25,000 gp' || spent()) fails.push('CP-SHORT the Key Ring with 3,200 gp reads ' + JSON.stringify(k) + ' and sent ' + spent());
         } else fails.push('CP-SHORT B did not open the bag');
+        await openWin(p, 'Enter', 'chat');   // a new account's Chat starts small (8b.4): Enter opens it
         await p.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         if (!(await wait(p, (q) => /Requires Level 10/.test((document.querySelector(q + '.hc-crier-msg') || {}).textContent || ''), T))) fails.push('CP-SHORT CONTROL: the Crier never says its Level');
         const bar = await p.evaluate((q) => { const d = document.querySelector(q + '.hc-crier-do'); return { shown: !!d && !d.hidden && d.getClientRects().length > 0, line: document.querySelector(q + '.hc-crier-msg').textContent }; }, T);
@@ -519,10 +520,8 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, V + '[data-tab="round"]', 'CP-GOLD');
           await asks('a round', V + '[data-hs-act="round"]', V + '.hh-intent-msg', 5000, 'Stand a round');
           await press(page, V + '[data-tab="works"]', 'CP-GOLD', { ms: 900 });
-          const gifts = paid();
-          await press(page, V + '.hv-works-gifts [data-hs-act="works-give"]:not([disabled])', 'CP-GOLD', { ms: 500 });
-          if (paid() !== gifts + 1) fails.push('CP-GOLD a small gift asked, or sent ' + (paid() - gifts));
-          await apart(page);
+          /* live audit 2026-12-07: one press of "Give 1,000 gp" gave gold away; every gift asks first now */
+          await asks('a small gift', V + '.hv-works-gifts [data-hs-act="works-give"][data-amount="1000"]', V + '.hh-intent-msg', 1000, 'Give 1,000 gp');
           await asks('a gift of most of the purse', V + '.hv-works-max', V + '.hh-intent-msg', 78000, 'Give the gold left today');
           await shot(page, 'works-asked');
         } else fails.push('CP-GOLD X did not open Havora');
@@ -535,6 +534,7 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, '[data-hs-win="inventory"] .hw-tab[data-tab="ring"]', 'CP-GOLD');
           await asks('the Key Ring', '[data-hs-win="inventory"] [data-hs-act="ring-unlock"]', '[data-hs-win="inventory"] .hh-intent-msg', 25000, 'Unlock');
         } else fails.push('CP-GOLD B did not open the bag');
+        if (!(await page.$(T.trim()))) await openWin(page, 'Enter', 'chat');   // a new account's Chat starts small (8b.4)
         await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         await page.waitForTimeout(700);
         await page.fill(T + '.hc-field', 'Selling hides').catch(() => null);
@@ -621,25 +621,32 @@ async function checks(overrides, shots, opts = {}) {
           const account = { characters: () => [cs], character: (n) => (n === 1 ? cs : null), lastRoster: () => [], server: { rpc: async (name) => { sent.push(name); return { ok: true, body: name === 'hr_carry_on' ? Object.assign({}, plan, { went: 1 }) : plan }; } } };
           const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
             alerts: { list: () => list, mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } }, dismiss() {}, subscribe: () => () => {} },
-            wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+            /* the alert line is pressed first with no card up (while the card stands no line stands beside it: widgets/alerts.js), then the card */
+            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, open() {}, close() {}, subscribe: () => () => {} } };
           const out = {}, threw = [];
           window.addEventListener('unhandledrejection', (e) => threw.push(String((e.reason && e.reason.stack) || e.reason)));
           const click = { type: 'click' };
           /* the alert */
           const el = document.createElement('div'); document.body.appendChild(el);
           el.innerHTML = AL.renderAlerts(ctx); AL.renderAlerts.patch(el, ctx);
+          /* the lines: the ended one, never the away one (that is the card's) */
+          out.lines = Array.from(el.querySelectorAll('.hw-alert-text'), (x) => x.textContent);
           const go = () => el.querySelector('[data-hs-act="alert-do"]');
           await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
           out.alert = [go().textContent, el.querySelector('.hw-alert-text').textContent, sent.length];
           await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
           out.alertSent = sent.splice(0);
           /* the return card */
+          ctx.wm.up = true;
+          /* while the card stands, no line stands beside it (Tyler 2026-12-07: three toasts beside the card) */
+          AL.renderAlerts.patch(el, ctx);
+          out.beside = el.querySelectorAll('.hw-alert-text').length;
           const body = document.createElement('div'); document.body.appendChild(body);
           body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
           const ago = () => body.querySelector('.haway-hero [data-hs-act="away-go"]');
           AW.renderAway.act(ctx, body, 'away-go', click, ago());
           await new Promise((ok) => setTimeout(ok, 50));
-          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-hero .haway-msg').textContent, sent.length];
+          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-lead-msg').textContent, sent.length];   // the first hero's press is the card's one press: its question stands under it
           AW.renderAway.act(ctx, body, 'away-go', click, ago());
           await new Promise((ok) => setTimeout(ok, 50));
           out.awaySent = sent.splice(0);
@@ -650,7 +657,7 @@ async function checks(overrides, shots, opts = {}) {
           const carry = () => body.querySelector('[data-hs-act="away-carry"]');
           AW.renderAway.act(ctx, body, 'away-carry', click, carry());
           await new Promise((ok) => setTimeout(ok, 50));
-          out.carry = [carry().textContent, body.querySelector('.haway-carry-msg').textContent, sent.slice()];
+          out.carry = [carry().textContent, body.querySelector('.haway-lead-msg').textContent, sent.slice()];
           AW.renderAway.act(ctx, body, 'away-carry', click, carry());
           await new Promise((ok) => setTimeout(ok, 80));
           out.carrySent = sent.splice(0);
@@ -692,6 +699,8 @@ async function checks(overrides, shots, opts = {}) {
         if (got.threw) fails.push('HARNESS CP-AWAY threw: ' + got.threw);
         else {
           const floor = HUNT_INDEX[FAR].band[0];
+          if (JSON.stringify(got.lines) !== JSON.stringify(['Bevis’s hunt has ended.'])) fails.push('CP-AWAY the alerts read ' + JSON.stringify(got.lines) + ': the ended line alone, the away line is the card\'s');
+          if (got.beside) fails.push('CP-AWAY ' + got.beside + ' line(s) stand beside the away card');
           if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
           if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
           if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
@@ -841,6 +850,8 @@ const MUTANTS = [
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],
+  ['CP-AWAY the lines stand beside the away card', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];\n", ''],
+  ['CP-AWAY the away line is a line in the alerts too', 'src/shell/widgets/alerts.js', ".filter((a) => a.kind !== 'away')", ''],
   ['CP-AWAY the return card\'s Hunt again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
   ['CP-AWAY Carry on goes unasked', 'src/shell/carry-on.js', '  if (ask && !askStands(s, ask.key)) {', '  if (false) {'],
   ['CP-AWAY Equip upgrades goes unasked', 'src/shell/windows/away.js', 'if (asksFirst(st, regearAsk(ctx, slots))) {', 'if (false) {'],
@@ -900,8 +911,8 @@ const MUTANTS = [
   ['CP-GOLD a clan member is removed on one press', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: actKey(action, id, to),", '    if (false && asksFirst(st, { key: actKey(action, id, to),'],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
-  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],
-  ['CP-GOLD a small gift asks too', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'true;'],
+  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'false;'],
+  ['CP-GOLD a small gift goes on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
   ['CP-GOLD a powder is thrown on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'powder', price)) {", 'if (false) {'],
   ['CP-GOLD a round is stood on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price)) {", 'if (false) {'],
   ['CP-GOLD the Crier cries on one press', 'src/shell/windows/chat-crier.js', "if (paysFirst(s, ctx.character, viaDraft ? 'cry' : 'again', s.quote.price)) {", 'if (false) {'],

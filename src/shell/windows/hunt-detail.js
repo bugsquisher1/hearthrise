@@ -152,10 +152,14 @@ export function patchGo(det, ctx, v) {
   const invite = pb.querySelector('.hw-invite-here');
   text(invite, v.partyBlock.invite);
   prop(invite, 'disabled', v.off);
-  rows(pb.querySelector('.hw-bring'), v.partyBlock.bring, {
-    key: (h) => String(h.slot),
-    build: (h) => element(ctx.doc, '<button type="button" class="hh-tool" data-hs-act="bring" data-slot="' + h.slot + '"></button>'),
-    patch: (b, h) => { text(b, t('hunts.party_bring', { name: h.name })); prop(b, 'disabled', v.off || v.partyBlock.full); },
+  /* ONE PRESS BRINGS THEM ALL (02-architecture 8b.1 finding 2: three Bring buttons for three recruits): two or more heroes free is one
+     Bring all, one is its own Bring {name} */
+  const free = v.partyBlock.bring;
+  rows(pb.querySelector('.hw-bring'), free.length > 1 ? [{ all: true, slots: free.map((h) => h.slot) }] : free, {
+    key: (h) => (h.all ? 'all' : String(h.slot)),
+    build: (h) => element(ctx.doc, h.all ? '<button type="button" class="hh-tool is-primary" data-hs-act="bring-all"></button>'
+      : '<button type="button" class="hh-tool" data-hs-act="bring" data-slot="' + h.slot + '"></button>'),
+    patch: (b, h) => { text(b, h.all ? t('hunts.party_bring_all') : t('hunts.party_bring', { name: h.name })); prop(b, 'disabled', v.off || v.partyBlock.full); },
   });
   const none = pb.querySelector('.hw-bring-none');
   text(none, v.partyBlock.bring.length ? '' : bringNone(v.partyBlock));

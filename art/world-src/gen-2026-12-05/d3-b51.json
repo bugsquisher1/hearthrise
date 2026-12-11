@@ -1,0 +1,47 @@
+{
+ "conc": 1,
+ "jobs": {
+  "npc_arms_master-idle": {
+   "path": "/objects/eb44b804-cfb1-4c1d-9d96-da29ca12dfc1/animations",
+   "max": 16,
+   "out": "npc_arms_master",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the arms master standing in place, frozen and alert, both feet planted and never lifting, only breathing, the hands and everything they hold stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "npc_gate_sergeant-idle": {
+   "path": "/objects/ccd33d70-ee8a-48f6-a0bc-c6545d3b5f5a/animations",
+   "max": 16,
+   "out": "npc_gate_sergeant",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the gate sergeant standing in place, frozen and alert, both feet planted and never lifting, only breathing, the hands and everything they hold stay where they are, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

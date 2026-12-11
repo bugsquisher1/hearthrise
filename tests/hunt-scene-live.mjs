@@ -7,7 +7,7 @@
 //   node tests/hunt-scene-live.mjs --mutate   every planted defect must turn its rule RED
 //   node tests/hunt-scene-live.mjs --mutate --only LV-22   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/hud-ledger.js src/shell/hud-predict.js src/shell/widgets/boss-bar.js src/session/character-session.js src/session/hunt-poll.js src/session/live-link.js src/session/config.js src/session/hunt-sections.js src/shell/widgets/vitals-hub.js src/shell/widgets/party-panel.js src/session/character-sections.js src/hunt-view/scene.js src/hunt-view/timeline.js src/hunt-view/live-engine.js src/core/combat-sim.js
+// mutant-anchors: src/hunt-view/hud-ledger.js src/shell/hud-predict.js src/shell/widgets/boss-bar.js src/session/character-session.js src/session/hunt-poll.js src/session/live-link.js src/session/config.js src/session/hunt-sections.js src/shell/widgets/vitals-hub.js src/shell/widgets/party-panel.js src/session/character-sections.js src/hunt-view/scene.js src/hunt-view/live-scene.js src/hunt-view/timeline.js src/hunt-view/live-engine.js src/core/combat-sim.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // The REAL CharacterSession, timeline, live engine and scene over a scripted
@@ -19,8 +19,10 @@
 //   LV-0  A READ ALONE DRAWS THE POSE: hr_load only (no live start point yet) draws the
 //         viewed hero and the pose's living monsters (the v0.2.7 empty cellar); a monster the pose
 //         lists dead is never drawn standing (e-20261021-mobs: it stood with an empty bar).
-//   LV-1  FROM ENTER: the hero is drawn within 1 s, walking, with the travel line
-//         ("Walking to Mill Cellar · N s"), for the whole server travel time.
+//   LV-1  FROM ENTER: the hero is drawn within 1 s, standing at the entrance with the travel line
+//         ("Walking to Mill Cellar (N s)"), for the whole server travel time. NOTHING RUNS ON THE SPOT
+//         (Tyler 2026-12-08: "is just running in place"): the stand-in never plays its walk, and once
+//         the engine runs no unit plays its walk cycle on a spot it has held longer than a sub-step.
 //   LV-2  LIVE: the instant the engine starts, the browser runs it: the hero moves within
 //         1 s, every frame draws it, no frame moves it half a tile, no frame plays a
 //         burst of events, and the playback is a hair behind real time (liveDelayMs).
@@ -115,6 +117,7 @@ import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { judgeMutants } from './_mutant-batch.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -345,8 +348,10 @@ async function nodeRules(M) {
 
   { // LV-1, LV-2, LV-5
     const delay = M.CFG.SESSION_CONFIG.liveDelayMs;
-    let firstDrawn = null, firstWalk = null, travelPlate = 0, travelFrames = 0, firstMove = null, prev = null, maxStep = 0, maxSpeed = 0, maxBurst = 0, empty = 0, frames = 0;
+    let firstDrawn = null, travelWalks = 0, travelPlate = 0, travelFrames = 0, firstMove = null, prev = null, maxStep = 0, maxSpeed = 0, maxBurst = 0, empty = 0, frames = 0;
     const kinds = new Set(); let bars = 0, badBars = 0, unnamed = 0, liveDelay = null;
+    /* NOTHING RUNS ON THE SPOT: unit -> { x, y, since } (the client instant it was last drawn somewhere else), and the walk frames drawn on a held spot */
+    const held = new Map(), onTheSpot = [];
     const warn = console.warn; console.warn = () => { unnamed++; };
     try {
       await playLive(M, LM, book, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)], 120000, ({ s, f, cs, played, T0, entered }) => {
@@ -354,11 +359,16 @@ async function nodeRules(M) {
         if (h && firstDrawn === null) firstDrawn = s - entered;
         if (s < T0 - 200) {
           travelFrames++;
-          if (h && h.anim === 'walk' && firstWalk === null) firstWalk = s - entered;
+          if (h && h.anim === 'walk') travelWalks++;
           if (h && h.plate && /^Walking to Mill Cellar \(\d+ s\)$/.test(h.plate.text)) travelPlate++;
           return;
         }
         if (s < T0) return;
+        for (const d of (h ? [h] : []).concat(f.units)) {
+          const p = held.get(d.unit);
+          if (!p || p.x !== d.x || p.y !== d.y) held.set(d.unit, { x: d.x, y: d.y, since: s });
+          else if (d.anim === 'walk' && s - p.since > LM.TUNE.stepMs && onTheSpot.length < 5) onTheSpot.push({ unit: d.unit, id: d.id, at: [d.x, d.y], heldMs: Math.round(s - p.since) });
+        }
         if (liveDelay === null && cs.live.running()) liveDelay = cs.timeline.delayMs();
         if (!h) { empty++; return; }
         frames++;
@@ -382,7 +392,8 @@ async function nodeRules(M) {
       });
     } finally { console.warn = warn; }
     ok('LV-1', firstDrawn !== null && firstDrawn <= 1000, `after Enter the hero was first drawn ${firstDrawn} ms after (budget 1000)`);
-    ok('LV-1', firstWalk !== null && firstWalk <= 1000, `after Enter the hero first walked ${firstWalk} ms after (budget 1000)`);
+    ok('LV-1', travelFrames > 0 && travelWalks === 0, `the hero ran on the spot at the entrance: its walk played in ${travelWalks} of ${travelFrames} travel frames, standing still`);
+    ok('LV-1', onTheSpot.length === 0, `a unit played its walk on a spot it held longer than a sub-step (${LM.TUNE.stepMs} ms): ${JSON.stringify(onTheSpot)}`);
     ok('LV-1', travelPlate >= travelFrames * 0.9, `the travel line showed in ${travelPlate} of ${travelFrames} travel frames`);
     ok('LV-2', liveDelay !== null && liveDelay <= delay, `the live view plays ${liveDelay} ms behind (want <= ${delay})`);
     ok('LV-2', firstMove !== null && firstMove <= 1000, `the hero first moved ${firstMove} ms after the engine started (budget 1000)`);
@@ -396,7 +407,7 @@ async function nodeRules(M) {
     ok('LV-5', unnamed === 0, `${unnamed} unit(s) had no sprite (drawn as nothing; was a brown stub box)`);
     ok('LV-5', kinds.size >= 2, `only ${[...kinds].join(', ')} monsters were drawn`);
     ok('LV-5', bars > 0 && badBars === 0, `${badBars} of ${bars} monster bars were not the HP at the instant shown`);
-    console.log(`  LV-1/2 live: drawn ${firstDrawn} ms and walking ${firstWalk} ms after Enter (travel line ${travelPlate}/${travelFrames}); engine start -> first move ${firstMove} ms; ${frames} frames, max step ${maxStep.toFixed(3)} tiles (${maxSpeed.toFixed(2)} tiles/s), widest event frame ${maxBurst} ms, delay ${liveDelay} ms; monsters ${[...kinds].join('/')}, ${bars} bars`);
+    console.log(`  LV-1/2 live: drawn ${firstDrawn} ms after Enter, walking in ${travelWalks} travel frames (travel line ${travelPlate}/${travelFrames}); engine start -> first move ${firstMove} ms; ${frames} frames, max step ${maxStep.toFixed(3)} tiles (${maxSpeed.toFixed(2)} tiles/s), widest event frame ${maxBurst} ms, delay ${liveDelay} ms; monsters ${[...kinds].join('/')}, ${bars} bars`);
   }
 
   { // LV-6
@@ -1245,8 +1256,10 @@ async function nodeRules(M) {
       return r;
     };
     /* a death: with its last blow, and the server's engine at that instant ends it at the same boundary */
+    /* (on the Sewer, whose four drain rats fell a frail Level 1 tank on every engine: in the Cellar two misses and the out-of-fight regen of
+       its walk could keep it standing, as lane/engine-movement's way round the cellar rats did) */
     {
-      const r = play([frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]);
+      const r = play([frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))], 'millrace_sewer');
       const ask = r.till(30000), end = r.link.engine.end();
       ok('LV-44', !!ask && !!end, 'CONTROL: the frail hero never fell in 30 s');
       if (ask && end) {
@@ -1259,7 +1272,7 @@ async function nodeRules(M) {
         /* answered short of it: again, as the end's, backing off as a start point's ask; a frame and a floor's start point change nothing */
         r.check(end.at - 4000);
         ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs, `answered short of the end it wants ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
-        const floor = LIVE_H.server(LM, [frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]).live('a');
+        const floor = LIVE_H.server(LM, [Object.assign(frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1)), { huntId: 'millrace_sewer' })], { hunt: 'millrace_sewer' }).live('a');
         r.check(null, { hunt_live: floor });
         ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs * 2, `a floor's start point short of the end left it wanting ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
         r.link.missed(); r.link.missed();
@@ -1342,7 +1355,7 @@ async function nodeRules(M) {
       if (!Number.isInteger(me) || !Number.isInteger(mate)) return;
       frames++;
       if (named === null) { named = s - T0; cs.timeline.subscribe((ev) => {
-        if (ev.type === 'dmg' && ev.t === me) note('hit', cs.now());
+        if (ev.type === 'dmg' && ev.t === me) note('blow', cs.now());
         if (ev.type === 'cast' && ev.u === mate) note('mateCast', cs.now());
         if (ev.type === 'eat' && ev.u === me) note('eat', cs.now());
         if (ev.type === 'cast' && ev.u === me) note('cast', cs.now());
@@ -1359,6 +1372,9 @@ async function nodeRules(M) {
       if ((food ? food.qty : 0) !== START - ((since && since.used.cooked_shrimp) || 0) || M.HUDP.stockNow(START, since && since.used, 'cooked_shrimp') !== (food ? food.qty : 0)) off.food++;
       if (f.hero && f.hero.bar !== undefined && f.hero.bar < 1 && !(f.hero.mana >= 0 && f.hero.mana <= 1)) off.bar++;
       for (const [k, n] of [['mana', v.mana], ['mateMana', other && other.mana]]) { if (full.has(k) && n < full.get(k) && first[k] === undefined) first[k] = cs.now(); full.set(k, Math.max(n ?? 0, full.get(k) ?? 0)); }
+      /* THE FIRST HIT THE SCREEN PLAYS is the first frame the canvas draws the hero hurt, after a blow: a blow its own instant heals away (the
+         bar's food under 90% eaten in the same sub-step, lane/engine-movement's Cellar opening) moves no bar, so it is no hit to time */
+      if (seen.blow !== undefined && seen.hit === undefined && bar && bar.hp < bar.maxHp) note('hit', cs.now());
       for (const [k, moved] of [['hp', bar && bar.hp < bar.maxHp && v.hp < bar.maxHp], ['food', food && food.qty < START]]) if (moved && first[k] === undefined) first[k] = cs.now();
       if (first.row === undefined && M.HUDP.heroNow(cs, { supplies: [], waste: 0, balance: 0 }).supplies.some((x) => x.item === 'cooked_shrimp' && x.count > 0)) first.row = cs.now();
       rows = since; cost = v.mana;
@@ -2085,6 +2101,8 @@ async function pageRules() {
     await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
       const name = r.request().url().split('?')[0].split('/').pop();
       const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+      /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+      if (name === 'hr_boot') return json(bootAnswer(r.request().postDataJSON() || {}, () => env()));
       if (name === 'hr_load') return json(env());
       if (name === 'hr-accrue') return json(Object.assign(env(), { accrued: false, reason: 'below_min_span', hunt_live: shiftLive(srv.live('a')) }));
       return json({ ok: true });
@@ -2169,6 +2187,9 @@ const MUTANTS = [
     '  return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;', '  return on.length > 0;', /^LV-22/],
   ['a read carries no clock (LV-0)', 'src/session/character-session.js', '      if (Number.isSafeInteger(ms)) this.timeline.ingest({ serverNowMs: ms }, this._now());\n    }\n    const h = this.read', '    }\n    const h = this.read', /^LV-0/],
   ['no stand-in before the first swing (LV-1)', 'src/hunt-view/scene.js', '    if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);', '', /^LV-1/],
+  /* NOTHING RUNS ON THE SPOT (Tyler 2026-12-08): the stand-in walking out the travel at the entrance, and a standing unit drawn walking */
+  ['the stand-in runs on the spot at the entrance (LV-1)', 'src/hunt-view/scene.js', "      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(clips.idle, now, Math.max(0, unit)),", "      anim: 'walk', frame: Math.floor(now / 125),", /^LV-1: the hero ran on the spot/],
+  ['a standing unit plays its walk (LV-1)', 'src/hunt-view/scene.js', '    const moving = p.moving && !under && !!walk;', '    const moving = !under && !!walk;', /^LV-1: a unit played its walk on a spot/],
   /* Sentry JAVASCRIPT-4C: a hunt this build cannot predict never throws in the frame loop and falls back (LV-28). */
   ['a start point naming an unknown monster is run, and a swing that throws escapes (LV-28)', 'src/hunt-view/live-engine.js',
     "fail(reasonOf(e)); return n; }", "throw e; }", /^LV-28/, [['    if (unknown.length) return fail(', '    if (false) return fail('], ['return true; return fail(reasonOf(e)); }', 'return true; throw e; }']]],
@@ -2209,7 +2230,7 @@ const MUTANTS = [
     '        dead.set(u, onScreen && standing.has(u) ? t : t - SCENE_TIMING.corpseMs);', '        dead.set(u, t);', /^LV-23/],
   ['the last frame never goes stale (LV-23)', 'src/hunt-view/scene.js',
     'const onScreen = drawnAt !== null && t - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
-  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/scene.js', '  if (had && had.key === o.key) return had.scene;\n', '', /^LV-18/],
+  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '  if (had && had.key === o.key) return had.scene;\n', '', /^LV-18/],
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
   ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],
@@ -2308,7 +2329,7 @@ async function main() {
   const fails = await nodeRules(M);
   if (!process.argv.includes('--node')) fails.push(...await pageRules());
   for (const f of fails) console.log('  ✗ ' + f);
-  console.log(fails.length ? `hunt-scene-live: ${fails.length} rule(s) RED` : 'hunt-scene-live: Enter draws a walking hero, the live engine plays the hunt (party included), regen in real units, the page holds its frame budget');
+  console.log(fails.length ? `hunt-scene-live: ${fails.length} rule(s) RED` : 'hunt-scene-live: Enter draws the hero standing at the entrance, nothing runs on the spot, the live engine plays the hunt (party included), regen in real units, the page holds its frame budget');
   process.exit(fails.length ? 1 : 0);
 }
 main().catch((e) => { console.error(e); process.exit(2); });

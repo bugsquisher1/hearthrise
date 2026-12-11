@@ -1,0 +1,625 @@
+{
+ "conc": 3,
+ "jobs": {
+  "harvest_reeve-death-south": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-south-west": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-west": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-north-west": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-north": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-north-east": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-east": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "harvest_reeve-death-south-east": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/harvest_reeve/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-south": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-south-west": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-west": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-north-west": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-north": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-north-east": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-east": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "bargeman_oilskins-death-south-east": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/bargeman_oilskins/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-south": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-south-west": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-west": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-north-west": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-north": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-north-east": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-east": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "grave_warden-death-south-east": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/grave_warden/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-south": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-south-west": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-west": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-north-west": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-north": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-north-east": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-east": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "copper_delver-death-south-east": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, what it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d7-outfits/copper_delver/dead/0.png"
+    }
+   }
+  },
+  "pony-idle": {
+   "path": "/objects/67f68d54-3732-4af3-b804-a29441f0e6e8/animations",
+   "max": 16,
+   "out": "../d7-mount/pony/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the pony stands still, its four hooves planted and never lifting, only breathing, the mane and tail stir slightly, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pony-walk": {
+   "path": "/objects/67f68d54-3732-4af3-b804-a29441f0e6e8/animations",
+   "max": 16,
+   "out": "../d7-mount/pony/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the pony walks forward at a steady walk, each hoof lifting in turn, the mane and tail swaying, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "rider-idle": {
+   "path": "/objects/1678f98e-bbdb-4bbd-b24c-cf51981a9d1e/animations",
+   "max": 8,
+   "out": "../d7-mount/rider/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the knight sits still in the saddle, the pony stands with its hooves planted, both only breathing, the shield and plume stay where they are, the same colours throughout",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "rider-walk": {
+   "path": "/objects/1678f98e-bbdb-4bbd-b24c-cf51981a9d1e/animations",
+   "max": 8,
+   "out": "../d7-mount/rider/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the pony walks forward carrying the knight, each hoof lifting in turn, the knight sits upright and rocks gently with the gait, the shield and plume stay on the knight, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

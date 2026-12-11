@@ -21,7 +21,6 @@
 //
 // PURE except for `residueStore`, the adapter onto one character's residue.
 // ════════════════════════════════════════════════════════════════════════
-import { escapeHtml as esc } from '../utils/dom.js';
 
 export const SIZE_CLASSES = Object.freeze(['desktop', 'phone']);
 export const OPACITY_MIN = 0.4;
@@ -275,6 +274,17 @@ export function stackRoom(a, s, bars, boxHeight, gap) {
 function barTopUnder(pane, bars, gap) {
   const under = bars.filter((b) => b.width > 0 && pane.left < b.left + b.width + gap && b.left < pane.left + pane.width + gap);
   return under.length ? Math.min(...under.map((b) => b.top)) : null;
+}
+
+/**
+ * THE HEIGHT A COACH CARD NEEDS, never the height its last room clamped it to (Got it left the next town card blank: docked, the card's
+ * max-height is the room measured for the LAST card, its words shrink to 0 px first, and the clamped offsetHeight then fit that same room,
+ * so the small room re-asserted itself every pass). Its box plus the words its text box hides. Pure.
+ */
+export function coachNeeds(card) {
+  if (!card) return 0;
+  const words = card.querySelector(':scope > .hs-coach-text');
+  return card.offsetHeight + (words ? Math.max(0, words.scrollHeight - words.clientHeight) : 0);
 }
 
 /**
@@ -551,36 +561,6 @@ export function createHud(o) {
   };
 }
 
-
-/** The `hud` window's body: one line per widget (show, opacity, Put back once it is moved) and Reset layout. */
-export function renderHudSettings(ctx) {
-  const hud = ctx.hud;
-  const line = (row) => {
-    const L = hud.layoutOf(row.id);
-    const pct = Math.round(L.opacity * 100);
-    return '<li class="hs-hudset-row">'
-      + '<label class="hs-hudset-show"><input type="checkbox" data-hs-wshow="' + esc(row.id) + '"' + (L.visible ? ' checked' : '') + (row.removable ? '' : ' disabled') + '> '
-      + esc(row.label) + (row.when === 'hunt' ? ' <small>in a hunt</small>' : '') + '</label>'
-      + '<input type="range" min="40" max="100" step="5" value="' + pct + '" data-hs-wop="' + esc(row.id) + '" aria-label="' + esc(row.label) + ' opacity">'
-      + '<span class="hs-hudset-pct">' + pct + '%</span>'
-      + (hud.isMoved(row.id) ? '<button type="button" class="hh-tool hs-hudset-put" data-hs-act="put-back" data-wid="' + esc(row.id) + '" aria-label="Put the ' + esc(row.label) + ' back">Put back</button>' : '')
-      + '</li>';
-  };
-  const move = hud.sizeClass() === 'desktop' ? ' Drag a panel title to move it.' : '';
-  /* A row behind a server switch (its `section`, e.g. the live events) is listed only while the server sends that section:
-     switched off, its widget is nowhere, its settings line included. */
-  const cs = ctx.character;
-  const listed = (row) => !row.section || (!!cs && typeof cs.read === 'function' && cs.read(row.section) != null);
-  return '<p class="hs-note">Show, hide or fade any part of the screen.' + move + '</p>'
-    + '<ul class="hs-hudset">' + hud.rows().filter(listed).map(line).join('') + '</ul>'
-    + '<div class="hs-foot"><button type="button" class="hh-tool" data-hs-wreset>Reset layout</button></div>';
-}
-
-/* Put back: one moved widget at its own place again, and this list redrawn without its button. */
-renderHudSettings.act = function actHudSettings(ctx, body, action, ev, t) {
-  if (action !== 'put-back' || ev.type !== 'click') return;
-  if (ctx.hud.putBack(t.getAttribute('data-wid'))) ctx.refresh('hud');
-};
 
 /** A keepClear widget's squeeze undone before it is placed again. */
 export function unsqueeze(e, keep) { if (keep && e.style.maxWidth) { e.style.maxWidth = ''; e.style.minWidth = ''; e.classList.remove('is-squeezed'); } return keep; }

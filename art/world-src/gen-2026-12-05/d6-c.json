@@ -1,0 +1,95 @@
+{
+ "conc": 6,
+ "jobs": {
+  "smith-hammer": {
+   "path": "/objects/d014b3d6-5709-4e17-a41a-5f999c558276/animations",
+   "max": 8,
+   "out": "smith",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the smith raises the hammer and brings it down on the anvil in front once, then raises it again, a steady working rhythm, the body keeps facing the same way, feet planted, the same colours throughout",
+    "directions": [
+     "south",
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "crier-bell": {
+   "path": "/objects/9fee956c-6e70-4e56-9d7d-9012b5806b9d/animations",
+   "max": 8,
+   "out": "crier",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the town crier lifts the handbell and swings it twice beside the head, then lowers it, the body keeps facing the same way, feet planted, the same colours throughout",
+    "directions": [
+     "south",
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "lamppost-flicker": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "lamppost",
+   "body": {
+    "first_frame": {
+     "$file": "../../../art/world/common/lamppost.png"
+    },
+    "action": "the small flame inside the lamp flickers gently, everything else stays exactly still, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "mill-banner-sway": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "mill_banner",
+   "body": {
+    "first_frame": {
+     "$file": "../../../art/world/mill/banner.png"
+    },
+    "action": "the cloth banner sways gently in a light breeze, the pole stays still, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "kh-banner-sway": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "kh_banner_hung",
+   "body": {
+    "first_frame": {
+     "$file": "../../../art/world/hold/kh_banner_hung.png"
+    },
+    "action": "the hanging cloth banner sways gently in a light breeze, its top bar stays still, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "roost-grass2": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "weathered grey crag rock, cracked slabs with scattered small twigs",
+    "upper_description": "tufts of dull olive green and brown mountain grass, wind-flattened, patchy, about as dark as the rock",
+    "style_image": {
+     "$file": "styles/floor128-rock.png"
+    }
+   }
+  }
+ }
+}

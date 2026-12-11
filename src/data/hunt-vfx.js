@@ -38,7 +38,7 @@ export const EVENT_FX = Object.freeze({
   status_tick: null,
   kill: row({ fx: 'fx_monster_death_poof', at: 't', lift: 0.3, monsterOnly: true }),
   cast: null,  // CAST_FX, below
-  heal: row({ fx: 'fx_nature_heal_motes', at: 't', lift: FEET }),
+  heal: null,  // HEAL_FX, below: sized to the heal
   shield: row({ fx: 'fx_arcane_barrier', at: 't', lift: CHEST, lifeMs: 600 }),
   mark: row({ fx: 'fx_hunters_mark', at: 't', lift: HEAD, lifeMs: ABILITIES.hunters_mark.durMs }),
   challenge: row({ fx: 'fx_challenge_taunt', at: 'u', lift: FEET }),
@@ -75,11 +75,22 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
-  element: Object.freeze({ ember: 'fx_flame_volley_puff', frost: 'fx_frost_lance_shatter', poison: 'fx_natures_wrath' }),
+  /* a spark per damage type (import-hit-fx-2026-12-07.mjs) */
+  element: Object.freeze({ ember: 'fx_hit_fire', frost: 'fx_hit_frost', poison: 'fx_hit_poison' }),
+  /* A SKILL BLOW with no row of its own above (Tyler 12-07: "skills should read as special"): its role's signature
+     trail, the dual hatchets' cross-slash; a basic swing keeps the role's plain one below. */
+  skill: Object.freeze({ melee_dps: 'fx_x_slash', tank: 'fx_power_strike' }),
   role: Object.freeze({
-    tank: 'fx_melee_slash', melee_dps: 'fx_melee_slash', ranger: 'fx_crossbow_bolt_impact',
-    mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_melee_slash',
+    tank: 'fx_weapon_trail', melee_dps: 'fx_weapon_trail', ranger: 'fx_crossbow_bolt_impact',
+    mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_hit_physical',
   }),
+  /* THE VIEWED HERO'S PLAIN BLOW BY ITS WEAPON (lane/art-gen-1209-combat, tools/world-art/import-combat-fx-2026-12-09.mjs): the
+     worn weapon's items.js weaponType (none: bare hands), in place of its role's row. Only the viewed hero: the client knows its own
+     weapon, not its party's, and the others keep their role's. A blade cuts, a hammer or a fist thuds, a bow's arrow pierces. */
+  weapon: Object.freeze({ sword: 'fx_melee_slash', axe: 'fx_melee_slash', hammer: 'fx_hit_blunt', neutral: 'fx_hit_blunt', ranged: 'fx_hit_pierce' }),
+  /* a crit with no ability effect, and a boss's blow */
+  crit: 'fx_hit_crit',
+  boss: 'fx_boss_impact',
   lift: CHEST,
 });
 
@@ -92,6 +103,29 @@ const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', mage: 'fx_wa
 export const PROJECTILE = Object.freeze({
   ability: Object.freeze({ fireball: null, green_sickness: null }),
   role: BOLT,
+  /* THE VIEWED HERO'S ARROW BY ITS WORN AMMO (lane/art-gen-1209-combat): an arrow tier flies its own head; bolts and a party's
+     shots keep the role's crossbow bolt */
+  ammo: Object.freeze({
+    bronze_arrows: 'fx_arrow_bronze', iron_arrows: 'fx_arrow_iron', steel_arrows: 'fx_arrow_steel', mithril_arrows: 'fx_arrow_mithril',
+    rune_arrows: 'fx_arrow_rune', emberhead_arrows: 'fx_arrow_emberhead', dawnpoint_arrows: 'fx_arrow_dawnpoint',
+  }),
+  /* A MONSTER'S SHOT (Tyler 12-06: the Sewer kobolds threw from range and nothing flew): by its kind (`kind`), else its row's `role`,
+     flown only when the blow comes from beyond the next tile (thrown art: tools/world-art/import-vfx-2026-12-06.mjs) */
+  monster: Object.freeze({ shooter: 'fx_thrown_spear', caster: 'fx_wand_bolt' }),
+  kind: Object.freeze({
+    kobold_tosher: 'fx_thrown_spear_kobold', goblin_skulker: 'fx_throwing_knife', turncoat: 'fx_rusty_javelin', slate_thrower: 'fx_thrown_rock',
+    hasks_lookout: 'fx_thrown_hatchet', ledge_wyvern: 'fx_poison_spit', night_carter: 'fx_sling_stone',
+    rat_king: 'fx_poison_spit', chief_coppercap: 'fx_fire_pot', troll_brewer: 'fx_slime_glob', ledger_wight: 'fx_bone_spear', keeper_dunn: 'fx_bone_dart',
+    coal_runner: 'fx_ember_bolt', pyre_wraith: 'fx_ember_bolt', crag_wyvern: 'fx_thrown_rock',
+  }),
+  /* THE WAY A SHOT'S ART POINTS, in radians (0 east, the bolts'): the thrown art is drawn pointing up and right, a glob falling
+     upward; a round shot (null) is never turned, so a rock or a pot's flame stays upright */
+  heading: Object.freeze({
+    fx_thrown_spear: -Math.PI / 4, fx_thrown_spear_kobold: -Math.PI / 4, fx_throwing_knife: -Math.PI / 4, fx_rusty_javelin: -Math.PI / 4,
+    fx_thrown_hatchet: -Math.PI / 4, fx_poison_spit: -Math.PI / 4, fx_bone_spear: -Math.PI / 4, fx_bone_dart: -Math.PI / 4, fx_ember_bolt: -Math.PI / 4,
+    fx_slime_glob: -Math.PI / 2,
+    fx_arrow_bronze: 0, fx_arrow_iron: 0, fx_arrow_steel: 0, fx_arrow_mithril: 0, fx_arrow_rune: 0, fx_arrow_emberhead: 0, fx_arrow_dawnpoint: 0, fx_thrown_rock: null, fx_sling_stone: null, fx_fire_pot: null,
+  }),
   flightMs: 220,
   lift: CHEST,
 });
@@ -109,6 +143,67 @@ export const CAST_FX = Object.freeze({
   maxMs: 700,
 });
 
+/* A MONSTER'S DEATH BURST, in place of EVENT_FX.kill's poof: by its kind, else its family (src/data/monsters.js) */
+export const DEATH_FX = row({
+  kind: Object.freeze({ slime: 'fx_death_slime', sump_slime: 'fx_death_slime', ooze: 'fx_death_slime', fire_elemental: 'fx_death_ember',
+    magma_elemental: 'fx_death_ember', salamander: 'fx_death_ember', pyre_wraith: 'fx_death_ember' }),
+  family: Object.freeze({ Undead: 'fx_death_wisp', Demon: 'fx_death_ember', Mammal: 'fx_death_dust', Humanoid: 'fx_death_dust', Human: 'fx_death_dust', Troll: 'fx_death_dust',
+    /* lane/art-gen-1209-combat: every other family bursts its own way */
+    Vermin: 'fx_death_vermin', Construct: 'fx_death_construct', Plant: 'fx_death_plant', Dragon: 'fx_death_dragon', Elemental: 'fx_death_elemental',
+    'Extra Dimensional': 'fx_death_wisp' }),
+});
+
+/* A BLOW'S WEIGHT (ART_DIRECTION §11): a blow that took at least `heavyShare` of its target's max HP prints as the crit
+   does (gold, `scale` times a hit's size, a `popMs` pop to `pop` and back). The engine names no crit; the share is the tell. */
+export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
+
+/* THE SCREEN'S KICK (lane/visual-alive-1211, Tyler's visual program item 3, impact): a heavy blow (HIT_WEIGHT) on the viewed
+   hero jolts the World `taken` art px, one the viewed hero deals `dealt`, along `steps` (one per `stepMs`), dying out over
+   `lifeMs`. Whole art px only, so a pixel never lands between two; reduced motion shows none. */
+export const SCREEN_KICK = row({ taken: 2, dealt: 1, stepMs: 40, lifeMs: 200,
+  steps: Object.freeze([[1, 0], [-1, 1], [1, -1], [-1, 0], [0, 1]].map((q) => Object.freeze(q))) });
+
+/* WHAT FLIES OFF A LANDED BLOW: `n` single pixels thrown from the chest, out `reach` art px over `lifeMs` and falling `drop`,
+   in the palette tone (--world-chip-*) of the blow's element, else of who was struck (a monster bleeds, a hero's armor sparks). */
+export const IMPACT_CHIPS = row({
+  element: Object.freeze({ ember: 'ember', frost: 'frost', poison: 'venom' }),
+  monster: 'blood', hero: 'spark', n: 5, reach: 7, drop: 3, lifeMs: 240,
+});
+
+/* THE VIEWED HERO'S TARGET (lane/art-gen-1209-combat): a ring under the feet of the monster its blows land on, `lifeMs` after
+   each one, set again when it strikes another or the ring is half spent. Its own, never a party member's. */
+export const TARGET_FX = row({ fx: 'fx_target_lock', lift: FEET, lifeMs: 1600 });
+
+/* A MONSTER'S AIM (Tyler 12-06): a small pointer over each standing monster toward the hero the engine says it attacks,
+   `--world-plate-self` when that is you, `--world-plate-peer` for anyone else; `lift` art px over its bar or head. */
+export const AIM_MARK = row({ lift: 5 });
+
+/* A HEAL SIZED TO THE HEAL (Tyler 2026-12-07: "the healing animation might be a bit overdone; maybe minor healers
+   shouldn't have such a big animation, perhaps just something under their feet"). The frequent small ones stay on the
+   ground so the big ones read. A heal's tier is its ability's row, else its source's (an item: food or drink), else
+   `minor` (a Mending or regen tick, a leech, a monster's mend). A surge (`crit`) plays one tier up.
+     minor  fx_heal_glyph: a ring under the feet, 250 ms (tools/world-art/heal-glyphs.mjs)
+     mid    fx_heal_rise: the ring and two motes lifting, 500 ms
+     big    fx_nature_heal_motes: the full burst, kept for the big heals only */
+export const HEAL_FX = Object.freeze({
+  tiers: Object.freeze({
+    minor: row({ fx: 'fx_heal_glyph', lift: FEET }),
+    mid: row({ fx: 'fx_heal_rise', lift: FEET }),
+    big: row({ fx: 'fx_nature_heal_motes', lift: FEET }),
+  }),
+  order: Object.freeze(['minor', 'mid', 'big']),
+  ability: Object.freeze({ mend: 'mid', circle_of_renewal: 'mid', greater_mend: 'big', spring_tide: 'big' }),
+  item: 'minor',
+  fallback: 'minor',
+});
+
+/** The heal row heal event `ev` plays (HEAL_FX). */
+export function healFxOf(ev) {
+  const base = (ev && Object.hasOwn(HEAL_FX.ability, ev.ability) && HEAL_FX.ability[ev.ability]) || (ev && ev.item ? HEAL_FX.item : HEAL_FX.fallback);
+  const i = Math.min(HEAL_FX.order.length - 1, HEAL_FX.order.indexOf(base) + (ev && ev.crit ? 1 : 0));
+  return HEAL_FX.tiers[HEAL_FX.order[i]];
+}
+
 /** Every effect sprite id this table names (the world-assets guard requires each in the vfx set). */
 export function effectIds() {
   const out = new Set();
@@ -117,7 +212,11 @@ export function effectIds() {
   add(LOOT_FX);
   out.add(GLANCE_FX.hero);
   out.add(GLANCE_FX.monster);
-  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role]) for (const v of Object.values(t)) if (v) out.add(v);
+  out.add(HIT_FX.crit);
+  out.add(HIT_FX.boss);
+  add(TARGET_FX);
+  Object.values(HEAL_FX.tiers).forEach(add);
+  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.skill, HIT_FX.role, HIT_FX.weapon, PROJECTILE.ability, PROJECTILE.ammo, PROJECTILE.role, PROJECTILE.monster, PROJECTILE.kind, DEATH_FX.kind, DEATH_FX.family]) for (const v of Object.values(t)) if (v) out.add(v);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);
   return Array.from(out).sort();

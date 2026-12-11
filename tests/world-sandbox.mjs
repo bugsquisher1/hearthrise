@@ -159,7 +159,7 @@ async function rules(M) {
     await tick();
   }
   const inside = calls.slice(before).filter((c) => c.name === 'hr_town_move' || c.name === 'hr_town_here');
-  ok('SB-6', inside.length > 0 && inside.every((c) => c.name === 'hr_town_here' && c.args.p_map === town.id && Object.keys(c.args).sort().join(',') === 'p_map,p_slot'),
+  ok('SB-6', inside.length > 0 && inside.every((c) => c.name === 'hr_town_here' && c.args.p_map === town.id && Object.keys(c.args).sort().join(',') === 'p_away,p_map,p_slots'),
     'inside the sandbox the body stays in the Common by its keepalive only (no tile, the town map): ' + JSON.stringify(inside.map((c) => [c.name, c.args])));
   ok('SB-6', !calls.some((c) => c.name === 'hr_town_move' && (c.args.p_map === null || c.args.p_map === sand.id)), 'the sandbox must never leave town nor send its own tile');
   ok('SB-6', calls.every((c) => ['hr_town_move', 'hr_town_view', 'hr_town_here'].includes(c.name)), 'nothing but the town presence may be sent: ' + [...new Set(calls.map((c) => c.name))]);

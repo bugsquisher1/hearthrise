@@ -101,6 +101,9 @@ import { join } from 'node:path';
 import { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET } from './world-tick-token-shims.mjs';
 import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); town_hour_bench drives the artisan channel, inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue (the edge's index by HARNESS.loadEdge; tests/_fuel-runs.mjs). */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { playedBar, PLAYED_OPTIONS } from '../tools/balance-sim/played.mjs';
 
@@ -738,6 +741,7 @@ async function main() {
   const base = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
   const pinned = tripsPin(readFileSync(join(ROOT, 'supabase', 'functions', 'hr-accrue', 'index.ts'), 'utf8'));
   const { db } = await bootReplay();
+  await plantFuelRuns(db);
   await pinDice(db);
   const M = await loadEdge(ROOT);
   const onlyAt = argv.indexOf('--only');
@@ -846,9 +850,14 @@ async function main() {
        and the cap follows the machine: a settle 2.5x the baseline's is green on a machine whose calibration reads 2x, red on the same one */
     const slowAt = 'krell4_L80_deadly_closed';
     const slowM = await measureAll(db, M, { plant: 'slow_settle', only: slowAt });
-    const slow = judge(slowM, base, calibration);
-    arm(`MUTANT slow_settle (a settle four times slower): ${slowAt} is red`, slow.red.some((x) => x.startsWith(`${slowAt} settle_cpu_ms`)),
-      slow.red.join('; ') || `NOT red (${JSON.stringify(slowM[slowAt])}, calibration ${calibration})`);
+    /* judged against THIS run's clean tree on THIS machine (lane/sweep-reds-1211): the baseline's calibration unit does not carry across
+       hosts (written on Windows at 14.8 settle ms a calibration ms, GitHub's Linux reads 6.2), so against the file a 4x settle read
+       inside the +100% cap on GitHub (run 48671811780: 6,197 < 7,446). The plain run still judges the file. */
+    const cleanSlow = cleanM[slowAt] || (await measureAll(db, M, { only: slowAt }))[slowAt];
+    const here = { calibration_ms: calibration, fixtures: { [slowAt]: cleanSlow } };
+    const slow = judge({ [slowAt]: slowM[slowAt] }, here, calibration);
+    arm(`MUTANT slow_settle (a settle four times slower than this tree, this machine): ${slowAt} is red`, slow.red.some((x) => x.startsWith(`${slowAt} settle_cpu_ms`)),
+      slow.red.join('; ') || `NOT red (${slowM[slowAt].settle_cpu_ms_a_hero_hour} vs clean ${cleanSlow.settle_cpu_ms_a_hero_hour}, calibration ${calibration})`);
     const b = base.fixtures[slowAt]; const at = { [slowAt]: { ...b, settle_cpu_ms_a_hero_hour: b.settle_cpu_ms_a_hero_hour * 2.5 } };
     const slower = judge(at, base, base.calibration_ms * 2); const same = judge(at, base, base.calibration_ms);
     arm('CONTROL: a slower machine\'s calibration widens the cap (2.5x on a 2x machine is green, on the same machine red)',

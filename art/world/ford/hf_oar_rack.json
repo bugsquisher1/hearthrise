@@ -1,0 +1,35 @@
+{
+  "id": "hf_oar_rack",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "hf_oar_rack.png",
+  "frame": [
+    50,
+    47
+  ],
+  "anchor_px": [
+    25,
+    46
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "3d0c5244-7ed4-43a2-8462-91aec97a859a",
+    "name": "S1 hf_oar_rack (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 3d0c5244-7ed4-43a2-8462-91aec97a859a (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

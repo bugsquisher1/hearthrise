@@ -69,8 +69,8 @@ export default Object.freeze({
   buildings: Object.freeze(SITES.map(site)),
   path: Object.freeze([]),
   spawns: Object.freeze([]),
-  /* the lint's station points (map-compile.js): the yard, the Hearth's fuel run (the one town run since the bench cut, 09-crafting 4.17) and the square */
-  stations: Object.freeze({ combat: first(ACTIVITY_STATIONS.training), artisan: first(ACTIVITY_STATIONS.artisan.inner_flame), idle: first(ACTIVITY_STATIONS.idle) }),
+  /* the lint's station points (map-compile.js): the yard, the Hearth (a named fuel's visit) and the square */
+  stations: Object.freeze({ combat: first(ACTIVITY_STATIONS.training), hearth: first('hearth'), idle: first(ACTIVITY_STATIONS.idle) }),
   exits: Object.freeze(EXITS.map((e) => Object.freeze(Object.assign({ to: e.to }, tile(e.x, e.y))))),
   /* the lint's reach origin: the gatehouse's first stand (a hero back from a hunt arrives on one of the
      gatehouse's stands, the one the SERVER holds for it: 2027-01-28-town-stands.sql) */

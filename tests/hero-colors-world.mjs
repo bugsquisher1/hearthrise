@@ -1,11 +1,13 @@
 #!/usr/bin/env node
+// ci-step: in-page-63 | A hero's colors, played (play.html, two accounts on the replayed chain)
+// ci-run: node tests/hero-colors-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/hero-colors-world.mjs — A HERO'S COLORS, PLAYED: A FRESH ACCOUNT, THE REAL GAME, NO PRODUCTION.
 //
 //   node tests/hero-colors-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, brand-new accounts from the sign-in screen. Only this process's in-memory database moves
-// (a purse, to reach the price). A manual walk (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/hero-colors.mjs.
+// (a purse, to reach the price). A walk of the real game, run in CI (in-page-63, Node 26: local-world type-strips the engine); the rules are mutation-proven in CI by tests/hero-colors.mjs.
 //
 //   CW-1  the sign-in and the first screens fetch no mask: first load doesn't grow
 //   CW-2  the creation step previews the real hero: a pick repaints the big preview; a part is offered only on an outfit that shows it (QA pass 16 A),
@@ -24,6 +26,7 @@
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
+import { waitWin } from './_client-harness.mjs';
 /* The words come from their homes, never a pasted copy that drifts: the creation step's line from the text home over the starting outfit's
    row, an outfit's parts and its no-colors line from the outfit rows (src/data/outfits.js), the try-on's frame from the Outfit tab's own
    showsWords (src/shell/windows/character/outfit.js). */
@@ -61,13 +64,6 @@ try {
   await page.waitForFunction(() => { const c = document.querySelector('.hero-preview'); return c && c.getContext('2d').getImageData(96, 96, 1, 1) && c.toDataURL().length > 2000; }, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const hash = (q) => page.evaluate((s) => document.querySelector(s).toDataURL(), q);
-  const big0 = await hash('.hero-preview');
-  await page.click('[data-hero-region="head"][data-hero-dye="8"]');
-  const big1 = await hash('.hero-preview');
-  step('CW-2 a Head pick repaints the big preview', big0 !== big1);
-  await page.click('[data-hero-region="body"][data-hero-dye="11"]');
-  const big2 = await hash('.hero-preview');
-  step('CW-2 a Body pick repaints it too', big1 !== big2);
   const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
@@ -75,6 +71,18 @@ try {
   /* ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"): a part the outfit shown leaves as drawn is not offered; a pick whose outfit
      shows it brings its colors (the Hooded Leathers' skirt panel, the Fur Wraps' boots), and the pick repaints the big preview */
   const offered = () => page.evaluate(() => Array.from(document.querySelectorAll('.hero-region')).filter((f) => f.getClientRects().length).map((f) => f.querySelector('[data-hero-legend]').getAttribute('data-hero-legend')).join(','));
+  /* the blank figure before a pick (designer re-read 2026-12-11) dyes nothing, so no color is offered until a way to fight is picked */
+  step('CW-2 no color is offered on the blank figure before a pick', (await offered()) === '', await offered());
+  const blank = await hash('.hero-preview');
+  await page.click('.hero-way[data-hero-set="tank"]');
+  const big0 = await hash('.hero-preview');
+  step('CW-2 a pick draws its outfit over the blank figure', big0 !== blank);
+  await page.click('[data-hero-region="head"][data-hero-dye="8"]');
+  const big1 = await hash('.hero-preview');
+  step('CW-2 a Head pick repaints the big preview', big0 !== big1);
+  await page.click('[data-hero-region="body"][data-hero-dye="11"]');
+  const big2 = await hash('.hero-preview');
+  step('CW-2 a Body pick repaints it too', big1 !== big2);
   const plate = await offered();
   step('CW-2 the plate offers its Plume and Waist cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
   await page.click('.hero-way[data-hero-set="ranger"]');
@@ -88,11 +96,19 @@ try {
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */
+  /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js). This walk is a town walk (CW-6 needs the body in town, CW-10 enters the hunt
+     itself), so the page's two first-hunt calls are refused here exactly as local-world's createHero does by default. Without it the
+     hero hunted from creation: no town body for the second account to see (CW-6), and a level gained mid-walk moved the per-level
+     price under the button (CW-9/CW-10 "Prices changed" or a charge). */
+  const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+  const refuseFirst = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
+  await page.route(FIRST, refuseFirst);
   await page.fill('.hero-name', 'Marlow');
   await page.click('.hero-way[data-hero-set="club"]');   // the pick at creation (GR-24): nothing is picked for the player, as local-world's createHero
   await page.click('.hero-confirm');
   await page.waitForSelector('#panel-world[data-slot="0"] .world-stage canvas');
   await page.waitForSelector('.hs-launchers');
+  await page.unroute(FIRST, refuseFirst);
   const uid = (await sql(`select user_id from public.character_names where name = 'Marlow'`))[0].user_id;
   const row = (await sql('select base_colors from public.player_outfits where user_id = $1 and slot = 0', [uid]))[0];
   step('CW-3 the colors are the picks', JSON.stringify(row.base_colors, ['head', 'body', 'legs', 'feet']) === JSON.stringify({ head: 8, body: 11, legs: 14, feet: 6 }), JSON.stringify(row));
@@ -114,7 +130,7 @@ try {
   if (await page.$('[data-app="play"][data-slot="0"]')) await page.click('[data-app="play"][data-slot="0"]');
   await page.waitForSelector('.hs-launchers');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   const tabs = () => page.evaluate(() => Array.from(document.querySelectorAll('.hw-of-regions .hw-tab')).map((b) => b.textContent));
@@ -189,7 +205,7 @@ try {
   if (await page.$('[data-app="play"][data-slot="0"]')) await page.click('[data-app="play"][data-slot="0"]');
   await page.waitForSelector('.hs-launchers');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   await page.waitForTimeout(300);
@@ -220,7 +236,7 @@ try {
   if (await page.$('[data-app="play"][data-slot="0"]')) await page.click('[data-app="play"][data-slot="0"]');
   await page.waitForSelector('.hs-launchers');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   await page.click('[data-hs-act="of-dye"][data-dye="4"]');
@@ -239,7 +255,7 @@ try {
   await page.waitForTimeout(200);
   await a.enterHunt('mill_cellar');
   await page.keyboard.press('c');
-  await page.waitForSelector('[data-hs-win="character"] [data-hs-built]');
+  if (!(await waitWin(page, 'character', 30000))) throw new Error('the Character window was not drawn');
   await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
   await page.waitForSelector('.hw-of-dye.is-on', { timeout: 15000 });
   await page.click('[data-hs-act="of-dye"][data-dye="12"]');

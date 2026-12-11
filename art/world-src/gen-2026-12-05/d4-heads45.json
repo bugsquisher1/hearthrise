@@ -1,0 +1,18 @@
+{
+ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d4-heads45": {
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/drain_rat.png",
+    "../../../assets/icons-bundle/pixel/heads/dire_gray.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "items": {
+    "granary_rat": "a fat grain-fed rat's head, yellow incisors, a torn ear, mean small eyes",
+    "slime": "a dark green jelly blob with no face, a rat skull inside it",
+    "sump_slime": "a murky grey-brown jelly blob with no face, a rusted bar inside it",
+    "wagonmaster": "a gaunt dead man's head in a wide hat, grey dead skin, hollow eyes"
+   }
+  }
+ }
+}

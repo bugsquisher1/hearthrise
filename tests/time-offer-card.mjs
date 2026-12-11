@@ -4,10 +4,11 @@
 //   12-targets.md section 9.3; src/shell/time-offer-card.js over 1071-work-blocks.sql hr_time_offer_of / hr_time_offer_answer).
 //
 //   node tests/time-offer-card.mjs            the guard (the replayed chain, real CharacterSessions)
-//   node tests/time-offer-card.mjs --mutate   every planted defect (in a temp copy of src) must turn its arm red
+//   node tests/time-offer-card.mjs --mutate   every planted defect (in a temp copy of src, or a SQL one in the live body inside the arm's
+//                                             rolled-back transaction) must turn its arm red
 //
-// mutant-anchors: src/shell/time-offer-card.js src/shell/launcher-coach.js
-// ci-step: db-replay-17 | Block offer card - shown when the server offers, buttons off until it answers, gone for good after an answer
+// mutant-anchors: src/shell/time-offer-card.js src/shell/launcher-coach.js supabase/migrations/1174-block-card-again.sql
+// ci-step: db-replay-17 | Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
 // ci-run: node tests/time-offer-card.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/time-offer-card.mjs --mutate
 //
@@ -17,7 +18,13 @@
 //              2 a day" goes through the coach's act, every button is off while the answer is out and a second press sends nothing;
 //              the answer lands, the server holds the rule, the card is gone, and A RELOAD (a new CharacterSession) shows none; a
 //              choice the server did not offer is never sent
-//   OC-NOT-NOW Not now on another account: the card goes, no rule is set, and a reload with a fuller purse never offers it again
+//   OC-NOT-NOW Not now on another account: the card goes, no rule is set, and a reload with a fuller purse the same day does not offer it
+//   OC-AGAIN   THE CARD AGAIN (12-targets 26.5 SG-2, 1174-block-card-again.sql): after Not now at P nothing inside the week (3P) and a
+//              forged answer is offer_answered; 8 server days on it comes back at 3P, not at 1.5P, reading as it did; "Up to 1 a day"
+//              through the coach (buttons off while out) sets the rule, keeps the hero's own ceiling, moves the server's row to 3P today
+//              and journals `again`; a reload shows none and a second answer is refused; next time 6P, not 5P; Up to 2 (the top) ends it,
+//              even after the hero turns its own rule down in Services.
+//              Its mutants are SQL, planted in the live bodies
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -139,14 +146,98 @@ const ARMS = {
     if (card.offerCardHtml(c.cs) || /time_offer/.test(coach.pointerFor(c.ctx))) p.push('a reload after Not now offers the card again');
     return p;
   },
+
+  /* THE CARD AGAIN (12-targets 26.5 SG-2, 1174-block-card-again.sql): Not now at P; nothing inside the week, even at 3P, and a forged
+     answer is refused; a week on the card comes back at 3P (twice P), not at 1.5P; "Up to 1 a day" through the coach sets the rule, keeps
+     the hero's own ceiling, moves the server's row to 3P today and journals it; the next time needs 6P; Up to 2 (the top) ends it. */
+  'OC-AGAIN': async (base, db) => {
+    const p = [];
+    const card = await imp(base, 'src/shell/time-offer-card.js'), coach = await imp(base, 'src/shell/launcher-coach.js');
+    const Z = U(3), P = 1000000000;
+    const weekOn = (days = 8) => db.query(`update public.account_time_offers set answered_at = answered_at - make_interval(days => $2) where user_id = $1 and kind = 'hunt'`, [Z, days]);
+    const shown = (c) => card.offerCardHtml(c.cs);
+    const rowOf = async () => (await db.query(`select up_to, purse, (answered_at at time zone 'utc')::date = (now() at time zone 'utc')::date as today
+      from public.account_time_offers where user_id = $1 and kind = 'hunt'`, [Z])).rows[0] || null;
+    await makeHero(db, Z, 3);
+    await setPurse(db, Z, P);
+    let c = await client(base, db, Z);
+    if (!shown(c)) { p.push('a full purse shows no card'); return p; }
+    coach.actCoach(c.ctx, null, 'time-offer', pressOn(0));
+    await settle(card, c.cs);
+    const first = await rowOf();
+    if (shown(c) || !first || first.up_to !== 0 || Number(first.purse) !== P) p.push('Not now left the card ' + (shown(c) ? 'up' : 'down') + ' and the row ' + js(first));
+    /* inside the week: no card at 3P, and an answer the server does not offer is refused */
+    await setPurse(db, Z, 3 * P);
+    c = await client(base, db, Z);
+    if (shown(c)) p.push('inside the week a tripled purse shows the card');
+    const forged = await as(db, Z, 'select public.hr_time_offer_answer(0, 1, $1::uuid, null) as r', [crypto.randomUUID()]);
+    if (!forged || forged.error !== 'offer_answered' || (await rulesOf(db, Z)).length) p.push('an answer inside the week answered ' + js(forged) + ', rules ' + js(await rulesOf(db, Z)));
+    /* a week on: the card at twice P, not at 1.5P */
+    await weekOn();
+    await setPurse(db, Z, 3 * P / 2);
+    c = await client(base, db, Z);
+    if (shown(c)) p.push('a week on, 1.5x the answered purse shows the card');
+    await setPurse(db, Z, 3 * P);
+    c = await client(base, db, Z);
+    const html = shown(c);
+    const buttons = [...html.matchAll(/data-hs-act="time-offer" data-n="(\d+)"/g)].map((m) => Number(m[1]));
+    if (js(buttons) !== js([1, 2, 0]) || !/Up to 1 a day/.test(html) || !coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) {
+      p.push('a week on at 3x the card reads ' + html.slice(0, 200));
+      return p;
+    }
+    /* the hero's own ceiling, set in Services, survives the card */
+    const ceil = await as(db, Z, "select public.hr_time_auto_set('hunt', 0, 1, 777777, $1::uuid) as r", [crypto.randomUUID()]);
+    if (!ceil || ceil.ok !== true) p.push('the hero\'s own rule answered ' + js(ceil));
+    c = await client(base, db, Z);
+    if (!shown(c)) p.push('a hero at Up to 1 hides the card again');
+    if (!coach.actCoach(c.ctx, null, 'time-offer', pressOn(1))) p.push('the coach did not take the card\'s press');
+    if ((shown(c).match(/ disabled>/g) || []).length !== 3) p.push('the buttons are not all off while the answer again is out');
+    await settle(card, c.cs);
+    const again = await rowOf();
+    const rule = (await db.query("select up_to, max_price from public.hero_time_rules where user_id = $1 and kind = 'hunt'", [Z])).rows;
+    const led = (await db.query("select meta from public.player_ledger where user_id = $1 and intent = 'time_offer:hunt:1' and gold = 0", [Z])).rows;
+    if (shown(c) || !again || again.up_to !== 1 || Number(again.purse) !== 3 * P || again.today !== true) p.push('Up to 1 again left the card ' + (shown(c) ? 'up' : 'down') + ', the row ' + js(again));
+    if (js(rule) !== js([{ up_to: 1, max_price: '777777' }]) && js(rule) !== js([{ up_to: 1, max_price: 777777 }])) p.push('the rule after Up to 1 again reads ' + js(rule));
+    if (led.length !== 1 || led[0].meta.again !== true || !led[0].meta.was || led[0].meta.was.up_to !== 0) p.push('the answer again journalled ' + js(led));
+    c = await client(base, db, Z);
+    if (shown(c)) p.push('a reload after the answer again shows the card');
+    const twice = await as(db, Z, 'select public.hr_time_offer_answer(0, 2, $1::uuid, null) as r', [crypto.randomUUID()]);
+    if (!twice || twice.error !== 'offer_answered') p.push('a second answer again answered ' + js(twice));
+    /* the next time it needs twice 3P */
+    await weekOn();
+    await setPurse(db, Z, 5 * P);
+    c = await client(base, db, Z);
+    if (shown(c)) p.push('a week on, 5P after a 3P answer shows the card');
+    await setPurse(db, Z, 6 * P);
+    c = await client(base, db, Z);
+    if (!shown(c)) { p.push('a week on, 6P after a 3P answer shows no card'); return p; }
+    coach.actCoach(c.ctx, null, 'time-offer', pressOn(2));
+    await settle(card, c.cs);
+    if (js((await rulesOf(db, Z)).map((r) => r.up_to)) !== js([2])) p.push('Up to 2 again set ' + js(await rulesOf(db, Z)));
+    /* the top choice: never again, even once the hero turns its own rule down in Services (the account's answer is what is asked again) */
+    const down = await as(db, Z, "select public.hr_time_auto_set('hunt', 0, 1, null, $1::uuid) as r", [crypto.randomUUID()]);
+    if (!down || down.ok !== true) p.push('the hero\'s own rule down answered ' + js(down));
+    await weekOn(30);
+    await setPurse(db, Z, 100 * P);
+    c = await client(base, db, Z);
+    if (shown(c)) p.push('an account that answered the top choice is offered the card again');
+    return p;
+  },
 };
 
-async function runArms(base, db) {
+/* A SQL mutant planted in the live body (each anchor once), inside the arm's rolled-back transaction. */
+async function plantSql(db, m) {
+  const def = (await db.query('select pg_get_functiondef($1::regprocedure) as d', [m.fn])).rows[0].d;
+  if (def.split(m.find).length !== 2) throw Object.assign(new Error('SQL mutant anchor not found once in ' + m.fn + ': ' + m.find.slice(0, 60)), { harness: true });
+  await db.exec(def.replace(m.find, m.repl));
+}
+
+async function runArms(base, db, sql = null) {
   const out = [];
   for (const [name, fn] of Object.entries(ARMS)) {
     await db.query('begin');
     let problems;
-    try { problems = await fn(base, db); } catch (e) { problems = [(e.harness ? 'HARNESS: ' : 'THREW: ') + String(e.message).slice(0, 300)]; }
+    try { if (sql) await plantSql(db, sql); problems = await fn(base, db); } catch (e) { problems = [(e.harness ? 'HARNESS: ' : 'THREW: ') + String(e.message).slice(0, 300)]; }
     finally { await db.query('rollback'); }
     out.push({ name, problems });
   }
@@ -165,6 +256,21 @@ const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
   { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
   { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(ctx, Number(b.getAttribute(\'data-n\'))', 'if (b && b.getAttribute(\'data-n\') !== \'0\') answerOffer(ctx, Number(b.getAttribute(\'data-n\'))') },
+  /* THE CARD AGAIN, planted in the live bodies of 1174-block-card-again.sql */
+  { arm: 'OC-AGAIN', why: 'the card comes back inside the week', sql: { fn: 'public.hr_time_offer_of(uuid)', find: '>= c_again_days, false);', repl: '>= 0, false);' } },
+  { arm: 'OC-AGAIN', why: 'the card comes back before the purse doubles', sql: { fn: 'public.hr_time_offer_of(uuid)',
+    find: 'if v_again and v_purse < c_again_x * coalesce(v_was, 0) then', repl: 'if false then' } },
+  { arm: 'OC-AGAIN', why: 'the top choice is offered again', sql: { fn: 'public.hr_time_offer_of(uuid)', find: 'coalesce(v_up < v_top and', repl: 'coalesce(v_up <= v_top and' } },
+  { arm: 'OC-AGAIN', why: 'an answered card is answered again while it is not offered', sql: { fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',
+    find: "(public.hr_time_offer_of(v_uid)->>'again') is not distinct from 'true'", repl: 'true' } },
+  { arm: 'OC-AGAIN', why: 'the answer again keeps the old purse', sql: { fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',
+    find: 'set up_to = coalesce(p_up_to, 0), purse = v_purse, answered_at = now()', repl: 'set up_to = coalesce(p_up_to, 0), answered_at = now()' } },
+  { arm: 'OC-AGAIN', why: 'the answer again keeps the old day', sql: { fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',
+    find: 'set up_to = coalesce(p_up_to, 0), purse = v_purse, answered_at = now()', repl: 'set up_to = coalesce(p_up_to, 0), purse = v_purse' } },
+  { arm: 'OC-AGAIN', why: 'the card clears the hero\'s own ceiling', sql: { fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',
+    find: '(select r.max_price from public.hero_time_rules r where r.user_id = v_uid and r.slot = h.slot and r.kind = s.offer_kind)', repl: 'null' } },
+  { arm: 'OC-AGAIN', why: 'the answer again is not journalled', sql: { fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',
+    find: 'if v_again or not (v_kind = s.offer_kind and coalesce(p_up_to, 0) <> 0) then', repl: 'if not (v_kind = s.offer_kind and coalesce(p_up_to, 0) <> 0) then' } },
 ];
 
 async function main() {
@@ -187,7 +293,7 @@ async function main() {
   for (const [i, m] of MUTANTS.entries()) {
     let caught = false, note = '';
     try {
-      const out = await planted(CONTROL ? {} : m.over(), (base) => runArms(base, db));
+      const out = m.sql ? await runArms(ROOT, db, CONTROL ? null : m.sql) : await planted(CONTROL ? {} : m.over(), (base) => runArms(base, db));
       const mine = out.find((o) => o.name === m.arm);
       caught = !!(mine && mine.problems.length && !mine.problems.some((x) => x.startsWith('HARNESS')));
       note = mine ? mine.problems.join(' | ').slice(0, 140) : 'no such arm';

@@ -3,9 +3,10 @@
 // 2026-11-26; docs/design/redesign/15-signature-candidates.md "How Signatures work" and "Decision: count and size"; the rows are
 // src/data/signatures.js).
 //
-// DARK (SIGNATURE_RULES.live false): the engine plays the Signature a hero WEARS (`wornSignature` on its hero: the id of the first Signature
-// it equipped, the server's projection, wave 4 with its Security review), and no server or client file hands one while the switch is off
-// (tests/hunt-core/signature-rules.mjs dark). The Lab and the tests hand it. With none, the boundary writes nothing: every hunt plays as before.
+// LIVE IN v0.3.0 (lane/cloud-signatures-drop; SIGNATURE_RULES.live, the server's `signatures` switch, 1158-arm-signatures.sql): the engine
+// plays the Signature a hero WEARS (`wornSignature` on its hero: the id of the first Signature it equipped, the server's projection,
+// hr_worn_signature_of), and no other server or client file hands one (tests/hunt-core/signature-rules.mjs live). The Lab and the tests hand
+// it too. With none, the boundary writes nothing.
 //
 // A SIGNATURE IS REACTION ROWS (src/core/hunt/reactions.js, the engine pieces the Roads, Signatures and Traits share): at every boundary
 // (combat-sim.js syncUnit, after the Roads' own) its rows join the hero's `reacts`, never persisted, each named by the Signature's id, so
@@ -44,9 +45,10 @@ export function syncSignature(u, hero) {
   const rest = Array.isArray(u.reacts) ? u.reacts.filter((r) => r.sig !== true) : null;
   if (id) {
     u.signature = id;
-    u.reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);
-    /* (a Signature whose rule is no reaction, a rune it saves or a stack cap it raises: abilities.js, status.js read `signature`) */
-    if (!u.reacts.length) delete u.reacts;
+    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);
+    /* (a Signature whose rule is no reaction, a rune it saves or a stack cap it raises: abilities.js, status.js read `signature`; no
+       `reacts` written to be deleted: tests/hunt-core/fast-units.mjs) */
+    if (reacts.length) u.reacts = reacts; else if (u.reacts !== undefined) delete u.reacts;
     return;
   }
   if (u.signature !== undefined) delete u.signature;

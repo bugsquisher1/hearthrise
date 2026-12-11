@@ -346,6 +346,8 @@ export async function loadCellRunner(root) {
           /* HP moves: blows and heals at a hero, the pulls, and each hero's death, in time order */
           const hp = [];
           for (const e of out.events || []) {
+            /* cell.tap(e, unitKey): an in-process reader sees every engine event (challenge-table.mjs); a cell without one plays as before */
+            if (typeof cell.tap === 'function') cell.tap(e, unitKey);
             if (e.type === 'pull') { P.pulls++; hp.push([e.atMs, null, 0]); continue; }
             /* THE DANGER SCALE (src/core/hunt/danger.js, a cell whose options name a `risk`): each pull's end, as the engine read it:
                [seed, ms from the start, the step it was made at, the step after, its lowest HP permille, why, and on a fall or a death the seat and the monster kind that caused it (R2's cause)] */

@@ -1,0 +1,685 @@
+{
+ "conc": 2,
+ "jobs": {
+  "knight-attack-diag": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 8,
+   "out": "knight-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short downward chop with the sword in the right hand, the shield stays strapped on the left arm in every frame, then it returns to its stance, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "knight-death-south-east": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/knight.png"
+    }
+   }
+  },
+  "knight-death-south-west": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/knight.png"
+    }
+   }
+  },
+  "knight-death-north-east": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/knight.png"
+    }
+   }
+  },
+  "knight-death-north-west": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/knight.png"
+    }
+   }
+  },
+  "berserker-attack-diag": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "max": 8,
+   "out": "berserker-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises both axes high and chops them down hard in front one after the other, then returns to its stance, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "berserker-death-south-east": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "max": 4,
+   "out": "berserker-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/berserker.png"
+    }
+   }
+  },
+  "berserker-death-south-west": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "max": 4,
+   "out": "berserker-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/berserker.png"
+    }
+   }
+  },
+  "berserker-death-north-east": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "max": 4,
+   "out": "berserker-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/berserker.png"
+    }
+   }
+  },
+  "berserker-death-north-west": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "max": 4,
+   "out": "berserker-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/berserker.png"
+    }
+   }
+  },
+  "brute-attack-diag": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 8,
+   "out": "brute-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-death-south-east": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/brute.png"
+    }
+   }
+  },
+  "brute-death-south-west": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/brute.png"
+    }
+   }
+  },
+  "brute-death-north-east": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/brute.png"
+    }
+   }
+  },
+  "brute-death-north-west": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/brute.png"
+    }
+   }
+  },
+  "dawnward-attack-diag": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 8,
+   "out": "dawnward-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, then it returns to its stance, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-death-south-east": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/dawnward.png"
+    }
+   }
+  },
+  "dawnward-death-south-west": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/dawnward.png"
+    }
+   }
+  },
+  "dawnward-death-north-east": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/dawnward.png"
+    }
+   }
+  },
+  "dawnward-death-north-west": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/dawnward.png"
+    }
+   }
+  },
+  "ranger-attack-diag": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "max": 8,
+   "out": "ranger-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the bow, draws the string back to the cheek, releases, lowers the bow back to rest, no arrow is drawn in flight, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ranger-death-south-east": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "max": 4,
+   "out": "ranger-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/ranger.png"
+    }
+   }
+  },
+  "ranger-death-south-west": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "max": 4,
+   "out": "ranger-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/ranger.png"
+    }
+   }
+  },
+  "ranger-death-north-east": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "max": 4,
+   "out": "ranger-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/ranger.png"
+    }
+   }
+  },
+  "ranger-death-north-west": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "max": 4,
+   "out": "ranger-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/ranger.png"
+    }
+   }
+  },
+  "druid-attack-diag": {
+   "path": "/objects/e4e96180-b199-4d59-9f67-ef9aa033ce16/animations",
+   "max": 8,
+   "out": "druid-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at chest height and draws the staff back upright, the robe sways, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "druid-death-south-east": {
+   "path": "/objects/e4e96180-b199-4d59-9f67-ef9aa033ce16/animations",
+   "max": 4,
+   "out": "druid-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/druid.png"
+    }
+   }
+  },
+  "druid-death-south-west": {
+   "path": "/objects/e4e96180-b199-4d59-9f67-ef9aa033ce16/animations",
+   "max": 4,
+   "out": "druid-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/druid.png"
+    }
+   }
+  },
+  "druid-death-north-east": {
+   "path": "/objects/e4e96180-b199-4d59-9f67-ef9aa033ce16/animations",
+   "max": 4,
+   "out": "druid-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/druid.png"
+    }
+   }
+  },
+  "druid-death-north-west": {
+   "path": "/objects/e4e96180-b199-4d59-9f67-ef9aa033ce16/animations",
+   "max": 4,
+   "out": "druid-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/druid.png"
+    }
+   }
+  },
+  "sorcerer-attack-diag": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 8,
+   "out": "sorcerer-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at chest height and draws the staff back upright, the robe sways, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sorcerer-death-south-east": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/sorcerer.png"
+    }
+   }
+  },
+  "sorcerer-death-south-west": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/sorcerer.png"
+    }
+   }
+  },
+  "sorcerer-death-north-east": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/sorcerer.png"
+    }
+   }
+  },
+  "sorcerer-death-north-west": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/sorcerer.png"
+    }
+   }
+  },
+  "witch-attack-diag": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 8,
+   "out": "witch-attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "points the wand forward with a quick flick of the wrist, then lowers it, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "witch-death-south-east": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 4,
+   "out": "witch-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/witch.png"
+    }
+   }
+  },
+  "witch-death-south-west": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 4,
+   "out": "witch-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/witch.png"
+    }
+   }
+  },
+  "witch-death-north-east": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 4,
+   "out": "witch-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/witch.png"
+    }
+   }
+  },
+  "witch-death-north-west": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 4,
+   "out": "witch-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b40-batch/dead/witch.png"
+    }
+   }
+  }
+ }
+}

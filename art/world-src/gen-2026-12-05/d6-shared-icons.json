@@ -1,0 +1,4 @@
+{
+ "lane": "batch 6 C3",
+ "finding": "item-art.js names one file per item id (fileFor), so a shared drawing is a byte-identical file: only graypelt_cloak = woolen_cloak and torn_company_badge = warlord_badge (tests/pixel-icons KNOWN_TWINS), and both second ids are cut or unreachable (catalogue-coherence UNREACHABLE): skipped. Every re-dyed family in the step-tier, named-piece, job-face, twin and ladder DRAW lists now has its own PixelLab pick (d2 b48, d4-icons, d6-icons, samples)"
+}

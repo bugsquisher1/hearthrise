@@ -1,0 +1,161 @@
+{
+ "conc": 12,
+ "jobs": {
+  "troll_picker-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "troll_picker/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/troll_picker/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "troll_picker/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/troll_picker/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster swings his coiled whip forward at the target in front, then pulls it back to his stance, both feet planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-death-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/death/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-south-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "wagonmaster-hit-south-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/hit/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south.png"
+    },
+    "action": "flinches from a blow: the whole body jolts back one pixel and dips, then settles back into its stance. Feet stay planted, hands and what they hold stay where they are. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "yoke_ox-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "yoke_ox/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/yoke_ox/north-east.png"
+    },
+    "action": "the ox lowers its horns and butts forward at the target in front, then steps back to its stance, its hooves stay planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "yoke_ox/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/yoke_ox/north-east.png"
+    },
+    "action": "the ox lowers its horns and butts forward at the target in front, then steps back to its stance, its hooves stay planted. It keeps facing exactly the same diagonal the whole time, it never turns toward the viewer. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "barrow_knight-death-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "barrow_knight/death/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/barrow_knight/north-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "barrow_knight-death-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "barrow_knight/death/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/barrow_knight/north-east.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies flat and still. No effects at all: no sparks, no swoosh or motion lines, no dust, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

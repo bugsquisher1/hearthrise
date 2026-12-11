@@ -47,7 +47,7 @@
 //         middle of Leave hunt, Hunt details, Setup, stance and Target is the control itself, never a window (in a hunt a
 //         docked window starts under the hunt bar and ends above the action bar; a phone's sheet ends above the bar)
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
-//         (Back, title, ? where it has help, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
+//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
 //
@@ -59,6 +59,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
 import { wait, reloadAndPlay, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
+import { wordsOf } from '../src/data/glossary.js';
 
 /* The town the playtest checks walk (its size and the mill hatch, from the map row itself). */
 const TOWN_ROW = (await import(pathToFileURL(join(ROOT, 'src/data/world/maps/town_common.js')).href)).default;
@@ -509,8 +510,9 @@ async function checks(overrides, shots, opts) {
           if (now.root !== '0.7' || now.floor !== '0.7') fails.push('AW-30 the slider at 70 did not fade the window floor to 0.7: ' + JSON.stringify(now));
           if (now.title !== before.title || !/^1\|/.test(now.title || '')) fails.push('AW-30 the window title faded with its floor: ' + JSON.stringify([before.title, now.title]));
           /* The put is one per burst, after the residue debounce (src/session/config.js residueDebounceMs). */
-          for (let i = 0; i < 40 && !sent(s, 'hr_put_client_state').some((c) => c.body.p_patch && c.body.p_patch.panelAlpha === 70); i++) await page.waitForTimeout(100);
-          const puts = sent(s, 'hr_put_client_state').map((c) => c.body.p_patch && c.body.p_patch.panelAlpha).filter((v) => v !== undefined);
+          const alphaOf = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).panelAlpha;
+          for (let i = 0; i < 40 && !sent(s, 'hr_put_client_states').some((c) => alphaOf(c) === 70); i++) await page.waitForTimeout(100);
+          const puts = sent(s, 'hr_put_client_states').map(alphaOf).filter((v) => v !== undefined);
           if (puts[puts.length - 1] !== 70) fails.push('AW-30 the opacity was not put as residue panelAlpha 70: ' + JSON.stringify(puts));
           if (!(await reloadAndPlay(page))) fails.push('AW-30 the reload did not come back');
           else if (!(await toInterface())) fails.push('AW-30 after a reload Settings > Interface did not open');
@@ -563,8 +565,11 @@ async function checks(overrides, shots, opts) {
         if (!up) fails.push('AW-93 the 667x340 screen did not mount');
         else if (!(await openWin(page, 'm', 'market'))) fails.push('AW-93 the M key did not open market at 667x340');
         else {
+          /* the empty invite is waited for, not read once after a fixed 400 ms (QA mid 12-11: red under a busy PC, exit 0 alone); the 400 ms
+             after it is the window-fit trim pass's, before CLIPPED measures */
+          const empty = await page.waitForSelector('[data-hs-win="market"] .hw-mk-invite.is-on', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
           await page.waitForTimeout(400);
-          if (!(await page.evaluate(() => !!document.querySelector('[data-hs-win="market"] .hw-mk-invite.is-on')))) fails.push('AW-93 CONTROL: the 667x340 Market is not the empty one');
+          if (!empty) fails.push('AW-93 CONTROL: the 667x340 Market is not the empty one');
           const lost = await page.evaluate(CLIPPED, 'market');
           if (lost.length) fails.push('AW-93 at 667x340 the empty market opens cut off: ' + lost.slice(0, 3).join(' | '));
           if (shots) await shot(page, 'whole-667x340-market');
@@ -620,7 +625,7 @@ async function checks(overrides, shots, opts) {
             const kids = Array.from(h.children).map((c) => ['hs-back', 'hs-win-title', 'hs-help', 'hs-key', 'hs-close'].find((k) => c.classList.contains(k))).filter(Boolean);
             return { kids: kids.join(' '), name: h.querySelector('.hs-win-name').textContent, key: h.querySelector('.hs-key') ? h.querySelector('.hs-key').textContent : null, back: h.querySelector('.hs-back').textContent.trim() };
           }, r.id);
-          const want = 'hs-back hs-win-title' + (r.help ? ' hs-help' : '') + ' hs-key hs-close';
+          const want = 'hs-back hs-win-title' + (r.help || wordsOf(r.id).length ? ' hs-help' : '') + ' hs-key hs-close';
           if (!head || head.kids !== want || head.name !== (r.title || r.label) || head.back !== '‹ Back') fails.push('AW-94 ' + r.id + '\'s header reads ' + JSON.stringify(head) + ', want ' + want);
         }
         /* a creature on a ground's page opens its facts as a PAGE of Hunts, with Back */
@@ -749,7 +754,7 @@ const MUTANTS = [
   ['AW-63 an old answer stands after a seat came', 'src/shell/windows/party.js', "if (sc.msgSeats !== undefined && !sc.pending) sc.msg = '';", ''],
   ['AW-61 a window title clips again', 'src/styles/shell.css', '.hs-win-title { margin: 0; flex: 1; min-width: 0;', '.hs-win-title { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['AW-61 Shop names are cut again', 'src/styles/windows.css', '  .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }', ''],
-  ['AW-61 the summary ignores who may press', 'src/shell/windows/hunt-summary.js', "prop(go, 'disabled', sc.pending || huntOpen || !again || !route.how || !!job);", "prop(go, 'disabled', sc.pending || huntOpen || !again);"],
+  ['AW-61 the summary ignores who may press', 'src/shell/windows/hunt-summary.js', "prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);", "prop(go, 'disabled', sc.pending || huntOpen || !again);"],
   ['AW-61 the leader enters alone', 'src/shell/windows/hunt-summary.js', "if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);\n    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how))", "if (how)"],
   ['a press on a window reaches the World', 'src/world/world-boot.js', "if (!walk || !scene || scene.kind === 'hunt' || !onWorld(e)) return;", "if (!walk || !scene || scene.kind === 'hunt') return;"],
   ['an open window takes the walk keys', 'src/world/world-boot.js', '    if (keyBelongsToField(t, e.code)) { letGo(); return; }', "    if (keyBelongsToField(t, e.code) || (t.closest && t.closest('[data-hs-win]'))) { letGo(); return; }"],

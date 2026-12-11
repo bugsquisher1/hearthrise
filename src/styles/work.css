@@ -1,0 +1,97 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/work.css — THE WORK WINDOW'S JOBS BOARD (src/shell/windows/work-jobs.js, work-why.js). Loaded with the window on its first
+   open (src/shell/windows/work-door.js, the book.css pattern), so neither the sign-in screen nor the town carries it (SITE-10).
+   ════════════════════════════════════════════════════════════════════════ */
+/* THE JOBS BOARD (work-jobs.js jobsPaneHtml; lane/work-tab, Tyler 2026-12-06 "This scroll is terrible"): the categories as a rail, one compact
+   line a job in the ONE list that scrolls, the picked job's card beside it. Nothing else on the Jobs tab scrolls; the Skills tab keeps its own. */
+.hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on) { flex: 0 1 auto; display: flex; flex-direction: column; overflow: hidden; }
+.hw-pane[data-pane="jobs"].is-on { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.hw-jobs-now, .hw-jobs-why, .hw-work-day { flex: none; }
+/* the running job's line: one slim strip over the board, its room always kept (QA pass 13) */
+.hw-jobs > .hw-jobs-now { min-height: 40px; margin: 0 0 6px; padding: 4px 10px; align-items: center; }
+.hw-jobs > .hw-jobs-why { margin: 0 0 4px; }
+/* ...a plain line while no job runs: the well is for the job at work */
+.hw-jobs > .hw-jobs-now:not(.is-on) { background: none; box-shadow: none; padding-left: 0; color: var(--ink-2); }
+/* ...which says the work day while no job has run: one line either way, so a Start moves no row (QR-START) */
+.hw-jobs > .hw-jobs-now { height: 40px; box-sizing: border-box; }
+.hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-jobs-now.is-on > .hw-work-day, .hw-jobs-now.is-idle > .hw-jobs-last { display: none; }
+/* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js) */
+.hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 445px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
+.hw-jobs-cats.hw-cats { flex-direction: column; flex-wrap: nowrap; align-self: start; margin: 0; }
+.hw-jobs-cat.hw-cat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 36px; padding: 0 10px; text-align: left;
+  font-size: var(--t-small); border-bottom: 0; border-left: 2px solid transparent; }
+.hw-jobs-cat.hw-cat[aria-pressed="true"] { border-left-color: var(--gold); }
+.hw-jobs-cat-n { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hw-jobs-cat.is-empty { color: var(--ink-3); }
+.hw-jobs-listcol { min-height: 0; display: flex; flex-direction: column; }
+.hw-jobs-rows.hw-ledger { flex: 0 1 auto; min-height: 0; margin: 0; overflow-y: auto; border-top: 2px solid var(--steel-sep); }
+.hw-jobs-more:empty { display: none; }
+.hw-jobs-more { flex: none; margin: 6px 0 0; }
+.hw-jpick { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 3px 8px 3px 4px; border: 0; border-bottom: 1px solid var(--line-soft);
+  background: none; font-family: var(--f-ui); font-size: var(--t-small); color: var(--ink); text-align: left; cursor: pointer; }
+.hw-jpick:hover { background: var(--bg-2); }
+.hw-jpick:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hw-jpick > .hw-ico { width: var(--icon-1); height: var(--icon-1); }
+.hw-jpick > .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
+.hw-jpick-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.hw-jpick-name > b, .hw-jpick-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw-jpick-sub { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hw-jpick-lv { color: var(--ink-3); }
+.hw-jpick-sep { color: var(--ink-3); }
+.hw-jpick-sep:has(+ .hw-jpick-why:empty) { display: none; }
+.hw-jpick-lv.is-short { color: var(--ink); font-weight: 700; }
+.hw-jobs-line.is-picked > .hw-jpick { background: var(--bg-3); box-shadow: inset 2px 0 0 var(--gold); }
+.hw-jobs-line.is-locked .hw-ico { opacity: .45; }
+.hw-jobs-line.is-locked .hw-jpick-name > b { color: var(--ink-2); }
+.hw-jobs-line.is-locked .hw-jpick-sub { color: var(--ink-3); }
+.hw-jobs-line.is-on .hw-jpick-name > b, .hw-jobs-line.is-on .hw-jpick-sub { color: var(--gold-2); }
+.hw-jobs-side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.hw-jobs-cats > .hw-work-company { margin: 10px 10px 0; font-size: var(--t-micro); }
+/* a spent day's next press is a block: the bought work stands over the card (QA pass 14) */
+.hw-jobs.is-spent .hw-work-blocks { order: -1; }
+/* ...and with work left the card keeps the side to itself (the day line says the work left): the bought work shows once the day is spent */
+.hw-jobs:not(.is-spent) .hw-work-blocks { display: none; }
+/* the card: the job, what it uses and the quote over the full width; the Amount and Start on their own line under it */
+.hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 10px; padding: 0 0 10px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
+.hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 150px; }
+.hw-jobs-detail .hw-job-name { white-space: normal; font-size: var(--t-body); }
+.hw-jobs-detail > .hw-work-row > .hw-job-amt { flex-direction: row; gap: 6px; margin: 0 0 0 auto; }
+.hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 96px; }
+/* WHY DO THIS? (work-why.js): a fold across the card under Start, the reason then its numbers */
+.hw-job-why { flex: 1 1 100%; font-size: var(--t-small); color: var(--ink-2); }
+.hw-job-why > summary { cursor: pointer; color: var(--gold-2); font-weight: 700; }
+.hw-job-why-say { margin: 4px 0; color: var(--ink); }
+.hw-job-why-facts { margin: 0; padding-left: 16px; font-variant-numeric: tabular-nums; }
+.hw-job-why-facts:empty { display: none; }
+
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* THE JOBS BOARD IN A SHEET: the categories a strip over the list, the list the one scroller, the picked job's card at the sheet's foot */
+  .hs-win .hw-trade, .hs-win .hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on), .hs-win .hw-pane[data-pane="jobs"].is-on, .hs-win .hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 1 1 auto; }
+  .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 6px 0; }
+  /* the card under the categories, the list under it: an answer under the window shortens the list, never moves Start (QR-START) */
+  .hs-win .hw-jobs-side { order: 1; }
+  .hs-win .hw-jobs-listcol { order: 2; }
+  .hs-win .hw-jobs-cats.hw-cats { display: flex; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .hs-win .hw-jobs-cat.hw-cat { flex: 1 0 auto; justify-content: center; min-height: 40px; padding: 0 8px; border-left: 0; border-bottom: 2px solid transparent; }
+  .hs-win .hw-jobs-cat.hw-cat[aria-pressed="true"] { border-bottom-color: var(--gold); }
+  .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
+  /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
+  .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
+  .hs-win .hw-jpick { min-height: 40px; }
+  /* the running job's line stays one line, so a Start or Stop moves no row (QR-START) */
+  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }
+  /* a spent day: the bought work's question takes the sheet, the list (nothing starts) gives its room */
+  .hs-win .hw-jobs.is-spent :is(.hw-jobs-listcol, .hw-jobs-cats, .hw-job-quote, .hw-job-inputs) { display: none; }
+  .hs-win .hw-jobs.is-spent .hw-jobs-side { overflow-y: auto; min-height: 0; }
+  .hs-win .hw-jobs.is-spent .hw-jobs-board { grid-template-rows: minmax(0, 1fr); }
+  .hs-win .hw-jobs-cat.hw-cat { padding: 0 6px; }
+  .hs-win .hw-jobs-cats > .hw-work-company, .hs-win .hw-jobs-detail .hw-work-lv { display: none; }
+  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 0 0 6px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-ico { display: none; }
+  .hs-win .hw-jobs-detail .hw-job-name { font-size: var(--t-small); }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 0; }
+  /* the sheet keeps its list: the fold is the desktop card's */
+  .hs-win .hw-job-why { display: none; }
+}

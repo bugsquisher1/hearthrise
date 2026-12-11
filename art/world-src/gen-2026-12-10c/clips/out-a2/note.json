@@ -1,0 +1,645 @@
+{
+ "calls": {
+  "outfit_ranger-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "308b35bf-e5d3-4a45-893a-d47ae796efe4"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 249
+  },
+  "outfit_druid-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f8507fe7-f882-4bed-a94b-578785417558"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 251
+  },
+  "outfit_druid-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1742c032-4384-4ac6-bdf5-23090b8d1bb6"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 251
+  },
+  "outfit_druid-attack-south-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b6508c62-904f-4d4f-b176-6890739d7368"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 251
+  },
+  "outfit_druid-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "44da22e9-c9af-42b2-8191-e9919c2db0e7"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 250
+  },
+  "outfit_druid-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "092a3aaa-8232-4151-9916-287a7b72b4da"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 251
+  },
+  "outfit_druid-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "79b19b2f-b43d-4dc9-a4b8-e379e3ee53dc"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 256
+  },
+  "outfit_druid-attack-south-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1413dee9-2fd4-4d39-bdcd-d59450bc0de3"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 256
+  },
+  "outfit_ranger-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a60a8ff8-be2a-46c5-97e9-8f203f56db84"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 251
+  },
+  "outfit_druid-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "afd280d2-a510-4bcf-97de-b4a43440a698"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 257
+  },
+  "outfit_druid-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "06cd99d4-96d8-40a9-aa2c-0815ee4b3724"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 251
+  },
+  "outfit_druid-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f97ae5e8-4530-438f-9387-00caab1353b5"
+    ]
+   ],
+   "balance_before": 260,
+   "balance_after_submit": 260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 248
+  },
+  "outfit_ranger-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "729ff623-ac98-41f2-a0df-cfba9d663bcd"
+    ]
+   ],
+   "balance_before": 256,
+   "balance_after_submit": 256,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 236
+  },
+  "outfit_ranger-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0a22ab86-3e44-45e6-8ed0-76d40ce6e76e"
+    ]
+   ],
+   "balance_before": 256,
+   "balance_after_submit": 256,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 242
+  },
+  "outfit_ranger-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "105daf47-bd8e-46d8-b2c9-f96ab431458d"
+    ]
+   ],
+   "balance_before": 256,
+   "balance_after_submit": 256,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 247
+  },
+  "outfit_ranger-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "406154fc-953a-4938-b791-0ea6e68be810"
+    ]
+   ],
+   "balance_before": 251,
+   "balance_after_submit": 251,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 242
+  },
+  "outfit_ranger-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "34803e41-d264-4ffa-8cfc-f3145ee25c7f"
+    ]
+   ],
+   "balance_before": 251,
+   "balance_after_submit": 251,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 238
+  },
+  "outfit_ranger-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c8f6bbc0-09e7-4848-9cfc-db85d214a53f"
+    ]
+   ],
+   "balance_before": 251,
+   "balance_after_submit": 251,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 241
+  },
+  "outfit_sorcerer-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "aae54d44-addf-42e0-a8b0-c9f5fa9b50e4"
+    ]
+   ],
+   "balance_before": 251,
+   "balance_after_submit": 251,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 242
+  },
+  "outfit_sorcerer-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "721b588d-6409-4811-aced-5140e5800cf7"
+    ]
+   ],
+   "balance_before": 251,
+   "balance_after_submit": 251,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 242
+  },
+  "outfit_sorcerer-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a6fe554c-4229-4d82-bbf6-3be4320bbacb"
+    ]
+   ],
+   "balance_before": 251,
+   "balance_after_submit": 251,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 238
+  },
+  "outfit_sorcerer-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "69b0cce6-bf1a-49e7-bdc8-6c45c3d1ac2b"
+    ]
+   ],
+   "balance_before": 250,
+   "balance_after_submit": 250,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 242
+  },
+  "outfit_sorcerer-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "67b53a9b-51bf-489a-9aa9-d0bd8087eb16"
+    ]
+   ],
+   "balance_before": 249,
+   "balance_after_submit": 249,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 238
+  },
+  "outfit_sorcerer-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0c0838c8-6da0-4233-b8a9-5b36ff498e65"
+    ]
+   ],
+   "balance_before": 248,
+   "balance_after_submit": 247,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 236
+  },
+  "outfit_sorcerer-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5d8b1f31-c6ce-4a52-8fa9-1020d66a65c4"
+    ]
+   ],
+   "balance_before": 247,
+   "balance_after_submit": 247,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 234
+  },
+  "outfit_witch-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c6f389a1-ff4a-497b-a74b-ebaacd8e6e0c"
+    ]
+   ],
+   "balance_before": 242,
+   "balance_after_submit": 242,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 227
+  },
+  "outfit_witch-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "902be980-b22d-4aeb-a8e2-b093e49c992f"
+    ]
+   ],
+   "balance_before": 242,
+   "balance_after_submit": 242,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 233
+  },
+  "outfit_sorcerer-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f9c7a20f-67a8-4102-92e0-20131a408998"
+    ]
+   ],
+   "balance_before": 242,
+   "balance_after_submit": 242,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 231
+  },
+  "outfit_witch-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9a490195-06e0-434e-9523-91b0306258d5"
+    ]
+   ],
+   "balance_before": 242,
+   "balance_after_submit": 242,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 234
+  },
+  "outfit_witch-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f38418ff-0b31-4ee3-8c80-dda61e492678"
+    ]
+   ],
+   "balance_before": 242,
+   "balance_after_submit": 242,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 232
+  },
+  "outfit_witch-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e9c4fad0-0942-47be-b2cd-3b1de67350fd"
+    ]
+   ],
+   "balance_before": 241,
+   "balance_after_submit": 241,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 220
+  },
+  "outfit_witch-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3ee6c99b-0425-4c6b-9b2a-ade33eb002fe"
+    ]
+   ],
+   "balance_before": 238,
+   "balance_after_submit": 238,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 228
+  },
+  "outfit_witch-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "33b5f02c-ef0d-4311-a1e4-7242289ec3d2"
+    ]
+   ],
+   "balance_before": 238,
+   "balance_after_submit": 238,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 228
+  },
+  "outfit_witch-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "55448b9a-c4a7-4f9f-acc3-f7f2b02a5b57"
+    ]
+   ],
+   "balance_before": 238,
+   "balance_after_submit": 238,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 228
+  },
+  "outfit_emberkeeper-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5c5c177d-758c-4c1b-bc27-fef044d175d4"
+    ]
+   ],
+   "balance_before": 236,
+   "balance_after_submit": 236,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 225
+  },
+  "outfit_emberkeeper-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5bcc194e-87d9-491d-96f3-3573147ad773"
+    ]
+   ],
+   "balance_before": 236,
+   "balance_after_submit": 236,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 225
+  },
+  "outfit_emberkeeper-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9a0b47be-2a7b-4960-847e-84f2161d412a"
+    ]
+   ],
+   "balance_before": 234,
+   "balance_after_submit": 234,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 224
+  },
+  "outfit_emberkeeper-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8c65d7a7-8929-469d-b324-5a8e242f7495"
+    ]
+   ],
+   "balance_before": 234,
+   "balance_after_submit": 234,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 220
+  },
+  "outfit_emberkeeper-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9ce8c9bf-ded2-4b68-a15d-5748f51e47f8"
+    ]
+   ],
+   "balance_before": 233,
+   "balance_after_submit": 233,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 220
+  },
+  "outfit_emberkeeper-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "78736984-d8e0-432d-964b-f7a5cef0cc88"
+    ]
+   ],
+   "balance_before": 232,
+   "balance_after_submit": 232,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 220
+  }
+ },
+ "balance_after_all": 220
+}

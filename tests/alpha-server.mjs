@@ -335,10 +335,13 @@ const ARMS = {
     await db.query("update public.hunt_sessions set leave_at = leave_at - interval '60 seconds' where id = $1 and leave_at is not null", [sb]);
     const nowMs = Number(await H.one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
     const from2 = Number(await H.one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_instances where id = $1', [pid]));
+    /* ITS OWN END BEFORE ITS LEAVE LANDS: a Leave sends nobody home under any line (lane/leave-one-hero, hunt-sessions.js LEAVES_ALONE), so
+       the kick's own rule is proven on the end it can still move: the removed member runs out of stamina 30 s on, before its leave */
+    await db.query('update public.player_state set stamina_ms = 30000, stamina_at = to_timestamp($2::double precision / 1000) where user_id = $1 and slot = 0', [b, from2]);
     for (const at of [...H.ticksOf(30000, 4 * 60000)(from2).filter((x) => x < nowMs), nowMs]) await H.settleTo(db, M, at, { user: a });
     const end = (await H.q(db, 'select ended_at, end_reason, leave_at, settled_to from public.hunt_sessions where id = $1', [sb]))[0];
-    if (!end || end.ended_at === null || end.end_reason !== 'left' || (end.leave_at && new Date(end.settled_to) > new Date(end.leave_at))) {
-      p.push('the kicked hunter was not ended at its leave: ' + JSON.stringify(end));
+    if (!end || end.ended_at === null || end.end_reason !== 'stamina' || (end.leave_at && new Date(end.settled_to) > new Date(end.leave_at))) {
+      p.push('the kicked hunter was not ended by its own stamina before its leave: ' + JSON.stringify(end));
     }
     const open = await H.q(db, 'select user_id from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid]);
     if (open.length !== 1 || open[0].user_id !== a) p.push('after the kick the instance holds ' + JSON.stringify(open) + ', want the leader alone (a ticked leader is not sent home by a kick)');
@@ -487,10 +490,11 @@ const READ_PATCH_LAST = READ_RESTATE_LAST;
 /* hr_hunt_instance_read's last author (A-PARTY plants its kick line there): restated whole, no splice after it
    (2027-04-24-tower-climb.sql §5: 2027-04-25-boss-daily.sql's splice of 2027-04-23-session-modes.sql's text plus the
    instance's tower_floor; it applies after boss-daily). */
-const READ_LAST = '1077-worn-imbues.sql';   // (restated whole there, lane/worn-imbues: 1076-personal-loot.sql's body plus WORN-IMBUES, each member's worn imbuements)
+const READ_LAST = '1157-signature-drops.sql';   // (restated whole there, lane/cloud-signatures-drop: 1077-worn-imbues.sql's body with 1117's Risk splice, plus the Signature drops)
 /* ...and its last author once a PATCH counts: 1117-boss-room-risk.sql's splice of the room's Risk (1074-inner-flame-luck.sql's of the flame fuel was folded
    into 1076's whole restatement, which 1077-worn-imbues.sql restated whole again). When this names READ_LAST, a plant there is flagged by neither reading. */
-const READ_PATCH_LAST_INSTANCE = '1117-boss-room-risk.sql';
+/* (lane/sig-flame) 1157-signature-drops.sql restates it WHOLE after 1117's splice, so it is the last author in both readings */
+const READ_PATCH_LAST_INSTANCE = '1157-signature-drops.sql';
 export function memberPlant(find, repl) {
   return { file: MEMBER_LAST, fn: 'hr_hunt_apply_member', find, repl };
 }
@@ -543,12 +547,12 @@ const MUTANTS = [
   /* hr_blessing_take is RESTATED last by 1063-level-costs.sql (the one Blessing): planted in the body that runs. */
   { arm: 'A-BLESS-ATTENDED', file: '1063-level-costs.sql', why: 'a death does not use the Blessing up',
     find: '  delete from public.player_blessings where user_id = p_user and slot = p_slot and tier = any (v_tiers);', repl: '  perform 1;' },
-  /* hr_hunt_party_start is RESTATED last by 1127-party-start-leaves-away.sql (after 1106-party-pending-start.sql): the mutant is planted in the body that runs. */
+  /* hr_hunt_party_start is RESTATED last by 1183-boot-one-read.sql (1127's body and the caller's envelopes): the mutant is planted in the body that runs. */
   /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the engine's read never flags the removed member.
      hr_hunt_instance_read is RESTATED last by READ_LAST (whole): planted there, in the live body. */
   { arm: 'A-PARTY', file: READ_LAST, why: "a kicked member's end sends the ticked leader home",
     find: "'kicked', exists (select 1 from public.hunt_parties p where p.id = v_i.id)", repl: "'kicked', false and exists (select 1 from public.hunt_parties p where p.id = v_i.id)" },
-  { arm: 'A-PARTY', file: '1127-party-start-leaves-away.sql', why: "the shared start loads the leader's bag into every member",
+  { arm: 'A-PARTY', file: '1183-boot-one-read.sql', why: "the shared start loads the leader's bag into every member",
     find: 'public.hr_hunt_saved_bag(v_m.user_id, v_m.slot),', repl: 'public.hr_hunt_saved_bag(v_uid, p_slot),' },
 ];
 

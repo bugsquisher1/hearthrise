@@ -19,9 +19,12 @@
 //   topRankPm 500, topRankMaxPm 800  the top open rank's chance at a depth, x (1 + luck), held under the max (D-4)
 //   pointsTo99 6000, curvePm 1045  the long chase: each Level asks 1.045x the last, summing to 6,000 points at 99
 //   burstPm 250                    a named fuel's burst, a share of the room, and how far it may stand over it
-//   fuelRef 100                    ASSUMED, F1 owed (21 section 1.7: v1-climb has no Remains column yet). COMPUTED as a guess from
-//                                  Muster Barrows' pack: about 0.9 Remains a kill (the Pikeman's Bones 0.5 + Bone Chips 0.4, the swarm
-//                                  being most of a pull) at PAY.refKillsHead 120 kills a head an hour is about 108; 100 is the round start
+//   fuelRef 65                     MEASURED (the designer, lane/levers-1208): the Steady four of tank, ranger, mage and healer at Level 60
+//                                  on Muster Barrows at step 605, its Level's kit, picks up 65.1 and 65.5 Remains a head an hour (2 seeds x
+//                                  2 h on the real settle: Bones, Big Bones, Bone Chips, Grave Dust). The old 100 was a guess. At 65 a new
+//                                  player's first day reads +2.3% Rare after 4 h (Thicket Bones, ~25 an hour) and +4.9% after a 10 h day; the
+//                                  reference hero still adds one point an hour, so the long chase (pointsTo99) is unchanged.
+//                                  tests/flame-rules.mjs FR-FIRSTDAY pins it
 //   stokeBuyMax 200, stokeCapHoursPm 100   the stoke rule's clamps: Remains bought a day, and the most one unit may cost (0.1 h of wage)
 //
 // THE FUEL (21 section 1.2). Remains are the goods in REMAINS below that a scale ground drops: the company flame's own list, so it
@@ -51,7 +54,7 @@ export const FLAME = Object.freeze({
   pointsTo99: 6000,
   curvePm: 1045,
   burstPm: 250,
-  fuelRef: 100,
+  fuelRef: 65,
   stokeBuyMax: 200,
   stokeCapHoursPm: 100,
   /* the stoke rule's targets, as a share of the room in permille: Keep full, Keep 2/3, Off (21 section 1.5) */
@@ -73,8 +76,9 @@ export const FLAME_LEVELS = (() => {
   return Object.freeze(out);
 })();
 
-/* THE REMAINS: the goods the company flame burns, the bones and what is left of a monster, whichever ground drops them (the header) */
-const REMAINS = Object.freeze(['bones', 'big_bones', 'dragon_bones', 'bone_chips', 'grave_dust', 'razor_claw', 'vamp_dust', 'demon_shard',
+/* THE REMAINS: the goods the company flame burns, the bones and what is left of a monster, whichever ground drops them (the header).
+   A good on this list that no scale ground drops yet burns once one does: the list is its use (src/data/catalogue-coherence.js). */
+export const REMAINS = Object.freeze(['bones', 'big_bones', 'dragon_bones', 'bone_chips', 'grave_dust', 'razor_claw', 'vamp_dust', 'demon_shard',
   'wraith_veil', 'dragon_scale', 'lich_soul', 'ancient_claw', 'void_chitin']);
 
 /* THE FUEL ROWS: { item, band }, one a Remains good a scale ground drops, band the lowest such ground's entry Level (the header). */

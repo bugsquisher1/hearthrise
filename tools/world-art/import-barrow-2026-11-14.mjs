@@ -87,10 +87,10 @@ const BODIES = Object.freeze([
    the source stays the drawing). The Slake's and the Hold's few facings under 3:1 take one more step. The Pyre Field's dark bodies
    on bright ash pass as they are. A body or floor this driver ports is rewritten without its key, so the key is set here, last. */
 const RING_LIFT = Object.freeze({
-  'march/banded_pikeman': 2, 'march/fordsunk': 3, 'march/wight': 4, 'march/bannerman': 3, 'muster/barrow_knight': 2, 'muster/captain_hask': 3,
+  'march/banded_pikeman': 2, 'march/fordsunk': 3, 'march/wight': 4, 'march/bannerman': 3, 'muster/barrow_knight': 3, 'muster/captain_hask': 4,
   'slake/greened_pikeman': 1, 'slake/bargeman': 1, 'holdguard/farmhand': 1, 'holdguard/hasks_lookout': 1, 'holdkeep/pyre_priest': 1,
 });
-const RING_SHADE = Object.freeze({ 'ford/hasks_ford_ground': 3, 'muster-floor/muster_barrows_ground': 3 });
+const RING_SHADE = Object.freeze({ 'ford/hasks_ford_ground': 3, 'muster-floor/muster_barrows_ground': 2 });
 /** Set a sidecar's readability key (`lift` or `shade`) just after its `material`, as the build reads it. */
 function ringKey(path, key, n) {
   const f = join(ROOT, ART_DIR, path + '.json'), sc = JSON.parse(readFileSync(f, 'utf8')), out = {};
@@ -181,7 +181,7 @@ function repour({ from, to, id, ramps, onto, note, lift }) {
   console.log('  ✓ ' + to + '/' + id + ': ' + moved + ' pixels re-poured from ' + from);
 }
 function provost() {
-  repour({ from: 'muster/barrow_knight', to: 'pyrefolk', id: 'provost', ramps: ['earth', 'bronze'], onto: CHAR,
+  repour({ from: 'muster/barrow_knight', to: 'pyrefolk', id: 'provost', ramps: ['earth', 'bronze', 'cloth', 'blood'], onto: CHAR,
     note: 'The Provost is the Barrow Knight burned in his plate (brief 12 P3)' });
 }
 
@@ -193,7 +193,7 @@ function provost() {
    reasoning): the pikeman 3.34:1, the wight 4.45:1. Their 32 px heads take the same pour, unlifted (a head sits on a panel). */
 const MUSTER_TWINS = Object.freeze([
   { from: 'march/banded_pikeman', to: 'muster', id: 'barrow_pikeman', ramps: ['earth'],
-    onto: ['#17141a', '#231d1f', '#2c2e33', '#4a4d54', '#6e727a', '#969aa1', '#aaa49a'], lift: 2,
+    onto: ['#17141a', '#231d1f', '#2c2e33', '#4a4d54', '#6e727a', '#969aa1', '#aaa49a'], lift: 3,
     note: 'The Barrow Pikeman is the Ford\'s Banded Pikeman out of a barrow, his leathers grave-cold' },
   { from: 'march/wight', to: 'muster', id: 'cairn_wight', ramps: ['earth'],
     onto: ['#3a3a3e', '#4f4e52', '#6a6865', '#8a867d', '#aaa49a', '#c9bfa0'], lift: 3,

@@ -5,7 +5,7 @@
 //   node tests/window-camera.mjs           the rules, in a real Chromium
 //   node tests/window-camera.mjs --mutate  every planted defect must turn a rule RED
 //
-// mutant-anchors: src/shell/window-manager.js src/shell/shell.js src/world/core/camera.js src/world/render/canvas-backend.js src/styles/world.css src/hunt-view/scene.js src/world/world-boot.js src/world/town-zoom.js src/session/residue.js
+// mutant-anchors: src/shell/window-manager.js src/shell/shell.js src/world/core/camera.js src/world/render/canvas-backend.js src/styles/world.css src/hunt-view/scene.js src/world/world-boot.js src/world/town-zoom.js src/session/residue.js src/data/world/hunt-light.js
 // mutant-writes-tree: no — mutants are served overrides
 //
 // Tyler's playtest, 2026-10-18 (v0.2.1), on play.html with supabase-js and the
@@ -45,14 +45,14 @@
 //         2000x790, a party of four on Coppercap Warrens, two of them this account's (Wrenna,
 //         seat 1, not the leader; tyler, seat 3): town -> hunt -> switch hero -> town -> hunt ->
 //         switch back. In every hunt the camera follows the viewed hero's unit, which stands
-//         within one tile of the middle of the World the party panel, analyzer, hunt bar and
-//         action bar leave uncovered, unless an edge stops the camera there (that part at the
-//         room's edge, the canvas at the art's: NO VOID outranks the middle since the UI audit's
-//         N10, 2026-11-18); the hero's ring (its tile and the tiles touching it) is never under a
-//         panel; and the canvas shows the void past the map only as far as that ring needs
-//   WC-11 NO BLACK BAND IN A HUNT (the UI audit's N10): the Mill Cellar at 1440x900, 1280x800 and
-//         922x423, its start tile all art edge to edge, its patrol's east corner the void only as
-//         far as the hero's ring needs; the WC-7 rules on both
+//         within the dead zone of the middle of the World the panels leave uncovered, except
+//         where the map's edge stops the camera (Coordinator 2026-12-09); the hero's ring (its tile and the tiles touching it) is
+//         never under a panel
+//   WC-11 THE CAMERA ON THE MAP, AND STILL NO BLACK BAND (the UI audit's N10, rewritten 2026-12-09): the
+//         Mill Cellar at 1440x900, 1280x800 and 922x423, on its start tile and its patrol's east
+//         corner (which must show World past the art's east edge): the WC-7 rules, and every strip
+//         of canvas past the map's art carries the art's edge on, read off the pixels (the tile past
+//         each edge at least 80% as bright as the tile inside it), never a dark band
 //   WC-12 THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (the UI audit's town camera): on hearth_square's
 //         first stand, at 1440x900 the camera looks up the Hearth until its top shows or the hero
 //         stands one tile over the action bar; at 1920x1080 its whole top shows
@@ -78,6 +78,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
@@ -85,6 +86,7 @@ import { SHOWPIECES } from '../src/data/world/town/sites.js';
 import { at as planAt } from '../src/data/world/town/plan.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* WC-11: the cellar patrol's east corner (its path's second corner), a panel's width from the art's east edge */
@@ -123,14 +125,15 @@ async function stub(page, residue, perSlot) {
     const body = JSON.parse(r.request().postData() || '{}');
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* perSlot (WC-9): the account's heroes, each with the residue the server holds for it: { slot: {...} }, kept by every put */
-    if (perSlot && name === 'hr_put_client_state') { Object.assign(perSlot[body.p_slot], body.p_patch); return json({ ok: true }); }
-    if (name === 'hr_load') {
-      if (perSlot && !perSlot[body.p_slot]) return json({ ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) });
-      return json(Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + body.p_slot, client_state: perSlot[body.p_slot] } : residue ? { client_state: residue } : {}));
-    }
+    if (perSlot && name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(perSlot[slot], p); return json({ ok: true }); }
+    const loadOf = (slot) => (perSlot && !perSlot[slot] ? { ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) }
+      : Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + slot, client_state: perSlot[slot] } : residue ? { client_state: residue } : {}));
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, loadOf));
+    if (name === 'hr_load') return json(loadOf(body.p_slot));
     if (name === 'hr-accrue') return json({ accrued: false });
     /* the town (2027-01-28-town-stands.sql): the server stands the hero on its stand (the arrival's first, the Common's start tile) */
-    if (name === 'hr_town_here') return json({ ok: true, me: STAND });
+    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((s) => [s, STAND])), refused: {} });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], me: STAND, walkers: [
       { id: ANDY, slot: 0, name: PEER, level: 9, role: 'healer', x: PEER_AT[0], y: PEER_AT[1], gx: PEER_AT[0], gy: PEER_AT[1], dir: 'w', age_ms: 0, station: 'arrival', work: false }] });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
@@ -244,10 +247,13 @@ async function stubSlots(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     const slot = body.p_slot ?? body.slot ?? 0;
-    const env = () => (s.env[slot] ? Object.assign(clone(s.env[slot]), { version: ++s.version }) : { ok: false, error: 'no_character' });
+    const envAt = (at) => (s.env[at] ? Object.assign(clone(s.env[at]), { version: ++s.version }) : { ok: false, error: 'no_character' });
+    const env = () => envAt(slot);
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, envAt));
     if (name === 'hr_load') return json(env());
     if (name === 'hr-accrue') return json(s.env[slot] ? Object.assign({ accrued: true }, env()) : { accrued: false });
-    if (name === 'hr_town_here') return json({ ok: true, me: s.stand || STAND });
+    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, s.stand || STAND])), refused: {} });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], me: s.stand || STAND, walkers: [] });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
     if (name === 'hr_social_state' || name === 'hr_social_poll') return json({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [] });
@@ -295,16 +301,14 @@ function framed(v, tag) {
     /* uncovered: what the panels' own boxes leave and the camera's strips leave, both (a strip the shell never sent, or one
        wider than its panel, the phone's coach card, still counts) */
     const clo = v.canvas[i], chi = v.canvas[i + 2], a = v.inset[i ? 'top' : 'left'], b = v.inset[i ? 'bottom' : 'right'];
-    const lo = Math.max(v.open[i], clo + a), hi = Math.min(v.open[i + 2], chi - b), rlo = v.room[i], rhi = v.room[i + 2], alo = v.art[i], ahi = v.art[i + 2];
+    const lo = Math.max(v.open[i], clo + a), hi = Math.min(v.open[i + 2], chi - b);
     const p = v.p[i], off = p - (lo + hi) / 2;
     /* the camera was told what the panels cover (measured where it arrives, the backend: 2026-10-22 it had {0,0,0,0}) */
     if (a < v.open[i] - clo - 2 || b < chi - v.open[i + 2] - 2) out.push(tag + ': the camera\'s strips on ' + ax + ' (' + [a, b].map(Math.round) + ') are short of the panels\' (' + [v.open[i] - clo, chi - v.open[i + 2]].map(Math.round) + ')');
-    const atEdge = off > 0 ? Math.abs(chi - b - rhi) <= 2 || Math.abs(chi - ahi) <= 2 || hi - p <= ring + 2
-      : Math.abs(clo + a - rlo) <= 2 || Math.abs(clo - alo) <= 2 || p - lo <= ring + 2;
-    if (Math.abs(off) > v.tile && !atEdge && rhi - rlo > chi - clo - a - b) out.push(tag + ' stands ' + (off / v.tile).toFixed(1) + ' tiles off the middle of the uncovered World on ' + ax + ', no edge stops the camera (uncovered ' + [lo, hi].map(Math.round) + ', room ' + [rlo, rhi].map(Math.round) + ', canvas ' + [clo, chi].map(Math.round) + ')');
+    /* the dead zone: the lean toward the fight (camera.js FIGHT_LEAN_MAX_TILES, 2) and a quarter tile of the eased follow, away
+       from the map's edges; at an edge the camera stops on the map (Coordinator 2026-12-09), tests/world-core.mjs C9 */
+    if (Math.abs(off) > DEAD_ZONE_TILES * v.tile && !(v.art && (clo + a >= v.art[i] - 2 && clo + a <= v.art[i] + 2 || chi - b >= v.art[i + 2] - 2 && chi - b <= v.art[i + 2] + 2 || v.art[i + 2] - v.art[i] <= chi - b - clo - a + 2))) out.push(tag + ' stands ' + (off / v.tile).toFixed(1) + ' tiles off the middle of the uncovered World on ' + ax + ' (uncovered ' + [lo, hi].map(Math.round) + ', canvas ' + [clo, chi].map(Math.round) + ')');
     if (p - lo < ring - 2 || hi - p < ring - 2) out.push(tag + ': the hero\'s ring is under a panel on ' + ax + ' (hero ' + Math.round(p) + ', uncovered ' + [lo, hi].map(Math.round) + ')');
-    const voidLo = Math.max(0, alo - clo), voidHi = Math.max(0, chi - ahi), needLo = Math.max(0, alo + a + ring - p), needHi = Math.max(0, p + ring + b - ahi);
-    if (ahi - alo >= chi - clo && (voidLo > needLo + 2 || voidHi > needHi + 2)) out.push(tag + ': the World shows the void past the map on ' + ax + ' (' + [voidLo, voidHi].map(Math.round) + ' px; the hero\'s ring needs ' + [needLo, needHi].map(Math.round) + ')');
   }
   return out;
 }
@@ -340,7 +344,7 @@ async function huntCamera(browser, base) {
     };
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await show('[data-app="play"][data-slot="0"]', 0);
-    await page.click('[data-app="characters"]');
+    await pressAccount(page, 'characters');
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="1"]'));
     await show('[data-app="play"][data-slot="1"]', 1);
     if (!(await show('.char-tab[data-slot="0"]', 0)) || !(await wait(page, () => window.__world.stats().kind === 'town'))) { fails.push('WC-7 Wrenna\'s town did not mount'); return fails; }
@@ -415,6 +419,29 @@ function cellarEnv(at) {
   e.party = Object.assign({}, e.party, { members: [e.party.members[0]] });
   return e;
 }
+/* WC-11: the tile past each edge of the map's art (where the canvas shows a whole tile past it, CSS `past`: left, top,
+   right, bottom) beside the tile just inside it, as [side, {outside, inside}]: their mean r + g + b off the World canvas,
+   along the art's span on the canvas (never a corner). */
+const EDGE_CARRIES = 0.8;
+const DEAD_ZONE_TILES = 2.25;   // framed(): how far off the middle of the uncovered World the viewed hero may stand
+const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, tile]) => {
+  const cv = document.querySelector('#panel-world canvas'), g = cv.getContext('2d'), r = cv.getBoundingClientRect(), k = cv.width / r.width;
+  const [cl, ct, cr, cb] = canvasBox, [al, at, ar, ab] = artBox;
+  const sx0 = Math.max(cl, al), sx1 = Math.min(cr, ar), sy0 = Math.max(ct, at), sy1 = Math.min(cb, ab);
+  const mean = (x0, y0, x1, y1) => {
+    const px = Math.round((x0 - r.left) * k), py = Math.round((y0 - r.top) * k), w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k);
+    if (w < 2 || h < 2) return 0;
+    const d = g.getImageData(px, py, w, h).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+    return s / (d.length / 4);
+  };
+  const sides = [['left', past[0], () => [mean(al - tile, sy0, al, sy1), mean(al, sy0, al + tile, sy1)]],
+    ['top', past[1], () => [mean(sx0, at - tile, sx1, at), mean(sx0, at, sx1, at + tile)]],
+    ['right', past[2], () => [mean(ar, sy0, ar + tile, sy1), mean(ar - tile, sy0, ar, sy1)]],
+    ['bottom', past[3], () => [mean(sx0, ab, sx1, ab + tile), mean(sx0, ab - tile, sx1, ab)]]];
+  return sides.filter(([, p]) => p >= tile).map(([side, , f]) => { const [outside, inside] = f(); return [side, { outside, inside }]; });
+}, [v.canvas, v.art, past, v.tile]);
 async function huntVoid(browser, base) {
   const fails = [];
   /* each spot on its own mount: the hunt scene walks a moved unit tile by tile (it never jumps one), so a pushed pose is not where the hero stands */
@@ -428,7 +455,19 @@ async function huntVoid(browser, base) {
       const v = await huntView(page, at, CELLAR);
       fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot));
       const past = [v.art[0] - v.canvas[0], v.art[1] - v.canvas[1], v.canvas[2] - v.art[2], v.canvas[3] - v.art[3]].map((d) => Math.max(0, Math.round(d)));
-      if (at === CELLAR.start && past.some((d) => d > 2)) fails.push('WC-11 [' + tag + '] the black band: on the start tile the canvas shows the void past the cellar\'s art (left, top, right, bottom px: ' + past.join(', ') + ')');
+      /* the camera stops on the map (Coordinator 2026-12-09, camera.js): on an axis the art spans the uncovered World (the canvas
+         less the camera's strips), that World is all art; only the panels may cover World past it.
+         (lane/sweep-reds-1211: framed()'s edge exemption let a hero-centred, unbounded camera through: the mutant ESCAPED) */
+      for (const i of [0, 1]) {
+        const lo = v.canvas[i] + v.inset[i ? 'top' : 'left'], hi = v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right'];
+        if (v.art[i + 2] - v.art[i] >= hi - lo && (lo < v.art[i] - 2 || hi > v.art[i + 2] + 2)) fails.push('WC-11 [' + tag + '] ' + spot + ': the art spans the uncovered World on ' + (i ? 'y' : 'x') + ' (' + [lo, hi].map(Math.round) + ') but it reaches past the art (' + [v.art[i], v.art[i + 2]].map(Math.round) + '): the camera left the map');
+      }
+      if (at === CELLAR_EAST && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
+      /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it
+         (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */
+      for (const [side, band] of await edgePixels(page, v, past)) {
+        if (band.inside > 0 && band.outside / band.inside < EDGE_CARRIES) fails.push('WC-11 [' + tag + '] ' + spot + ': past the art\'s ' + side + ' edge is a dark band, ' + Math.round(100 * band.outside / band.inside) + '% as bright as the edge inside it');
+      }
     } finally {
       if (errors.length) fails.push('WC-11 [' + tag + '] ' + spot + ' console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -724,7 +763,7 @@ async function townZoom(browser, base) {
   {
     const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 });
     const puts = [];
-    page.on('request', (r) => { if (r.url().includes('hr_put_client_state')) { try { puts.push(JSON.parse(r.postData() || '{}').p_patch); } catch (e) { puts.push(null); } } });
+    page.on('request', (r) => { if (r.url().includes('hr_put_client_states')) { try { puts.push(...Object.values(JSON.parse(r.postData() || '{}').p_puts || {})); } catch (e) { puts.push(null); } } });
     if (!up) fails.push('WC-8 the town did not mount');
     else {
       if ((await zoomNow(page)) !== 2) fails.push('WC-8 the desktop town opens at x' + (await zoomNow(page)) + ', want x2');
@@ -880,9 +919,10 @@ const MUTANTS = [
   ['a name is not a target (WC-4)', 'src/world/render/canvas-backend.js', '      const hits = named.concat(', '      const hits = [].concat('],
   ['the bitmap takes the stage\'s border box again: 2 px over, art columns lost (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    const r = host.getBoundingClientRect();\n    W = Math.max(1, Math.round(r.width * dpr));\n    H = Math.max(1, Math.round(r.height * dpr));'],
   ['the bitmap takes the stage\'s rounded client box: a row off at a fractional DPR (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    W = Math.max(1, Math.round(host.clientWidth * dpr));\n    H = Math.max(1, Math.round(host.clientHeight * dpr));'],
-  ['the hunt camera holds the hero only a tile in again: the foe beside it under the analyzer (WC-7, WC-11)', 'src/world/core/camera.js', 'const margin = hunt ? HUNT_KEEP_TILES * T : T;', 'const margin = T;'],
-  ['the hunt room clamps only the uncovered World again: the black band under the panels (WC-11, N10)', 'src/world/core/camera.js', '    if (art[1] - art[0] >= v) c = Math.min(art[1] - u - b, Math.max(art[0] + a, c));', '    if (false) c = 0;'],
-  ['the void outranks the hero: its ring under the analyzer at the art\'s edge (WC-11)', 'src/world/core/camera.js', '    return hold(c) - a;', '    return c - a;'],
+  /* ("the hunt camera holds the hero only a tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
+  ['the hunt camera unbounded again: the hero centred, half the screen past the map (WC-11, 2026-12-09)', 'src/world/core/camera.js', '    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;'],
+  ['past the map is flat void again: the black band (WC-11, N10)', 'src/world/render/canvas-backend.js', '    edgeFill(g, view);\n', ''],
+  ['past the map darkens to solid void a tile out: the black band (WC-11)', 'src/data/world/hunt-light.js', 'export const EDGE_VEIL = row({ tiles: 2, rag: 10, run: 4, cap: 16 });', 'export const EDGE_VEIL = row({ tiles: 0.25, rag: 10, run: 4, cap: 16 });'],
   ['the town frames no showpiece: a new hero never sees the Hearth\'s top (WC-12)', 'src/world/core/camera.js', '{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }'],
   ['a pane mounted mid-hunt never hears the HUD inset (WC-7)', 'src/shell/shell.js', 'insetListeners.add(fn); fn(insetNow());', 'insetListeners.add(fn);'],
   ['the town never takes the viewer\'s zoom (WC-8)', 'src/world/world-boot.js', '    backend.setZoom(zoom.zoomOf(sc.kind));\n    zoom.show(sc.kind);', '    backend.setZoom(null);\n    zoom.show(sc.kind);'],
@@ -892,7 +932,7 @@ const MUTANTS = [
   ['the oldest pick wins (WC-9)', 'src/world/town-zoom.js', 'if (p && (!best || p.at > best.at)) best = p;', 'if (p && (!best || p.at < best.at)) best = p;'],
   ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
-  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
+  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
 ];
 
 async function main() {

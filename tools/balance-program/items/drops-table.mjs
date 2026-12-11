@@ -10,14 +10,13 @@
 //   node tools/balance-program/items/drops-table.mjs sinks     every dropped item on an open ground and what uses it (a job, a
 //                                                              Tempering rung, a hearth fuel, a pattern), or SHOP ONLY
 // THE USES (the bench cut, lane/bench-cut-data 2026-11-28; 09-crafting.md 4.17): a good is made by a JOB (src/core/trades.js jobRecipes: a
-// `gather` job makes a raw good from no input, a `make` job from its inputs) or burned by a Great Hearth fuel run (src/data/recipes.js); a
+// `gather` job makes a raw good from no input, a `make` job from its inputs); a
 // crop grows on a plot (src/data/gathering.js CROPS). The gathering nodes and the bench recipes are gone (re-aimed, lane/bc-reds-server).
 // Exit 0 when it ran, 2 on a bad argument.
 import { ITEMS } from '../../../src/data/items.js';
 import { MONSTERS } from '../../../src/data/monsters.js';
 import { OPEN_GROUNDS, OPEN_HALL_GROUNDS, HUNT_GROUNDS, HALL_GROUNDS } from '../../../src/data/hunt-grounds.js';
-import { ARTISAN_RECIPES_EVERY } from '../../../src/data/recipes.js';
-import { recipeInputs } from '../../../src/core/artisan.js';
+
 import { jobRecipes } from '../../../src/core/trades.js';
 import { TEMPER_KITS } from '../../../src/data/temper.js';
 import { CROPS } from '../../../src/data/gathering.js';
@@ -40,11 +39,10 @@ for (const [gid, g] of Object.entries(OPEN)) for (const m of placed(g)) {
 const USES = {};
 const JOBS = jobRecipes();
 for (const j of JOBS) for (const id of Object.keys(j.inputs)) (USES[id] = USES[id] || []).push(j.trade + ':' + j.id);
-for (const [skill, list] of Object.entries(ARTISAN_RECIPES_EVERY)) for (const r of list) for (const id of Object.keys(recipeInputs(r))) (USES[id] = USES[id] || []).push(skill + ':' + r.id);
 const temperText = JSON.stringify(TEMPER_KITS);
 
 if (mode === 'inputs') {
-  console.log('input | jobs and fuel runs that take it | open sources (ground: monster chance band)');
+  console.log('input | jobs that take it | open sources (ground: monster chance band)');
   for (const [id, rs] of Object.entries(USES).sort()) {
     const it = ITEMS[id];
     if (!it) { console.log([id, rs.length, 'NO ITEM ROW'].join(' | ')); continue; }
@@ -55,7 +53,6 @@ if (mode === 'inputs') {
   console.log('\nInputs with NO open source of any kind (not gathered, farmed, made, sold or dropped on an open ground):');
   const produced = new Set(JOBS.filter((j) => j.stage !== 'gather').map((j) => j.face));
   const grown = new Set(JOBS.filter((j) => j.stage === 'gather').map((j) => j.face).concat(Object.values(CROPS).map((c) => c.prod)));
-  for (const list of Object.values(ARTISAN_RECIPES_EVERY)) for (const r of list) if (r.output) produced.add(r.output);
   for (const [id, rs] of Object.entries(USES).sort()) {
     const it = ITEMS[id] || {};
     if (SRC[id] || produced.has(id) || grown.has(id)) continue;
@@ -83,7 +80,7 @@ if (mode === 'inputs') {
     for (const d of row.drops || []) if (d && d.id && !SRC[d.id]) (only[d.id] = only[d.id] || []).push(m + (staged ? ' (staged ground)' : ' (no ground)'));
   }
   const rows = Object.entries(only).sort();
-  console.log('item | type | used by a job or fuel run | only dropped by');
+  console.log('item | type | used by a job | only dropped by');
   for (const [id, ms] of rows) console.log([nameOf(id), (ITEMS[id] || {}).type || '-', USES[id] ? USES[id].length : 0, ms.slice(0, 4).join(', ') + (ms.length > 4 ? ' +' + (ms.length - 4) : '')].join(' | '));
   console.log(rows.length + ' items drop only from monsters no open ground places; ' + rows.filter(([id]) => USES[id]).length + ' of them are a job or fuel-run input.');
   console.log(Object.keys(MONSTERS).length + ' monster rows, ' + openMonsters.size + ' placed on an open ground.');
@@ -94,7 +91,7 @@ if (mode === 'inputs') {
     const it = ITEMS[id] || {};
     if (GEAR.includes(it.type)) continue;
     n++;
-    const u = USES[id] ? USES[id].length + ' jobs or fuel runs' : temperText.includes('"' + id + '"') ? 'Tempering' : it.teaches ? 'pattern' : it.type === 'key' ? 'key' : 'SHOP ONLY';
+    const u = USES[id] ? USES[id].length + ' jobs' : temperText.includes('"' + id + '"') ? 'Tempering' : it.teaches ? 'pattern' : it.type === 'key' ? 'key' : 'SHOP ONLY';
     if (u === 'SHOP ONLY') shop++;
     console.log([nameOf(id), it.type || '-', bid(id), u].join(' | '));
   }

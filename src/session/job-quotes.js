@@ -17,7 +17,8 @@
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
 //     quote             { ok: true, count, countCap, fee, made, ruleMs, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
 //                       or null. count is the SETS the time left fits (1109), made the goods they should make (the server's "about"), ruleMs
-//                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods
+//                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods,
+//                       its took/back what its start took and its settle handed back, by place (trade-sections.js placesOf)
 //   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged), and
 //                       an answer to an ask sent before that press never takes it back
 //   pickCount(account, cs, recipe, n, done)  THE AMOUNT (QA pass 15, 1128-job-amount.sql): a count from 1 to the row's whole count, its quote
@@ -26,7 +27,7 @@
 // Nothing here works a quote out, and no price is read from it: hr_trade_job_start prices the job again under the hero's lock.
 // ════════════════════════════════════════════════════════════════════════
 import { goldOf, bankOf } from './item-sections.js';
-import { openJobOf, townFree } from './trade-sections.js';
+import { openJobOf, townFree, placesOf } from './trade-sections.js';
 
 const ASK_EVERY_MS = 5000;
 const MOVED_EVERY_MS = 10000;
@@ -68,14 +69,14 @@ function rowsOf(list, at) {
   return rows;
 }
 
-/* the newest settled job's result; its trade is its recipe's row's */
+/* the newest settled job's result; its trade is its recipe's row's; took/back by place (1190) */
 function lastOf(l, rows) {
   const r = isObj(l) && isObj(l.result) ? l.result : null;
   if (!r || !id(l.recipe)) return null;
   return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? l.name : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
     master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0,
-    sets: count(r.sets), out: count(r.out) ?? 1 };
+    sets: count(r.sets), out: count(r.out) ?? 1, took: placesOf(r.took), back: placesOf(r.back) };
 }
 
 function stockOf(o) {
@@ -200,6 +201,16 @@ const picksOf = (cs) => {
   if (!p) { p = new Map(); PICKS.set(cs, p); }
   return p;
 };
+
+/** THE AMOUNT A ROW OFFERS FIRST (audit 2026-12-07 part 2: one Start booked 9 h 59 m, "143 batches"): about an hour's tries by the
+    server's own quote (its time over its count), at least 1, never past its count. The server quotes that count before Start sends it
+    (pickCount). Pure. */
+export const FIRST_JOB_MS = 3600000;
+export function defaultCountOf(q) {
+  if (!q || !q.ok || !Number.isSafeInteger(q.count) || q.count < 1) return null;
+  if (!Number.isFinite(q.lenMs) || q.lenMs <= FIRST_JOB_MS) return q.count;
+  return Math.max(1, Math.min(q.count, Math.round(FIRST_JOB_MS * q.count / q.lenMs)));
+}
 
 /** Pick `n` tries of `recipe` and ask the server's quote for that count; true when it asked (or dropped the pick: the whole count). */
 export function pickCount(account, cs, recipe, n, done) {

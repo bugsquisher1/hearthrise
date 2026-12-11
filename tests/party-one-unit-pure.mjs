@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// mutant-rule-functions: pure
+// ════════════════════════════════════════════════════════════════════════
+// tests/party-one-unit-pure.mjs — A PARTY READS AS ONE UNIT (Tyler's playtest 2026-12-07: "it's not obvious to me here that i'm in a party").
+//
+//   node tests/party-one-unit-pure.mjs            the rules
+//   node tests/party-one-unit-pure.mjs --mutate   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | A party reads as one unit (the top bar's frame, the town formation, one end line, the party's summary rows)
+// ci-run: node tests/party-one-unit-pure.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
+//
+// mutant-anchors: src/app/party-unit.js src/world/party-follow.js src/shell/party-end-lines.js src/shell/widgets/alerts.js src/shell/party-result.js src/data/text/away.js
+// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
+//
+//   PU-1  THE TOP BAR'S UNITS: a party's own heroes stand in ONE unit, headed by its size, the leader marked; a hero in no party stands alone;
+//         another player's seat stands in the party's unit as an ally (not a hero of this account); an own hero this tab has not open
+//         stands in its party's unit, not on its own
+//   PU-2  THE FORMATION: the followers stand behind the lead (the side it faces away from), shoulders first; only this account's other
+//         heroes of the party follow, never another player's
+//   PU-3  ONE PARTY, ONE END LINE: four own heroes' ended lines of one party stand as ONE line in the party's words ("Party ended: out of
+//         stamina"), its close closes all four, its press opens the summary of the hero on screen; a solo hero's line stands alone
+//   PU-4  THE PARTY'S SUMMARY ROWS: one row a seat, an own hero's figures its own card's, another player's a dash; none for a hero alone
+//   PU-5  THE YARD IN A PARTY says what to do ("Leave the party to train"), never "Training is solo"
+// ════════════════════════════════════════════════════════════════════════
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { runPureGuard } from './_pure-guard.mjs';
+
+const ME = '11111111-1111-4111-8111-111111111111', OTHER = '22222222-2222-4222-8222-222222222222', PARTY = '33333333-3333-4333-8333-333333333333';
+const NOW = '2026-12-07T12:00:00.000Z';
+const NAMES = ['Brenna', 'Ferrin', 'Alma', 'Rhea'];
+
+/* seat i is hero slot i of ME, but for `ally` seats (another player's); seat 0 leads */
+function partySection(me, seats, ally = []) {
+  return {
+    id: PARTY, max: 4, hunt: 'millrace_sewer', self_seat: me, leader_seat: 0,
+    members: seats.map((s) => ({ seat: s, name: ally.includes(s) ? 'Wen' : NAMES[s], level: 6, weapon: 'bronze_sword', hunting: false })),
+  };
+}
+const people = (seats, ally = []) => seats.map((s) => ({ seat: s, user: ally.includes(s) ? OTHER : ME, slot: ally.includes(s) ? 0 : s, name: ally.includes(s) ? 'Wen' : NAMES[s] }));
+function hero(slot, sections) { return { slot, status: 'open', read: (k) => sections[k] }; }
+function partyHero(slot, seats, ally = [], more = {}) {
+  return hero(slot, { now: NOW, name: NAMES[slot], party: partySection(slot, seats, ally), party_people: people(seats, ally), ...more });
+}
+const ended = (slot, why) => ({ session_id: '4444444' + slot + '-0000-4000-8000-000000000000', hunt_id: 'millrace_sewer', ended: true,
+  session: { end_reason: why, ended_at: NOW } });
+
+async function pure(base) {
+  const u = (p) => pathToFileURL(join(base, p)).href;
+  const M = {
+    PU: await import(u('src/app/party-unit.js')),
+    PF: await import(u('src/world/party-follow.js')),
+    PEL: await import(u('src/shell/party-end-lines.js')),
+    WA: await import(u('src/shell/widgets/alerts.js')),
+    PR: await import(u('src/shell/party-result.js')),
+    PT: await import(u('src/render/player-text.js')),
+  };
+  const fails = [];
+
+  { // PU-1 the top bar's units
+    const heroes = [0, 1, 2].map((s) => ({ cs: partyHero(s, [0, 1, 2, 3], [2 + 1]), x: { slot: s, name: NAMES[s] } }));
+    heroes.push({ cs: hero(5, { now: NOW, name: 'Solo' }), x: { slot: 5, name: 'Solo' } });
+    const units = M.PU.stripUnits(heroes, [], ME);
+    const party = units.find((x) => x.party);
+    const shape = units.map((x) => (x.party ? 'P' + x.party.size + ':' + x.members.map((m) => m.kind[0] + (m.leader ? '*' : '')).join('') : 'S' + x.members.length)).join(' ');
+    if (shape !== 'P4:o*ooa S1') fails.push('PU-1 the units read ' + shape + ', want P4:o*ooa S1 (one party of four, leader first and crowned, the ally in it; the solo hero alone)');
+    if (party && M.PT.t('heroes.strip_party', { count: party.party.size }) !== 'Party of 4') fails.push('PU-1 the head reads ' + M.PT.t('heroes.strip_party', { count: 4 }));
+    /* an own hero this tab has not open stands in its party's unit */
+    const two = [0, 1].map((s) => ({ cs: partyHero(s, [0, 1, 2]), x: { slot: s, name: NAMES[s] } }));
+    const withShut = M.PU.stripUnits(two, [{ slot: 2, name: 'Alma' }], ME).map((x) => x.members.map((m) => m.kind[0]).join('')).join(' ');
+    if (withShut !== 'oou') fails.push('PU-1 an unopened party hero stands apart: ' + withShut);
+  }
+
+  { // PU-2 the formation
+    const south = M.PF.formationOf({ x: 10, y: 10, dir: 's' }, 3).map((p) => p.join(',')).join(' ');
+    const east = M.PF.formationOf({ x: 10, y: 10, dir: 'e' }, 3).map((p) => p.join(',')).join(' ');
+    if (south !== '9,9 11,9 10,8' || east !== '9,11 9,9 8,10') fails.push('PU-2 the formation stands at ' + south + ' / ' + east + ', want behind the lead (9,9 11,9 10,8 / 9,11 9,9 8,10)');
+    const keys = M.PF.partyFollowKeys(partyHero(0, [0, 1, 2, 3], [3])).join(' ');
+    if (keys !== ME + ':1 ' + ME + ':2') fails.push('PU-2 the followers are ' + keys + ', want this account\'s heroes 1 and 2 only');
+  }
+
+  { // PU-3 one party, one end line
+    const four = [0, 1, 2, 3].map((s) => partyHero(s, [0, 1, 2, 3], [], { hunt: ended(s, 'stamina') }));
+    const solo = hero(5, { now: NOW, name: 'Solo', hunt: ended(5, 'stamina') });
+    const lines = four.map((cs) => ({ key: 'k' + cs.slot, kind: 'ended', action: 'restart', button: 'Start again', slot: cs.slot, session: 's' + cs.slot, glyph: 'uiHourglass',
+      text: NAMES[cs.slot] + '’s hunt has ended', ...M.PEL.partyEndFold(cs, cs.read('hunt') && { ended: true, endReason: 'stamina', huntId: 'millrace_sewer' }) }));
+    const soloLine = { key: 'k5', kind: 'ended', action: 'restart', button: 'Start again', slot: 5, session: 's5', glyph: 'uiHourglass', text: 'Solo’s hunt has ended',
+      ...M.PEL.partyEndFold(solo, { ended: true, endReason: 'stamina', huntId: 'millrace_sewer' }) };
+    const all = lines.concat(soloLine), peers = four.concat(solo);
+    const press = async (act, viewed) => {
+      const gone = [], went = [];
+      const ctx = { character: peers.find((p) => p.slot === viewed), account: { characters: () => peers }, peers: () => peers, goTo: (slot, win) => went.push(slot + ':' + win),
+        alerts: { list: () => all, dismiss: (k) => gone.push(k), mark: () => {} } };
+      const keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};
+      try { await M.WA.renderAlerts.act(ctx, {}, act, { type: 'click' }, { getAttribute: () => 'k0' }); } finally { M.WA.renderAlerts.patch = keep; }
+      return gone.length + ' | ' + went.join();
+    };
+    const shown = M.WA.shownAlerts({ alerts: { list: () => all } }).map((a) => a.text);
+    if (JSON.stringify(shown) !== JSON.stringify(['Party ended: out of stamina', 'Solo’s hunt has ended'])) fails.push('PU-3 the lines read ' + JSON.stringify(shown));
+    const got = [await press('alert-x', 2), await press('alert-do', 2)];
+    if (JSON.stringify(got) !== JSON.stringify(['4 | ', '4 | 2:hunt-summary'])) fails.push('PU-3 the party line did ' + JSON.stringify(got) + ', want its close and press to take all four, the press onto the hero on screen');
+  }
+
+  { // PU-4 the party's summary rows
+    const cards = { 1: [{ id: 's1', hunt: 'millrace_sewer', at: Date.parse(NOW), lvFrom: 5, lvTo: 6, xp: 900, gold: 100, loot: [], supplies: [], deaths: [] }] };
+    const cs = partyHero(0, [0, 1, 3], [3]), peer = partyHero(1, [0, 1, 3], [3]);
+    const cur = { id: 's0', hunt: 'millrace_sewer', at: Date.parse(NOW), lvFrom: 5, lvTo: 6, xp: 1000, gold: 120 };
+    const rows = M.PR.partyResultRows(cs, cur, [cs, peer], (o) => cards[o.slot] || []);
+    const said = rows.map((r) => [r.name, r.self ? 'me' : r.own ? 'own' : 'ally', r.xp, r.gold].join(':')).join(' ');
+    if (said !== 'Brenna:me:1000:120 Ferrin:own:900:100 Wen:ally::') fails.push('PU-4 the rows read ' + said);
+    if (M.PR.partyResultRows(hero(5, { now: NOW, name: 'Solo' }), cur, [], () => []).length) fails.push('PU-4 a hero alone has party rows');
+  }
+
+  { // PU-5 the yard in a party
+    const w = M.PT.t('away.train_party') + ' / ' + M.PT.t('away.done_party', { name: 'Alma' });
+    if (/solo/i.test(w) || !/Leave the party to train/.test(w)) fails.push('PU-5 the yard in a party reads ' + w);
+  }
+  return fails;
+}
+
+const MUTANTS = [
+  ['the party is no unit in the top bar', 'src/app/party-unit.js', "    if (!p) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }", "    if (true) { solo.push({ kind: 'open', x: h.x, slot: h.x.slot }); continue; }"],
+  ['the crown is on every seat', 'src/app/party-unit.js', 'const leader = s.seat === u.p.leader;', 'const leader = true;'],
+  ['another player\'s seat is left out of the unit', 'src/app/party-unit.js', "      members.push({ kind: 'ally',", "      if (false) members.push({ kind: 'ally',"],
+  ['the followers stand in front', 'src/world/party-follow.js', "const BACK = Object.freeze({ s: [0, -1], n: [0, 1], e: [-1, 0], w: [1, 0] });", "const BACK = Object.freeze({ s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] });"],
+  ['another player\'s hero follows too', 'src/world/party-follow.js', 'if (s.seat !== p.me && who && who.id === me.id', 'if (s.seat !== p.me && who'],
+  ['a party\'s ends stand one line a hero', 'src/shell/widgets/alerts.js', '    if (a.fold) {\n      const row', '    if (false) {\n      const row'],
+  ['the party\'s line says the hero\'s words', 'src/shell/widgets/alerts.js', 'text: a.foldText || a.text, keys', 'text: a.text, keys'],
+  ['a solo hero folds as a party', 'src/shell/party-end-lines.js', '  if (!p || !h || !h.ended) return null;\n  const sent', "  if (!h || !h.ended) return null;\n  if (!p) return { fold: 'partyend:solo:' + h.huntId, foldText: t('summary.party_ended', { why: 'out' }), main: true };\n  const sent"],
+  ['the party line\'s press opens the first hero, not the one on screen', 'src/shell/widgets/alerts.js', 'const at = a.fold && ctx.character', 'const at = false && ctx.character'],
+  ['the summary rows invent another player\'s figures', 'src/shell/party-result.js', 'xp: card ? card.xp : null', 'xp: card ? card.xp : 0'],
+  ['the summary rows drop the mates', 'src/shell/party-result.js', '  return out.length > 1 ? out : [];', '  return out.filter((r) => r.self);'],
+  ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train',", "  train_party: 'Training is solo',"],
+];
+
+runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/party-one-unit-pure.mjs', pure, mutants: MUTANTS,
+  green: 'a party reads as one unit (PU-1 top bar, PU-2 formation, PU-3 one end line, PU-4 summary rows, PU-5 the yard)' })
+  .then((code) => process.exit(code));

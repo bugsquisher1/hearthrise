@@ -1,0 +1,209 @@
+{
+ "calls": {
+  "lamppost-flicker": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ed0c955f-2ea3-4a63-aa03-45b3275d7333"
+    ]
+   ],
+   "balance_before": 2761,
+   "balance_after_submit": 2761,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 2743
+  },
+  "roost-grass2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "7e1f2c1d-182a-4a9d-b125-08c25606a21d"
+    ]
+   ],
+   "tileset": "788f9e39-6b89-481e-9c54-985b0f837de0",
+   "balance_before": 2761,
+   "balance_after_submit": 2761,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 2743
+  },
+  "kh-banner-sway": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7cebf643-9dcb-4e4f-b433-4a8daaa2d0b3"
+    ]
+   ],
+   "balance_before": 2761,
+   "balance_after_submit": 2761,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 2743
+  },
+  "mill-banner-sway": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f0f431c2-265d-4722-b456-1bf61a0167ce"
+    ]
+   ],
+   "balance_before": 2761,
+   "balance_after_submit": 2761,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 2760
+  },
+  "smith-hammer": {
+   "path": "/objects/d014b3d6-5709-4e17-a41a-5f999c558276/animations",
+   "jobs": [
+    [
+     "south",
+     "066b0836-97aa-405a-81be-f8f9a647024c"
+    ],
+    [
+     "east",
+     "90ee9b02-8a5f-4ff6-8686-9ce3700396a0"
+    ]
+   ],
+   "object": "d014b3d6-5709-4e17-a41a-5f999c558276",
+   "group": "018ab408-ac23-4e36-adc5-8ad4414a3f1b",
+   "balance_before": 2761,
+   "balance_after_submit": 2761,
+   "usage": 2,
+   "status": "completed",
+   "frames": 18,
+   "done": true,
+   "balance_after": 2739
+  },
+  "crier-bell": {
+   "path": "/objects/9fee956c-6e70-4e56-9d7d-9012b5806b9d/animations",
+   "jobs": [
+    [
+     "south",
+     "54747d7d-7344-4bad-b258-a0b1a57e3c90"
+    ],
+    [
+     "east",
+     "bfa01b10-e945-4357-b113-e3d11a3cfe59"
+    ]
+   ],
+   "object": "9fee956c-6e70-4e56-9d7d-9012b5806b9d",
+   "group": "d36cdc6d-7b1d-4e53-8575-281e87d1a009",
+   "balance_before": 2761,
+   "balance_after_submit": 2761,
+   "usage": 2,
+   "status": "completed",
+   "frames": 18,
+   "done": true,
+   "balance_after": 2741
+  },
+  "d6-roost-props": {
+   "slots_n": 64,
+   "job": "eb2769bb-c8e2-41aa-80cb-6240c0a5fad1",
+   "object": "ca7a84d9-e047-4446-b33d-4db37b95f214",
+   "styles": [
+    "../../../art/world/forest/mb_fern.png",
+    "../../../art/world/ford/hf_toll_stone.png",
+    "../../../art/world/forest/mb_leaf_litter.png"
+   ],
+   "ids": [
+    "wr_boulder",
+    "wr_twig_nest",
+    "wr_eggshells",
+    "wr_bone_pile",
+    "wr_scree",
+    "wr_dead_shrub",
+    "wr_claw_rock",
+    "wr_fleece_tuft"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2739,
+   "balance_after_submit": 2739,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d6-s4": {
+   "slots_n": 64,
+   "job": "aadfd00d-7b56-4ec4-a178-2a3c1adeaf33",
+   "object": "4dacbf9c-2585-42ab-bc09-dd6b12f0a25f",
+   "styles": [
+    "turnip",
+    "carrot",
+    "wheat",
+    "pumpkin"
+   ],
+   "ids": [
+    "potato_half",
+    "potato_ripe",
+    "emberfruit_half",
+    "emberfruit_ripe",
+    "crown_shard",
+    "brood_wyvern_head_light"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2739,
+   "balance_after_submit": 2739,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2714,
+ "lane": "batch 6 C4: town life clips (smith, crier, lamppost, two banners), the Roost floor grass again, 8 Wyvern Roost props (the ground has no region kit props of its own), and S4 second picks",
+ "read": {
+  "smith S": "PASS: hammer up and down on the anvil",
+  "smith E": "REJECT: turns away on frames 5-6",
+  "crier S": "PASS (subtle bell swing)",
+  "crier E": "PASS",
+  "lamppost": "PASS: only the flame flickers",
+  "mill banner": "PASS (a slight sway)",
+  "kh_banner_hung": "PASS (a slight sway)",
+  "roost-grass2": "REJECT: the grass is beige again and the rock came back as dark cobbles; the Roost floor stays owed (a script hue shift of a grass half is the cheaper next try)"
+ },
+ "override": {
+  "wr_boulder": "d6-roost-props c00",
+  "wr_twig_nest": "d6-roost-props c09",
+  "wr_eggshells": "d6-roost-props c02",
+  "wr_bone_pile": "d6-roost-props c11",
+  "wr_scree": "d6-roost-props c04",
+  "wr_dead_shrub": "d6-roost-props c05",
+  "wr_claw_rock": "d6-roost-props c06",
+  "wr_fleece_tuft": "d6-roost-props c07",
+  "potato_half": "d6-s4 c00",
+  "potato_ripe": "d6-s4 c01",
+  "emberfruit_half": "d6-s4 c02",
+  "emberfruit_ripe": "d6-s4 c03",
+  "crown_shard": "d6-s4 c04",
+  "brood_wyvern_head_light": "d6-s4 c05"
+ },
+ "read_icons": "roost props: all 8 read (boulder with droppings, stick-and-wool nest, eggshells, sheep bones, scree, dead shrub, claw-marked rock, fleece on a stone); S4: potato half and ripe (potatoes on the roots), emberfruit half and ripe, a true crown shard, a lighter brood wyvern head",
+ "picks": {
+  "wr_boulder": "d6-roost-props c00 (by eye)",
+  "wr_twig_nest": "d6-roost-props c09 (by eye)",
+  "wr_eggshells": "d6-roost-props c02 (by eye)",
+  "wr_bone_pile": "d6-roost-props c11 (by eye)",
+  "wr_scree": "d6-roost-props c04 (by eye)",
+  "wr_dead_shrub": "d6-roost-props c05 (by eye)",
+  "wr_claw_rock": "d6-roost-props c06 (by eye)",
+  "wr_fleece_tuft": "d6-roost-props c07 (by eye)",
+  "potato_half": "d6-s4 c00 (by eye)",
+  "potato_ripe": "d6-s4 c01 (by eye)",
+  "emberfruit_half": "d6-s4 c02 (by eye)",
+  "emberfruit_ripe": "d6-s4 c03 (by eye)",
+  "crown_shard": "d6-s4 c04 (by eye)",
+  "brood_wyvern_head_light": "d6-s4 c05 (by eye)"
+ }
+}

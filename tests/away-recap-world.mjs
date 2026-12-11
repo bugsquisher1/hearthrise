@@ -18,9 +18,10 @@
 //         (1060-watched-stamp.sql) is the baseline, so the thirty watched minutes before the close are not counted as away
 //   AR-7  a page left open is not an absence: no line through a long skip
 //   AR-8  nothing left the machine, and no console error but the harness's
-//   AR-9  THE CARD, PLAYED (UI audit 2026-11-18 #2): a hunt that ran out of stamina with the page closed comes back as ONE card, the result
-//         first ("Level 1 → n", the Level XP), why and when it ended; no hunt summary beside it; Carry on is the card's gold press (Tyler
-//         27-1), the hero's own Hunt again starts the hunt on the server and the card goes
+//   AR-9  THE CARD, PLAYED (UI audit 2026-11-18 #2; Tyler 2026-12-07, one results screen): a hunt that ran out of stamina with the page closed
+//         comes back as ONE card: what ended first ("Cardy ran out of stamina"), the table's row (the Level before and after, the gold), whether
+//         the hero can hunt now; no hunt summary beside it; Carry on is the card's one press (Tyler 27-1), the hero's own Hunt again (under
+//         Details) starts the hunt on the server and the card goes
 //   AR-10 THE YARD TOOK OVER (full-game audit 2026-11-18 A2): a hunt that died with the page closed and went on to the yard ("When the hunt
 //         ends: Train Melee") comes back as its card: the Levels, the death and what the Blessings saved, then the yard, still training.
 //         It dies on Bold (Coppercap Warrens): on the Danger scale Careful and Steady fall back before a death (RD-Q3 a)
@@ -67,6 +68,9 @@ const enter = async (account) => {
 /* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
 const startWork = async (p, row) => {
   if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.click('[data-hs-open="skills-trade"]');
+  /* the Jobs board (work-jobs.js): the job's category, its line, then its card's Start */
+  await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
+  await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-line[data-id="' + row + '"] .hw-jpick');
   await p.page.waitForSelector('[data-hs-win="skills-trade"] .hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
   await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]');
   await p.page.waitForSelector('.hw-jobs-now.is-on');
@@ -91,6 +95,8 @@ const leave = async (p, stampKey, { goodbye = false } = {}) => {
 };
 const cardOf = async (p, ms = 15000) => {
   try { await p.page.waitForFunction(() => /\bAway \d/.test(document.querySelector('[data-hs-win="away"] .haway-gone')?.textContent || ''), null, { timeout: ms }); } catch { return null; }
+  /* the card's Details open, as a player reads all of it (Tyler 2026-12-07: everything past the one press waits there) */
+  await p.page.evaluate(() => { const d = document.querySelector('[data-hs-win="away"] .haway-each'); if (d) d.open = true; });
   await p.page.waitForTimeout(400);
   return p.page.evaluate(() => document.querySelector('[data-hs-win="away"] [data-hs-body]')?.innerText.replace(/\s+/g, ' ').trim() || null);
 };
@@ -126,7 +132,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /^Away 8 h \d+ min Tessel Tessel at work: Catch Shrimp · 1 h \d+ m left/.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8 h \d+ min/.test(line) && /Tessel at work: Catch Shrimp · 1 h \d+ m left/.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -229,7 +235,7 @@ try {
     const q = await enter('nightowl');
     const line = await cardOf(q, 30000);
     await q.shot('ar6c-eight-hours');
-    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /^Away 8 h/.test(line), JSON.stringify({ running, line }));
+    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /Away 8 h/.test(line), JSON.stringify({ running, line }));
     await q.close();
   }
 
@@ -246,7 +252,7 @@ try {
     const q = await enter('wren');
     const line = await cardOf(q, 30000);
     await q.shot('ar6d-level-one');
-    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /^Away 8 h/.test(line), JSON.stringify({ running, line, stamp }));
+    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /Away 8 h/.test(line), JSON.stringify({ running, line, stamp }));
     await q.close();
   }
 
@@ -315,11 +321,10 @@ try {
       own: document.querySelector('[data-hs-win="away"] .haway-hero [data-hs-act="away-go"]')?.textContent || null }));
     await q.shot('ar10-card');
     /* Tyler 27-1 (2026-11-20, src/shell/carry-on.js): Carry on is the card's ONE gold press for the account; the hero's block keeps Hunt again */
-    step('AR-9 one card: the hero\'s result first, why and when it ended, Carry on its gold press, Hunt again the hero\'s own, nothing beside it',
-      /* Gold is what the purse kept, with the coins and the supplies under it (audit 2026-11-18 A6) */
-      !!line && /^Away 14 h \d+ min /.test(line) && !!beside.hero
-      && /^Cardy Meadowbrook Thicket Level 6 → \d+ Level XP \+[\d,]+ Gold [+−][\d,]+ gp [\d,]+ gp in coins(, [\d,]+ gp on supplies)? Kills [\d,]+/.test(beside.hero)
-      && /Out of stamina[\s\S]*Ended \d+ h \d+ min ago/.test(beside.hero)
+    step('AR-9 one card: what ended first, the hero\'s row, can it hunt now, Carry on its one press, Hunt again the hero\'s own under Details, nothing beside it',
+      /* the row's gold is what the purse kept (audit 2026-11-18 A6) */
+      !!line && /^Cardy ran out of stamina Away 14 h \d+ min /.test(line) && /Cardy 6 → \d+ [+−][\d,]+ gp/.test(line) && /Ready to hunt: |Out of stamina · Full again/.test(line)
+      && !!beside.hero && /^Cardy Meadowbrook Thicket/.test(beside.hero) && /Out of stamina/.test(beside.hero)
       && !beside.summary && !beside.lines && JSON.stringify(beside.gold) === '["Carry on"]' && beside.own === 'Hunt again', JSON.stringify({ line, beside }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-go"]');
     const went = await q.page.waitForFunction(() => !document.querySelector('[data-hs-win="away"]') && !!document.querySelector('[data-hs-act="leave"]'), null, { timeout: 30000 }).then(() => true, () => false);
@@ -366,7 +371,7 @@ try {
     const line = await cardOf(q, 30000);
     await q.shot('ar10-yard-took-over');
     step('AR-10 the card tells the hunt the yard took over: its Levels, the death and its Blessings, then the yard',
-      !!line && /Yardley Coppercap Warrens Level 12 → 1[12]/.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
+      !!line && /Yardley 12 → 1[12]/.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
       && /\bBlessing saved [\d,]+ Level XP[^·]*, used up/.test(line) && /Yardley: training Melee at the yard · Still training/.test(line) && /Open Training/.test(line), line);
     await q.close();
   }
@@ -399,7 +404,7 @@ try {
     await q.shot('ar11-outgrown');
     /* audit 2026-11-19 L2: the press is the next ground itself, the Hunt summary one press beside it */
     step('AR-11 the card says the ground was outgrown, and its press is Go to the next ground',
-      !!line && new RegExp('Sprout Mill Cellar Level ' + seenLv + ' → 5\\b').test(line) && /Ground outgrown/.test(line) && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]',
+      !!line && new RegExp('Sprout ' + seenLv + ' → 5\\b').test(line) && /Ground outgrown/.test(line) && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]',
       JSON.stringify({ line, gold }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-summary"]');
     const summary = await q.page.waitForFunction(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); return w ? w.innerText.replace(/\s+/g, ' ') : null; }, null, { timeout: 30000 })
@@ -434,7 +439,7 @@ try {
     const gold = await q.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="away"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     await q.shot('ar12-night-after');
     step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
-      !!line && /^Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
+      !!line && /Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
       && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]', JSON.stringify({ line, gold }));
     /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A hero AT REST's card is read when
        it is CLOSED (QA pass 10, src/shell/alerts.js AWAY_KEPT_MS: a page left with it up keeps it for the next load), so the player presses OK;

@@ -1,0 +1,143 @@
+{
+ "calls": {
+  "idle-r2": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "jobs": [
+    [
+     "south",
+     "c4ae7a09-f2e4-4c96-aa24-668103e0dd16"
+    ],
+    [
+     "south-west",
+     "7d77f633-3993-40e3-8764-16a8ffedb4fc"
+    ],
+    [
+     "west",
+     "cfe41614-ddec-4679-a2fc-e82f2bba3374"
+    ],
+    [
+     "north-west",
+     "31ab7671-2eb2-4236-93a9-964a776e09e8"
+    ],
+    [
+     "north",
+     "ed37902b-4bad-4ea4-adf6-7aa1705e93a3"
+    ],
+    [
+     "north-east",
+     "8b64d644-39ac-4ad0-ae3c-8a0bc995f86e"
+    ],
+    [
+     "east",
+     "35390bc0-66d5-4370-b0cc-53d747008a92"
+    ],
+    [
+     "south-east",
+     "b141d830-2df0-47fd-b6a1-291b4beb17d7"
+    ]
+   ],
+   "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+   "group": "146bdf0d-5b62-4656-807a-1dc6237cc458",
+   "balance_before": 3341,
+   "balance_after_submit": 3341,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 3334
+  },
+  "walk-r2": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "jobs": [
+    [
+     "south",
+     "136081c5-583b-42d5-8046-353c2a28ee3c"
+    ],
+    [
+     "south-west",
+     "8690086c-5b4e-4f4d-9188-79fe90fc1b65"
+    ],
+    [
+     "west",
+     "574639f0-7020-4912-8e72-ee43301ffcac"
+    ],
+    [
+     "north-west",
+     "4f24ba2d-f307-4ec0-a668-fae2a19f3068"
+    ],
+    [
+     "north",
+     "69afd9f6-6546-449e-9c84-f2827902dded"
+    ],
+    [
+     "north-east",
+     "78ef4885-728d-4c2d-aa33-58f86b144c7c"
+    ],
+    [
+     "east",
+     "45dc439a-c4be-4e38-9813-977fc72c9515"
+    ],
+    [
+     "south-east",
+     "2b344d1f-65e0-4534-8dbc-a3e9515fae00"
+    ]
+   ],
+   "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+   "group": "9d97cf53-2ec2-4061-bad4-64c2c06a23eb",
+   "balance_before": 3334,
+   "balance_after_submit": 3333,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 3325
+  },
+  "attack-r2": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "jobs": [
+    [
+     "south",
+     "8843bb37-42f5-4dcb-b292-da4bbb356b52"
+    ],
+    [
+     "south-west",
+     "aeca444e-ca1f-4741-a49b-665cf50a9cd8"
+    ],
+    [
+     "west",
+     "e591721b-98cd-436b-86a2-0851fc0082e8"
+    ],
+    [
+     "north-west",
+     "f01e832e-76d8-4ce8-b0ff-ef9c4e7c5609"
+    ],
+    [
+     "north",
+     "e2295ba4-b371-415a-bfec-871ecd470b7d"
+    ],
+    [
+     "north-east",
+     "7847e02b-c0bf-444d-818c-dc5378d07d9a"
+    ],
+    [
+     "east",
+     "8e2b0ce6-b2f8-4570-9615-447c1c7199f9"
+    ],
+    [
+     "south-east",
+     "a693f8c5-6982-44de-8b2e-3057784c902a"
+    ]
+   ],
+   "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+   "group": "4967f80b-b533-4a57-87f3-2e3c0b8f0e13",
+   "balance_before": 3325,
+   "balance_after_submit": 3325,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 3317
+  }
+ },
+ "balance_after_all": 3317
+}

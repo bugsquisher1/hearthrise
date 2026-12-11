@@ -12,7 +12,7 @@
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
-import { text, prop, attr } from '../../render/paint.js';
+import { text, prop, attr, cls } from '../../render/paint.js';
 import { clock, whole } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
@@ -24,6 +24,10 @@ import { patchTowerBar } from './tower-bar.js';
 import { dangerOf, depthOf } from '../../session/danger-sections.js';
 import { HOTKEYS } from '../../data/hunt-hud.js';
 import { keylessOn } from '../key-words.js';
+import { levelOf } from '../../session/character-sections.js';
+import { tallyOf } from '../../session/tally-sections.js';
+import { tallyTask } from '../../data/tally-tasks.js';
+import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
@@ -43,13 +47,19 @@ export function leavingLine(cd, waitedMs, state) {
   return t(waitedMs >= WAIT_WORDS_MS ? LEAVE_WAIT.slow : LEAVING[cd ? cd.phase : 'asked'] || LEAVING.asked);
 }
 
+/** Does the bar only point back at an ended hunt (no training)? On a phone it folds to its Summary press (hunt.css .is-last). Pure. */
+export const lastHuntOnly = (h, train) => !train && !!h && !!h.ended;
+
 /** The skeleton (built once). */
 export function renderHuntTopbar() {
   return '<div class="ht-bar" role="group" aria-label="' + t('hud.top_aria') + '">'
     /* A TRAINING SESSION (../training-now.js; lane/a-training-display) says what it does and where ("Training Melee", and on a wide bar
        "at the Training Yard"), its time left and the hour's fee, every figure the server's; Hunt details reads Details and Leave hunt
        Stop training. */
-    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-mark"></span><span class="ht-wide ht-at"></span></b><span class="ht-clock" title="' + t('hud.top_clock') + '"></span>'
+    + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-mark"></span><span class="ht-wide ht-at"></span></b>'
+    /* THE FIRST MINUTE (lane/first-minute): the held task on this ground in one line, and the ground's steps to its end as pips, then the clock */
+    + '<span class="ht-task" hidden></span><span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
+    + '<span class="ht-clock" title="' + t('hud.top_clock') + '"></span>'
     + '<span class="ht-wide ht-fee" hidden></span>'
     /* THE BURNING TOWER: the floor standing and its time left (./tower-bar.js), quiet off the Tower */
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
@@ -77,6 +87,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const marks = [h && !h.ended ? depthMark(ctx.character, h.huntId) : ''].filter(Boolean);
   const now = serverNowOf(ctx.character);
   const train = trainingNowOf(ctx.character, now);
+  cls(el.querySelector('.ht-bar'), 'is-last', lastHuntOnly(h, train));
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
@@ -93,6 +104,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   prop(el.querySelector('.ht-hunt-word'), 'hidden', !!train);
   text(el.querySelector('.ht-det-word'), t(train ? 'training.bar_details' : 'hud.top_details_word'));
   patchTowerBar(el.querySelector('.ht-tower'), ctx.character, h);
+  patchSteps(el, ctx.character, train || !h || h.ended ? null : h.huntId);
   const leave = el.querySelector('.is-leave');
   prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
@@ -139,6 +151,60 @@ export function depthMark(cs, hunt) {
   const at = p ? depthOf(hunt, p.step) : null;
   /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
   return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
+}
+
+/** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), the server's count (tally section); '' with none held here. Pure. */
+export function taskLine(cs, hunt) {
+  const tl = hunt ? tallyOf(cs) : null;
+  const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
+  const row = x ? tallyTask(x.task) : null;
+  if (!x || !row) return '';
+  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: x.kills, of: x.target });
+}
+
+/**
+ * THE GROUND'S STEPS TO ITS END (lane/first-minute): { pips, on, end, words } or null. A ground that ends at a Level (hunt-grounds.js
+ * endsAtLevel: the Mill Cellar's Level 5) steps by Levels, from the server's Level and its progress; a Danger-scale ground steps by
+ * Depth (depthMark's server step). `on` is how many pips are full, a fraction for the one filling. Display only. Pure.
+ */
+export function groundSteps(cs, hunt) {
+  if (!hunt) return null;
+  const g = HUNT_GROUNDS[hunt], ends = g && Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null;
+  if (ends) {
+    const lv = levelOf(cs);
+    /* past its end (a hero hunting on at the Level, a party's higher seat) there is no line left to show */
+    if (!lv || lv.level >= ends) return null;
+    const pips = ends - 1, on = Math.max(0, Math.min(pips, lv.level - 1 + (lv.level < ends ? lv.into / lv.need : 0)));
+    return { pips, on, end: t('hud.steps_level', { n: ends }), words: t('hud.steps_level_aria', { n: ends, at: lv.level }) };
+  }
+  const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
+  const at = p ? depthOf(hunt, p.step) : null;
+  if (!at) return null;
+  return { pips: at.of, on: at.depth, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
+}
+
+function patchSteps(el, cs, hunt) {
+  const task = el.querySelector('.ht-task'), steps = el.querySelector('.ht-steps');
+  const line = taskLine(cs, hunt);
+  text(task, line);
+  prop(task, 'hidden', !line);
+  const s = groundSteps(cs, hunt);
+  prop(steps, 'hidden', !s);
+  if (!s) return;
+  attr(steps, 'aria-label', s.words);
+  attr(steps, 'title', s.words);
+  text(steps.querySelector('.ht-end'), s.end);
+  const box = steps.querySelector('.ht-pips');
+  const sig = s.pips + ':' + Math.round(s.on * 20);
+  if (box.getAttribute('data-sig') === sig) return;
+  attr(box, 'data-sig', sig);
+  box.textContent = '';
+  for (let i = 0; i < s.pips; i++) {
+    const fill = Math.max(0, Math.min(1, s.on - i)), pip = box.ownerDocument.createElement('i');
+    if (fill >= 1) pip.className = 'is-on';
+    else if (fill > 0) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
+    box.appendChild(pip);
+  }
 }
 
 /** Hunt details is pressed while the analyzer shows open: shown, and not folded to its title. */

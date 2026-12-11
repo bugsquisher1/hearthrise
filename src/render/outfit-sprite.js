@@ -104,6 +104,34 @@ export function drawOutfit(canvas, art, sprite, o) {
   return true;
 }
 
+/**
+ * A BLANK FIGURE: one idle frame of `sprite` as a flat silhouette in `fill`, its weapon's pixels cut away (`cut`: the weapon key set, an
+ * atlas { manifest, image } holding `<sprite>_weapon`, or null to cut nothing). The create step's body before a pick (designer re-read
+ * 2026-12-11: a sword and shield stood there before the player picked anything). (canvas, art, sprite, { dir, scale, fill, alpha, cut })
+ * @returns {boolean} false when the sprite or facing is not in the art set
+ */
+export function drawFigure(canvas, art, sprite, o) {
+  const opt = o || {};
+  if (!drawOutfit(canvas, art, sprite, { dir: opt.dir, scale: opt.scale })) return false;
+  const g = canvas.getContext('2d');
+  const dir = opt.dir || 's';
+  const cut = setsOf(opt.cut).find((a) => a && a.manifest && a.manifest.sprites && a.manifest.sprites[sprite + '_weapon']) || null;
+  const key = cut && cut.manifest.sprites[sprite + '_weapon'];
+  const kAt = key && key.anims && key.anims.idle && (key.anims.idle.dirs[dir] || key.anims.idle.dirs.s);
+  g.save();
+  if (kAt && kAt.length) {
+    const [kw, kh] = key.frame;
+    g.globalCompositeOperation = 'destination-out';
+    g.drawImage(cut.image, kAt[0][0], kAt[0][1], kw, kh, 0, 0, canvas.width, canvas.height);
+  }
+  g.globalCompositeOperation = 'source-in';
+  g.globalAlpha = Number.isFinite(opt.alpha) ? opt.alpha : 1;
+  if (opt.fill) g.fillStyle = opt.fill;   // a token's value, read by the caller
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.restore();
+  return true;
+}
+
 /** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */
 export function dyesOf(colors, doc) {
   const css = doc && doc.defaultView ? doc.defaultView.getComputedStyle(doc.documentElement) : null;

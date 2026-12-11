@@ -19,8 +19,8 @@
 //             the store's Thin Turnip Juice
 //   SF-DRINK  BOTH PATHS, the real settle: a lone Level 3 Mage on an untouched bar with Turnip Juice in its bag drinks its own and buys no Thin Turnip
 //             Juice, the hunt viewed (10 s windows) and closed (10 min windows) alike. CONTROL: with none carried it buys the store's
-//   SF-PREP   Before you go on the server's own envelope (hr_state_of of a hero made by the real verb): juice only in Storage reads "Drink: 2,044 Turnip
-//             Juice in Storage, then" the store's, and offers Withdraw for it (the food line's own press); carried, the line counts it and says no "put
+//   SF-PREP   Before you go on the server's own envelope (hr_state_of of a hero made by the real verb): juice only in Storage (2,044, more than its hunt is worth) reads "Drink: <its share> Turnip
+//             Juice in Storage, then" the store's (the share its start draws, 1197), and offers Withdraw for it; carried, the line counts it, its share, and no "put
 //             it on the bar"
 //
 //   node tests/start-food.mjs            the guard (about 20 s past the replay's cache)
@@ -47,13 +47,14 @@ import { heroSetup } from '../src/core/hunt-spawn.js';
 import { groundFloor } from '../src/shell/weak-food.js';
 import { basicBar } from '../src/shell/basic-setup.js';
 import { beforeLines } from '../src/shell/hunt-go.js';
+import { claimOracle, claimIn } from './party-storage-draw.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FOODS = BASIC_SUPPLIES.filter((b) => b.kind === 'heal');
 const healOf = (id) => (FOODS.find((f) => f.id === id) || { heals: -1 }).heals;
 const LEVELS = Array.from({ length: 400 }, (_, i) => i + 1);
 const STEPS = LEVELS.filter((L) => L === 1 || storeFoodAt(L) !== storeFoodAt(L - 1));
-const foodIn = (list, id) => { const s = (list || []).map((r) => r.slot || r).find((x) => x && x.id === id); return s ? s.action.id : null; };
+const foodIn = (list, id) => { const s = (list || []).map((r) => r && (r.slot || r)).find((x) => x && x.id === id); return s ? s.action.id : null; };
 
 /** SF-RULE on a rule (level -> food id). Pure. */
 export function ruleRed(at) {
@@ -73,6 +74,9 @@ export function ruleRed(at) {
 const SUPPLY_IDS = ['d_food', 'd_food_store', 'd_drink_own', 'd_drink'];
 const supplyOrder = (list) => (list || []).map((r) => (r && r.slot) || r).filter((s) => s && SUPPLY_IDS.includes(s.id)).map((s) => s.id + '=' + s.action.id).join(',');
 const supplyWant = (L) => `d_food=cooked_shrimp,d_food_store=${storeFoodAt(L)},d_drink_own=turnip_juice,d_drink=thin_turnip_juice`;
+/* WHAT A FRESH HERO IS SHOWN (Tyler 2026-12-06: "Why is Turnip juice a default on the bar if it can't be used yet?"; 1180-starter-bar-usable.sql):
+   holding no juice, the juice's place is empty, so the view names only what the kit holds and the store sells; the engine runs all four */
+const shownWant = (L) => `d_food=cooked_shrimp,d_food_store=${storeFoodAt(L)},d_drink=thin_turnip_juice`;
 
 /** SF-BAR on a bar builder (stored, level -> the engine's rows). Pure. */
 export function barRed(rows) {
@@ -117,7 +121,9 @@ async function playDrinks() {
   const drink = (bag, windowMs) => {
     const uses = {}, buys = {};
     const add = (to, from) => { for (const [id, n] of Object.entries(from || {})) if (/juice/.test(id)) to[id] = (to[id] || 0) + n; };
-    run('mill_cellar', 3, ['mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => [], bag: () => JSON.parse(JSON.stringify(bag)), holdLevel: true,
+    /* (no holdLevel: it starts every window again at the first Level, so a 10 s cut and a 10 min one are two hunts, play-ground.mjs
+       "compare cuts with neither"; they matched by chance until lane/engine-movement, 2026-12-06, read 19 against 16) */
+    run('mill_cellar', 3, ['mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => [], bag: () => JSON.parse(JSON.stringify(bag)),
       onWindow: (w) => { for (const m of w.members || []) { add(uses, m.hunt && m.hunt.uses); add(buys, m.hunt && m.hunt.buys); } } });
     return { uses, buys };
   };
@@ -135,17 +141,23 @@ export function drinkRed(p) {
   return out;
 }
 
-/** SF-PREP on the server's envelope `env` (juice in Storage only, then carried) through Before you go (`lines(cs)`, hunt-go.js beforeLines). */
-export function prepRed(stored, carried, lines = beforeLines) {
+/** SF-PREP on the server's envelope `env` (juice in Storage only, then carried) through Before you go (`lines(cs)`, hunt-go.js beforeLines).
+ *  `want` = this hero's share of Storage each time (the claim oracle's, tests/party-storage-draw.mjs: what its start draws, 1197). */
+export function prepRed(stored, carried, want, lines = beforeLines) {
   const out = [];
+  const n = (x) => x.toLocaleString('en-US');
   const drinkOf = (env) => (lines({ read: (k) => env[k] }) || []).find((l) => l.id === 'drink') || {};
+  /* CONTROL: the hunt's worth is under what Storage holds, so a line that counts all of Storage reads apart from the share */
+  if (!(want.stored > 301 && want.stored < PREP_STOCK && want.carried > 0 && want.carried < PREP_STOCK - 40)) out.push('SF-PREP CONTROL: the shares ' + JSON.stringify(want) + ' are not under Storage\'s ' + PREP_STOCK);
   const s = drinkOf(stored);
-  if (!/^Drink: 2,044 Turnip Juice in Storage, then Thin Turnip Juice/.test(s.text || '')) out.push('SF-PREP juice only in Storage reads ' + JSON.stringify(s.text));
-  if (JSON.stringify(s.take) !== JSON.stringify([{ item: 'turnip_juice', qty: 2044 }])) out.push('SF-PREP juice only in Storage offers ' + JSON.stringify(s.take) + ', want Withdraw 2,044 Turnip Juice');
+  if (!new RegExp(`^Drink: ${n(want.stored)} Turnip Juice in Storage, then Thin Turnip Juice`).test(s.text || '')) out.push('SF-PREP juice only in Storage reads ' + JSON.stringify(s.text) + `, want its share ${n(want.stored)}`);
+  if (JSON.stringify(s.take) !== JSON.stringify([{ item: 'turnip_juice', qty: want.stored }])) out.push('SF-PREP juice only in Storage offers ' + JSON.stringify(s.take) + `, want Withdraw ${n(want.stored)} Turnip Juice`);
   const c = drinkOf(carried);
-  if (!/^Drink: 40 Turnip Juice \(2,004 in Storage\), then Thin Turnip Juice/.test(c.text || '') || /put it on the bar/.test(c.text || '')) out.push('SF-PREP juice carried reads ' + JSON.stringify(c.text));
+  if (!new RegExp(`^Drink: 40 Turnip Juice \\(${n(want.carried)} in Storage\\), then Thin Turnip Juice`).test(c.text || '') || /put it on the bar/.test(c.text || '')) out.push('SF-PREP juice carried reads ' + JSON.stringify(c.text) + `, want 40 and its share ${n(want.carried)}`);
   return out;
 }
+/* SF-PREP's Storage: more juice than the hero's hunt is worth (1197-party-storage-draw.sql: a start draws its share, the rest stays) */
+const PREP_STOCK = 2044;
 
 const HERO = '00000000-0000-4000-8000-00000057f00d';
 async function sqlRed(db, prep = null) {
@@ -164,17 +176,23 @@ async function sqlRed(db, prep = null) {
       await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = 0', [HERO, L]);
       const v = await view();
       if (foodIn(v, 'd_food_store') !== storeFoodAt(L)) out.push(`SF-SQL the bar a Level ${L} hero is shown buys ${foodIn(v, 'd_food_store')}, the engine's ${storeFoodAt(L)}`);
-      for (const id of ['d_food', 'd_drink_own', 'd_drink']) if (foodIn(v, id) !== foodIn(START_BAR, id)) out.push(`SF-SQL the shown bar's ${id} reads ${foodIn(v, id)}`);
-      if (supplyOrder(v) !== supplyWant(L)) out.push(`SF-SQL the bar a Level ${L} hero is shown spends ${supplyOrder(v)}, want ${supplyWant(L)}`);
+      for (const id of ['d_food', 'd_drink']) if (foodIn(v, id) !== foodIn(START_BAR, id)) out.push(`SF-SQL the shown bar's ${id} reads ${foodIn(v, id)}`);
+      if (supplyOrder(v) !== shownWant(L)) out.push(`SF-SQL the bar a Level ${L} hero holding no juice is shown spends ${supplyOrder(v)}, want ${shownWant(L)}`);
+      /* the juice's place is kept empty, so the store drink keeps the number the engine gives it */
+      const at = v.findIndex((s) => s && s.id === 'd_drink');
+      if (at < 1 || v[at - 1] !== null) out.push(`SF-SQL the juice's place is not kept empty before the store drink at Level ${L}`);
     }
     /* SF-PREP: the envelope the client applies, juice only in Storage, then 40 of it Withdrawn by the real verb into the bag */
     if (prep) {
-      await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'turnip_juice', 2044) on conflict (user_id, item_id) do update set qty = excluded.qty", [HERO]);
+      await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'turnip_juice', $2) on conflict (user_id, item_id) do update set qty = excluded.qty", [HERO, PREP_STOCK]);
       const stored = await one('select public.hr_state_of($1, 0)', [HERO]);
+      const shareOf = async (stock) => Math.min(stock, claimOracle(await claimIn(db, HERO, 0, 'turnip_juice')));
+      const want = { stored: await shareOf(PREP_STOCK) };
       await db.query('delete from public.hr_rate_counters where user_id = $1', [HERO]);
       const mv = await one("select public.hr_bank_move(0, 'turnip_juice', 40, 'withdraw', gen_random_uuid())");
       if (!mv || mv.ok !== true) throw Object.assign(new Error('hr_bank_move refused: ' + JSON.stringify(mv)), { harness: true });
-      out.push(...prep(stored, await one('select public.hr_state_of($1, 0)', [HERO])));
+      want.carried = await shareOf(PREP_STOCK - 40);
+      out.push(...prep(stored, await one('select public.hr_state_of($1, 0)', [HERO]), want));
     }
     await db.query(`insert into public.player_action_sets (user_id, slot, preset, name, slots) values ($1, 0, public.hr_hunt_active_set($1, 0), 'Mine', $2::jsonb)
       on conflict (user_id, slot, preset) do update set slots = excluded.slots`, [HERO, JSON.stringify([{ id: 'mine', action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }])]);
@@ -240,20 +258,24 @@ async function mutate() {
   const d = await playDrinks();
   want('the closed hunt buys Thin Turnip Juice with its own in the bag', drinkRed({ ...d, closed: d.control }), 'SF-DRINK');
   want('the viewed hunt never drinks its own juice', drinkRed({ ...d, viewed: { uses: {}, buys: d.viewed.buys } }), 'SF-DRINK');
-  want('Before you go offers no Withdraw for the drink', await sqlRed(db, (a, b) => prepRed(a, b, (cs) => beforeLines(cs).map((l) => (l.id === 'drink' ? { ...l, take: [] } : l)))), 'SF-PREP');
-  want('Before you go reads a bar with no own drink', await sqlRed(db, (a, b) => prepRed(a, b, (cs) => beforeLines({ read: (k) => (k === 'hunt_settings'
+  want('Before you go offers no Withdraw for the drink', await sqlRed(db, (a, b, w) => prepRed(a, b, w, (cs) => beforeLines(cs).map((l) => (l.id === 'drink' ? { ...l, take: [] } : l)))), 'SF-PREP');
+  want('Before you go reads a bar with no own drink', await sqlRed(db, (a, b, w) => prepRed(a, b, w, (cs) => beforeLines({ read: (k) => (k === 'hunt_settings'
     ? { ...cs.read(k), slots: cs.read(k).slots.filter((x) => !x || x.id !== 'd_drink_own') } : cs.read(k)) }))), 'SF-PREP');
   want('the words keep the old floors (only the Barrows and the Hold speak)', saidRed((g, L) => (['muster_barrows', 'krells_hold'].includes(g) ? groundFloor(g, L) : null), basicBar), 'SF-SAID');
   want('the words speak under a band', saidRed((g, L) => (Number.isInteger(L) ? storeFoodAt(L) : null), basicBar), 'SF-SAID');
   want('the Basic setup buys the first food', saidRed(groundFloor, (o) => basicBar({ ...o, level: undefined })), 'SF-SAID');
   want('a new food slot eats under 50%', saidRed(groundFloor, basicBar, 50), 'SF-SAID');
+  /* the view's bar is the one rule's since 1181-prep-bar-one-rule.sql (hr_hunt_place_bar, which the preset read calls too): its SQL mutants live there */
+  const BAR = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)';
   for (const [name, sig, from, to] of [
     ['the server asks for a fifth of the health', 'public.hr_start_food(integer)', '* 250 as need', '* 200 as need'],
     ['the server names the strongest food that heals enough', 'public.hr_start_food(integer)', 'else b.heals end', 'else -b.heals end'],
-    ['the view shows the Level 1 food', 'public.hr_hunt_settings_view(uuid,integer)', 'to_jsonb(f.food)', `to_jsonb('salted_shrimp'::text)`],
-    ['the view writes every slot\'s item', 'public.hr_hunt_settings_view(uuid,integer)', `x.e->>'id' = 'd_food_store'`, `x.e->>'id' like 'd_%'`],
-    ['the view shows the old bar (no own drink)', 'public.hr_hunt_settings_view(uuid,integer)',
-      `{"id": "d_drink_own", "action": {"type": "consume", "id": "turnip_juice"}, "conditions": [{"metric": "self_mana_pct", "op": "lt", "value": 30}], "join": "and"}, `, ''],
+    ['the view shows the Level 1 food', BAR, 'to_jsonb(f.food)', `to_jsonb('salted_shrimp'::text)`],
+    ['the view writes every slot\'s item', BAR, `x.e->>'id' = 'd_food_store'`, `x.e->>'id' like 'd_%'`],
+    ['the view shows Turnip Juice to a hero that holds none', BAR,
+      "and hb.item_id = 'turnip_juice' and hb.qty_loaded > 0) then", "and hb.item_id = 'turnip_juice' and hb.qty_loaded > 0) and false then"],
+    ['the view drops the juice\'s place (every slot after it renumbered)', BAR,
+      "from jsonb_array_elements(v_list) with ordinality x(e, n));", "from jsonb_array_elements(v_list) with ordinality x(e, n) where x.e->>'id' is distinct from 'd_drink_own');"],
   ]) { const back = await sqlSwap(db, sig, from, to); want(name, await sqlRed(db), 'SF-SQL'); await back(); }
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;

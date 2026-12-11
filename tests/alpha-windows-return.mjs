@@ -25,6 +25,9 @@
 //   AW-74 A SEED SAYS WHAT THE SERVER STILL NEEDS (coverage bot 2026-11-07; audit 2026-11-29 R-14: the Shop sold seeds no plot would take):
 //         the server's `needs` on a row (1089-shop-seed-gate.sql) reads "Requires plot tier 2" and holds its Buy off with that why; a seed
 //         the server sends no need for (the turnip, and a wheat on the same tier 1 land) names none and can be bought
+//   AW-111 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1): with a purse that holds the server's next hunting block, the Buy tab opens with
+//         "For your gold" above the gear, the next buy and "Hunting block (53,616 gp)" each a Show link (the block's opens Services), and the
+//         Buy lists still hold only the Shop's offers
 //   AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5, #6; Tyler 2026-10-25 Services in the Shop): a hero leaving the
 //         Cellar gets the summary as the one notice (no analyzer, party panel, hunt bar or "has ended" toast); its main press is
 //         the tutorial card's next step ("Next: Sell what only pays coin", Hunt again second), which opens the Shop with
@@ -35,7 +38,8 @@
 //         stood on the gold "Next:" plate, whose foot read as a half-filled progress bar), "Setting out." goes once the hunt it set out on is over,
 //         and every press is in reach as the window opens (door panel 2026-11-04: a hunt out of stamina opened with none in sight)
 //   AW-67 NOTHING LIES ON THE PRESS IN HAND (newcomer panel 2026-11-03, 1366x768, the coach's line up): a stack in hand drops the last press's
-//         result; its Burn all, and Stop while it fuels, take a real press at their middle, over the answer line and inside the column; the
+//         result; its first press, and the bag line's Stop while the hero trains, take a real press at their middle, over the answer line and
+//         inside the column (a fuel run's Burn all and Stop until the fuel runs left with the old Inner Flame skill, 2026-12-05); the
 //         player's own scroll is not fought; the Shop's tabs stay whole at the top of a scrolled body; the All characters card's
 //         figure says what it is (optimizer panel: "Bag 19,369 gp" beside "Your gold 51.7k")
 //   AW-71 THE SAME CARD KEEPS ITS BOX AND ITS WORDS FOLLOW THE SERVER (door panel 2026-11-04): "You have 19 left" stood over a bar reading 6 for a whole hunt
@@ -43,8 +47,9 @@
 //   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
 //   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
-//         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press
-//   AW-109 THE AWAY CARD ON A SHORT WORLD IN TOWN (QA pass 11, 1280x720): it stands above the bar while Carry on does, over it where it would not; one span
+//         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press;
+//         scrolled back up, the words go with the card and never lie over the press
+//   AW-109 THE AWAY CARD'S SPANS (QA pass 11): one span
 //         in its head where every hero has one, else each hero line says its own
 //   AW-108 THE PLATES CLEAR THE BAR'S OWN PANEL (QA pass 11 B: an alert over the stamina panel's head, "5 online" over its Buy, the summary open beside):
 //         nothing lies on the open panel; shut, the alert and the line stand where they stood
@@ -53,7 +58,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture, waitWin } from './_client-harness.mjs';
 import { CROPS } from '../src/data/gathering.js';
 import { barWindows } from './_bar.mjs';
 import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
@@ -78,7 +83,7 @@ async function checks(overrides, shots, opts) {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
-        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunt-summary', 3000);
         await page.waitForTimeout(300);
         const look = () => page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -125,7 +130,7 @@ async function checks(overrides, shots, opts) {
         phone.s.env.hunt = Object.assign({}, phone.s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         phone.s.env.state = Object.assign({}, phone.s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(phone.page, phone.s);
-        await wait(phone.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(phone.page, 'hunt-summary', 3000);
         await phone.page.waitForTimeout(300);
         const sheet = await phone.page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -151,7 +156,7 @@ async function checks(overrides, shots, opts) {
         o.s.env.hunt = Object.assign({}, o.s.env.hunt, { ended: true, session: { end_reason: 'outgrown', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         o.s.env.state = Object.assign({}, o.s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(o.page, o.s);
-        await wait(o.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(o.page, 'hunt-summary', 3000);
         await o.page.waitForTimeout(300);
         const lead = await o.page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -169,7 +174,7 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
         if (tag === '1440x900') {
           await o.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
-          await wait(o.page, () => !!document.querySelector('[data-hs-win="hunts"] [data-hs-built]'), null, 3000);
+          await waitWin(o.page, 'hunts', 3000);
           await o.page.waitForTimeout(200);
           const on = await o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return w ? w.textContent.includes('Meadowbrook Thicket') : false; });
           if (!on) fails.push('AW-105 Go to did not open Hunts on Meadowbrook Thicket');
@@ -224,7 +229,7 @@ async function checks(overrides, shots, opts) {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
-        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunt-summary', 3000);
         await page.waitForTimeout(300);
         const row = await page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -240,7 +245,7 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(page, 'alpha-' + tag + '-back-in-town-buy');
         if (tag === '1440x900') {
           await page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="buy"] button');
-          await wait(page, () => !!document.querySelector('[data-hs-win="shop"] [data-hs-built]'), null, 3000);
+          await waitWin(page, 'shop', 3000);
           await page.waitForTimeout(200);
           const shop = await page.evaluate(() => { const tb = document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]'); return tb ? tb.getAttribute('data-tab') : null; });
           if (shop !== 'buy') fails.push('AW-98 Show opened ' + JSON.stringify(shop) + ', want the Shop on its Buy tab');
@@ -324,6 +329,45 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('AW-111')) { // AW-111 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1: the Buy tab "sells the starting band and names none of the goals")
+      /* The fixture's hero with a purse that holds the server's next hunting block (its `time_blocks` quote): the Buy tab opens with "For your gold"
+         above the gear, its rows the next buy and the block, each a Show (a link, sending nothing) to where it is bought; the block's opens the
+         Services tab. The gear, tool and seed lists still hold only the Shop's offers. */
+      const goal = (e) => {
+        e.state = Object.assign({}, e.state, { gold: 60000 });
+        e.time_blocks = { hunt: { kind: 'hunt', available: true, price: 53616, block_ms: 2 * 3600000, n: 1, bought: 0, per_day: 2 } };
+      };
+      const { ctx, page, errors, up } = await open({ mutateEnv: goal });
+      if (up && await openWin(page, 'v', 'shop')) {
+        await page.waitForTimeout(200);
+        const said = await page.evaluate(() => {
+          const pane = document.querySelector('.hw-shop [data-pane="buy"]');
+          const head = pane.querySelector('.hw-goal-head'), list = pane.querySelector('.hw-goal');
+          const first = pane.querySelector('.hw-ledger-head.is-on');
+          return { head: head && head.classList.contains('is-on') ? head.textContent : null, headFirst: first === head,
+            rows: Array.from(list.querySelectorAll('.hw-goal-row')).map((r) => ({ kind: r.getAttribute('data-goal'), title: r.querySelector('b').textContent,
+              words: r.querySelector('small').textContent, verb: r.querySelector('button').textContent, go: r.querySelector('button').getAttribute('data-hs-goto'),
+              off: r.querySelector('button').disabled })),
+            stray: Array.from(pane.querySelectorAll('.hw-buy-list > li')).filter((l) => !l.querySelector('[data-hs-act="buy"]')).length };
+        });
+        const blk = said.rows.find((r) => r.kind === 'block');
+        if (said.head !== 'For your gold' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
+        if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
+          fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
+        if (said.rows.length > 2 || said.rows.some((r) => r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block')) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
+        if (said.stray) fails.push('AW-111 ' + said.stray + ' row(s) in the Buy lists are not the Shop\'s offers');
+        if (shots) await shot(page, 'alpha-1440x900-shop-goal');
+        if (blk) {
+          await page.click('.hw-shop .hw-goal-row[data-goal="block"] button');
+          await page.waitForTimeout(250);
+          const tab = await page.evaluate(() => (document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]') || {}).dataset?.tab);
+          if (tab !== 'services') fails.push('AW-111 the block\'s Show opened the tab ' + JSON.stringify(tab) + ', want Services');
+        }
+        if (errors.length) fails.push('AW-111 console errors: ' + errors.join(' | ').slice(0, 300));
+      } else fails.push('AW-111 the Shop did not open');
+      await ctx.close();
+    }
+
     if (runs('AW-31', 'AW-78')) { // AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5), THE CARD'S NEXT STEP, THE SALE IN VIEW (#6), SERVICES IN THE SHOP
       /* A Level 5 hero in the Cellar with loot and no gear in its bag (the bar's lessons read, a bar with nothing left to
          teach), so the card waiting in town is "Sell what only pays coin"; 25 more priced loot stacks make the Sell list
@@ -358,7 +402,7 @@ async function checks(overrides, shots, opts) {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
-        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
+        await waitWin(page, 'hunt-summary', 3000);
         await page.waitForTimeout(300);
         const town = await look();
         /* ...and no hunt bar: with the summary open it would hold only a Summary press for it (first-hour playtest 10-29 #10) */
@@ -368,7 +412,7 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(page, 'alpha-1440x900-return-summary');
         /* pressed: the summary goes, the hunt bar leaves with it, and the Shop opens with the card inside it, the Sell tab ringed */
         await page.click('[data-hs-win="hunt-summary"] [data-hs-act="coach-next"]');
-        const inShop = await wait(page, () => document.querySelector('[data-hs-win="shop"] [data-hs-built]') && !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000);
+        const inShop = await (await waitWin(page, 'shop', 3000)) && await wait(page, () => !document.querySelector('[data-hs-win="hunt-summary"]:not(.is-leaving)'), null, 3000);
         await page.waitForTimeout(400);
         const after = await look();
         const card = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] > .hs-win-coach .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
@@ -534,7 +578,8 @@ async function checks(overrides, shots, opts) {
       const W67 = '[data-hs-win="inventory"] ';
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
-        e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+        /* a training session the server holds: the bag line names it with its Stop (bury.js buryLine) */
+        e.state = Object.assign({}, e.state, { active_kind: 'training', active_id: 'yard' });
         e.inventory = Object.assign({}, e.inventory, { bones: 23 });
         /* Services as the server sends it (1071's time_blocks.hunt with its rule, the one Blessing, stamina's ms / max_ms): the shared
            fixture has none of them, so the tab drew its loading lines, and with the label sweep's shorter lines it stopped scrolling
@@ -565,17 +610,12 @@ async function checks(overrides, shots, opts) {
         /* the column: the one beside the doll, which scrolls on its own while the doll stands still (AW-100) */
         const col = await page.evaluate((w) => { const c = document.querySelector(w + '.hw-inv-side'); return c.scrollHeight - c.clientHeight; }, W67);
         if (col <= 0) fails.push('AW-67 CONTROL: the column does not overflow at this size, so this proves nothing');
-        const fuel = await takes(page, W67 + '.hw-pick [data-hs-act="primary"]');
-        if (!fuel.hit) fails.push('AW-67 Burn all does not take a press with the stack in hand: ' + JSON.stringify(fuel));
-        await page.click(W67 + '.hw-pick [data-hs-act="primary"]');
+        const first = await takes(page, W67 + '.hw-pick [data-hs-act="primary"]');
+        if (!first.hit) fails.push('AW-67 the stack\'s first press does not take a press with the stack in hand: ' + JSON.stringify(first));
         await wait(page, (w) => document.querySelector(w + '.hw-burying.is-on'), W67, 4000);
-        await page.waitForTimeout(400);
-        const line = await page.evaluate((w) => document.querySelector(w + '.hh-intent-msg').textContent, W67);
-        /* The press that worked reads as one: the job's own line has the Stop, and no "Already fueling... Stop it first." sits over it. */
-        const onFire = await page.evaluate((w) => document.querySelector(w + '.hw-pick-why').textContent, W67);
-        if (onFire) fails.push('AW-67 the stack just put on the fire is refused in words: ' + JSON.stringify(onFire));
+        const line = await page.evaluate((w) => { const b = document.querySelector(w + '.hw-burying'); return b && b.classList.contains('is-on') ? b.textContent : ''; }, W67);
         const stop = await takes(page, W67 + '[data-hs-act="bury-stop"]');
-        if (!stop.hit) fails.push('AW-67 Stop does not take a press while it fuels (line ' + JSON.stringify(line) + '): ' + JSON.stringify(stop));
+        if (!stop.hit) fails.push('AW-67 Stop does not take a press while the hero trains (line ' + JSON.stringify(line) + '): ' + JSON.stringify(stop));
         /* The player's own scroll stands: the next patch does not pull the column back. */
         await page.evaluate((w) => { document.querySelector(w + '.hw-inv-side').scrollTop = 0; }, W67);
         await page.waitForTimeout(700);
@@ -729,10 +769,11 @@ async function checks(overrides, shots, opts) {
           document.body.append(host);
           const body = host.querySelector('[data-hs-body]');
           body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
+          body.querySelector('.haway-each').open = true;   // the heroes' own presses stand under Details (Tyler 2026-12-07: one press leads)
           const off = AW.renderAway.follow(ctx, () => AW.renderAway.patch(body, ctx));
           await new Promise((ok) => setTimeout(ok, 120));
           const foot = body.querySelector('.haway-foot'), out = [];
-          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-carry-msg'], ['Hunt again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
+          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-lead-msg'], ['Hunt again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
             const b = body.querySelector(q);
             /* it peeks: its lower half is under the foot */
             body.scrollTop += b.getBoundingClientRect().top + 20 - foot.getBoundingClientRect().top;
@@ -740,19 +781,21 @@ async function checks(overrides, shots, opts) {
             await new Promise((ok) => setTimeout(ok, 120));
             const p = b.getBoundingClientRect(), l = body.querySelector(m).getBoundingClientRect(), f = foot.getBoundingClientRect(), box = body.getBoundingClientRect();
             const at = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
+            /* ...and as the player scrolls the card back up, the question goes with the card: it never comes to lie over its press (a question
+               pinned to the window's foot did, the press sliding under it) */
+            const was = body.scrollTop, msgEl = body.querySelector(m);
+            let over = null;
+            for (let y = was; y >= 0 && !over; y -= 4) {
+              body.scrollTop = y;
+              const pp = b.getBoundingClientRect(), ll = msgEl.getBoundingClientRect();
+              if (ll.top < pp.bottom - 1 && ll.bottom > pp.top + 1) over = { scrollTop: y, press: [pp.top, pp.bottom].map(Math.round), words: [ll.top, ll.bottom].map(Math.round) };
+            }
+            body.scrollTop = was;
             out.push({ what, reads: b.textContent, words: body.querySelector(m).textContent.length > 0, whole: l.bottom <= Math.min(f.top, box.bottom) + 1 && p.top >= box.top - 1,
-              clear: l.top >= p.bottom - 1 || l.bottom <= p.top + 1, hit: !!at && b.contains(at), rects: [p.top, p.bottom, l.top, l.bottom, f.top].map(Math.round) });
+              clear: l.top >= p.bottom - 1 || l.bottom <= p.top + 1, hit: !!at && b.contains(at), over, rects: [p.top, p.bottom, l.top, l.bottom, f.top].map(Math.round) });
           }
           off();
-          /* AW-109 the same card on a short World in town: above the bar while Carry on stands there, over it where it would not (QA pass 11, 1280x720) */
-          const WF = await import('/src/shell/window-fit.js'), win = host.querySelector('.hs-win'), $ = (q) => body.querySelector(q).getBoundingClientRect();
-          host.style.cssText = 'position:fixed;left:200px;top:0;width:420px;height:1200px;z-index:999';
-          win.style.cssText = 'position:absolute;left:0;top:0;width:420px;display:flex;flex-direction:column';
-          const whole = win.offsetHeight, need = $('[data-hs-lead]').bottom - win.getBoundingClientRect().top + body.scrollTop + body.querySelector('.haway-foot').offsetHeight, dock = [];
-          for (const cap of [Math.round(need) + 40, Math.round(need) - 20]) {
-            WF.fitDocked(host, [{ left: 0, top: cap + 24, width: 420, height: 170 }], 12);
-            dock.push({ cap, over: win.getAttribute('data-hs-over'), bottom: win.getBoundingClientRect().bottom, press: $('[data-hs-act="away-carry"]').bottom, foot: $('.haway-foot').top });
-          }
+          /* AW-109 (the docked card's rise over a short World's bar) left with the docked card: the return is a centred card since 2026-12-07 */
           /* one span in the head, or each hero's own on its line */
           const spans = [];
           for (const gone of [[37380000, 37350000], [37380000, 1800000]]) {
@@ -761,17 +804,14 @@ async function checks(overrides, shots, opts) {
             spans.push([body.querySelector('.haway-gone').textContent, ...Array.from(body.querySelectorAll('.haway-place'), (e) => e.textContent)].join(' | '));
           }
           host.remove();
-          return { out, dock, whole, spans };
+          return { out, spans };
         });
-        const [docked, risen] = asked.dock;
-        if (asked.whole <= docked.cap || docked.cap >= 490) fails.push('AW-109 CONTROL: the card fits above the bar whole, or the World is not short: ' + JSON.stringify([asked.whole, asked.dock]));
-        else if (docked.over !== null || docked.bottom > docked.cap + 13 || docked.press > docked.foot) fails.push('AW-109 the away card lies over the bar with Carry on above it, or hides it: ' + JSON.stringify(docked));
-        if (risen.over === null) fails.push('AW-109 the card docks with Carry on under its foot: ' + JSON.stringify(risen));
         const SPANS = ['Away 10 h 23 min | x | x', ' | x · Away 10 h 23 min | x · Away 30 min'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
         for (const a of asked.out) {
           if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
           else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
+          else if (a.over) fails.push('AW-107 ' + a.what + '\'s question lies over its press as the card scrolls back up: ' + JSON.stringify(a.over));
         }
         if (errors.length) fails.push('AW-106 console errors: ' + errors.slice(0, 2).join(' | '));
       }
@@ -784,9 +824,6 @@ const MUTANTS = [
   /* QA pass 11 B */
   ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
-  ['AW-109 the card rises over the bar however short it could stand', 'src/shell/window-fit.js', 'over = overBar(cap, needOf(w), rise);', 'over = overBar(cap, w.offsetHeight, rise);'],
-  ['AW-109 the card never rises', 'src/shell/window-fit.js', 'over = overBar(cap, needOf(w), rise);', 'over = false;'],
-  ['AW-109 the foot is not counted', 'src/shell/window-fit.js', ' + lead.parentElement.lastElementChild.offsetHeight + LEAD_PAD_PX', ''],
   ['AW-109 the head speaks for every hero', 'src/shell/windows/away.js', 'return most - Math.min(...all) < 60000 ? most : 0;', 'return most;'],
   ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, one ? '' : awayFor(goneOf(a))]", '[b.place]'],
   ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
@@ -799,15 +836,18 @@ const MUTANTS = [
   ['AW-66 the summary\'s presses sit under the fold', 'src/styles/summary.css', '.hsum-foot { position: sticky; bottom: -12px; z-index: 2;', '.hsum-foot {'],
   ['AW-66 the numbers read on under the summary\'s presses', 'src/styles/summary.css', 'position: sticky; bottom: -12px;', 'position: sticky; bottom: 0;'],
   ['AW-67 the Shop\'s last row reads on above its tabs', 'src/styles/windows.css', 'position: sticky; top: -10px; margin-top: -10px; padding-top: 10px;', 'position: sticky; top: 0;'],
-  ['AW-67 a Shop tab keeps the last tab\'s scroll', 'src/shell/windows/shop.js', "sc.wear = false; body.scrollTop = 0; repaint(); return true; }", "sc.wear = false; repaint(); return true; }"],
+  ['AW-67 a Shop tab keeps the last tab\'s scroll', 'src/shell/windows/shop.js', "sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }", "sc.wear = false; repaint(); return true; }"],
   ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "+ (need ? ', ' + need : '')", "+ ''"],
+  /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
+  ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
+  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', "      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));\n", ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
   ['AW-71 the same card keeps its first number', 'src/shell/launcher-coach.js', '  else if (key) sameCardWords(have, html);\n', ''],
   ['AW-71 the same card keeps its first title (play-fix-state 2026-11-28)', 'src/shell/launcher-coach.js', '  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;\n', ''],
   ['AW-71 the folded card keeps its first title', 'src/shell/launcher-coach.js', '  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;\n', ''],
-  ['AW-67 the stack on the fire is refused in words', 'src/shell/windows/inventory/grid.js', "(buryingOf(st.cs) === buryRecipeOf(cur) ? '' : buryBlock(st.cs, buryRecipeOf(cur)))", 'buryBlock(st.cs, buryRecipeOf(cur))'],
+  /* ('AW-67 the stack on the fire is refused in words' retired with the fuel runs, lane/cloud-retire-flame-skill 2026-12-05) */
   ['AW-67 the card reads as a purse', 'src/data/text/heroes.js', "  bag_worth: 'Bag worth {gold}',", "  bag_worth: 'Bag {gold}',"],
   ['AW-67 the press in hand stays under the answer', 'src/shell/windows/inventory/index.js', '  if (over > 0) col.scrollTop += over + 4;\n', ''],
   ['AW-67 the column fights the player', 'src/shell/windows/inventory/index.js', '  if (st.sc.clearSig === sig) return;\n', ''],
@@ -819,10 +859,10 @@ const MUTANTS = [
   /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */
   ['AW-105 the outgrown card leads with a greyed Hunt again again', 'src/shell/windows/hunt-summary.js', "    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
-  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "const town = cur === list[0] && !huntOpen ? townOf(cs, sc, cur.id) : { steps: [], primary: 'again' };", "const town = { steps: [], primary: 'again' };"],
+  ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };", "const town = { steps: [], primary: 'again' };"],
   ['AW-78 the return card rings the Shop, never the summary\'s row', 'src/data/hunt-tutorial.js', "      hooks: ['[data-hs-win=\"hunt-summary\"] [data-hs-act=\"town\"][data-step=\"sell\"]',\n        '[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',", "      hooks: ['[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',"],
-  ['Bury debits the bag before the server answers', 'src/shell/windows/inventory/bury.js', "  const qty = n || buryQty(cs, id);\n", "  const qty = n || buryQty(cs, id);\n  delete cs.read('inventory')[id];\n"],
-  ['the Burying line ignores the server pointer', 'src/shell/windows/inventory/bury.js', "  if (e) return buryingWord() + ' ' + itemName(e.input) + ' · ' + t('work.now_left', { n: whole(buryQty(cs, e.input)) });", "  if (e) return '';"],
+  /* ('Bury debits the bag before the server answers' and 'the Burying line ignores the server pointer' retired with the fuel runs: the
+     bag's Burn all and its Burying line left bury.js with them, lane/cloud-retire-flame-skill; re-read by lane/sig-flame, GitHub 47617974531) */
   ['a new player gets no pointer to Hunts', 'src/shell/launcher.js', "+ (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>'", "+ '</nav>'"],
   ['coach: the card leaves when its window opens (AW-17b, playtest 2026-10-24)', 'src/shell/shell.js', "placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');", "placeCoach(slot, '');"],
   ['coach: nothing inside a window is ringed (AW-17b)', 'src/shell/shell.js', '    ringCoach(ctx, card, ringRoots);\n', ''],

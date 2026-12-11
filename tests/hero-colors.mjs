@@ -369,7 +369,7 @@ const ARMS = {
     await hero(db, A, 0, 'Marlow');
     await hero(db, B, 0, 'Tamsel', C2);
     await db.query("update public.hr_flags set enabled = true where key = 'town_presence'");
-    await as(db, A, 'select public.hr_town_here(0, $1)', [THE_MAP]);
+    await as(db, A, 'select public.hr_town_here(array[0], $1)', [THE_MAP]);
     await db.query('update public.town_bodies set look = null, look_at = null');
     /* the viewer stands where it stood: a delta names the last read's centre, so a body already in the area isn't "just entered" */
     const body = (await q(db, 'select station_id from public.town_bodies where user_id = $1', [A]))[0];

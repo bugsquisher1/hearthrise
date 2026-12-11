@@ -1,0 +1,58 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing flat on one ground line, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d6-mill-props": {
+   "styles": [
+    "../../../art/world/mill/sack_stack.png",
+    "../../../art/world/mill/water_trough.png",
+    "../../../art/world/mill/bucket.png"
+   ],
+   "items": {
+    "mc_flour_barrel": "an open wooden barrel full of white flour with a wooden scoop in it",
+    "mc_grain_sieve": "a round wooden grain sieve with a torn mesh leaning on its edge",
+    "mc_mousetrap": "a small wooden mousetrap with a bit of cheese",
+    "mc_folded_sacks": "a neat stack of empty folded burlap sacks",
+    "mc_lamp_stand": "a small iron hook stand with an unlit oil lamp hanging from it",
+    "mc_grain_shovel": "a flat wooden grain shovel leaning on a short post",
+    "mc_cheese_crate": "a wooden crate with a round cheese wheel on top",
+    "mc_cracked_jar": "a tall cracked clay storage jar"
+   }
+  },
+  "d6-sewer-props": {
+   "styles": [
+    "../../../art/world/sewer/brazier.png",
+    "../../../art/world/sewer/crates.png",
+    "../../../art/world/sewer/wall_torch.png"
+   ],
+   "items": {
+    "ms_valve_wheel": "a rusted iron valve wheel on a short pipe stub coming out of the floor",
+    "ms_broken_ladder": "a broken wooden ladder section lying flat",
+    "ms_rag_pile": "a pile of soggy grey rags",
+    "ms_gnawed_boot": "a single old leather boot gnawed by rats",
+    "ms_chain_coil": "a coil of heavy rusted chain",
+    "ms_manhole_cover": "a round iron manhole cover lying on the ground",
+    "ms_brick_pile": "a small pile of mossy fallen bricks",
+    "ms_lantern_pole": "a sewer worker's pole with an unlit lantern hook"
+   },
+   "slots": 16
+  },
+  "d6-warren-props": {
+   "slots": 16,
+   "styles": [
+    "../../../art/world/warren/cw_copper_pots.png",
+    "../../../art/world/warren/cw_mine_cart.png",
+    "../../../art/world/warren/cw_tool_rack.png"
+   ],
+   "items": {
+    "cw_cook_pot": "a crude goblin cooking pot over three stones, no fire",
+    "cw_pick_rack": "a small rack of three goblin pickaxes",
+    "cw_ore_sled": "a crude wooden sled heaped with copper ore",
+    "cw_nugget_pile": "a small pile of copper nuggets",
+    "cw_fur_bedroll": "a goblin bedroll of patchy furs",
+    "cw_pulley_post": "a wooden post with a rope and pulley",
+    "cw_smashed_lantern": "a smashed tin lantern on its side",
+    "cw_bone_post": "a wooden warning post with small bones tied to it"
+   }
+  }
+ }
+}

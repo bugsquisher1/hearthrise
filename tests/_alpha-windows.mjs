@@ -44,11 +44,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 export const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* A read-only test hook: the World pane's runtime (its stats() and screenOf()) on window.__world. */
@@ -59,11 +60,14 @@ const HOOK = { [PANE]: PANE_SRC.replace('    runtime.sync();\n', '    runtime.sy
 export const clone = (o) => JSON.parse(JSON.stringify(o));
 export const LEVEL_5_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(5);
 export const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
-const ITEM_RPCS = ['hr_hunt_after_set', 'hr_item_lock', 'hr_loot_rule_set', 'hr_hunt_preset_save', 'hr_hunt_preset_apply', 'hr_action_set_options', 'hr_hunt_enter', 'hr_bank_move', 'hr_loot_dispatch', 'hr_hunt_restock'];
+const ITEM_RPCS = ['hr_hunt_after_set', 'hr_item_lock', 'hr_loot_rule_set', 'hr_hunt_preset_save', 'hr_hunt_preset_apply', 'hr_action_set_options', 'hr_hunt_enter', 'hr_bank_move', 'hr_loot_dispatch', 'hr_hunt_restock', 'hr_hunt_equip'];
 
 function scripted() {
   /* Like the real server, the residue a put stores comes back in every later envelope (client_state). */
-  const s = { env: clone(FIXTURE), version: 1, calls: [], delayMs: 300, reply: { ok: true }, residue: {}, coach: { read: [], taught: [], v: 0 } };
+  const s = { env: clone(FIXTURE), version: 1, calls: [], delayMs: 300, reply: { ok: true },
+    /* every window answers its key here: these cases test the windows, not the Path's reveal (tests/path-reveal.mjs) */
+    /* ...and a player who has opened Chat before (a new account's Chat starts small: tests/first-screen.mjs, chat-social CW-12) */
+    residue: { showEveryWindow: { on: true, at: 1 }, chatOpen: { on: true, at: 1 } }, coach: { read: [], taught: [], v: 0 } };
   /* Like the real server, its clock moves between answers: the first read is a roster answer aged forward (account-session.js
      agedBy), and a later read stamped at the fixture's fixed `now` looks older, so _noteStorage drops every Storage change after it. */
   const said = s.env.now, born = Date.now();
@@ -89,6 +93,8 @@ async function stub(page, s) {
     if (s.onCall) s.onCall(name, body);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* an account of ONE hero in four slots (o.oneHero): every other slot answers the bare no_character, as the server does for an empty slot */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next())));
     if (name === 'hr_load' && s.oneHero && body.p_slot > 0) return json({ ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] });
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') {
@@ -115,7 +121,7 @@ async function stub(page, s) {
       await new Promise((ok) => setTimeout(ok, s.countMs || 0));
       return json({ ok: true, at: s.env.now, quote: { ok: true, count: body.p_count, fee: 0, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
     }
-    if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const p of Object.values(body.p_puts || {})) Object.assign(s.residue, p); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): what was read and taught, a union of card ids, as the server keeps it */
     if (name === 'hr_account_coach') {
       const add = (have, more) => have.concat((Array.isArray(more) ? more : []).filter((x) => !have.includes(x)));
@@ -180,7 +186,8 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
+  return waitWin(page, id, 3000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));
@@ -222,6 +229,8 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     /* a case's cards read are the ACCOUNT's now (1039): the coach's reads go to the account's row, the rest of the residue stays the hero's */
     if (o.residue && o.residue.coach && Array.isArray(o.residue.coach.read)) s.coach = { read: o.residue.coach.read.slice(), taught: [], v: 1 };
     await stub(page, s);
+    /* a case's own routes, set before the page asks for anything (a file held or lost from the first load on) */
+    if (o.before) await o.before(page);
     const up = await signInAndPlay(page, base);
     return { ctx, page, errors, s, up };
   };

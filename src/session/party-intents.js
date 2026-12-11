@@ -38,6 +38,7 @@ import { partyMembershipOf } from './party-sections.js';
 import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
+import { takeWhole } from './join-read.js';
 
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,12 +64,15 @@ export function seatsOf(b) {
   }));
 }
 
-/* One answer: on ok every touched character is re-read; a refusal re-reads the asking hero ONCE (quoted-ask.js afterRefusal, A20)
-   and carries the server's detail. */
+/* One answer: on ok every touched character takes the envelope the answer carried for it (`envelopes` by slot, rule 11: a party's Start,
+   1183-boot-one-read.sql) or is re-read; a refusal re-reads the asking hero ONCE (quoted-ask.js afterRefusal, A20) and carries the
+   server's detail. */
 async function settled(cs, ans, reread) {
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
   if (ans && ans.ok && b.ok === true) {
-    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
+    const envs = b.envelopes && typeof b.envelopes === 'object' && !Array.isArray(b.envelopes) ? b.envelopes : {};
+    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed')
+      .map((o) => (Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]) ? true : o.load())));
     /* 1051 hr_party_seat_own: while either hero hunts the answer is ok with `pending` (it joins at the next Start), no seat now (QA pass 2) */
     const out = b.pending === true ? { ok: true, pending: true } : { ok: true };
     /* 1127-party-start-leaves-away.sql: a Start names the seats it left in town (away, seat kept), by the names the server read */
@@ -83,10 +87,10 @@ async function settled(cs, ans, reread) {
 
 /* The town activities a hunt replaces (the server makes them yield; settling first through the engine pays the
    stretch since their last settle, which SQL cannot). */
-const TOWN_KINDS = Object.freeze(['artisan', 'training']);   // a fuel run at the Great Hearth, a training session (no gathering node since 09 4.17)
+const TOWN_KINDS = Object.freeze(['training']);   // a training session (no gathering node since 09 4.17, no fuel run since 2026-12-05)
 
 /**
- * Before a hunt: an own character still gathering, on an artisan run or training is stopped through the engine
+ * Before a hunt: an own character still training is stopped through the engine
  * (set_activity idle collects before it switches), so what it earned is paid. A refusal here does not stop the
  * hunt: the server makes the activity yield anyway.
  */
@@ -154,6 +158,22 @@ export async function inviteOwn(account, cs, otherSlot) {
   const other = typeof account.character === 'function' ? account.character(otherSlot) : null;
   const peers = partyPeersOf(account, cs).concat(other ? [other] : []);
   return askVia(cs, 'hunt_party_invite_own', async () => settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), peers));
+}
+
+/**
+ * BRING THE PARTY IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): each of `slots` joins `cs`'s party, one server intent
+ * (hr_hunt_party_invite_own) after another, in order. The first refusal stops it and is the answer, with the names already seated
+ * counted in `joined`. No new server verb: every seat is the server's own answer to its own intent.
+ * @returns {Promise<{ok:boolean, error?:string, joined:number[]}>}
+ */
+export async function bringOwnHeroes(account, cs, slots) {
+  const joined = [];
+  for (const slot of Array.isArray(slots) ? slots : []) {
+    const r = await inviteOwn(account, cs, slot);
+    if (!r || !r.ok) return { ...(r || {}), ok: false, error: (r && r.error) || 'refused', joined };
+    joined.push(slot);
+  }
+  return { ok: joined.length > 0, joined, ...(joined.length ? {} : { error: 'bad_intent' }) };
 }
 
 /**

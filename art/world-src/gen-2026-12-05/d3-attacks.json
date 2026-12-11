@@ -1,0 +1,429 @@
+{
+ "conc": 8,
+ "jobs": {
+  "sweeps_coat-south-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/south/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/south.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "sweeps_coat-south-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/south/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/south.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "sweeps_coat-east-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/east/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/east.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "sweeps_coat-east-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/east/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/east.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "sweeps_coat-north-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/north/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, seen from behind the whole clip, the back of the hood only, no face, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "sweeps_coat-north-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/north/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, seen from behind the whole clip, the back of the hood only, no face, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "sweeps_coat-west-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/west/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/west.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "sweeps_coat-west-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/west/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/west.png"
+    },
+    "action": "one short hard shove forward with both open hands, the arms clearly extend then pull back, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "flamebearer-south-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/south/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/south.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "flamebearer-south-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/south/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/south.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "flamebearer-east-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/east/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/east.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "flamebearer-east-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/east/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/east.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "flamebearer-north-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/north/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from behind the whole clip, the back of the hood only, no face, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "flamebearer-north-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/north/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from behind the whole clip, the back of the hood only, no face, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "flamebearer-west-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/west/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/west.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "flamebearer-west-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/west/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/west.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "emberkeeper-south-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/south/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/south.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "emberkeeper-south-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/south/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/south.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "emberkeeper-east-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/east/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/east.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "emberkeeper-east-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/east/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/east.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "emberkeeper-north-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/north/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from behind the whole clip, the back of the hood only, no face, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "emberkeeper-north-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/north/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from behind the whole clip, the back of the hood only, no face, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "emberkeeper-west-t1": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/west/t1",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/west.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 101
+   }
+  },
+  "emberkeeper-west-t2": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/west/t2",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/west.png"
+    },
+    "action": "one short hard punch forward with the right fist, the arm clearly extends then pulls back, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, no light, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 202
+   }
+  },
+  "ranger-south-t1": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "out": "ranger/south/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the bow, draws the string back to the cheek, releases, lowers the bow back to rest, no arrow is drawn in flight, facing the viewer the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ranger-west-t1": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "out": "ranger/west/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the bow, draws the string back to the cheek, releases, lowers the bow back to rest, no arrow is drawn in flight, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sorcerer-west-t1": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "out": "sorcerer/west/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "thrusts the staff forward at chest height, draws it back upright, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "witch-west-t1": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "out": "witch/west/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "points the wand forward with a quick flick of the wrist, then lowers it, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-west-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "out": "brute/west/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul and smashes it down in front, then lifts it back to rest, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "berserker-west-t1": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "out": "berserker/west/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises both axes and chops them down in front, then returns to its stance, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-east-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "out": "dawnward/east/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, seen from the side, facing right the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-west-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "out": "dawnward/west/t1",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, seen from the side, facing left the whole clip, it KEEPS its starting facing in every frame and never turns toward the camera, both feet planted, no sparks, no fire, no glow, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

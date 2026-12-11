@@ -1,0 +1,7 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, the inside of a tall soot-black chimney tower of iron and brick where sweeps climb, high top-down view, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame",
+  "groups": { "d7-tower-a": { "slots": 16, "styles": ["../../world/tower/tower_ash_heap.png","../../world/tower/tower_chimney_pot.png","../../world/tower/tower_climbing_irons.png"], "items": {
+      "tower_sweep_ladder": "a short soot-black wooden ladder leaning on a brick ledge",
+      "tower_rope_pulley": "an iron pulley wheel on a bracket with a sooty rope coiled under it",
+      "tower_ember_grate": "a square iron floor grate with dull orange embers glowing under it",
+      "tower_sweep_bag": "a sweep's sack of soot with a stiff brush stuck in it",
+      "tower_cracked_bricks": "a small heap of cracked blackened bricks fallen from the wall" } } } }

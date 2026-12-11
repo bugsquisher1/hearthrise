@@ -2,8 +2,10 @@
 // "run locally only the guards the diff touches"). Run in a lane worktree.
 //
 //   node tools/guards-for.local.mjs              list the tests for the lane's own diff (its base below) + uncommitted changes
-//   node tools/guards-for.local.mjs --run        run them one at a time, print only reds (last lines) + a tally, then the
+//   node tools/guards-for.local.mjs --run        run them (4 at a time, below), print only reds (last lines) + a tally, then the
 //                                                proofs a RELEASE runs for this diff (no browser), and name the ones it skipped
+//   node tools/guards-for.local.mjs --run --jobs N     N slots (default min(4, cores/4)); --jobs 1 is the old one-at-a-time run
+//   node tools/guards-for.local.mjs --run --no-cache   run every test, even one whose every input is a green's (fresh greens are still kept)
 //   node tools/guards-for.local.mjs --run --proofs     every proof the diff touches, as before 2026-11-21 (the nightly's share too)
 //   node tools/guards-for.local.mjs --run --pages      with the page guards' proofs (one Chrome, a minute a mutant)
 //   node tools/guards-for.local.mjs --run --no-proofs  the plain tests only (a quick loop while editing)
@@ -31,15 +33,30 @@
 // (its base's merge base..HEAD), which the gate plans as a release push of that range: never wider than a release.
 // The proofs read COMMITTED files, as GitHub does: commit first.
 //
+// N AT A TIME, A GREEN REUSED (lane/guards-for-parallel, 2026-12-07; approved 2026-10-20). Lanes hit 50-minute caps running their
+// shortlists one by one under six lanes' load. The plain tests now run in a pool (tools/lib/test-pool.mjs: jobs slots, at most jobs/2
+// browsers and jobs/2 PGlite boots at once, a test that keeps k cores busy takes k slots, a test seen writing inside the repo runs
+// alone, a timed-out test dies with its whole tree), each traced (tools/lib/read-trace.mjs: every file, listing, copied tree and node
+// child it read). A green is kept with that read set (tools/lib/test-verdicts.mjs, <git-common-dir>/hr-verdicts/tests) and reused,
+// printed "cached", only while every byte of it is the same, on the same UTC day, Node and lockfile, by any lane on this PC. A red is
+// never kept; neither is a run that started a program the trace cannot see into (git, esbuild), opened a socket off the machine, wrote
+// in the repo, or read a file that moved while it ran. A red that ran beside a repo writer is re-run alone. The proofs keep their own
+// rules (preflight), untouched. HR_VERDICT_CACHE=0 turns off the trace and the store (the pool stays).
+//
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Guards-for and player-read - the local tools' own proofs"):
 //  BATCH 5 PROOF ARMS (2026-11-13, lane/a-audit-guards): two local tools whose selftests are offline fixtures
 //  (< 1 s each, measured locally). guards-for picks the tests a lane's diff loads; player-read lists the player
 //  lines a release changed for the person who reads them.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedFiles, guardSources, touchedBy, importsOf } from './lib/guard-deps.mjs';
+import { runPool, runNode, needsOf, defaultJobs } from './lib/test-pool.mjs';
+import { verdictKey, lookup, record, judgeTrace, readTraceDir, memoFp, enabled as cacheOn, readProfile, writeProfile, storeDir } from './lib/test-verdicts.mjs';
+import { tracedEnv, HOOKS_OK } from './lib/read-trace.mjs';
 import { harnessGraph, harnessPicks, readHarness, isFixture } from './lib/harness-deps.mjs';
 import { importsOf as moduleImports } from '../tests/layering.mjs';
 import { isMain } from '../tests/_is-main.mjs';
@@ -251,7 +268,7 @@ function realHarness(impl, changed, via = 'harness') {
   return m.get(key);
 }
 
-function selftest() {
+async function selftest() {
   const fails = [];
   const ok = (c, m) => { console.log(`  ${c ? 'ok      ' : 'FAILED  '} ${m}`); if (!c) fails.push(m); };
   const sha = (c) => c.repeat(40);
@@ -277,6 +294,7 @@ function selftest() {
       ['tests/fixture-x.mjs', "const f = 'tests/fixtures/member.js';\n"],
       ['tests/tick-x.mjs', 'const f = `${DIR}tick-contract.js`; const g = `${DIR}side-tick-gather.js`;\n'],
       ['tests/probe-x.mjs', "const PROBE = \"import('./tests/activity-seam.mjs').then((m) => m.runAll())\";\n"],
+      ['tests/release-plan.mjs', "const NOTES = join(ROOT, 'supabase', 'migration-notes');\n"],
     ]);
     const tb = (f) => [...impl.touched([f], SRC).keys()].sort().join(',');
     const hand = impl.pickTests([['tests/char-wipe-world.mjs', 'x'], ['tests/ci-shape.mjs', 'y']], new Set(['tests/char-wipe-world.mjs']));
@@ -312,6 +330,8 @@ function selftest() {
       [![...onTree(['src/shell/windows/party-roster.js', 'src/styles/hunt.css']).keys()].some((t) => t.startsWith('tests/hunt-core/')),
         'BY THE REAL TREE, LEAN: a window and a stylesheet reach no hunt-core test through a fixture'],
       [tb('tools/balance-program/levers/world.mjs') === 'tests/levers-x.mjs', 'an edit to levers/world.mjs picks its importer only, never a walk importing qa/local-world.mjs'],
+      [tb('supabase/migration-notes/1195-x.sql.json').split(',').includes('tests/release-plan.mjs'),
+        'a changed apply note picks the release plan, which reads every note\'s words as its dependencies (12-11: a "folded into" reached GitHub)'],
       [tb('tools/qa/local-world.mjs') === 'tests/walk-world.mjs', 'an edit to qa/local-world.mjs picks the walk that imports it'],
       [tb('src/data/world.js') === 'tests/data-x.mjs', 'src/data/world.js picks the guard naming it, not one naming src/world/local-world.js'],
       [tb('src/core/member.js') === 'tests/member-x.mjs', 'a literal\'s directories bind as the tail of the real path (core/member.js names src/core/member.js; tests/fixtures/member.js does not)'],
@@ -395,12 +415,195 @@ function selftest() {
     console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`);
     if (missed) fails.push(`mutant missed: ${label}`);
   }
-  console.log(fails.length ? `guards-for --selftest FAILED: ${fails.length}` : 'guards-for --selftest: the lane proves what a release proves, a test runs what its fixture runs, --remote dispatches only a pushed lane\'s own range, every mutant caught');
+  await plainSelftest(ok, fails);
+  console.log(fails.length ? `guards-for --selftest FAILED: ${fails.length}` : 'guards-for --selftest: the lane proves what a release proves, a test runs what its fixture runs, --remote dispatches only a pushed lane\'s own range, --run reuses only a green whose inputs held, every mutant caught');
   return fails.length ? 1 : 0;
 }
 
+/* --run, end to end with a fake process runner over a planted repo: the runner writes the trace a real run of the test would (its
+   file and what it read), so the store, the pool and the writer rule are the real ones. */
+async function plainSelftest(ok, fails) {
+  const root = mkdtempSync(join(tmpdir(), 'hr-guards-for-plain-'));
+  const W = (rel, text) => { mkdirSync(join(root, rel, '..'), { recursive: true }); writeFileSync(join(root, rel), text); };
+  for (const [rel, text] of [['package-lock.json', '{}'], ['tests/a.mjs', 'a'], ['tests/b.mjs', 'b'], ['tests/c.mjs', 'c'], ['tests/w.mjs', 'w'], ['tests/r.mjs', 'r'],
+    ['src/x.js', 'x'], ['src/y.js', 'y']]) W(rel, text);
+  const hashOf = (rel) => createHash('sha256').update(readFileSync(join(root, rel))).digest('hex').slice(0, 32);
+  /* name → [status (or a function of what runs beside it), what it reads, what it writes, ms] */
+  const PLAN = { 'tests/a.mjs': [0, ['src/x.js'], [], 5], 'tests/b.mjs': [0, ['src/y.js'], [], 5], 'tests/c.mjs': [1, ['src/x.js'], [], 5],
+    'tests/w.mjs': [0, ['src/x.js'], ['src/out.txt'], 60], 'tests/r.mjs': [(beside) => (beside.has('tests/w.mjs') ? 1 : 0), ['src/y.js'], [], 20] };
+  const running = new Set();
+  let calls = [];
+  const start = async (argv, { env }) => {
+    const [name] = argv;
+    const [status, reads, writes, ms] = PLAN[name];
+    calls.push({ name, traced: Boolean(env.HR_READ_TRACE) });
+    running.add(name);
+    if (env.HR_READ_TRACE) {
+      writeFileSync(join(env.HR_READ_TRACE, `${process.pid}-0.trace`), [`f\t${join(root, name)}\t${hashOf(name)}`, ...reads.map((r) => `f\t${join(root, r)}\t${hashOf(r)}`),
+        ...writes.map((w) => `w\t${join(root, w)}`)].join('\n') + '\n');
+    }
+    await new Promise((r) => setTimeout(r, ms));
+    const verdict = typeof status === 'function' ? status(running) : status;   // what ran beside it, as it ends
+    running.delete(name);
+    return { status: verdict, ms, out: verdict ? `${name} red` : '' };
+  };
+  const go = async (impl, names, o = {}) => {
+    calls = [];
+    const lines = [];
+    const r = await impl.runPlain(names.map((n) => [n]), { root, jobs: 2, cache: 'on', where: 'lane/selftest', log: (l) => lines.push(l), start, store: join(root, 'store'), ...o });
+    return { ...r, lines: lines.join('\n'), ran: calls.map((c) => c.name).sort().join(','), calls };
+  };
+  const checks = async (impl) => {
+    rmSync(join(root, 'store'), { recursive: true, force: true });   // the store, pinned inside the planted repo (never a real one)
+    const out = [];
+    const first = await go(impl, ['tests/a.mjs', 'tests/b.mjs']);
+    const again = await go(impl, ['tests/a.mjs', 'tests/b.mjs']);
+    out.push([first.ran === 'tests/a.mjs,tests/b.mjs' && first.red === 0 && again.ran === '' && /✓ tests\/a\.mjs \(cached: green .* on lane\/selftest/.test(again.lines),
+      'a green re-run with every byte the same is reused, printed "cached" (and where it was green)']);
+    W('src/x.js', 'x2');
+    const moved = await go(impl, ['tests/a.mjs', 'tests/b.mjs']);
+    W('src/x.js', 'x');
+    out.push([moved.ran === 'tests/a.mjs', 'a byte in what one test read re-runs that test only']);
+    const red1 = await go(impl, ['tests/c.mjs']), red2 = await go(impl, ['tests/c.mjs']);
+    out.push([red1.red === 1 && red2.red === 1 && red2.ran === 'tests/c.mjs' && /✗ tests\/c\.mjs exit 1/.test(red2.lines), 'a red is never reused: it runs and is read every time']);
+    const fresh = await go(impl, ['tests/a.mjs', 'tests/b.mjs'], { cache: 'refresh' });
+    out.push([fresh.ran === 'tests/a.mjs,tests/b.mjs', '--no-cache runs every test']);
+    const off = await go(impl, ['tests/a.mjs'], { cache: 'off' });
+    out.push([off.ran === 'tests/a.mjs' && off.calls.every((c) => !c.traced), 'HR_VERDICT_CACHE=0 runs untraced (the run as it was, N at a time)']);
+    const pair = await go(impl, ['tests/w.mjs', 'tests/r.mjs'], { cache: 'refresh' });
+    out.push([pair.red === 0 && /↻ tests\/r\.mjs was red beside tests\/w\.mjs, which wrote @\/src\/out\.txt/.test(pair.lines) && /✓ tests\/r\.mjs \(\d+s\) \(alone\)/.test(pair.lines),
+      'a red beside a test that wrote inside the repo is re-run alone, and that run is the verdict']);
+    const wLater = await go(impl, ['tests/w.mjs', 'tests/r.mjs'], { cache: 'refresh' });
+    out.push([!/↻/.test(wLater.lines) && wLater.red === 0, 'the writer is learned (the profile) and runs alone from then on']);
+    rmSync(join(root, 'store'), { recursive: true, force: true });
+    const besideKeep = await go(impl, ['tests/w.mjs', 'tests/a.mjs'], { profile: {} });
+    const besideAgain = await go(impl, ['tests/a.mjs'], { profile: {} });
+    out.push([/not kept, so they run every time: .*tests\/a\.mjs \(ran beside tests\/w\.mjs/.test(besideKeep.summary.join('\n')) && besideAgain.ran === 'tests/a.mjs',
+      'a green that ran beside a repo writer is not kept (it read a tree in motion)']);
+    out.push([exitCode(0, 0) === 0 && exitCode(1, 0) === 1 && exitCode(0, 1) === 1 && exitCode(0, 2) === 1 && exitCode(0, 3) === 0, 'the exit is as before: a red test or proof run is 1; proofs left to GitHub are not red']);
+    out.push([jobsArg(['--run', '--jobs', '3']) === 3 && jobsArg(['--jobs', '0']) === null && jobsArg(['--jobs', 'x']) === null && jobsArg([], 20) === 4 && jobsArg([], 4) === 1,
+      '--jobs N, or min(4, cores/4)']);
+    return out;
+  };
+  try {
+    const real = { runPlain };
+    for (const [c, m] of await checks(real)) ok(c, m);
+    for (const [label, impl] of [
+      ['--no-cache still reuses', { runPlain: (r, o) => runPlain(r, { ...o, cache: o.cache === 'refresh' ? 'on' : o.cache }) }],
+      ['HR_VERDICT_CACHE=0 still traces', { runPlain: (r, o) => runPlain(r, { ...o, cache: o.cache === 'off' ? 'refresh' : o.cache }) }],
+      ['a red beside a repo writer is not re-run alone', { runPlain: (r, o) => runPlain(r, { ...o, rules: { rerunAlone: false } }) }],
+      ['a green beside a repo writer is kept', { runPlain: (r, o) => runPlain(r, { ...o, rules: { keepBeside: true } }) }],
+      ['the profile is never read (a writer never learned)', { runPlain: (r, o) => runPlain(r, { ...o, profile: {} }) }],
+    ]) {
+      const missed = (await checks(impl)).every(([c]) => c);
+      console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`);
+      if (missed) fails.push(`mutant missed: ${label}`);
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+// ── --run: the plain tests, N at a time, a green with byte-identical inputs reused ─────────────────
+/** The run's exit: 1 on a red plain test or a red proof run (1, or 2 its harness); 0 otherwise (3, proofs left to GitHub, is not red). Pure. */
+export const exitCode = (red, proofs) => (red || proofs === 1 || proofs === 2 ? 1 : 0);
+/** --jobs N, or the default; null for a value that is not a whole number of 1 or more. Pure but for the PC's cores. */
+export function jobsArg(args, cores) {
+  const i = args.indexOf('--jobs');
+  if (i < 0) return defaultJobs(cores);
+  const n = Number(args[i + 1]);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
+const ago = (at) => { const m = Math.round((Date.now() - at) / 60000); return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
+const isRepoWrite = (w) => w.startsWith('@/');
+
+/**
+ * Runs the plain tests (`runs`: argv lists) through the pool and the verdict store. cache: 'on' (reuse, keep), 'refresh' (run all, keep),
+ * 'off' (no trace, no store: the run before 2026-12-07, N at a time). `start` is the process runner (the selftest's fake).
+ * Resolves { red, summary: [lines] }; prints one line per test as it ends (cached ones first).
+ */
+export async function runPlain(runs, { root, jobs, cache = 'on', where = '?', log = console.log, start = runNode, timeoutMs = 15 * 60000, profile, store = storeDir(root),
+  rules: { rerunAlone = true, keepBeside = false } = {} } = {}) {
+  const t0 = Date.now();
+  const traced = cache !== 'off';
+  const known = profile || (traced ? readProfile(root, store) : {});
+  const fp = memoFp();
+  const items = [], hits = [];
+  for (const argv of runs) {
+    const name = argv.join(' ');
+    const key = traced ? verdictKey(argv, { root }) : null;
+    const hit = cache === 'on' ? lookup(key, { root, fp, dir: store }) : null;
+    if (hit) hits.push({ name, hit });
+    else items.push({ name, argv, key, ...needsOf(argv[0], root, known) });
+  }
+  for (const { name, hit } of hits.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    log(`  ✓ ${name} (cached: green ${ago(hit.at)} on ${hit.where}, every byte it read the same; ${Math.round(hit.ms / 1000)}s not spent)`);
+  }
+  const traces = traced ? mkdtempSync(join(tmpdir(), 'hr-guards-for-')) : null;
+  let n = 0;
+  const one = async (it) => {
+    const td = traced ? join(traces, String(++n)) : null;
+    if (td) mkdirSync(td);
+    const t1 = Date.now();
+    const r = await start(it.argv, { cwd: root, env: td ? tracedEnv(process.env, td) : process.env, timeoutMs });
+    r.span = [t1, Date.now()];
+    if (td) {
+      try { r.judged = judgeTrace(readTraceDir(td), { root, traceDir: td, entry: it.argv[0] }); }
+      catch (e) { r.judged = { reads: [], writes: [], why: `its trace could not be read (${e.code || e.message})` }; }
+    }
+    return r;
+  };
+  let red = 0;
+  const say = (it, r, note = '') => {
+    const secs = Math.round(r.ms / 1000);
+    if (r.status === 0) { log(`  ✓ ${it.name} (${secs}s)${note}`); return; }
+    const tail = String(r.out || '').trim().split('\n').slice(-12).join('\n      ');
+    log(`  ✗ ${it.name} exit ${r.status ?? 'timeout'} (${secs}s)${note}\n      ${tail}`);
+  };
+  const results = await runPool(items, { jobs, start: one, onDone: (it, r) => say(it, r) });
+  /* a test that wrote inside the repo while another ran: the other read a tree in motion. Its red is re-run alone (the verdict of
+     record); its green is not kept. The writer runs alone from now on (the profile). */
+  const spanOf = (it) => results.get(it.name).span;
+  const writers = items.filter((it) => (results.get(it.name).judged?.writes || []).some(isRepoWrite));
+  const beside = (it) => writers.find((w) => w !== it && spanOf(w)[0] < spanOf(it)[1] && spanOf(it)[0] < spanOf(w)[1]);
+  for (const it of items) {
+    const w = beside(it);
+    if (results.get(it.name).status === 0 || !w || !rerunAlone) continue;
+    log(`  ↻ ${it.name} was red beside ${w.name}, which wrote ${(results.get(w.name).judged.writes.find(isRepoWrite))} inside the repo: re-run alone`);
+    const r = await one(it);
+    r.alone = true;
+    results.set(it.name, r);
+    say(it, r, ' (alone)');
+  }
+  for (const it of items) if (results.get(it.name).status !== 0) red++;
+  /* keep the greens; learn what each test needed */
+  const summary = [];
+  let kept = 0;
+  const notKept = [];
+  if (traced) {
+    const seen = {};
+    for (const it of items) {
+      const r = results.get(it.name), j = r.judged;
+      const file = it.argv[0];
+      seen[file] = { ms: r.ms, at: Date.now(), ...(j?.cpuMs && r.ms ? { par: Math.round((j.cpuMs / r.ms) * 10) / 10 } : {}), ...(j?.browser ? { browser: true } : {}),
+        ...(j?.reads.some(([k, p]) => k === 'p' && /@electric-sql[\\/]pglite$/.test(p)) ? { db: true } : {}),
+        ...((j?.writes || []).some(isRepoWrite) ? { writesRepo: j.writes.find(isRepoWrite) } : {}) };
+      if (r.status !== 0) continue;
+      const why = j?.why || (!r.alone && !keepBeside && beside(it) ? `ran beside ${beside(it).name}, which wrote inside the repo` : null);
+      if (why) { notKept.push(`${it.name} (${why})`); continue; }
+      if (record(it.key, { test: it.name, status: 0, ms: r.ms, reads: j.reads, where }, { root, dir: store })) kept++;
+    }
+    writeProfile(seen, root, store);
+    rmSync(traces, { recursive: true, force: true });
+  }
+  const spent = items.reduce((s, it) => s + (results.get(it.name).ms || 0), 0);
+  summary.push(`  ${items.length} ran, ${jobs} at a time (${Math.round(spent / 1000)} s of test time in ${Math.round((Date.now() - t0) / 1000)} s)`
+    + (cache === 'on' ? `; ${hits.length} reused (cached; --no-cache runs them); ${kept} green(s) kept`
+      : cache === 'refresh' ? `; none reused (--no-cache); ${kept} green(s) kept` : '; no cache'));
+  if (notKept.length) summary.push(`  greens not kept, so they run every time: ${notKept.slice(0, 6).join('; ')}${notKept.length > 6 ? `; +${notKept.length - 6} more` : ''}`);
+  return { red, summary, results, hits };
+}
+
 // ── the CLI ──────────────────────────────────────────────────────────────────
-function main(args) {
+async function main(args) {
   if (args.includes('--selftest')) return selftest();
   const t0 = Date.now();
   const head = git(['rev-parse', 'HEAD']);
@@ -426,19 +629,16 @@ function main(args) {
     return 0;
   }
 
-  let red = 0;
   const runs = list.map(([t]) => [t]).concat(site ? [site] : []);
-  for (const argv of runs) {
-    const t = argv.join(' ');
-    const t1 = Date.now();
-    const r = spawnSync('node', argv, { encoding: 'utf8', timeout: 15 * 60000 });
-    const secs = Math.round((Date.now() - t1) / 1000);
-    if (r.status === 0) { console.log(`  ✓ ${t} (${secs}s)`); continue; }
-    red++;
-    const tail = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-12).join('\n      ');
-    console.log(`  ✗ ${t} exit ${r.status ?? 'timeout'} (${secs}s)\n      ${tail}`);
-  }
+  const jobs = jobsArg(args);
+  if (jobs === null) { console.error('guards-for: --jobs wants a whole number of 1 or more'); return 2; }
+  const cache = !cacheOn() || !HOOKS_OK ? 'off' : args.includes('--no-cache') ? 'refresh' : 'on';
+  if (cacheOn() && !HOOKS_OK) console.log(`guards-for: the cache needs Node 22.15+ (module.registerHooks) to see imports; this is ${process.version}, so nothing is reused or kept`);
+  const where = git(['rev-parse', '--abbrev-ref', 'HEAD']) || basename(process.cwd());
+  const plain = await runPlain(runs, { root: process.cwd(), jobs, cache, where });
+  const red = plain.red;
   console.log(red ? `RED: ${red} of ${runs.length}` : `GREEN: ${runs.length} of ${runs.length}`);
+  for (const l of plain.summary) console.log(l);
 
   let proofs = 0;
   const pArgs = proofArgs(args, base);
@@ -454,7 +654,7 @@ function main(args) {
     ? 'the proofs a release runs (guards whose own files moved); any touched proof listed as skipped is proved by GitHub\'s nightly sweep. --proofs runs them here, --remote runs this plan on GitHub'
     : 'every touched proof (--proofs)';
   console.log(`\nguards-for: ${list.length} plain test(s) ${red ? `RED ${red}` : 'green'}; ${how}. ${Math.round((Date.now() - t0) / 1000)} s`);
-  return red || proofs === 1 || proofs === 2 ? 1 : 0;
+  return exitCode(red, proofs);
 }
 
-if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

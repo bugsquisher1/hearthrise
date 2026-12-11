@@ -1,0 +1,55 @@
+{
+ "conc": 3,
+ "jobs": {
+  "sorcerer-west-r3": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "max": 4,
+   "out": "sorcerer/west/r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the robed sorcerer thrusts the staff forward at chest height and draws it back upright, the body stays in strict side profile facing left for every frame, both feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-east-r2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward/east/r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, the body stays in strict side profile facing right for every frame, both feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "roost-grass": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "weathered grey crag rock",
+    "lower_base_tile_id": "d813d10c-98ae-45c5-90a7-f73a9cf60f5e",
+    "upper_description": "short wind-flattened mountain grass in dull green and brown, patchy, darker than the rock",
+    "style_image": {
+     "$file": "styles/floor128-rock.png"
+    }
+   }
+  }
+ }
+}

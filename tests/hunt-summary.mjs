@@ -5,7 +5,7 @@
 //   node tests/hunt-summary.mjs             the tests, on the real modules
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
-// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
+// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue-put.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
 // mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
@@ -65,6 +65,9 @@
 //   T9  NEXT BUY WALKS THE WHOLE SHELF (L03): after the Shop's gear, each shelf's next rung (rooms, the deed, a chest, the bag, the
 //       dummy, a hero slot, a refill after a hunt out of stamina), the cheapest the purse covers, else the nearest with
 //       "Need N more"; every price the server's; Show opens where it is bought
+//   T11 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1, next-buy.js shopGoals): the Buy tab's line is the next GOLD buy (the shelf, never a
+//       find) and the next hunting block only while the server sells one and the purse holds it, one block row never beside a refill, each
+//       Show to where it is bought; nothing before the server's purse is read; labels only
 // No ?v= on imports here (tests/**).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt summary - mutation proof"):
@@ -76,6 +79,7 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } f
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPLAIN = 'src/hunt-view/death-explain.js';
@@ -377,7 +381,7 @@ async function runTests(M) {
   await t('A2 an ended session stores its summary once, with the death explanation', async () => {
     const calls = [];
     let v = 8; let state;
-    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), state ? { client_state: state } : {}));
+    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), { client_state: state || {} }));
     const store = [];
     const real = cs.setResidue.bind(cs);
     /* the summary's writes (the start stamp, residue huntStart, is its own field: L2) */
@@ -394,7 +398,7 @@ async function runTests(M) {
     /* The put goes and the server echoes it, then a later copy has lost the card, so the record holds no card
        and only the recorder's own once-per-session rule can stop a second write. */
     await cs.flushResidue();
-    state = clone(calls.find((c) => c.name === 'hr_put_client_state').args.p_patch); v = 9;
+    state = clone(calls.find((c) => c.name === 'hr_put_client_states').args.p_puts[0]); v = 9;
     await cs.load();
     state = { huntSummaries: [] }; v = 10;
     await cs.load();
@@ -472,7 +476,7 @@ async function runTests(M) {
     eq(card && [card.lvFrom, card.lvTo, card.ups], [5, 8, [['melee', 3, 6]]], 'VIEWED: the card holds Level 5 to 8 and Melee 3 to 6');
     /* the page closed: the stamp is on the server (the put), a new page's first read is the ended hunt */
     await cs.flushResidue();
-    const put = calls.filter((c) => c.name === 'hr_put_client_state').map((c) => c.args.p_patch).find((p) => p.huntStart);
+    const put = calls.filter((c) => c.name === 'hr_put_client_states').map((c) => c.args.p_puts[0]).find((p) => p && p.huntStart);
     ok(put && put.huntStart.lv === 5, 'the stamp went to the server: ' + JSON.stringify(put && put.huntStart));
     const later = levelled(10, true, PAID, 8, 6); later.client_state = { huntStart: put.huntStart };
     const cs2 = sessionOn([], () => later);
@@ -637,7 +641,9 @@ async function runTests(M) {
   await t('A3 a re-read before the residue put lands keeps the stored card (it never blinks out)', async () => {
     const calls = [];
     let v = 8;
-    const cs = sessionOn(calls, () => endedEnv(v));
+    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), { client_state: {} }));
+    /* the server's copy names its client_state (hr_state_of always does): empty, the put has not gone. A frame that names none keeps
+       the record's residue (envelope.js, 1184-frame-slim.sql), so a body without it would never test the pending card. */
     const open = clone(FIX); open.version = 7; open.hunt = { session: { id: 'sess-9', hunt: 'mill_cellar', preset: 1, phase: 'hunting', bag: [], tally: {} }, pose: FIX.hunt.pose };
     await cs._take(open, 'load');
     ok(await cs.load(), 'the ended envelope applied');
@@ -647,7 +653,7 @@ async function runTests(M) {
     ok(await cs.load(), 'the re-read applied');
     ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'the re-read dropped the card the put had not sent yet');
     ok(await cs.flushResidue(), 'the put goes');
-    ok(calls.some((c) => c.name === 'hr_put_client_state' && Array.isArray(c.args.p_patch.huntSummaries)), 'the put carries the card');
+    ok(calls.some((c) => c.name === 'hr_put_client_states' && Array.isArray(c.args.p_puts[0].huntSummaries)), 'the put carries the card');
   });
 
   /* HS-25 (in-page, flaky 2026-10-22): the debounced put went, and a re-read built BEFORE the server stored it
@@ -655,12 +661,12 @@ async function runTests(M) {
   await t('A4 a re-read that crossed the residue put in flight keeps the card until the server echoes it', async () => {
     const calls = [];
     let v = 8; let state;
-    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), state ? { client_state: state } : {}));
+    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), { client_state: state || {} }));
     const open = clone(FIX); open.version = 7; open.hunt = { session: { id: 'sess-9', hunt: 'mill_cellar', preset: 1, phase: 'hunting', bag: [], tally: {} }, pose: FIX.hunt.pose };
     await cs._take(open, 'load');
     ok(await cs.load(), 'the ended envelope applied');
     ok(await cs.flushResidue(), 'the put goes (nothing is pending after it)');
-    const put = calls.find((c) => c.name === 'hr_put_client_state').args.p_patch;
+    const put = calls.find((c) => c.name === 'hr_put_client_states').args.p_puts[0];
     v = 9;
     ok(await cs.load(), 'a re-read that predates the put applied');
     ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'a re-read that crossed the put in flight dropped the card');
@@ -953,6 +959,15 @@ async function runTests(M) {
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
       'Brenna: Meadowbrook Thicket outgrown · 3 recruits ready (Level 8) · Sewer: party recommended', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
+    /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: a lone hero's Go on alone opened Hunts on the Thicket, and Tamsin's
+       wolves, Sell and Bless never had a turn): its press is "Go", a walk through town, never a link straight to Hunts; the plain Next ground
+       row is still the Show link. Pressed, it closes into town while the coach holds a town card, and opens Hunts only on the ground's own Enter */
+    const alone = p3.steps.find((s) => s.id === 'ground'), plain = partyCard(null).steps.find((s) => s.id === 'ground');
+    eq([alone.verb, alone.town, plain.verb, !!plain.town], ['Go', true, 'Show', false], 'Go on alone walks through town, Next ground is a Show');
+    const tut = await import(pathToFileURL(join(M.ROOT, 'src/data/hunt-tutorial.js')).href);
+    const cardOf = (id) => tut.HUNT_TUTORIAL.find((r) => r.id === id);
+    eq(['tamsins_task', 'sell_loot', 'into_the_thicket'].map((id) => TN.aloneWay(cardOf(id))).concat(TN.aloneWay(null)), ['town', 'town', 'hunts', 'hunts'],
+      'a town card (Tamsin\'s wolves, Sell junk) keeps the hero in town; the Thicket\'s Enter, or no card, opens Hunts');
     /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
     const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
@@ -1086,9 +1101,9 @@ async function runTests(M) {
       bag: [], bank: [], chests: null, bagGrow: null, slot: null, refill: null }, over || {}));
     const see = (b) => b && [b.kind, b.title, b.words, b.place];
     const room = (r, name, opens) => ({ room: r, name, level: 0, rungs: 5, opens, rungName: null, next: null });
-    const deedHome = (owned) => ({ tier: owned ? 1 : 0, tiers: [{ offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, need: 0, owned, gold: 400, items: [] }],
+    const deedHome = (owned) => ({ tier: owned ? 1 : 0, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned, gold: 400, items: [] }],
       rooms: [room('kitchen', 'Kitchen', 1), room('garden', 'Garden', 1), room('forge', 'Forge', 2)] });
-    eq(see(shelf({ home: deedHome(false) })), ['deed', 'Next buy: Hearthside Homestead (400 gp)', 'Opens Kitchen and Garden', { kind: 'house' }], 'the House\'s next property rung, and the rooms it opens');
+    eq(see(shelf({ home: deedHome(false) })), ['deed', 'Next buy: House (400 gp)', 'Opens Kitchen and Garden', { kind: 'house' }], 'the House\'s next property rung, and the rooms it opens');
     const grow = { cap: 40, rung: 0, max: 10, next: { offer: 'bag.r1', gold: 1000, adds: 10 } };
     const bagRow = shelf({ bagGrow: grow });
     eq(see(bagRow), ['bag', 'Next buy: Bag space (1,000 gp)', '+10 bag spaces', { kind: 'storage' }], 'the bag\'s next rung');
@@ -1119,9 +1134,9 @@ async function runTests(M) {
     /* A FIND NEVER HIDES WHAT GOLD BUYS NOW (12-targets 22.9; QA pass 13: "Iron Gauntlets, Mosslight" from 15 to 30 and no House ever named), and the deed the purse
        covers is named with the materials it waits on, ahead of a find and behind what can be bought this minute; a refill is behind a find */
     const noGloves = { ...tank }; delete noGloves.gloves;
-    const short = { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, need: 0, owned: false, gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] }], rooms: [room('garden', 'Garden', 1)] };
+    const short = { tier: 0, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: false, gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] }], rooms: [room('garden', 'Garden', 1)] };
     eq(shelf({ equipment: noGloves }).kind, 'find', 'nothing to buy: the find');
-    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: Hearthside Homestead (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
+    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: House (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
     eq(shelf({ equipment: noGloves, home: short, bagGrow: grow }).kind, 'bag', 'what can be bought now stands first');
     eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
     eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30 · Need 100 gp more', 'and with no find, the nearest, all it needs');
@@ -1146,6 +1161,51 @@ async function runTests(M) {
     eq((await csOf('stamina')) && NB.nextBuyOf(await csOf('stamina'), null).kind, 'refill', 'out of stamina: the refill');
     const left = NB.nextBuyOf(await csOf('left'), null);
     eq(!left || (left.kind !== 'slot' && left.kind !== 'refill'), true, 'any other end: no refill and no hero slot');
+  });
+
+  /* T11 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1; next-buy.js shopGoals): the Buy tab's line names what the purse is for, the same shelf as
+     Back in town but only what gold buys (never a find), and the next hunting block while the purse holds it, each a place Show opens. */
+  await t('T11 THE SHOP NAMES THE GOAL: the next gold buy and the hunting block the purse holds, never a find, every price the server\'s', async () => {
+    const { NB } = M;
+    const { targetOf } = await import(pathToFileURL(join(M.ROOT, 'src/shell/goto.js')).href);
+    ok(typeof NB.shopGoals === 'function' && typeof NB.shopGoalsOf === 'function', 'next-buy.js has the Shop\'s goal line');
+    const tank = { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt',
+      necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
+    const sk = { defense: { level: 31, xp: 0 }, melee: { level: 31, xp: 0 }, mining: { level: 1, xp: 0 } };
+    const goals = (over) => NB.shopGoals(Object.assign({ purse: 200000, equipment: tank, skills: sk, level: 31, prefer: 'heavy', chosen: 'heavy', shop: null, dummy: null, home: null,
+      bag: [], bank: [], chests: null, bagGrow: null, refill: null, block: null }, over || {}));
+    const see = (g) => g.map((x) => [x.kind, x.title, x.words, targetOf(x.place)]);
+    const dummy = { hasHome: true, nextPrice: 150000, busy: null };
+    const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
+    eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
+      ['block', 'Hunting block (53,616 gp)', '+2 h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
+    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee · Need 100,000 gp more', { win: 'house', tab: null, find: null }]],
+      'a purse short of both: the nearest goal with what it needs, and no block');
+    eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
+    /* never a find (a drop is not bought): the bare gloves slot names nothing gold buys here, so the line is the deed it waits on */
+    const noGloves = { ...tank }; delete noGloves.gloves;
+    eq(NB.nextBuy(Object.assign({ purse: 200000, equipment: noGloves, skills: sk, level: 31, prefer: 'heavy', chosen: 'heavy', shop: null, dummy: null, home: null, bag: [], bank: [] })).kind, 'find',
+      'Back in town names the find');
+    eq(goals({ equipment: noGloves }), [], 'the Shop names no find');
+    eq(goals({ equipment: noGloves, dummy }).map((x) => x.kind), ['dummy'], 'a gold goal past the find');
+    /* the refill is the block's own row, never the buy line too */
+    eq(goals({ refill: block, block }).map((x) => x.kind), ['block'], 'one hunting block row, never a refill beside it');
+    eq([goals({ purse: null, dummy, block }), goals({ purse: 0, dummy, block })], [[], []], 'nothing until the server\'s purse is read');
+    const said = goals({ dummy, block }).flatMap((g) => [g.title, g.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
+    eq(said, [], 'every line a label, no full stop, semicolon or dash');
+    /* FROM A SESSION: the server's sections, its block quote and its purse */
+    const env = () => {
+      const e = endedEnv(30);
+      e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 60000 });
+      e.inventory = {};
+      e.equipment = tank;
+      e.time_blocks = { hunt: { kind: 'hunt', available: true, price: 53616, block_ms: 2 * 3600000, n: 1, bought: 0, per_day: 2 } };
+      return e;
+    };
+    const c = sessionOn([], env);
+    ok(await c.load(), 'the envelope applied');
+    const fromCs = NB.shopGoalsOf(c, null);
+    eq(fromCs.some((g) => g.kind === 'block' && g.title === 'Hunting block (53,616 gp)'), true, 'the session\'s block quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
   });
 
   /* T10 THE COMPANY'S ROWS (lane/bag-full-party, QA pass 18 P1-1: personal loot filled each hero's bag from its own drops, the card offered only the
@@ -1270,7 +1330,7 @@ const MUTANTS = [
   { test: 'A6', file: RECORDER, from: "return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;", to: 'return null;' },
   { test: 'A6', file: RECORDER, from: "  if (!s || s.ended) return null;\n  const an = analyzerOf(cs);", to: "  if (!s) return null;\n  const an = analyzerOf(cs);" },
   { test: 'A3', file: SESSION, from: 'for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record', to: 'for (const [f, v] of Object.entries({ ...this._sent })) this._record' },
-  { test: 'A4', file: SESSION, from: 'this._pending = {}; this._sent = Object.assign({}, this._sent, patch);', to: 'this._pending = {};' },
+  { test: 'A4', file: 'src/session/residue-put.js', from: 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', to: 'cs._pending = {};' },
   { test: 'A4', file: RESIDUE, from: 'if (back === undefined || JSON.stringify(back) !== JSON.stringify(v)) out[f] = v;', to: 'out[f] = v;' },
   { test: 'D1', file: EXPLAIN, from: "parts.push(plural(g.amounts.length, g.who + ' hit', g.who + ' hits')", to: "parts.push(plural(1, g.who + ' hit', g.who + ' hits')" },
   { test: 'D1', file: EXPLAIN, from: "else if (to - lastHeal >= 3000)", to: "else if (false)" },
@@ -1347,6 +1407,9 @@ const MUTANTS = [
   { test: 'T6', file: MODEL, from: "  if (summary.reason === 'outgrown') return null;\n", to: '' },
   { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });", to: '' },
   { test: 'T6', file: HLIST, from: '!(advice.row.band[0] > was.band[0])) return null;', to: 'false) return null;' },
+  /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
+  { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
+  { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
   { test: 'T5', file: NEXT, from: "if (!d || !d.hasHome || ", to: "if (!d || " },
@@ -1365,7 +1428,7 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
   { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
-  { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null });", to: 'refill: huntBlockOf(cs) });' },
+  { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null };", to: 'refill: huntBlockOf(cs) };' },
   { test: 'T9', file: NEXT, from: "opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "''," },
   { test: 'T9', file: 'src/shell/goto.js', from: "  if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };\n", to: '' },
   /* T7 the end card's junk sale: none of it, the House's needs swept, a planned Deposit sold too, a mixed sale called junk, a key swept, nothing fresh */
@@ -1387,8 +1450,8 @@ const MUTANTS = [
   /* the full-game audit's A11 under designer ruling 2b: Next buy off the plan's weight rule (a better piece of a worn off weight sold), and nothing
      saying where the hero's own weight comes from */
   { test: 'T5', file: NEXT, from: "prefer: o.prefer, chosen: o.chosen });", to: "prefer: o.prefer });" },
-  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findOffhand(o)" },
-  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findPiece(o)" },
+  { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findOffhand(o))" },
+  { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findPiece(o))" },
   { test: 'T5', file: NEXT, from: "(it.tier || 1) > (worn.tier || 1) && ", to: '' },
   { test: 'T9', file: NEXT, from: "  const buy = covered.find((r) => !r.waits && r.kind !== 'refill')", to: "  const buy = findPiece(o) || covered.find((r) => !r.waits && r.kind !== 'refill')" },
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill') || covered.find((r) => r.waits)", to: "!r.waits && r.kind !== 'refill')" },
@@ -1407,34 +1470,52 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
+  /* T11 the Shop's goal line (12-targets 26.5 SG-1) */
+  { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { refill: null })" },
+  { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
+  { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
+  { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
+  { test: 'T11', file: NEXT, from: '  return [buy, block].filter(Boolean);', to: '  return [buy].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 
+/* ONE MODULE GRAPH A BATCH (lane/sweep-reds-1211): each mutant imports a planted copy of src and ES modules never unload, so the
+   one-process loop held 145 copies and died at GitHub Node 20's 2,048 MB heap (full sweep 48671811780, client-guards-5, OOM at 57 s).
+   tests/_mutant-batch.mjs judges MUTANT_PER a child. */
+const MUTANT_PER = 10;
 async function selftest() {
   const tmp = mkdtempSync(join(tmpdir(), 'hunt-summary-'));
-  let caught = 0;
+  let n = 0;
   try {
-    for (const m of MUTANTS) {
-      const base = join(tmp, String(caught));
-      const skip = new Set(['styles', 'vendor'].map((n) => join(ROOT, 'src', n)));
+    const whys = await judgeMutants(MUTANTS, async (m) => {
+      const base = join(tmp, String(n++));
+      const skip = new Set(['styles', 'vendor'].map((d) => join(ROOT, 'src', d)));
       mkdirSync(join(base, 'src'), { recursive: true });
       mkdirSync(join(base, 'tests/fixtures'), { recursive: true });
-      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true, filter: (s) => !skip.has(s) });
+      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true, filter: (x) => !skip.has(x) });
       const p = join(base, m.file);
       const src = readFileSync(p, 'utf8');
-      if (!src.includes(m.from)) throw new Error('selftest: anchor for ' + m.test + ' not found in ' + m.file + ': ' + m.from);
+      if (!src.includes(m.from)) return 'anchor not found in ' + m.file + ': ' + m.from;
       writeFileSync(p, src.replace(m.from, m.to));
       const fails = await runTests(await load(base));
-      if (!fails.some((f) => f.startsWith(m.test + ' '))) { console.error('  MISSED: ' + m.test + ' stayed green with its defect planted (' + m.file + ')'); process.exit(1); }
-      caught++;
-      console.log('  caught  ' + m.test + '  (' + m.file + ')');
-    }
+      rmSync(base, { recursive: true, force: true });
+      return fails.some((f) => f.startsWith(m.test + ' ')) ? true : 'stayed green';
+    }, { per: MUTANT_PER });
+    let caught = 0;
+    MUTANTS.forEach((m, i) => {
+      if (whys[i] === true) { caught++; console.log('  caught  ' + m.test + '  (' + m.file + ')'); }
+      else console.error('  MISSED: ' + m.test + ' (' + m.file + '): ' + whys[i]);
+    });
+    console.log('hunt-summary selftest: ' + caught + '/' + MUTANTS.length + ' planted defects caught');
+    if (caught !== MUTANTS.length) process.exit(1);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
-  console.log('hunt-summary selftest: ' + caught + '/' + MUTANTS.length + ' planted defects caught');
 }
 
 if (process.argv.includes('--selftest')) {
-  const clean = await runTests(await load(ROOT));
-  if (clean.length) { console.error('hunt-summary selftest: the CLEAN arm is red\n  ' + clean.join('\n  ')); process.exit(1); }
+  if (!inMutantBatch()) {
+    const clean = await runTests(await load(ROOT));
+    if (clean.length) { console.error('hunt-summary selftest: the CLEAN arm is red\n  ' + clean.join('\n  ')); process.exit(1); }
+  }
   await selftest();
 } else {
   const fails = await runTests(await load(ROOT));

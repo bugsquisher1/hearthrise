@@ -20,6 +20,7 @@ import { runIntent } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { recruitCompany } from '../../session/recruit-intents.js';
+import { bringOwnHeroes } from '../../session/party-intents.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
 /* The press's scratch, per viewed hero: a press out, its answer in words, the key kept until the server answers. */
@@ -44,6 +45,10 @@ export function recruitsHtml() {
     + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p></section>';
 }
 
+/** Is the press on screen? Only once the server says the offer is ready: before that the line says when (live audit 2026-12-07: an
+    off Recruit 3 heroes beside Join when ... reaches Level 5 read as a live press). Pure. */
+export const recruitPressShown = (o) => !!o && o.ready === true;
+
 /** The block as the server's section reads now. Hidden with no offer, except while the press's answer is still said. */
 export function patchRecruits(root, ctx) {
   const el = root.querySelector('.hw-recruits');
@@ -52,7 +57,7 @@ export function patchRecruits(root, ctx) {
   const sc = scratchOf(ctx.character);
   prop(el, 'hidden', !x && !sc.msg);
   text(el.querySelector('.hw-recruits-msg'), sc.msg);
-  prop(el.querySelector('.hw-recruits-do'), 'hidden', !x);
+  prop(el.querySelector('.hw-recruits-do'), 'hidden', !recruitPressShown(x ? x.o : null));
   const o = x ? x.o : null;
   const first = o ? [ctx.character, ...(ctx.peers ? ctx.peers() : [])].find((cs) => cs && cs.slot === o.first) : null;
   const name = (first && nameOf(first)) || t('away.your_hero');
@@ -99,10 +104,18 @@ export function actRecruits(ctx, body, action, repaint) {
     return true;
   }
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
-  let ans = null;
-  const send = async () => (ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key));
+  let ans = null, seated = null;
+  /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
+     server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
+     A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. */
+  const send = async () => {
+    ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key);
+    if (ans && ans.ok && ans.heroes.length) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
+    return ans;
+  };
+  const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);
   runIntent(sc, repaint, send, t('heroes.recruiting'),
-    () => t('heroes.recruits_done', { names: listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4) }), x.cs).then(() => {
+    () => t(seated && seated.ok && seated.joined.length === ans.heroes.length ? 'heroes.recruits_partied' : 'heroes.recruits_done', { names: names() }), x.cs).then(() => {
     /* a lost answer keeps the key (the retry replays it); an answer, yes or no, ends it */
     if (ans && (ans.ok || ans.answered)) sc.key = null;
     if (ans && !ans.ok && Number.isInteger(ans.index) && fields[ans.index]) fields[ans.index].focus();

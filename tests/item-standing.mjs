@@ -24,7 +24,8 @@
 //         rarity class, no pips); the tooltip's kind line names Rare only for a Rare; the share card frames and inks a Signature, not a
 //         plain find; a Signature's tooltip carries its one rule (src/data/signatures.js tip) and its "Used for" is its slot, never
 //         "Shop won't buy it" (visual read 2026-11-26); a Rare's tooltip names each Trait at its rank and what it does there, its
-//         percent the rank's (lane/traits-live, visual read 2026-12-05: the card said "Rare" and never which Trait)
+//         percent the rank's (lane/traits-live, visual read 2026-12-05: the card said "Rare" and never which Trait); a Signature piece's
+//         card is named for its Signature, not its base, and every Signature's card says one plays a hero (lane/cloud-signatures-drop)
 //   IS-3  EVERY SURFACE GOES THROUGH IT: the bag and Storage pocket, the worn slots, the picked item and loot rows, the hunt summary's
 //         drop lines, the return card and the Tower chest's haul each call itemIconHtml; no other src/shell file writes an item's art
 //         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung
@@ -116,6 +117,15 @@ async function pure(base) {
     const uses = L.usesOf(id);
     if (uses.includes(TX.ITEM_TEXT.keep_only) || !uses.some((u) => /^Worn in the /.test(u))) out.push('IS-2 the Signature ' + id + ' is used for ' + JSON.stringify(uses));
   }
+  /* (lane/cloud-signatures-drop) a found Signature piece's card is named for its Signature, not its base (the found line names it so),
+     and every Signature's card says one plays a hero, the first equipped; a Rare and a plain piece say neither */
+  {
+    const belt = TIP.tipHtml('mithril_belt', { piece: { base: 'mithril_belt', slot: 'belt', rarity: 'signature', signature: 'cairn_belt', traits: [] } });
+    if (!belt.includes('>' + SG.SIGNATURES.cairn_belt.name + '</b>')) out.push('IS-2 a Signature piece\'s card is named ' + JSON.stringify((belt.match(/hw-tip-name[^>]*>([^<]*)</) || [])[1]));
+    const one = '<small>' + TX.ITEM_TEXT.sig_limit + '</small>' + TX.ITEM_TEXT.sig_one;
+    for (const [what, tip] of [['the Signature piece', belt], ...sigIds.map((id) => ['the Signature ' + id, TIP.tipHtml(id, {})])]) if (!tip.includes(one)) out.push('IS-2 ' + what + '\'s card never says one plays a hero');
+    if ([TIP.tipHtml('iron_sword', { piece: RARE }), TIP.tipHtml('steel_sword', {})].some((tip) => tip.includes(one))) out.push('IS-2 a Rare or a plain piece says one Signature plays a hero');
+  }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
   if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));
   if (L.signatureRuleOf('iron_sword', RARE) || /hw-tip-rule/.test(TIP.tipHtml('iron_sword', { piece: RARE })) || /hw-tip-rule/.test(TIP.tipHtml('steel_sword', {}))) {
@@ -188,6 +198,8 @@ const MUTANTS = [
   ['the frame sits inside the icon', 'src/styles/hunt.css', 'inset: calc(-1 * var(--art-px));', 'inset: 0;'],
   ['the Signature frame at the Rare slice', 'src/styles/hunt.css', "std-frame-signature.png') 4 / var(--art-4)", "std-frame-signature.png') 3 / var(--art-3)"],
   ['the summary cuts a find\'s name again', 'src/styles/summary.css', '.hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }', ''],
+  ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id))", 'esc(itemName(id))'],
+  ['a Signature\'s card never says one plays a hero', 'src/shell/windows/item-tip.js', "  if (rule) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))", "  if (false) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))"],
   ['a Signature\'s tooltip names no rule', 'src/shell/windows/item-tip.js', '  if (rule) h += \'<p class="hw-tip-line hw-tip-rule">', '  if (false) h += \'<p class="hw-tip-line hw-tip-rule">'],
   ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece)) h +=", "  for (const tr of []) h +="],
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],

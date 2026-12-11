@@ -53,6 +53,7 @@
         "e": 6,
         "n": 6,
         "w": 6,
+        "se": 6,
         "sw": 6,
         "ne": 6,
         "nw": 6
@@ -83,7 +84,9 @@
         "n": 5,
         "w": 5,
         "se": 5,
-        "sw": 5
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -169,6 +172,7 @@
         "e": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/lurcher/attack/east lay 0 1 2 3 4 5",
         "n": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/lurcher/attack/north lay 0 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/lurcher/attack/west lay 1 2 3 4 5 3",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10b/clips/clean/out/lurcher/attack/south-east-r2 lay 0 2 3 4 5 8",
         "sw": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/lurcher/attack/south-west lay 0 0 0 3 4 5",
         "ne": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/lurcher/attack/north-east lay 3 3 3 3 4 5",
         "nw": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/lurcher/attack/north-west lay 3 3 3 3 4 5"
@@ -189,7 +193,9 @@
         "n": "art/world-src/gen-2026-11-14/25-pyre-hits/lurcher/hit2/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-14/25-pyre-hits/lurcher/hit2/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-11-14/25-pyre-hits/lurcher/hit2/south-east lay 0 1 2 3 4",
-        "sw": "art/world-src/gen-2026-11-14/25-pyre-hits/lurcher/hit2/south-west lay 0 1 2 3 4"
+        "sw": "art/world-src/gen-2026-11-14/25-pyre-hits/lurcher/hit2/south-west lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/b6/lurcher/north-east-r2 lay 0 1 2 1 0",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/b6/lurcher/north-west-r1 lay 0 1 2 1 0"
       }
     }
   },

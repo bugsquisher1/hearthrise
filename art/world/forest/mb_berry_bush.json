@@ -1,0 +1,35 @@
+{
+  "id": "mb_berry_bush",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "mb_berry_bush.png",
+  "frame": [
+    64,
+    48
+  ],
+  "anchor_px": [
+    32,
+    47
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "329066f2-e020-42b1-b362-0061d23071f4",
+    "name": "S1 mb_berry_bush (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 329066f2-e020-42b1-b362-0061d23071f4 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

@@ -8,7 +8,9 @@
 //           bag, a count and a Buy button that shows the total for that count
 //           before it is pressed. ONE `shop_buy` { offer, qty, shown }. Right after a gear
 //           purchase, "Equip upgrades" offers to put on what is now better (ONE
-//           `equip`, src/shell/widgets/upgrade-line.js).
+//           `equip`, src/shell/widgets/upgrade-line.js). Above the lists, "For your gold": the
+//           account's next buy and the next hunting block while the purse holds it, each
+//           with Show to where it is bought (12-targets 26.5 SG-1, next-buy.js shopGoals).
 //   Sell    every unlocked bag stack the shop bids on, loot first, one Sell per
 //           line and "Sell all junk" — each a confirmation with the total, then
 //           ONE `vendor_sell_many`. Locked stacks are listed as kept. The
@@ -29,7 +31,9 @@ import { shopOf, bagOf, rulesOf, goldOf, equipmentOf } from '../../session/item-
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { itemIconHtml, itemName } from '../widgets/bits.js';
+import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
+import { shopGoalsOf } from '../next-buy.js';
+import { targetOf, gotoKey } from '../goto.js';
 import { kindOf, sellPlan, lootSale, lootKept, spareSale, sellQty, upgradeNeeds, upgradeWanted, saleMoved } from '../bag-model.js';
 import { isRareOnly } from '../hunt-ground-facts.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
@@ -84,6 +88,7 @@ export function renderShop() {
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '">' + esc(l) + '</button>').join('') + '</div>'
     + '<p class="hw-cap"><span class="hw-gold"></span><span class="hw-shop-note"></span></p>'
     + '<section class="hw-pane" data-pane="buy">'
+    + '<h3 class="hw-ledger-head hw-goal-head">' + esc(t('shop.goal_head')) + '</h3><ul class="hw-ledger hw-goal" aria-label="' + esc(t('shop.goal_head')) + '"></ul>'
     + BUY_GROUPS.map(([kind, head, note]) => '<h3 class="hw-ledger-head hw-buy-head" data-kind="' + kind + '">' + esc(head) + '</h3>'
       + (note ? '<p class="hw-cap hw-buy-note" data-kind="' + kind + '">' + esc(note) + '</p>' : '')
       + '<ul class="hw-ledger hw-buy-list" data-kind="' + kind + '"></ul>').join('')
@@ -108,7 +113,34 @@ function offerRow(ctx, o) {
     + '<button type="button" class="hh-tool" data-hs-act="buy" data-offer="' + esc(o.offer) + '"></button></li>');
 }
 
+/* FOR YOUR GOLD (12-targets 26.5 SG-1): the account's next buy and the next hunting block the purse holds, above the gear, each with Show
+   (a goto.js link: it opens where the buy is made and sends nothing). Nothing until the server's prices and purse are read; Show is off while
+   an intent is out, as every press here is. */
+function patchGoals(root, st, ctx) {
+  const goals = st.shop ? shopGoalsOf(st.cs, upgradeOf(st.cs)) : [];
+  cls(root.querySelector('.hw-goal-head'), 'is-on', goals.length > 0);
+  rows(root.querySelector('.hw-goal'), goals, {
+    key: (g) => g.kind,
+    /* its own row class (windows.css .hw-goal-row), never .hw-line: the gear, tool and seed lists' rows stay the Shop's offers alone */
+    build: (g) => element(ctx.doc, '<li class="hw-goal-row" data-goal="' + esc(g.kind) + '"><span class="hw-ico"></span><span class="hw-line-name"><b></b><small></small></span>'
+      + '<button type="button" class="hh-tool">' + esc(t('controls.show')) + '</button></li>'),
+    patch: (li, g) => {
+      const ico = li.querySelector('.hw-ico'), want = g.icon ? 'item:' + g.icon : 'glyph:' + (g.glyph || 'uiChest');
+      if (ico.getAttribute('data-ico') !== want) {
+        ico.setAttribute('data-ico', want);
+        ico.innerHTML = g.icon ? itemIconHtml(ctx.glyphs, g.icon) : '<span class="hh-icon is-glyph">' + glyphSvg(ctx.glyphs, g.glyph || 'uiChest') + '</span>';
+      }
+      text(li.querySelector('b'), g.title);
+      text(li.querySelector('small'), g.words);
+      const b = li.querySelector('button');
+      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));
+      prop(b, 'disabled', st.sc.pending);
+    },
+  });
+}
+
 function patchBuy(root, st, ctx) {
+  patchGoals(root, st, ctx);
   /* The server's offers as the session reads them: gear and tools (item-sections.js shopOf drops any other kind),
      each kind under its own heading, in the server's order. */
   const offers = st.shop ? st.shop.offers : [];
@@ -285,10 +317,11 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   }
   if (ev.type !== 'click') return false;
   if (sc.tab === 'services' && actServicesPane(ctx, body, action, ev, el)) return true;
-  /* A tab opens at its top: the Buy list's scroll carried over and laid Sell all junk, ringed, behind the stuck tabs on a phone (door panel 2026-11-04). */
-  if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; repaint(); return true; }
+  /* A tab opens at its top: the Buy list's scroll carried over and laid Sell all junk, ringed, behind the stuck tabs on a phone (door panel 2026-11-04).
+     On a phone the shown pane is the box that scrolls (windows.css), so the panes go back to their tops too. */
+  if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }
   if (action === 'buy') { buyOffer(cs, sc, repaint, el.getAttribute('data-offer')); return true; }
-  if (action === 'equip-upgrades') { equipUpgrades(cs, sc, repaint, upgradeOf(cs)); return true; }
+  if (action === 'equip-upgrades') { equipUpgrades(cs, sc, repaint, upgradeOf(cs), ctx.account); return true; }
   if (action === 'sell' || action === 'sell-loot' || action === 'sell-spare') {
     const items = bagOf(cs) || [];
     const rules = rulesOf(cs);

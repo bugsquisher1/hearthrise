@@ -175,7 +175,7 @@ export function mutants(w, files) {
     /* F-1, PLANTED: an outgrown ground keeps the pay of the depth it is held at */
     ['a company past a band is paid its hold for good (27 F-1)', 'GA-OUT', [moved((h, c, p) => (c.level > HUNT_INDEX[h].band[1] ? { ...p, xp: p.xp + 8 * (c.level - HUNT_INDEX[h].band[1]), net: p.net + 8 * (c.level - HUNT_INDEX[h].band[1]) } : p)), advise, w, files]],
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
-    ['a Level 20 is sent back to the Thicket', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'meadowbrook_thicket' : advise(L, held)), w, files]],
+    ['a Level 20 is sent back to the Cellar (every played ground now pays a Level 20 four within PICK_OFF, 582-632, so a played one is no plant)', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mill_cellar' : advise(L, held)), w, files]],
     ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, n, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],
     ['the list reads a hero alone the band and nothing else (QA pass 14: a lone 34 Recommended Mosslight Glade, Below level)', 'GA-LONE', [payPm, advise, w, files, recommendation, (r, L) => fitWords(r, L)]],

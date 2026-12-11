@@ -1,28 +1,31 @@
 
-V1 on mill_cellar (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+V1 on mill_cellar (4 seeds x 12 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
 levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady         4.2 +- 0.9      0.7   100   100    4.1    0.6       0     81.9      0     0  0 (0/0/0)                       6  {"hold":3110,"climb":141,"fall":22}
+base:steady        81.2 +- 0.6     -0.6  70.9  96.6   16.5    1.2     0.2    136.8      0     0  0 (0/0/0)                       8  {"hold":5748,"climb":766,"fall":50}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady        0.69x  sd 0  n 4  window 6 h  seeds 0.69 0.69 0.69 0.69
+  base:steady       0.8228x  sd 0.0019  n 4  window 8 h  seeds 0.8245 0.8216 0.8207 0.8244
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L1  coin 9584 +- 42  income 9924 +- 45  store 3398  kit share 0.34 (meal 84, drink 2605, charge 709, shot 0)  loot by band: common 313, uncommon 9, scarce 18, other 0  n 4
+  base:steady       L1  coin 8103 +- 129  income 8334 +- 138  store 2055  kit share 0.25 (meal 39, drink 1677, charge 340, shot 0)  loot by band: common 207, uncommon 9, scarce 15, other 0  n 4
 
 power moves (paired seeds): the held step at the changed power minus at base
 
 the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 1  bow 0  mage 0  healer 0
+  base:steady       hammer 0.932  bow 0.06  mage 0  healer 0.008
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 3.14 land 70.58% hit 5.84 (7478.5/h) | bow dps 3.92 land null% hit null (0/h) | mage dps 5.22 land null% hit null (0/h) | healer dps 2.62 land null% hit null (0/h)
-                    rat(swarm) 406.6/h 22.2 s 79 | slime(brute) 81.3/h 27.2 s 94 | hive_wasp(stalker) 81.2/h 34.2 s 48
-                    broke off by: fall:rat@0 17, fall:slime@0 5
+  base:steady       hammer dps 2.82 land 70.93% hit 7.49 (5291.75/h) | bow dps 3.6 land 70.38% hit 3.41 (746/h) | mage dps 4.37 land null% hit null (0/h) | healer dps 2.31 land 72.58% hit 7.41 (47/h)
+                    rat(swarm) 746/h 8.7 s 38 | slime(brute) 203/h 14 s 61 | hive_wasp(stalker) 135.7/h 20.2 s 15
+                    broke off by: fall:slime@0 34, fall:rat@0 16
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       hammer dealt {"swarm":626,"brute":295,"stalker":79} taken {"none":1000} | bow dealt {"swarm":541,"stalker":303,"brute":157} taken {"none":1000} | mage dealt {"swarm":683,"brute":193,"stalker":125} taken {} | healer dealt {"swarm":574,"brute":292,"stalker":134} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 0.3 (depth 2)  free 58  spell 861  food 80  taken 20.23 pm/s
+  base:steady       abs 0.3 (depth 3)  free 112  spell 813  food 75  taken 19.48 pm/s
 
-wall 42 s
+wall 51 s

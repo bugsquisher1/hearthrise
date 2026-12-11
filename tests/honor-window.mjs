@@ -20,7 +20,8 @@
 //   HP-2  that took ONE hr_leaderboard read naming only the board, a row count and a span: no value crosses
 //   HP-3  OFF THE TOP: the viewed hero 27th of 40 is still found: "Tyler stands 27th of 40.", the rows either
 //         side of it, and how far ahead the next hero up is
-//   HP-4  picking an empty board (Inner Flame; Fishing's board left with the bench cut) asks for it once and says so honestly, with how to get on
+//   HP-4  picking an empty board (Defense; the Inner Flame board left with the old skill, Fishing's with the bench cut) asks for it once
+//         and says so honestly, with how to get on
 //   HP-5  a refusal reads in plain words and is asked again later, not on every tick
 //   HP-6  a row that is not the server's shape is not drawn
 //   HP-7  the boards offered are the server's sourced ones (Level, Total level, the 13 catalogue skills):
@@ -43,6 +44,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { groupOf } from './_bar.mjs';
 import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -62,7 +64,7 @@ const TOTAL = { ok: true, board: 'total_level', available: true, refreshed_at: A
 /* A board of ACCOUNTS (2027-02-27-gold-given.sql): the account's row is its lead hero's slot, whichever hero is on screen; the fixture's viewed hero is slot 0, its lead hero slot 1. */
 const GOLD = { ok: true, board: 'gold_given', available: true, refreshed_at: AT(1), total: 2, top: [row(1, 1, 'Osric', 0, 12000), row(2, 2, 'Wennet', 0, 9000, 1)],
   mine: [Object.assign(row(2, 2, 'Wennet', 0, 9000, 1), { near: [row(1, 1, 'Osric', 0, 12000), row(2, 2, 'Wennet', 0, 9000, 1)] })] };
-const FLAME = { ok: true, board: 'skill:inner_flame', available: true, refreshed_at: AT(1), total: 0, top: [], mine: [] };
+const EMPTY = { ok: true, board: 'skill:defense', available: true, refreshed_at: AT(1), total: 0, top: [], mine: [] };
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
 async function stub(page, s) {
@@ -73,7 +75,11 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
+    /* every window answers its key: this file tests the Leaderboards window, not the Path's reveal (tests/path-reveal.mjs; the board opens at Mosslight) */
+    const load = () => Object.assign(clone(s.env), { version: ++s.version, ok: true, client_state: { showEveryWindow: { on: true, at: 1 } } });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), () => load()));
+    if (name === 'hr_load' || name === 'hr-accrue') return json(load());
     if (name === 'hr_leaderboard') return json(s.refuse ? { ok: false, error: 'rate_limited' } : s.boards[body.p_board] || { ok: false, error: 'unknown_board' });
     return json({ ok: true });
   });
@@ -131,7 +137,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = { env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], refuse: false,
-      boards: { level: clone(LEVEL), total_level: clone(TOTAL), 'skill:inner_flame': clone(FLAME), gold_given: clone(GOLD) } };
+      boards: { level: clone(LEVEL), total_level: clone(TOTAL), 'skill:defense': clone(EMPTY), gold_given: clone(GOLD) } };
+    /* the window answers its key here: this case tests Leaderboards, not the Path's reveal of it (tests/path-reveal.mjs; lane/ux-reveal hides it until Level 16) */
+    s.env.client_state = Object.assign({}, s.env.client_state, { showEveryWindow: { on: true, at: 1 } });
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };
@@ -182,11 +190,11 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (t.near.map((l) => l.place + ' ' + l.name + (l.viewed ? '*' : '')).join(', ') !== '26th Corwin, 27th Tyler*, 28th Dunstan') fails.push('HP-3 the rows around the hero read ' + JSON.stringify(t.near));
       if (t.fresh !== 'Updated just now') fails.push('HP-3 the stamp reads ' + t.fresh);
       const n0 = reads(s).length;
-      if (!(await pick(page, 'skill:inner_flame'))) fails.push('HP-4 Inner Flame never drew');
+      if (!(await pick(page, 'skill:defense'))) fails.push('HP-4 Defense never drew');
       const f = await readRoll(page);
-      if (reads(s).length !== n0 + 1 || reads(s).at(-1).body.p_board !== 'skill:inner_flame') fails.push('HP-4 picking Inner Flame sent ' + (reads(s).length - n0) + ' reads');
-      if (f.lines.length || f.empty !== 'No Inner Flame entries yet'
-        || f.you !== 'Not ranked yet. Train Inner Flame to earn a place: fuel the Great Hearth in Havora with bones and other fuel.') fails.push('HP-4 the empty board reads ' + JSON.stringify(f));
+      if (reads(s).length !== n0 + 1 || reads(s).at(-1).body.p_board !== 'skill:defense') fails.push('HP-4 picking Defense sent ' + (reads(s).length - n0) + ' reads');
+      if (f.lines.length || f.empty !== 'No Defense entries yet'
+        || f.you !== 'Not ranked yet. Train Defense to earn a place: take blows in armor, a shield block counts double') fails.push('HP-4 the empty board reads ' + JSON.stringify(f));
       await page.waitForTimeout(1200);
       if (reads(s).length !== n0 + 1) fails.push('HP-2 the window kept asking while open (' + (reads(s).length - n0) + ' reads in 1.2 s)');
       /* GOLD GIVEN: gold words, an account's row whichever hero is viewed, and the words say account */

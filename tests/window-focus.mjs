@@ -53,6 +53,7 @@ import { judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from '
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const { SHELL_WINDOWS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
 const { SETTINGS } = await import(pathToFileURL(join(ROOT, 'src/data/settings.js')).href);
@@ -62,7 +63,8 @@ const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { time
 
 /* `hunting`: the hero is out on the fixture's hunt (WF-6). `calls`: every RPC name the page sent. */
 async function stub(page, { hunting = false, calls = [] } = {}) {
-  const env = clone(BASE_ENV), residue = {};
+  /* every window shown (the reveal is tests/path-reveal.mjs), and a player who has opened Chat before (a new account's starts small: first-screen.mjs) */
+  const env = clone(BASE_ENV), residue = { showEveryWindow: { on: true, at: 1 }, chatOpen: { on: true, at: 1 } };
   if (!hunting) {
     for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete env[k];
     env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 100000 });
@@ -75,7 +77,9 @@ async function stub(page, { hunting = false, calls = [] } = {}) {
     const name = r.request().url().split('?')[0].split('/').pop();
     calls.push(name);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_put_client_state') { Object.assign(residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { Object.assign(residue, ...Object.values(JSON.parse(r.request().postData() || '{}').p_puts || {})); return json({ ok: true }); }
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(withServerLevel(clone(env)), { version: ++version, ok: true, client_state: clone(residue) }))({ p_slot: slot })));
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(env)), { version: ++version, ok: true, client_state: clone(residue) }));
     return json({ ok: true });
   });

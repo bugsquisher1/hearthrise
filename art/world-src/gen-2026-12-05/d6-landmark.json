@@ -1,0 +1,17 @@
+{
+ "calls": {
+  "glade-blind": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a hunter's raised blind on four wooden legs in a mossy forest glade, its walls of woven branches and moss, a short ladder up to it, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  }
+ }
+}

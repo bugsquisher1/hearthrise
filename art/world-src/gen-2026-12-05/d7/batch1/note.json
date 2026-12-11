@@ -1,0 +1,63 @@
+{
+ "calls": {
+  "d7-sewer-b": {
+   "slots_n": 16,
+   "job": "a4d82536-ea1d-40e8-bb48-840c2c90f9cc",
+   "object": "ebb498a2-8bf0-4cd2-bc49-d56c2258fa31",
+   "styles": [
+    "../../world/sewer/barrels.png",
+    "../../world/sewer/rat_nest.png",
+    "../../world/sewer/drowned_lantern.png"
+   ],
+   "ids": [
+    "sw_smuggler_crates",
+    "sw_lost_boot",
+    "sw_mill_sacks_wet",
+    "sw_broken_ladder",
+    "sw_eel_trap"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1962,
+   "balance_after_submit": 1962,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-sewer-c": {
+   "slots_n": 16,
+   "job": "f493dd96-ae73-4402-9cfb-f34b1b789125",
+   "object": "2cf0e323-2502-4574-a5a3-65ae64d078c1",
+   "styles": [
+    "../../world/sewer/barrels.png",
+    "../../world/sewer/rat_nest.png",
+    "../../world/sewer/drowned_lantern.png"
+   ],
+   "ids": [
+    "sw_tally_board",
+    "sw_lantern_hook",
+    "sw_brick_pile",
+    "sw_rusted_valve",
+    "sw_moss_mound"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1962,
+   "balance_after_submit": 1962,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1942,
+ "picks": {
+  "sw_smuggler_crates": "d7-sewer-b c10 (cluster of 7, 3 asked for it; 48px, fill 79%)",
+  "sw_lost_boot": "d7-sewer-b c01 (cluster of 3, 3 asked for it; 48px, fill 75%)",
+  "sw_mill_sacks_wet": "d7-sewer-b c07 (cluster of 2, 2 asked for it; 48px, fill 75%)",
+  "sw_broken_ladder": "d7-sewer-b c13 (cluster of 3, 3 asked for it; 48px, fill 79%)",
+  "sw_eel_trap": "d7-sewer-b c04 (cluster of 0, fallback: the typical of its 3 asked slots, asked for it; 48px, fill 75%)",
+  "sw_tally_board": "d7-sewer-c c00 (cluster of 4, 2 asked for it; 48px, fill 77%)",
+  "sw_lantern_hook": "d7-sewer-c c11 (cluster of 3, 3 asked for it; 48px, fill 73%)",
+  "sw_brick_pile": "d7-sewer-c c07 (cluster of 0, fallback: the typical of its 3 asked slots, asked for it; 48px, fill 71%)",
+  "sw_rusted_valve": "d7-sewer-c c13 (cluster of 3, 3 asked for it; 48px, fill 67%)",
+  "sw_moss_mound": "d7-sewer-c c02 (cluster of 4, 2 asked for it; 48px, fill 71%)"
+ }
+}

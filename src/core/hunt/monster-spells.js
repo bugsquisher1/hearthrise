@@ -232,10 +232,13 @@ function firstCasts(sc, list, row) {
     comes a full interval after it): every monster's cooldowns, windup and landing, in id order. */
 export function castSpells(inst, sc) {
   closeBooks(inst);
+  /* (in a swing, world-step.js's `indexed`, a kind's list is read once) */
+  const lists = inst.indexed === true ? (inst.castLists || (inst.castLists = new Map())) : null;
   for (const u of inst.world.units) {
     if (!isMonster(u)) continue;
     /* what it casts now (data/monster-spells.js castsOf: its row's list, or nothing while the switch is off) */
-    const list = castsOf(rowOf(inst, u.kind));
+    let list = lists ? lists.get(u.kind) : undefined;
+    if (!list) { list = castsOf(rowOf(inst, u.kind)); if (lists) lists.set(u.kind, list); }
     /* a spell row as this monster casts it (data/monster-spells.js spellOn: a derived row's own, monster-formula.js, else the table's) */
     const mrow = rowOf(inst, u.kind);
     if (u.cast) {

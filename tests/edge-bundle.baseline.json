@@ -958,6 +958,56 @@
         "bytes": 3837895,
         "on": "2026-12-06",
         "why": "merge of lane/talents-ux (road follows the bar, alone gate) and lane/bag-full-party (ENDS_ALONE: a full bag or a death sends only that hero home); each raised alone, together +960 B. lane/props-off-edge moves map props out to cut it back"
+      },
+      {
+        "bytes": 3737429,
+        "on": "2026-12-06",
+        "why": "cut locked in (100466 bytes)"
+      },
+      {
+        "bytes": 3748573,
+        "on": "2026-12-06",
+        "why": "lane/engine-movement: the movement rules (roles.js stop to shoot, stepAway, the clear way; movement.js heroHolds and the follower wait; pull-cycle.js packOnTheWay and the way in round the monsters) and their written rules, +11.1 KB"
+      },
+      {
+        "bytes": 3749541,
+        "on": "2026-12-07",
+        "why": "lane/combat-fixes-1207: movement.js wayRound (a melee leader's way in round the monsters standing, never a longer detour than the blocked side-step's) and its pull-cycle.js call"
+      },
+      {
+        "bytes": 3751082,
+        "on": "2026-12-08",
+        "why": "set/v0.3.6 merge: regen-throw's three raises (levers hpPm dial +679 B, danger openStep +618 B, payRefOf/PAY.openGap +34 B) lost to the baseline merge, plus keep-going/levers data rows in src/data the engine imports"
+      },
+      {
+        "bytes": 3751437,
+        "on": "2026-12-09",
+        "why": "lane/fix-hot-source-left (live P1 2026-12-08, stalled Tower party): status.js healTick names no healer once a Mending's source has left the world, tally.js credits such a heal to nobody; +355 bytes of code and why-comments"
+      },
+      {
+        "bytes": 3751788,
+        "on": "2026-12-09",
+        "why": "set/v0.3.6 merge: lane/leave-one-hero's LEAVES_ALONE + LEAVE_EXIT_MS in src/data/hunt-sessions.js (read by combat-sim cascadeFrom, hunt-tuning leaveExitMs) on top of fix-hot-source-left's ceiling"
+      },
+      {
+        "bytes": 3754897,
+        "on": "2026-12-09",
+        "why": "set/v0.3.7: tick-cost lane (fast unit shapes, +3.2 KB) on top of the leave lane"
+      },
+      {
+        "bytes": 3756057,
+        "on": "2026-12-09",
+        "why": "set/v0.3.7: tally-never-freezes guard (+1.2 KB) on the set"
+      },
+      {
+        "bytes": 3764253,
+        "on": "2026-12-10",
+        "why": "lane/solid-props: every hunt map's grid carries what its props block (blocks runs, 739 tiles over 16 maps) so the server walks round the shed, fences and carts the client draws (Tyler 2026-12-09)"
+      },
+      {
+        "bytes": 3764490,
+        "on": "2026-12-10",
+        "why": "lane/solid-props: a frozen peer's rolls include each boss wave's adds (hunt-settle.js kindsOf), so the browser lands a peer's blow on an add as the server does"
       }
     ]
   }

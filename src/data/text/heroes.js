@@ -17,6 +17,8 @@ export const HEROES_TEXT = Object.freeze({
     other: 'New titles for {name}: {title} +{count} more · Claim in Character → Titles' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
   title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
+  /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
+  slot_name: 'Character {n}',
   /* The phone's routes. */
   icons_head: 'What the icons open',
   character_list: 'Character list',
@@ -67,6 +69,8 @@ export const HEROES_TEXT = Object.freeze({
   sending: 'Sending…',
   invite_failed: 'Invite failed, try again',
   alerts_from: 'Alerts from {name}',
+  /* each Alerts checkbox's screen-reader name (characters.js alertBoxName) */
+  alert_box: '{name}\'s alerts: {alert}',
 
   /* The character strip's heroes this tab has not open (src/app/character-strip.js): each is listed, so none seems missing,
      with its Level and what it was last doing, and one press plays it. Tyler's voice (11-11): what the player can do, plain words. */
@@ -77,6 +81,11 @@ export const HEROES_TEXT = Object.freeze({
   strip_full: { one: 'Heroes at once: 1 · Sign out to pick {name}',
     other: 'Heroes at once: {count} · Sign out to swap in {name}' },
   strip_open_failed: '{name} didn’t load, try again',
+  /* ONE PARTY, ONE UNIT (src/app/party-unit.js): the frame's head, and another player's hero standing in it */
+  strip_party: 'Party of {count}',
+  strip_ally_hunting: 'Hunting',
+  strip_ally_town: 'In town',
+  strip_ally_title: '{name} · Another player',
 
   /* THE STRIP'S TOOLS (src/app/character-strip.js) */
   strip_all: 'All characters',
@@ -94,7 +103,7 @@ export const HEROES_TEXT = Object.freeze({
   /* two recruits typed one name (QA pass 11 A14: "Name taken" named neither) */
   recruits_same: 'Two recruits named {name} · Pick another name',
   create_name_hint: '3 to 20 characters',   // fits the phone's 200 px form (QA pass 14: "3 to 20 letters or num"); a refusal names the rule whole
-  create_go: 'Enter town',
+  create_go: 'Play',
   create_more: 'More below',
   /* {outfit} the starting outfit, {parts} the parts the colors change ("hood and tunic") */
   create_start: 'Starting outfit: {outfit}',
@@ -109,8 +118,8 @@ export const HEROES_TEXT = Object.freeze({
   name_blocked: 'Name not allowed, try another',
   create_failed: 'Hero not created, try again',
   creating: 'Creating hero…',
-  entering: 'Entering town…',
-  enter_failed: 'Hero created, press Enter town again',
+  entering: 'Starting…',
+  enter_failed: 'Hero created, press Play again',
   /* THE WEAPON PICK (GR-24, chapter 08 section 2.1): a card for each way to fight, none picked for the player */
   create_pick: 'How this hero fights',
   pick_needed: 'Pick how this hero fights first',
@@ -127,6 +136,8 @@ export const HEROES_TEXT = Object.freeze({
   recruits_go: { one: 'Recruit 1 hero', other: 'Recruit {count} heroes' },
   recruiting: 'Recruiting…',
   recruits_done: 'Joined: {names} · Ready in town',
+  /* the same press seated them in the first hero's party (recruits-pane.js) */
+  recruits_partied: '{names} joined your party',
 
   /* The Character window's sheet (src/shell/windows/character/sheet.js): its combat numbers wait on the engine's answer, and an
      ask that never settles says so with Retry (QA pass 8). */

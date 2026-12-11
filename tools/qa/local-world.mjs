@@ -8,7 +8,7 @@
 // a small GoTrue shim (sign-up from the real screen, real ES256 tokens the real jwt.js verifies).
 //
 //   node tools/qa/local-world.mjs smoke [--shots DIR] [--viewport 1280x720] [--touch]
-//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party first) -> Go on alone -> a 2nd hunt there,
+//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party first) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
 //        skipped past the 1st -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
 //        A machine's first run replays the whole chain (75 s on the dev PC 2026-11-19); after that tests/pglite-template.mjs restores the longest cached prefix, shared by every worktree, so this is a
 //        manual tool, not a CI guard. HR_LOCAL_WORLD_TRACE=1 logs every call over 500 ms. HR_CHROME picks the browser (tests/_chrome.mjs).
@@ -880,16 +880,27 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       return file;
     },
     /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the recruit press at Level 5, in All characters) */
-    async createHero(name, slot = 0, set = 'club') {
+    /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js, lane/first-minute): `{ hunt: true }` plays that, the first minute as a player meets it.
+       The default keeps the hero in town for the walks that start there: the page's two first-hunt calls are answered with a refusal
+       here (the server never sees them), so the game leaves the hero in town with the coach, its own refusal path. Harness only. */
+    async createHero(name, slot = 0, set = 'club', { hunt = false } = {}) {
+      const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+      const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
+      if (!hunt) await page.route(FIRST, refuse);
       await page.click('[data-app="create"][data-slot="' + slot + '"]');
       await page.fill('.hero-name', name);
       await page.click('.hero-way[data-hero-set="' + set + '"]');   // the pick at creation (GR-24): nothing is picked for the player
       await page.click('.hero-confirm');
       await page.waitForSelector('#panel-world[data-slot="' + slot + '"] .world-stage canvas');
       await page.waitForSelector('.hs-launchers');
+      if (!hunt) await page.unroute(FIRST, refuse);
     },
-    /** Hunts window -> the ground -> Enter (the same two presses a player makes). */
+    /** Hunts window -> the ground -> Enter (the same two presses a player makes). A hero just made is already in the Mill Cellar
+        (src/app/first-hunt.js, lane/first-minute): entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
+      const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
+      const { HUNT_INDEX } = await import('../../src/data/hunts.js');
+      if (here && (await page.evaluate(() => document.querySelector('.ht-name')?.textContent || '')) === (HUNT_INDEX[huntId] || {}).name) return;
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');
@@ -913,9 +924,9 @@ async function smoke({ shots, viewport, touch, site }) {
     const p = await world.play({ account: 'smoke', viewport, touch, shots });
     step('fresh account: created and signed in from the real screens', /Create hero/.test(await p.text()), (await p.text()).slice(0, 120));
     await p.shot('characters');
-    await p.createHero('Smokey');
+    await p.createHero('Smokey', 0, 'club', { hunt: true });
     await p.shot('town');
-    step('hero created, in town', true);
+    step('hero created, landed hunting in the Mill Cellar with no press (lane/first-minute)', true);
     await p.enterHunt('mill_cellar');
     await p.shot('hunting');
     const sql = async (q) => (await world.db.query(q)).rows[0];
@@ -956,11 +967,25 @@ async function smoke({ shots, viewport, touch, site }) {
       ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && /Go on alone to Meadowbrook Thicket/.test(summary)
       && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
-    /* this walk goes on alone: the Go on alone row's Show opens Hunts on that ground (a link, goto.js), where the second hunt goes (on a phone the ground's page stands over the list, so its row is attached, not shown) */
+    /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
+       holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;
+       with no town card left it opens Hunts on that ground (a link, goto.js). Either way the second hunt goes there (on a phone the ground's
+       page stands over the list, so its row is attached, not shown) */
     await p.page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="ground"] [data-hs-act="town"]');
-    const shown = await p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+    const picked = () => p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+    let shown = await picked();
+    const town = shown ? null : await p.page.evaluate(() => ({
+      summaryClosed: !document.querySelector('[data-hs-win="hunt-summary"] .hsum-card')?.offsetParent,
+      coach: (document.querySelector('.hs-pointer')?.innerText || '').replace(/\s+/g, ' ').slice(0, 120),
+    }));
     await p.shot('next-ground');
-    step('Go on alone opens Hunts on that ground', shown, await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()));
+    if (town && town.summaryClosed) {
+      await p.page.click('[data-hs-open="hunts"]');
+      await p.page.click('.hw-hunt[data-hunt="meadowbrook_thicket"]');
+      shown = await picked();
+    }
+    step('Go on alone: into town while a coach card waits, then Hunts on that ground', shown && (!town || town.summaryClosed),
+      JSON.stringify({ town, picked: await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()) }));
     /* A second hunt, on that ground, skipped further than the first one lasted: still the newest, so the analyzer reads IT (the skip moves
        ended sessions too; without that the open hunt's entered_at fell behind the ended one's and read "Hunt ended"). */
     await p.page.click('.hw-hunt-enter');
@@ -990,11 +1015,12 @@ async function smoke({ shots, viewport, touch, site }) {
     const again = await bagOf();
     await p.shot('bag-after-reload');
     step('reload: the bag comes back from the server, loot included', /bones /.test(bag) && bag === again, bag + ' VS ' + again);
-    const rest = `select public.hr_stamina_of(user_id, slot, now())::bigint as ms from public.player_state limit 1`;
+    const rest = `select public.hr_stamina_of(user_id, slot, now())::bigint as ms, public.hr_stamina_cap(user_id, slot, now())::bigint as cap from public.player_state limit 1`;
     const tired = await sql(rest);
     await world.wait(30);
     const rested = await sql(rest);
-    step('a wait rests a hero in town (30 min of stamina back)', Number(rested.ms) - Number(tired.ms) >= 29 * 60000, JSON.stringify({ tired, rested }));
+    /* 30 min back, or up to the day's cap when the hero was nearer full than that (a fast Cellar leaves a hero 29 min under a Premium 12 h) */
+    step('a wait rests a hero in town (30 min of stamina back, or full)', Number(rested.ms) - Number(tired.ms) >= Math.min(29 * 60000, Number(tired.cap) - Number(tired.ms)) && Number(rested.ms) <= Number(rested.cap), JSON.stringify({ tired, rested }));
     step('no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
     step('every client file the page asked for was served (' + world.asked.served.size + ' files' + (site ? ' from ' + site : '') + ', ' + world.asked.missed.length + ' answered 404)',
       world.asked.served.size > 100 && world.asked.missed.length === 0, Array.from(new Set(world.asked.missed)).slice(0, 8).join(' | '));

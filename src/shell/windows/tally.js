@@ -22,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tallyOf, pickWords, countsWords } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
+import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { equipmentOf } from '../../session/item-sections.js';
@@ -153,13 +154,17 @@ export function renderTally(ctx) {
        window's flow under her words, so it moves the rows down rather than lying on them, and stays in view at the top while she is scrolled */
     + '<p class="hh-intent-msg ht-msg" role="status" aria-live="polite"></p>'
     + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>'
+    /* WHAT SHE PAID (Tyler 2026-12-07: four Rat King tallies paid and nothing said so): the server's pays of the last day, a task a row */
+    + '<h3 class="hw-ledger-head ht-head ht-paid-head"><span></span></h3><ul class="ht-paid"></ul>'
     + '<h3 class="hw-ledger-head is-on ht-head ht-board-head"><span></span></h3>'
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
     + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul><p class="ht-board-once"></p>'
     + '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
     + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
     + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
-    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div></div>';
+    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>'
+    /* IN A PARTY (1177-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed) */
+    + '<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label></div>';
 }
 
 const marksHtml = () => '<span class="ht-marks" aria-hidden="true">' + ('<span class="ht-five">' + '<i></i>'.repeat(MARKS / 2) + '</span>').repeat(2) + '</span>';
@@ -313,6 +318,11 @@ renderTally.patch = function patchTally(body, ctx) {
   text(root.querySelector('.ht-mine-head span'), t('tally.head_mine'));
   text(root.querySelector('.ht-mine-head small'), tally ? t('tally.head_mine_count', { held: whole(held.length), max: whole(tally.heldMax) }) : '');
   rows(root.querySelector('.ht-mine'), held, { key: (x) => x.task, build: (x) => element(ctx.doc, entryHtml(x)), patch: (li, x) => patchEntry(li, x, st) });
+  const paidList = tally ? tally.recent : [];
+  cls(root.querySelector('.ht-paid-head'), 'is-on', paidList.length > 0);
+  text(root.querySelector('.ht-paid-head span'), t('tally.head_paid'));
+  rows(root.querySelector('.ht-paid'), paidList, { key: (x) => x.claim, build: () => element(ctx.doc, '<li class="ht-paid-row"></li>'),
+    patch: (li, x) => text(li, t('tally.paid_row', { task: (tallyTask(x.task) || { label: x.task }).label, gold: gold(x.gold), pick: pickWords(x, itemNameFor) })) });
   /* HER BOARD: the tasks you don't hold; one line says why every Take is off, or what a first Take asks for. */
   text(root.querySelector('.ht-board-head span'), t('tally.head_board'));
   const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);
@@ -327,6 +337,12 @@ renderTally.patch = function patchTally(body, ctx) {
   cls(root.querySelector('.ht-wait'), 'is-on', !sc.board);
   text(root.querySelector('.ht-wait'), sc.board ? '' : t('tally.board_loading'));
   patchPick(root, st);
+  /* the box reads the server's column only; off and still until the server has sent it (fail safe) */
+  const party = tallyPartyOf(cs);
+  const follow = root.querySelector('[data-hs-act="follow"]');
+  text(follow.nextElementSibling, t('tally.follow'));
+  prop(follow, 'checked', !!party && party.follow);
+  prop(follow, 'disabled', !party || sc.pending);
   const repaint = () => ctx.refresh('tally');
   /* HER ANSWER, once per opening and after every intent (a read, never the record). */
   if (sc.stale && !sc.asking && ctx.account) {
@@ -366,6 +382,13 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
   if (action === 'keep' && ev.type === 'change') {
     const on = !!el.checked;
     run(() => setTally(ctx.account, cs, { task, keep: on }), t('tally.saving'), () => t(on ? 'tally.keep_on' : 'tally.keep_off'));
+    return true;
+  }
+  if (action === 'follow' && ev.type === 'change') {
+    const on = !!el.checked;
+    /* the box shows the server's answer, never the press: put it back until the envelope says otherwise */
+    el.checked = !on;
+    run(() => setFollow(ctx.account, cs, on), t('tally.saving'), () => t(on ? 'tally.follow_on' : 'tally.follow_off'));
     return true;
   }
   if (ev.type !== 'click') return false;

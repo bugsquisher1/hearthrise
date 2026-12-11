@@ -106,6 +106,7 @@ async function modulesOf(base) {
     SW: await imp('src/shell/slot-waits.js'),
     AF: await imp('src/shell/action-facts.js'),
     AT: await imp('src/shell/action-table.js'),
+    CA: await imp('src/shell/windows/configure-action.js'),
     BD: await imp('src/shell/bar-draft.js'),
     IW: await imp('src/shell/intent-words.js'),
     RD: await imp('src/shell/readiness.js'),
@@ -155,6 +156,14 @@ async function pure(base) {
     const runs = (tab) => M.AT.tableOf(tab, { store: s.store, bag: M.IS.carriedOf(cs), role: s.role, discipline: s.discipline, skills: M.IS.skillsOf(cs), set: s }).runs.map((r) => r.kind).join();
     const food = runs('food'), ammo = runs('ammo');
     if (food !== 'food,drink' || ammo !== 'ammo') fails.push('HS-27 in town Configure action lists ' + JSON.stringify({ food, ammo }) + ' (want food,drink under Food & drink and ammo alone under Ammo)');
+    /* HS-27b (blind QA 2026-12-11): a picked drink pinned over the Food run reads under its own Mana head, never the Food run's Heals */
+    const tbl = M.AT.tableOf('food', { store: s.store, bag: M.IS.carriedOf(cs), role: s.role, discipline: s.discipline, skills: M.IS.skillsOf(cs), set: s });
+    const drink = (tbl.runs.find((r) => r.kind === 'drink') || { rows: [] }).rows[0];
+    const foodRow = (tbl.runs.find((r) => r.kind === 'food') || { rows: [] }).rows[0];
+    const stub = () => '<button data-x="pick"></button>';
+    const pinD = drink ? M.CA.pinHtml({}, tbl, drink, stub) : '', pinF = foodRow ? M.CA.pinHtml({}, tbl, foodRow, stub) : '';
+    if (!drink || !pinD.includes('data-run="drink"') || !pinD.includes('>Mana<') || pinD.includes('>Heals<') || !pinD.includes('data-x="find"')) fails.push('HS-27b a pinned drink does not read under its own Mana head: ' + pinD);
+    if (!foodRow || pinF.includes('ca-head')) fails.push('HS-27b a pinned food repeats the Food head over the Food run: ' + pinF);
   }
 
   { // HS-4 THE ANALYZER RENDERS ONLY SERVER DATA (the section's numbers; none without it; free and premium; no rate under 10 min)
@@ -397,7 +406,7 @@ async function pure(base) {
     const server = {
       rpc: async (name) => {
         if (name === 'hr_load') return answer({ ok: true, version: ++version, state: { gold: 1 }, client_state: clone(stored) });
-        if (name === 'hr_put_client_state') { puts++; return answer({ ok: true }); }
+        if (name === 'hr_put_client_states') { puts++; return answer({ ok: true }); }
         return answer({ ok: false, error: 'unknown' });
       },
       accrue: async () => ({ ok: false, status: 500, body: null, closed: false }),
@@ -522,7 +531,7 @@ const MUTANTS = [
   /* The summary's balance per hour (HS-25). */
   ['the summary has no balance per hour (HS-25)', 'src/hunt-view/summary-model.js', 'balanceH: ph ? ph.balance : null,', 'balanceH: null,'],
   /* The card survives a re-read that crossed its residue put (HS-25; was a 1-in-N flake 2026-10-22, now forced). */
-  ['a re-read that crossed the residue put drops the card (HS-25)', 'src/session/character-session.js', 'this._pending = {}; this._sent = Object.assign({}, this._sent, patch);', 'this._pending = {};'],
+  ['a re-read that crossed the residue put drops the card (HS-25)', 'src/session/residue-put.js', 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', 'cs._pending = {};'],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/hunt-screen-pure.mjs', pure, mutants: MUTANTS,

@@ -156,8 +156,10 @@ export const MUTANTS = {
   /* QA pass 16 item 2 (1133-tally-outgrown.sql): each rule back, one at a time */
   board_offers_outgrown: { arm: 'TT-15', why: 'her board offers a task on a ground the hero has outgrown (QA 16)',
     db: ['public.hr_tally_view(integer)', '                           or not public.hr_tally_outgrown(v_uid, p_slot, t.hunt_id)), ', '                           or true), '] },
+  /* (1177-tally-party.sql moved the take's rules out of hr_tally_accept into hr_tally_blocker, the one rule a take, a card and a follow
+     share: the two mutants below plant there; lane/release-batch-1206) */
   accept_outgrown: { arm: 'TT-15', why: 'a task on a ground the hero has outgrown is taken (QA 16: Level 5, 15 Giant Rats)',
-    db: ['public.hr_tally_accept(integer,text,text,uuid)', '  if public.hr_tally_outgrown(v_uid, p_slot, v_t.hunt_id) then', '  if false then'] },
+    db: ['public.hr_tally_blocker(uuid,integer,text,text,boolean)', '  if public.hr_tally_outgrown(p_user, p_slot, v_t.hunt_id) then', '  if false then'] },
   visit_keeps_outgrown: { arm: 'TT-15', why: 'the town visit keeps a task the hero can never finish (QA 16: the crier kept waiting)',
     db: ['public.hr_tally_claim(uuid,integer,uuid)', '    continue when not public.hr_tally_outgrown(p_user, p_slot, v_o.hunt_id);', '    continue when true;'] },
   release_unsaid: { arm: 'TT-15', why: 'her board never says what she let go',
@@ -173,7 +175,7 @@ export const MUTANTS = {
   client_write: { arm: 'TT-8', why: 'authenticated may INSERT a held task directly',
     ddl: 'grant insert on public.hero_tally_tasks to authenticated; create policy "tt mutant" on public.hero_tally_tasks for insert with check (true)' },
   accept_while_hunting: { arm: 'TT-9', why: 'a task is taken mid-hunt',
-    db: ['public.hr_tally_accept(integer,text,text,uuid)', '  if v_s.id is not null then', '  if false then'] },
+    db: ['public.hr_tally_blocker(uuid,integer,text,text,boolean)', "  if p_hunting then return jsonb_build_object('ok', false, 'error', 'tally_in_town'); end if;", ''] },
   reader_keeps_first: { arm: 'TT-10', why: 'the client keeps the first envelope\'s tally (not replaced by the next)',
     js: ['src/session/tally-sections.js', [['const SEEN = new WeakMap();', 'const SEEN = new WeakMap();\nlet FIRST = null;'],
       ['  SEEN.set(raw, out);\n  return out;', '  SEEN.set(raw, out);\n  FIRST = FIRST || out;\n  return FIRST;']]] },

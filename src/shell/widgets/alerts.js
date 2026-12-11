@@ -27,11 +27,16 @@
 //   Accept / Decline             a clan's invite (1127-clan-nudge.sql): the account's ordinary join
 //                                verb, or its no (hr_clan_invite_decline, 1129-clan-review-d.sql),
 //                                the same way; the server decides it afresh
+//   Take / No thanks             a party tally card (1177-tally-party.sql), that hero's one answer; a No
+//                                thanks is remembered 24 hours (1182-tally-decline-remembered.sql). The
+//                                card also carries that hero's "Auto-accept the party leader's choices"
+//                                box (hr_party_follow_set): the server's column, shown as the server
+//                                sends it (followBox); the card stays for its own answer
 // ════════════════════════════════════════════════════════════════════════
 import { ALERTS_SHOWN, ALERT_INDEX } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { glyphSvg } from '../launcher.js';
-import { refusalWords, playCapOf } from '../intent-words.js';
+import { refusalWords, playCapOf, withNote } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -39,14 +44,17 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
+import { setFollow, tallyPartyOf } from '../../session/tally-party.js';
+import { tallyAskText, answerTallyAsk } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
+import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
    pressed, the same module the window then shares (tools/lib/site-delivery.mjs RUNTIME_MODULES; lane/signin-weight). */
 const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
-const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan' });
+const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
 const SHARE_WORDS = Object.freeze({
   copied: 'Card copied', shared: 'Card shared', saved: 'Card saved to downloads',
@@ -66,17 +74,37 @@ const askOf = (ctx, a) => {
 /* MANY HEROES, ONE LINE (QA pass 16: four heroes earning the Warden at once stood four lines over the fight): the lines of a kind that merges
    (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
-function shownAlerts(ctx) {
-  /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`) */
+export function shownAlerts(ctx) {
+  /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
+     WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
+     moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
+  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];
   const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
   const out = [], one = new Map();
+  const parties = new Map();
   for (const a of all) {
+    /* ONE PARTY, ONE END LINE (party-end-lines.js partyEndFold; Tyler's playtest 2026-12-07): the end lines of one party's heroes stand as one,
+       "Party ended: out of stamina", in the words of the seat whose own end it was; its press opens the Hunt summary, its close closes them all */
+    if (a.fold) {
+      const row = parties.get(a.fold);
+      if (!row) { const r = { ...a, text: a.foldText || a.text, keys: [a.key], slots: [a.slot] }; parties.set(a.fold, r); out.push(r); continue; }
+      row.keys.push(a.key);
+      if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
+      if (a.main && !row.main) Object.assign(row, { text: a.foldText || row.text, main: true });
+      row.pending = row.pending || a.pending;
+      continue;
+    }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
-    const merge = kind && kind.merge, row = merge && one.get(a.kind);
-    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot] } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
+    /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
+    const at = a.kind + (a.take ? '|' + a.take : '');
+    const merge = kind && kind.merge, row = merge && one.get(at);
+    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], parts: [a], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(at, r); out.push(r); continue; }
     row.keys.push(a.key);
+    row.parts.push(a);
     if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
-    if (row.slots.length > 1) row.text = t(merge, { count: row.slots.length });
+    /* a line that carries the server's gold (Tamsin's pay) says the merged lines' sum; a tally card lists its heroes and names who a reason holds back */
+    row.sum += Number.isSafeInteger(a.gold) ? a.gold : 0;
+    if (row.slots.length > 1) row.text = a.take ? tallyAskText(row.parts) : t(merge, { count: row.slots.length, gold: gold(row.sum) });
     row.pending = row.pending || a.pending;
   }
   return out.slice(0, ALERTS_SHOWN);
@@ -84,7 +112,7 @@ function shownAlerts(ctx) {
 
 /** The skeleton (built once). */
 export function renderAlerts() {
-  return '<section class="hw-alerts is-empty" aria-label="Alerts"><p class="hw-alerts-more"></p><ol class="hw-alert-list" aria-live="polite"></ol></section>';
+  return '<section class="hw-alerts is-empty" aria-label="Alerts"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
@@ -95,9 +123,22 @@ const toSummary = (ctx, a) => {
   return a.action === 'restart' ? !!partyMembershipOf(cs) : !!h && h.ended;
 };
 
+/**
+ * A party tally card's "Auto-accept the party leader's choices" (1177-tally-party.sql hero_party_follow): the hero's own server column,
+ * read from the `tally_party` section the hero holds now (never a copy kept on the line), so the box says what the server says.
+ * Shown only on a tally card whose hero has the section. Pure: { shown, checked, label }.
+ */
+export function followBox(ctx, a) {
+  const cs = a && a.action === 'tallytake' && ctx && typeof ctx.peers === 'function' ? ctx.peers().find((p) => p.slot === a.slot) : null;
+  const party = cs ? tallyPartyOf(cs) : null;
+  return { shown: !!party, checked: !!party && party.follow, label: party ? t('tally.follow') : '' };
+}
+
 function alertRow(ctx) {
   return element(ctx.doc, '<li class="hw-alert"><span class="hw-alert-glyph" aria-hidden="true"></span>'
-    + '<p class="hw-alert-text"></p><button type="button" class="hh-tool hw-alert-do" data-hs-act="alert-do"></button>'
+    + '<p class="hw-alert-text"></p>'
+    + '<label class="hw-alert-follow" hidden><input type="checkbox" data-hs-act="alert-follow"><span></span></label>'
+    + '<button type="button" class="hh-tool hw-alert-do" data-hs-act="alert-do"></button>'
     + '<button type="button" class="hh-tool hw-alert-no" data-hs-act="alert-no" hidden></button>'
     + '<button type="button" class="hh-tool hw-alert-share" data-hs-act="alert-share" hidden></button>'
     + '<button type="button" class="hs-close hw-alert-x" data-hs-act="alert-x" aria-label="Dismiss">' + glyphSvg(ctx.glyphs, 'uiClose') + '</button></li>');
@@ -116,12 +157,12 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       const li = alertRow(ctx);
       li.querySelector('.hw-alert-glyph').innerHTML = glyphSvg(ctx.glyphs, a.glyph);
       li.setAttribute('data-kind', a.kind);
-      for (const b of li.querySelectorAll('button')) b.setAttribute('data-alert', a.key);
+      for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
-      text(li.querySelector('.hw-alert-text'), msg ? a.text + ' ' + msg : a.text);
+      text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do');
       text(go, a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
@@ -133,6 +174,11 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       prop(share, 'hidden', !cardFacts(a) || !a.share);
       text(share, a.share || '');
       prop(share, 'disabled', a.pending);
+      const fb = followBox(ctx, a), follow = li.querySelector('.hw-alert-follow'), box = follow.querySelector('input');
+      prop(follow, 'hidden', !fb.shown);
+      text(follow.querySelector('span'), fb.label);
+      prop(box, 'checked', fb.checked);
+      prop(box, 'disabled', a.pending);
     },
   });
 };
@@ -172,9 +218,30 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     renderAlerts.patch(el, ctx);
     return;
   }
+  /* A tally card's "Auto-accept the party leader's choices": that hero's setting, the server's to keep (hr_party_follow_set). The box is read
+     before the repaint puts back the server's value; the line's controls are off until the answer, whose envelope says the new value. The card
+     stays for its own Take or No thanks; a refusal says why on the line. */
+  if (action === 'alert-follow') {
+    const on = !!btn.checked, cs = ctx.peers().find((p) => p.slot === a.slot);
+    if (!cs || !followBox(ctx, a).shown || a.pending) return;
+    ctx.alerts.mark(a.key, true, '');
+    renderAlerts.patch(el, ctx);
+    let r;
+    try { r = await setFollow(ctx.account, cs, on); } catch (e) { r = { ok: false, error: 'network' }; }
+    ctx.alerts.mark(a.key, false, r.ok ? '' : refusalWords(r.error));
+    renderAlerts.patch(el, ctx);
+    return;
+  }
   if ((action !== 'alert-do' && action !== 'alert-no') || a.pending) return;
   /* A party invite: Join / No thanks, that character's one answer. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
+  /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
+  /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero */
+  if (a.action === 'tallytake') {
+    const each = a.keys ? ctx.alerts.list().filter((x) => a.keys.includes(x.key)) : [a];
+    for (const x of each) if (x.ask) await settle(ctx, el, x, (cs) => answerTallyAsk(ctx.account, cs, x.ask, action === 'alert-do'));
+    return;
+  }
   /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn);
      Decline is the account's no (hr_clan_invite_decline, 1129-clan-review-d.sql: that clan can't ask again for a while). A refusal reads in
      the clan's own words */
@@ -191,7 +258,13 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (action !== 'alert-do') return;
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
-  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }
+  /* a party's one end line opens the summary of the hero on screen when it is one of the party's, else the first's */
+  if (toSummary(ctx, a)) {
+    const at = a.fold && ctx.character && (a.slots || []).includes(ctx.character.slot) ? ctx.character.slot : a.slot;
+    if (a.fold) close(); else ctx.alerts.dismiss(key);
+    if (ctx.goTo) ctx.goTo(at, 'hunt-summary');
+    return;
+  }
   if (a.action !== 'restart') {
     close();
     /* a private message opens on its own conversation */

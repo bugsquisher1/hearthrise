@@ -1,0 +1,140 @@
+{
+ "calls": {
+  "d6-mill-props": {
+   "slots_n": 64,
+   "job": "6342c2d5-6afb-42d9-9c44-4f29a7c59990",
+   "object": "1ad73897-0cef-4c90-9d96-1ba393259dfb",
+   "styles": [
+    "../../../art/world/mill/sack_stack.png",
+    "../../../art/world/mill/water_trough.png",
+    "../../../art/world/mill/bucket.png"
+   ],
+   "ids": [
+    "mc_flour_barrel",
+    "mc_grain_sieve",
+    "mc_mousetrap",
+    "mc_folded_sacks",
+    "mc_lamp_stand",
+    "mc_grain_shovel",
+    "mc_cheese_crate",
+    "mc_cracked_jar"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2866,
+   "balance_after_submit": 2866,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d6-sewer-props": {
+   "slots_n": 16,
+   "job": "244715f2-1131-4ffc-9b38-f1130e98dabd",
+   "object": "b17de85c-d2ef-40e3-8401-8d9b3476b594",
+   "styles": [
+    "../../../art/world/sewer/brazier.png",
+    "../../../art/world/sewer/crates.png",
+    "../../../art/world/sewer/wall_torch.png"
+   ],
+   "ids": [
+    "ms_valve_wheel",
+    "ms_broken_ladder",
+    "ms_rag_pile",
+    "ms_gnawed_boot",
+    "ms_chain_coil",
+    "ms_manhole_cover",
+    "ms_brick_pile",
+    "ms_lantern_pole"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 2856,
+   "balance_after_submit": 2856,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d6-warren-props": {
+   "slots_n": 16,
+   "job": "ec97252a-1179-4eae-adf8-c83dd67d5912",
+   "object": "00b6ddcd-a7e7-4c5e-9954-cd8fba3f77da",
+   "styles": [
+    "../../../art/world/warren/cw_copper_pots.png",
+    "../../../art/world/warren/cw_mine_cart.png",
+    "../../../art/world/warren/cw_tool_rack.png"
+   ],
+   "ids": [
+    "cw_cook_pot",
+    "cw_pick_rack",
+    "cw_ore_sled",
+    "cw_nugget_pile",
+    "cw_fur_bedroll",
+    "cw_pulley_post",
+    "cw_smashed_lantern",
+    "cw_bone_post"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 2856,
+   "balance_after_submit": 2856,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "refused_free": [
+  "{\"detail\":\"item_descriptions has 64 entries but the effective size 48 produces only 16 objects.\"}"
+ ],
+ "balance_after_all": 2821,
+ "lane": "batch 6 C2: eight new small props each for the Mill Cellar, Millrace Sewer and Coppercap Warrens, style = three of that ground's own shipped props",
+ "override": {
+  "mc_flour_barrel": "d6-mill-props c00",
+  "mc_grain_sieve": "d6-mill-props c01",
+  "mc_mousetrap": "d6-mill-props c02",
+  "mc_folded_sacks": "d6-mill-props c03",
+  "mc_lamp_stand": "d6-mill-props c04",
+  "mc_grain_shovel": "d6-mill-props c05",
+  "mc_cheese_crate": "d6-mill-props c06",
+  "mc_cracked_jar": "d6-mill-props c07",
+  "ms_valve_wheel": "d6-sewer-props c00",
+  "ms_broken_ladder": "d6-sewer-props c01",
+  "ms_rag_pile": "d6-sewer-props c02",
+  "ms_gnawed_boot": "d6-sewer-props c03",
+  "ms_chain_coil": "d6-sewer-props c04",
+  "ms_manhole_cover": "d6-sewer-props c05",
+  "ms_brick_pile": "d6-sewer-props c06",
+  "ms_lantern_pole": "d6-sewer-props c07",
+  "cw_cook_pot": "d6-warren-props c00",
+  "cw_pick_rack": "d6-warren-props c01",
+  "cw_ore_sled": "d6-warren-props c02",
+  "cw_nugget_pile": "d6-warren-props c03",
+  "cw_fur_bedroll": "d6-warren-props c04",
+  "cw_pulley_post": "d6-warren-props c05",
+  "cw_smashed_lantern": "d6-warren-props c06",
+  "cw_bone_post": "d6-warren-props c07"
+ },
+ "read": "all 24 PASS, row 0 in slot order: each stands on one ground line, front at the props' own high angle, the grounds' own colours. Weak: ms_lantern_pole (thin), cw_smashed_lantern (dark)",
+ "picks": {
+  "mc_flour_barrel": "d6-mill-props c00 (by eye)",
+  "mc_grain_sieve": "d6-mill-props c01 (by eye)",
+  "mc_mousetrap": "d6-mill-props c02 (by eye)",
+  "mc_folded_sacks": "d6-mill-props c03 (by eye)",
+  "mc_lamp_stand": "d6-mill-props c04 (by eye)",
+  "mc_grain_shovel": "d6-mill-props c05 (by eye)",
+  "mc_cheese_crate": "d6-mill-props c06 (by eye)",
+  "mc_cracked_jar": "d6-mill-props c07 (by eye)",
+  "ms_valve_wheel": "d6-sewer-props c00 (by eye)",
+  "ms_broken_ladder": "d6-sewer-props c01 (by eye)",
+  "ms_rag_pile": "d6-sewer-props c02 (by eye)",
+  "ms_gnawed_boot": "d6-sewer-props c03 (by eye)",
+  "ms_chain_coil": "d6-sewer-props c04 (by eye)",
+  "ms_manhole_cover": "d6-sewer-props c05 (by eye)",
+  "ms_brick_pile": "d6-sewer-props c06 (by eye)",
+  "ms_lantern_pole": "d6-sewer-props c07 (by eye)",
+  "cw_cook_pot": "d6-warren-props c00 (by eye)",
+  "cw_pick_rack": "d6-warren-props c01 (by eye)",
+  "cw_ore_sled": "d6-warren-props c02 (by eye)",
+  "cw_nugget_pile": "d6-warren-props c03 (by eye)",
+  "cw_fur_bedroll": "d6-warren-props c04 (by eye)",
+  "cw_pulley_post": "d6-warren-props c05 (by eye)",
+  "cw_smashed_lantern": "d6-warren-props c06 (by eye)",
+  "cw_bone_post": "d6-warren-props c07 (by eye)"
+ }
+}

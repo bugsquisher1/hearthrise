@@ -1,0 +1,8 @@
+{ "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+  "groups": { "d6-drakehide": { "styles": ["styles/cob-helm.png", "styles/cob-body.png", "styles/cob-boots.png"], "items": {
+    "drakehide_helmet": "a leather cap of small overlapping drake scales, dark forest green in the shadows rising to leaf green on the lit scales, shaded with depth like the reference armour, not bright, not neon",
+    "drakehide_body": "a jerkin of small overlapping drake scales with stitched leather seams, dark forest green in the shadows rising to leaf green on the lit scales, shaded with depth like the reference armour, not neon",
+    "drakehide_pants": "a pair of trousers of small overlapping drake scales, dark forest green in the shadows rising to leaf green on the lit scales, shaded with depth, not neon",
+    "drakehide_boots": "a pair of boots of small overlapping drake scales, dark forest green in the shadows rising to leaf green on the lit scales, shaded with depth, not neon",
+    "drakehide_gloves": "a pair of gloves of small overlapping drake scales, dark forest green in the shadows rising to leaf green on the lit scales, shaded with depth, not neon",
+    "drakehide_belt": "a belt of small overlapping drake scales with a bone buckle, dark forest green in the shadows rising to leaf green on the lit scales, not neon" } } } }

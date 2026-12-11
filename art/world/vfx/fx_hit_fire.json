@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_fire",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-hit-fx-2026-12-07.mjs",
+  "material": "light",
+  "source": "fx_hit_fire.png",
+  "frame": [
+    22,
+    22
+  ],
+  "anchor_px": [
+    11,
+    11
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 20,
+      "loop": false,
+      "dirs": {
+        "s": 3
+      }
+    }
+  ],
+  "notes": "Day-3 PixelLab hit spark (fire), three frames as generated (art/world-src/gen-2026-12-05/d3/picks). Imported by tools/world-art/import-hit-fx-2026-12-07.mjs: pixels unscaled."
+}

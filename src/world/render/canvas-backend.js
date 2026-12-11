@@ -1,10 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/world/render/canvas-backend.js — THE WORLD ON A 2D CANVAS.
 //
-// Interface { mount, setMap, prepare, ready, setInset, sync, snapshot, destroy } — the same as
-// null-backend.js, and both draw composeFrame()'s list over the same manifest
-// book, so what the node tests assert is what this paints. The screen adds
-// pick / screenOf: a tap's client point ↔ the last frame's tiles and sprites.
+// Interface { mount, setMap, prepare, ready, setInset, sync, snapshot, destroy }, as null-backend.js: both draw composeFrame()'s list over
+// one manifest book, so the node tests assert what this paints. The screen adds pick / screenOf (a tap ↔ the last frame's tiles and sprites).
 //
 // One frame:
 //   1. compose at ART resolution (the map's T) offscreen: ground chunks (ground-chunks.js), decals, the ONE shadow
@@ -12,26 +10,59 @@
 //      ambient with stepped point-light pools and a vignette outdoors; masks redraw only on a changed signature;
 //   2. copy it to the screen in ONE nearest-neighbour drawImage at zoom z, offset by the camera's remainder (camera.js);
 //   3. draw nameplates, the walk mark and speech bubbles at SCREEN resolution so text stays crisp.
-// A FRAME IS PAINTED ONLY WHEN ITS DRAW LIST CHANGED (frame-sig.js, tests/perf-budget.mjs PB-IDLE): a still town costs
-// no pixels. THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer); moving, a frame composes it directly.
+// A FRAME IS PAINTED ONLY WHEN ITS DRAW LIST CHANGED (frame-sig.js, PB-IDLE). THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer).
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
-import { zoomFor, frameView, cleanInset, sameInset } from '../core/camera.js';
+import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
+import { GRIDS } from '../../data/world/art-budget.js';
+import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
+import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
+import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
+import { EDGE_VEIL } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
+import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
-const WARM_MS = 8;       // a new map's first view: ground baked per frame while the last frame stays
+const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
+const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
+const EDGE_DARK = 60;  // edgeIn: r + g + b at or under this is the art's black margin
+const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit is where the art begins
+const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, the void
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const WARM_MS = 8;
+const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
+const ZOOM_FADE_MS = 140;    // the World fades out this long, takes the step, and fades back (world.css .is-zoom-cut)       // a new map's first view: ground baked per frame while the last frame stays
 const AHEAD_MS = 6;      // the chunks just off screen: baked per idle slice, so walking onto one bakes nothing
 const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers whole: the browser copies it, never blends it
 /* A held picture is painted again this often, whatever the list says: a canvas a browser blanked without telling (no
    contextrestored) heals itself rather than staying blank. A tenth of a percent of what a still town used to paint. */
 const HEAL_MS = 5000;
+/* A map's edge (edgeIn) and veil tiles (veilTile) follow from its art alone, so they outlive the pane a hero switch remounts (perf run 48700821277: a 110 ms switch frame) */
+const VEIL_MAPS = 2;
+const PAGE = new WeakMap();   // document -> { edges: Map(map key -> edges), veils: Map(map key -> Map(tile -> canvas)), least recent first }
+function pageArt(doc) {
+  let p = PAGE.get(doc);
+  if (!p) PAGE.set(doc, (p = { edges: new Map(), veils: new Map() }));
+  return p;
+}
+/** The veil tiles of map `key`, made the most recent; past VEIL_MAPS the least recent map's tiles give their pixels back. */
+function veilsOf(page, key) {
+  const tiles = page.veils.get(key) || new Map();
+  page.veils.delete(key);
+  page.veils.set(key, tiles);
+  for (const [k, old] of page.veils) {
+    if (page.veils.size <= VEIL_MAPS) break;
+    for (const c of old.values()) { c.width = 0; c.height = 0; }
+    page.veils.delete(k);
+  }
+  return tiles;
+}
 
 /**
  * @param {{win: Window, doc: Document, book: object, images: object, tables: object,
@@ -59,12 +90,17 @@ export function createCanvasBackend(o) {
   comp.c.addEventListener('contextrestored', repaint);
   const stubs = new Map();
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
-  let map = null;
+  let map = null, mapKey = '', veils = null;
+  const page = pageArt(doc);
+  const rocks = new WeakMap();   // rockRuns per map (the light's pools stop there)
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
   /* the viewer's zoom (camera.js zoomFor pick; null: the screen class's) */
   let zoomPick = null;
+  /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
+  let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0;
+  const phoneMq = () => !!(win.matchMedia && win.matchMedia(MOBILE_QUERY).matches);
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
   let lastCam = null, camFrom = null, insetSince = -Infinity, insetHeard = false;
@@ -77,7 +113,7 @@ export function createCanvasBackend(o) {
 
   function measure() {
     dpr = win.devicePixelRatio || 1;
-    z = zoomFor(win.innerWidth, dpr, map && map.grid, zoomPick);
+    z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick);
     zs = (z * T) / 32;
     /* THE BITMAP IS THE BOX IT IS SHOWN IN, device px for device px, so no browser resample ever touches the art: the canvas's
        own box (the stage's border is outside it; a bitmap 2 px over was squeezed back nearest-neighbour, dropping whole columns
@@ -172,9 +208,7 @@ export function createCanvasBackend(o) {
         g.globalCompositeOperation = 'source-over';
         g.globalAlpha = parseFloat(tone('shadow-alpha')) || 0;
         g.fillStyle = tone('shadow');
-        g.beginPath();
-        g.ellipse(e.shade.cx - view.ox, e.shade.cy - view.oy, e.shade.w / 2, e.shade.h / 2, 0, 0, Math.PI * 2);
-        g.fill();
+        for (const [x, y, w] of ellipseRows(e.shade.cx - view.ox, e.shade.cy - view.oy, e.shade.w / 2, e.shade.h / 2)) g.fillRect(x, y, w, 1);
       }
       g.globalCompositeOperation = e.blend === 'add' ? 'lighter' : 'source-over';
       g.globalAlpha = e.alpha == null ? 1 : e.alpha;   // its owner's Effects slider (src/hunt-view/fx-prefs.js)
@@ -192,38 +226,70 @@ export function createCanvasBackend(o) {
     g.globalAlpha = 1;
   }
 
-  /* DANGER MARKS (core/mark-shapes.js), on the ground under every actor: the wash, the hazard hatch over it, then the solid line.
-     Hard pixels only: the hatch is an 8 art px tile of 2 px diagonals, anchored to the world so it never swims as the camera walks. */
-  let hatch = null;
-  function hatchOf(g, view) {
-    const col = tone('mark-line');
-    if (!hatch || hatch.col !== col) {
+  /* DITHER (core/mark-shapes.js, core/hunt-atmos.js): a palette tone at n of 16 pixels in the 4 x 4 Bayer order, one 4 px pattern a
+     tone and density, anchored to the world so it never swims as the camera walks. Whole pixels: translucent-looking with no alpha. */
+  const dithers = new Map();
+  function ditherOf(g, col, n, view) {
+    const key = col + '|' + n;
+    let p = dithers.get(key);
+    if (p === undefined) {
       const c = doc.createElement('canvas');
-      c.width = c.height = 8;
+      c.width = c.height = 4;
       const h = c.getContext('2d');
       h.fillStyle = col;
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 8 < 2) h.fillRect(x, y, 1, 1);
-      hatch = { col, p: g.createPattern(c, 'repeat') };
+      for (let i = 0; i < 16; i++) if (BAYER4[i] < n) h.fillRect(i & 3, i >> 2, 1, 1);
+      p = g.createPattern(c, 'repeat');
+      dithers.set(key, p);
     }
-    if (hatch.p && typeof hatch.p.setTransform === 'function' && typeof DOMMatrix === 'function') hatch.p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
-    return hatch.p;
+    if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
+    return p;
   }
+  function pixels(g, rects, view) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
+    for (const r of rects || []) {
+      const col = tone(r.tone);
+      g.fillStyle = r.n >= 16 ? col : ditherOf(g, col, r.n, view) || col;
+      g.fillRect(r.x - view.ox, r.y - view.oy, r.w, r.h);
+    }
+  }
+
+  /* DANGER MARKS (core/mark-shapes.js), on the ground under every actor: the shape's dither (its density the windup's), then its solid line. */
   function dangerMarks(g, list, view) {
+    const fill = tone('mark-fill'), line = tone('mark-line');
     for (const m of list.marks || []) {
-      g.fillStyle = tone('mark-fill');
-      g.globalAlpha = m.fillAlpha;
-      for (const r of m.fill) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
-      const p = hatchOf(g, view);
-      if (p) {
-        g.fillStyle = p;
-        g.globalAlpha = m.hatchAlpha;
-        for (const r of m.fill) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
-      }
-      g.fillStyle = tone('mark-line');
-      g.globalAlpha = 1;
+      for (const r of m.fill) { g.fillStyle = ditherOf(g, fill, r[4], view) || fill; g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]); }
+      g.fillStyle = line;
       for (const r of m.line) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
     }
-    g.globalAlpha = 1;
+  }
+
+  function targetRing(g, list, view) {   // THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite
+    const t = list.target;
+    if (!t) return;
+    g.fillStyle = tone('target');
+    for (let dy = -t.ry; dy <= t.ry; dy++) {
+      const wo = Math.floor(t.rx * Math.sqrt(1 - (dy * dy) / (t.ry * t.ry))), wi = Math.abs(dy) < t.ry ? Math.floor((t.rx - 1) * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((t.ry - 1) * (t.ry - 1))))) : -1;
+      if (wi < 0 || Math.abs(dy) >= t.ry - 0) { g.fillRect(t.cx - wo - view.ox, t.cy + dy - view.oy, 2 * wo + 1, 1); continue; }
+      g.fillRect(t.cx - wo - view.ox, t.cy + dy - view.oy, wo - wi, 1);
+      g.fillRect(t.cx + wi + 1 - view.ox, t.cy + dy - view.oy, wo - wi, 1);
+    }
+  }
+
+  const WALK_RING = ellipseRing(9, 4);   // the tap-to-walk mark's outline, in art px round its centre
+
+  /* A MONSTER'S AIM: a 5 x 3 pixel pointer in its target's colour (yours or another hero's) with a dark rim, at screen resolution over
+     its name when it shows one (so a name never hides it), leaning a pixel toward the hero it attacks */
+  const AIM_PX = [[-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
+  function aims(list, at, nameTop) {
+    const p = Math.max(2, Math.round(z));
+    for (const a of list.aims || []) {
+      let [x, y] = at(a.x + a.dx, a.y);
+      const top = a.unit != null ? nameTop.get(a.unit) : undefined;
+      if (top !== undefined) y = Math.min(y, top - 3 * p);
+      ctx.fillStyle = tone('plate-line');
+      for (const [i, j] of AIM_PX) ctx.fillRect(x + (i - 1) * p, y + (j - 1) * p, 3 * p, 3 * p);
+      ctx.fillStyle = tone(a.self ? 'plate-self' : 'plate-peer');
+      for (const [i, j] of AIM_PX) ctx.fillRect(x + i * p, y + j * p, p, p);
+    }
   }
 
   /* A mask's signature: the view, its colour, and every shape (a cast by its frame and its sheet being in) or lamp (the hero's moves). */
@@ -240,7 +306,8 @@ export function createCanvasBackend(o) {
   function shadows(g, list, view) {
     const sig = shadeSigOf(list, view);
     if (sig !== shadeSig) { shadeSig = sig; masks.shadow++; drawShadowMask(list, view); } else masks.kept++;
-    g.globalAlpha = parseFloat(tone('shadow-alpha')) || 0;
+    const lr = lightOf(map);   // a ground's own shadow strength (data/world/hunt-light.js), else the token's
+    g.globalAlpha = lr && lr.shadow != null ? lr.shadow : parseFloat(tone('shadow-alpha')) || 0;
     g.drawImage(shade.c, 0, 0);
     g.globalAlpha = 1;
   }
@@ -261,9 +328,12 @@ export function createCanvasBackend(o) {
         s.setTransform(1, 0, 0, 1, 0, 0);
         continue;
       }
+      if (sh.type === 'ellipse') {   // whole pixels (core/pixel-ellipse.js): an anti-aliased edge read as a soft blur under pixel feet
+        for (const [x, y, w] of ellipseRows(sh.cx - view.ox, sh.cy - view.oy, sh.w / 2, sh.h / 2)) s.fillRect(x, y, w, 1);
+        continue;
+      }
       s.beginPath();
-      if (sh.type === 'ellipse') s.ellipse(sh.cx - view.ox, sh.cy - view.oy, sh.w / 2, sh.h / 2, 0, 0, Math.PI * 2);
-      else sh.pts.forEach(([x, y], i) => (i ? s.lineTo(x - view.ox, y - view.oy) : s.moveTo(x - view.ox, y - view.oy)));
+      sh.pts.forEach(([x, y], i) => (i ? s.lineTo(x - view.ox, y - view.oy) : s.moveTo(x - view.ox, y - view.oy)));
       s.fill();
     }
     /* Silhouettes arrive in their own colours: flatten the whole mask to one tone. */
@@ -284,16 +354,24 @@ export function createCanvasBackend(o) {
     for (const p of points) {
       l.fillStyle = tone('light-' + p.tint);
       for (let k = 1; k <= LIGHT_BANDS; k++) {
-        l.beginPath();
-        l.ellipse(p.x - view.ox, p.y - view.oy, p.r * k / (LIGHT_BANDS + 1), p.r * k / (LIGHT_BANDS + 1) / 1.15, 0, 0, Math.PI * 2);
-        l.fill();
+        const r = p.r * k / (LIGHT_BANDS + 1);   // a hard-edged band (core/pixel-ellipse.js): stepped light, never a soft rim
+        for (const [x, y, w] of ellipseRows(p.x - view.ox, p.y - view.oy, r, r / 1.15)) l.fillRect(x, y, w, 1);
       }
     }
     l.globalAlpha = 1;
+    /* a pool stops at the rock: a wall tile with no floor beside it keeps the ambient (core/hunt-light.js rockRuns), so no
+       torch ring shows over the black rock above a wall */
+    if (map.kind === 'hunt' && points.length) {
+      let runs = rocks.get(map);
+      if (!runs) rocks.set(map, (runs = rockRuns(map, tables.materials || {})));
+      l.globalCompositeOperation = 'source-over';
+      l.fillStyle = tone('light-' + kind);
+      for (const [x, y, w] of runs) l.fillRect(x * T - view.ox, y * T - view.oy, w * T, T);
+    }
   }
 
   function light(g, list, view, fv) {
-    const { kind, points, vignette } = list.lights;
+    const lr = lightOf(map), kind = (lr && lr.ambient) || list.lights.kind, { points } = list.lights, vignette = list.lights.vignette || !!(lr && lr.rim);
     if (kind !== 'day' || points.length) {
       let sig = view.ox + ',' + view.oy + ',' + view.w + ',' + view.h + '|' + kind + ':' + tone('light-' + kind);
       for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);
@@ -307,26 +385,28 @@ export function createCanvasBackend(o) {
          here, so it is held on a whole one and its mask outlives the walk (a gradient per frame was a full-view raster) */
       const vw = fv.open.w, vh = fv.open.h;
       const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
-      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette');
-      if (sig !== rimSig) { rimSig = sig; masks.vignette++; drawVignette(view, vw, vh, cx, cy); } else masks.kept++;
+      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette') + '|' + (lr && lr.rim ? map.id + tone('void') : '');
+      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim, 'void'); else drawRim(view, vw, vh, cx, cy, VIGNETTE_RIM, 'vignette'); } else masks.kept++;
       g.drawImage(rim.c, 0, 0);
     }
   }
 
-  function drawVignette(view, vw, vh, cx, cy) {
+  /* A GROUND'S RIM (core/hunt-light.js rimSpans): nested flat bands of --world-void, stepped on whole art px, no gradient or blur */
+  function drawRim(view, vw, vh, cx, cy, rimRow, toneName) {
     sizeTo(rim.c, view.w, view.h);
     const r = rim.g;
     r.setTransform(1, 0, 0, 1, 0, 0);
     r.clearRect(0, 0, view.w, view.h);
-    r.translate(cx, cy);
-    r.scale(vw / 2, vh / 2);
-    const v = r.createRadialGradient(0, 0, 0.55, 0, 0, 1.55);
-    v.addColorStop(0, 'transparent');
-    v.addColorStop(1, tone('vignette'));
-    r.fillStyle = v;
-    r.fillRect((-1 - cx) * 2 / vw, (-1 - cy) * 2 / vh, (view.w + 2) * 2 / vw, (view.h + 2) * 2 / vh);
-    r.setTransform(1, 0, 0, 1, 0, 0);
+    r.fillStyle = tone(toneName);
+    for (const [x, y, w, n] of rimSpans(view.w, view.h, cx, cy, vw / 2, vh / 2, rimRow)) {
+      r.globalAlpha = n / 16;
+      r.fillRect(x, y, w, 1);
+    }
+    r.globalAlpha = 1;
   }
+
+  /* THE OUTDOOR VIGNETTE: flat stepped bands of --world-vignette from 0.75 to 1.5 of the open half-size, never a gradient (fx-style-audit) */
+  const VIGNETTE_RIM = Object.freeze({ at: Object.freeze([0.75, 1.0, 1.25, 1.5]), n: Object.freeze([4, 4, 4, 4]) });
 
   /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
@@ -337,13 +417,6 @@ export function createCanvasBackend(o) {
      nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
-    const unitPx = Math.max(1, Math.round(zs / 2));
-    if (list.target) {
-      const [x, y] = at(list.target.x, list.target.y);
-      ctx.strokeStyle = tone('target');
-      ctx.lineWidth = Math.max(2, unitPx);
-      ctx.strokeRect(x, y, list.target.w * zs, list.target.h * zs);
-    }
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));
@@ -373,26 +446,11 @@ export function createCanvasBackend(o) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.lineJoin = 'round';
-    for (const f of list.floats || []) {
-      const big = f.kind === 'kill' || f.big;
-      const px = Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr));
-      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-      ctx.lineWidth = Math.max(2, Math.round(px / 5));
-      ctx.globalAlpha = f.alpha;
-      const [x, y] = at(f.x, f.y);
-      ctx.strokeStyle = tone('plate-line');
-      ctx.strokeText(f.text, x, y);
-      ctx.fillStyle = tone('float-' + f.kind);
-      ctx.fillText(f.text, x, y);
-    }
-    ctx.globalAlpha = 1;
     if (list.mark) {
       const [x, y] = at(list.mark.x, list.mark.y);
-      ctx.strokeStyle = tone('walk-mark');
-      ctx.lineWidth = Math.max(2, unitPx);
-      ctx.beginPath();
-      ctx.ellipse(x, y, 9 * zs, 4 * zs, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      const p = Math.max(2, Math.round(zs));   // a pixel ring in art px (core/pixel-ellipse.js), never a smooth stroke
+      ctx.fillStyle = tone('walk-mark');
+      for (const [i, j] of WALK_RING) ctx.fillRect(x + i * p, y + j * p, p, p);
     }
     /* Names never print over each other, and a title stands under its name (core/plates.js lays them out: yours first,
        each plate that would touch one already placed steps up a line until it is clear). */
@@ -416,6 +474,29 @@ export function createCanvasBackend(o) {
       for (const l of lines) ctx.strokeText(l.text, x, l.y);
       ctx.fillStyle = tone('plate-' + (p.kind || 'self'));
       for (const l of lines) ctx.fillText(l.text, x, l.y);
+    }
+    ctx.globalAlpha = 1;
+    /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate, so
+       a number never prints on a name (lane/hunt-polish 12-06: the hero's damage, food and ability words sat on "Ovlap") */
+    const nameTop = new Map();
+    for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
+    aims(list, at, nameTop);
+    for (const f of list.floats || []) {
+      const big = f.kind === 'kill' || f.big;
+      /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, 1.35x, popping to 1.2x and back in its first popMs */
+      const pop = f.heavy && Number.isFinite(f.age) && f.age < HIT_WEIGHT.popMs ? 1 + (HIT_WEIGHT.pop - 1) * Math.sin((Math.PI * f.age) / HIT_WEIGHT.popMs) : 1;
+      const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
+      const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
+      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
+      ctx.lineWidth = Math.max(2, Math.round(px / 5));
+      ctx.globalAlpha = f.alpha;
+      const [x, y] = at(f.x, f.y);
+      const top = f.unit != null ? nameTop.get(f.unit) : undefined;
+      const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
+      ctx.strokeStyle = tone('plate-line');
+      ctx.strokeText(f.text, x, y - lift);
+      ctx.fillStyle = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind));
+      ctx.fillText(f.text, x, y - lift);
     }
     ctx.globalAlpha = 1;
     for (const b of list.bubbles || []) bubble(b, at, font(4.2));
@@ -453,9 +534,40 @@ export function createCanvasBackend(o) {
        stage the docked windows leave uncovered, clear of the keep-only cover (Chat at its home), which centres nothing */
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
-    return frameView(state.camera || state.hero, W / z, H / z, map, z, T,
-      { inset: Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}), keep: state.hero,
+    const hunt = map.kind === 'hunt' && !state.qaFrame;
+    const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {});
+    const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
+      { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
         from: camFrom, sinceMs: t0 - insetSince });
+    if (hunt) autoZoom(state, t0);
+    /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
+    const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
+    if (!hunt || reduceMotion()) { followAt = ft; return fv; }
+    const cam = followCam(lastCam, fv.cam, ft - followAt, T);
+    followAt = ft;
+    return kicked(cam === fv.cam ? fv : viewAt(cam, W / z, H / z, z, T, cleanInset(ins)), state.kick);
+  }
+  /* THE SCREEN'S KICK (combat-juice.js kickOf): the World's copy moves whole art px (x z); the camera (lastCam) stays, overscan covers the edge */
+  function kicked(fv, k) {
+    if (!k || (!k.x && !k.y)) return fv;
+    return Object.assign({}, fv, { plan: Object.assign({}, fv.plan, { dx: fv.plan.dx + k.x * z, dy: fv.plan.dy + k.y * z }) });
+  }
+  /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
+     only after it has been wanted for ZOOM_HOLD_MS, under a short fade of the World (a cut, never a scale between steps) */
+  function autoZoom(state, t0) {
+    const base = zoomFor(win.innerWidth, 1, GRIDS.base);   // the screen class's CSS px per art px
+    /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
+    if ((zoomPick !== null && zoomPick !== base) || phoneMq() || (map.grid && map.grid !== GRIDS.base)) { if (autoPick !== null) { autoPick = null; dirty = true; } zoomWant = null; return; }
+    const ow = W / dpr - inset.left - inset.right, oh = H / dpr - inset.top - inset.bottom;
+    const want = autoHuntZoom(ow, oh, state.hero, state.fight, base);
+    if (want === (autoPick ?? base)) { zoomWant = null; return; }
+    if (zoomWant !== want) { zoomWant = want; zoomWantAt = t0; return; }
+    if (t0 - zoomWantAt < ZOOM_HOLD_MS || zoomCut) return;
+    const cut = () => { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; };
+    if (reduceMotion()) { cut(); return; }
+    zoomCut = true;
+    canvas.classList.add('is-zoom-cut');
+    win.setTimeout(() => { cut(); canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);
   }
   /** The [cx, cy] chunks on the map under `view` grown by `pad` art px on every side. */
   function chunksOf(view, pad) {
@@ -506,6 +618,7 @@ export function createCanvasBackend(o) {
     s.begin();
     s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
     s.add(decals);
+    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
     if (s.end()) { floorGood = false; groundOn(g, decals, view); return; }
     if (!floorGood) {
       sizeTo(floor.c, view.w, view.h);
@@ -520,7 +633,84 @@ export function createCanvasBackend(o) {
     g.fillStyle = tone('void');
     g.fillRect(0, 0, view.w, view.h);
     for (const [cx, cy] of chunksOf(view, 0)) g.drawImage(ground.get(cx, cy), cx * CHUNK - view.ox, cy * CHUNK - view.oy);
+    edgeFill(g, view);
     for (const d of decals) blit(g, d, view);
+  }
+  /* THE GROUND PAST THE MAP (the centred hunt camera shows it): each tile repeats the map's outer EDGE_BAND tiles, folded so an
+     edge carries on, darkened by the ragged veil (veilTile), capped short of solid. */
+  function edgeFill(g, view) {
+    const mw = map.w, mh = map.h;
+    const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
+    if (tx0 >= 0 && ty0 >= 0 && tx1 <= mw && ty1 <= mh) return;
+    const e = edgeIn();
+    if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads page.edges)
+    const fold = (t, n, lo, hi) => {
+      if (t >= 0 && t < n) return t;
+      const d = t < 0 ? -1 - t : t - n, b = Math.max(1, Math.min(EDGE_BAND, n - lo - hi)), i = d % (2 * b), k = i < b ? i : 2 * b - 1 - i;
+      return t < 0 ? lo + k : n - 1 - hi - k;
+    };
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) {
+      const dx = tx < 0 ? -tx : tx >= mw ? tx - mw + 1 : 0, dy = ty < 0 ? -ty : ty >= mh ? ty - mh + 1 : 0;
+      if (!dx && !dy) continue;
+      if (Math.max(dx, dy) > EDGE_VEIL_TILES) continue;   // past the veil: the void groundOn laid (no repeated band of the edge)
+      const sx = fold(tx, mw, e.l, e.r) * T, sy = fold(ty, mh, e.t, e.b) * T, cx = Math.floor(sx / CHUNK), cy = Math.floor(sy / CHUNK);
+      const x = tx * T - view.ox, y = ty * T - view.oy;
+      g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, sy - cy * CHUNK, T, T, x, y, T, T);
+      g.drawImage(veilTile(tx, ty, Math.max(dx, dy)), x, y);
+    }
+  }
+  /* WHERE EACH EDGE'S ART BEGINS (tiles in from the left, right, top, bottom): a painted hunt's art often has a black margin
+     past its walls, and repeating that is the black band again. Per edge, the first line of tiles in whose middle row is
+     mostly lit (over EDGE_LIT of its px brighter than EDGE_DARK), at most EDGE_SEEK in; read once per map from the baked
+     ground, only once every chunk holds its art (before that the edge itself, not kept). */
+  function edgeIn() {
+    const kept = page.edges.get(mapKey);
+    if (kept) return kept;
+    const all = [];
+    for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
+    if (!ground.whole(all)) { for (const [cx, cy] of all) ground.get(cx, cy); if (!ground.whole(all)) return null; }
+    const lit = (x0, y0, w, h) => {
+      let n = 0, on = 0;
+      for (let cy = Math.floor(y0 / CHUNK); cy * CHUNK < y0 + h; cy++) for (let cx = Math.floor(x0 / CHUNK); cx * CHUNK < x0 + w; cx++) {
+        const ax = Math.max(x0, cx * CHUNK), ay = Math.max(y0, cy * CHUNK), bx = Math.min(x0 + w, (cx + 1) * CHUNK), by = Math.min(y0 + h, (cy + 1) * CHUNK);
+        if (bx <= ax || by <= ay) continue;
+        const img = ground.get(cx, cy).getContext('2d').getImageData(ax - cx * CHUNK, ay - cy * CHUNK, bx - ax, by - ay), d = img && img.data;
+        if (!d) continue;   // a canvas with no pixels to read (a test's stub)
+        for (let i = 0; i < d.length; i += 4) { n++; if (d[i] + d[i + 1] + d[i + 2] > EDGE_DARK) on++; }
+      }
+      return n > 0 && on / n > EDGE_LIT;
+    };
+    const mid = T >> 1, W0 = map.w * T, H0 = map.h * T;
+    const seek = (line) => { for (let k = 0; k < EDGE_SEEK; k++) if (line(k)) return k; return 0; };
+    const e = {
+      l: seek((k) => lit(k * T + mid, 0, 1, H0)), r: seek((k) => lit(W0 - k * T - mid - 1, 0, 1, H0)),
+      t: seek((k) => lit(0, k * T + mid, W0, 1)), b: seek((k) => lit(0, H0 - k * T - mid - 1, W0, 1)),
+    };
+    page.edges.set(mapKey, e);
+    return e;
+  }
+  /* THE RAGGED VEIL past the map (core/hunt-light.js veilDensity): stepped flat darkness of --world-void, each art px one of
+     the veil's steps (no dither mesh, no gradient), its start ragged along the edge. A tile within the veil is its own, built
+     once per map and kept; further out every tile is one flat step at the cap, so the ground past it still reads faintly */
+  function veilTile(tx, ty, d) {
+    if (d > EDGE_VEIL_TILES + 1) d = EDGE_VEIL_TILES + 1;
+    if (page.veils.get(mapKey) !== veils) veils = veilsOf(page, mapKey);
+    const byMap = veils;
+    const key = d > EDGE_VEIL_TILES ? 'far@' + T : tx + ',' + ty + '@' + T;
+    let c = byMap.get(key);
+    if (c) return c;
+    c = doc.createElement('canvas');
+    c.width = T; c.height = T;
+    const h = c.getContext('2d'), W0 = map.w * T, H0 = map.h * T, img = h.createImageData ? h.createImageData(T, T) : null, px = img && img.data;
+    if (!px) { byMap.set(key, c); return c; }   // a canvas with no pixels to write (a test's stub)
+    const [r, gr, b] = rgbOf(tone('void'));   // one pass of whole px, not a fill per px
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+      const n = d > EDGE_VEIL_TILES ? EDGE_VEIL.cap : veilDensity(tx * T + x, ty * T + y, W0, H0, T), i = (y * T + x) * 4;
+      px[i] = r; px[i + 1] = gr; px[i + 2] = b; px[i + 3] = Math.round((255 * n) / 16);
+    }
+    h.putImageData(img, 0, 0);
+    byMap.set(key, c);
+    return c;
   }
 
   function draw(state) {
@@ -557,7 +747,9 @@ export function createCanvasBackend(o) {
     g.globalCompositeOperation = 'source-over';
     groundLayer(g, list.decals, view);
     shadows(g, list, view);
+    if (list.atmos) pixels(g, list.atmos.floor, view);
     dangerMarks(g, list, view);
+    targetRing(g, list, view);
     for (const d of list.sprites) {
       if (d.kind === 'unit' && d.grey) blitUnit(g, d, view);
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
@@ -565,8 +757,11 @@ export function createCanvasBackend(o) {
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
     g.globalAlpha = 1;
+    if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
+    if (list.atmos) pixels(g, list.atmos.glow, view);
     effects(g, list, view);
+    pixels(g, (list.chips || []).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: 16 })), view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */
     ctx.drawImage(comp.c, plan.dx, plan.dy, view.w * z, view.h * z);
@@ -604,6 +799,7 @@ export function createCanvasBackend(o) {
       map = m;
       if (art) ({ book, images, tables } = art); else ({ book, images, tables } = o);
       T = m.T || 32; CHUNK = 16 * T;
+      mapKey = m.id + '@' + T;
       dirty = true;
       /* another grid's art is whole before it shows; only this art's sheets can still be on their way */
       ground.use(m, { book, tables, images, arrived: art ? null : o.arrived });

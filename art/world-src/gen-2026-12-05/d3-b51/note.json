@@ -1,0 +1,102 @@
+{
+ "calls": {
+  "npc_arms_master-idle": {
+   "path": "/objects/eb44b804-cfb1-4c1d-9d96-da29ca12dfc1/animations",
+   "jobs": [
+    [
+     "south",
+     "2c2a3c15-9ba1-458e-9d9a-d9e2e2e1768c"
+    ],
+    [
+     "south-west",
+     "51375767-b966-4dd2-a50d-52bf4ab2ef51"
+    ],
+    [
+     "west",
+     "b21ec814-9ea4-48af-90a9-6e26561fdd99"
+    ],
+    [
+     "north-west",
+     "3f3de5bb-152a-4b1f-86da-e3127ffc60e6"
+    ],
+    [
+     "north",
+     "418225bc-8f95-4e7f-9fc0-5bfe04dd2f45"
+    ],
+    [
+     "north-east",
+     "7285da80-92d1-4cde-8088-354dc5ce0ac1"
+    ],
+    [
+     "east",
+     "ae272053-85f3-4a27-8670-c62b0631dd43"
+    ],
+    [
+     "south-east",
+     "62ac679b-c980-4b8e-9eac-a225c09ddca2"
+    ]
+   ],
+   "object": "eb44b804-cfb1-4c1d-9d96-da29ca12dfc1",
+   "group": "5ee779b5-032b-4b61-aade-db752bc324bd",
+   "balance_before": 3867,
+   "balance_after_submit": 3867,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 3856
+  },
+  "npc_gate_sergeant-idle": {
+   "path": "/objects/ccd33d70-ee8a-48f6-a0bc-c6545d3b5f5a/animations",
+   "jobs": [
+    [
+     "south",
+     "c4da6737-3d1f-4237-9140-e683432eeed6"
+    ],
+    [
+     "south-west",
+     "75ba2143-4e45-4919-bf71-b4b1b6728dfd"
+    ],
+    [
+     "west",
+     "7f550819-7f91-45a5-9352-83692ec1bfb2"
+    ],
+    [
+     "north-west",
+     "233454ef-6eec-4a96-b9b1-67ccc5c0b43c"
+    ],
+    [
+     "north",
+     "93135181-ec56-4b85-a835-51faf0f7843e"
+    ],
+    [
+     "north-east",
+     "e0a97f8f-a5d3-4acd-99b5-4a656ec59d16"
+    ],
+    [
+     "east",
+     "b4b47f9b-ad1b-4319-8547-81e6a268b281"
+    ],
+    [
+     "south-east",
+     "c03db8c7-0bf1-476e-898d-d4f50f3d9ddd"
+    ]
+   ],
+   "object": "ccd33d70-ee8a-48f6-a0bc-c6545d3b5f5a",
+   "group": "68c0af03-6431-43ef-ad8f-ed5a7b6654fd",
+   "balance_before": 3856,
+   "balance_after_submit": 3856,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 3846
+  }
+ },
+ "balance_after_all": 3846,
+ "lane": "batch 3: brief 51, 8-facing idles for npc_arms_master and npc_gate_sergeant (object route, 8 frames, generate 8 keep 2 as a ping-pong)",
+ "read": {
+  "npc_gate_sergeant": "PASS all facings: the halberd holds, only breathing",
+  "npc_arms_master": "PASS east; south: the arms spread wide from frame 5, north: two axes appear from frame 4: use frames 0-3 only for the ping-pong (idle-clip.mjs)"
+ }
+}

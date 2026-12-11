@@ -21,13 +21,15 @@
 //   C  ONE pixel density per screen class (x2, x3 above 2400 CSS px wide; no
 //      per-room fit), one-device-pixel camera steps, and the camera inset: a
 //      docked window never covers the hero, a small room centres in the
-//      uncovered part; C9 a hunt shows the void past its art only as far as the
-//      hero's ring needs (the UI audit's N10); C10 the Great Hearth is framed
+//      uncovered part; C9 a hunt camera stays on its map (centred when the map
+//      is smaller than the World; Coordinator 2026-12-09); C10 the Great Hearth is framed
 //      as far up as a new hero allows (the audit's town camera)
 //   L  map lint over every shipped map, and over planted bad rows (whole
 //      tiles, doors, roofs, reachability of walked maps, the wall kit, stations
 //      in plain view)
 //   P  8-way A* never cuts a corner
+//   HL a ground's light (data/world/hunt-light.js): rows name hunt maps and tokens, the rim steps darker outward,
+//      the veil past a map is ragged along its edge and climbs outward to solid, pools stop at deep rock
 //   W  the Wang vertex grid melts lone tiles and keeps plains whole; a fill
 //      floor is laid in its cycle order
 //   G  scene routing (every ground, the Tower's included, shows the map it is fought on; the Tower's seats and slots stand on its
@@ -89,6 +91,7 @@ async function load(base) {
     'src/world/core/plates.js', 'src/world/idle-banner.js', 'src/world/view-sheets.js', 'src/render/images.js', 'src/world/core/ground-variety.js', 'src/world/core/ground-rough.js', 'src/data/world/town/folk.js',
     'src/data/world/stations.js', 'src/render/mobile-query.js',
   ].map(imp));
+  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -96,7 +99,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ,
+    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ,
     canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -164,7 +167,8 @@ async function check(M) {
     const a = M.zsort.ySort(items).map((d) => d.seq).join(), b = M.zsort.ySort(items).map((d) => d.seq).join();
     ok('Z3', a === b && a === '2,3,0,1', 'ySort must be total and stable (got ' + a + ')');
     for (const id of Object.keys(rows)) {
-      const f = frame(id, { x: rows[id].start[0], y: rows[id].start[1] }, {}, wide);
+      /* the map's middle: a hunt camera is the hero's middle at every edge (camera.js), so a start in a corner shows a quarter of the map */
+      const cm = compiled(id), f = frame(id, { x: Math.floor(cm.w / 2), y: Math.floor(cm.h / 2) }, {}, wide);
       ok('Z3', f.sprites.length > 10 && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
     }
   });
@@ -253,9 +257,9 @@ async function check(M) {
       }
     }
     /* ...and never per scene or room: the canvas sets z in measure() from the window and the map's ART GRID
-       (nothing else of the map) and nowhere else, and no room frame reaches it */
+       (nothing else of the map; a hunt's whole-step auto zoom, camera.js autoHuntZoom, is a pick like the viewer's) and nowhere else, and no room frame reaches it */
     const draws = M.canvasSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
+    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
       'the canvas must take ONE zoom from the window and the map\'s grid (measure) and never a per-room or fitted one');
     ok('C6', !('fitZoom' in M.camera) && !('frameCentre' in M.camera), 'the fitted zoom is gone (WORLD_SHELL §1: fitZoom is removed)');
     for (let z = 2; z <= 5; z++) {
@@ -317,55 +321,65 @@ async function check(M) {
       }
       ok('C8', !bad && n > 100, stage + ' town_common: with a window docked, the hero on ' + JSON.stringify(bad) + ' shows the void past the map edge');
     }
-    /* A room that fits the uncovered World is centred in it, not in the whole stage: across (the cellar's art is narrower
-       than this stage, so nothing can keep the void off), and down as far as NO VOID ON THE ART allows (C9: its art is
-       taller than the stage, so the centred room, 10 px of void over it, slides onto the art). */
-    const cellar = compiled('mill_cellar'), fr = cellar.frame;
-    const bo = openOf(M.camera.frameView({ x: 10, y: 6 }, 1680 / 2, 873 / 2, cellar, 2, T, { inset: dock, keep: { x: 10, y: 6 } }), 1680 / 2, 873 / 2);
-    const downTo = Math.min(cellar.h * T - 873 / 2, Math.max(0, (fr.y + fr.h / 2) * T - 873 / 4));
-    ok('C7', Math.abs(bo.x + bo.w / 2 - (fr.x + fr.w / 2) * T) <= 0.5 && Math.abs(bo.y - downTo) <= 0.5,
-      'a room that fits the uncovered World must be centred in it, not in the whole stage (down: onto the art): open ' + JSON.stringify(bo));
+    /* A hunt map smaller than the uncovered World is centred in that part, not in the whole stage (the docked window's strip counts). */
+    const cellar = compiled('mill_cellar');
+    const bo = openOf(M.camera.frameView({ x: 10, y: 6 }, 2400 / 2, 1400 / 2, cellar, 2, T, { inset: dock, keep: { x: 10, y: 6 } }), 2400 / 2, 1400 / 2);
+    ok('C7', Math.abs(bo.x + bo.w / 2 - cellar.w * T / 2) <= 0.5 && Math.abs(bo.y + bo.h / 2 - cellar.h * T / 2) <= 0.5,
+      'a hunt map smaller than the uncovered World must be centred in it, not in the whole stage: open ' + JSON.stringify(bo));
+    /* ...and a town room smaller than the uncovered World is centred in that part, not the whole stage (one-sided window) */
+    const sr = M.camera.follow({ x: 100, y: 50 }, { w: 600, h: 400 }, { w: 200, h: 100 }, { left: 200, right: 0, top: 0, bottom: 0 }, null, 0);
+    ok('C7', Math.abs(sr.x + 200 + 200 - 100) <= 0.5, 'a small room must be centred in the uncovered World: cam ' + JSON.stringify(sr));
 
-    /* C9 NO VOID IN A HUNT (Tyler's UI audit 2026-11-18, N10: the room clamped only the uncovered World, so a black band
-       showed under and below the short panels, on 95% of the Mill Cellar's floor at 1440x900). Every open tile of every
-       hunt map, on the stages the three sizes measure (local world, 2026-11-19: the World's box and the hunt inset, CSS
-       px at x2; the phone with the coach card's strip and without): the viewed hero's tile and the ring round it stay
-       in the uncovered World (HUNT_KEEP_TILES); the whole view shows the void past the map's art only as far as that
-       ring needs (a hero within a panel's width of the art's edge), and the first hunt's start tile shows none; the hero
-       is off the middle of the uncovered World only where the room's or the art's edge stops the camera. */
+    /* C9 THE HUNT CAMERA IS BOUNDED BY THE MAP (Coordinator 2026-12-09: half the screen black at the Mill Cellar's edge).
+       Every open tile of every hunt map, on the stages the three sizes measure (local world, 2026-11-19: the World's box
+       and the hunt inset, CSS px at x2; the phone with the coach card's strip and without): on an axis where the map's art
+       is longer than the uncovered World, that part stays on the art (no void beside the hero); where it is shorter, the
+       art is centred in that part. The viewed hero always stands inside the uncovered World. */
     const STAGES = [['1440x900', 1422, 828, { left: 272, right: 302, top: 54, bottom: 180 }], ['1280x800', 1262, 728, { left: 272, right: 302, top: 54, bottom: 180 }],
       ['922x423 + coach', 904, 371, { left: 116, right: 325, top: 60, bottom: 93 }], ['922x423', 904, 371, { left: 116, right: 0, top: 60, bottom: 93 }]];
     const KEEP = 1.5 * T;   // the hero's tile and the tiles touching it: 1.5 tiles from its middle (camera.js HUNT_KEEP_TILES)
+    const HUNT_DEAD_ZONE = T / 2;   // how far off the middle the viewed hero may stand
     for (const [stage, W, H, css] of STAGES) {
       const vw = W / 2, vh = H / 2, ins = { left: css.left / 2, right: css.right / 2, top: css.top / 2, bottom: css.bottom / 2 };
       const ax = [['x', vw, ins.left, ins.right, 'w'], ['y', vh, ins.top, ins.bottom, 'h']];
       let bad = null, n = 0;
       for (const id of Object.keys(rows).filter((k) => rows[k].kind === 'hunt')) {
-        const m = compiled(id), room = m.frame ? { x: m.frame.x * T, y: m.frame.y * T, w: m.frame.w * T, h: m.frame.h * T } : { x: 0, y: 0, w: m.w * T, h: m.h * T };
+        const m = compiled(id);
         for (let y = 0; y < m.h && !bad; y++) for (let x = 0; x < m.w && !bad; x++) {
           if (m.mask[y * m.w + x] && !(m.spawns.some(([sx, sy]) => sx === x && sy === y))) continue;
           const fv = M.camera.frameView({ x, y }, vw, vh, m, 2, T, { inset: ins, keep: { x, y } });
           n++;
           for (const [k, v, a, b, len] of ax) {
-            const c = fv.cam[k], u = v - a - b, hero = ((k === 'x' ? x : y) + 0.5) * T, art = m[len] * T, keep = Math.min(KEEP, u / 2);
-            const at = hero - (c + a);
-            if (at < keep - 0.5 || at > u - keep + 0.5) { bad = [id, x, y, k, 'the hero\'s ring under a panel', Math.round(at), Math.round(u)]; break; }
-            if (art >= v) {
-              const lo = Math.max(0, -c), hi = Math.max(0, c + v - art);
-              if (lo > Math.max(0, a + keep - hero) + 0.5 || hi > Math.max(0, hero + keep + b - art) + 0.5) { bad = [id, x, y, k, 'void the hero does not need', Math.round(lo), Math.round(hi)]; break; }
-            }
-            const off = at - u / 2, rlo = room[k], rhi = room[k] + room[len];
-            const stopped = off > 0 ? Math.abs(c + a + u - rhi) <= 0.5 || Math.abs(c + v - art) <= 0.5 || at >= u - keep - 0.5
-              : Math.abs(c + a - rlo) <= 0.5 || Math.abs(c) <= 0.5 || at <= keep + 0.5;
-            if (Math.abs(off) > T && !stopped && room[len] > u) { bad = [id, x, y, k, 'off the middle with no edge stopping the camera', Math.round(off)]; break; }
+            const c = fv.cam[k], u = v - a - b, hero = ((k === 'x' ? x : y) + 0.5) * T, art = m[len] * T, lo = c + a;
+            if (hero < lo || hero > lo + u) { bad = [id, x, y, k, 'the hero outside the uncovered World', Math.round(hero - lo), Math.round(u)]; break; }
+            if (art >= u ? (lo < -0.5 || lo + u > art + 0.5) : Math.abs(lo + u / 2 - art / 2) > 0.5) { bad = [id, x, y, k, art >= u ? 'void beside the hero: the uncovered World past the map' : 'a map smaller than the World not centred', Math.round(lo), Math.round(u), art]; break; }
           }
         }
       }
       ok('C9', !bad && n > 1000, stage + ': ' + JSON.stringify(bad));
-      const start = cellar.start, fv = M.camera.frameView({ x: start[0], y: start[1] }, vw, vh, cellar, 2, T, { inset: ins, keep: { x: start[0], y: start[1] } });
-      const shown = { x: [fv.cam.x, fv.cam.x + vw], y: [fv.cam.y, fv.cam.y + vh] };
-      ok('C9', shown.x[0] >= -0.5 && shown.x[1] <= cellar.w * T + 0.5 && shown.y[0] >= -0.5 && shown.y[1] <= cellar.h * T + 0.5,
-        stage + ': the Mill Cellar\'s start tile shows the void (the black band): view ' + JSON.stringify(shown) + ' over a ' + cellar.w * T + 'x' + cellar.h * T + ' map');
+    }
+
+    /* C11 DYNAMIC FRAMING (Tyler's #1 visual priority 2026-12-06). The hunt camera looks from the hero toward its fight's
+       middle, FIGHT_LEAN of the way and never more than FIGHT_LEAN_MAX_TILES an axis (the dead zone); alone, at the hero.
+       The auto zoom closes in to x3 only where the World shows 13 x 7 tiles at x3 and the fight fits with its pad; a big
+       pull steps back to the screen class's. The eased follow glides a short move and cuts a far one. */
+    {
+      const C = M.camera, h = { x: 10, y: 10 };
+      ok('C11', C.fightLook(h, []) === h && C.fightLook(h, null) === h, 'a hero alone is looked at itself');
+      const one = C.fightLook(h, [{ x: 12, y: 10 }]);
+      ok('C11', Math.abs(one.x - (10 + 2 * C.FIGHT_LEAN)) < 1e-9 && one.y === 10, 'a foe two tiles east leans the camera FIGHT_LEAN of the way: ' + JSON.stringify(one));
+      const far = C.fightLook(h, [{ x: 17, y: 3 }]);
+      ok('C11', far.x === 10 + C.FIGHT_LEAN_MAX_TILES && far.y === 10 - C.FIGHT_LEAN_MAX_TILES, 'a far pull leans at most the dead zone: ' + JSON.stringify(far));
+      const quiet = C.autoHuntZoom(1800, 1000, h, [{ x: 11, y: 10 }], 2), pull = C.autoHuntZoom(1800, 1000, h, [{ x: 4, y: 10 }, { x: 16, y: 10 }], 2);
+      ok('C11', quiet === 3 && pull === 2, 'on a 1800 x 1000 World a close fight takes x3 (' + quiet + ') and a 13-tile pull x2 (' + pull + ')');
+      ok('C11', C.autoHuntZoom(1100, 560, h, [], 2) === 2, 'a 1280x720 World (1100 x 560 uncovered) never closes in: under 13 x 7 tiles at x3');
+      ok('C11', C.autoHuntZoom(1200, 700, h, [], 2) === 2, 'a World 12.5 tiles wide at x3 never closes in, even with a lone hero that fits');
+      const g = C.followCam({ x: 0, y: 0 }, { x: 32, y: 0 }, 16, 32);
+      ok('C11', g.x > 0 && g.x < 16, 'a one-tile move glides (one frame: ' + g.x + ' px of 32)');
+      ok('C11', C.followCam({ x: 0, y: 0 }, { x: 32 * (C.FOLLOW_SNAP_TILES + 1), y: 0 }, 16, 32).x === 32 * (C.FOLLOW_SNAP_TILES + 1), 'a far target (a hero switch) is cut to');
+      let c = { x: 0, y: 0 };
+      for (let i = 0; i < 120; i++) c = C.followCam(c, { x: 32, y: 0 }, 16, 32);
+      ok('C11', c.x === 32, 'two seconds on, the follow has settled exactly (a held frame stops painting): ' + c.x);
     }
 
     /* C10 THE GREAT HEARTH, A SHOWPIECE (Tyler's UI audit 2026-11-18: centred on a new hero at 1440x900, the town never
@@ -472,6 +486,9 @@ async function check(M) {
       ['a showpiece that names nothing placed there', 'L-SHOW', 'town_common', (r) => { r.shows[0].x += 1; }],
       ['a showpiece near tiles off the map', 'L-SHOW', 'town_common', (r) => { r.shows[0].near = [r.rows[0].length - 3, 37, 27, 14]; }],
       ['a showpiece on a hunt map', 'L-SHOW', 'mill_cellar', (r) => { r.shows = [{ id: 'millstone', x: 19, y: 4, near: [3, 3, 19, 9], fade: 2 }]; }],
+      /* lane/solid-props (Tyler 2026-12-09, Wickstead's shed): the engine walks the grid's blocks, so a prop moved without them is walked through */
+      ['a prop moved without its grid\'s blocks', 'L-BLOCKS', 'wickstead', (r) => { r.objects.find((o) => o.id === 'wk_hen_coop').x = 45; }],
+      ['blocks on a walked map (the training dummy stands on his own prop)', 'L-BLOCKS', 'town_common', (r) => { r.blocks = [[66, 66, 1]]; }],
     ];
     for (const [what, code, id, edit] of want) ok('L1', plant(id, edit).includes(code), 'the lint did not reject ' + what + ' with ' + code);
   });
@@ -819,6 +836,64 @@ async function check(M) {
       'a sheet that stalls every try must fail after ' + LOAD_TRIES + ' (' + all + ' request(s), failed: ' + failed + ') and be asked afresh by the next ask (' + (imgs.length - all) + ' new)');
   });
 
+  /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new
+     backend read the whole map's ground back for its edge and made the veil's tiles again inside the switch's first frame). A pane on
+     a hunt map the page has drawn reads none of its ground back and makes no veil tile; the veils of at most two maps are kept, and
+     one let go gives its pixels back at once. Counted (pixel reads, veil tiles made), never timed. */
+  fam('W8', () => {
+    let reads = 0, made = 0, clock = 0;
+    const veilCanvases = new Map();   // map id -> the veil tiles its first mount made
+    let making = null;
+    const mock = () => {
+      const st = {};
+      const c = { width: 0, height: 0, addEventListener() {}, setAttribute() {}, remove() {}, classList: { add() {}, remove() {} },
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) };
+      const g = new Proxy(st, {
+        get: (t, k) => (k in t ? t[k]
+          : k === 'getImageData' ? (x, y, w, h) => { if (w * h > 1) reads++; return { data: new Uint8ClampedArray(w * h * 4).fill(200) }; }
+          : k === 'createImageData' ? (w, h) => { made++; if (making) making.push(c); return { data: new Uint8ClampedArray(w * h * 4) }; }
+          : () => g),
+        set: (t, k, v) => { t[k] = v; return true; },
+      });
+      c.getContext = () => g;
+      return c;
+    };
+    const doc = { createElement: mock };
+    const win = { innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1, performance: { now: () => clock++ }, addEventListener() {}, removeEventListener() {},
+      setTimeout: () => 0, clearTimeout() {} };
+    const images = new Proxy({}, { get: (t, k) => (typeof k === 'string' ? { id: k, width: 1, height: 1 } : undefined) });
+    /* one mount, as a switch makes it: a new backend, the map compiled anew (world-boot.js mapOf), held until its first frame paints */
+    const pane = (id) => {
+      const cb = M.canvasM.createCanvasBackend({ win, doc, book, images, tables, css: () => '#204060' });
+      cb.mount({ appendChild() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) });
+      const m = compiled(id);
+      cb.setMap(m);
+      const state = { hero: { x: 1, y: 1 }, t: 0 };   // a corner: the camera stays on the map, its overscan past it
+      for (let i = 0; i < 10000 && !cb.ready(state); i++);
+      const r0 = reads, v0 = made;
+      if (!veilCanvases.has(id)) veilCanvases.set(id, (making = []));
+      cb.sync(state);
+      making = null;
+      cb.destroy();
+      return { reads: reads - r0, veils: made - v0 };
+    };
+    const firsts = [];
+    for (const r of M.maps.WORLD_MAPS) {
+      if (r.kind !== 'hunt' || firsts.length >= 3) continue;
+      const f = pane(r.id);
+      if (f.reads > 0 && f.veils > 0) firsts.push([r.id, f]); else veilCanvases.delete(r.id);
+    }
+    ok('W8', firsts.length >= 3, 'only ' + firsts.length + ' hunt map(s) show past their edge in a 1440x900 World with the hero in a corner: W8 needs three to prove the switch and the veils kept');
+    if (firsts.length < 3) return;
+    const [a, b, c] = firsts.map(([id]) => id);
+    const again = pane(c);
+    ok('W8', again.reads === 0 && again.veils === 0, 'a pane mounted again on ' + c + ' read ' + again.reads + ' line(s) of its ground back and made ' + again.veils
+      + ' veil tile(s): a hero switch pays the map\'s edge again inside its first frame (perf-budget run 48700821277)');
+    const kept = (id) => veilCanvases.get(id).filter((v) => v.width > 0).length;
+    ok('W8', kept(a) === 0 && kept(b) > 0 && kept(c) > 0, 'the veils kept after ' + firsts.length + ' maps: ' + a + ' ' + kept(a) + ', ' + b + ' ' + kept(b) + ', ' + c + ' ' + kept(c)
+      + ' tile(s) with pixels (want the last two maps kept and the ones before given back)');
+  });
+
   fam('G', () => {
     const idx = M.route.huntMapIndex(M.maps.WORLD_MAPS, M.hunts.HUNT_INDEX);
     const S = (a, c) => M.route.sceneFor(a, c, idx, M.maps.SCENE_MAPS);
@@ -1117,6 +1192,45 @@ async function check(M) {
     const town = compiled('town_common');
     ok('E6', !!(town.blend && town.blend.rough), 'the town\'s blend lost its rough rule (its edges are ruled straight again)');
   });
+  /* HL A GROUND'S LIGHT (lane/camera-light 2026-12-07, src/data/world/hunt-light.js): every row names a hunt map and a
+     --world-light-* token; the rim's bands step darker outward on whole px (each px its outermost band, the middle clear);
+     past a map the veil is 0 inside, climbs with distance, is ragged along the edge (not one ruled line), carries the
+     first tile on and is solid by its end; a torch's pool stops at deep rock. */
+  fam('HL', () => {
+    const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
+    for (const [id, r] of Object.entries(HUNT_LIGHT)) {
+      const row = rows[id];
+      ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
+      if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
+      if (r.rim) ok('HL', r.rim.at.length === r.rim.n.length && r.rim.at.every((a, i) => i === 0 || a > r.rim.at[i - 1]), id + ': rim bands must step outward');
+      ok('HL', M.hl.lightOf(M.mapc.compileMap(row, tables)) === r, id + ': lightOf must answer its row');
+    }
+    ok('HL', M.hl.lightOf(M.mapc.compileMap(rows.town_common, tables)) === null, 'a walked map has no hunt light');
+    const rim = { at: [0.5, 0.9], n: [2, 5] }, W = 80, H = 40, px = new Array(W * H).fill(0);
+    for (const [x, y, w, n] of M.hl.rimSpans(W, H, 40, 20, 40, 20, rim)) for (let i = x; i < x + w; i++) px[y * W + i] = n;
+    ok('HL', px[20 * W + 40] === 0 && px[0] === 5 && px[20 * W + 8] === 2, 'rim: the middle clear, a corner its outer band, the side its inner band: ' + [px[20 * W + 40], px[0], px[20 * W + 8]]);
+    let mono = true;
+    for (let x = 1; x <= 40; x++) if (px[20 * W + x - 1] < px[20 * W + x]) mono = false;
+    ok('HL', mono, 'rim: darkness must only fall toward the middle');
+    const Wm = 20 * T, Hm = 10 * T, d = (X, Y) => M.hl.veilDensity(X, Y, Wm, Hm, T);
+    ok('HL', d(0, 0) === 0 && d(Wm - 1, Hm - 1) === 0, 'veil: nothing inside the map');
+    const run = [];
+    for (let y = 0; y < Hm; y++) run.push(d(-24, y));
+    ok('HL', new Set(run).size > 1, 'veil: its start must be ragged along the edge, got one step all down it: ' + run[0]);
+    let up = true;
+    for (let k = 1; k < 6 * T; k++) if (d(-k - 1, 40) < d(-k, 40)) up = false;
+    ok('HL', up && d(-6 * T, 40) === 16 && EDGE_VEIL.cap === 16, 'veil: it must climb outward to solid (no band of the edge repeats past it)');
+    let first = 0;
+    for (let k = 1; k <= T; k++) first += d(-k, 40);
+    ok('HL', first / T <= 3.2, 'veil: the first tile past the map must carry the ground on (mean ' + (first / T).toFixed(1) + ' of 16)');
+    /* the pools stop at deep rock: the Sewer's top rock row is cut, a floor cell never is */
+    const sewer = M.mapc.compileMap(rows.millrace_sewer, tables), runs = M.hl.rockRuns(sewer, M.terrain.MATERIALS);
+    const cut = new Set();
+    for (const [x, y, w] of runs) for (let i = x; i < x + w; i++) cut.add(i + ',' + y);
+    ok('HL', cut.has('0,0') && ![...cut].some((k) => { const [x, y] = k.split(',').map(Number); return sewer.mask[y * sewer.w + x] === 0; }),
+      'rock: the deep rock (0,0) must be cut and no floor cell: ' + runs.length + ' runs');
+  });
+
   return fails;
 }
 
@@ -1158,14 +1272,19 @@ const MUTANTS = [
   ['C6', 'a per-room zoom comes back', 'src/world/render/canvas-backend.js', [['    const k = dpr / z;\n', '    z = map.frame ? z + 1 : z;\n    const k = dpr / z;\n']]],
   ['C2', 'the x1.5 compose origin on any art px (its uneven columns re-cut as the camera moves)', 'src/world/core/camera.js', [['  const q = alignOf(z);\n  const cx', '  const q = 1;\n  const cx']]],
   ['C1', 'a whole town-zoom pick kept fractional at DPR 1.25', 'src/world/core/camera.js', [['return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;', 'return z;']]],
-  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, zoomPick);', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, zoomPick);']]],
+  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
   ['C1', 'the sandbox grid drawn at the base density (its tile twice the town\'s)', 'src/world/core/camera.js', [['  const g = grid || GRIDS.base;', '  const g = GRIDS.base;']]],
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule), o.sinceMs);', 'inset, null, margin, rule), o.sinceMs);']]],
-  ['C9', 'the hunt room clamps only the uncovered World again: the black band (N10)', 'src/world/core/camera.js', [['    if (art[1] - art[0] >= v) c = Math.min(art[1] - u - b, Math.max(art[0] + a, c));', '    if (false) c = 0;']]],
-  ['C9', 'the void outranks the hero: its ring under a panel at the art\'s edge', 'src/world/core/camera.js', [['    return hold(c) - a;', '    return c - a;']]],
-  ['C9', 'a hunt hero held one tile in: the foe beside it under the panel', 'src/world/core/camera.js', [['export const HUNT_KEEP_TILES = 1.5;', 'export const HUNT_KEEP_TILES = 1;']]],
+  /* (C9's "a hunt hero held one tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
+  ['C9', 'the hunt camera unbounded again: the hero at the middle, half the screen past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
+  ['C7', 'a hunt map smaller than the World no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
   ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }']]],
+  ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
+  ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],
+  ['C11', 'the auto zoom closes in on a small screen', 'src/world/core/camera.js', [['if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;', '']]],
+  ['C11', 'the follow never cuts: a hero switch slides across the map', 'src/world/core/camera.js', [['> FOLLOW_SNAP_TILES * T) return to;', '> Infinity) return to;']]],
+  ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
   ['C10', 'the showpiece eases its wish, not the move the hero allows: the camera outruns the walk', 'src/world/core/camera.js', [['  if (k != null) aim = hold(Math.min(', '  if (false) aim = hold(Math.min(']]],
   ['C10', 'the showpiece shoves the hero to the World\'s side to fit the Hearth\'s width', 'src/world/core/camera.js', [['const SHOW_REACH_X = 0.25;', 'const SHOW_REACH_X = 0.5;']]],
   ['C10', 'a phone frames the Hearth too: the hero shoved to a corner for a sliver of it', 'src/world/core/camera.js', [['const SHOW_MIN_SHARE = 0.5;', 'const SHOW_MIN_SHARE = 0;']]],
@@ -1176,7 +1295,9 @@ const MUTANTS = [
   ['C2', 'the camera rounded to art pixels', 'src/world/core/camera.js', [['const cx = Math.round(cam.x * z), cy', 'const cx = Math.round(cam.x) * z, cy']]],
   ['L2', 'the lint lets a 64 px map keep rock faces', 'src/world/core/map-compile.js', [["    if ((row.faces || []).length) bad('L-GRID'", "    if (false) bad('L-GRID'"]]],
   ['L1', 'the lint accepts offsets', 'src/world/core/map-compile.js', [["k !== 'id' && k !== 'x' && k !== 'y'", "k !== 'id' && k !== 'x' && k !== 'y' && k !== 'ox'"]]],
-  ['L0', 'a map row edited without its hash', 'src/data/world/maps/mill_cellar.js', [["    '########################',\n    '###...................##',\n", "    '########################',\n    '###.......#...........##',\n"]]],
+  ['L0', 'a map row edited without its hash', 'src/data/world/maps/mill_cellar.grid.js', [["    '########################',\n    '###...................##',\n", "    '########################',\n    '###.......#...........##',\n"]]],
+  ['L0', 'a grid that lets the engine walk through the hen coop (one prop\'s block dropped)', 'src/data/world/maps/wickstead.grid.js', [['[38,2,4], [44,2,1],', '[38,2,4],']]],
+  ['L1', 'the lint lets a hunt grid walk through its props', 'src/world/core/map-compile.js', [['    if (missing.length || extra.length || JSON.stringify(row.blocks || []) !== JSON.stringify(want)) {', '    if (false) {']]],
   ['P1', 'diagonals cut corners', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
   ['W1', 'a lone tile stops melting', 'src/world/core/wang.js', [['up >= 3 ? 1 : 0', 'up >= 1 ? 1 : 0']]],
   ['W2', 'a patch of painted ground is left as tones', 'src/world/core/compose.js', [['const p = patchAt(x, y), pt', 'const p = null, pt']]],
@@ -1200,6 +1321,9 @@ const MUTANTS = [
   ['W5', 'a chunk let go keeps its pixels', 'src/world/render/ground-chunks.js', [['  function release(c) { c.width = 0; c.height = 0; }', '  function release(c) { }']]],
   ['W5', 'a new map drawn before its view\'s ground is baked', 'src/world/render/canvas-backend.js', [['      if ((!hold && !ground.stale()) || !map || !canvas) return true;', '      return true;']]],
   ['W5', 'a held frame resizes (so blanks) the shown canvas again (report #81)', 'src/world/render/canvas-backend.js', [['    dirty = false;\n  }\n', '    sizeTo(canvas, W, H);\n    dirty = false;\n  }\n']]],
+  ['W8', 'each pane reads its map\'s edge back and makes its veil again (perf-budget run 48700821277)', 'src/world/render/canvas-backend.js', [['  const page = pageArt(doc);', '  const page = { edges: new Map(), veils: new Map() };']]],
+  ['W8', 'the veil tiles of every map drawn are kept for ever', 'src/world/render/canvas-backend.js', [['    if (page.veils.size <= VEIL_MAPS) break;', '    break;']]],
+  ['W8', 'a map let go keeps its veil\'s pixels', 'src/world/render/canvas-backend.js', [['    for (const c of old.values()) { c.width = 0; c.height = 0; }\n', '']]],
   ['W7', 'a late sheet holds the town frame for good again (report #81)', 'src/world/view-sheets.js', [['return miss.some((set) => t - asked.get(set) < SHEET_HOLD_MS);', 'return miss.length > 0;']]],
   ['W7', 'the first view waits on a late sheet for good', 'src/world/view-sheets.js', [['await Promise.race([sheets.ensure(missing(now.cast)), new Promise((done) => win.setTimeout(done, SHEET_HOLD_MS))]);', 'await sheets.ensure(missing(now.cast));']]],
   ['W7', 'a pane with no loop is never woken at the limit', 'src/world/view-sheets.js', [['      win.setTimeout(wakeUp, SHEET_HOLD_MS);\n', '']]],
@@ -1239,7 +1363,7 @@ const MUTANTS = [
   ['G4', 'the bleed badge floors at 11 px again', 'src/world/render/canvas-backend.js', [['const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr));', 'const px = Math.max(Math.round(4.5 * zs), Math.round(11 * dpr));']]],
   ['G3', 'sprites drawn over the roofs', 'src/world/render/canvas-backend.js', [
     ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n    }\n', ''],
-    ['    g.globalAlpha = 1;\n    light(g, list, view, fv);', '    for (const d of list.sprites) blit(g, d, view);\n    g.globalAlpha = 1;\n    light(g, list, view, fv);']]],
+    ['    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);', '    for (const d of list.sprites) blit(g, d, view);\n    g.globalAlpha = 1;\n    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);']]],
   ['N', 'the title is dropped from the plate', 'src/world/core/plates.js', [['const lines = p.title ? [p.text, p.title] : [p.text];', 'const lines = [p.text];']]],
   ['N', 'a two-line plate is placed as one line', 'src/world/core/plates.js', [['const tall = lines.length * px + (lines.length - 1) * PLATE_GAP;', 'const tall = px;']]],
   ['N', 'the title lies on the head art, under the anchor', 'src/world/core/plates.js', [['y: y - (lines.length - 1 - i) * (px + PLATE_GAP)', 'y: y + i * (px + PLATE_GAP)']]],
@@ -1247,6 +1371,9 @@ const MUTANTS = [
   ['N', 'a yielding plate towers like a hero\'s', 'src/world/core/plates.js', [['(p.yields ? YIELD_STEPS : PLATE_STEPS)', 'PLATE_STEPS']]],
   ['N', 'a yielding plate that is not clear draws over the crowd', 'src/world/core/plates.js', [['    if (p.yields && touches(y)) continue;\n', '']]],
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
+  ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
+  ['HL', 'the pools ring the rock again (nothing cut)', 'src/world/core/hunt-light.js', [['    if (!m || !m.wall) return false;', '    return false;']]],
+  ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];
 

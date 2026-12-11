@@ -12,7 +12,9 @@
 // the one reading of the plan's ground. A client-only reader: the engine reads only `nodes` (hunt-settle.js memberInput), so this lives
 // here and not in src/core (lane/r-ui-roads-2: it left the edge payload).
 // ════════════════════════════════════════════════════════════════════════
-import { nextFork, normalize, optionOf, pointsAt, pointsSpent, vowSlotsAt } from '../core/talents.js';
+import { grantsOf, nextFork, normalize, optionOf, pointsAt, pointsSpent, vowSlotsAt } from '../core/talents.js';
+import { ramp } from '../data/power-ledger.js';
+import { DANGER } from '../data/danger.js';
 import { NODE_INDEX, TALENT_NODES } from '../data/talents.js';
 import { disciplineOf } from '../data/hunt-roles.js';
 
@@ -26,8 +28,10 @@ const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : 
  *   borrowed  the moves the build lends, as the server says them: [{ move, opensAt (a Level, or null: not offered), open }]
  *   auto      the plan "Spend as suggested" spends new points for ('party' | 'solo'), or null (off; also while the server sends no word)
  *   builds    the saved builds, { hunt_id: nodes } (a plan per ground, past the hero's Level allowed)
+ *   reset     the next reset's server price, { price, free }, or null (none offered: resetOf below)
  * @returns {null | { live: true, level: number, nodes: object, points: number, spent: number, vowSlots: number, auto: null | string,
- *   borrowed: { move: string, opensAt: number|null, open: boolean }[], builds: Record<string, object> }}
+ *   borrowed: { move: string, opensAt: number|null, open: boolean }[], builds: Record<string, object>,
+ *   reset: null | { price: number, free: null | string } }}
  */
 export function talentsSectionOf(sec) {
   if (!isObj(sec) || sec.live !== true) return null;
@@ -47,7 +51,16 @@ export function talentsSectionOf(sec) {
     vowSlots: Number.isInteger(sec.vow_slots) ? sec.vow_slots : vowSlotsAt(level),
     auto: PLANS.has(sec.auto) ? sec.auto : null,
     builds,
+    reset: resetOf(sec.reset),
   };
+}
+
+/* THE NEXT RESET'S QUOTE (1063-level-costs.sql hr_talent_reset_quote, the section's `reset`): { price, free ('first' | 'premium' | null) },
+   or null when the server offers none (no quote, `available` false: the day's resets spent). The press sends this price back, only
+   compared (hr_talent_reset answers quote_changed for another). */
+function resetOf(q) {
+  if (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0) return null;
+  return { price: q.price, free: q.free === 'first' || q.free === 'premium' ? q.free : null };
 }
 
 /**
@@ -72,6 +85,45 @@ export function spentByRoad(nodes) {
     } else rows.push({ move: null, node: n.id, name: n.n || null, points: pts, picks: pick ? [pick.n] : [] });
   }
   return rows;
+}
+
+/* THE TOTAL GAINED (Tyler 2026-12-06, played: the Roads were confusing; he wants one running sum of what the build gives). What the server's
+   build grants a hero of `discipline` at `level`, read by the same function the engine fights with (core/talents.js grantsOf), so every number
+   is the one the hunt uses at this Level (every talent number grows with Level to full size at Level 200). Display only. Percent values are
+   tenths rounded: { level, offense, defense, when: [{ when, offense, defense }], moves: [{ move, ...numbers }], extras: [{ n, tip }], idle }. */
+const STEP_PCT = DANGER.powerStep * 100;
+const tenth = (v) => Math.round(v * 10) / 10;
+const EXTRA_KINDS = new Set(['react', 'heal_in', 'unit', 'borrow']);
+/* the mod numbers the sum states in words (the rest of a pick reads by its own tip, `extras`) */
+const MOVE_FIELDS = Object.freeze(['outPm', 'cdMs', 'cdPm', 'mana', 'manaPm', 'r', 'radius', 'maxHits', 'statusMs', 'holdMs']);
+export function totalsOf(nodesIn, discipline, level) {
+  const nodes = normalize(nodesIn);
+  const L = Math.max(1, Math.floor(Number(level) || 1));
+  const g = grantsOf(nodes, discipline, L);
+  const k = ramp(L);
+  const sumOf = (rows, raises) => tenth(rows.filter((r) => r.raises === raises).reduce((n, r) => n + r.steps * (r.slice === 'ranks' ? 1 : k), 0) * STEP_PCT);
+  const build = g.ledger.filter((r) => r.slice === 'build');
+  const whens = [...new Set(g.when.map((r) => r.when))].map((w) => {
+    const rows = g.when.filter((r) => r.when === w);
+    return { when: w, offense: sumOf(rows, 'offense'), defense: sumOf(rows, 'defense') };
+  }).filter((r) => r.offense || r.defense);
+  const moves = Object.entries(g.mods).map(([move, m]) => {
+    /** @type {{ move: string, [field: string]: string | number }} the move and each number its picks change */
+    const o = { move };
+    for (const f of MOVE_FIELDS) if (Number.isInteger(m[f]) && m[f] !== 0) o[f] = m[f];
+    if (m.penaltyPm) o.penaltyPm = m.penaltyPm;
+    return o;
+  }).filter((o) => Object.keys(o).length > 1);
+  /* the picks whose effect is a rule of its own (a reaction, healing received, a unit rule, a borrowed move): named by their own tip */
+  const extras = [];
+  for (const n of TALENT_NODES) {
+    if (!Object.prototype.hasOwnProperty.call(nodes, n.id)) continue;
+    const v = nodes[n.id];
+    const pick = typeof v === 'string' ? optionOf(n, v) : null;
+    const fx = pick ? pick.effects : n.effects;
+    if ((fx || []).some((e) => EXTRA_KINDS.has(e.kind))) extras.push({ n: pick ? pick.n : n.n, tip: (pick ? pick.tip : n.tip) || '' });
+  }
+  return { level: L, offense: sumOf(build, 'offense'), defense: sumOf(build, 'defense'), when: whens, moves, extras, idle: g.idle };
 }
 
 /* One parse per envelope: the section object is replaced whole by each envelope. */

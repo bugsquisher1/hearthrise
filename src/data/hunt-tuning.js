@@ -42,13 +42,15 @@ export const HUNT_TUNING = Object.freeze({
      regroupRadius tiles (Chebyshev) of the leader (spec §3.2 #18). */
   regroupMs: 1500,
   regroupRadius: 7,
+  /* A PACK ON THE WAY (Tyler 2026-12-06: "after killing the rat king, the party walked right past the swarm of bats"): a living pack of
+     a route pocket ahead in the lap that the walking leader comes this many tiles of, inside its area and in sight, sees him and is
+     pulled where he stands (src/core/hunt/pull-cycle.js packOnTheWay). */
+  passNotice: 5,
   /* hunt_instances.world may not exceed this many UTF-8 bytes (engine contract #4, ASSUMED). */
   worldMaxBytes: 16384,
   /* THE LIVE LOOK-AHEAD (Tyler 2026-10-20): a settle answer seeds the viewer's browser with this many
      combat swings (16 x the 2 s swing = 32 s, two server commits), never more. The edge's hunt_live
-     (hunt-settle.js liveSeeds) and the browser's live engine read it; a leave / change / kick lands no
-     earlier than the last of them (2026-10-31-live-horizon.sql c_horizon_ms = liveSeeds x tickMs,
-     pinned by tests/hunt-live.mjs LV-H). */
+     (hunt-settle.js liveSeeds) and the browser's live engine read it (tests/hunt-live.mjs LV-H). */
   liveSeeds: 16,
   /* THE LEVEL SHARE (Tyler 2026-11-04 UTC: nobody is blocked; lane/c-risk-ladder): a seat under the ground's floor AND under this permille of the party's top living Level
      earns a shrinking share of its Level XP (hunt-grounds.js underFloorSharePm, read at each kill). Measured: a Level 1 behind three Level 37s in the Warrens stood at full
@@ -65,7 +67,7 @@ export function validate() {
   const T = HUNT_TUNING;
   const posInt = (k, v) => { if (!Number.isInteger(v) || v <= 0) out.push(k + ' must be a positive integer, got ' + v); };
   for (const k of ['stepMs', 'pathNodeCap', 'blockedRepathMs', 'blockedAvoidRadius', 'trailLen',
-    'trailSpacing', 'followRepathMs', 'oocRegenPermillePerS', 'corpseMs', 'regroupMs', 'regroupRadius', 'worldMaxBytes', 'liveSeeds', 'partyShareRangePm']) posInt(k, T[k]);
+    'trailSpacing', 'followRepathMs', 'oocRegenPermillePerS', 'corpseMs', 'regroupMs', 'regroupRadius', 'passNotice', 'worldMaxBytes', 'liveSeeds', 'partyShareRangePm']) posInt(k, T[k]);
   posInt('stepCost.straight', T.stepCost.straight);
   posInt('stepCost.diagonal', T.stepCost.diagonal);
   if (!Number.isInteger(T.leashMarginDefault) || T.leashMarginDefault < 0) out.push('leashMarginDefault must be an integer >= 0');

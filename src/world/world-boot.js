@@ -22,7 +22,7 @@
 // A fight on a hunt no map renders shows town or home with a slim banner offering the mapped hunt; a training session's says
 // where the hero trains and opens the Training window (idle-banner.js).
 // THE 64 PX SANDBOX: another art grid, loaded on first entry; its presence rule is sandbox-scene.js.
-// THE GREAT HEARTH (hearth-burn.js): a town frame's fuel throws, flame colour and "+N Inner Flame", from server answers.
+// THE GREAT HEARTH (hearth-burn.js): a town frame's named-fuel throw and flame colour, from server answers.
 // THE ART BY SCENE (atlas.js, scene-sets.js): every manifest on the first open, but a sheet only when a
 // scene drawing from it shows; a worn set (the faction looks), manifest and sheet, only with the first hero in view who wears one (worn-sets.js). The first scene opens whole; a later one (a ground entered, the town after
 // a hunt) switches once its sheets have arrived, the last frame holding meanwhile.
@@ -51,8 +51,11 @@ import { huntOfMap, DRAWN_MAPS } from './hunt-maps.js';
 import { OPEN_HUNT, unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
+import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { createWalkScene } from './walk-scene.js';
+import { createPartyFollow, followInto } from './party-follow.js';
+import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
@@ -62,7 +65,6 @@ import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { trainingOf } from '../session/training-sections.js';
-import { skillsOf } from '../session/item-sections.js';
 import { createHearthView } from './hearth-burn.js';
 import { townWorksSwap } from './town-works.js';
 import { farmCropProps } from './town-farm.js';
@@ -142,12 +144,14 @@ function createEnvReader(homeNow, town) {
  * @param {() => object[]} [opts.peers]  the account's open CharacterSessions (your other heroes' looks in a hunt)
  * @param {(kind: string, detail: object) => boolean} [opts.emit]  what a tap names: 'entrance' {hunt},
  *        'station' {skill}, 'room' {room}, 'house' {room}; true when the pane opened something
+ * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
   const win = window, doc = document;
   if (!opts || typeof opts.view !== 'function') throw new TypeError('bootWorld needs opts.view: the character this pane shows');
   const view = () => opts.view() || {};
+  const moved = (choice) => { if (typeof opts.onChoice === 'function') opts.onChoice(choice); };   // Town or Home: the party walks with it (src/app/party-move.js)
   const stage = panel.querySelector('.world-stage');
   /* the place's name and its Town / Home switch: the pane's, wherever it stands (src/app/world-pane.js puts it in the top bar) */
   const chrome = opts.chrome || panel.querySelector('.world-chrome');
@@ -234,19 +238,15 @@ export async function bootWorld(panel, opts) {
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
+  const follow = createPartyFollow();
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
   const readEnv = createEnvReader(homeNow, town);
   let hearthView = null, hearthMap = null, showsView = null;
 
-  /* THE GREAT HEARTH in a town frame, display only; the book's own sprites (an unloaded colour draws the plain fire) */
   function hearthState(map, f, now) {
     if (hearthMap !== map) { hearthMap = map; hearthView = createHearthView(map, { sprites: book.sprites }); showsView = createTownShows(map, { sprites: book.sprites }); }
-    const s = character && typeof character.read === 'function' ? character.read('state') : null;
-    const sk = character ? skillsOf(character) : null;
-    return hearthView.frame({ place: f.place, units: f.units, walkers: town.walkers(), me: town.me(), hero: f.hero,
-      active: s && s.active_kind === 'artisan' ? s.active_id : null, burn: town.lastBurn(), flame: town.hearth(),
-      xp: sk && sk.inner_flame && Number.isFinite(sk.inner_flame.xp) ? sk.inner_flame.xp : null }, now);
+    return hearthView.frame({ place: f.place, me: town.me(), hero: f.hero, burn: town.lastBurn(), flame: town.hearth() }, now);
   }
 
   function paintChrome(sc) {
@@ -280,6 +280,7 @@ export async function bootWorld(panel, opts) {
     if (stage && stage.dataset.live !== key) stage.dataset.live = key;
     tl.advance(now);
     const f = scene.frame(now);
+    noteHuntFrame(character, Date.now(), f.fall);   // fall-hold.js: the hero's fall plays before the town (F1, F2)
     /* A unit whose sheet has not landed is asked for and drawn when it lands, never a stub box (the Tower's rooms name monsters its scene's sheets lack). */
     const units = f.units.filter((u) => {
       if (!worn.ready(u.id)) return false;   // a seat in a faction look: drawn once its worn set lands (worn-sets.js)
@@ -290,7 +291,7 @@ export async function bootWorld(panel, opts) {
     });
     lastHunt = { live: true, units: units.map((u) => ({ id: u.id, unit: u.unit, x: u.x, y: u.y, anim: u.anim, frame: u.frame, dir: u.dir, diag: u.diag })),
       hero: f.hero, floats: f.floats.length, fx: f.fx.map((e) => e.id), marks: f.marks.map((m) => m.kind + ':' + m.fill), stats: scene.stats() };
-    return { hero: f.hero, units, floats: f.floats, fx: f.fx, marks: f.marks };
+    return { hero: f.hero, units, fight: f.fight, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick };
   }
 
   function huntState(G, sc, map, name, now) {
@@ -335,6 +336,9 @@ export async function bootWorld(panel, opts) {
       if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }
     }
     const f = walk.frame(readEnv(map.kind), now);
+    /* THE PARTY WALKS AS ONE: this account's other party heroes in formation behind the hero (party-follow.js, display only) */
+    followInto(follow, { map, f, character, peers: opts.peers, sprites: (artOf(map.id) || { tables }).tables.sprites, now, nameOf,
+      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
     f.units = worn.keep(f.units);
     if (held && map.kind === 'town') {
@@ -382,6 +386,11 @@ export async function bootWorld(panel, opts) {
   function route() {
     const G = view();
     let sc = readScene(G, homeMapFor(homeNow().tier));
+    /* THE FALL IS SEEN (fall-hold.js): a hunt that ended `died` stays on screen until the hero's fall has played */
+    if (scene && scene.kind === 'hunt' && sc.kind !== 'hunt' && character) {
+      const h = huntOf(character);
+      if (h && h.ended && h.endReason === 'died' && fallHoldLeft(character, h.sessionId, Date.now()) > 0) sc = scene;
+    }
     const grid = ROWS.get(sc.map).grid;
     if (grid && grid !== 'base' && !artOf(sc.map)) {
       /* ANOTHER GRID'S ART IS STILL LOADING: the Common stays on screen; a failed load sends the viewer back to it */
@@ -413,6 +422,13 @@ export async function bootWorld(panel, opts) {
   }
 
   let heroNow = null;
+  /* THE QA CAMERA (lane/hunt-polish 12-06): on a local world only (127.0.0.1 or localhost, with ?qa-camera in the URL),
+     win.__hrQaFrame([x, y]) frames that tile and win.__hrQaFrame(null) lets go. A player's page never has it. */
+  let qaAt = null;
+  const loc = /** @type {{hostname?: string, search?: string}} */ (win.location || {});
+  if (/^(127\.0\.0\.1|localhost)$/.test(loc.hostname || '') && /[?&]qa-camera\b/.test(loc.search || '')) {
+    win.__hrQaFrame = (at) => { qaAt = Array.isArray(at) && at.every(Number.isFinite) ? { x: at[0], y: at[1] } : null; if (!running) sync(); };
+  }
   function step(dt) {
     const G = view();
     const sc = route();
@@ -433,6 +449,7 @@ export async function bootWorld(panel, opts) {
       cast = walkState(G, map, now);
     }
     heroNow = cast.hero;
+    if (qaAt) cast = Object.assign({}, cast, { camera: qaAt, qaFrame: true });   // the QA camera (local world only)
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen
@@ -454,7 +471,7 @@ export async function bootWorld(panel, opts) {
     window: (id, tab) => emit('keeper', tab ? { window: id, tab } : { window: id }),
     room: (id) => emit('room', { room: id }),
     house: (id) => emit('house', { room: id }),
-    scene(choice) { setChoice(view(), choice); if (running) step(0); return true; },
+    scene(choice) { setChoice(view(), choice); moved(choice); if (running) step(0); return true; },
   };
 
   /* THE ENTITY CONTEXT: a right-click (or a long press) on the canvas names what is under it to the
@@ -557,6 +574,7 @@ export async function bootWorld(panel, opts) {
     const b = e.target && e.target.closest && e.target.closest('[data-world-choice]');
     if (!b) return;
     setChoice(view(), b.getAttribute('data-world-choice'));
+    moved(b.getAttribute('data-world-choice'));
     if (running) step(0);
   }
   chrome.addEventListener('click', onChoice);
@@ -603,6 +621,8 @@ export async function bootWorld(panel, opts) {
       /* the World's one line stands above the HUD along the foot (the action bar), never under it (idle-banner.js bannerFoot) */
       const foot = bannerFoot(o) + 'px';
       if (idle.style.bottom !== foot) idle.style.bottom = foot;
+      /* the zoom control stands just inside the uncovered World's right edge (in a hunt, clear of the analyzer) */
+      zoom.place(Math.max(0, Number(o && o.right) || 0));
       if (panel.classList.contains('active') && !(running && live())) step(0);
     },
     destroy() {

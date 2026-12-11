@@ -25,11 +25,11 @@ import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { roadsLayout } from '../../../render/roads-layout.js';
 import { nodeStates, routeTo, nextSuggested, vowsOf } from '../../../core/talent-route.js';
 import { talentsOf } from '../../../session/talent-sections.js';
-import { setTalentAuto, spendTalent } from '../../../session/talent-intents.js';
+import { setTalentAuto, spendTalent, resetTalents } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
-import { whole } from '../../../render/format.js';
+import { whole, gold } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { mapHtml, mapOf, paintMap, bindGestures, nodeAt, countryAt } from './map.js';
@@ -51,7 +51,9 @@ const scratchOf = (cs) => {
       /* Find talent's words and rows, and the filters on (find.js): display scratch */
       find: '', found: [], filters: new Set(),
       /* the phone's sheet held open with nothing picked */
-      sheet: false };
+      sheet: false,
+      /* the reset price the first Reset press asked about (the second sends it), or null */
+      resetArm: null };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -60,12 +62,14 @@ const roleKeyOf = (cs) => { const eq = /** @type {{ weapon?: string }} */ (equip
 
 /** The skeleton (built once per opening): an opening starts where the hero is (the camera is chosen at the first paint). */
 export function renderBody(ctx) {
-  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; }
+  if (ctx.character) { const sc = scratchOf(ctx.character); sc.cam = null; sc.sel = null; sc.hover = null; sc.msg = ''; sc.find = ''; sc.found = []; sc.sheet = false; sc.resetArm = null; }
   return '<div class="rdw">'
     + '<div class="rdw-band">'
     + '<p class="rdw-stat"><span></span><b class="rdw-points"></b></p><p class="rdw-stat"><span></span><b class="rdw-vows"></b></p>'
     /* the band's one toggle (18 section 8): the standing rule, as the server holds it */
     + '<button type="button" class="hh-tool rdw-auto" data-hs-act="rd-auto" aria-pressed="false"></button><span class="hs-note rdw-auto-why"></span>'
+    /* RESET (fast-forward playtest 2026-12-06: points auto-spent with no way back): every point back at the server's price, asked once */
+    + '<button type="button" class="hh-tool rdw-reset" data-hs-act="rd-reset"></button>'
     /* the phone's way to the sheet with nothing picked (the plan's rows): the desktop's card always stands beside the map */
     + '<button type="button" class="hh-tool rdw-sheet-open" data-hs-act="rd-sheet" aria-expanded="false"></button>'
     + '<span class="rdw-gap"></span>'
@@ -142,6 +146,15 @@ export function patchBody(body, ctx) {
   attr(go, 'aria-pressed', String(on));
   prop(go, 'disabled', hunting || sc.pending);
   text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '');
+  /* RESET: the section's quote (talent-sections.js resetOf), its price in the label; the first press asks with that price, the second
+     sends it. Off with nothing spent, no quote (the day's resets spent: its words say so), in a hunt, or a press out. */
+  const rq = tl && tl.spent > 0 ? tl.reset : null;
+  if (!rq || sc.resetArm !== rq.price) sc.resetArm = null;
+  const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
+  const rb = root.querySelector('[data-hs-act="rd-reset"]');
+  text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
+  cls(rb, 'is-primary', sc.resetArm !== null);
+  prop(rb, 'disabled', hunting || sc.pending || !rq);
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');
   text(sheet, t('talents.plan_label'));
   attr(sheet, 'aria-expanded', String(sc.sheet && !sc.sel));
@@ -357,6 +370,20 @@ export function actBody(ctx, body, action, ev, el) {
     const on = !tl.auto;
     runIntent(sc, repaint, () => setTalentAuto(ctx.account, cs, on ? PLAN : null), t('talents.spending'),
       (r) => (on && r.spent ? (r.spent === 1 ? t('talents.spent_one') : t('talents.spent_many', { count: whole(r.spent) })) : t(on ? 'talents.auto_on' : 'talents.auto_off')), cs);
+    return true;
+  }
+  if (action === 'rd-reset') {
+    const tl = tlOf();
+    const rq = tl && tl.spent > 0 ? tl.reset : null;
+    if (!rq || sc.pending) return true;
+    if (sc.resetArm !== rq.price) { sc.resetArm = rq.price; repaint(); return true; }
+    sc.resetArm = null;
+    /* Spend as suggested would walk every point back onto the same road at the next settle, so the reset turns it off first (ONE intent
+       each, both the server's; a refused Off sends no reset) */
+    runIntent(sc, repaint, async () => {
+      if (tl.auto) { const off = await setTalentAuto(ctx.account, cs, null); if (!off.ok) return off; }
+      return resetTalents(ctx.account, cs, rq.price);
+    }, t('talents.resetting'), () => t('talents.reset_done', { count: tl.spent }), cs);
     return true;
   }
   if (action === 'rd-tier' && v && sc.cam) {

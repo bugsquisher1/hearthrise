@@ -24,8 +24,9 @@
 // by tools/world-art/catacomb-ground.mjs, its walls laid into the paint), and its two signature pieces stand: Dunn's Wood Book in the Keepers'
 // Room, north of his pocket, and the ossuary hung on the Bone Room's faces (uc_ossuary_wall, class hanging: no step is blocked). The rest are
 // Greenhaven kit props standing in for the vault kit the art list still owes (the board's section 8): the niche candles, the bier, the hoist.
+import grid from './grid.js';
 export default Object.freeze({
-  id: 'unmarked_catacombs',
+  id: grid.id,
   name: 'Unmarked Catacombs',
   kind: 'hunt',
   /* the hunting ground first (the map's own), then the descent's two wings fought in its rooms (src/data/hunt-grounds.js TOWER_GROUNDS: the
@@ -35,53 +36,9 @@ export default Object.freeze({
   outdoor: false,
   light: 'cellar',
   ground: 'unmarked_catacombs_ground',
-  legend: Object.freeze({ '#': 'rock', '.': 'flagstone', ':': 'earth', s: 'setts', '~': 'water', '=': 'planks' }),
-  rows: Object.freeze([
-    '##:::#######################################################', // 0
-    '##:::#######################################################',
-    '##:::#######################################################',
-    '##:::#################..................................####',
-    '##:::#################..................................####',
-    '##::::::::::::::######..................................####', // 5
-    '##::::::::::::::######....#...#...#.......#...#...#.....####',
-    '##::::::::::::::........................................####',
-    '##::::::::::::::........................................####',
-    '##::::::::::::::........................................####',
-    '##::::::::::::::#################################...########', // 10
-    '##::::::::::::::#################################...########',
-    '##::::::::::::::#################################...########',
-    '##::::::::::::::############################..............##',
-    '###:::##############~~~~~~~...~~~~~~~~######..............##',
-    '###:::##############~~~~~~~...~~~~~~~~######..............##', // 15
-    '###:::##############~~~~~~~...~~~~~~~~######...#......#...##',
-    '###:::##############......................................##',
-    '###:::##############......................................##',
-    '###:::##############......................................##',
-    '###:::##############~~~~~~~...~~~~~~~~######..............##', // 20
-    '###:::##############~~~~~~~...~......~######...#......#...##',
-    '##:::::::::::#######~~~~~~~...~......~######..............##',
-    '##:::::::::::#######~~~~~~~..........~######..............##',
-    '##:::::::::::#######~~~~~~~..........~######..............##',
-    '##:::::::::::#######~~~~~~~..........~######################', // 25
-    '##:::::::::::#######~~~~~~~...~......~######################',
-    '##:::::::::::#######~~~~~~~~=~~~~~~~~~######################',
-    '##:::::::::::#######~~~~~~~~=~~~~~~~~~######################',
-    '##:::::::::::#######~~~~~~~~=~~~~~~~~~######################',
-    '##:::::::::::#########~~~~~~=~~~~~~~~~######################', // 30
-    '##:::::::::::#########~~~~~~=~~~~~~~~~######################',
-    '##:::::::::::#########~~~~~~=~~~~~~~~~######################',
-    '##:::::::::::###########sssssssssssssssssssss###############',
-    '##:::::::::::###########sssssssssssssssssssss###############',
-    '##:::::::::::...........sssssssssssssssssssss###############', // 35
-    '##:::::::::::...........sssssssssssssssssssss###############',
-    '##:::::::::::...........ssssss#sssssss#ssssss###############',
-    '##:::::::::::###########sssssssssssssssssssss###############',
-    '########################sssssssssssssssssssss###############',
-    '########################sssssssssssssssssssss###############', // 40
-    '########################sssssssssssssssssssss###############',
-    '############################################################',
-    '############################################################',
-  ]),
+  legend: grid.legend,
+  rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     { id: 'cw_gold_seam', x: 2, y: 7 }, { id: 'cw_gold_seam', x: 2, y: 11 }, { id: 'wall_torch', x: 6, y: 4 }, { id: 'wall_torch', x: 12, y: 4 },
@@ -119,6 +76,11 @@ export default Object.freeze({
     { id: 'uc_ossuary_wall', x: 54, y: 12 }, { id: 'uc_ossuary_wall_b', x: 55, y: 12 }, { id: 'uc_ossuary_wall_c', x: 56, y: 12 },
     { id: 'uc_ossuary_wall', x: 57, y: 12 }, { id: 'uc_ossuary_wall_b', x: 47, y: 16 }, { id: 'uc_ossuary_wall_c', x: 54, y: 16 },
     { id: 'uc_ossuary_wall', x: 47, y: 21 }, { id: 'uc_ossuary_wall_b', x: 54, y: 21 },
+    /* SCENES (lane/art-gen 2026-12-07): the Keepers' shelf of skulls by the north wall with its incense and stool, and the Carters'
+       corner in the south-west hall where the paupers are laid down before the vaults */
+    { id: 'uc_skull_shelf', x: 25, y: 3 }, { id: 'uc_candle_stubs', x: 26, y: 4 }, { id: 'uc_incense_bowl', x: 28, y: 3 }, { id: 'uc_keepers_stool', x: 29, y: 3 },
+    { id: 'uc_pauper_shroud', x: 2, y: 22 }, { id: 'uc_carters_barrow', x: 4, y: 22 }, { id: 'uc_bone_basket', x: 6, y: 22 },
+    { id: 'uc_grave_goods', x: 5, y: 23 }, { id: 'uc_broken_coffin', x: 3, y: 25 }, { id: 'uc_iron_gate_fallen', x: 8, y: 25 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, in the Carters' Cut by the tunnel mouth */
@@ -135,5 +97,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 3, y: 0, to: 'town_common' }]),
   start: Object.freeze([3, 1]),
-  maskHash: 'b34acba6',
+  maskHash: '2a887e92',
 });

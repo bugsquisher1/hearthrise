@@ -54,6 +54,7 @@ import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, groupOf, barReach } from './_bar.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const src = (p) => import(pathToFileURL(join(ROOT, p)).href);
 
@@ -94,7 +95,9 @@ async function stub(page, s) {
     const name = r.request().url().split('?')[0].split('/').pop();
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* like the real server, a residue put comes back in every later envelope (client_state): a repeated envelope is truly the same */
-    if (name === 'hr_put_client_state') { try { Object.assign(s.residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); } catch { /* not JSON: kept as it was */ } return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { try { Object.assign(s.residue, ...Object.values(JSON.parse(r.request().postData() || '{}').p_puts || {})); } catch { /* not JSON: kept as it was */ } return json({ ok: true }); }
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(withServerLevel(clone(s.env)), { version: ++s.version, ok: true, client_state: clone(s.residue) }))({ p_slot: slot })));
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(s.env)), { version: ++s.version, ok: true, client_state: clone(s.residue) }));
     return json({ ok: true });
   });
@@ -115,7 +118,8 @@ const openWins = (page) => page.evaluate(() => Array.from(document.querySelector
    start and Esc passes it by (window-manager.js onEscape), so it stays: the loop ends when it is all that is left. */
 async function closeAll(page) {
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });   // a caret in Chat's field would take the next key
-  for (let i = 0; i < 5 && (await openWins(page)).some((w) => w !== 'chat'); i++) {
+  /* every window, Chat too: a new account's Chat starts small (8b.4), so an open one is the player's own, which Esc closes (window-manager.js) */
+  for (let i = 0; i < 5 && (await openWins(page)).length; i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(170);
@@ -161,7 +165,7 @@ async function checks(overrides, shots, firstRed = false) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const env = clone(BASE_ENV);
     prep(env);
-    const s = { env, version: 1, residue: residue || {} };
+    const s = { env, version: 1, residue: Object.assign({ showEveryWindow: { on: true, at: 1 } }, residue) };   // every window shown: the reveal is tests/path-reveal.mjs
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, up, s };
@@ -477,7 +481,7 @@ async function checks(overrides, shots, firstRed = false) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
-  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', label: 'Tamsin\\'s tally', key: 'q', group: 'town',", "id: 'tally', label: 'Tamsin\\'s tally', key: 'q',"],
+  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', place: 'town', label: 'Tamsin\\'s tally', key: 'q', group: 'town',", "id: 'tally', place: 'town', label: 'Tamsin\\'s tally', key: 'q',"],
   ['the Menu group holds Settings alone', 'src/data/shell-windows.js', "id: 'report', label: 'Report a problem', key: 'f', group: 'menu',", "id: 'report', label: 'Report a problem', key: 'f', launcher: false,"],
   ['a pick leaves the menu open', 'src/shell/launcher-menu.js', "if (ev.type === 'click') { setMenu(ctx, el, null, draw); if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }", "if (ev.type === 'click') { if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }"],
   ['a window opened by key leaves the menu open', 'src/shell/launcher-menu.js', '  if (m && m.seen !== openKey(ctx.wm)) { MENU.delete(ctx.wm); return null; }', ''],

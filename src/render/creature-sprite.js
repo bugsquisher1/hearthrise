@@ -22,6 +22,7 @@
 /* the sets a first open reads: no creature is in a worn set (the faction looks, fetched only with a hero who wears one) */
 import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
 import { loadAtlasManifest, loadAtlasImage } from '../world/atlas.js';
+import { sheetOf } from '../data/world/art-budget.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 
 /** The direction a creature's portrait faces: front, toward the player. */
@@ -35,7 +36,7 @@ export function withWorn(by, alias = HUNT_ART_ALIAS) {
   return by;
 }
 
-let rows = null;   // Promise<Map<id, { set, row }>>: every unit sprite with an idle clip (the first set that carries it)
+let rows = null;   // Promise<Map<id, { sheet, row }>>: every unit sprite with an idle clip (the first set that carries it), on its page's sheet
 
 function unitRows(doc, version) {
   if (!rows) {
@@ -43,7 +44,7 @@ function unitRows(doc, version) {
       const by = new Map();
       for (const [set, m] of all) {
         for (const [id, row] of Object.entries((m && m.sprites) || {})) {
-          if (!by.has(id) && row.layer === 'unit' && row.anims && row.anims.idle) by.set(id, { set, row });
+          if (!by.has(id) && row.layer === 'unit' && row.anims && row.anims.idle) by.set(id, { sheet: sheetOf(set, row.page), row });
         }
       }
       return withWorn(by);
@@ -52,14 +53,22 @@ function unitRows(doc, version) {
   return rows;
 }
 
-/** The art of creatures `ids` (sprite ids): loads only the sets that carry them; resolves to the shared map. */
+/** The art of creatures `ids` (sprite ids): loads only the sheets that carry them (a set's page: art-budget.js sheetOf); resolves to the shared map. */
 export async function creatureArt(doc, version, ids) {
   const by = await unitRows(doc, version);
   const want = (ids || []).filter((id) => !ART.has(id) && by.has(id));
-  await Promise.all(Array.from(new Set(want.map((id) => by.get(id).set))).map((set) => loadAtlasImage({ doc, version }, set).then((image) => {
-    for (const [id, r] of by) if (r.set === set) ART.set(id, { image, row: r.row });
+  await Promise.all(Array.from(new Set(want.map((id) => by.get(id).sheet))).map((sheet) => loadAtlasImage({ doc, version }, sheet).then((image) => {
+    for (const [id, r] of by) if (r.sheet === sheet) ART.set(id, { image, row: r.row });
   }, () => null)));
   return ART;
+}
+
+/** The [x, y] of the frame a portrait draws from atlas row `row`: the FIRST IDLE frame facing `dir` (PORTRAIT_DIR, south), else
+    south, else null. Never a walk, swing, flinch, fall or corpse frame (tests/portrait-frame.mjs). */
+export function portraitFrame(row, dir) {
+  const dirs = row && row.anims && row.anims.idle && row.anims.idle.dirs;
+  const at = dirs && (dirs[dir || PORTRAIT_DIR] || dirs.s);
+  return at && at.length ? at[0] : null;
 }
 
 /* The opaque box of one frame, its bottom held at the anchor row (the feet): [x0, y0, x1, y1] in frame px. */
@@ -90,11 +99,10 @@ function bodyBox(doc, image, sx, sy, fw, fh, footY) {
 export function drawCreature(canvas, art, id, o) {
   const opt = o || {};
   const hit = art && art.get(id);
-  const dirs = hit && hit.row.anims.idle.dirs;
-  const at = dirs && (dirs[opt.dir || PORTRAIT_DIR] || dirs.s || Object.values(dirs)[0]);
-  if (!at || !at.length) return false;
+  const at = hit && portraitFrame(hit.row, opt.dir);
+  if (!at) return false;
   const [fw, fh] = hit.row.frame;
-  const [sx, sy] = at[0];
+  const [sx, sy] = at;
   const box = bodyBox(canvas.ownerDocument, hit.image, sx, sy, fw, fh, hit.row.anchor[1]);
   if (!box) return false;
   const scale = Math.max(1, Math.floor(opt.scale || 1));

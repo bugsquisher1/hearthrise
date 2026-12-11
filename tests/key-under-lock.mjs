@@ -417,17 +417,16 @@ async function afterLock(db, sig, as, read = READ, lockText = LOCK) {
 const DB_ARMS = {
   'KL-HEARTH': async (db, M) => {
     const bad = [];
-    const [fuel] = await q(db, 'select item_id, req_lv from public.hr_hearth_named order by req_lv, item_id limit 1');
+    /* a named fuel asks no Level (1155); its old skill and the catalogue's req_lv left with it (1162) */
+    const [fuel] = await q(db, 'select item_id from public.hr_hearth_named order by item_id limit 1');
     if (!fuel) return ['harness: hr_hearth_named is empty'];
     await hero(db, M, { inv: { [fuel.item_id]: 2 } });
-    await db.query(`update public.player_skills set xp = coalesce((select min(c.xp) from public.hr_skill_curve c where c.level = $2), 0)
-                     where user_id = $1 and slot = 0 and skill_id = 'inner_flame'`, [UID, fuel.req_lv]);
     const k = crypto.randomUUID();
     const snap = async () => JSON.stringify((await q(db, `select
         (select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2)::int as fuel,
         (select count(*) from public.hearth_flames where user_id = $1)::int as flames,
         (select count(*) from public.chat_messages where from_id = $1 and channel = 'system')::int as lines,
-        (select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'inner_flame')::text as xp,
+        (select coalesce(sum(xp), 0) from public.player_skills where user_id = $1 and slot = 0)::text as xp,
         (select count(*) from public.player_ledger where user_id = $1 and intent like 'hearth\\_burn:%')::int as rows`, [UID, fuel.item_id]))[0]);
     const a = await press(db, 'select public.hr_hearth_burn(0, $1, $2::uuid) as r', [fuel.item_id, k]);
     const s1 = await snap(), o1 = JSON.parse(s1);

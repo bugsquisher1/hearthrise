@@ -7,6 +7,7 @@ import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js
 import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
+import { lowerFirst } from '../render/format.js';
 import { runRulesOf } from '../data/tower.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { runHomeWords, endWords } from '../hunt-view/summary-model.js';
@@ -89,6 +90,17 @@ export function pickOver(a, now) {
 export function whyEnded(h) {
   const w = seatEndWords(h.endReason, h.huntId, h.removedBy);
   return w === t('party.seat_home') ? endWords(h.endReason, false, null, null, null, h.huntId) : w;
+}
+
+/** ONE PARTY, ONE END LINE (Tyler's playtest 2026-12-07: a party's end was a line a hero): hero `cs`'s ended hunt `h` in a party folds with
+    every own hero's of the same party and ground into one line (widgets/alerts.js shownAlerts), "Party ended: out of stamina", in the words of
+    the seat whose own end it was (`main`), not of a seat sent home by it. Null for a hero in no party (its own line stands). Pure. */
+export function partyEndFold(cs, h) {
+  const p = partyMembershipOf(cs);
+  if (!p || !h || !h.ended) return null;
+  const sent = h.endReason === 'party_member_left' || h.endReason === 'party_member_died';
+  const why = sent && h.endWhy ? seatEndWords(h.endWhy, h.huntId) : whyEnded(h);
+  return { fold: 'partyend:' + p.id + ':' + h.huntId, foldText: t('summary.party_ended', { why: lowerFirst(why) }), main: !sent };
 }
 
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen

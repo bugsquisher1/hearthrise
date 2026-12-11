@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
+import { pressAccount } from './_bar.mjs';
 
 const args = process.argv.slice(2);
 const shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
@@ -86,10 +87,24 @@ try {
   await p.reload();
   const back = await p.page.waitForFunction(() => document.querySelectorAll('.char-tab[data-app="show"]').length === 4 || document.querySelectorAll('.char-row').length === 4, null, { timeout: 30000 }).then(() => true, () => false);
   step('RW-5 a reload brings the four heroes back', back, JSON.stringify(await p.page.evaluate(() => ({ tabs: document.querySelectorAll('.char-tab').length, rows: document.querySelectorAll('.char-row').length }))));
-  await p.page.evaluate(() => { const b = document.querySelector('.char-tool[data-app="characters"]'); if (b) b.click(); });
+  await pressAccount(p.page, 'characters').catch(() => null);
   const list = await p.page.waitForFunction(() => document.querySelectorAll('.char-row').length > 0, null, { timeout: 20000 }).then(
     () => p.page.evaluate(() => ({ rows: document.querySelectorAll('.char-row').length, empty: document.querySelectorAll('.char-row.is-empty').length })), () => null);
   step('RW-5 ...the characters screen lists four heroes and no empty slot', !!list && list.rows === 4 && list.empty === 0, JSON.stringify(list));
+  /* RW-7 (Tyler's playtest 2026-12-06: he scrolled to see his heroes): all four rows stand inside the screen with nothing to scroll, on a
+     1280x720 desktop and on the phone query's 922x423 landscape (app.css .char-list) */
+  for (const vp of [{ width: 1280, height: 720 }, { width: 922, height: 423 }]) {
+    await p.page.setViewportSize(vp);
+    await p.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await p.shot('characters-' + vp.width + 'x' + vp.height);
+    const fit = await p.page.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll('.char-row')).map((li) => Math.round(li.getBoundingClientRect().bottom));
+      const scrolls = Array.from(document.querySelectorAll('*')).filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.className);
+      const se = document.scrollingElement;
+      return { rows, vh: innerHeight, scrolls, doc: se.scrollHeight > se.clientHeight + 1 };
+    });
+    step('RW-7 four heroes fit with no scroll at ' + vp.width + 'x' + vp.height, fit.rows.length === 4 && fit.rows.every((b) => b <= fit.vh) && !fit.scrolls.length && !fit.doc, JSON.stringify(fit));
+  }
 
   // RW-6
   step('RW-6 no console error', p.errors.length === 0, JSON.stringify(p.errors.slice(0, 3)));

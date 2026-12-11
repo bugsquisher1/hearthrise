@@ -403,14 +403,14 @@ async function wordsFails(root, fill = false) {
 }
 const WORD_TREES = ['src/shell', 'src/render', 'src/session', 'src/utils', 'src/net', 'src/platform', 'src/app', 'src/social', 'src/world', 'src/hunt-view'];
 const WORD_MUTANTS = [
-  { name: 'the source lists every catalogue creature again', edits: [['src/shell/hunt-ground-facts.js', "return 'Dropped by ' + listWords(first.names) + ' at '", "return 'Dropped by ' + listWords(Object.values(MONSTERS).filter((m) => (m.drops || []).some((d) => d && d.id === item)).map((m) => m.name), 99) + ' at '"]] },
+  { name: 'the source lists every catalogue creature again', edits: [['src/shell/hunt-ground-facts.js', "return droppedByWords(first.names, groundName(first.g))", "return 'Dropped by ' + listWords(Object.values(MONSTERS).filter((m) => (m.drops || []).some((d) => d && d.id === item)).map((m) => m.name), 99) + ' at ' + groundName(first.g)"]] },
   { name: 'the tip drops the harder hunt (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return 'Only a harder hunt at ' + groundName(best.g) + ' summons the '", "return '' && ' summons the '"]] },
   { name: 'the tip says a party summons it again (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return 'Only a harder hunt at ' + groundName(best.g)", "return 'Only a party or a harder hunt at ' + groundName(best.g)"]] },
   { name: 'the source line links the hunt, not the creature it summons (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', ": best ? { kind: 'monster', id: best.id } : null;", ": best ? { kind: 'hunt', hunt: best.g.hunt } : null;"]] },
   { name: 'the House\'s short line drops the source', edits: [['src/shell/windows/house.js', "const places = short ? wherePlaces(it.id) : [];", "const places = [];"]] },
   { name: 'the House tells everyone', edits: [['src/shell/windows/house.js', "const places = short ? wherePlaces(it.id) : [];", 'const places = wherePlaces(it.id);']] },
   { name: 'a hall boss\'s prize comes from nowhere again', edits: [['src/shell/hunt-ground-facts.js', "    if (boss && ((MONSTERS[boss] || {}).drops || []).some((d) => d && d.id === item)) standing.push({ g, names: [MONSTERS[boss].name] });\n", '']] },
-  { name: 'the source names no ground', edits: [['src/shell/hunt-ground-facts.js', "' at ' + groundName(first.g) + (more.length", "(more.length"]] },
+  { name: 'the source names no ground', edits: [['src/shell/hunt-ground-facts.js', "droppedByWords(first.names, groundName(first.g)) + (more.length", "'Dropped by ' + listWords(first.names) + (more.length"]] },
   { name: 'a material with no drop on Materials: gear-only Drops again', edits: [['src/shell/hunt-ground-facts.js', "(hunt, (d) => isSpentMaterial(d.id))", "(hunt, () => false)"]] },
   { name: 'Materials lists a pure sell item', edits: [['src/shell/hunt-ground-facts.js', "(hunt, (d) => isSpentMaterial(d.id))", "(hunt, () => true)"]] },
   { name: 'the page names no bear (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return said.length ? SUMMONS + listWords(said, Infinity) + '.' : '';", "return said.length > 9 ? SUMMONS + listWords(said, Infinity) + '.' : '';"]] },

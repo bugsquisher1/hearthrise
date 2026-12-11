@@ -39,9 +39,12 @@
 //   OTW-LIT       the chain end has trade_jobs lit, and lighting it is the file's last statement
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill, 1162-1166): 1079's blocks run here at the chain end read the
+   hearth run (hr_hearth_fuel_of) and the Inner Flame row, inert machinery until its own retirement: the fixture rows are planted. */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 import { markSql, windowFrom } from './_tick-mark.mjs';
@@ -57,6 +60,16 @@ const heldOf85 = (text) => {
   if (s < 0 || a < 0 || z < 0) throw Object.assign(new Error("no THE CUT'S HELD GOODS block in " + F85), { harness: true });
   return text.slice(a, z + 'end $$;'.length);
 };
+/* THE BLOCK'S LATER CARRIERS: a forward items catalogue carries 1085's held-goods block whole (tools/gen-catalogues.mjs writes it into
+   every new catalogue file: 1164-retire-flame-skill-items-catalogue.generated.sql), so a defect planted in 1085 alone was mended at the
+   chain end by its carrier and the in-order arm read clean (lane/sig-flame, GitHub 47617974531: the hunt-bag mutant uncaught). An
+   in-order mutant plants into 1085 AND every later file that carries the block and holds each anchor once. */
+const CARRIERS = readdirSync(join(ROOT, 'supabase', 'migrations')).filter((f) => /^\d{4}-.+\.sql$/.test(f) && f > F85)
+  .filter((f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').includes("-- ── THE CUT'S HELD GOODS LEAVE")).sort();
+const carriersOf = (pairs) => CARRIERS.filter((f) => {
+  const x = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r/g, '');
+  return pairs.every(([a]) => x.split(a).length === 2);
+});
 /* An in-order arm's planted defect (--mutate only): file -> [[find, replace]], handed to its own bootReplay. */
 let PATCH = null;
 /* ...and 1085's text under that defect, for the arm's own second apply */
@@ -212,12 +225,12 @@ const ARMS = {
     /* 1059 restates these three and 1071 and 1075 restated them after it; with 1079's hr_apply in its pin a retry reaches them */
     const LATER = ['hr_work_fold', 'hr_work_state', 'hr_work_extra_ms'];
     const GONE = /(hr_bench_inputs|hr_bench_tax|hr_recipe_learn|hr_recipes_of|hr_trade_row_sync|hr_trade_lock|hr_trade_is|company_trades)/;
-    const picture = async () => js2({
-      bodies: (await db.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [[...RESTATED, ...LATER]])).rows,
-      gone: (await db.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname ~ $1 or (p.prosrc ~ $1 and p.proname <> 'hr_rpc_gate')) order by 1", [GONE.source])).rows.map((r) => r.proname),
-      rels: await t.one("select jsonb_build_array(to_regclass('public.hr_bench_tax_rates'), to_regclass('public.hr_bench_tax_fees'), to_regclass('public.company_trades'))"),
-      section: await t.one("select count(*)::int from public.hr_state_sections where key = 'bench_tax'"),
-      lit: await t.one("select enabled from public.hr_flags where key = 'trade_jobs'"),
+    const picture = async (d = db) => js2({
+      bodies: (await d.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [[...RESTATED, ...LATER]])).rows,
+      gone: (await d.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname ~ $1 or (p.prosrc ~ $1 and p.proname <> 'hr_rpc_gate')) order by 1", [GONE.source])).rows.map((r) => r.proname),
+      rels: (await d.query("select jsonb_build_array(to_regclass('public.hr_bench_tax_rates'), to_regclass('public.hr_bench_tax_fees'), to_regclass('public.company_trades')) v")).rows[0].v,
+      section: (await d.query("select count(*)::int v from public.hr_state_sections where key = 'bench_tax'")).rows[0].v,
+      lit: (await d.query("select enabled v from public.hr_flags where key = 'trade_jobs'")).rows[0].v,
     });
     const js2 = (v) => JSON.stringify(v);
     const chain = await chainFiles();
@@ -243,21 +256,40 @@ const ARMS = {
     for (const must of proofFiles) {
       if (!list.some(([name]) => name === must)) p.push('CONTROL: ' + must + ' is not among the files this arm retries (its sidecar is neither STAGED nor APPLIED, or it no longer touches what 1079 restated)');
     }
+    /* 1040 BEFORE THE BATCHED PUT (set/v0.3.5): 1183-presence-batch.sql drops hr_put_client_state__ungated, the body 1040 reads by its
+       signature, so on the full chain a retry of 1040 can only refuse. Its retry is judged where it can still land, on the chain to the
+       file before 1183 (the same bite as on v0.3.4), and on the full chain it must refuse cleanly: raise, nothing landed. */
+    const pre = await beforeTheBatch();
     const was = await picture();
+    await pre.query('begin');
+    try {
     for (const [name, src] of list) {
-      await db.query('savepoint retry');
+      const d = name === RETRY_BEFORE_BATCH ? pre : db;
+      if (d === pre) {
+        await db.query('savepoint full_chain');
+        let threw = null;
+        try { await db.exec(src); } catch (e) { threw = String(e.message).split('\n')[0]; }
+        const after = threw ? null : await picture();
+        await db.query('rollback to savepoint full_chain');
+        if (!threw) p.push(name + ' retried alone on the full chain landed (want a refusal: 1183 drops the body it reads)' + (after !== was ? ', and moved something' : ''));
+        else t.note(name + ': full chain refused (' + threw.slice(0, 120) + ')');
+      }
+      const before = d === db ? was : await picture(d);
+      await d.query('savepoint retry');
       let refused = null;
-      try { await db.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
-      if (refused) { await db.query('rollback to savepoint retry'); t.note(name + ': refused (' + refused.slice(0, 120) + ')'); continue; }
-      const is = await picture();
-      await db.query('rollback to savepoint retry');
-      t.note(name + ': applied alone');
-      if (is !== was) {
-        const a = JSON.parse(was), b = JSON.parse(is);
+      try { await d.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
+      const at = d === pre ? ' (before 1183)' : '';
+      if (refused) { await d.query('rollback to savepoint retry'); t.note(name + at + ': refused (' + refused.slice(0, 120) + ')'); continue; }
+      const is = await picture(d);
+      await d.query('rollback to savepoint retry');
+      t.note(name + at + ': applied alone');
+      if (is !== before) {
+        const a = JSON.parse(before), b = JSON.parse(is);
         const moved = b.bodies.filter((x) => !a.bodies.some((y) => js2(y) === js2(x))).map((x) => x.s);
-        p.push(name + ' retried alone after 1079 is neither refused nor harmless: moved ' + js(moved) + ', names what left ' + js(b.gone.filter((x) => !a.gone.includes(x))) + ', sections ' + b.section + ', lit ' + b.lit);
+        p.push(name + at + ' retried alone after 1079 is neither refused nor harmless: moved ' + js(moved) + ', names what left ' + js(b.gone.filter((x) => !a.gone.includes(x))) + ', sections ' + b.section + ', lit ' + b.lit);
       }
     }
+    } finally { await pre.query('rollback'); }
     return p;
   },
 
@@ -542,6 +574,14 @@ const SELF = [
   ['(c) a client may call the gold kind', 'revoke all on function public.hr_gold_kind(text, text, uuid) from public, anon, authenticated, service_role;', 'grant execute on function public.hr_gold_kind(text, text, uuid) to authenticated;', /VERIFY\(c\): a privileged body/],
 ];
 
+/* The chain to the file before 1183-presence-batch.sql, replayed once and kept (OTW-RETRY's 1040, each retry rolled back). */
+const RETRY_BEFORE_BATCH = '1040-rested-bank-cut.sql', BATCH = '1183-presence-batch.sql';
+let PRE_BATCH = null;
+async function beforeTheBatch() {
+  if (!PRE_BATCH) { const order = (await chainFiles()).map(([name]) => name); PRE_BATCH = (await bootReplay({ upTo: order[order.indexOf(BATCH) - 1] })).db; }
+  return PRE_BATCH;
+}
+
 /* The chain to the file before the cut, replayed once and kept (OTW-DARK's first applies, each rolled back). */
 let PRE = null;
 async function beforeTheCut() {
@@ -567,6 +607,7 @@ async function play(db, name, text, files = null) {
 async function main() {
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('one-town-work-cut: HARNESS ' + String(e.message).split('\n')[0]); process.exit(2); }
+  await plantFuelRuns(db);
   try {
     if (!process.argv.includes('--mutate')) {
       let red = 0;
@@ -590,7 +631,7 @@ async function main() {
       } else if (m.patch) {
         const pairs = Array.isArray(m.patch[1]) ? m.patch.slice(1) : [[m.patch[1], m.patch[2]]];
         if (m.patch[0] === F85 && pairs.some(([a]) => TEXT85.split(a).length !== 2)) { bad++; console.log('✗ anchor not found once in ' + F85 + ': ' + m.name); continue; }
-        PATCH = new Map([[m.patch[0], pairs]]);
+        PATCH = new Map([[m.patch[0], pairs], ...(m.patch[0] === F85 ? carriersOf(pairs).map((f) => [f, pairs]) : [])]);
         PATCHED85 = m.patch[0] === F85 ? pairs.reduce((x, [a, b]) => x.replace(a, () => b), TEXT85) : null;
         try { after = await play(db, m.arm, TEXT); } finally { PATCH = null; PATCHED85 = null; }
       } else if (m.file) {

@@ -25,8 +25,14 @@
 //   fadeMs   a line that only says what happened leaves by itself after this long (the panel 2026-10-31: Tamsin's
 //            payment was still over the hunt an hour later); one that asks for an answer has none. Faded,
 //            closed or lost to a reload, a line of any kind has been told and never comes back (src/shell/alerts.js)
+//   replaces a hero's next line of this kind takes the place of its last one (the talent line, src/shell/alerts.js fire)
 // ════════════════════════════════════════════════════════════════════════
 
+/** One kind's row: the five fields every kind has, and the optional ones above only where a kind has them.
+ * @typedef {Readonly<{id: string, label: string, glyph: string, action: string, button: string,
+ *   decline?: string, share?: string, merge?: string, fadeMs?: number, replaces?: boolean}>} AlertKind */
+
+/** @type {readonly AlertKind[]} */
 export const ALERT_KINDS = Object.freeze([
   /* share: a second button that makes the find's card (src/shell/share-card.js), a PNG the player copies or saves. */
   Object.freeze({ id: 'rare', label: 'Rare drops', glyph: 'uiGem', action: 'bag', button: 'Open your inventory', share: 'Share' }),
@@ -45,7 +51,10 @@ export const ALERT_KINDS = Object.freeze([
   /* A friend's stamina running low, and the leader about to take the party somewhere above this hero's level. */
   Object.freeze({ id: 'partywarn', label: 'Party warnings', glyph: 'uiWarn', action: 'party', button: 'Open your party', fadeMs: 120000 }),
   /* Tamsin paid a tally (2026-12-23-tally-tasks.sql): her gold and her pick, once per payment the server made. */
-  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
+  /* ...ONE LINE FOR THE PARTY (Tyler 2026-12-07: four heroes paid for the Rat King and nothing told him): its lines stand as one, the gold summed */
+  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open your inventory', fadeMs: 60000, merge: 'tally.paid_heroes' }),
+  /* Another hero of this party took a tally task (1177-tally-party.sql tally_party.asks): Take / No thanks, this hero's one answer. It waits. */
+  Object.freeze({ id: 'tallyask', label: 'Party tally offers', glyph: 'navBounty', action: 'tallytake', button: 'Take', decline: 'No thanks', merge: 'tally.ask_heroes' }),
   /* The Weighhouse (market design 2026-10-24): a sale, or goods back in Storage, batched per minute (src/shell/market-watch.js). */
   Object.freeze({ id: 'market', label: 'Weighhouse sales', glyph: 'navMarket', action: 'market', button: 'Open the market', fadeMs: 30000 }),
   /* A private message or a friend request came in (src/shell/social-watch.js). A request waits for its answer. */
@@ -61,6 +70,10 @@ export const ALERT_KINDS = Object.freeze([
   /* A level-up unlocked a spell for the weapon worn (src/shell/spell-news.js, Tyler 2026-11-16: "just dont overwhelm the screen
      with it"): Add to bar puts it in the first empty slot, or opens Hunt prep when the bar is full. It fades unanswered. */
   Object.freeze({ id: 'spell', label: 'New spells', glyph: 'uiSpark', action: 'addspell', button: 'Add to bar', fadeMs: 30000 }),
+  /* "Spend as suggested" placed points at a level-up (src/shell/talent-news.js; fast-forward playtest 2026-12-06: it spent with no word). ONE LINE
+     FOR THE PARTY (02-architecture.md 8b.4: a party Level stacked four toasts, and a hero's next Level a second one): its lines stand as one,
+     and a hero's next Level REPLACES its last line (`replaces`; re-read 2026-12-11: the Level 5 line stood at Level 10) */
+  Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'Open Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes', replaces: true }),
   /* A bench run watched in town finished on its own (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word). */
   Object.freeze({ id: 'work', label: 'Town work done', glyph: 'uiHourglass', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */

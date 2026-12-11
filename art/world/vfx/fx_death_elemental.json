@@ -1,0 +1,31 @@
+{
+  "id": "fx_death_elemental",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_death_elemental.png",
+  "frame": [
+    17,
+    23
+  ],
+  "anchor_px": [
+    8,
+    11
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "An Elemental death: a mithril ring and shards scattering. PixelLab vfx_workbench (free). Source art/world-src/gen-2026-12-09/vfx/hr-death-elemental, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

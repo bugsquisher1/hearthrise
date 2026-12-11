@@ -3,7 +3,9 @@
 // the guards plant (a copy of a shipped ground under new ids: the same content through the pack path).
 //
 // src/data/grounds/index.js is WRITTEN, never hand-merged: one import and one row a pack, in id order, from the folders that
-// hold a pack.js. writeIndex(root) is idempotent; indexText(ids) is the whole file.
+// hold a pack.js. writeIndex(root) is idempotent; indexText(ids) is the whole file. src/data/grounds/maps.js, the client's
+// index of every pack's map row (mapsText(ids)), is written with it: a pack carries its map's grid alone (./<id>/grid.js),
+// because a pack ships on the edge, and its map row (./<id>/map.js) reaches the renderer only through that file.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -34,21 +36,39 @@ export function indexText(ids, query) {
     + ']);\n';
 }
 
-/** Write the index from the folders. Answers whether it changed. `only` (ids) writes those packs alone (the whole-view hook). */
-export function writeIndex(root = ROOT, only = null) {
-  const ids = only || packIds(root);
-  const file = join(GROUNDS_DIR(root), 'index.js');
-  const next = indexText(ids, sourceStamp(root));
-  const was = existsSync(file) ? readFileSync(file, 'utf8') : '';
-  if (was === next) return false;
-  writeFileSync(file, next);
-  return true;
+/** src/data/grounds/maps.js for these pack ids: the client's index of their map rows, keyed by pack id. */
+export function mapsText(ids, query) {
+  const head = readFileSync(join(GROUNDS_DIR(), 'maps.js'), 'utf8').split('/* map imports (tools/pack.mjs index) */')[0];
+  return head + '/* map imports (tools/pack.mjs index) */\n'
+    + ids.map((id) => `import map_${id} from './${id}/map.js${query}';\n`).join('')
+    + '\nexport const PACK_MAPS = Object.freeze({\n  /* map rows (tools/pack.mjs index) */\n'
+    + ids.map((id) => `  ${id}: map_${id},\n`).join('')
+    + '});\n';
 }
 
-/** A pack's source: pack.js (the rows) and map.js (the map row), as data literals. */
+/** Write the index and the client's map index from the folders. Answers whether either changed. `only` (ids) writes those packs alone. */
+export function writeIndex(root = ROOT, only = null) {
+  const ids = only || packIds(root);
+  let moved = false;
+  for (const [f, next] of [['index.js', indexText(ids, sourceStamp(root))], ['maps.js', mapsText(ids, sourceStamp(root))]]) {
+    const file = join(GROUNDS_DIR(root), f);
+    if ((existsSync(file) ? readFileSync(file, 'utf8') : '') === next) continue;
+    writeFileSync(file, next);
+    moved = true;
+  }
+  return moved;
+}
+
+/* the fields of a map row the engine walks: a pack's grid.js holds them alone, its map.js takes them from it (blocks: what its props
+   block, tools/grid-blocks.mjs; a map with no prop carries none) */
+const GRID_KEYS = Object.freeze(['id', 'legend', 'rows', 'blocks']);
+
+/** A pack's source: pack.js (the rows), grid.js (the map's grid, which the pack carries) and map.js (the map row), as data literals. */
 export function packSources(pack, query) {
   const { map, ...rest } = pack;
   const lit = (o) => JSON.stringify(o, null, 1).replace(/\n\s*/g, ' ');
+  const grid = Object.fromEntries(GRID_KEYS.filter((k) => map[k] !== undefined).map((k) => [k, map[k]]));
+  const row = '{ ' + Object.entries(map).map(([k, v]) => JSON.stringify(k) + ': ' + (GRID_KEYS.includes(k) ? 'grid.' + k : lit(v))).join(', ') + ' }';
   const head = (what) => `// src/data/grounds/${pack.id}/${what} — written by tools/pack.mjs (lane/b-ground-pack). Shape: src/data/grounds/shape.js.\n`;
   /* a monster row in the house style (monsters.js): one row a block, its stat line on its own, so tools/pack.mjs propose --write
      (gen-ground-stats writeRows) finds and moves it like any other */
@@ -64,8 +84,9 @@ export function packSources(pack, query) {
   };
   const field = ([k, v]) => (k === 'monsters' ? '  monsters: {\n' + Object.entries(v).map(([id, m]) => monster(id, m)).join('') + '  },\n' : `  ${k}: ${lit(v)},\n`);
   return {
-    'map.js': head('map.js') + `export default Object.freeze(${lit(map)});\n`,
-    'pack.js': head('pack.js') + `import { definePack } from '../shape.js${query}';\nimport map from './map.js${query}';\n\n`
+    'grid.js': head('grid.js') + `export default Object.freeze(${lit(grid)});\n`,
+    'map.js': head('map.js') + `import grid from './grid.js${query}';\nexport default Object.freeze(${row});\n`,
+    'pack.js': head('pack.js') + `import { definePack } from '../shape.js${query}';\nimport map from './grid.js${query}';\n\n`
       + 'export default definePack({\n' + Object.entries(rest).map(field).join('') + '  map,\n});\n',
   };
 }

@@ -104,7 +104,8 @@ const USER = '00000000-0000-4000-b000-9e9e9e9e9e9e';
 let problems = [];
 const ok = (cond, msg) => { if (!cond) problems.push(msg); };
 const near = (a, b) => Math.abs(a - b) < 1e-9;
-/* The Hearth's fuel run the rate arms price (src/data/recipes.js inner_flame's bones row: 400 ms authored). */
+/* The Hearth's fuel run the rate arms price: the last bones row the game held (tests/_fuel-runs.mjs: 400 ms authored). The fuel runs
+   retired with the old Inner Flame skill (2026-12-05); the inert machinery is still the one that spends a rate perk. */
 const BONES = { id: 'fuel_bones', input: 'bones', output: null, xp: 40, req: 1, ms: 400 };
 
 async function boot(patch) {
@@ -480,12 +481,14 @@ async function run(patch) {
        12 h Hearth night. Rung 4 must out-fuel rung 1, and rung 1 must out-fuel
        none, or the perk state reaches the bonus function and the engine drops it. */
     {
-      const { FUEL_RUNS } = await import('../supabase/functions/hr-accrue/catalogue.js');
+      /* the edge's own index is empty since the fuel runs retired (tests/retired-flame-skill.mjs): the inert machinery is
+         driven on the fixture's last bones row */
+      const { FIXTURE_FUEL_RUNS } = await import('./_fuel-runs.mjs');
       const a = {
-        ...base, activeKind: 'artisan', activeId: 'fuel_bones', recipes: FUEL_RUNS,
+        ...base, activeKind: 'artisan', activeId: 'fuel_bones', recipes: FIXTURE_FUEL_RUNS,
         skills: { ...base.skills, inner_flame: xpForLevel(99) }, inventory: { bones: 1e6 },
       };
-      ok(!!FUEL_RUNS.fuel_bones, 'P9-S: no fuel_bones run, the Hearth night has no anchor');
+      ok(!!FIXTURE_FUEL_RUNS.fuel_bones, 'P9-S: no fuel_bones run, the Hearth night has no anchor');
       const sumXp = (x) => Object.values((x.delta && x.delta.xp) || {}).reduce((p, q) => p + q, 0);
       const shrine = (n) => computeAccrual({ ...a, perks: { ok: true, rooms: { shrine: n }, propertyTier: 0 } });
       const s0 = computeAccrual({ ...a, perks: null }), s1 = shrine(1), s4 = shrine(4);

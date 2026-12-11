@@ -7,9 +7,9 @@
 //   node tools/build-site.mjs --left-out    what stays behind under assets/, by folder (--all: every file)
 //   node tools/build-site.mjs --selftest    planted holes must go RED by their own rule, the real set GREEN
 //   --deliver bundle|minify|plain           how the modules are served (default bundle; see THE DELIVERY below)
-//   node tools/build-site.mjs --boot-path [--list]          what a player loads to the sign-in screen and to the first town
-//   node tools/build-site.mjs --boot-path-raise "<why>"     raise a stage's ceiling to today's measure, with the reason
-//   node tools/build-site.mjs --boot-path-write             lower the ceilings to today's measure (never raises)
+//   node tools/build-site.mjs --boot-path [--list]          what a player loads to the sign-in screen and to the first town, and its ceilings
+//   node tools/build-site.mjs --boot-path-raise "<why>"     raise what is over its ceiling to today's measure (+ BOOT_ROOM), with the reason
+//   node tools/build-site.mjs --boot-path-write             lower what is under it to today's measure (+ BOOT_ROOM); never raises
 //
 // WHY (2026-11-10). GitHub Pages published the whole repository from main: 472 MB, then 253 MB once art/review left
 // it. v0.2.114's deploy ran past GitHub's 10-minute limit four times, so a release whose server half was live sat
@@ -42,15 +42,41 @@
 //   SITE-10 THE BOOT PATH: the modules and the gzip bytes a player loads to the sign-in screen (play.html's scripts,
 //           stylesheets and preloads, and every module their static imports reach) and to the first town (that, plus the
 //           list boot.js preloads, src/app/game-modules.js, and its static graph) stay under their ceilings in
-//           tests/boot-path.baseline.json (346 modules on 10-31 became 616 by 11-19 and nothing watched). A ceiling goes up
+//           tests/boot-path.baseline.jsonl (346 modules on 10-31 became 616 by 11-19 and nothing watched). A ceiling goes up
 //           only with --boot-path-raise "<what grew and why>"; a cut of more than BOOT_SLACK is red until
 //           --boot-path-write locks it in. Only the default delivery is judged. Images and fonts (loaded on use) are not counted.
+//           Two lanes' raises merge without a conflict: THE MERGE RULE below.
 //   SITE-11 THE DELIVERY IS FAITHFUL: no module minifies differently at the publish target than at esnext (syntax the target
 //           would lower or drop); every minified module keeps every relative specifier it had; every `new URL('….js',
 //           import.meta.url)` load in the source is a bundle entry or a listed runtime file (RUNTIME_MODULES / RUNTIME_FILES),
 //           and every row there is still loaded so; every import of the served graph resolves to a served file; every stylesheet
 //           is served minified (no comment, no line break) with its source's rules, every one in the source's order (site-delivery
 //           cssRules: a rule dropped, merged or moved, a selector or a condition rewritten, a declaration lost is red).
+//
+// THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
+// ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
+// of a growing lane (five or more in the week to 12-10), each resolved by re-running the raise on the merged tree, because neither
+// side's number fit the merged tree. Now each line of tests/boot-path.baseline.jsonl is ONE MOVE,
+// {"id","on","move":{"<stage>":{"<dimension>":<signed change>}},"why"}, and a stage's ceiling on a dimension is the SUM of every
+// line's move on it. Code that grows on two branches adds up when they merge, and so do their lines:
+//   1. The tool only APPENDS a line (a fresh 8-hex id). A line is never edited, reordered or folded into another: .gitattributes
+//      merges this file with merge=union, which keeps both sides' new lines, and under union an edit beside the tail keeps BOTH
+//      versions of the line. One id seen twice counts once when the lines are the same text (a cherry-picked raise) and is red
+//      when they differ (a hand edit); a line the tool would not write is red.
+//   2. A raise moves only the dimensions OVER their ceiling: a lane claims its own growth and never locks in a cut already on its
+//      base, which a lane beside it could lock in again (twice the cut, red on the merge). A write lowers every dimension UNDER it.
+//   3. Both land at the measure plus BOOT_ROOM (64 bytes gzip, none on the counts). Two lanes' code merged does not compress to
+//      exactly the sum of their growths: three real merges of 12-09 and 12-10 (a68267d21d, e067adfe25, 385134b9c6; both stages)
+//      came out -7 to +4 bytes off their sum (a chunk both edited, the hashed chunk names its importers carry). The room is that
+//      error's margin, and the only growth a lane makes after a raise without one; it sits far inside BOOT_SLACK, the room a cut
+//      already leaves. The check is unchanged: a byte over the ceiling is red, and 1 KB of growth no lane raised for is red on the
+//      merged tree (tests/boot-path-merge.mjs proves both through a real git merge).
+//   4. What can still need the tool on a merged tree, as a red and never a conflict: two lanes that both moved a dimension over a
+//      base sitting under its ceiling by more than their rooms (a cut nobody locked in, which each lane's line spends again: two
+//      raises over 2 x BOOT_ROOM of gzip, or two writes over a module or file of headroom), and two lanes that each added a round
+//      of requests the merge shares (rounds take the larger, lines add). Run --boot-path-raise or --boot-path-write on the merge;
+//      it appends one more line.
+//   A lane branched before 12-10 that raised the old .json: take the set's deletion of it and run --boot-path-raise on the merge.
 //
 // No dotfile is published: a workflow deploy runs no Jekyll, so .nojekyll is not needed there (it stays in the
 // repository for a rollback to the branch source), and actions/upload-pages-artifact leaves dotfiles out.
@@ -68,6 +94,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { randomBytes } from 'node:crypto';
 import { join, dirname, posix, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -97,6 +124,7 @@ export const PUBLISH = Object.freeze([
   'assets/icons-bundle/pixel/supplies/*.png',                // one icon per basic supply
   'assets/icons-bundle/pixel/heads/*.png',                   // one 32 px head per creature
   'assets/icons-bundle/pixel/factions/*.png',                // each side's mark and each piece standing buys
+  'assets/icons-bundle/pixel/titles/*.png',                  // one badge per title, on the Titles tab
   'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',          // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
   'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md',    // read by the sign-in screens
 ]);
@@ -298,10 +326,14 @@ function stampProblems(site, all, floors = true) {
 
 // ── THE BOOT PATH (SITE-10) ──────────────────────────────────────────────
 export const BOOT_PAGE = 'play.html';
-export const BOOT_BASELINE = join(ROOT, 'tests', 'boot-path.baseline.json');
+const CEILINGS_FILE = 'tests/boot-path.baseline.jsonl';
+export const BOOT_BASELINE = join(ROOT, 'tests', 'boot-path.baseline.jsonl');
 export const BOOT_STAGES = Object.freeze(['sign-in', 'town']);
 /* A cut bigger than this is red until --boot-path-write locks it in, so the ceiling follows every real cut down. */
 export const BOOT_SLACK = Object.freeze({ modules: 2, gzipBytes: 4096, files: 2, rounds: 0 });
+/* What a raise or a write leaves above the measure (THE MERGE RULE 3): the margin for two lanes' code compressing a few bytes
+   off the sum of its halves once merged. Counts merge exactly, so they get none. */
+export const BOOT_ROOM = Object.freeze({ modules: 0, gzipBytes: 64, files: 0, rounds: 0 });
 const MIN_WHY = 20;
 /* Non-vacuity: a reader that found no page tag or no import measures nothing. */
 const BOOT_FLOORS = Object.freeze({ 'sign-in': 4, town: 5 });
@@ -385,36 +417,84 @@ export function bootPath(site, graph) {
   return { 'sign-in': measure(signIn), town: measure(town) };
 }
 
-/** The ceiling rows' last row per stage, or null when the stage was never pinned. */
-const ceilingOf = (rows) => (Array.isArray(rows) && rows.length ? rows[rows.length - 1] : null);
 /* WHAT A CEILING HOLDS: the modules and gzip bytes since 2026-11-19; the files a stage asks for (its requests for code and style) and the
-   rounds it waits through (THE WATERFALL) since QA pass 14. A dimension's ceiling is the last row that carries it. */
+   rounds it waits through (THE WATERFALL) since QA pass 14. A dimension's ceiling is the sum of the lines' moves on it (THE MERGE RULE). */
 const DIMS = Object.freeze([
   { key: 'modules', say: (n) => n + ' modules' },
   { key: 'gzipBytes', say: (n) => kb(n) + ' KB gzip' },
   { key: 'files', say: (n) => n + ' files' },
   { key: 'rounds', say: (n) => n + ' rounds of requests' },
 ]);
-const ceilingFor = (rows, key) => (Array.isArray(rows) ? rows.slice().reverse().find((r) => Number.isFinite(r[key])) : null) || null;
+const MOVE_ID = /^[0-9a-f]{8}$/, MOVE_DAY = /^\d{4}-\d{2}-\d{2}$/, MOVE_KEYS = 'id,move,on,why';
 
-/** SITE-10 against a baseline ({ ceilings: { stage: [{ modules, gzipBytes, files, rounds, on, why }] } }). */
-export function bootPathProblems(measured, baseline) {
-  const out = [], ceilings = (baseline && baseline.ceilings) || {};
+/** Why a parsed line is not one the tool writes, or '' when it is. */
+function moveShape(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e) || Object.keys(e).sort().join() !== MOVE_KEYS) return 'its keys are not ' + MOVE_KEYS;
+  if (!MOVE_ID.test(e.id)) return 'its id is not 8 hex digits';
+  if (!MOVE_DAY.test(e.on)) return 'its day is not YYYY-MM-DD';
+  if (typeof e.why !== 'string') return 'its reason is not text';
+  const stages = e.move && typeof e.move === 'object' && !Array.isArray(e.move) ? Object.entries(e.move) : [];
+  if (!stages.length) return 'it moves no stage';
+  for (const [stage, dims] of stages) {
+    if (!BOOT_STAGES.includes(stage)) return 'it moves a stage there is none of: ' + stage;
+    const pairs = dims && typeof dims === 'object' && !Array.isArray(dims) ? Object.entries(dims) : [];
+    if (!pairs.length) return 'it moves nothing on the ' + stage + ' stage';
+    for (const [k, n] of pairs) {
+      if (!DIMS.some((d) => d.key === k)) return 'it moves a dimension there is none of: ' + k;
+      if (!Number.isInteger(n) || n === 0) return 'its ' + stage + ' ' + k + ' move is not a whole number other than 0';
+    }
+  }
+  return '';
+}
+
+/**
+ * The ceilings file's lines: { id, on, move, why, line, text } each, or { line, bad } for one the tool would not write.
+ * Blank lines and '#' lines are notes. One id twice counts once when both lines are the same text (THE MERGE RULE 1).
+ */
+export function readMoves(text) {
+  const out = [], seen = new Map();
+  String(text).split('\n').forEach((raw, i) => {
+    const t = raw.trim(), line = i + 1;
+    if (!t || t.startsWith('#')) return;
+    let e;
+    try { e = JSON.parse(t); } catch { out.push({ line, bad: 'it is not JSON' }); return; }
+    const bad = moveShape(e);
+    if (bad) { out.push({ line, bad }); return; }
+    const was = seen.get(e.id);
+    if (was) { if (was.text !== t) out.push({ line, bad: 'its id ' + e.id + ' is line ' + was.line + '\'s, with another move or reason' }); return; }
+    const move = { id: e.id, on: e.on, move: e.move, why: e.why, line, text: t };
+    seen.set(e.id, move);
+    out.push(move);
+  });
+  return out;
+}
+
+/** Each stage's ceilings: { modules, gzipBytes, files, rounds }, each the sum of the lines' moves on it, absent when no line moved it. */
+export function ceilingsOf(moves) {
+  const out = Object.fromEntries(BOOT_STAGES.map((s) => [s, {}]));
+  for (const e of moves || []) if (!e.bad) for (const [s, dims] of Object.entries(e.move)) for (const [k, n] of Object.entries(dims)) out[s][k] = (out[s][k] || 0) + n;
+  return out;
+}
+const raises = (e) => !e.bad && Object.values(e.move).some((dims) => Object.values(dims).some((n) => n > 0));
+
+/** SITE-10 against the ceilings file's lines (readMoves). */
+export function bootPathProblems(measured, moves) {
+  const out = [], list = Array.isArray(moves) ? moves : [], ceilings = ceilingsOf(list);
+  for (const e of list) {
+    if (e.bad) out.push('SITE-10 ' + CEILINGS_FILE + ' line ' + e.line + ' is not a line the tool writes (' + e.bad + '): move a ceiling only with node tools/build-site.mjs --boot-path-raise "<why>" or --boot-path-write.');
+    else if (raises(e) && String(e.why).trim().length < MIN_WHY) out.push('SITE-10 ' + CEILINGS_FILE + ' line ' + e.line + ' raises a ceiling with no reason (at least ' + MIN_WHY + ' characters): raise only with --boot-path-raise "<what grew and why>".');
+  }
   for (const stage of BOOT_STAGES) {
-    const m = measured[stage], rows = ceilings[stage], top = ceilingOf(rows);
+    const m = measured[stage], c = ceilings[stage];
     if (m.modules < BOOT_FLOORS[stage]) out.push('SITE-8 SITE-10 found ' + m.modules + ' modules to the ' + stage + ' stage, under its floor of ' + BOOT_FLOORS[stage] + ': its reader is not reading.');
     if (!(m.rounds >= 2)) out.push('SITE-8 SITE-10 read ' + m.rounds + ' rounds of requests to the ' + stage + ' stage: its waterfall reader is not reading (the page itself is round 1).');
-    if (!top) { out.push('SITE-10 the ' + stage + ' stage has no ceiling: node tools/build-site.mjs --boot-path-raise "<why>" pins it.'); continue; }
-    (rows || []).forEach((r, i) => {
-      const raise = i === 0 || DIMS.some((d) => { const was = ceilingFor(rows.slice(0, i), d.key); return !!was && Number.isFinite(r[d.key]) && r[d.key] > was[d.key]; });
-      if (raise && String(r.why || '').trim().length < MIN_WHY) out.push('SITE-10 the ' + stage + ' ceiling\'s row ' + (i + 1) + ' raises it with no reason (at least ' + MIN_WHY + ' characters): raise only with --boot-path-raise "<what grew and why>".');
-    });
+    if (!Object.keys(c).length) { out.push('SITE-10 the ' + stage + ' stage has no ceiling: node tools/build-site.mjs --boot-path-raise "<why>" pins it.'); continue; }
     const over = [], cut = [];
     for (const d of DIMS) {
-      const c = ceilingFor(rows, d.key);
-      if (!c) { out.push('SITE-10 the ' + stage + ' stage has no ceiling on its ' + d.key + ': node tools/build-site.mjs --boot-path-write pins it at today\'s measure.'); continue; }
-      if (m[d.key] > c[d.key]) over.push(d.say(m[d.key]) + ' (ceiling ' + d.say(c[d.key]) + ')');
-      if (c[d.key] - m[d.key] > BOOT_SLACK[d.key]) cut.push(d.say(c[d.key] - m[d.key]));
+      const at = c[d.key];
+      if (!Number.isFinite(at)) { out.push('SITE-10 the ' + stage + ' stage has no ceiling on its ' + d.key + ': node tools/build-site.mjs --boot-path-write pins it at today\'s measure.'); continue; }
+      if (m[d.key] > at) over.push(d.say(m[d.key]) + ' (ceiling ' + d.say(at) + ')');
+      if (at - m[d.key] > BOOT_SLACK[d.key]) cut.push(d.say(at - m[d.key]));
     }
     if (over.length) out.push('SITE-10 a player now loads ' + over.join(' and ') + ' to the ' + stage + ' stage. Keep it off the boot path (an import() on need; a file the page asks for in a tag, never behind a blocking script), or raise with node tools/build-site.mjs --boot-path-raise "<what grew and why>".');
     if (cut.length) out.push('SITE-10 the ' + stage + ' stage is ' + cut.join(' and ') + ' under its ceiling: lock the cut in with node tools/build-site.mjs --boot-path-write.');
@@ -475,9 +555,9 @@ const sizes = (out) => new Map(walk(out, null).filter((f) => f !== MARKER).map((
 
 /**
  * The site into `out`: the plan copied and stamped and checked (SITE-1..9), then delivered (`deliver`: tools/lib/site-delivery.mjs)
- * and checked as served (SITE-10 against `baseline` when the delivery is the default one, SITE-11).
+ * and checked as served (SITE-10 against the ceilings file's `moves` when the delivery is the default one, SITE-11).
  */
-async function build(out, deliver = DELIVERIES[0], baseline = readBaseline()) {
+async function build(out, deliver = DELIVERIES[0], moves = readMoves(readCeilings())) {
   const plan = publishSet(), { version } = readBuild(ROOT);
   prepare(out);
   const want = new Map();
@@ -531,7 +611,7 @@ async function build(out, deliver = DELIVERIES[0], baseline = readBaseline()) {
     const newUrl = got.needs.filter((n) => n.rule === 'SITE-2' && n.via === 'new URL').map((n) => n.path);
     got.problems.push(...deliveryProblems({ minified, newUrl, missing, bundled: !!bundled, sheets }));
     if (esbuild) got.problems.push(...stampProblems(site, Array.from(files.keys()), false));   // the served stamps; the floors read the site as written
-    if (deliver === DELIVERIES[0]) got.problems.push(...bootPathProblems(boot, baseline));
+    if (deliver === DELIVERIES[0]) got.problems.push(...bootPathProblems(boot, moves));
   }
   return { ...got, files, boot, deliver, bytes: Array.from(files.values()).reduce((a, b) => a + b, 0) };
 }
@@ -539,41 +619,61 @@ async function build(out, deliver = DELIVERIES[0], baseline = readBaseline()) {
 /** esbuild when it is installed, else null (a --deliver plain build reads its graph only when it can). */
 function loadEsbuildOrNull() { try { return loadEsbuild(ROOT); } catch { return null; } }
 
-/** tests/boot-path.baseline.json, or an empty one. */
-function readBaseline(file = BOOT_BASELINE) { return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { ceilings: {} }; }
+/** tests/boot-path.baseline.jsonl as text, or '' when there is none. */
+function readCeilings(file = BOOT_BASELINE) { return existsSync(file) ? readFileSync(file, 'utf8') : ''; }
 
 /**
- * --boot-path-raise / --boot-path-write: a new ceiling row per stage from today's measure. A raise needs a reason and
- * moves only a stage that is over (or unpinned); a write only lowers.
+ * --boot-path-raise / --boot-path-write as one pure step: the move today's measure asks of `moves`, { stage: { dimension: change } },
+ * or null when nothing moves. A raise moves each dimension over its ceiling (or never pinned), a write each one under it (or never
+ * pinned) on a stage already pinned (THE MERGE RULE 2); either lands at the measure plus `room` (THE MERGE RULE 3).
  */
-function moveCeilings(measured, how, why) {
-  const base = readBaseline(), today = new Date().toISOString().slice(0, 10), moved = [];
-  base.ceilings = base.ceilings || {};
+export function nextMove(moves, measured, how, room = BOOT_ROOM) {
+  const ceilings = ceilingsOf(moves), move = {};
   for (const stage of BOOT_STAGES) {
-    const m = measured[stage], rows = base.ceilings[stage] || (base.ceilings[stage] = []), top = ceilingOf(rows);
-    const at = (d) => ceilingFor(rows, d.key);
-    if (how === 'raise' && (!top || DIMS.some((d) => !at(d) || m[d.key] > at(d)[d.key]))) {
-      rows.push({ ...Object.fromEntries(DIMS.map((d) => [d.key, m[d.key]])), on: today, why });
-      moved.push(stage);
-    } else if (how === 'write' && top && DIMS.some((d) => !at(d) || m[d.key] < at(d)[d.key])) {
-      /* lower what was cut; a dimension never pinned (files and rounds before QA pass 14) is pinned at today's measure */
-      const pinned = DIMS.filter((d) => !at(d)).map((d) => d.key);
-      rows.push({ ...Object.fromEntries(DIMS.map((d) => [d.key, at(d) ? Math.min(m[d.key], at(d)[d.key]) : m[d.key]])), on: today,
-        why: why || (pinned.length ? 'the ' + pinned.join(' and ') + ' ceilings pinned at the measure' : 'a cut locked in') });
-      moved.push(stage);
+    const m = measured[stage], c = ceilings[stage], pinned = Object.keys(c).length > 0, dims = {};
+    for (const { key } of DIMS) {
+      const at = c[key], to = m[key] + (room[key] || 0), never = !Number.isFinite(at);
+      const goes = how === 'raise' ? never || m[key] > at : how === 'write' && pinned && (never || to < at);
+      if (goes && to !== (at || 0)) dims[key] = to - (at || 0);
     }
+    if (Object.keys(dims).length) move[stage] = dims;
   }
-  base.$comment = BASELINE_COMMENT;
-  writeFileSync(BOOT_BASELINE, JSON.stringify({ $comment: base.$comment, deliver: DELIVERIES[0], ceilings: base.ceilings }, null, 2) + '\n');
-  return moved;
+  return Object.keys(move).length ? move : null;
 }
-const BASELINE_COMMENT = Object.freeze([
-  'The boot path\'s ceilings (tools/build-site.mjs SITE-10, architecture audit 2026-11-19 item 3): the modules and the gzip bytes a player loads',
-  'to the sign-in screen and to the first town, as the default delivery serves them. The ceiling is each stage\'s LAST row.',
-  'It goes up only through node tools/build-site.mjs --boot-path-raise "<why>", which appends a row with its reason; --boot-path-write appends',
-  'a lower row after a cut (a cut of more than BOOT_SLACK is red until it is locked in). Written by the tool, never by hand. Two lanes that both',
-  'moved a ceiling conflict here: take either side and run the tool again.',
+
+/** One line of the ceilings file, as the tool writes it. */
+const moveLine = ({ id, on, move, why }) => JSON.stringify({ id, on, move, why });
+
+/** A write's own reason: what it pinned for the first time, else the cut it locks in. */
+const writeWhy = (move, ceilings) => {
+  const said = Object.entries(move).map(([s, dims]) => s + ' ' + Object.entries(dims).map(([k, n]) =>
+    Number.isFinite(ceilings[s][k]) ? k + ' ' + n : k + ' pinned at the measure').join(', '));
+  return 'a cut locked in by --boot-path-write: ' + said.join('; ');
+};
+
+/** The notes the tool writes at the head of a new ceilings file. */
+const CEILINGS_HEAD = Object.freeze([
+  'The boot path\'s ceilings (tools/build-site.mjs SITE-10): the modules, files, gzip bytes and rounds of requests a player loads to the',
+  'sign-in screen and to the first town, as the default delivery serves them. ONE MOVE PER LINE: {"id","on","move":{"<stage>":',
+  '{"<dimension>":<signed change>}},"why"}. A stage\'s ceiling on a dimension is the SUM of every line\'s move on it.',
+  'Only node tools/build-site.mjs --boot-path-raise "<why>" and --boot-path-write write here, and they only APPEND a line: never',
+  'edit, reorder or fold one. Two lanes\' lines merge without a conflict (.gitattributes merge=union) and their sum is the merged',
+  'tree\'s ceiling: THE MERGE RULE in the tool\'s header.',
 ]);
+
+/**
+ * Append `move` to the ceilings file as one line with a fresh id (a new file starts with CEILINGS_HEAD). Never rewrites a line
+ * already there: under merge=union that is what keeps two lanes' raises a clean merge. @returns the line written.
+ */
+export function appendMove(file, move, why, on = new Date().toISOString().slice(0, 10)) {
+  const was = existsSync(file) ? readFileSync(file, 'utf8') : CEILINGS_HEAD.map((l) => '# ' + l).join('\n') + '\n';
+  const taken = new Set(readMoves(was).map((e) => e.id));
+  let id;
+  do id = randomBytes(4).toString('hex'); while (taken.has(id));
+  const line = moveLine({ id, on, move, why });
+  writeFileSync(file, was + (was === '' || was.endsWith('\n') ? '' : '\n') + line + '\n');
+  return line;
+}
 
 function leftOut(every) {
   const plan = publishSet().files, groups = new Map(), rows = [];
@@ -663,7 +763,24 @@ async function deliveryCases(plan, read, clean) {
   const roots = pageLoads(read(BOOT_PAGE)).filter((l) => l.module).map((l) => l.file).concat(gameList(read(GAME_LIST)));
   const { graph, missing } = await moduleGraph(esbuild, read, has, roots);
   const measured = bootPath(site, graph);
-  const row = (m, why = 'the measure, pinned by the proof') => ({ modules: m.modules, gzipBytes: m.gzipBytes, files: m.files, rounds: m.rounds, on: '2026-11-19', why });
+  /* the ceilings file as the tool writes it, read back by readMoves: pinAt() pins every stage at the measure (or as `edit` moves it) */
+  let ids = 0;
+  const lineOf = (move, why = 'the measure, pinned by the proof') => moveLine({ id: (++ids).toString(16).padStart(8, '0'), on: '2026-11-19', move, why });
+  const fileOf = (...lines) => readMoves(lines.join('\n'));
+  const dimsOf = (m) => ({ modules: m.modules, gzipBytes: m.gzipBytes, files: m.files, rounds: m.rounds });
+  const pinLine = (edit = (s, m) => m) => lineOf(Object.fromEntries(BOOT_STAGES.map((s) => [s, dimsOf(edit(s, measured[s]))])));
+  const grownBy = (by) => Object.fromEntries(BOOT_STAGES.map((s) => [s, { ...measured[s], gzipBytes: measured[s].gzipBytes + (by[s] || 0) }]));
+  /* THE MERGE RULE: lanes A and B raise over one base; a union merge keeps both lines. Their growths and the merged tree's error are
+     the solid-props merge's (385134b9c6: sign-in -2 and -2, town +153 and +2,034, the merge +4 bytes off the sum on both stages). */
+  const base = pinLine(), raisedBy = (by, why) => lineOf(nextMove(fileOf(base), grownBy(by), 'raise'), why);
+  const laneA = raisedBy({ 'sign-in': -2, town: 153 }, 'lane A: the tutorial ladder, +0.2 KB town'), laneB = raisedBy({ 'sign-in': -2, town: 2034 }, 'lane B: solid-prop blocks, +2.0 KB town');
+  const mergedTree = grownBy({ 'sign-in': -2 - 2 + 4, town: 153 + 2034 + 4 });
+  /* 1 KB and more of code the gzip cannot shrink (a 32-bit LCG's high bits, 64 symbols), for the ceiling the tool raised over the measure */
+  let seed = 0x2545f491;
+  const kbNoise = Array.from({ length: 2000 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-'[(seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 26]).join('');
+  const kbHeavier = bootPath({ files, read: (p) => (p === ENTRY ? read(p) + '\nexport const NOISE = `' + kbNoise + '`;\n' : read(p)) }, graph);
+  const raisedFile = fileOf(base, raisedBy({ 'sign-in': 300 }, 'a lane grew the sign-in screen by 300 bytes, raised by the tool'));
+  const overRaised = kbHeavier['sign-in'].gzipBytes - ceilingsOf(raisedFile)['sign-in'].gzipBytes;
   /* THE WATERFALL's plants: the page with its blocking head scripts back in front of its tags (before QA pass 14), a game module the
      list no longer names (asked for one round after its importer), one more stylesheet the page links */
   const page = read(BOOT_PAGE), list = gameList(read(GAME_LIST));
@@ -673,7 +790,7 @@ async function deliveryCases(plan, read, clean) {
   const listLess = read(GAME_LIST).split("'" + imported + "'").join("'src/never-listed.js'");
   const oneSheetMore = page.replace('</head>', '<link rel="stylesheet" href="src/styles/notice.css">\n</head>');
   const pageAs = (html, listText) => ({ files, read: (p) => (p === BOOT_PAGE && html ? html : p === GAME_LIST && listText ? listText : read(p)) });
-  const pinAt = (edit = (s, m) => m) => ({ ceilings: Object.fromEntries(BOOT_STAGES.map((s) => [s, [row(edit(s, measured[s]))]])) });
+  const pinAt = (edit) => fileOf(pinLine(edit));
   /* the sign-in entry imports the game half statically (lane b-first-load's 520 files before the form, back) */
   const leaked = new Map(graph);
   leaked.set(ENTRY, { ...graph.get(ENTRY), static: graph.get(ENTRY).static.concat('src/app/game-half.js') });
@@ -696,15 +813,32 @@ async function deliveryCases(plan, read, clean) {
     ['the sign-in entry imports the game half statically', () => bootPathProblems(bootPath(site, leaked), pinAt()), 'SITE-10', 'to the sign-in stage'],
     ['4 KB more code the sign-in screen loads', () => bootPathProblems(bootPath(heavier, graph), pinAt()), 'SITE-10', 'KB gzip (ceiling'],
     ['a cut past the slack, not locked in', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes + 1 }))), 'SITE-10', 'lock the cut in'],
-    ['a raise row with no reason', () => bootPathProblems(measured, { ceilings: { ...pinAt().ceilings, town: [row({ modules: 1, gzipBytes: 1 }), row(measured.town, '')] } }), 'SITE-10', 'no reason'],
-    ['a stage never pinned', () => bootPathProblems(measured, { ceilings: { town: pinAt().ceilings.town } }), 'SITE-10', 'no ceiling'],
+    ['a raise line with no reason', () => bootPathProblems(measured, fileOf(pinLine((s, m) => (s === 'town' ? { ...m, gzipBytes: m.gzipBytes - 1 } : m)), lineOf({ town: { gzipBytes: 1 } }, ''))), 'SITE-10', 'no reason'],
+    ['a stage never pinned', () => bootPathProblems(measured, fileOf(lineOf({ town: dimsOf(measured.town) }))), 'SITE-10', 'no ceiling'],
+    ['CONTROL two lanes\' raises over one base, both lines kept by a union merge: the merged tree is under their sum', () => bootPathProblems(mergedTree, fileOf(base, laneA, laneB)), null],
+    ['the merged tree, with the second lane\'s line lost (the old shape kept one side)', () => bootPathProblems(mergedTree, fileOf(base, laneA)), 'SITE-10', 'KB gzip (ceiling'],
+    ['1 KB more code the sign-in screen loads, past a ceiling the tool raised (its room included)',
+      () => (overRaised >= 1024 ? bootPathProblems(kbHeavier, raisedFile) : ['HARNESS the planted code is only ' + overRaised + ' bytes over the ceiling']), 'SITE-10', 'KB gzip (ceiling'],
+    ['CONTROL a raise moves only what is over (a module of headroom on the base stays, for no lane beside it to lock in again)', () => {
+      const move = nextMove(pinAt((s, m) => ({ ...m, modules: m.modules + 1 })), grownBy({ 'sign-in': 300 }), 'raise');
+      return JSON.stringify(move) === JSON.stringify({ 'sign-in': { gzipBytes: 300 + BOOT_ROOM.gzipBytes } }) ? [] : ['the raise moved ' + JSON.stringify(move)];
+    }, null],
+    ['CONTROL a cut past the slack, locked in by the write\'s line', () => {
+      const cutTree = grownBy({ town: -10000 }), before = pinAt(), move = nextMove(before, cutTree, 'write');
+      const red = bootPathProblems(cutTree, before).some((p) => p.includes('lock the cut in'));
+      return red && move ? bootPathProblems(cutTree, fileOf(pinLine(), lineOf(move, 'a cut locked in by the proof'))) : ['HARNESS the cut was ' + (red ? '' : 'not ') + 'red before, the write moved ' + JSON.stringify(move)];
+    }, null],
+    ['CONTROL one line twice (a union merge kept a cherry-picked line twice): it counts once', () => bootPathProblems(measured, fileOf(base, base)), null],
+    ['a line a hand broke', () => bootPathProblems(measured, fileOf(base, '{"id":"0badc0de","on":"2026-12-10","move":{"town":')), 'SITE-10', 'is not a line the tool writes (it is not JSON)'],
+    ['one id on two lines that differ (a hand edit a union merge kept beside the tool\'s line)', () => bootPathProblems(measured, fileOf(base, base.replace(/"why":"[^"]*"/, '"why":"the measure, edited by hand"'))), 'SITE-10', 'with another move or reason'],
+    ['a line that moves a dimension there is none of', () => bootPathProblems(measured, fileOf(base, lineOf({ town: { kilobytes: 1 } }, 'a move the tool would never write'))), 'SITE-10', 'there is none of: kilobytes'],
     ['a boot path reader that reads nothing', () => bootPathProblems(bootPath({ files, read: (p) => (p === BOOT_PAGE ? '<html></html>' : read(p)) }, new Map()), pinAt()), 'SITE-8', 'SITE-10'],
     ['the blocking head scripts in front of the page\'s tags again (no preload scanner under a CSP meta: two rounds on every file)',
       () => (page.match(HEAD_SCRIPTS) || []).length === 2 && scriptsFirst !== page ? bootPathProblems(bootPath(pageAs(scriptsFirst), graph), pinAt()) : ['HARNESS the head scripts are not where the plant expects'], 'SITE-10', 'rounds of requests (ceiling'],
     ['a game module the list no longer names (asked for a round after its importer)',
       () => (imported ? bootPathProblems(bootPath(pageAs(null, listLess), graph), pinAt()) : ['HARNESS no listed module another listed one imports']), 'SITE-10', 'rounds of requests (ceiling'],
     ['one more stylesheet the page links', () => bootPathProblems(bootPath(pageAs(oneSheetMore), graph), pinAt()), 'SITE-10', 'files (ceiling'],
-    ['a stage whose files and rounds were never pinned', () => bootPathProblems(measured, { ceilings: Object.fromEntries(BOOT_STAGES.map((s) => [s, [{ modules: measured[s].modules, gzipBytes: measured[s].gzipBytes, on: '2026-11-19', why: 'pinned before QA pass 14 by the proof' }]])) }), 'SITE-10', 'no ceiling on its files'],
+    ['a stage whose files and rounds were never pinned', () => bootPathProblems(measured, fileOf(lineOf(Object.fromEntries(BOOT_STAGES.map((s) => [s, { modules: measured[s].modules, gzipBytes: measured[s].gzipBytes }])), 'pinned before QA pass 14 by the proof'))), 'SITE-10', 'no ceiling on its files'],
     ['CONTROL every runtime URL load the source makes is an entry or a listed file', () => deliveryProblems({ newUrl, missing, bundled: true }), null],
     ['a new runtime URL load nobody listed', () => deliveryProblems({ newUrl: newUrl.concat('src/shell/windows/never-listed.js'), bundled: true }), 'SITE-11', 'never-listed.js'],
     ['a listed runtime load the source no longer makes', () => deliveryProblems({ newUrl: newUrl.filter((p) => !(p in RUNTIME_MODULES)), bundled: true }), 'SITE-11', 'drop its row'],
@@ -745,13 +879,16 @@ if (isMain(import.meta.url)) {
       : resolve(opt('--out') ?? join(ROOT, '_site'));
     let got;
     try { got = await build(out, deliver); } finally { if (checkOnly) rmSync(out, { recursive: true, force: true }); }
-    const stageLine = (b) => BOOT_STAGES.map((s) => s + ' ' + b[s].modules + ' modules / ' + b[s].files + ' files / ' + kb(b[s].gzipBytes) + ' KB gzip / ' + b[s].rounds + ' rounds').join(' · ');
+    const stageLine = (b) => BOOT_STAGES.map((s) => s + ' ' + b[s].modules + ' modules / ' + b[s].files + ' files / ' + kb(b[s].gzipBytes) + ' KB gzip (' + b[s].gzipBytes + ' B) / ' + b[s].rounds + ' rounds').join(' · ');
     if (got.boot && (report || raise !== null || lower)) {
+      const moves = readMoves(readCeilings());
       console.log('boot path (' + deliver + '): ' + stageLine(got.boot));
+      console.log('  ceilings (' + CEILINGS_FILE + ', ' + moves.length + ' lines summed): ' + stageLine(ceilingsOf(moves)));
       if (args.includes('--list')) for (const s of BOOT_STAGES) console.log('  ' + s + ': ' + got.boot[s].list.join(' '));
       if (raise !== null || lower) {
-        const moved = moveCeilings(got.boot, raise !== null ? 'raise' : 'write', raise !== null ? raise.trim() : null);
-        console.log((moved.length ? '✓ moved the ' + moved.join(' and ') + ' ceiling(s)' : '✓ no ceiling to move') + ' in ' + BOOT_BASELINE);
+        const move = nextMove(moves, got.boot, raise !== null ? 'raise' : 'write');
+        if (move) console.log('✓ appended ' + appendMove(BOOT_BASELINE, move, raise !== null ? raise.trim() : writeWhy(move, ceilingsOf(moves))) + '\n  to ' + BOOT_BASELINE);
+        else console.log('✓ no ceiling to move in ' + BOOT_BASELINE);
         process.exit(0);
       }
     }
@@ -761,7 +898,7 @@ if (isMain(import.meta.url)) {
     for (const [f, n] of got.files) { const t = f.includes('/') ? f.split('/')[0] + '/' : '(root)'; tops.set(t, (tops.get(t) || 0) + n); }
     console.log('✓ build-site' + (checkOnly ? ' --check' : '') + ' (' + deliver + '): ' + summary(got.files, got.bytes) + (checkOnly ? '' : ' in ' + out));
     console.log('  ' + Array.from(tops).sort((a, b) => b[1] - a[1]).map(([t, n]) => t + ' ' + mb(n)).join(' · ') + ' · every file the pages, modules, stylesheets and art rows ask for is there, every module and page stamped ?v=' + readBuild(ROOT).version);
-    if (got.boot) console.log('  boot path: ' + stageLine(got.boot) + (deliver === DELIVERIES[0] ? ' (under its ceilings, tests/boot-path.baseline.json)' : ' (not judged: the ceilings are the ' + DELIVERIES[0] + ' delivery\'s)'));
+    if (got.boot) console.log('  boot path: ' + stageLine(got.boot) + (deliver === DELIVERIES[0] ? ' (under its ceilings, ' + CEILINGS_FILE + ')' : ' (not judged: the ceilings are the ' + DELIVERIES[0] + ' delivery\'s)'));
     process.exit(0);
   } catch (e) {
     console.error('✗ build-site: HARNESS: ' + (e && e.message || e));

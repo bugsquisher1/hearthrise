@@ -87,6 +87,8 @@ function shellFacts(sh) {
     back: typeof o.back === 'string' ? o.back : null,
     /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
     advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
+    /* which windows the Path shows the account now (path-sections.js pathShows), or null: a card whose window is hidden is passed by */
+    shown: typeof o.shown === 'function' ? o.shown : null,
   };
 }
 
@@ -211,6 +213,8 @@ export function tutorialFactsOf(cs, sh) {
     slots: st ? st.slots.map(shownSlot) : null,
     stored: st ? st.storedBar.map(storedSlot) : null,
     discipline: st ? st.discipline : null, role: st ? st.role : null, stance: st ? st.stance : null,
+    /* the Target and Distance the server holds (the first Sewer hunt's lessons name them, lane/teach-first-hunt) */
+    targetMode: st ? st.targetMode : null, distance: st ? st.distance : null,
     store: st ? st.store : null,
     carried: qtyMap(carriedOf(cs)), bag: qtyMap(bag), stacks: bag ? bag.length : null, bagCap: bagCapOf(cs),
     bankStacks: bank ? bank.length : null,
@@ -242,6 +246,8 @@ export function tutorialFactsOf(cs, sh) {
     inParty: !!party && party.seats.length >= 2,
     /* the names on this hero's party seats, the server's ([] in no party): who of the account is still outside it */
     partyNames: party ? party.seats.map((s) => s.name).filter(Boolean) : [],
+    /* who sits in this party and the role each plays, the server's seats (the first Sewer hunt's "Your party" names them) */
+    partySeats: party ? party.seats.filter((s) => !!s.name).map((s) => ({ name: s.name, role: s.role })) : [],
     /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite): the Roads' points (null while the switch is off), the Danger scale's section
        (null while the server sends none), the running hunt's depth as the HUD says it, and the newest hunt's fall backs a hero lived through */
     talents: talentFacts(cs),
@@ -272,7 +278,7 @@ export function pointerCardOf(cs, sh) {
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
     gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
     roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits,
-    training: trainingRunOf(cs), advised: f.advised });
+    training: trainingRunOf(cs), advised: f.advised, shown: f.shown });
 }
 
 /* The running training session as the server's `training` section states it: its run's skill, and that skill's level and hours to the next

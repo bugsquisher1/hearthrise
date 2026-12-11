@@ -26,6 +26,7 @@
 import { CONSUMABLES } from '../../data/consumables.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, settingsOf } from '../../session/hunt-sections.js';
+import { bankOf } from '../../session/item-sections.js';
 import { text, attr } from '../../render/paint.js';
 import { whole, gold, hoursMinutes } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
@@ -65,15 +66,31 @@ export function hubHtml(glyphs) {
 
 /* The food the hero carries (an open hunt's hunt bag, else the bag): how many in all, and the stack with the most
    (its icon stands for them). Brannoc 10-22: the bag alone read "Food ×0" mid-hunt, Enter moves the food out of it. */
-function foodOf(bag) {
-  let n = 0, top = null;
+/* ONLY WHAT THE BAR NAMES (fast-forward playtest 2026-12-06: "Food ×400" over 400 Cooked Shark no slot named while the hero ate store
+   Lobster): with the server's bar read, a food no working slot names is `idle`, the largest such stack, said in the title. */
+export function foodOf(bag, set) {
+  const named = set ? new Set(set.slots.filter((s) => !s.empty && s.enabled && s.action.type === 'consume').map((s) => s.action.id)) : null;
+  let n = 0, top = null, idle = null;
   for (const l of bag || []) {
     const c = CONSUMABLES[l.id];
     if (!c || c.source !== 'own' || c.kind !== 'food') continue;
+    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }
     n += l.qty;
     if (!top || l.qty > top.qty) top = l;
   }
-  return { n, top: top ? top.id : null };
+  return { n, top: top ? top.id : null, idle };
+}
+
+/** THE FOOD A START CAN DRAW (QA blind 12-11: 150 Cooked Shrimp put in Storage read "Food: 4 gp" while its bar slot read 150): in town the
+    bag plus the account's Storage (1127); a hunt reads its own bag. A food the bar names counts what its slot's server count says, the
+    number the slot shows and the start draws (1197: the bag plus this hero's SHARE of Storage; QA mid 12-11: four heroes in town over 292
+    Cooked Shrimp read "Food ×292" beside slots of 73). Food no slot names stays the bag plus Storage, which the idle line names. */
+export function foodStockOf(bag, bank, set) {
+  if (!bank || !bank.length) return bag;
+  const m = new Map();
+  for (const l of (bag || []).concat(bank)) m.set(l.id, (m.get(l.id) || 0) + l.qty);
+  for (const s of set ? set.slots : []) if (!s.empty && s.action.type === 'consume' && Number.isInteger(s.count) && m.has(s.action.id)) m.set(s.action.id, s.count);
+  return [...m].map(([id, qty]) => ({ id, qty }));
 }
 
 /* The store food the bar names first (a slot on, its store partner or the row itself), as the server prices it, or null. */
@@ -122,17 +139,20 @@ export function patchHub(el, ctx) {
   attr(el.querySelector('.hb-medal'), 'title', level === null ? t('hud.level') : xp === null ? t('hud.level') + ' ' + level
     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
-  const food = foodOf(carriedNow(cs));   // the uses played since the save taken off (../hud-predict.js), display only
+  const set = settingsOf(cs);
+  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);   // the uses played since the save taken off (../hud-predict.js), display only
   const sock = el.querySelector('.hb-socket.is-food');
   const ico = sock.querySelector('.hb-socket-ico');
   /* Out of own food with a store food on the bar, the socket says that's what the hero eats (blind playtest 2026-10-31:
      "Food ×0" while the hero ate store shrimp every 30 s). Its price is the server's (hunt_settings.store). */
-  const store = food.n > 0 ? null : storeFoodOf(settingsOf(cs));
+  const store = food.n > 0 ? null : storeFoodOf(set);
   const icon = food.top || (store && store.id);
   if (ico.getAttribute('data-for') !== String(icon)) { ico.innerHTML = icon ? itemIconHtml(ctx.glyphs, icon) : glyphSvg(ctx.glyphs, 'uiFood'); attr(ico, 'data-for', String(icon)); }
   text(sock.querySelector('.hb-socket-k'), store ? t('hud.food_store', { price: gold(store.price) }) : t('hud.food_n', { n: whole(food.n) }));
-  const where = huntBagOf(cs) ? t('hud.where_hunt') : t('hud.where_bag');
-  attr(sock, 'title', food.top ? t('hud.food_title', { where, n: whole(food.n), item: itemName(food.top) })
+  const where = huntBagOf(cs) ? t('hud.where_hunt') : t('hud.where_town');
+  const idle = food.idle ? t('hud.food_idle', { where, n: whole(food.idle.qty), item: itemName(food.idle.id) }) : '';
+  attr(sock, 'title', food.top ? t(huntBagOf(cs) ? 'hud.food_title' : 'hud.food_title_town', { where, n: whole(food.n), item: itemName(food.top) }) + (idle ? ' · ' + idle : '')
+    : idle ? idle + (store ? ' · ' + t('hud.food_buys', { item: itemName(store.id), price: gold(store.price) }) : '')
     : store ? t(huntBagOf(cs) ? 'hud.food_store_title' : 'hud.food_store_town_title', { where, item: itemName(store.id), price: gold(store.price) })
     : t('hud.food_none_title', { where }));
 }

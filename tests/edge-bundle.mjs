@@ -25,9 +25,13 @@
 // and the engine's map index (src/data/world/maps/grids.js) against the renderer's (src/data/world/maps/index.js):
 //   EB-5 COVERED  every map a ground names (each *_GROUNDS table in src/data/hunt-grounds.js: what groundOfHunt reads)
 //                 resolves in the engine index, so no hunt loses its grid (no grid = the hunt cannot be settled)
-//   EB-6 SAME     to the very rows and legend objects the renderer's index holds (===: a copy that agrees today drifts)
-//   EB-7 TERRAIN  an engine index entry is { id, rows, legend } and nothing else
-//   EB-8 ONE DOOR no edge payload carries the renderer's index
+//   EB-6 SAME     to the very rows, legend and blocks objects the renderer's index holds (===: a copy that agrees today drifts;
+//                 the blocks are what the map's props block, held to its drawn mask by lintMap's L-BLOCKS, lane/solid-props)
+//   EB-7 TERRAIN  an engine index entry is { id, rows, legend, blocks? } and nothing else
+//   EB-8 ONE DOOR no edge payload carries the renderer's index, the packs' map index (src/data/grounds/maps.js) or a map row
+//                 (a world map's maps/<id>.js, a pack's map.js): the engine imports a map's grid alone (maps/<id>.grid.js, a
+//                 pack's grid.js), so the props, faces, buildings and paths drawn on a ground never ship (lane/props-off-edge
+//                 2026-12-05: ~98 KB of map rows had shipped through the packs and grids.js, and one 43-byte landmark went red)
 //   EB-9 FLOOR    non-vacuity: at least MIN_GROUND_MAPS ground maps read, the town (training) among them, and hr-accrue
 //                 packed with at least MIN_FILES files
 //
@@ -50,6 +54,9 @@ const MAIN_FN = 'hr-accrue';
 const TOWN_MAP = 'town_common';
 /* The renderer's index as pack-edge names it in a payload (src/data/* ships under vendor/data/*). */
 export const RENDERER_INDEX = 'vendor/data/world/maps/index.js';
+/* Every file of the renderer's maps as pack-edge names it: a module in maps/ other than the engine's index (grids.js) and a
+   grid (<id>.grid.js), the packs' map index and a pack's map.js. The renderer's index is one of them. */
+export const MAP_ROW = /^vendor\/data\/(world\/maps\/(?!grids\.js$)(?![^/]*\.grid\.js$)[^/]+\.js|grounds\/maps\.js|grounds\/[a-z0-9_]+\/map\.js)$/;
 
 /** Each edge function's payload: { fn: { bytes, files: [{ name, bytes }] } }, or { problems } when one does not pack. */
 export async function measure() {
@@ -126,6 +133,12 @@ export function verdict({ measured, baseline, maps }) {
       problems.push(`EB-8 ${fn} ships ${RENDERER_INDEX}, the renderer's map index with every map's scenery. The engine reads `
         + 'maps through src/data/world/maps/grids.js (src/core/hunt-ground.js); find the import that reaches index.js and point it there.');
     }
+    const rows = m.files.filter((f) => f.name !== RENDERER_INDEX && MAP_ROW.test(f.name)).map((f) => f.name);
+    if (rows.length) {
+      problems.push(`EB-8 ${fn} ships ${rows.length} map row file(s) (${rows.slice(0, 3).join(', ')}${rows.length > 3 ? ', ...' : ''}): the props, `
+        + 'faces and paths drawn on a ground. The engine imports a map\'s grid alone (maps/<id>.grid.js, a pack\'s grid.js); find the import '
+        + 'that reaches the map row (a pack\'s `map` is its ./grid.js) and point it at the grid.');
+    }
   }
   const main = measured[MAIN_FN];
   if (!main || main.files.length < MIN_FILES) {
@@ -146,14 +159,14 @@ export function verdict({ measured, baseline, maps }) {
       continue;
     }
     const keys = Object.keys(e).sort().join(',');
-    if (keys !== 'id,legend,rows' || e.id !== id) {
-      problems.push(`EB-7 the engine index's ${id} carries {${keys}}${e.id !== id ? ` as id ${e.id}` : ''}: an entry is { id, rows, legend } and nothing else`);
+    if ((keys !== 'id,legend,rows' && keys !== 'blocks,id,legend,rows') || e.id !== id) {
+      problems.push(`EB-7 the engine index's ${id} carries {${keys}}${e.id !== id ? ` as id ${e.id}` : ''}: an entry is { id, rows, legend, blocks? } and nothing else`);
     }
     if (!r) {
       problems.push(`EB-6 the renderer's index has no map ${id}: nothing draws the ground a hunt is fought on`);
-    } else if (e.rows !== r.rows || e.legend !== r.legend) {
-      problems.push(`EB-6 the engine index's ${id} ${e.rows !== r.rows ? 'rows are' : 'legend is'} not the renderer's own: the grid `
-        + 'the server walks and the ground the client draws can drift. Take both from the map\'s one source.');
+    } else if (e.rows !== r.rows || e.legend !== r.legend || e.blocks !== r.blocks) {
+      problems.push(`EB-6 the engine index's ${id} ${e.rows !== r.rows ? 'rows are' : e.legend !== r.legend ? 'legend is' : 'blocks are'} not the renderer's own: the grid `
+        + 'the server walks and the ground the client draws can drift. Take each from the map\'s one source (a map row\'s blocks: grid.blocks).');
     }
   }
   return problems;
@@ -202,10 +215,18 @@ function selftest(measured, maps) {
   const back = ['src/data/world/maps/index.js', 'src/data/world/maps/town_common.js', 'src/data/world/town/sites.js', 'src/data/world/stations.js'];
   const extra = back.map((p) => ({ name: 'vendor/' + p.slice(4), bytes: Buffer.byteLength(realFile(p)) }));
   const pulledBack = { ...measured, [MAIN_FN]: { files: [...main.files, ...extra], bytes: main.bytes + extra.reduce((s, f) => s + f.bytes, 0) } };
+  /* one map row back in the payload (a pack pointing its `map` at ./map.js again, grids.js importing a world map's row), at its
+     real bytes, the ceiling raised to carry them so EB-8 alone must see it */
+  const withRow = (p) => {
+    const f = { name: 'vendor/' + p.slice(4), bytes: Buffer.byteLength(realFile(p)) };
+    return { measured: { ...measured, [MAIN_FN]: { files: [...main.files, f], bytes: main.bytes } }, baseline: atCeiling, maps };
+  };
   const engineWith = (id, entry) => (x) => (x === id ? entry : maps.engineOf(x));
   const slake = maps.engineOf('the_slake');
+  const wick = maps.engineOf('wickstead');
   const town = maps.engineOf(TOWN_MAP);
   const cellarWhole = maps.rendererOf('mill_cellar');
+  const rowWith = (id, row) => (x) => (x === id ? row : maps.rendererOf(x));
   const cases = [
     ['clean: every function at its ceiling', { measured, baseline: atCeiling, maps }, null],
     ['one byte over the ceiling', { measured: withBytes(MAIN_FN, main.bytes + 1), baseline: atCeiling, maps }, 'EB-1'],
@@ -218,10 +239,18 @@ function selftest(measured, maps) {
     ['a ceiling for a function that is gone', { measured, baseline: withRows('hr-gone', [pin]), maps }, 'EB-4'],
     ["the renderer's map index back in the payload", { measured: pulledBack, baseline: atCeiling, maps }, 'EB-8'],
     ['... and its bytes over the ceiling', { measured: pulledBack, baseline: atCeiling, maps }, 'EB-1'],
+    ["a pack's map row in the payload (its props)", withRow('src/data/grounds/krells_hold/map.js'), 'EB-8'],
+    ["a world map's row in the payload", withRow('src/data/world/maps/mosslight_glade.js'), 'EB-8'],
+    ["the packs' map index in the payload", withRow('src/data/grounds/maps.js'), 'EB-8'],
+    ['a grid in the payload is the engine\'s own', withRow('src/data/world/maps/mosslight_glade.grid.js'), null],
     ["a ground's map missing from the engine index", { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', null) } }, 'EB-5'],
     ['the engine index holds a copy of the town legend', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith(TOWN_MAP, { ...town, legend: { ...town.legend } }) } }, 'EB-6'],
     ['the engine index holds a copy of a ground pack\'s rows', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', { ...slake, rows: [...slake.rows] }) } }, 'EB-6'],
     ['the engine index carries a map whole', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('mill_cellar', cellarWhole) } }, 'EB-7'],
+    /* lane/solid-props: the server walks what the props block only while the grid's blocks are the map row's own */
+    ['the engine index holds a copy of a ground\'s blocks', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, blocks: [...wick.blocks] }) } }, 'EB-6'],
+    ['a map row that does not take its grid\'s blocks', { measured, baseline: atCeiling, maps: { ...maps, rendererOf: rowWith('wickstead', (({ blocks: _b, ...r }) => r)(maps.rendererOf('wickstead'))) } }, 'EB-6'],
+    ['the engine index carries blocks and one key more', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, objects: [] }) } }, 'EB-7'],
     ['the ground tables not read', { measured, baseline: atCeiling, maps: { ...maps, groundMapIds: maps.groundMapIds.filter((id) => id !== TOWN_MAP).slice(0, 3) } }, 'EB-9'],
     ['hr-accrue barely packed', { measured: { ...measured, [MAIN_FN]: { files: main.files.slice(0, 3), bytes: main.bytes } }, baseline: atCeiling, maps }, 'EB-9'],
   ];

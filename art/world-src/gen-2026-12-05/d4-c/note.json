@@ -1,0 +1,84 @@
+{
+ "calls": {
+  "ox-road-shrine": {
+   "path": "/generate-image-v2",
+   "jobs": [
+    [
+     "one",
+     "93a7f440-628d-48a6-a838-81ed6b5ec01e"
+    ]
+   ],
+   "balance_before": 3610,
+   "balance_after_submit": 3610,
+   "usage": 10,
+   "status": "completed",
+   "frames": 4,
+   "done": true,
+   "balance_after": 3579
+  },
+  "ox-road-cart": {
+   "path": "/generate-image-v2",
+   "jobs": [
+    [
+     "one",
+     "6373b2ab-8a53-4153-b0c1-1646bfe1ff7e"
+    ]
+   ],
+   "balance_before": 3610,
+   "balance_after_submit": 3610,
+   "usage": 10,
+   "status": "completed",
+   "frames": 4,
+   "done": true,
+   "balance_after": 3590
+  },
+  "grayjaw": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "963848fd-d575-4f3c-91d2-0bfc02a4de25"
+    ]
+   ],
+   "object": "c42e0faa-c137-4231-97f2-26fa96030631",
+   "balance_before": 3610,
+   "balance_after_submit": 3610,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3578
+  },
+  "sump_slime": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "edee1504-cf91-467b-8c2b-cd84efbdf562"
+    ]
+   ],
+   "object": "75347894-63ff-4e84-8356-14f86a45bed0",
+   "balance_before": 3610,
+   "balance_after_submit": 3610,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3578
+  }
+ },
+ "balance_after_all": 3578,
+ "lane": "batch 4 C: brief 45 rows 2-3 as 8-direction pro-flash objects (6 each) and two Ox Road landmarks (the ground has no region kit and no signature yet)",
+ "read": {
+  "sump_slime": "REJECT: the grate and boot hang outside the jelly on the side, and the body reads as a grey egg",
+  "grayjaw": "PASS: a big old grey wolf, scarred pale jaw, torn ear, dark ruff, ribs; not the dire wolf at a larger size. Clips: grayjaw/",
+  "ox-road-cart": "pick 3: the overturned cart with the broken wheel and spilled sacks, least painted ground under it (all four paint a patch of road: cut on import)",
+  "ox-road-shrine": "pick 2: a roofed milestone, a horseshoe post, a trough. Reject 0 (letters carved on the stone)"
+ },
+ "slot_check": "region-kits: krells_hold (kh_gatehouse, kh_hall_fire), pyre_field (two pyres) and millrace_sewer (grate_bridge, rat_nest) already hold two signatures, so the d3 S3 gate, pyre and outfall must not be imported as signatures; the Warrens (cw_throne) has room for the totem, the Glade has two free slots, the Barrows one",
+ "clips_grayjaw": {
+  "idle, walk, attack": "PASS",
+  "hit (r1)": "REJECT: a pale burst on frames 2-3; grayjaw-fix/hit-r2 PASS",
+  "death (r1)": "REJECT: the dead pose had wings (body.mjs wording for the wyverns; fixed in body.mjs); grayjaw-fix/dead-r2 + death-r2 x8 PASS"
+ }
+}

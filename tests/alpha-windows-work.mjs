@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-work.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-work.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/session/hearth-sections.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
+// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -22,18 +22,18 @@
 // THE BENCH CUT (docs/design/redesign/09-crafting.md 4.17, lane/bench-cut-client): the Work window's Jobs list is the town work. The
 // guard's old subjects left with the client's bench and are retired with it (CLAUDE.md 3.6): the gathering and bench rows (AW-22's rows,
 // AW-22F, AW-22X), the station sort (AW-76), the bench rows' compare and ladder (AW-102), the town ticker (AW-24, TK-1 .. TK-10) and the
-// tool lines (AW-60's). Their unique catches are re-aimed here at the Jobs list and the fuel run:
+// tool lines (AW-60's). Their unique catches are re-aimed here at the Jobs list. (The fuel run's own, its row, its spent instant, its count,
+// its end line and its hearth line in the Work window, left with the fuel runs and the old Inner Flame skill, lane/cloud-retire-flame-skill
+// 2026-12-05.)
 //   AW-J1 PURE   the Jobs section's reader keeps only well-formed recipes and the server's quote or refusal; the work day reads the server's
 //                cap and what is left; a trade's unlock names the job its next Level opens; a trade's bar is drawn only while the server's
-//                XP sits inside the server's Level; a fuel row is read by its id, a bench id is none, and a spent fuel run's instant is the
-//                server's watermark plus what its bag and Storage still cover
+//                XP sits inside the server's Level
 //   AW-J2 PURE   what a job stops and what stops a job, in the words a player reads: the strip and the roster, every press that would be
 //                refused, the raise HRJ01, a refused start, every shut row with the hero's own number; a job past its end is read again;
-//                the done line and the away line in the server's own result; a fuel run's count the server's or none
+//                the done line and the away line in the server's own result; a refusal naming a retired fuel run reads the plain words
 //   AW-22 THE JOBS LIST (in the page): G opens the Work window on the work day, the Jobs list and the trades, every number the server's;
 //         no gathering or bench row is drawn; Start is ONE hr_trade_job_start naming the quote's recipe, count and fee; the running job's
-//         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early; a fuel run the
-//         server's pointer holds shows the hearth line with its Stop, ONE set_activity idle
+//         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early
 //   AW-60 the windows say what an item is for (the Shop's Sell all junk, the House's short material, a ground's materials, a stack no one buys)
 //   AW-17 the skills are two ledgers (the combat one inside the Character window, tests/character-window.mjs); neither ledger scrolls at 922x423
 //         (the trades are the Work window's Skills tab); a character that has never fought sees the pointer to Hunts
@@ -54,7 +54,6 @@ async function jobsRules(base) {
   const BU = await imp('src/shell/windows/inventory/bury.js');
   const LC = await imp('src/shell/launcher-coach.js');
   const SK = await imp('src/shell/windows/skills.js');
-  const HS = await imp('src/session/hearth-sections.js');
   const TP = await imp('src/session/town-poll.js');
   const { tradeXpTable } = await imp('src/core/trades.js');
   const at = (sections) => ({ read: (k) => sections[k] });
@@ -176,12 +175,8 @@ async function jobsRules(base) {
   if (!mined || mined.benchLevel !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + (mined && mined.benchLevel));
   const ring = LC.ringPlan({ anchor: 'crafting', ring: { job: 'meal_b0' } }, { open: (id) => id === 'skills-trade', configuring: null });
   if (!(ring[0] || '').includes('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]')) fails.push('AW-J1 ring.job rings ' + JSON.stringify(ring));
-  /* A COUNTED FUEL RUN ("Burn" is a run of one) says its own count, never the stock behind it (live v0.2.135: "2,529 Bones left"), and is
-     spent after it: the server's bench_run.left, which stays for the hearth */
-  const one = { state: { active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: now }, inventory: { bones: 2529 }, bench_run: { left: 1 } };
-  if (!/· 1 to go$/.test(BU.buryLine(at(one)))) fails.push('AW-J1 one Bone fed reads ' + JSON.stringify(BU.buryLine(at(one))));
-  if (HS.fuelSpentAtMs(at(one)) !== Date.parse(now) + HS.fuelEachMs(HS.fuelRowOf('fuel_bones')) + 2000) fails.push('AW-J1 a counted run is spent at ' + HS.fuelSpentAtMs(at(one)));
-  if (!HS.fuelRunOver(at(one), Date.parse(now) + 60000)) fails.push('AW-J1 a counted run long done reads as burning on the roster');
+  /* (A COUNTED FUEL RUN's own count and spent instant left with the fuel runs, 2026-12-05: a retired pointer gets no bag line) */
+  if (BU.buryLine(at({ state: { active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: now }, inventory: { bones: 2529 }, bench_run: { left: 1 } })) !== '') fails.push('AW-J1 a retired fuel pointer gets a bag line');
   /* the work day: the server's cap and what is left, nothing worked out here */
   const day = TS.workDayOf(at({ work_day: { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false } }));
   if (!day || day.capMs !== 36000000 || day.usedMs !== 7200000 || day.leftMs !== 28800000 || day.premium !== false || TS.workDayOf(at({})) !== null) fails.push('AW-J1 workDayOf reads ' + JSON.stringify(day));
@@ -225,14 +220,9 @@ async function jobsRules(base) {
   const mid = SK.tradeProgress({ xp: tbl[4] + 10, level: 5 });
   if (!mid || mid.into !== 10 || mid.need !== tbl[5] - tbl[4] || SK.tradeProgress({ xp: 0, level: 5 }) !== null || SK.tradeProgress({ xp: tbl[5], level: 5 }) !== null)
     fails.push('AW-J1 the trade bar reads ' + JSON.stringify([mid, SK.tradeProgress({ xp: 0, level: 5 })]));
-  /* the hearth: a fuel row by its id, never a bench row; its spent instant; a gathering pointer is no town work */
-  const bones = HS.fuelRowOf('fuel_bones');
-  if (!bones || bones.item !== 'bones' || HS.fuelRowOf('smelt_bronze') !== null || HS.fuelRowOf('cook_shrimp') !== null) fails.push('AW-J1 the fuel rows read ' + JSON.stringify([bones, HS.fuelRowOf('smelt_bronze')]));
-  const burning = at({ state: { active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: now }, inventory: { bones: 10 } });
-  const spent = HS.fuelSpentAtMs(burning);
-  if (!bones || spent !== Date.parse(now) + 10 * HS.fuelEachMs(bones) + 2000) fails.push('AW-J1 the spent instant reads ' + spent);
-  if (HS.fuelSpentAtMs(at({ state: { active_kind: 'gather', active_id: 'copper_rock', accrued_to: now }, inventory: {} })) !== null) fails.push('AW-J1 a gathering pointer has a spent instant');
-  if (TP.townWorkRunning({ active_kind: 'gather', active_id: 'copper_rock' }, null) || !TP.townWorkRunning({ active_kind: 'artisan', active_id: 'fuel_bones' }, null)) fails.push('AW-J1 town work reads a gathering pointer, or not a fuel run');
+  /* (the hearth's fuel rows, their spent instant and the fuel run's town-work read left with the fuel runs, 2026-12-05: the town re-read's
+     clock is tests/session-core.mjs TOWN-1's, and no town pointer is left to watch) */
+  if ('townWorkRunning' in TP || 'watchTown' in TP || 'settleSpentBench' in TP) fails.push('AW-J1 the fuel run\'s town re-read is back in town-poll.js');
   /* #10 (itemization audit 2026-11-18, re-aimed from the bench rows' AW-102): a drop no open ground gives names nothing on the card */
   const { MONSTERS } = await imp('src/data/monsters.js');
   const { ITEMS } = await imp('src/data/items.js');
@@ -279,7 +269,7 @@ async function jobWordRules(base) {
   want('the strip of a free hero', PS.assignmentOf(at(null)).text, 'In town, idle');
   want('the roster', AS.heroOf({ ok: true, name: 'Marlow', now, state: { active_kind: 'idle' }, trade_jobs: { trades: {}, job: job() } }).doing, 'Working: Catch Shrimp');
   /* THE PRESSES IT STOPS, before they are made: its own, and a party's by the own hero's name */
-  want('a hunt, a fuel run and training for a hero at a job', JW.jobBlock(busy), 'Working: Catch Shrimp · Stop the job first');
+  want('a hunt and training for a hero at a job', JW.jobBlock(busy), 'Working: Catch Shrimp · Stop the job first');
   want('a free hero', JW.jobBlock(at(null)), '');
   const party = (id) => ({ id, max: 4, open: false, leader_seat: 0, self_seat: 0, members: [{ seat: 0, name: 'Marlow' }, { seat: 1, name: 'Wren' }] });
   const lead = at(null, { party: party('22222222-2222-4222-8222-222222222222') });
@@ -297,15 +287,14 @@ async function jobWordRules(base) {
   want('a member\'s Enter (the party\'s start) under the leader\'s job', HW.enterJobOf(member, [member, boss], null, false), 'Party leader Brenna is working: Catch Shrimp · Leave party to go alone');
   want('a member\'s Rejoin under its own job', HW.enterJobOf(at(job(), { party: seat1({ self_seat: 1 }) }), [boss], null, true), 'Working: Catch Shrimp · Stop the job first');
   want('a member\'s Hunt again into its party\'s hunt under the leader\'s job', JW.pressJobBlock(member, [member, boss], false), '');
-  want('Burn for a hero at a job', BU.buryBlock(at(job(), { skills: { inner_flame: { xp: 0, level: 1 } }, inventory: { bones: 5 } }), BU.buryRecipeOf('bones')), 'Working: Catch Shrimp · Stop the job first');
   /* ...the bag says it (nothing runs unseen), its press the job's row */
   want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4 h left');
   want('the bag\'s line past the end', BU.buryLine(hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 5 * 3600000)), 'Job done: Catch Shrimp');
   want('the bag\'s press', JSON.stringify(BU.jobLinkOf(busy)), JSON.stringify({ win: 'skills-trade', tab: 'jobs', find: 'fish_b0' }));
-  want('a fuel run\'s press', BU.jobLinkOf(at(null, { state: { active_kind: 'artisan', active_id: 'fuel_bones', active_since: now, accrued_to: now } })), null);
-  /* ...and what stops a job (QA P1-5: Start was on while hunting and fueling) */
+  want('a training session\'s press', BU.jobLinkOf(at(null, { state: { active_kind: 'training', active_id: 'yard', active_since: now, accrued_to: now } })), null);
+  /* ...and what stops a job (QA P1-5: Start was on while hunting and fueling; a fuel run since 2026-12-05 is gone, training stops it too) */
   want('a start while hunting', JW.startJobBlock(at(null, { state: { active_kind: 'combat', active_id: 'mill_cellar' }, hunt: { session_id: 'h', hunt_id: 'mill_cellar' } })), 'Leave the hunt first');
-  want('a start while fueling', JW.startJobBlock(at(null, { state: { active_kind: 'artisan', active_id: 'fuel_bones' } })), 'Stop fueling the Great Hearth first');
+  want('a start while training', JW.startJobBlock(at(null, { state: { active_kind: 'training', active_id: 'yard' } })), 'Stop the town work first');
   want('a start in town', JW.startJobBlock(at(null)), '');
   /* THE RAISE (1073 hr_trade_job_busy, SQLSTATE HRJ01: an HTTP 400): the link names it, the hero is re-read, the player reads words */
   const link = LN.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 't', fetch: async () => ({ ok: false, status: 400, json: async () => ({ code: 'HRJ01', message: 'trade_job_open' }) }) });
@@ -315,9 +304,12 @@ async function jobWordRules(base) {
   want('a raise for its own hero', IW.refusalText(RF.refusalOf(raised), busy), 'Working: Catch Shrimp · Stop the job first');
   want('a raise for another player\'s', IW.refusalText(RF.refusalOf(raised), at(null)), 'A hero is at a job · Stop the job first');
   /* A REFUSED START, in the server's own numbers (QA P1-5: "Still saving, try again") */
-  const no = (body) => IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null));
+  /* a refusal that throws (a strict text reader on a missing row) reads as words the arm can judge, so the mutant below is caught, not a harness stop */
+  const no = (body) => { try { return IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null)); } catch (e) { return 'threw: ' + e.message; } };
   want('busy with a hunt', no({ error: 'busy', doing: 'hunt' }), 'Leave the hunt first');
-  want('busy with the Hearth', no({ error: 'busy', doing: 'artisan' }), 'Stop fueling the Great Hearth first');
+  /* a server that still names a retired fuel run reads the plain words, never a missing text row (lane/cloud-retire-flame-skill: the
+     table kept `artisan` -> work.block_fuel after the row left, and the strict text reader threw) */
+  want('busy with a retired fuel run', no({ error: 'busy', doing: 'artisan' }), 'Stop the town work first');
   want('busy with a job', no({ error: 'busy', doing: 'trade_job' }), 'Already at a job');
   want('rung_locked', no({ error: 'rung_locked', trade: 'smithing', need: 21, level: 3 }), 'Requires Smithing 21, now 3');
   want('short_inputs', no({ error: 'short_inputs', item: 'copper_ore' }), 'Not enough Copper Ore');
@@ -464,18 +456,10 @@ async function jobWordRules(base) {
   want('the away line, its result not read', (AW.awayWorkLineOf(over, stamp, span) || {}).askJob, job().id);
   if (AW.awayWorkSettled(hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 6 * 3600000), stamp, 600000) || !AW.awayWorkSettled(over, stamp, 600000)) fails.push('AW-J2 the away line is judged before the server collected the job');
   }
-  /* THE FUEL RUN'S END (QA 7: selling bones read as "burned"): the count is the server's or is not said */
-  const ran = { key: 'fuel_bones:' + t0, id: 'fuel_bones', item: 'bones', since: t0 };
-  const idle = (more) => at(null, { skills: { inner_flame: { xp: 0, level: 3 } }, ...more });
-  want('an uncounted run whose fuel is gone', (TN.workDoneOf(idle({ inventory: {} }), ran) || {}).text, 'Marlow: Bones burned up in the Great Hearth · Inner Flame 3');
-  want('a counted run', (TN.workDoneOf(idle({ inventory: { bones: 40 }, bench_run: { ended: { id: 'fuel_bones', done: 5, count: 5, end: 'count', at: new Date(t0 + 20000).toISOString() } } }), ran) || {}).text, 'Marlow: 5 Bones burned in the Great Hearth · Inner Flame 3');
-  want('a counted run from before this one', (TN.workDoneOf(idle({ inventory: {}, bench_run: { ended: { id: 'fuel_bones', done: 5, count: 5, end: 'count', at: new Date(t0 - 20000).toISOString() } } }), ran) || {}).text, 'Marlow: Bones burned up in the Great Hearth · Inner Flame 3');
-  want('a run stopped with fuel left', TN.workDoneOf(idle({ inventory: { bones: 4 } }), ran), null);
-  /* the Stop's own line claims nothing it did not see (QA 14, 17): no run known, or none burned yet */
+  /* (THE FUEL RUN'S END, its "burned" lines and the Stop's count, left with the fuel runs and the old Inner Flame skill, 2026-12-05) */
+  if ('workDoneOf' in TN || 'runningRunOf' in TN) fails.push('AW-J2 the fuel run\'s end line is back in town-news.js');
+  /* the Stop's own line claims nothing it did not see (QA 14, 17) */
   const said = async (sections, after) => { const cs = at(null, sections); cs.edgeIntent = async () => ({ ok: true }); let line = ''; await BU.stopBury(cs, {}, async (fn, w, done) => { await fn(); Object.assign(cs.sections, after); line = done({ ok: true }); }); return line; };
-  const run = { state: { active_kind: 'artisan', active_id: 'fuel_bones', active_since: now, accrued_to: now }, inventory: { bones: 5 }, skills: { inner_flame: { xp: 0, level: 3 } } };
-  want('a Stop that burned none', await said(run, {}), 'Stopped');
-  want('a Stop that burned two', await said(run, { inventory: { bones: 3 } }), 'Marlow: 2 Bones burned in the Great Hearth · Inner Flame 3');
   want('a Stop of a training session', await said({ state: { active_kind: 'training', active_id: 'x' } }, {}), 'Stopped');
   /* THE JOB NO LONGER SOLD BY A BENCH: no item's card guarantees a piece of a bench job (item 5) */
   const claims = ['crown_shard', 'rat_kings_crown'].filter(   // the two guarantee gems the bench cut retired
@@ -516,7 +500,7 @@ async function checks(overrides, shots, opts) {
         e.inventory = { bone_chips: 12, rat_tail: 31, venom_sac: 3, chalked_fire_rune: 40, turnip_juice: 9, cooked_shrimp: 5, stone_maul: 1 };
         e.shop = Object.assign({}, e.shop, { bids: { bone_chips: 5, rat_tail: 6, venom_sac: 40, turnip_juice: 6, cooked_shrimp: 3, stone_maul: 20 } });
         /* the deed names Venom Sac, a Junk drop no recipe spends: only the House's own word keeps it from Sell all junk */
-        e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Stonecross Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
+        e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
@@ -572,6 +556,10 @@ async function checks(overrides, shots, opts) {
         /* a shut job the server lists FIRST (the imbuements lead its list): the page shows what the hero can start before it */
         e.trade_jobs.recipes.unshift({ id: 'imbuement_fire_ward', name: 'Make Fire Ward', trade: 'artificing', kind: 'imbuement', band: 0, face: 'fire_ward', r_level: 1,
           inputs: { bones: 4 }, quote: { ok: false, error: 'band_locked' } });
+        /* ...and one in Cook Shrimp's own category, so the board's order is seen inside a category (the Work board rework split the lists by
+           category, and the imbuement above alone no longer shares a list with any job the hero can start) */
+        const cook = e.trade_jobs.recipes.find((r) => r.id === 'meal_b0');
+        e.trade_jobs.recipes.unshift(Object.assign({}, cook, { id: 'meal_b9', name: 'Cook Trout', r_level: 4, quote: { ok: false, error: 'rung_locked', level: 3, need: 4 } }));
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
       let letQuotes = () => {};
@@ -585,6 +573,12 @@ async function checks(overrides, shots, opts) {
         if (name === 'hr-accrue' && b.verb === 'set_activity' && b.activity && b.activity.kind === 'idle') Object.assign(s.env.state, { active_kind: 'idle', active_id: null });
       };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
+      /* the Jobs board shows one category's list and the picked job's card: a job is picked as a player picks it, its category, then its line */
+      const pickJob = async (id) => {
+        await page.click(W + ' .hw-jobs-cat[data-jobs~="' + id + '"]');
+        await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick');
+        await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000);
+      };
       const jobRow = () => page.evaluate((w) => { const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'); const b = li && li.querySelector('[data-hs-act="work-go"]');
         return li ? { name: li.querySelector('.hw-job-name').textContent, inputs: li.querySelector('.hw-job-inputs').textContent, quote: li.querySelector('.hw-job-quote').textContent, off: !!b && b.disabled, lv: li.querySelector('.hw-work-lv').textContent } : null; }, W);
       const jobLine = () => page.evaluate((w) => { const l = document.querySelector(w + ' .hw-jobs-now'); return l ? { on: l.classList.contains('is-on'), text: l.querySelector('.hw-burying-q').textContent,
@@ -611,8 +605,10 @@ async function checks(overrides, shots, opts) {
         if (!(await reloadAndPlay(page)) || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-22 the reload did not come back');
         await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length > 0, W);
         await page.waitForTimeout(300);
-        /* AW-22T (UI audit 2026-11-18) the band's name stands on ONE line */
-        const titleLines = await page.evaluate((w) => { const h = document.querySelector(w + ' .hs-win-title'); return Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); }, W);
+        /* AW-22T (UI audit 2026-11-18) the band's name stands on ONE line, at the window's own width and at 380 px (a narrow sheet: at 1440 the
+           window is wide enough that "Gathering and crafting" fits one line, so the wide read alone let the long name back in) */
+        const titleLines = await page.evaluate((w) => { const win = document.querySelector(w), h = win.querySelector('.hs-win-title'), lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
+          const wide = lines(), was = win.style.width; win.style.width = '380px'; const narrow = lines(); win.style.width = was; return Math.max(wide, narrow); }, W);
         if (titleLines !== 1) fails.push('AW-22T the Work band takes ' + titleLines + ' lines');
         /* the window: the work day, the Jobs list, the trades; no gathering node and no bench row anywhere */
         const day = await say(W + ' .hw-work-day');
@@ -626,31 +622,40 @@ async function checks(overrides, shots, opts) {
         const art = await page.evaluate((w) => { const li = document.querySelector(w + ' .hw-trades .hw-skill[data-key="artificing"] .hw-skill-one'); return li ? li.textContent : null; }, W);
         if (!/^Make Fire Ward · Hunt .+ first$/.test(art || '')) fails.push('AW-J1n the Skills tab\'s Artificing line reads ' + JSON.stringify(art) + ', want the Jobs list\'s Make Fire Ward and its ground');
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
-        const row = await jobRow();
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
-        const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
-        if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
+        /* THE FIRST AMOUNT IS AN HOUR (audit 2026-12-07: one Start booked the whole day): the row asks the server's quote for an hour's tries */
+        let row = await jobRow();
+        for (let i = 0; i < 20 && row && !/^Makes 3 /.test(row.quote); i++) { await page.waitForTimeout(150); row = await jobRow(); }
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 3 Cooked Shrimp · 1\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
+        /* the board opens on the category with a job to start (Cooking), the shut Fire Ward under Crafting */
+        const order = await page.evaluate((w) => ({ cat: (document.querySelector(w + ' .hw-jobs-cat[aria-pressed="true"]') || {}).dataset?.cat,
+          list: Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-jobs-line')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-locked') ? ':shut' : '')),
+          craft: document.querySelector(w + ' .hw-jobs-cat[data-cat="crafting"]').getAttribute('data-jobs') }), W);
+        if (order.cat !== 'cooking' || order.list.join() !== 'meal_b0,meal_b9:shut' || order.craft !== 'imbuement_fire_ward') fails.push('AW-22 the Jobs board reads ' + JSON.stringify(order) + ', want what the hero can start first');
         /* A JOB'S NAME READS WHOLE (QA pass 10: "Cut Chalked E..." twelve times at 1440 px): the longest name and its Level, planted on the row, are cut nowhere, the Level beside or under it */
         const names = await page.evaluate((w) => {
           const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'), n = li.querySelector('.hw-job-name'), l = li.querySelector('.hw-work-lv'), was = [n.textContent, l.textContent];
           n.textContent = 'Cut Chalked Rupture Runes'; l.textContent = 'Needs Runecutting 1';
           const g = document.createRange(); g.selectNodeContents(n);
           const a = g.getBoundingClientRect(), b = l.getBoundingClientRect(), s = li.querySelector('.hw-work-go').getBoundingClientRect(), c = n.getBoundingClientRect();
-          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: a.right > s.left + 0.5 || b.right > s.left + 0.5 };
+          /* ...nor crushed into a strip beside its Level (the Level held the line and the name broke into 4 lines of 86 px): two lines at most */
+          const cs = getComputedStyle(n), lines = Math.round(a.height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2));
+          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: (a.right > s.left + 0.5 && a.bottom > s.top + 0.5) || (b.right > s.left + 0.5 && b.bottom > s.top + 0.5), crushed: lines > 2 ? lines : 0 };
           n.textContent = was[0]; l.textContent = was[1];
           return out; }, W);
-        if (names.cut || names.over || names.past) fails.push('AW-22 the longest job name is cut beside its Level: ' + JSON.stringify(names));
+        if (names.cut || names.over || names.past || names.crushed) fails.push('AW-22 the longest job name is cut or crushed beside its Level or runs under Start (the card puts Start on its own line): ' + JSON.stringify(names));
         if (shots) await shot(page, 'work-1440x900-jobs');
         /* A ROW THE PURSE CAN'T PAY (item 4): the server's refusal, and an open quote over the purse now: Start can't be pressed by mouse, touch or
            keyboard, the row says the fee and what is missing, and nothing is sent whichever way it is pressed */
         s.env.state = Object.assign({}, s.env.state, { gold: 36, gold_v: 50 });
+        s.env.trade_jobs.recipes = s.env.trade_jobs.recipes.filter((r) => r.id !== 'meal_b9');   // the order's shut Cook Trout has done its work
         delete s.env.inventory.normal_log; if (s.env.bank) delete s.env.bank.normal_log;
         s.env.trade_jobs.recipes.push({ id: 'drink_b0', name: 'Press Turnip Juice', trade: 'cooking', kind: 'drink', band: 0, face: 'turnip_juice', r_level: 1, inputs: { turnip: 1 }, quote: { ok: false, error: 'insufficient_gold', fee: 113, count_cap: 40 } });
         s.env.trade_jobs.recipes.push({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 1 }, quote: { ok: true, count: 4, fee: 400, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
         s.env.trade_jobs.recipes.push({ id: 'shaft_b0', name: 'Saw Normal Planks', trade: 'woodcrafting', kind: 'shaft', band: 0, face: 'normal_plank', r_level: 1, inputs: { normal_log: 1 }, quote: { ok: false, error: 'short_inputs', count_cap: 40 } });
         await pushEnvelope(page, s);
-        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length === 5, W, 14000);
+        await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 5, W, 14000);
         for (const [id, words] of [['drink_b0', 'Fee 113 gp · Need 77 gp more'], ['bar_b0', 'Fee 400 gp · Need 364 gp more'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
+          await pickJob(id);
           const b = W + ' .hw-job[data-id="' + id + '"] [data-hs-act="work-go"]';
           const seen = await page.evaluate(([w, i]) => { const li = document.querySelector(w + ' .hw-job[data-id="' + i + '"]'); const go = li.querySelector('[data-hs-act="work-go"]'); go.scrollIntoView({ block: 'center' }); return { words: li.querySelector('.hw-job-quote').textContent, off: go.disabled }; }, [W, id]);
           if (seen.words !== words || !seen.off) fails.push('AW-22 a shut row reads ' + JSON.stringify(seen) + ', want ' + JSON.stringify(words));
@@ -676,12 +681,14 @@ async function checks(overrides, shots, opts) {
         if (out.why !== 'Leave the hunt first' || out.on) fails.push('AW-22 while hunting the list reads ' + JSON.stringify(out));
         s.env.state = Object.assign({}, kept, { gold: 5000, gold_v: 60 }); delete s.env.hunt; s.env.trade_jobs.recipes.splice(2);
         await pushEnvelope(page, s);
-        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length === 2 && !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
+        await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 2, W, 14000);
+        await pickJob('meal_b0');
+        await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
         /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own */
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
         const go = sent(s, 'hr_trade_job_start');
-        if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 10 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
+        if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 3 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
           fails.push('AW-22 Start sent ' + JSON.stringify(go.map((c) => c.body)));
         /* THE ANSWER STANDS UNDER THE LIST, NEVER ON ITS ROWS (QA pass 10), and goes with the state it answered: the job over, "Job started" is gone */
         const answer = () => page.evaluate((w) => { const m = document.querySelector(w + ' .hw-trade .hh-intent-msg'), l = m.parentElement.firstElementChild, b = m.getBoundingClientRect(), q = l.getBoundingClientRect();
@@ -722,6 +729,8 @@ async function checks(overrides, shots, opts) {
           await pushEnvelope(page, s);
           const working = await jobLine();
           if (!working || !working.on || !working.collect || working.stop) fails.push('AW-22 before its end the job reads ' + JSON.stringify(working));
+          /* ...Collect waits for the SERVER's done (audit 2026-12-07): the page's own re-read past the end brings `due` */
+          s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { due: true });
           const ended = await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-collect"]').disabled, W, 9000);
           const doneLine = await jobLine();
           if (!ended || !doneLine || doneLine.text !== 'Cook Shrimp: done' || !doneLine.stop) fails.push('AW-22 past its end the job reads ' + JSON.stringify(doneLine));
@@ -762,25 +771,12 @@ async function checks(overrides, shots, opts) {
           const moved = sent(s, 'hr_trade_job_start').slice(starts1);
           if (moved.length !== 1 || moved[0].body.p_count !== 3) fails.push('AW-22 a count typed, Start pressed and the row moved under it, sent ' + JSON.stringify(moved.map((c) => c.body)));
           s.countMs = 0;
-          /* THE HEARTH: a fuel run the server's pointer holds shows its line and its Stop here too, and Stop is ONE set_activity idle */
+          /* THE HEARTH'S LINE IS GONE (the fuel runs left with the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05): the Work
+             window carries no hearth line or Stop, and a pointer the server no longer runs draws none */
           s.env.state = Object.assign({}, s.env.state, { active_kind: 'artisan', active_id: 'fuel_bones', active_since: s.env.now, accrued_to: s.env.now });
           await pushEnvelope(page, s);
-          const hearth = await page.evaluate((w) => { const l = document.querySelector(w + ' .hw-work-now'); return l ? { on: l.classList.contains('is-on'), text: l.textContent, off: l.querySelector('button').disabled } : null; }, W);
-          if (!hearth || !hearth.on || !/^Fueling the Great Hearth with Bones · 5 left/.test(hearth.text) || hearth.off) fails.push('AW-22 the hearth line reads ' + JSON.stringify(hearth));
-          if (shots) await shot(page, 'work-1440x900-hearth');
-          /* WATCHED TOWN WORK IS READ AGAIN (town-poll.js watchTown): with the Work window open and a run of fuel on, one settle in townPollMs */
-          /* fuel for longer than the watch, so the spent-run settle (settleSpentBench) cannot be the read this counts */
-          s.env.state.active_since = s.env.state.accrued_to = s.clock();
-          s.env.inventory = Object.assign({}, s.env.inventory, { bones: 5000 });
-          await pushEnvelope(page, s);
-          const hellos = s.calls.filter((c) => c.name === 'hr-accrue' && !c.body.verb).length;
-          await page.waitForTimeout(18500);
-          const more = s.calls.filter((c) => c.name === 'hr-accrue' && !c.body.verb).length - hellos;
-          if (more !== 1) fails.push('AW-22 a fuel run watched for 18 s was read again ' + more + ' time(s), want 1');
-          await page.click(W + ' .hw-work-now [data-hs-act="work-stop"]');
-          await page.waitForTimeout(900);
-          const idle = sent(s, 'hr-accrue', 'set_activity');
-          if (idle.length !== 1 || JSON.stringify(idle[0].body.activity) !== '{"kind":"idle"}') fails.push('AW-22 the hearth Stop sent ' + JSON.stringify(idle.map((c) => c.body)));
+          const hearth = await page.evaluate((w) => !!document.querySelector(w + ' .hw-work-now, ' + w + ' [data-hs-act="work-stop"]'), W);
+          if (hearth) fails.push('AW-22 the Work window still draws the hearth line or its Stop');
         }
       }
       if (errors.length) fails.push('AW-22 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -837,10 +833,11 @@ async function checks(overrides, shots, opts) {
         for (const [key, id] of [['g', 'skills-trade']]) {
           if (!(await openWin(page, key, id))) { fails.push('AW-17 ' + id + ' did not open'); continue; }
           await page.waitForTimeout(300);
-          await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-job').length === 40);
+          await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-jobs-rows .hw-jobs-line').length === 40);
           await page.waitForTimeout(400);
-          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hw-trade-list').hasAttribute('data-hs-trim'));
-          if (!trimmed) fails.push('AW-17 the long Jobs list trims nothing: the case proves nothing');
+          /* the Jobs board (work-jobs.js): the long list scrolls in its own region, so the Skills tab after it must still fit the sheet unscrolled */
+          const trimmed = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="skills-trade"] .hw-jobs-rows'); return !!l && l.scrollHeight > l.clientHeight + 1; });
+          if (!trimmed) fails.push('AW-17 the long Jobs list does not scroll: the case proves nothing');
           await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]');
           await page.evaluate(() => document.fonts.ready.then(() => true));
           await page.waitForTimeout(500);
@@ -851,6 +848,30 @@ async function checks(overrides, shots, opts) {
           const m = await page.evaluate((w) => { const b = document.querySelector('[data-hs-win="' + w + '"] .hw-trade-list'); return { sh: b.scrollHeight, ch: b.clientHeight, n: b.querySelectorAll('.hw-trades .hw-skill').length }; }, id);
           if (m.sh > m.ch + 1 || m.n < 4) fails.push('AW-17 ' + id + ' at 922x423 scrolls (' + m.sh + ' > ' + m.ch + ') or lists ' + m.n + ' skills');
         }
+        /* ...A TAB GIVES BACK A REGION IT SITS IN (window-fit.js watch): the reworked Work board keeps its Jobs list and Skills in separate regions,
+           so its own tab never shares one; a region that holds its tabs and its rows is built here on the page's own window-fit, pressed in
+           (held, trimmed to a whole row), its tab pressed, the next pane's few rows drawn: the trim the player kept for the last pane is let go */
+        const gave = await page.evaluate(async () => {
+          /* the page's own module (its ?v=, so it is the instance the page runs; the resource list may be full before it is listed) */
+          const any = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /\/src\/.*\.js\?v=/.test(n));
+          if (!any) return 'CONTROL: the page loaded no versioned module';
+          const src = new URL('src/shell/window-fit.js' + new URL(any).search, location.href).href;
+          const { trimEnds } = await import(src);
+          const frame = document.createElement('div'), region = document.createElement('div'), tab = document.createElement('button');
+          frame.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:200px;display:flex;flex-direction:column;';
+          region.style.cssText = 'flex:1;min-height:0;overflow-y:auto;';
+          tab.setAttribute('role', 'tab'); tab.textContent = 'Skills'; tab.style.cssText = 'display:block;height:24px;';
+          const rows = (n) => { region.replaceChildren(tab); for (let k = 0; k < n; k++) { const r = document.createElement('div'); r.style.cssText = 'height:37px;'; r.textContent = 'row ' + k; region.append(r); } };
+          rows(12); frame.append(region); document.body.append(frame);
+          const tick = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 30)));
+          trimEnds(frame); await tick();
+          if (!region.style.maxHeight) { frame.remove(); return 'CONTROL: the built region was not trimmed to a whole row, the case proves nothing'; }
+          region.lastElementChild.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          tab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          rows(2); trimEnds(frame); await tick();
+          const left = region.style.maxHeight; frame.remove();
+          return left ? 'the next pane kept the last pane\'s trim (' + left + ')' : ''; });
+        if (gave) fails.push('AW-17 ' + gave);
       } else fails.push('AW-17 the phone did not mount');
       await ctx.close();
     }
@@ -861,7 +882,7 @@ const MUTANTS = [
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',", "  spare_keeps: 'Keeps worn, higher-tier and Rare pieces',"],
-  ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 380,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 380,"],
+  ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 760,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 700,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', 'manyName(itemName(id))', 'itemName(id)'],
   ['AW-22 a long job name is cut', 'src/styles/windows.css', '.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }', '.hw-work-top b { flex: 1; min-width: 0; }'],
@@ -885,16 +906,15 @@ const MUTANTS = [
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
-  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }', 'settleSpentBench(p, fuelSpentAtMs(p)); }'],
+  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', '    for (const p of ctx.peers()) settleDoneJob(p);\n', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : leftMs > 0", "  text(dayEl, true ? '' : leftMs > 0"],
-  ['AW-22 the hearth line is never shown', 'src/shell/windows/work.js', "  cls(now, 'is-on', !!line);", "  cls(now, 'is-on', false);"],
-  ['AW-22 the hearth Stop sends nothing', 'src/shell/windows/work.js', '    if (buryingOf(cs)) stopBury(cs, sc,', '    if (false) stopBury(cs, sc,'],
+  /* (the hearth line's two, never shown and its Stop sending nothing, and the watched fuel run's re-read, retired with the fuel runs:
+     lane/cloud-retire-flame-skill 2026-12-05) */
   ['AW-22 the trades read this build\'s Levels', 'src/shell/windows/skills.js', "        text(li.querySelector('.hw-skill-lv'), String(r.level));\n        const p = tradeProgress(r);", "        text(li.querySelector('.hw-skill-lv'), '1');\n        const p = tradeProgress(r);"],
-  ['a watched fuel run is never re-read', 'src/shell/shell.js', "(wm.isOpen('skills-trade') || wm.isOpen('inventory'))) watchTown(ctx.character);", "false) watchTown(ctx.character);"],
   /* AW-J1 pure: `jobs:` mutants are judged by jobsRules on a temp copy of src (tickerMutant) */
   ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade)) continue;"],
   ['jobs: a refusal reads as a quote', 'src/session/job-quotes.js', '  if (q.ok === true) {', '  if (q.ok !== undefined) {'],
@@ -927,13 +947,17 @@ const MUTANTS = [
   /* QA pass 9: a member's Rejoin and Hunt again walk it in alone, so the leader's job never holds them */
   ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back);", "  return now ? '' : pressJobBlock(cs, peers, true);"],
   ['jobs: a press that walks one hero in is held by the party\'s jobs', 'src/shell/job-words.js', '  return party ? partyJobBlock(cs, peers) : jobBlock(cs);', '  return partyJobBlock(cs, peers);'],
-  ['jobs: Burn is open for a hero at work', 'src/shell/windows/inventory/bury.js', '  if (job) return job;\n', ''],
   ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
-  ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', 'const job = buryingOf(cs) ? null : openJobOf(cs);', 'const job = null;'],
+  ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  return job ? targetOf(', '  const job = null;\n  return job ? targetOf('],
   ['jobs: a start is open while hunting', 'src/shell/job-words.js', "  if (h && !h.ended) return busyWords(cs, t('work.block_hunt'));\n", ''],
-  ['jobs: a start is open while fueling', 'src/shell/job-words.js', "  if (fuelRunOf(cs)) return t('work.block_fuel');\n", ''],
+  /* (re-aimed from a fuel run, 2026-12-05: training is the town activity left that holds a start) */
+  ['jobs: a start is open while training', 'src/shell/job-words.js', "  return st && typeof st.active_kind === 'string' && st.active_kind !== 'idle' ? t('work.block_busy') : '';", "  return '';"],
   ['jobs: HRJ01 is a raw http line', 'src/session/server.js', "  if (body.code === JOB_OPEN_CODE) return 'trade_job_open';\n", ''],
   ['jobs: HRJ01 re-reads nothing', 'src/session/refusal.js', '  if (ans.body.code === JOB_OPEN_CODE) return true;\n', ''],
+  /* (seven fuel run mutants, a sale read as burned, an old counted run, a stopped run burned up, a Stop of 0 burned, a counted run's stock, a
+     bench row read as a fuel and a gathering pointer as town work, retired with their subject: lane/cloud-retire-flame-skill 2026-12-05) */
+  /* a refusal naming the retired fuel run is said in the plain words again, never the missing row (the bug the retirement left) */
+  ['jobs: a refusal naming a retired fuel run reads a missing text row', 'src/shell/job-words.js', "const DOING = Object.freeze({ hunt: 'work.block_hunt', trade_job: 'work.block_job_on' });", "const DOING = Object.freeze({ hunt: 'work.block_hunt', artisan: 'work.block_fuel', trade_job: 'work.block_job_on' });"],
   ['jobs: a busy start says Still saving', 'src/shell/job-words.js', "  if (r.error === 'busy') return", '  if (false) return'],
   ['jobs: a job\'s refusal is nobody\'s', 'src/shell/intent-words.js', '  if (job) return job;\n', ''],
   ['jobs: a collect the sweep made first is an error', 'src/shell/job-words.js', "r.error === 'no_job' ? t('work.job_gone') : null", 'null'],
@@ -969,13 +993,9 @@ const MUTANTS = [
   ['jobs: an ended job is read four times a second', 'src/session/town-poll.js', 'if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', 'if (a.busy) return false;'],
   ['jobs: a job stopped early reads as done', 'src/shell/town-news.js', ' || !Number.isFinite(now) || now < saw.endsAt) return null;', ') return null;'],
   ['jobs: another job\'s result is told', 'src/shell/town-news.js', 'const r = last && last.id === saw.id ? last : null,', 'const r = null,'],
-  ['jobs: the away stamp forgets the job', 'src/shell/away-work.js', "  if (job) return Number.isFinite(clock)", '  if (false) return Number.isFinite(clock)'],
-  ['jobs: the away line is judged before the server collected', 'src/shell/away-work.js', 'return !job || job.id !== id || now < job.endsAt; }', 'return true; }'],
+  ['jobs: the away stamp forgets the job', 'src/shell/away-work.js', '  return job && Number.isFinite(clock)', '  return false && Number.isFinite(clock)'],
+  ['jobs: the away line is judged before the server collected', 'src/shell/away-work.js', '  return !job || job.id !== id || now < job.endsAt;', '  return true;'],
   ['jobs: the away line says no result', 'src/shell/away-work.js', 'const result = !still && last && last.id === id ? last : null;', 'const result = null;'],
-  ['jobs: a sale of bones reads as burned', 'src/shell/town-news.js', "const said = end && end.done > 0 ? ", "const said = true ? t('work.done_fuel', { name, count: '5', item: 'Bones' }) : end && end.done > 0 ? "],
-  ['jobs: an old counted run is this one\'s', 'src/session/hearth-sections.js', 'return Number.isFinite(at) && Number.isFinite(since) && at < since ? null : ', 'return '],
-  ['jobs: a run stopped with fuel left reads as burned up', 'src/shell/town-news.js', '  if (!counted && ((heldOf(cs) || {})[row.item] || 0) >= row.need) return null;\n', ''],
-  ['jobs: a Stop says 0 burned', 'src/shell/windows/inventory/bury.js', "    if (!burned) return t('work.job_stopped');\n", ''],
   ['jobs: the alert centre forgets the job it saw', 'src/shell/alerts.js', 'if (job && (!saw || saw.id === job.id)) { jobSeen.set(cs.slot, job); return null; }', 'if (job) return null;'],
   ['jobs: the done line never has its result', 'src/shell/alerts.js', 'const line = jobDoneOf(cs, saw, last);', 'const line = jobDoneOf(cs, saw, null);'],
   ['jobs: the done line is told twice', 'src/shell/town-news.js', "return { id: 'job:' + saw.id, kind: 'work',", "return { id: 'job:' + saw.id + ':' + Math.random(), kind: 'work',"],
@@ -983,15 +1003,12 @@ const MUTANTS = [
   ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { shopOf, bagOf,", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { shopOf, bagOf,"],
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],
-  ['jobs: a counted fuel run says the stock', 'src/session/hearth-sections.js', '  return isObj(b) && Number.isInteger(b.left) && b.left > 0 ? b.left : null;', '  return null;'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
   ['jobs: the work day says what is used as left', 'src/session/trade-sections.js', 'leftMs: n(s.left_ms)', 'leftMs: n(s.today_ms)'],
   ['jobs: the unlock names the job the Level already opened', 'src/shell/windows/skills.js', '  const next = jobsOf(trade).filter((j) => j.R > level);', '  const next = jobsOf(trade).filter((j) => j.R >= level - 10);'],
   ['jobs: the trade bar is drawn outside the server\'s Level', 'src/shell/windows/skills.js', '  if (!Number.isSafeInteger(lo) || r.xp < lo || (hi !== null && r.xp >= hi)) return null;', '  if (!Number.isSafeInteger(lo)) return null;'],
-  ['jobs: a bench row reads as a fuel', 'src/session/hearth-sections.js', "return (typeof id === 'string' && FUELS.get(id)) || null;", "return (typeof id === 'string' && FUELS.get(id)) || FUELS.get('fuel_bones');"],
-  ['jobs: a gathering pointer is town work again', 'src/session/town-poll.js', "  if (state.active_kind !== 'artisan') return false;", "  if (state.active_kind !== 'artisan' && state.active_kind !== 'gather') return false;"],
   ['jobs: the card names a closed ground again', 'src/shell/item-lore.js', '  if (drop) out.push(drop);', '  if (r && r.drops.length) out.push(drop || "Dropped by creatures on grounds no one can reach yet");'],
 ];
 
@@ -1004,7 +1021,7 @@ const JUDGES = {
 };
 
 async function main() {
-  const g = { guard: GUARD, green: 'the Work window is the Jobs list, the work day, the hearth and the trades, every number the server\'s; the windows say what an item is for; skills split', pure: pure, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
+  const g = { guard: GUARD, green: 'the Work window is the Jobs list, the work day and the trades, every number the server\'s; the windows say what an item is for; skills split', pure: pure, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
   if (process.argv.includes('--shard-plan')) return shardPlan(g);
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

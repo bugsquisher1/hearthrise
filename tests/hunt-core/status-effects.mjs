@@ -161,14 +161,15 @@ const cases = {
   }),
   'heal-over-time': (M) => {
     const h = hero(M, 1, 4, 3, { hp: 950, maxHp: 1000 });
-    const inst = instOf(M, world(M, [h, mon(M, 2, 0, 9, 3)]));
+    /* its healer, hero 7, stands in the world: the heal names it (one gone names none: tests/hunt-core/tally.mjs a-heal-with-no-healer) */
+    const inst = instOf(M, world(M, [h, mon(M, 2, 0, 9, 3), hero(M, 7, 2, 3)]));
     const sc = rec(M, 6);
     put(M, inst, h, 'renewing', { u: 7, maxHit: 100, runeTier: 1 }, sc);
     run(M, inst, sc, 0, 60);
     const heals = of(sc, 'heal').filter((e) => e.ability === 'renewing');
     /* blowPm 150 of a 100 blow: a 15 tick; 950 -> 965 -> 980 -> 995 -> 1000 (capped) and nothing past full */
     return h.hp === 1000 && heals.map((e) => e.amount).join() === '15,15,15,5' && heals.every((e) => e.u === 7 && e.t === 1) ? null
-      : 'Renewing healed ' + heals.map((e) => e.amount) + ' to ' + h.hp;
+      : 'Renewing healed ' + heals.map((e) => e.amount) + ' to ' + h.hp + ', naming ' + heals.map((e) => e.u + '>' + e.t);
   },
   'burning-ground': (M) => {
     const h = hero(M, 1, 4, 3, big), ally = hero(M, 5, 10, 3, big);

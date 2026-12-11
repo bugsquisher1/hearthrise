@@ -4,8 +4,9 @@
 //   rule 6; FB-5, 2026-11-21; review/02-four-hero-hour.md quit point 1: "Tamsin's board was hidden under the Chat window").
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json, as a hero in
-// town who has hunted nothing yet. Chat stands open at its home from the start on a desktop (2026-10-22, chat-social CW-12). At 1280x720
-// and 1920x1080, measured from layout (getBoundingClientRect), never from constants:
+// town who has hunted nothing yet. Chat is read in both its forms: a new account's small plate (8b.4, tests/first-screen.mjs FS-2) and the
+// window at its home for a player who opened it before (chat-social CW-12). At 1280x720 and 1920x1080, measured from layout
+// (getBoundingClientRect), never from constants:
 //   FO-1  the coach's card is on screen, and its box does not touch Chat's box
 //   FO-2  the control the card rings is on screen, and its box does not touch Chat's box
 //   FO-3  the card's ring is a screen control (an icon, a menu line or a control in a window), never the World behind the windows
@@ -19,7 +20,7 @@
 // mutant-anchors: src/styles/shell.css src/data/shell-windows.js src/shell/launcher-coach.js
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-19, step "First objective clear of Chat (play.html)"):
-//  THE FIRST OBJECTIVE IS NEVER UNDER CHAT (designer D-1 section 1.3, FB-5): at 1280x720 and 1920x1080 with Chat open at its home,
+//  THE FIRST OBJECTIVE IS NEVER UNDER CHAT (designer D-1 section 1.3, FB-5): at 1280x720 and 1920x1080 with Chat small or open at its home,
 //  the coach's card and the control it rings stand clear of Chat, the ring is a screen control, and so in the window it opens.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
@@ -30,6 +31,7 @@ import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { isMain } from './_is-main.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -50,8 +52,10 @@ async function stub(page, s) {
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
     const name = r.request().url().split('?')[0].split('/').pop();
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_put_client_state') { try { Object.assign(s.residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); } catch { /* kept */ } return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { try { Object.assign(s.residue, ...Object.values(JSON.parse(r.request().postData() || '{}').p_puts || {})); } catch { /* kept */ } return json({ ok: true }); }
     if (name === 'hr_account_coach') return json({ ok: true, read: [], taught: [], v: 0 });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(withServerLevel(clone(s.env)), { version: ++s.version, ok: true, client_state: clone(s.residue) }))({ p_slot: slot })));
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(s.env)), { version: ++s.version, ok: true, client_state: clone(s.residue) }));
     return json({ ok: true });
   });
@@ -62,14 +66,16 @@ const READ = () => {
   const box = (e) => { if (!e || !e.getClientRects().length || e.closest('[hidden]')) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
   const card = document.querySelector('.hs-pointer:not([hidden])');
   const ring = Array.from(document.querySelectorAll('[data-coach-ring]')).find((e) => e.getClientRects().length) || null;
-  const chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
-  return { card: box(card), ring: box(ring), chat: box(chat), cardId: card ? card.getAttribute('data-tutorial') : null,
+  /* Chat as it stands: its window, or its small plate (a new account's, src/shell/widgets/chat-peek.js) */
+  const chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') || document.querySelector('.hs-peek');
+  return { card: box(card), ring: box(ring), chat: box(chat), chatForm: chat ? (chat.classList.contains('hs-peek') ? 'plate' : 'window') : null, cardId: card ? card.getAttribute('data-tutorial') : null,
     ringWhat: ring ? (ring.closest('#panel-world') && !ring.closest('[data-hs-win], [data-hs-widget], .hs-launchers') ? 'world' : (ring.getAttribute('data-hs-open') || ring.className || ring.tagName)) : null,
     ringOpens: ring ? ring.getAttribute('data-hs-open') : null };
 };
 const touch = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
-export async function check(size, overrides) {
+/* form 'window': a player who opened Chat before (its residue switch on); 'plate': a new account, Chat small */
+export async function check(size, overrides, form = 'window') {
   const fails = [];
   /* a mutant names a file and how to change its text: served over the page's own copy, never written to the tree */
   const served = {};
@@ -81,7 +87,7 @@ export async function check(size, overrides) {
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     const env = clone(BASE_ENV); fresh(env);
-    const s = { env, version: 1, residue: {} };
+    const s = { env, version: 1, residue: form === 'window' ? { chatOpen: { on: true, at: 1 } } : {} };
     await stub(page, s);
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 45000 });
     await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
@@ -90,12 +96,12 @@ export async function check(size, overrides) {
     await page.click('.auth-submit');
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await page.click('[data-app="play"][data-slot="0"]');
-    const tag = size.width + 'x' + size.height;
+    const tag = size.width + 'x' + size.height + ' ' + form;
     if (!(await wait(page, () => document.querySelector('.hs-launchers .hs-launch')))) { fails.push('FO-0 [' + tag + '] CONTROL: the World never came up'); return fails; }
-    await wait(page, () => !!document.querySelector('[data-hs-win="chat"]') && !!document.querySelector('[data-coach-ring]'), null, 8000);
+    await wait(page, (q) => !!document.querySelector(q) && !!document.querySelector('[data-coach-ring]'), form === 'window' ? '[data-hs-win="chat"]' : '.hs-peek', 8000);
     await page.waitForTimeout(400);
     const a = await page.evaluate(READ);
-    if (!a.chat) fails.push('FO-0 [' + tag + '] CONTROL: Chat is not open at its home');
+    if (a.chatForm !== form) fails.push('FO-0 [' + tag + '] CONTROL: Chat stands as ' + (a.chatForm ? 'its ' + a.chatForm : 'nothing') + ', not its ' + form);
     if (!a.card) fails.push('FO-1 [' + tag + '] no coach card on screen');
     else if (touch(a.card, a.chat)) fails.push('FO-1 [' + tag + '] the card "' + a.cardId + '" touches Chat: ' + JSON.stringify([a.card, a.chat]));
     if (!a.ring) fails.push('FO-2 [' + tag + '] the card rings nothing on screen');
@@ -148,7 +154,7 @@ export async function checkOffer(size, overrides) {
     await page.waitForTimeout(600);
     const o = await page.evaluate(() => {
       const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, h: r.height }; };
-      const card = document.querySelector('.hs-pointer.is-offer'), chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
+      const card = document.querySelector('.hs-pointer.is-offer'), chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') || document.querySelector('.hs-peek');
       return { card: box(card), chat: chat ? box(chat) : null, answers: [...card.querySelectorAll('.hs-coach-answers > button')].map((b) => ({ ...box(b), w: b.textContent })),
         rings: [...document.querySelectorAll('[data-coach-ring]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-hs-open') || e.className),
         vw: innerWidth, vh: innerHeight };
@@ -171,6 +177,8 @@ const MUTANTS = [
   /* Chat's home moved under the icon row, where the card docks (the icon row itself, and so the ring on Hunts, stays clear) */
   ['Chat opens where the card docks (FO-1)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 58px !important; bottom: auto !important; }\n' }, 'FO-1'],
   ['Chat opens over the icon row (FO-2)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 0 !important; bottom: auto !important; }\n' }, 'FO-'],
+  /* a new account's small Chat (the plate) moved where the card docks */
+  ['Chat\'s plate stands where the card docks (FO-1, plate)', { 'src/styles/shell.css': (css) => css + '\n.hs-peek { position: fixed !important; left: auto !important; right: 0 !important; top: 58px !important; bottom: auto !important; }\n' }, 'FO-1', null, 'plate'],
   /* lane/roads-polish: the offer card at a tip's width again, and the tip's ring left on while the offer owns the box */
   ['the offer card at a tip\'s 260 px (FO-5)', { 'src/styles/shell.css': (css) => swapOnce(css, '.hs-pointer.is-offer:not(.is-min) { width: 400px; }', '.hs-pointer.is-offer:not(.is-min) { width: 260px; }') }, 'FO-5', OFFER_SIZES[0]],
   /* Two walls keep that ring off: the offer owns the box (offerOwnsCoach), and since audit R-04 ringCoach rings only a card on screen,
@@ -189,8 +197,8 @@ function swapOnce(text, from, to) {
 async function main() {
   if (process.argv.includes('--mutate')) {
     let missed = 0;
-    for (const [name, overrides, expect, offerSize] of MUTANTS) {
-      const fails = offerSize ? await checkOffer(offerSize, overrides) : await check(SIZES[0], overrides);
+    for (const [name, overrides, expect, offerSize, form] of MUTANTS) {
+      const fails = offerSize ? await checkOffer(offerSize, overrides) : await check(SIZES[0], overrides, form);
       const caught = fails.some((f) => f.startsWith(expect));
       console.log((caught ? '  ✓ ' : '  ✗ MISSED ') + name + (caught ? '' : ' (' + fails.join(' | ') + ')'));
       if (!caught) missed++;
@@ -199,7 +207,7 @@ async function main() {
     process.exit(missed ? 1 : 0);
   }
   const fails = [];
-  for (const size of SIZES) fails.push(...await check(size));
+  for (const size of SIZES) for (const form of ['window', 'plate']) fails.push(...await check(size, null, form));
   for (const size of OFFER_SIZES) fails.push(...await checkOffer(size));
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? 'first-objective: RED, ' + fails.length + ' finding(s)' : 'first-objective: the card and the control it rings stand clear of Chat at 1280x720 and 1920x1080; the block offer\'s answers on one line, no ring while it stands');

@@ -140,10 +140,15 @@ export const PREP_TEXT = Object.freeze({
 
   /* CARRY IN, while this hero hunts (src/shell/carry-in.js). */
   carry_head: 'Carry into this hunt',
-  carry_note: 'Uses carried supplies first, then the store',
+  /* what the hunt spends: only what a bar slot names (bar-assign.js; fast-forward playtest 2026-12-06: "carried first" read true over 400
+     Cooked Shark no slot named, and the hunt bought store Lobster) */
+  carry_note: 'Used only when a bar slot names it',
   carry_none: 'Nothing to carry in',
   carry_line: '{have} in backpack, {inHunt} in hunt',
   carry_press: 'Carry {n}',
+  not_on_bar: 'not on the bar',
+  put_on_bar: 'Put on the bar',
+  putting_on_bar: 'Putting it on the bar…',
   /* A FOOD OR DRINK THE BAR NAMES, NONE CARRIED, SOME IN STORAGE (QA pass 7: a job's goods land in Storage and a hunt packs the bag):
      Before you go says where it is (src/shell/hunt-go.js supplyWords) and offers to move it into this hero's bag (one Storage move, the
      Storage window's own word: bag.store_taking / store_took say the press) */
@@ -179,8 +184,7 @@ export const PREP_TEXT = Object.freeze({
   go_gold: 'Gold: {gold}',
   go_gold_under: 'Gold: {gold}, under your {keep} reserve (no supplies bought)',
   go_no_gold: 'Gold: none (hunt ends when supplies run out)',
-  /* EVERY HERO'S CHECKLIST (src/shell/readiness.js). {n} the slot, 1 first. */
-  ready_character: 'Character {n}',
+  /* EVERY HERO'S CHECKLIST (src/shell/readiness.js); a hero not named yet reads heroes.slot_name. */
   ready_loading: 'Loading this character…',
   ready_short_loading: 'not loaded yet',
   ready_weapon: 'Weapon: {item}',

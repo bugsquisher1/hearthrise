@@ -1,0 +1,35 @@
+{
+  "id": "mb_bird_nest",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "mb_bird_nest.png",
+  "frame": [
+    64,
+    64
+  ],
+  "anchor_px": [
+    32,
+    63
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "a84b1c1a-4818-4578-b78f-7508c2a55d58",
+    "name": "S1 mb_bird_nest (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object a84b1c1a-4818-4578-b78f-7508c2a55d58 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

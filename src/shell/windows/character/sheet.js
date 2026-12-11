@@ -29,7 +29,7 @@ import { sheetXpLine } from '../../live-events-view.js';
 /* [key, label] of each number line; a line shows only when its value exists. A value is a number and its unit, a genre stat
    line ("Hit chance 69%"); what it is measured against is its tooltip, so no value wraps (UI audit 2026-11-18 #8). */
 const VITALS = Object.freeze([['hp', 'Max health'], ['mana', 'Max mana'], ['regen', 'Regeneration'], ['speed', 'Speed'], ['cap', 'Bag space'], ['stamina', 'Stamina']]);
-const VITAL_TIPS = Object.freeze({ regen: 'Health and mana recovery · Source: Inner Flame', speed: 'Walking speed in tiles a second', cap: 'Spaces in the bag' });
+const VITAL_TIPS = Object.freeze({ regen: 'Health and mana recovery · Every hero alike', speed: 'Walking speed in tiles a second', cap: 'Spaces in the bag' });
 const COMBAT = Object.freeze([['damage', 'Damage'], ['accuracy', 'Hit chance'], ['crit', 'Critical chance'], ['defence', 'Defense'],
   ['dodge', 'Dodge'], ['absorb', 'Absorb'], ['ward', 'Ward'], ['steady', 'Damage cut']]);
 /* What each line means and what it is measured against, for its tooltip (ruling K7: Heavy = Absorb, Medium = Dodge, Light = Ward;
@@ -81,13 +81,13 @@ function line(root, sel, v) {
 
 /**
  * Patch the Character tab from the server's sections. `drawPortrait(canvas)` draws the hero;
- * `asked` is true once this opening's ask of the engine has answered (until then no combat number shows).
+ * A fresh sheet draws at once; the opening's ask replaces it (audit 2026-12-07).
  */
-export function patchSheet(body, ctx, drawPortrait, asked, failed) {
+export function patchSheet(body, ctx, drawPortrait, failed) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-cs-sheet');
   const sh = characterSheetOf(cs);
-  const c = asked && sh ? sh.combat : null;
+  const c = sh ? sh.combat : null;
   const hv = heroVitalsOf(cs);
   const st = staminaOf(cs);
   const cap = bagCapOf(cs);

@@ -79,6 +79,26 @@
         "runner": "by hand: node tests/bag-expand-world.mjs --shots DIR"
       }
     },
+    "next-step-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: a fresh account from sign-in to four heroes hunting the Sewer, eight checkpoints of the next-step card, the recruit press and Hunts, the browser closed after. Slow by nature; the card order is pinned in CI by tests/hunt-core/sewer.mjs first-hour-roads and Bring all by tests/party-ui.mjs PI-2.",
+      "owner": "game-designer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/next-step-world.mjs --shots DIR"
+      }
+    },
+    "work-discovery-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the Sewer party's first town work (Send one to cook, Cook food, Job done, Back to your party) and the named Work button and its Town menu line, seven checkpoints. Slow by nature; the card gates are pinned in CI by tests/hunt-core/sewer.mjs.",
+      "owner": "game-designer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/work-discovery-world.mjs --shots DIR"
+      }
+    },
     "temper-pane-world.mjs": {
       "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the Shop's Services with the temper_steps switch dark, then planted on, a Level 40 hero's rank asked and bought, the slots short of salts, a reload. Slow by nature; the rules are mutation-proven in CI by tests/temper-pane.mjs.",
       "owner": "systems-engineer",
@@ -97,16 +117,6 @@
         "asserts": true,
         "selftest": false,
         "runner": "by hand: node tests/slot-doors-world.mjs --shots DIR"
-      }
-    },
-    "hero-colors-world.mjs": {
-      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: creation, the Outfit tab, a paid save, a second account seeing it, a reload, a stale price, the cap, a hunting hero. Slow by nature; the rules are mutation-proven in CI by tests/hero-colors.mjs.",
-      "owner": "systems-engineer",
-      "disposition": "intentional-tool",
-      "verified": {
-        "asserts": true,
-        "selftest": false,
-        "runner": "by hand: node tests/hero-colors-world.mjs --shots DIR"
       }
     },
     "town-works-world.mjs": {
@@ -216,6 +226,16 @@
         "asserts": true,
         "selftest": false,
         "runner": "by hand: node tests/day-skip-world.mjs --shots DIR"
+      }
+    },
+    "work-board-world.mjs": {
+      "reason": "A MANUAL WALK, like `node tools/qa/local-world.mjs smoke`: a fresh account opens the Work window on the real play.html and hr-accrue engine over the replayed chain, picks a category and a job and starts it, and measures the Jobs board at 1280x720 and 922x423 (one scroll region, Start in view, scroll kept through the envelope). WB-DATA plants its own category gap.",
+      "owner": "art-director",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": true,
+        "runner": "by hand: node tests/work-board-world.mjs --shots DIR"
       }
     }
   },

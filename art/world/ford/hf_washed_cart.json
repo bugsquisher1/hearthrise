@@ -1,0 +1,35 @@
+{
+  "id": "hf_washed_cart",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "hf_washed_cart.png",
+  "frame": [
+    50,
+    47
+  ],
+  "anchor_px": [
+    25,
+    46
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "a81934f4-f356-4b10-b48f-250147a59c07",
+    "name": "S1 hf_washed_cart (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object a81934f4-f356-4b10-b48f-250147a59c07 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

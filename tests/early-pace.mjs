@@ -18,22 +18,30 @@
 //   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
 //         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
 //         played); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX times the last on the Cellar (c)
+//   EP-4  THE START GROUND OPENS AT STEP 0: a scale ground at entryLevel 1 opens a never-held hero at step 0 (danger.js openStepOf), whatever
+//         its band's floor (the designer, lane/regen-throw 2026-12-08: the Cellar's floor 75 read the first kill 1.3x long and EP-2c 2.64x)
+//   EP-3  THE FIRST KILL: a fresh lone hero's first Cellar kill lands inside FIRST_KILL_S on the real settle (DANGER_GROUNDS.mill_cellar hpPm)
+//   EP-6  A BAND RE-CUT LEAVES THE HAND-OFF: the Cellar's refStep moved REF_MOVE either way leaves EP-2c to the bit, played on a planted copy
+//         of the tree (the life reads src/data/danger.js from disk); the start ground pays from its opening step (danger.js payRefOf)
 //
-//   node tests/early-pace.mjs           the guard (one life to Level 10, about 5 s)
+//   node tests/early-pace.mjs           the guard (one life to Level 10 and two to Level 6, about 8 s)
 //   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (one life each)
 //
-// mutant-anchors: none — every mutant plants a Level reading or a lever in memory, never a file (a monster plant does not reach the scale:
-// its grounds play the monster formula, so a row's HP is not what a Cellar kill reads)
+// mutant-anchors: src/core/hunt/danger.js
+// (EP-6's mutant plants the engine's gap on a temp copy of the tree; the rest plant a
+// Level reading or a lever in memory (a monster plant does not reach the scale: its grounds play the monster formula)
 //
 // A red EP-1 or EP-2: the first Levels moved. The dials are LEVEL_HOURS.firstS and pauseAt (then node tools/gen-danger.mjs,
 // gen-skill-curve.mjs, gen-level-costs.mjs and gen-ref-hero.mjs); a content change on the Cellar or the Thicket is judged here first.
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_PACE, LEVEL_HOURS } from '../src/data/core-model.js';
-import { DEFAULT_RISK } from '../src/data/danger.js';
+import { DEFAULT_RISK, DANGER_GROUNDS, openStepOf } from '../src/data/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
-import { playLife } from '../tools/balance-sim/life.mjs';
+import { playLife, LIFE_TREES } from '../tools/balance-sim/life.mjs';
 
 const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer, SMOOTH = LEVEL_PACE.smooth;
 /* EP-2c's most (lane/early-pace, MEASURED 2026-11-29): the hours table pauses at the company's Level (it takes what Level 4 took), and the
@@ -52,13 +60,26 @@ const scaledTo = (f) => (L) => (L <= E.level ? Math.round(real(L) * f) : real(L)
 const stepScaled = (s, f) => (L) => (L <= s ? real(L) : real(L) + Math.round((real(s + 1) - real(s)) * (f - 1)));
 
 const TO = NP.level, MAX_H = 2 * NP.hours[1];
-const lifeOf = (xp = null) => playLife({ party: [...NP.party], policy: NP.policy, to: TO, maxHours: MAX_H, risk: DEFAULT_RISK, xp });
+const lifeOf = (xp = null, root = undefined, to = TO) => playLife({ party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root });
 const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + L].h : null);
 
 /** EP-0's verdicts for the levers `k`, the early target `e` and the Cellar's end `end`. Pure. */
 export function judgeLevers(k = LEVEL_HOURS, e = E, end = HUNT_GROUNDS.mill_cellar && HUNT_GROUNDS.mill_cellar.endsAtLevel) {
   return k.pauseAt === e.level && k.pauseAt === end ? []
     : [`EP-0: the doubling pauses at Level ${k.pauseAt} (LEVEL_HOURS.pauseAt), the company arrives at Level ${e.level} (LEVEL_PACE.early) and the Cellar ends at ${end}`];
+}
+
+/** EP-4's verdicts for the Danger grounds `g`. Pure. */
+export function judgeStart(g = DANGER_GROUNDS) {
+  return Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf(r) !== 0)
+    .map(([id, r]) => `EP-4: ${id} (entryLevel 1) opens a new hero at step ${openStepOf(r)}, want 0 (openStep)`)
+    /* EP-5 THE HAND-OFF'S OWN DIAL: openStep, not the band, places the first hunt, so a floor re-cut cannot move EP-2c. MEASURED 2026-12-08
+       (each plant played to Level 10): floor 55 / 75 / 95 all 2.12x, hpPm 300 2.00x, hpPm 550 moves EP-1 (Level 5's hours). refStep 100
+       read 2.47x through the XP pay's gap until the start ground paid from its opening step (EP-6). Re-read 2026-12-08 on that pay: the
+       whole band moved -25, topStep and coinPm all 2.12x; refKillsHead (the kill's share of the hours table) still reaches it, 200 2.15x,
+       300 1.74x with Level 5 at 0.37 h */
+    .concat([0, 55, 95, 200].flatMap((f) => Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf({ ...r, floorStep: f }) !== openStepOf(r))
+      .map(([id]) => `EP-5: ${id} opens where its floor is (${f}), so a band re-cut moves the hand-off`)));
 }
 
 /** Every red line for one life (EP-1, EP-2). Pure. */
@@ -76,7 +97,44 @@ export function judge(life) {
   return out;
 }
 
-/* Planted drifts: [line, what, { xpFor } | { levers }]. Each must turn its own line red. */
+/* EP-6 A BAND RE-CUT LEAVES THE HAND-OFF (lane/regen-throw 2026-12-08; src/data/danger.js payRefOf, PAY.openGap): the start ground pays XP, coin
+   and loot from its opening step, so its band's refStep (tools/new-ground.mjs --write) reaches no Level of the first hour. The life reads
+   src/data/danger.js from disk, so each moved life plays a planted copy of the tree (h1.js plant) to the hand-off's far Level. MEASURED with
+   the pay on the band's refStep: 95 read 2.57x and 145 1.94x against 2.12x (the EP-6 mutant below) */
+export const REF_MOVE = 25;
+const START = 'mill_cellar', DATA = 'src/data/danger.js';
+const handoffOf = (life) => {
+  const a = at(life, E.level - 1), b = at(life, E.level), c = at(life, E.level + 1);
+  return a === null || b === null || c === null ? null : (c - b) / (b - a);
+};
+const ratioText = (k) => (k === null ? 'never' : k.toFixed(3) + 'x');
+/** [from, to] for h1.js plant: the start ground's row in `src` (src/data/danger.js) with its refStep moved `d`. Throws unless one row. */
+export function refMoved(src, d) {
+  const rows = src.split('\n').filter((l) => l.trimStart().startsWith(START + ': ground('));
+  if (rows.length !== 1 || !/\brefStep: \d+/.test(rows[0])) throw new Error(`${DATA} has ${rows.length} ${START} rows with a refStep, want 1`);
+  return [rows[0], rows[0].replace(/\brefStep: (\d+)/, (m, n) => 'refStep: ' + (Number(n) + d))];
+}
+/** EP-6's verdicts. `base`: the shipped life (null: played on a copy with `edits`, a mutant's); each move plays a copy with `edits` too. */
+async function judgeRefMoves(edits = [], base = null) {
+  const { plant } = await import('./hunt-core/fixtures/h1.js');
+  const src = readFileSync(new URL('../' + DATA, import.meta.url), 'utf8');
+  const play = async (more) => {
+    const p = plant([...edits, ...more], LIFE_TREES);
+    try { return await lifeOf(null, p.root, E.level + 1); } finally { p.done(); }
+  };
+  const k0 = handoffOf(base || (await play([]))), out = [], seen = [];
+  for (const d of [-REF_MOVE, REF_MOVE]) {
+    const k = handoffOf(await play([[DATA, ...refMoved(src, d)]])), by = (d > 0 ? '+' : '') + d;
+    seen.push(by + ' ' + ratioText(k));
+    if (k0 === null || k === null || Math.abs(k - k0) > 1e-9) {
+      out.push(`EP-6: ${START}'s refStep moved ${by} reads the hand-off at ${ratioText(k)}, shipped ${ratioText(k0)} (a band re-cut reaches the first hour: danger.js payRefOf)`);
+    }
+  }
+  console.log(`  the hand-off with the Cellar's refStep moved ${seen.join(' / ')} (shipped ${ratioText(k0)})`);
+  return out;
+}
+
+/* Planted drifts: [line, what, { xpFor } | { levers } | { edits }]. Each must turn its own line red. */
 const MUTANTS = [
   ['EP-0', 'the pause one Level past the company (LEVEL_HOURS.pauseAt 6)', { levers: { ...LEVEL_HOURS, pauseAt: E.level + 1 } }],
   ['EP-1', 'Levels 1-4 half again as dear (the ramp at firstS 54, not 36)', { xpFor: scaledTo(1.5) }],
@@ -86,6 +144,31 @@ const MUTANTS = [
   ['EP-2b', 'a wall at Level 7 (its step three times dearer)', { xpFor: stepScaled(7, 3) }],
   ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];
+/* ...and the ones planted into a temp copy of the tree (h1.js plant), in the shape tests/mutant-anchors.mjs reads */
+const FILE_MUTANTS = [
+  { line: 'EP-6', what: 'the engine pays the start ground from its band\'s refStep (the fix undone)', file: 'src/core/hunt/danger.js',
+    from: 'const row = groundRow(ground), ref = row ? payRefOf(row) : 0;', to: 'const row = groundRow(ground), ref = row ? row.refStep : 0;' },
+];
+
+/* EP-3 THE FIRST KILL (lane/levers-1208; DANGER_GROUNDS.mill_cellar hpPm): a fresh lone hero on the start kit, the Cellar at step 0 on the real
+   settle, kills its first rat inside FIRST_KILL_S seconds of Enter on every seed. MEASURED on this fixture's hero (its blow is about two thirds
+   of a played hero's, so its times run long): hpPm 1000 read 26.5-32.8 s, 500 14.5-16.8 s, 400 (shipped) 10.8-12.8 s. On local-world (a real
+   account, the first hunt) hpPm 1000 read 16.8 and 18.8 s from Enter, 400 reads inside the 6-10 s target */
+export const FIRST_KILL_S = Object.freeze([8, 18]);
+async function firstKill() {
+  const [{ loadPlay }, { START_EQUIPMENT }] = await Promise.all([import('./hunt-core/fixtures/play-ground.mjs'), import('../src/data/start-kit.js')]);
+  const P = await loadPlay(fileURLToPath(new URL('..', import.meta.url)));
+  const T0 = Date.UTC(2026, 9, 18, 12, 0, 0), out = [], seen = [];
+  for (const secret of ['-4611686018427387904', '12345', '987654321']) {
+    let first = null;
+    P.run('mill_cellar', 1, ['melee'], { equipment: START_EQUIPMENT, windowMs: 1000, spanMs: 60000, secret, options: () => ({ risk: DEFAULT_RISK, danger: 0 }),
+      onWindow(o) { const k = (o.events || []).find((e) => e && e.type === 'kill'); if (k && first === null) first = (k.atMs - T0) / 1000; } });
+    seen.push(first);
+    if (!(first !== null && first >= FIRST_KILL_S[0] && first <= FIRST_KILL_S[1])) out.push(`EP-3: a fresh hero's first Cellar kill at ${first === null ? 'never (inside 60 s)' : first + ' s'}, held to ${FIRST_KILL_S.join('-')} s`);
+  }
+  console.log('  first Cellar kill (fixture hero) ' + seen.join(' / ') + ' s');
+  return out;
+}
 
 function table(life) {
   const rows = [];
@@ -99,18 +182,20 @@ async function main() {
     process.exit(2);
   }
   const life = await lifeOf();
-  const red = [...judgeLevers(), ...judge(life)];
+  const red = [...judgeLevers(), ...judgeStart(), ...judge(life), ...(await firstKill()), ...(await judgeRefMoves([], life))];
   if (process.argv.includes('--mutate')) {
     if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }
     let miss = 0;
-    for (const [line, what, plant] of MUTANTS) {
-      const v = (plant.levers ? judgeLevers(plant.levers) : judge(await lifeOf(curveOf(plant.xpFor)))).filter((s) => s.startsWith(line + ':'));
+    const all = [...MUTANTS, ...FILE_MUTANTS.map((m) => [m.line, m.what, { edits: [[m.file, m.from, m.to]] }])];
+    for (const [line, what, plant] of all) {
+      const v = (plant.levers ? judgeLevers(plant.levers) : plant.edits ? await judgeRefMoves(plant.edits)
+        : judge(await lifeOf(curveOf(plant.xpFor)))).filter((s) => s.startsWith(line + ':'));
       console.log(`  ${v.length ? 'ok  ' : 'MISS'} ${line} ${what}${v.length ? ' (' + v[0] + ')' : ''}`);
       if (!v.length) miss++;
     }
     const again = judge(await lifeOf());
     if (again.length) { console.error('early-pace --mutate: the shipped game reads red after the mutants: ' + again[0]); miss++; }
-    console.log(miss ? `early-pace --mutate: ${miss} drift(s) not caught` : `early-pace --mutate: all ${MUTANTS.length} drifts caught`);
+    console.log(miss ? `early-pace --mutate: ${miss} drift(s) not caught` : `early-pace --mutate: all ${all.length} drifts caught`);
     process.exit(miss ? 1 : 0);
   }
   console.log('  ' + table(life) + `  (Level ${E.level} aim ${E.aim} h)`);

@@ -19,17 +19,15 @@
 // So the derivation lives here, once, and every caller imports the SAME OBJECT.
 // A14 still forces both player paths to pass it.
 //
-// ⚠ NOTHING IS COPIED. The fuel runs are src/data/recipes.js's `inner_flame`
-//   rows (built from src/data/hearth.js HEARTH_FUELS), the same rows
-//   tools/gen-catalogues.mjs generates `hr_activities` from — which is what the
-//   database re-validates an activity id against. The drift guard between them
-//   is `gen-catalogues --check`, wired into tests/run-smoke.mjs as a preflight.
+// ⚠ NOTHING IS COPIED. Every index here is derived from src/data, the same
+//   rows tools/gen-catalogues.mjs generates the SQL catalogues from. The drift
+//   guard between them is `gen-catalogues --check`, wired into
+//   tests/run-smoke.mjs as a preflight.
 //
 // PURE ESM. No DOM, no window, no timers, no Math.random, no fetch.
 // ============================================================================
 
 import { EQUIP_SLOTS, expandItemSlot, CROPS } from '../../../src/data/gathering.js';
-import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
 import { indexFuelRuns } from '../../../src/core/artisan-sim.js';
 import { SHOP_OFFERS, SUPPLY_PRICE_LIST } from '../../../src/data/shops.js';
 import { SHOP_LISTED_OFFER_IDS } from '../../../src/data/supply-basics.js';
@@ -48,19 +46,21 @@ import { ROOM_PERKS } from '../../../src/data/perks.js';
 import { COMPANIONS } from '../../../src/data/companions.js';
 
 /**
- * `{ [recipeId]: { skill, recipe } }` over the Great Hearth's fuel runs: the ONE
- * artisan index the engine prices, the activity intent accepts and the tick
- * settles (09-crafting.md 4.17, the bridge: the bench left with the one-town-
- * work cut). `indexFuelRuns` (src/core/artisan-sim.js) takes a `fuel_<item>`
- * row of the `inner_flame` bench that makes nothing and nothing else, so a
- * bench row src/data still held could not become payable by being authored.
+ * `{ [recipeId]: { skill, recipe } }`: the ONE artisan index the engine prices,
+ * the activity intent accepts and the tick settles. EMPTY since the old Inner
+ * Flame skill retired with its fuel runs (lane/cloud-retire-flame-skill,
+ * 2026-12-05; 09-crafting.md 4.13 row 3, 4.17): no artisan activity is payable,
+ * so the engine, the intent and the tick refuse every one. The machinery that
+ * reads it stays until its own retirement (HANDOFFS 2026-12-05, owed).
+ * `indexFuelRuns` (src/core/artisan-sim.js) still takes only a `fuel_<item>` row
+ * that makes nothing, so a row could not become payable by being authored.
  *
  * NULL-PROTOTYPE (see `indexFuelRuns`): `active_id` is bounded by
  * /^[a-z0-9_]{1,64}$/ at the request layer, which matches `__proto__` and
  * `constructor`; with no prototype a lookup followed by `recipe.inputs` cannot
  * walk past a truthiness check.
  */
-export const FUEL_RUNS = indexFuelRuns(ARTISAN_RECIPES);
+export const FUEL_RUNS = indexFuelRuns({});
 
 /* ════════════════════════════════════════════════════════════════════════
    THE EQUIP CATALOGUE (b366) — the SAME two derivations

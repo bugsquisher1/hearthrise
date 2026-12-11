@@ -319,9 +319,10 @@ const MUTANTS = [
   { name: 'the section counts only the first hour', fn: FN.section, find: "and l.intent like 'training\\_%' and l.meta->>'session' = v_s.id::text", repl: "and l.intent like 'training\\_start%' and l.meta->>'session' = v_s.id::text", arm: 'doors', want: /TD-DOORS .* section mid-run/ },
   { name: 'the section forgets the last stop', fn: FN.section, find: "   where h.user_id = p_user and h.slot = p_slot and h.ended_at is not null\n", repl: "   where false\n", arm: 'doors', want: /TD-DOORS .* section after the end/ },
   { name: 'a party may train', fn: FN.quote, find: "when public.hr_hunt_party_of(p_user, p_slot) is not null then 'in_party'", repl: "when false then 'in_party'", arm: 'verb', want: /TD-VERB/ },
-  /* 2027-05-20-yard-stop.sql: a training Stop closes at the press, so it never buys an hour it came before */
-  { name: 'a training Stop waits out the horizon', fn: FN.closeAt, find: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to))', repl: 'then public.hr_hunt_live_horizon_at(s.settled_to)', arm: 'stop', want: /TD-STOP/ },
-  { name: 'the Leave skips the shared close', fn: FN.leave, find: 'leave_at = public.hr_hunt_close_at(v_s.id)', repl: 'leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to)', arm: 'stop', want: /TD-STOP/ },
+  /* 2027-05-20-yard-stop.sql: a training Stop closes at the press, so it never buys an hour it came before (each mutant plants the 34 s live
+     horizon a hunt waited out before 1191-leave-one-hero.sql dropped it) */
+  { name: 'a training Stop waits out the horizon', fn: FN.closeAt, find: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to))', repl: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to)) + make_interval(secs => 34000 / 1000.0)', arm: 'stop', want: /TD-STOP/ },
+  { name: 'the Leave skips the shared close', fn: FN.leave, find: 'leave_at = public.hr_hunt_close_at(v_s.id)', repl: 'leave_at = greatest(now(), v_s.settled_to) + make_interval(secs => 34000 / 1000.0)', arm: 'stop', want: /TD-STOP/ },
 ];
 
 async function main() {

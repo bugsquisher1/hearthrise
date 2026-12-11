@@ -6,6 +6,8 @@
 //   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
 //   road-follows-bar QA pass 18 P2-4: every weapon's suggested road walks the roads of the bar the engine gives it before any other
 //                    (lane/talents-ux), and its open road is a bar move's
+//   road-spare-last  fast-forward playtest P1-3: a bar move held back for spare mana (Frost Lance, Hoarfrost) is walked after the bar's
+//                    others and is never the open road; a mage's points go to Fireball first (lane/playtest-fixes)
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
 //   vow-weapon       a vow counts only on its own weapon
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
@@ -154,12 +156,33 @@ const cases = {
     }
     return null;
   },
+  /* SPARE MANA LAST (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3: "Spend as suggested" walked a mage into Frost Lance and
+     Hoarfrost, which the default bar holds back for spare mana: about one cast an hour at Level 10-30 against Fireball's 300, measured on the
+     real settle). A bar move whose default slot waits on spare mana (a self_mana_pct gte trigger) is walked after the bar's other roads, the
+     way to them excepted, and is never the open road; the mage's points go to Fireball first. */
+  'road-spare-last': (M) => {
+    const T = M.T;
+    for (const d of M.AB.DISCIPLINE_IDS) {
+      const late = T.barMovesOf(d, true), first = T.barMovesOf(d).filter((m) => !late.includes(m) && M.TD.NODE_INDEX[m + '.w2']);
+      const order = T.suggestedOrder(d, 'party').map(([id]) => id);
+      const lastFirst = Math.max(-1, ...first.map((m) => order.indexOf(m + '.w2')));
+      for (const m of late) {
+        const early = ['w1', 'r4', 'r5', 'x2', 'w2'].map((s) => m + '.' + s).find((id) => order.indexOf(id) >= 0 && order.indexOf(id) < lastFirst);
+        if (early) return d + ': "Spend as suggested" buys ' + early + ' (held for spare mana) before the bar\'s other roads are whole';
+      }
+      if (late.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is a move held for spare mana';
+    }
+    const mage = T.spendSuggested({}, 'destruction', 'party', 14);
+    if (!mage['fireball.w2'] || mage['frost_lance.w1'] || T.suggestedOpen('destruction') !== 'fireball.open') return 'a Level 14 mage\'s suggested build: ' + Object.keys(mage).join(', ');
+    if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance no longer waits on spare mana (rule-subjects.js SPARE_MANA): re-read this rule';
+    return null;
+  },
   'ramp-and-caps': (M) => {
     const T = M.T;
     const base = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true };
     const g100 = T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 100);
-    if (g100.mods.challenge.cdMs !== 2000 || g100.mods.challenge.holdMs !== 2000) return 'Long Hold at Level 100 (ramp 0.5): ' + JSON.stringify(g100.mods.challenge);
-    if (T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 400).mods.challenge.cdMs !== 4000) return 'past 200 a number is not whole';
+    if (g100.mods.challenge.cdMs !== undefined || g100.mods.challenge.holdMs !== 2000) return 'Long Hold at Level 100 (ramp 0.5): ' + JSON.stringify(g100.mods.challenge);
+    if (T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 400).mods.challenge.holdMs !== 4000) return 'past 200 a number is not whole';
     const w = T.grantsOf({ ...base, 'challenge.x1': 'long_hold', 'challenge.w1': true }, 'shield', 20);
     if (w.mods.challenge.tauntRadius !== 1) return 'a tile is a rule, whole from Level 1: ' + JSON.stringify(w.mods.challenge);
     /* the clamp: Hard Challenge (+17) and Last Stand (+18) on defense, Last Stand's -8 on offense */
@@ -350,18 +373,18 @@ const cases = {
   },
   'engine-rows': (M) => {
     const T = M.T;
-    /* the tank's build: Long Hold and the reach waystone at Level 200 (cooldown 12 s, hold 12 s, reach 7) */
-    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'challenge.w1': true };
+    /* the tank's build: Long Hold, the reach waystone and Echoing Challenge at Level 200 (hold 14 s, reach 7, cooldown 12 s: the built row) */
+    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'challenge.w1': true, 'challenge.r4': true, 'challenge.r5': true, 'challenge.x2': 'echoing_challenge' };
     const k = H(M, 1, 11, 3, 'tank'); const r = H(M, 2, 16, 5, 'ranger');
     const far = E(M, 3, 0, 11 + M.roleData.CHALLENGE.radius + 1, 3, 2);
     const inst = fight(M, [k, r, far], { leader: 1 });
     M.TR.syncTalents(k, { talents: b, discipline: 'shield' }, 200);
-    if (k.tauntHoldMs !== 12000 || k.tauntRadius !== 7) return 'the boundary did not write the hold and reach: ' + k.tauntHoldMs + ' ' + k.tauntRadius;
+    if (k.tauntHoldMs !== M.roleData.CHALLENGE.holdMs + 4000 || k.tauntRadius !== 7) return 'the boundary did not write the hold and reach: ' + k.tauntHoldMs + ' ' + k.tauntRadius;
     inst.heroes = { 1: barOf(M, ['challenge']) };
     const sc = sc2(M, 1);
     M.targeting.chooseTargets(inst, sc); M.abilities.castAbilities(inst, sc);
     if (far.target !== 1) return 'a monster one tile past the old reach was not taken';
-    if (far.holdMs !== 12000) return 'the taunt held ' + far.holdMs + ' ms, not 12000';
+    if (far.holdMs !== k.tauntHoldMs) return 'the taunt held ' + far.holdMs + ' ms, not ' + k.tauntHoldMs;
     if (k.cds.challenge !== 12000) return 'the cast took the shared cooldown: ' + k.cds.challenge;
     /* the conditional row: Hard Challenge's defense holds only while a monster is held on the tank */
     M.TR.syncTalents(k, { talents: { ...b, 'challenge.x1': 'hard_challenge' }, discipline: 'shield' }, 200);
@@ -371,7 +394,7 @@ const cases = {
     if (M.AU.auraRowsOn(inst, k).some((x) => x.key === 'taunted_less')) return 'the row held with no taunt';
     /* "for 4 s after a cast": the clock on the instance */
     M.TR.syncTalents(k, { talents: { ...b, 'challenge.x2': 'mended', 'challenge.r4': true, 'challenge.r5': true, 'challenge.w2': true }, discipline: 'shield' }, 200);
-    k.cds = { challenge: 12000 };
+    k.cds = { challenge: 8000 };
     inst.atMs = 3900;
     if (!M.AU.auraRowsOn(inst, k).some((x) => x.key === 'taunt_brace')) return 'the brace did not hold 3.9 s after the cast';
     inst.atMs = 4100;
@@ -598,7 +621,12 @@ const mutants = [
   { name: 'a wave-3 road left off the map', case: 'whole-map', edits: [['src/data/talents.js', "  club: Object.freeze(['turning_cut', 'stagger']),", "  club: Object.freeze(['turning_cut']),"]] },
   /* lane/talents-ux (QA pass 18 P2-4): the road in map order again, Frost Slam's and Stagger's before the bar's Power Strike */
   { name: 'the suggested road walks the map, not the bar', case: 'road-follows-bar',
-    edits: [[T, '  return [...all.filter((m) => bar.has(m)), ...all.filter((m) => !bar.has(m)), ...COUNTRY_ROADS[HEARTH]];', '  return [...all, ...COUNTRY_ROADS[HEARTH]];']] },
+    edits: [[T, '].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);', '].concat(COUNTRY_ROADS[HEARTH]);']] },
+  /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
+  { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
+    edits: [[T, '  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);', '  const rank = (m) => (bar.includes(m) ? 0 : 2);']] },
+  { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
+    edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
   { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },

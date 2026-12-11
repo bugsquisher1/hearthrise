@@ -594,7 +594,7 @@ const MUTANTS = [
   { name: 'the limit is a call\'s only', edits: [['src/core/combat-sim.js', '  if (room) {\n', '  if (call) {\n']], want: /HL-TIME|HL-DEATH/ },
   { name: 'the Risk holds in a called room only', edits: [['src/core/hunt/room-fall.js', '  const p = room ? riskOf', "  const p = room && room.kind === 'call' ? riskOf"]], want: /HL-RISK/ },
   { name: 'a fall back ends only the hero that fell', edits: [['src/core/combat-sim.js', "if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;", "if (r.fell) for (const m of members.slice(0, 1)) if (!m.left) m.hs.fellBack = true;"]], want: /HL-RISK/ },
-  { name: 'the record is a call\'s only', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '} else if (inp.ground.hall && Number.isInteger(summary.unitIdEver)) {', '} else if (false) {']], want: /HL-RECORD/ },
+  { name: 'the record is a call\'s only', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'const room = inp.ground.call ? BOSS_CALLS[inp.ground.call] : roomOf(inp.ground);', 'const room = inp.ground.call ? BOSS_CALLS[inp.ground.call] : null;']], want: /HL-RECORD/ },
   { name: 'the hasted spell waits its whole cooldown', edits: [['src/core/hunt/boss-phases.js', '  return hastened(cdMs, h);\n}', '  return cdMs;\n}']], want: /HL-HASTE/ },
   { name: 'the crossing cuts no running wait', edits: [['src/core/hunt/boss-phases.js', '    hastenNow(t, ph);\n', '']], want: /HL-HASTE/ },
   { name: 'the crossing raises a short wait', edits: [['src/core/hunt/boss-phases.js', '  if (left > top) t.spellCds', '  if (left > 0) t.spellCds']], want: /HL-HASTE/ },

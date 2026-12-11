@@ -5,6 +5,98 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.7 — 2026-12-11 (Solid Ground)
+
+**Solid ground.** Sheds, crates and barrels are solid now, so heroes and monsters walk around them. Many hunting grounds have new details to spot, and some tell a story. The camera stays on the map, so the Mill Cellar's edge no longer shows half a black screen.
+
+**Better moves.** Heroes swing and flinch in every direction, and monsters got their missing moves. A heavy blow shakes the screen, unless your device is set to reduce motion.
+
+**Storage counts.** Food and drink in Storage now count on your bar, in town and when you start a hunt. Your heroes who use the same food or drink share it evenly.
+
+**Town work and leaving.** A town job tells you what it took and where it came from. Leave now takes just one hero out of a party's hunt, and they're back in town in about five seconds.
+
+**Clearer tips.** The recruit tip comes first. Go on alone now walks you through town to your next ground. Got it hides a tip until your next Level. The kobold tip only shows in the Sewer.
+
+**Kill tasks.** The Thicket's tasks come in order, Pups first, then Gray Wolves, then Briarcoat Wolves. When one of your heroes takes a task, your other heroes in the party take it too. Take now picks a recruit's armor weight for them instead of getting stuck.
+
+**Wear upgrades everywhere.** With Wear upgrades on, your heroes put on their best gear before every hunt, from Hunts, the Tower or the Catacombs.
+
+**Smoother screens.** Town loads a little faster. The character sheet shows up at once, and switching heroes is smoother. When you set up a bar slot, the drink you picked now shows under Mana, not Heals. The Talent card goes away once you spend your point. Hero creation shows a plain figure until you pick a weapon.
+
+## v0.3.6 — 2026-12-08 (A Clearer Start)
+
+**A quicker first hunt.** Your first kills in the Mill Cellar come a lot faster, and new heroes reach Level 5 at a steady pace.
+
+**Town work you can find.** The Town menu has a Work line, and your coach points you to cooking your catch and back to your party. A job starts at one hour, and Collect waits until the work is really done.
+
+**Keep going.** You can set a hunt to carry on by itself when it would stop. It is off until you turn it on.
+
+**Smoother screens.** Going Home closes the town windows. A reload at Home keeps you Home. Docked windows fit beside the world, and the phone bar folds out of the way after a hunt. Training's Buy button tells you why it is off, and Recruit shows up when it is ready. Gifts ask before they go.
+
+**Better moves.** Nothing runs on the spot anymore, townsfolk included. The berserker's north swing is cleaner, druid and ranger idles are fixed, and ground effects are crisp pixels.
+
+**Smaller fixes.** Pressing Start on a job while its price loads no longer gets stuck on Starting. Several party catches now show as one line.
+
+## v0.3.5 — 2026-12-08 (One Party, Faster)
+
+**Faster loads.** Opening the game, reloading mid-hunt and coming back to a hidden tab ask the server far less. Town feels ready sooner, especially on a phone.
+
+**Your party reads as one.** Heroes in a party share one frame in the top bar, walk together in town, and end a hunt with one notice. The summary shows the whole party.
+
+**Play from anywhere.** You can have four heroes playing per account. Sharing an internet connection with other players no longer blocks your first hunt.
+
+**The Great Hearth, explained.** The window now says what it does in one line. Burn monster Remains to raise your luck, and more luck means more rare drops. Your luck shows as a plain number.
+
+**Better moves.** Archers raise the bow and shoot from it in every direction. Dual axes cross cleanly when facing away. Idle heroes breathe instead of bouncing their knees. Melee heroes walk around monsters to reach their target instead of zigzagging, and Sewer Kobolds throw their spears.
+
+**Smaller fixes.** Fighting far above your Level pays a little less, as it should. The hunt screen no longer jitters when a window docks beside an open analyzer.
+
+## v0.3.4 — 2026-12-07 (Into the Fight)
+
+**New heroes start fighting.** Press Play and your hero is already in the Mill Cellar with Tamsin's rat task. The hunt bar shows your task and how far you are from the end. Your three recruits wait in the party panel until Level 5.
+
+**Welcome back, in one card.** Coming back shows one card: what ended, each hero's Level and gold, your best find and one button. The rest is under Details. Tally rewards earned while you were away show up there too.
+
+**A clearer next step.** The game points you at one thing to do next. Windows and icons appear once they're useful. Turn on Show every window in Settings if you want them all now.
+
+**Parties.** Every hero in your party can pick the next hunt for the whole party. Town and Home take your own heroes along.
+
+**The look.** The Sewer is darker and moodier, grounds have new props and scenes, and map edges fade out softly. Knights raise their shields, archers aim, hatchet skills cross-slash, and small heals stay small.
+
+**Smaller fixes.** The House window shows Upgrade House for your next size, with rooms below. Hunt prep shows the same bar as the hunt. Saying No thanks to a party tally sticks for a day. Chat starts small, and Character list and Sign out moved into the Menu.
+
+## v0.3.3 — 2026-12-07 (A Friendlier First Hunt)
+
+**Your first party hunt teaches as you go.** The Sewer explains your party, your action bar and the hunt analyzer the first time you need them.
+
+**Editing a bar slot edits it.** Changing a spell in a slot no longer adds a second copy.
+
+**Tamsin's tally works for parties.** When one hero takes a task, the rest of the party is asked too. You can choose to auto-accept your leader's picks.
+
+**Swap gear mid-hunt.** Armor and jewelry upgrades can go on during a hunt. Weapons swap only for the same weapon type.
+
+**Supplies.** Crafted ammo and food in Storage get used before the store buys more.
+
+**Smaller fixes.** Challenge holds longer. Turnip Juice stays off the starting bar until you can use it. Houses have plain names. Heroes move and pull more sensibly in fights.
+
+## v0.3.2 — 2026-12-06 (Signatures and the Flame)
+
+**Signatures.** 23 named pieces now drop: from their home monsters on the Roads' grounds, from Lord Krell's daily prize, and from the Hearth Chest. Each card says where it drops.
+
+**The company flame.** Your Hearth's flame now raises your Trait luck. Open the Hearth to stoke it. It burns Remains your trades don't need, and never Bones or Grave Dust.
+
+**Inner Flame retired.** The old skill is gone. Every hero now recovers health at its old Level 1 rate.
+
+**Full bags.** A full bag or a death on Bold sends only that hero home. The rest keep hunting, one Risk safer after a death. Each hero's bag space shows before you enter.
+
+**Talents.** One "Spend as suggested" switch, and a list of what it spent. The suggested road now follows the moves on your bar.
+
+**Healers.** Green Sickness now casts when your mana is at 40% or more, so the alone bonus really fires.
+
+**Easier start.** Risk sits next to Enter. Recruits point you to forming a party. A hero minutes from its next Level is sent to the next ground.
+
+**Traits.** Five weak Traits now trigger much more often, and every tooltip states its number.
+
 ## v0.3.1 — 2026-12-06 (The Roads Open)
 
 **Talents.** Every weapon has its own country of talents. Your hero earns 1 point every Level from Level 2, and a suggested road spends them for you until you pick your own.

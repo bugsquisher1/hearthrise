@@ -71,6 +71,9 @@ import { readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { createServer } from 'node:net';
 import { bootChain, ROOT } from './pglite-chain.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town run G4 settles is inert machinery until its own
+   retirement, driven by the fixture rows planted in the slice's catalogue and the loaded edge (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeDir, FIXTURE_FUEL_RUNS } from './_fuel-runs.mjs';
 
 const MIG = (f) => join(ROOT, 'supabase', 'migrations', f);
 const FN = (f) => join(ROOT, 'supabase', 'functions', 'hr-accrue', f);
@@ -383,6 +386,7 @@ async function loadModules(patched) {
   const { pathToFileURL } = await import('node:url');
 
   const importAll = async (dir) => {
+    await plantEdgeDir(dir);
     const bust = `?t=${Date.now()}${Math.random()}`;
     return {
       buy: await import(pathToFileURL(join(dir, 'shop-buy.js')).href + bust),
@@ -850,13 +854,11 @@ async function run(mutate) {
     await clearGate();
     /* A Hearth fuel run (the one town work the engine pays since the one-town-work cut, 09-crafting.md 4.17), with
        bones for more than the 3 h window (640 ms a burn at Inner Flame 1), so the run is still going after its settle.
-       This slice's catalogue (2026-08-11) predates the Inner Flame skill, so its row is added from src/data/skills.js,
-       as the full chain's generated catalogue holds it, and so is the hero's skill row (this slice's hr_apply adds XP
-       to an existing row only); without them hr_apply refuses the run's XP as unknown_skill. */
-    const { SKILLS_DEF } = await import('../src/data/skills.js');
-    const fuel = (await import('../supabase/functions/hr-accrue/catalogue.js')).FUEL_RUNS.fuel_bones;
-    await db.query('insert into public.hr_skills (skill_id, name, cat) values ($1, $2, $3) on conflict (skill_id) do nothing',
-      [fuel.skill, SKILLS_DEF[fuel.skill].name, SKILLS_DEF[fuel.skill].cat]);
+       The run left the game with the old Inner Flame skill (lane/cloud-retire-flame-skill): its rows are the fixture's,
+       planted in this slice's catalogue (the skill row and the run), and so is the hero's skill row (this slice's
+       hr_apply adds XP to an existing row only); without them hr_apply refuses the run's XP as unknown_skill. */
+    const fuel = FIXTURE_FUEL_RUNS.fuel_bones;
+    await plantFuelRuns(db);
     await db.query('insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 0, $2, 0) on conflict do nothing',
       [UID, fuel.skill]);
     await db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'", [UID]);

@@ -44,8 +44,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1055 made the tables (applied or staged, it is history now); lane/r10-more-grounds's grounds and bands are this forward file */
-export const OUT_NAME = '1061-danger-grounds-danger-catalogue.generated.sql';
+/* 1055 made the tables (applied or staged, it is history now); lane/r10-more-grounds's grounds and bands were 1061
+   (applied history); lane/levers-1208's Mill Cellar kill rate and coin level are this forward file */
+export const OUT_NAME = '1189-levers-cellar-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -100,8 +101,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     if (!g || g.hunt !== id || own(grounds.TOWER_GROUNDS || {}, id) || own(grounds.TRAINING_GROUNDS || {}, id) || own(grounds.HALL_GROUNDS || {}, id) || own(grounds.CALLED_GROUNDS || {}, id)) {
       throw new Error('gen-danger: ' + id + ' is no hunting ground whose hunt is its id');
     }
-    /* THE PAY'S REFERENCE (src/core/hunt/danger.js refOf): refStep, where the reference company holds (a formula ground's monsters may
-       stand elsewhere, formulaStep). The server's one reader of ref_step is the store's depth (1062 hr_store_step: the wage at refLevel
+    /* THE BAND'S REFERENCE: refStep, where the reference company holds (a formula ground's monsters may stand elsewhere, formulaStep).
+       ref_step below is the PAY's (payRefOf): the server's one reader of it is the store's depth (1062 hr_store_step: the wage at refLevel
        there), so a store use is priced at the same reference the engine pays by */
     const ref = DANGER_GROUNDS[id].refStep;
     if (!Number.isInteger(ref) || ref < 0 || ref > DANGER.stepMax) throw new Error('gen-danger: ' + id + ' refStep ' + ref);
@@ -135,7 +136,12 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     if (!(Number.isInteger(el) && Number.isInteger(rl) && el >= 1 && el <= rl)) throw new Error('gen-danger: ' + id + ' Levels ' + el + ' / ' + rl + ' are not entry at or under reference');
     const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el))));
     /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
-    ground.push({ id, ref, floor: lo, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
+    const opensAt = DANGER_GROUNDS[id].openStep === undefined ? lo : DANGER_GROUNDS[id].openStep;
+    if (!(Number.isInteger(opensAt) && opensAt >= 0 && opensAt <= lo)) throw new Error('gen-danger: ' + id + ' openStep ' + opensAt + ' is not a step from 0 to its floor ' + lo);
+    /* ref_step is the PAY's reference (data.payRefOf, the engine's refOf): a start ground's is PAY.openGap over its openStep, not the band's refStep */
+    const pay = data.payRefOf(DANGER_GROUNDS[id]);
+    if (!(Number.isInteger(pay) && pay > opensAt && pay <= DANGER.stepMax)) throw new Error('gen-danger: ' + id + ' pays from step ' + pay + ', not a step over its opening ' + opensAt + ' inside the scale');
+    ground.push({ id, ref: pay, floor: opensAt, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
   }
   const pins = PIN_LEVELS.map((L) => ({ L, hours: core.hoursForLevel(L), xpMax: levelXpMaxOf(core, PAY, L) }));
   return { stances, rules, ground, pins };
@@ -383,6 +389,15 @@ async function selftest() {
   tryRows('a Level that raises an outgrown ground', (d) => ({ PAY: { ...d.PAY, levelSteps: -3 } }));
   tryRows('a ground entered past its reference Level', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, refLevel: d.DANGER_GROUNDS.muster_barrows.entryLevel - 1 } } }));
   tryRows('a default stance that is no stance', () => ({ DEFAULT_RISK: 'reckless' }));
+  /* THE PAY'S REFERENCE (payRefOf, lane/regen-throw): a start ground's ref_step is its opening step + PAY.openGap, so its band's refStep
+     moved (a re-cut) writes the same row; and a ground paid from no step over its opening is refused */
+  tryRows('a ground paid from no step over its opening', () => ({ payRefOf: () => 0 }));
+  { const DG = base.data.DANGER_GROUNDS, starts = Object.keys(DG).filter((id) => Number.isInteger(DG[id].openStep));
+    if (!starts.length) bites.push('CONTROL: no start ground (openStep) to read');
+    for (const id of starts) {
+      const moved = rowsOf({ ...base, data: { ...base.data, DANGER_GROUNDS: { ...DG, [id]: { ...DG[id], refStep: DG[id].refStep + 25 } } } }).ground.find((g) => g.id === id);
+      if (moved && moved.ref !== base.data.payRefOf(DG[id])) bites.push(id + ' writes ref_step ' + moved.ref + ' from its band, not its opening step');
+    } }
   /* the hours formula's levers (core-model.js LEVEL_HOURS): a half of 0 never levels off, a fraction has no whole twin */
   for (const [k, v] of [['half', 0], ['ceiling', 19.5], ['early', -1], ['firstS', 0], ['pauseAt', 1]]) {
     try { rowsOf({ ...base, model: { ...base.model, LEVEL_HOURS: { ...base.model.LEVEL_HOURS, [k]: v } } }); bites.push('an hours lever ' + k + ' ' + v + ': NOT refused'); } catch { /* refused */ }
@@ -392,7 +407,8 @@ async function selftest() {
   if (!/VERIFY\(c\)/.test(sql) || !/hr_danger_level_xp_max/.test(sql)) bites.push('the twins are not pinned');
   /* THE FLOOR (1105-first-hunt-floor.sql): every served row carries its band's floor, the step a never-held hero's hunt opens at */
   for (const g of rowsOf(base).ground) {
-    if (g.floor !== base.data.DANGER_GROUNDS[g.id].floorStep || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its floor ' + base.data.DANGER_GROUNDS[g.id].floorStep);
+    const want = base.data.DANGER_GROUNDS[g.id].openStep === undefined ? base.data.DANGER_GROUNDS[g.id].floorStep : base.data.DANGER_GROUNDS[g.id].openStep;
+    if (g.floor !== want || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its opening step ' + want);
   }
   /* THE BREAK OFF (1117-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
   for (const s of rowsOf(base).stances) if (s.breakOff !== (base.data.RISKS[s.id].breakOff !== false) || !sql.includes(", '" + s.after + "', " + s.breakOff + ')')) bites.push(s.id + ' is written without its break off');

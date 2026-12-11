@@ -13,6 +13,8 @@ export const WIKI_TEXT = Object.freeze({
   tab_skills: 'Skills',
   tab_grounds: 'Hunting grounds',
   tab_formulas: 'Formulas',
+  tab_words: 'Words',
+  see: 'More in {section}',
   none: 'No results for "{query}"',
   loading: 'Loading the Book…',
 

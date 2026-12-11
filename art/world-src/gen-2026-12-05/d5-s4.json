@@ -1,0 +1,29 @@
+{
+ "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d5-s4-emblems": {
+   "description": "a single ability emblem for an action bar tile, a bold simple symbol drawn in a few colours on a transparent background, no frame, no border, no tile, lit from the upper left, nothing else appears in the frame",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "items": {
+    "gash": "one single deep diagonal red wound from a heavy axe, with a notched axe blade above it",
+    "rend": "three thin parallel red tear lines ripping through grey cloth",
+    "fireball": "a round ball of orange fire, a plain sphere with a short trailing flame, no wings, no bird"
+   }
+  },
+  "d5-s4-items": {
+   "styles": [
+    "iron_hatchets",
+    "boarhide_belt",
+    "apprentice_wand"
+   ],
+   "items": {
+    "troll_pickers_hooks": "a pair of big iron hay hooks with thick wooden T handles, the hooks bright and curved, side by side",
+    "lead_rein": "a coiled leather lead rope with a brass snap clip at one end and a loop handle at the other",
+    "hall_fire_wand": "a thick short wand of dark wood with a gold band, a large glowing red-orange coal held in iron prongs at its tip, drawn corner to corner"
+   }
+  }
+ }
+}

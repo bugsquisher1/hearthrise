@@ -2,7 +2,8 @@
 // src/session/residue.js — THE RESIDUE ALLOWLIST (CLAUDE.md §6).
 //
 // The residue is the client-only display state a character keeps on the
-// server (`client_state`, written by hr_put_client_state). It is an ALLOWLIST:
+// server (`client_state`, written by hr_put_client_states, every open hero's in one
+// put a burst: src/session/residue-put.js). It is an ALLOWLIST:
 // a field not named here is never read from an envelope and never sent. Each
 // field gates and spends nothing; anything a player would miss after a reload
 // that the game acts on is a server column, not residue.
@@ -134,6 +135,19 @@ function sanitizeMarketView(v) {
   return out;
 }
 
+/** How many of each job kind this player has seen finish, up to JOBS_DONE_CAP (the Work window's "Why do this?" folds at the cap,
+    src/shell/windows/work-why.js), and the last finished job counted, so a reload never counts it twice. Display state only. */
+export const JOBS_DONE_CAP = 3;
+const JOB_KEY = /^[a-z][a-z0-9_]{0,40}$/;
+function sanitizeJobsDone(v) {
+  const out = { last: null, n: {} };
+  if (!v || typeof v !== 'object') return out;
+  if (typeof v.last === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(v.last)) out.last = v.last;
+  const n = v.n && typeof v.n === 'object' ? v.n : {};
+  for (const k of Object.keys(n).slice(0, 64)) if (JOB_KEY.test(k) && Number.isSafeInteger(n[k]) && n[k] > 0) out.n[k] = Math.min(JOBS_DONE_CAP, n[k]);
+  return out;
+}
+
 /** The server time of the last market sale this player was told about (src/shell/market-watch.js). */
 const sanitizeMarketSeen = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
 
@@ -245,8 +259,27 @@ function sanitizeTownZoom(v) {
   return isObj(v) && TOWN_ZOOM.steps.includes(v.z) && Number.isSafeInteger(v.at) && v.at >= 0 ? { z: v.z, at: v.at } : undefined;
 }
 
+/* The HUD's secondary rows (src/shell/hud-folds.js): "panel.part" -> open, only what the player pressed; the rest keep their default. */
+const HUD_FOLDS_MAX = 24;
+function sanitizeHudFolds(v) {
+  const out = {};
+  if (!isObj(v)) return out;
+  let n = 0;
+  for (const k of Object.keys(v)) {
+    if (!/^[a-z]{1,8}\.[a-zA-Z]{1,16}$/.test(k) || typeof v[k] !== 'boolean') continue;
+    out[k] = v[k];
+    if (++n >= HUD_FOLDS_MAX) break;
+  }
+  return out;
+}
+
 /* A player switch (src/session/player-switch.js: the session recording, idle animations): { on, at }, the player's pick and when
    (the newest any open hero holds is the pick), else no pick at all (the switch's default). A display preference; nothing gates on it. */
+/* The viewer's Town or Home pick (src/app/world-pane.js): { v, at }; a hunt's scene is the server's, never this. */
+function sanitizeScene(v) {
+  return isObj(v) && (v.v === 'home' || v.v === 'town') && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined;
+}
+
 function sanitizeSwitch(v) {
   return isObj(v) && typeof v.on === 'boolean' && Number.isSafeInteger(v.at) && v.at >= 0 ? { on: v.on, at: v.at } : undefined;
 }
@@ -268,6 +301,7 @@ function sanitizeWhisperRead(v) {
 /** field -> sanitizer. The keys ARE the allowlist. */
 const SANITIZERS = Object.freeze({
   hudLayout: sanitizeHudLayout,     // display preference: the HUD layout (show, fade, place, fold); gates and spends nothing
+  hudFolds: sanitizeHudFolds,       // display preference: which secondary HUD rows stand open (src/shell/hud-folds.js); gates and spends nothing
   combatText: sanitizeCombatText,   // display preference: which floating numbers show; gates and spends nothing
   combatLog: sanitizeCombatLog,     // display preference: the combat log's filters; gates and spends nothing
   bagSeen: sanitizeBagSeen,         // display state: which bag stacks carry the "new" mark; gates and spends nothing
@@ -282,21 +316,27 @@ const SANITIZERS = Object.freeze({
   panelAlpha: sanitizePanelAlpha,   // display preference: the window opacity, a percent (src/shell/panel-alpha.js); gates and spends nothing
   coach: sanitizeCoach,             // display state: the coach line folded to its title, this visit's hides, the return mark (src/shell/launcher-coach.js); gates and spends nothing
   marketView: sanitizeMarketView,   // display preference: the market window's category, sort, delivery and source; the server still decides each press
+  jobsDone: sanitizeJobsDone,       // display state: how many of each job kind finished, so the Work window folds its help (src/shell/windows/work-why.js); gates and spends nothing
   marketSeen: sanitizeMarketSeen,   // display state: the newest market sale already told (src/shell/market-watch.js); gates and spends nothing
   townZoom: sanitizeTownZoom,       // display preference: the viewer's town zoom, one for every hero (src/world/town-zoom.js); gates and spends nothing
   shareReplay: sanitizeSwitch,      // display preference: whether the screen may be recorded, one for every hero (src/session/replay-pref.js); gates and spends nothing
   idleMotion: sanitizeSwitch,       // display preference: whether standing units breathe, one for every hero (src/world/idle-motion.js); gates and spends nothing
   monsterNames: sanitizeSwitch,     // display preference: whether every living monster in a hunt shows its name, one for every hero (src/data/world/monster-names.js); gates and spends nothing
+  showEveryWindow: sanitizeSwitch,  // display preference: the top bar lists every window and the Path hides none, one for every hero (src/data/the-path.js); gates and spends nothing
   fxSelf: valuePick(FX_ALPHA_ROW.self),       // display preference: how strong the viewed hero's effects look, one for every hero (src/hunt-view/fx-prefs.js); gates and spends nothing
   fxPeer: valuePick(FX_ALPHA_ROW.peer),       // display preference: the same for every other hero in the hunt; gates and spends nothing
   fxMonster: valuePick(FX_ALPHA_ROW.monster), // display preference: the same for the monsters' hits and spells; gates and spends nothing
   fxMarks: valuePick(FX_ALPHA_ROW.marks),     // display preference: how strong the danger marks fill, never under half; gates and spends nothing
   tips: sanitizeSwitch,             // display preference: whether the coach's cards and the town criers show, one for every hero (src/data/tips.js); gates and spends nothing
   whisperRead: sanitizeWhisperRead, // display state: how far each private conversation was read, one for every hero (src/social/whispers.js); gates and spends nothing
+  scene: sanitizeScene,             // display state: Town or Home as the viewer last picked it, back after a reload (live audit 2026-12-07; src/app/world-pane.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
 });
 
 export const RESIDUE_FIELDS = Object.freeze(Object.keys(SANITIZERS));
+
+/** Town or Home as a hero's residue last kept it (the world pane's first scene after a reload). Pure. */
+export const sceneOfResidue = (residue) => { const s = isObj(residue) ? sanitizeScene(residue.scene) : undefined; return s && s.v === 'home' ? 'home' : 'town'; };
 
 /** One field, bounded; undefined for a field that is not on the allowlist. */
 export function sanitizeResidueField(field, v) {

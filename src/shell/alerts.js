@@ -52,6 +52,8 @@
 // intent (CharacterSession.restartHunt) like every other.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
+import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
+export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
@@ -59,7 +61,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -69,11 +71,12 @@ import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '.
 import { AWAY_MIN_MS, awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
 import { workStampOf } from './away-work.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { workDoneOf, runningRunOf, jobDoneOf, titleNewsOf } from './town-news.js';
+import { jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
+import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { gold } from '../render/format.js';
 import { levelOf } from '../session/character-sections.js';
@@ -82,12 +85,9 @@ import { trackOnce } from '../net/observability.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
+import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 
-const residueOf = (cs) => {
-  const r = cs?.record?.residue?.alerts;
-  return r && typeof r === 'object' ? r : {};
-};
 const who = (cs) => nameOf(cs) || 'Character ' + (cs.slot + 1);
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
@@ -116,21 +116,6 @@ function huntGearOf(cs) {
   return loot.filter((l) => l.count > 0 && ITEMS[l.item] && GEAR_TYPES.has(ITEMS[l.item].type)).map((l) => l.item);
 }
 
-/** Which kinds this character shows (every kind unless its residue switched it off). */
-export function alertShown(cs, kind) {
-  const off = residueOf(cs).off;
-  return !(Array.isArray(off) && off.includes(kind));
-}
-
-/** The record's residue with one kind switched on or off (display state only). */
-export function setAlertShown(cs, kind, on) {
-  if (!ALERT_INDEX[kind]) return false;
-  const r = residueOf(cs);
-  const off = new Set(Array.isArray(r.off) ? r.off : []);
-  if (on) off.delete(kind); else off.add(kind);
-  return cs.setResidue('alerts', { off: Array.from(off), seen: Array.isArray(r.seen) ? r.seen : [] });
-}
-
 /**
  * What this character's record says happened, as candidate alerts (pure).
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
@@ -140,7 +125,7 @@ export function setAlertShown(cs, kind, on) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
@@ -151,9 +136,11 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
-    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
+    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
+  /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
+  out.push(...tallyAskLines(cs));
   const h = huntOf(cs);
   if (!h) return out;
   /* A TRAINING SESSION is no hunt (Tyler 2026-11-16): its end is a label and its button opens Training (its own Start, never the
@@ -189,12 +176,13 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
   else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, log, text: cameHomeLine(h, who(cs)) }   // no death (a run kills nobody)
     : { id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, log, text: cameHomeLine(h, who(cs)) });
+  /* ONE PARTY, ONE END LINE (party-end-lines.js partyEndFold): a party hero's end carries the party's fold, a solo hero's stands alone */
   else if (h.ended && h.endReason === 'party_member_left') out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, log,
-    text: cameHomeLine(h, who(cs)) });
-  /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
-     one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
+    text: cameHomeLine(h, who(cs)), ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
+  /* The hero ON SCREEN gets its hunt summary instead (shell.js followSummary), the one notice of a return (designer walk 2026-10-25 #5): marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }) });
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }),
+      ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
@@ -258,7 +246,6 @@ export function createAlertCenter(account, opts) {
   const sinceLoad = (opts && opts.clock) || (() => (typeof performance !== 'undefined' ? performance.now() : 0));
   const gearSeen = new Map();        // slot -> { session, ids: Set } the gear already in the open hunt's loot
   const heroUnit = new Map();        // slot -> { session, unit } the hero's unit the last read of its hunt named (display state)
-  const benchSeen = new Map();       // slot -> the first read this page saw of the fuel run running now (town-news.js runningRunOf)
   const jobSeen = new Map();         // slot -> the job this page last read running (trade-sections.js openJobOf)
   const alerts = [];                 // newest first
   const taken = new Set();           // the ids said first and taken back for another hero's line
@@ -270,11 +257,13 @@ export function createAlertCenter(account, opts) {
   const returning = new Set();
   let n = 0;
 
+  /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
+  const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   /* A RELOAD DURING A SLOW FIRST LOAD ATE THE AWAY CARD (played 2026-11-04: reloaded 0.6 s and 2 s after Play, the next load said nothing). The card isn't read
      until it has been up AWAY_READ_MS, and a hero not judged yet has told nothing: leaving then keeps the absence for the next load. Display state only. */
   const youngAway = new Map();
-  let hiding = false;
+  let hiding = false, idle = false;   // idle: the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
   const cardUp = (cs) => alerts.some((a) => a.kind === 'away' && a.slot === cs.slot);
   const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < (atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS); };
   function cardUnread(cs) {
@@ -307,7 +296,7 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch();
+  const spells = spellWatch(), talents = talentWatch();
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
@@ -337,11 +326,13 @@ export function createAlertCenter(account, opts) {
        reload for the second hero of the party, which never stored the id) */
     if (DEDUPE.has(c.kind) && alerts.some((a) => a.kind === c.kind && a.text === c.text)) { if (!c.transient) keepSeen(cs, stored, ids); return false; }
     const kind = ALERT_INDEX[c.kind];
+    /* NEWS OF A LEVEL IS REPLACED BY THE NEXT (designer re-read 2026-12-11: the Level 5 talent line stood at Level 10): a kind marked `replaces` keeps one line a hero */
+    if (kind.replaces) for (let i = alerts.length - 1; i >= 0; i--) if (alerts[i].kind === c.kind && alerts[i].slot === cs.slot) alerts.splice(i, 1);
     alerts.unshift(Object.assign({ key: 'a' + (++n), slot: cs.slot, action: kind.action, button: kind.button, decline: kind.decline || null,
-      share: kind.share || null, glyph: kind.glyph, pending: false, msg: '' }, c));
+      share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
-    const fadeMs = /** @type {{ fadeMs?: number }} */ (kind).fadeMs;
+    const fadeMs = kind.fadeMs;
     if (fadeMs) {
       const key = alerts[0].key;
       const fade = /** @type {any} */ (setTimeout(() => { const i = alerts.findIndex((a) => a.key === key); if (i >= 0) { alerts.splice(i, 1); changed(); } }, fadeMs));
@@ -462,11 +453,6 @@ export function createAlertCenter(account, opts) {
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
     if (away) { now.push(away); markBack(cs, away.session, away.at); } else if (judged) backWithNoStamp(cs);
-    /* A fuel run this page watched that burned out, and the titles earned and not claimed (town-news.js, audit 2026-11-18 A17 A24). */
-    const done = workDoneOf(cs, benchSeen.get(cs.slot));
-    if (done) now.push(done);
-    const running = runningRunOf(cs);
-    if (running) benchSeen.set(cs.slot, running); else benchSeen.delete(cs.slot);
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
     const ended = jobDone(cs);
     if (ended) now.push(ended);
@@ -477,13 +463,16 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
+    /* points "Spend as suggested" placed at a level-up (talent-news.js), never on a load, nor beside the welcome back card that says them (away-party.js) */
+    const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs), !!away);
+    if (tal) now.push(tal);
     /* Before it fires (its writes re-enter no scan of this hero): the card's id, so a young leave un-sees only it (cardUnread) */
     if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     firing.add(cs.slot);
     try { for (const c of now) any = fire(cs, c) || any; } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
-    if (!returning.has(cs.slot) && stampAway(cs) === true) stampAll(cs);
+    if (!returning.has(cs.slot) && !idle && stampAway(cs) === true) stampAll(cs);
     /* A NEW HUNT RETIRES THE LAST ONE'S LINES (Brannoc 10-22: "has ended · Start again" stayed up into the next
        hunt): once the server says another session is open, an ended, death or low line of an older one goes. */
     const h = huntOf(cs);
@@ -494,6 +483,8 @@ export function createAlertCenter(account, opts) {
     forget(cs, unsaid);
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
+      /* A FADING LINE PAST ITS TIME GOES ON THE NEXT READ TOO (2026-12-11): a timer a hidden tab held back never keeps it up */
+      if (faded(a)) { alerts.splice(i, 1); any = true; continue; }
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
       /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
@@ -510,7 +501,7 @@ export function createAlertCenter(account, opts) {
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
-      if (stale || seenEnd || added || (a.kind === 'invite' && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
       if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;
@@ -536,9 +527,8 @@ export function createAlertCenter(account, opts) {
     returning.delete(slot);
     gearSeen.delete(slot);
     heroUnit.delete(slot);
-    benchSeen.delete(slot);
     jobSeen.delete(slot);
-    spells.forget(slot);
+    spells.forget(slot); talents.forget(slot);
     seen.delete(slot);
     for (let i = alerts.length - 1; i >= 0; i--) if (alerts[i].slot === slot) alerts.splice(i, 1);
     changed();
@@ -576,22 +566,19 @@ export function createAlertCenter(account, opts) {
       return true;
     },
     /** Mark an alert's next action in flight (its button goes off) or answered. */
-    mark(key, pending, msg) {
-      const a = alerts.find((x) => x.key === key);
-      if (!a) return false;
-      a.pending = !!pending;
-      a.msg = msg || '';
-      changed();
-      return true;
-    },
+    mark(key, pending, msg) { const a = alerts.find((x) => x.key === key); if (!a) return false; a.pending = !!pending; a.msg = msg || ''; changed(); return true; },
+    /** THE PLAYER LOOKED AWAY OR BACK WITH THE PAGE SHOWING (src/app/boot.js: the window's blur and focus; Tyler 2026-12-07, the tab left open): away,
+        no stamp is renewed, so the absence keeps its start; back, every open hero is judged as on a return, and a hunt that ended meanwhile is the card. */
+    attend(here) { if (here === !idle) return; idle = !here; if (here) for (const cs of account.characters()) if (watching.has(cs.slot)) { returning.add(cs.slot); scan(cs); } },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** The page is being left (src/app/boot.js): every open hero's last-seen stamp and whatever residue still sits in the debounce (a Got it, a
-        closed summary, a moved window) go now, on a fetch that outlives the page. `hidden`: only hidden, it may yet flicker back (flushResidue). */
+        closed summary, a moved window) go now, every hero stamped first, in ONE put that outlives the page (residue-put.js). `hidden`: only hidden. */
     leaving({ hidden = false } = {}) {
       hiding = hidden;
       noteLeft(hidden ? 'hidden' : 'closed');
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
-      for (const cs of account.characters()) { stampAway(cs, true); cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }
+      if (!idle) for (const cs of account.characters()) stampAway(cs, true);   // looked away first: the absence began then
+      for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
       for (const cs of account.characters()) returning.add(cs.slot);
     },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },

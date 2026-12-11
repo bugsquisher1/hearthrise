@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/path-reveal.mjs — THE PATH DECIDES WHICH WINDOWS THE TOP BAR SHOWS (lane/ux-reveal; 02-architecture.md 8b.2 item 2, 8b.6 lane 3).
+//
+//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book and the Town menu's Shop and Tamsin's tally,
+//         and not Work, Storage, Market, Farm, House, Party, Friends, Clan or Leaderboards
+//   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, a party gives Party, Friends and Clan,
+//         Level 6 gives Work, Farm and House, Level 10 gives the Market, Level 16 Leaderboards
+//   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
+//   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
+//   PR-5  Settings Show every window shows them all, and its residue field is allowlisted
+//   PR-6  a hidden window's key does nothing (the window manager's keyable)
+//   PR-7  the welcome back totals: the party's row under the table for two or more heroes that hunted, none for one
+//
+//   node tests/path-reveal.mjs
+// mutant-anchors: none — plain test, no --mutate
+// ci-step: client-guards | Path reveal - the top bar by the Path, the welcome back totals
+// ci-run: node tests/path-reveal.mjs
+// ════════════════════════════════════════════════════════════════════════
+import { pathShows, pathFactsOf, windowShownFor, OPENED_BY } from '../src/session/path-sections.js';
+import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
+import { RESIDUE_FIELDS } from '../src/session/residue.js';
+import { createWindowManager } from '../src/shell/window-manager.js';
+import { resultsOf } from '../src/shell/away-party.js';
+
+let fails = 0;
+const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
+
+const LV = (level) => ({ xp: 100, level, into: 1, need: 100 });
+function hero({ level = 1, grounds = null, ended = null, party = false, job = false, residue = {} } = {}) {
+  const sec = {
+    level: level ? LV(level) : undefined,
+    hunt_bests: grounds ? { min_ms: 60000, grounds } : undefined,
+    hunt: ended ? { session_id: 's1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: ended } } : undefined,
+    trade_jobs: job ? { trades: {}, job: { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: '2026-12-07T00:00:00Z', ends_at: '2026-12-07T01:00:00Z' } } : undefined,
+    party: party ? { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'A', slot: 0 }, { seat: 1, name: 'B', slot: 1 }] } : undefined,
+  };
+  return { read: (k) => sec[k], record: { residue } };
+}
+const launchers = SHELL_WINDOWS.filter((r) => r.launcher !== false && r.gm !== true).map((r) => r.id);
+const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launchers.filter(s)); };
+
+/* PR-1 */
+{
+  const s = shownSet([hero({ level: 1 })]);
+  const want = ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally'];
+  const hidden = ['skills-trade', 'storage', 'market', 'farm', 'house', 'hunt-party', 'friends', 'clan', 'honor'];
+  check('PR-1', want.every((w) => s.has(w)) && hidden.every((w) => !s.has(w)), 'Level 1 shows ' + want.join(', ') + ' and hides ' + hidden.join(', ') + ' (shown: ' + [...s].join(', ') + ')');
+}
+/* PR-2 */
+{
+  const base = shownSet([hero({ level: 1 })]);
+  const step = (name, h, adds) => {
+    const s = shownSet([h]);
+    const gained = [...s].filter((w) => !base.has(w)).sort();
+    check('PR-2', JSON.stringify(gained) === JSON.stringify([...adds].sort()), name + ' adds exactly ' + adds.join(', ') + ' (got ' + gained.join(', ') + ')');
+  };
+  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'friends', 'clan']);
+  step('a party seat at Level 2', hero({ level: 2, party: true }), ['hunt-party', 'friends', 'clan']);
+  step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'friends', 'clan', 'skills-trade', 'farm', 'house']);
+  step('a trade job at Level 3', hero({ level: 3, job: true }), ['skills-trade', 'farm', 'house', 'market']);
+  step('Level 10', hero({ level: 10 }), ['storage', 'hunt-party', 'friends', 'clan', 'skills-trade', 'farm', 'house', 'market']);
+  step('Level 16', hero({ level: 16 }), ['storage', 'hunt-party', 'friends', 'clan', 'skills-trade', 'farm', 'house', 'market', 'honor']);
+  /* the account's Level is its highest hero's: a Level 1 hero beside a Level 10 one is not hidden from Work */
+  check('PR-2', shownSet([hero({ level: 1 }), hero({ level: 10 })]).has('skills-trade'), 'a new hero beside a Level 10 one keeps Work');
+}
+/* PR-3 */
+{
+  check('PR-3', pathFactsOf([hero({ level: 0 })]) === null && shownSet([hero({ level: 0 })]).size === launchers.length, 'no Level from the server hides nothing');
+  check('PR-3', windowShownFor('settings', { level: 1, events: new Set(['start']) }), 'a window no row opens (Settings) is shown');
+}
+/* PR-4 */
+{
+  const ALWAYS = new Set(['settings', 'report', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
+  const loose = launchers.filter((w) => !OPENED_BY.has(w) && !ALWAYS.has(w));
+  check('PR-4', loose.length === 0, 'every launcher window is opened by a Path row or listed as always shown' + (loose.length ? ' (loose: ' + loose.join(', ') + ')' : ''));
+}
+/* PR-5 */
+{
+  const all = shownSet([hero({ level: 1, residue: { [SHOW_EVERY_WINDOW.field]: { on: true, at: 5 } } })]);
+  check('PR-5', all.size === launchers.length, 'Show every window lists all ' + launchers.length + ' launcher windows');
+  check('PR-5', RESIDUE_FIELDS.includes(SHOW_EVERY_WINDOW.field), 'its residue field is allowlisted');
+}
+/* PR-6 */
+{
+  const wm = createWindowManager({ windows: SHELL_WINDOWS, isPhone: () => false, world: () => ({ width: 1280, height: 720 }), schedule: () => 0,
+    keyable: (id) => id !== 'skills-trade' });
+  const press = (key) => wm.handleKey({ key, target: null, ctrlKey: false, metaKey: false, altKey: false });
+  const work = SHELL_WINDOWS.find((r) => r.id === 'skills-trade').key, bag = SHELL_WINDOWS.find((r) => r.id === 'inventory').key;
+  press(work); press(bag);
+  check('PR-6', !wm.openIds().includes('skills-trade') && wm.openIds().includes('inventory'), 'a hidden window\'s key does nothing, a shown one opens');
+}
+/* PR-7 */
+{
+  const line = (slot, name, lvFrom, lvTo, gold, kills) => ({ slot, key: 'k' + slot, facts: { name, lvFrom, lvTo, gold, kills } });
+  const two = resultsOf([line(0, 'A', 5, 9, 12000, 400), line(1, 'B', 5, 8, 3000, 350)]);
+  check('PR-7', JSON.stringify(two.total) === '{"levels":7,"gold":15000}' && two.rows.length === 2, 'two heroes give the party row (' + JSON.stringify(two.total) + ')');
+  check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400)]).total === null, 'one hero gives none (its row is the total)');
+  check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400), { slot: 1, work: true, facts: { kills: 9 } }]).total === null, 'a work line is no hunt');
+}
+
+if (fails) { console.log('path-reveal: ' + fails + ' red'); process.exit(1); }
+console.log('path-reveal: green');

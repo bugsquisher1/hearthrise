@@ -43,6 +43,8 @@ import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { mountClickShield } from './click-shield.js';
+import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
@@ -57,9 +59,7 @@ import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy } from '../hunt-view/summary-recorder.js';
 import { sizeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { watchTown, settleSpentBench, settleStaleTown, settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
-import { STAMP_EVERY_MS } from './away-recap.js';
-import { fuelSpentAtMs } from '../session/hearth-sections.js';
+import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -67,6 +67,7 @@ import { hideTipIfGone } from './windows/item-tip.js';
 import { createWindowFocus } from './window-focus.js';
 import { startShut, createHomeAside } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
+import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
 const DISPLAY_TICK_MS = 250, PASS_STALE_MS = 8 * DISPLAY_TICK_MS;
@@ -123,6 +124,8 @@ export function mountShell(root, o) {
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms),
+    /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
+    keyable: (id) => pathShows(ctx.peers())(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });
@@ -239,7 +242,8 @@ export function mountShell(root, o) {
      that grows after it was placed (a new line on a display tick, a late stylesheet) would grow DOWN
      over the bar's buttons (v0.2.24 run 39670839568: "No thanks" took the Fight settings press).
      Every size change of a widget or of the box it docks in re-places the widgets. */
-  const sized = host.ResizeObserver ? { ro: new host.ResizeObserver(() => placeWidgets()), watched: new WeakSet() } : null;
+  /* one pass a frame, never looping on the sizes its own passes made (settled-observer.js, lane/layout-loop) */
+  const sized = host.ResizeObserver ? settledObserver(host, () => placeWidgets()) : null;
   if (sized) { sized.ro.observe(worldHud); sized.ro.observe(screenHud); }
   function placeWidgets() {
     for (const row of hud.rows()) {
@@ -452,12 +456,9 @@ export function mountShell(root, o) {
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
-    /* The Work window or the bag watches the town work: the viewed character re-reads at townPollMs (town-poll.js). */
-    if (ctx.character && (wm.isOpen('skills-trade') || wm.isOpen('inventory'))) watchTown(ctx.character);
-    /* A fuel run the server's own numbers say is spent (report #68) or a job past its end is read again for EVERY open character, watched or not. */
-    for (const p of ctx.peers()) { settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }
-    /* What "While you were away" will compare with stays fresh for the hero on screen (./away-work.js); an away seat on its party, read again (town-poll.js). */
-    if (ctx.character) { if (!doc.hidden) settleStaleTown(ctx.character, STAMP_EVERY_MS); settleAwaySeat(ctx.character); }
+    /* A job past its end is read again for EVERY open character, watched or not; an away seat on the viewed hero's party, read again (town-poll.js). */
+    for (const p of ctx.peers()) settleDoneJob(p);
+    if (ctx.character) settleAwaySeat(ctx.character);
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');
@@ -502,7 +503,7 @@ export function mountShell(root, o) {
     /* the coach's fold and open inside a window (the window's own renderer does not know them) */
     const fold = e.target.closest('.hs-win-coach [data-hs-act]');
     if (fold) { actCoach(ctx, fold.closest('.hs-win-coach'), fold.getAttribute('data-hs-act'), e); return; }
-    if (followGoto(ctx, e.target.closest('[data-hs-goto]')) || onAct(e) || pressHead(ctx, e.target.closest('[data-hs-back],[data-hs-help]'))) return;
+    if (followGoto(ctx, e.target.closest('[data-hs-goto]')) || onAct(e) || pressHead(ctx, e.target.closest('[data-hs-back],[data-hs-help],[data-gloss]'))) return;
     const t = e.target.closest('[data-hs-open],[data-hs-close],[data-hs-wreset]');
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) wm.toggle(t.getAttribute('data-hs-open'));
@@ -568,7 +569,7 @@ export function mountShell(root, o) {
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
-  const offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh);
+  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh);
 
   return {
     wm, hud,
@@ -588,7 +589,7 @@ export function mountShell(root, o) {
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);
-      doc.removeEventListener('keydown', onKey);
+      doc.removeEventListener('keydown', onKey); offShield();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);
       clearPanelAlpha(ctx.doc);
@@ -597,4 +598,3 @@ export function mountShell(root, o) {
     },
   };
 }
-

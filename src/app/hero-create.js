@@ -31,7 +31,8 @@ import { sepHtml } from '../render/format.js';
 import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS } from '../data/outfits.js';
 import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
-import { outfitArt, outfitMasks, drawOutfit } from '../render/outfit-sprite.js';
+import { outfitArt, outfitMasks, drawOutfit, drawFigure } from '../render/outfit-sprite.js';
+import { loadAtlasSet } from '../world/atlas.js';
 import { focusOffTouch } from './sign-in.js';
 import { t } from '../render/player-text.js';
 
@@ -42,6 +43,14 @@ export const START_OUTFIT = ROLE_OUTFIT.tank;
 /* The way to fight a starter set plays (HOW_YOU_FIGHT: its role), so the preview wears that way's outfit. Pure. */
 const styleOf = (set) => HOW_YOU_FIGHT.find((r) => r.weapons.includes((STARTER_SETS[set] || [])[0])) || null;
 export const outfitFor = (set) => { const st = styleOf(set); return (st && ROLE_OUTFIT[st.role]) || START_OUTFIT; };
+/* NO GEAR BEFORE A PICK (designer re-read 2026-12-11: the knight's sword and shield stood in the preview before the player picked anything):
+   until a way to fight is picked the preview is a BLANK FIGURE, a flat silhouette in the hint ink with its weapon's pixels cut away
+   (render/outfit-sprite.js drawFigure; the weapon key set BLANK_CUT). The berserker's body, whose weapons are the smallest cut. */
+export const BLANK_OUTFIT = 'berserker';
+export const BLANK_CUT = 'hunt-weapons';
+const BLANK_ALPHA = 0.5;
+/** What the big preview draws for `set` (the way picked, or null): { sprite, blank }. Pure. */
+export const previewLook = (set) => (set ? { sprite: OUTFITS[outfitFor(set)], blank: false } : { sprite: OUTFITS[BLANK_OUTFIT], blank: true });
 /* The free outfits drawn small beside it: between them they show every color the first outfit doesn't, so no pick does nothing on screen. */
 export const OTHER_OUTFITS = Object.freeze(['berserker', 'ranger', 'sorcerer']);
 
@@ -54,6 +63,9 @@ const NAME_REASON = Object.freeze({
 });
 
 /** The words a refusal shows, from the one refusal table (src/data/refusal-words.js). Pure. */
+/** The step's line after a weapon is picked: "Pick how this hero fights first" is answered, so it goes; any other line stays. Pure. */
+export const lineAfterPick = (line) => (line === t('heroes.pick_needed') ? '' : line);
+
 export function refusalText(r) {
   if (!r) return t('heroes.create_failed');
   if (r.reason === 'bad_name') return t(NAME_REASON[r.nameReason] || 'heroes.name_blocked');
@@ -89,7 +101,9 @@ export function regionWords(g, set) {
     where the outfit the big preview wears dyes it, as the Outfit tab does (windows/character/outfit.js lists row.regions). A region it leaves
     as drawn keeps the color it has and comes back when a pick's outfit shows it. Pure. */
 export function regionShown(g, set) {
-  const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+  /* before a pick the preview is a blank figure (previewLook): nothing on it dyes, so no color is offered until a way to fight is picked */
+  if (!set) return false;
+  const row = OUTFIT_ROWS[outfitFor(set)];
   return !!row && row.regions.includes(g);
 }
 
@@ -117,7 +131,7 @@ export function pickCardsHtml(picked) {
       /* its accessible name is the weapon and what it does, never the whole card read run together (QA pass 6) */
       + ' aria-label="' + esc(r.name + ', ' + r.does) + '">'
       + '<b>' + esc(r.name) + '</b>' + (r.mark ? ' <span class="hero-way-mark">' + esc(r.mark) + '</span>' : '')
-      + '<span class="hero-way-does">' + esc(r.does) + sepHtml() + esc(r.uses) + '</span>'
+      + '<span class="hero-way-does">' + esc(r.does) + (r.uses ? sepHtml() + esc(r.uses) : '') + '</span>'
       + (r.tag ? '<span class="hero-way-tag">' + esc(r.tag) + '</span>' : '')
       + (r.cost ? '<span class="hero-way-cost">' + esc(r.cost) + '</span>' : '')
       + '</button>').join('') + '</div>';
@@ -167,15 +181,19 @@ function previewer(card, colors, colorOf, pickedOf) {
   const doc = card.ownerDocument;
   const version = new URL(import.meta.url).searchParams.get('v') || '';
   const big = card.querySelector('.hero-preview');
+  let cut = null;
   const repaint = () => {
     if (!art) return;
     const dyes = previewDyes(colors, colorOf);
-    drawOutfit(big, art, OUTFITS[pickedOf() ? outfitFor(pickedOf()) : START_OUTFIT], { dir: 's', scale: PREVIEW_SCALE, dyes, masks });
+    const look = previewLook(pickedOf());
+    if (look.blank) drawFigure(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, cut, fill: String(colorOf('ink-3') || '').trim() || undefined, alpha: BLANK_ALPHA });
+    else drawOutfit(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, dyes, masks });
     for (const c of card.querySelectorAll('[data-hero-outfit]')) drawOutfit(c, art, OUTFITS[c.getAttribute('data-hero-outfit')], { dir: 's', scale: 1, dyes, masks });
   };
   if (big) {
     outfitArt(doc, version).then((a) => { art = a; repaint(); }).catch(() => { /* the canvases stay blank */ });
     outfitMasks(doc, version).then((m) => { masks = m; repaint(); }).catch(() => { /* drawn as it is */ });
+    loadAtlasSet({ doc, version }, BLANK_CUT).then((k) => { cut = k; repaint(); }).catch(() => { /* the blank keeps its weapon's outline */ });
   }
   return repaint;
 }
@@ -270,6 +288,7 @@ export function renderHeroCreate(card, o) {
       const set = way.getAttribute('data-hero-set');
       if (!STARTER_SETS[set] || made) return;
       picked = set;
+      msg.textContent = lineAfterPick(msg.textContent);
       for (const b of card.querySelectorAll('[data-hero-set]')) b.setAttribute('aria-pressed', String(b === way));
       const note = card.querySelector('.hero-note');
       if (note) note.textContent = startWords(picked);

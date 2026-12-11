@@ -1,7 +1,7 @@
 // tests/hunt-core/pull-cycle.mjs — src/core/hunt/pull-cycle.js + hunt-spawn.newHuntWorld (spec §3.2 #3, #16-18;
 // parity PC-02..16). A solo hunt is a party of one: every case here runs the same code a party does.
 // Run by run-all.mjs.
-import { suite, H, E, inst2, sc2, run, world, partyWorld, PARTY_GROUND } from './fixtures/h2.js';
+import { suite, H, E, inst2, sc2, run, world, partyWorld, PARTY_GROUND, groundRow } from './fixtures/h2.js';
 
 const P = 'src/core/hunt/pull-cycle.js';
 const G = 'src/data/hunt-grounds.js';
@@ -13,11 +13,19 @@ const firstPull = (M, inst, max) => {
 };
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const strong = { maxHp: 2000, acc: 1000, maxHit: 40 };
+/* PARTY_GROUND's way to P0 runs past the corridor's rat (P2) and up past the west room's slime (P1), and a pack on the way is pulled
+   there (pull-cycle.js packOnTheWay): a case about the route's own pull of P0 stands only P0's pack */
+const onlyPack = (inst, p) => {
+  const w = inst.world;
+  w.units = w.units.filter((u) => u.side !== 'mon' || u.pocket === p);
+  w.packs.forEach((pk, q) => { if (q !== p) Object.assign(pk, { alive: false, respawnAtMs: 1e15 }); });
+  return inst;
+};
 
 const cases = {
   /* PC-03 / PC-04 / PC-06 + spec §3.2 #3: the leader walks to the pack, pulls inside its area, and the whole pocket turns on him. */
   'pull-on-approach': (M) => {
-    const inst = partyWorld(M, [{ role: 'ranger' }, { role: 'tank' }]);
+    const inst = onlyPack(partyWorld(M, [{ role: 'ranger' }, { role: 'tank' }]), 0);
     const w = inst.world;
     if (w.leader !== 2) return 'the tank (unit 2) must lead the pull, leader is ' + w.leader;
     if (!firstPull(M, inst)) return 'no pull in 40 s';
@@ -30,13 +38,57 @@ const cases = {
   },
   /* PC-05: a kiting leader (a solo ranger: no Melee → chase off) pulls from its distance, never walking into the pack. */
   'kiter-pulls-from-range': (M) => {
-    const inst = partyWorld(M, [{ role: 'ranger' }]);
+    const inst = onlyPack(partyWorld(M, [{ role: 'ranger' }]), 0);
     const k = inst.world.units[0];
     if (!M.roles.kites(k)) return 'fixture: a solo ranger must kite by default';
     if (!firstPull(M, inst)) return 'the kiter never pulled';
     const near = Math.min(...inst.world.units.filter((u) => u.side === 'mon' && u.pocket === 0 && u.alive).map((m) => cheb(m, k)));
     if (near > k.dist + 1) return 'the kiter pulled from ' + near + ' tiles, beyond its distance + 1';
     return near >= 2 ? null : 'the kiter walked into the pack before pulling (' + near + ' tile)';
+  },
+  /* A PACK ON THE WAY (Tyler 2026-12-06: "On depth 4 of 20 (Sewer) after killing the rat king, the party walked right past the swarm of
+     bats"). Bound for the drain rats (P0) from the King's corridor, the Sewer's walk runs through the bats' room (P2): the bats see the
+     leader and he pulls them there; cleared, the route is where it was and the next pull is the rats'. */
+  'a-pack-on-the-way-is-pulled': (M) => {
+    const sewer = M.grounds.HUNT_GROUNDS.millrace_sewer;
+    if (!sewer) return 'CONTROL: no Sewer ground';
+    const g = { ...sewer, start: [[44, 23]] };
+    const { grid } = M.hg.huntGroundOf(sewer.hunt);
+    const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong)]), g), { grid });
+    const w = inst.world;
+    if (w.routeIdx !== 0 || g.route[0] !== 0) return 'fixture: the walk must be bound for the drain rats (P0)';
+    if (!w.packs[2].alive) return 'fixture: the bats (P2) are not standing';
+    const sc = sc2(M, 3);
+    const pulls = [];
+    run(M, inst, 1200, sc, () => {
+      const n = sc.events.filter((e) => e.type === 'pull').length;
+      if (n > pulls.length) pulls.push({ pocket: sc.events.filter((e) => e.type === 'pull')[n - 1].pocket, routeIdx: w.routeIdx });
+      return pulls.length < 2;
+    });
+    if (!pulls.length) return 'no pull in 120 s';
+    if (pulls[0].pocket !== 2) return 'bound for P0 the party walked through the bats\' room (P2) and pulled P' + pulls[0].pocket + ' first';
+    if (pulls.length < 2) return 'the bats were pulled but the party never pulled again (120 s)';
+    return pulls[1].pocket === 0 && pulls[1].routeIdx === 0 ? null : 'after the bats the route moved on: next pull P' + pulls[1].pocket + ' at route step ' + pulls[1].routeIdx + ', want P0 at step 0';
+  },
+  /* ...and only a pack that SEES him, of a pocket still ahead in the lap: bound for the west room (P1) from the east room's door, the east
+     pack (P0) is pulled when one of it stands within HUNT_TUNING.passNotice tiles in sight, never from the room's far corner, and never
+     when the lap already pulled it (route [0, 1]: P0 stood up again behind the party; pulling it each pass farmed Carter's Rest's troll
+     pickers, held depth 100 for 64) */
+  'a-pack-sees-only-a-near-leader': (M) => {
+    const firstPocket = (mx, my, route = [1, 0], routeIdx = 0) => {
+      const ground = groundRow({ start: [[10, 3]], route });
+      const k = H(M, 1, 10, 3, 'tank', strong);
+      const w = world(M, [k, E(M, 2, 0, mx, my, null), E(M, 3, 1, 4, 3, null)], { phase: 'travel', leader: 1, routeIdx,
+        packs: [{ alive: true, aggro: false, holder: null }, { alive: true, aggro: false, holder: null }, { alive: false, aggro: false, holder: null }] });
+      const sc = sc2(M, 1);
+      run(M, inst2(M, w, ground), 200, sc, () => !sc.events.some((e) => e.type === 'pull'));
+      const e = sc.events.find((x) => x.type === 'pull');
+      return e ? e.pocket : null;
+    };
+    const far = firstPocket(18, 6), near = firstPocket(13, 3), behind = firstPocket(13, 3, [0, 1], 1);
+    if (far !== 1) return 'a pack in the room\'s far corner, 8 tiles off, was pulled on the way (first pull P' + far + ', want P1)';
+    if (behind !== 1) return 'a pack the lap already pulled was pulled again on the way (first pull P' + behind + ', want P1)';
+    return near === 0 ? null : 'a pack 3 tiles off in sight was walked past (first pull P' + near + ', want P0)';
   },
   /* PC-07 / PC-08 / PC-10: a strong solo hero clears pocket after pocket, regroups between, and loops the route. */
   'route-loops': (M) => {
@@ -48,7 +100,8 @@ const cases = {
       for (; seen < sc.events.length; seen++) if (sc.events[seen].type === 'pull') pulls.push(sc.events[seen].pocket);
       return inst.world.runs < 1 || pulls.length < 4;
     });
-    if (JSON.stringify(pulls.slice(0, 4)) !== '[0,1,2,0]') return 'pulls went ' + JSON.stringify(pulls) + ', expected the route 0,1,2 then 0 again';
+    /* (the corridor's rat on the way to P0, and the slime past the west door, are pulled on the way: packOnTheWay) */
+    if (![0, 1, 2].every((p) => pulls.slice(0, 4).includes(p))) return 'pulls went ' + JSON.stringify(pulls) + ', expected every pocket of the route in its first lap';
     if (!sc.events.some((e) => e.type === 'respawn')) return 'pocket 0 came back without a respawn';
     return inst.world.runs >= 1 ? null : 'the run counter did not move';
   },
@@ -114,8 +167,10 @@ const cases = {
     const through = play(0);
     const first = through.find((e) => e.type === 'pull');
     if (!first) return 'the Long Barrows came back round a leader passing through and he never pulled again in 80 s';
-    if (first.pocket !== 0) return 'the leader passing through pulled pocket ' + first.pocket + ', not the route\'s pocket 0';
-    if (!through.some((e) => e.type === 'respawn' && e.pocket === p && e.atMs < first.atMs)) return 'the Long Barrows never came back once the leader had walked on';
+    /* it waits for him to step off its tiles, then stands up (and, seeing him, is pulled on his way: packOnTheWay) */
+    const up = through.find((e) => e.type === 'respawn' && e.pocket === p);
+    if (!up) return 'the Long Barrows never came back once the leader had walked on';
+    if (up.atMs === 0) return 'the Long Barrows came back round the leader standing on its ring (it must wait for him to step off)';
     const own = play(p);
     const back = own.find((e) => e.type === 'respawn' && e.pocket === p);
     if (!back || back.atMs !== 0) return 'the route\'s own pocket waited for its leader to step off (it must come back on time: ' + JSON.stringify(back) + ')';
@@ -127,7 +182,7 @@ const cases = {
      hero could pick it and the pocket never cleared: on Wyvern Roost the Ledge Wyverns shooting the hero who fell stood untouched, and
      the other three stood until the no-fight end. Here a rat on the ranger (a shooter's aim or a peel puts one there) when it walks out. */
   'a-straggler-whose-target-walked-out-still-falls': (M) => {
-    const inst = partyWorld(M, [Object.assign({ role: 'tank' }, strong), { role: 'ranger', maxHit: 0 }]);
+    const inst = onlyPack(partyWorld(M, [Object.assign({ role: 'tank' }, strong), { role: 'ranger', maxHit: 0 }]), 0);
     const w = inst.world;
     if (!firstPull(M, inst)) return 'no pull in 40 s';
     const r = w.units.find((u) => u.side === 'hero' && u.role === 'ranger');
@@ -306,20 +361,61 @@ const cases = {
     return solo.length === 1 && solo[0].monster === 'rat_king' ? null : 'a boss-only pocket at 5 spawned ' + solo.map((s) => s && s.monster).join(',');
   },
   /* A FULL BOX (Andy 10-20): at 8 the Thicket's first box rings its pull tile, so the leader pulls from the ring's edge
-     (it stood there for the whole hunt); at 7 the ring has a gap and the leader still walks in to the pull tile. */
+     (it stood there for the whole hunt); at 7 the ring has a gap and the leader still walks in to the pull tile. THE WAY IN GOES ROUND
+     (Tyler 2026-12-07 "the tank zigzags while moving"): his way to the gap is planned round the monsters standing, so he never walks into
+     one on his line, stands out the blocked wait and side-steps round it (19 of 28 pulls on the Thicket before, the party copying it). */
   'full-box-pull': (M) => {
     const g = M.grounds.HUNT_GROUNDS.meadowbrook_thicket;
     const { grid } = M.hg.huntGroundOf(g.hunt);
     const pull = g.pockets[0].pull;
-    const at = {};
+    const at = {}, waited = {};
     for (const n of [7, 8]) {
       const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong, { def: 0 })], { density: n }), g), { grid });
-      if (!firstPull(M, inst, 600)) return 'density ' + n + ': no pull in 60 s';
       const k = inst.world.units[0];
+      const sc = sc2(M, 3);
+      let most = 0;
+      run(M, inst, 600, sc, () => { most = Math.max(most, k.waitMs); return !sc.events.some((e) => e.type === 'pull'); });
+      if (!sc.events.some((e) => e.type === 'pull')) return 'density ' + n + ': no pull in 60 s';
       at[n] = cheb(k, { x: pull[0], y: pull[1] });
+      waited[n] = most;
     }
     if (at[8] !== 2) return 'at 8 the leader pulled ' + at[8] + ' tile(s) from the pull tile, want 2 (the ring\'s edge)';
-    return at[7] === 0 ? null : 'at 7 (a gap in the ring) the leader pulled ' + at[7] + ' tile(s) from the pull tile, want 0 (walked in)';
+    /* (at 8 he walks the plain way to the closed ring and the walled pull takes him at its first blocked step) */
+    if (waited[8] > 200) return 'at 8 the leader stood ' + waited[8] + ' ms blocked at the ring before he pulled, want the walled pull at once';
+    if (at[7] !== 0) return 'at 7 (a gap in the ring) the leader pulled ' + at[7] + ' tile(s) from the pull tile, want 0 (walked in)';
+    return waited[7] === 0 ? null : 'at 7 the leader walked into a monster on his way in and stood ' + waited[7] + ' ms blocked (the zigzag\'s side-step), want never';
+  },
+  /* THE WAY ROUND IS NEVER A WALK ROUND THE MAP (movement.js wayRound): two rats of the pack stand in the door between the rooms, the
+     only other way the corridor loop, 14 steps longer. The leader walks the plain way to the door and pulls there (walled); he never
+     takes the corridor round (the Flooded Wing's vault closing its corridor sent him round the whole map: 8% of its pay). */
+  'way-round-bounded': (M) => {
+    const ground = groundRow({ start: [[5, 3]], route: [0], pockets: [{ room: [7, 1, 18, 6], spawns: [{ monster: 'rat', x: 9, y: 3 }, { monster: 'rat', x: 9, y: 4 }, { monster: 'rat', x: 15, y: 3 }] }] });
+    const inst = partyWorld(M, [Object.assign({ role: 'tank' }, strong)], ground);
+    const k = inst.world.units[0];
+    const sc = sc2(M, 3);
+    let corridor = false;
+    run(M, inst, 400, sc, () => { if (k.y >= 7) corridor = true; return !sc.events.some((e) => e.type === 'pull'); });
+    if (!sc.events.some((e) => e.type === 'pull')) return 'no pull in 40 s';
+    if (corridor) return 'the leader walked round the corridor loop to reach the pack, a 14-step detour';
+    return k.x <= 8 ? null : 'the leader pulled from ' + k.x + ',' + k.y + ', not at the door';
+  },
+  /* ...BUT A RANGED LEADER KEEPS THE PLAIN WAY: a kiter pulls from its distance, short of the pack, and planned round, a lone bow came at
+     the Glade's packs from another side and dipped under 25% HP three times in six hours at its floor (0 on the plain way, the balance
+     simulator); a frontless four's leader walking in, planned round, out-earned the fronted four at Wyvern Roost (lineup-v4 V4-3). A lone
+     ranger walking east to the rats, kiting or not, is aimed straight through the first one. */
+  'kiter-plain-way': (M) => {
+    const ground = groundRow({ start: [[2, 3]], route: [0], pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'rat', x: 14, y: 3 }, { monster: 'rat', x: 17, y: 3 }] }] });
+    /* the lone ranger kites; then the same ranger with chase on (a ranged leader walking in, as a frontless four's does) */
+    for (const chase of [false, true]) {
+      const inst = partyWorld(M, [{ role: 'ranger' }], ground);
+      const k = inst.world.units[0];
+      if (chase) k.chase = true;
+      if (M.roles.kites(k) === chase) return 'fixture: the ranger must ' + (chase ? 'not ' : '') + 'kite';
+      M.hunt['pull-cycle'].runPhase(inst, sc2(M, 1));
+      if (!k.goal || !k.path.length) return 'the ranger (chase ' + chase + ') set no way to the pack';
+      if (!k.path.some(([x, y]) => x === 14 && y === 3)) return 'the ranger\'s way (chase ' + chase + ') to the rats goes round the first one: ' + JSON.stringify(k.path);
+    }
+    return null;
   },
   /* A FULL BOX THAT CLOSES A CORRIDOR (lane/monster-roles-ford-wings, 2026-11-23): the Catacombs' Flooded Vault rings its pull tile
      in a three-wide corridor at the plank bridge's mouth, so its far edge is a walk round the whole map. The leader coming over the
@@ -334,8 +430,19 @@ const cases = {
     const g = { ...wing, route: [vault], start: [[28, 30]] };
     const { grid } = M.hg.huntGroundOf(wing.hunt);
     const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong, { def: 0 })], { density: 8 }), g), { grid });
-    if (!firstPull(M, inst, 1200)) return 'a full box in the vault\'s corridor drew no pull in 120 s (the leader walked off for another edge)';
     const k = inst.world.units[0], room = g.pockets[vault].room;
+    /* (and once at the ring's edge he never walks off from it before the pull: a walk off for the far edge is a walk the party copies,
+       whether or not his next re-aim brings him back in time to pull) */
+    const sc = sc2(M, 3);
+    const pt = { x: 28, y: 19 };
+    let edge = false, off = null;
+    run(M, inst, 1200, sc, () => {
+      const d = cheb(k, pt);
+      if (d <= 2) edge = true; else if (edge && d > 3 && !off) off = [k.x, k.y];
+      return !sc.events.some((e) => e.type === 'pull');
+    });
+    if (!sc.events.some((e) => e.type === 'pull')) return 'a full box in the vault\'s corridor drew no pull in 120 s (the leader walked off for another edge)';
+    if (off) return 'at the ring\'s edge the leader walked off to ' + off.join(',') + ' before he pulled (a roomier edge round the map)';
     if (!(k.x >= room[0] && k.x <= room[2] && k.y >= room[1] && k.y <= room[3])) return 'the leader pulled the vault from ' + k.x + ',' + k.y + ', outside its pack area';
     const far = cheb(k, { x: 28, y: 19 });
     return far <= 2 ? null : 'the leader pulled the vault ' + far + ' tiles from its pull tile, want the ring\'s edge (2)';
@@ -366,6 +473,16 @@ const cases = {
 };
 
 const mutants = [
+  { name: 'the party walks past a pack on the way (Tyler 12-06, the Sewer\'s bats)', case: 'a-pack-on-the-way-is-pulled',
+    edits: [[P, '  if (passed >= 0) { startPull(inst, sc, k, passed); return; }\n', '']] },
+  { name: 'a pack the lap already pulled is pulled again on the way (Carter\'s Rest\'s farm)', case: 'a-pack-sees-only-a-near-leader',
+    edits: [[P, '  for (let i = (w.routeIdx % route.length) + 1; i < route.length; i++) {', '  for (let i = 0; i < route.length; i++) {']] },
+  { name: 'a pack on the way is noticed from anywhere in its room', case: 'a-pack-sees-only-a-near-leader',
+    edits: [[P, '    if (packMonsters(inst, q).some((m) => cheb(m, k) <= HUNT_TUNING.passNotice && los(inst.grid, k, m))) return q;', '    return q;']] },
+  { name: 'a pack on the way is noticed through a wall', case: 'a-pack-sees-only-a-near-leader',
+    edits: [[P, ' <= HUNT_TUNING.passNotice && los(inst.grid, k, m))) return q;', ' <= HUNT_TUNING.passNotice + 4)) return q;']] },
+  { name: 'a pack cleared on the way moves the route on', case: 'a-pack-on-the-way-is-pulled',
+    edits: [[P, 'w.regroupNext = p === pocketNow(inst);', 'w.regroupNext = true;']] },
   { name: 'density cycles the as-built spawns, bosses and all (the old engine)', case: 'boss-once-per-pull',
     edits: [[G, '  const rows = pk.pack || pk.spawns;', '  const rows = pk.spawns;'], [G, '.filter((s) => !isBoss(s));\n  const fill', ';\n  const fill']] },
   { name: 'the fill keeps the boss rows', case: 'boss-once-per-pull', edits: [[G, '.filter((s) => !isBoss(s));\n  const fill', ';\n  const fill']] },
@@ -381,10 +498,16 @@ const mutants = [
   { name: 'a full box walls the leader off (no pull from the edge)', case: 'full-box-pull', edits: [[P, ' || arrived || walled)) {', ' || arrived)) {']] },
   { name: 'a walled leader walks out of the pack area for a roomier edge', case: 'corridor-box-pull',
     edits: [[P, '(x, y) => tiles.has(tileKey(inst.grid, x, y)), (x, y) => !inArea(inst, p, x, y));', '(x, y) => tiles.has(tileKey(inst.grid, x, y)));']] },
-  { name: 'the leader pulls at any monster in its way, gap or not', case: 'full-box-pull',
-    edits: [[P, '    && !!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1]);', ';']] },
   { name: 'a kiting leader walks into the pack', case: 'kiter-pulls-from-range',
     edits: [[P, '  if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }\n', '']] },
+  { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', case: 'full-box-pull',
+    edits: [[P, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) setGoal(inst, k, g[0], g[1]);']] },
+  { name: 'a kiter walks the way round too', case: 'kiter-plain-way',
+    edits: [[P, '  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;', '  const rounds = true;']] },
+  { name: 'a ranged leader that does not kite walks the way round too', case: 'kiter-plain-way',
+    edits: [[P, '  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;', '  const rounds = !kites(k);']] },
+  { name: 'the way in goes round the whole map (no bound on the detour)', case: 'way-round-bounded',
+    edits: [[P, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) wayRound(inst, k, g[0], g[1], 1e9);']] },
   { name: 'the route never loops', case: 'route-loops', edits: [[P, '{ w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }', '{ w.routeIdx = inst.ground.route.length - 1; }']] },
   { name: 'the hold pick never takes force (Tyler 2026-10-22)', case: 'hold-pick-turns-at-the-lap', edits: [[P, ' w.runs += 1; w.hold = w.holdNext; w.leader', ' w.runs += 1; w.leader']] },
   { name: 'the hold pick takes force mid-pull', case: 'hold-pick-turns-at-the-lap', edits: [[P, '  w.routeIdx += 1;\n', '  w.routeIdx += 1; w.hold = w.holdNext;\n']] },
@@ -392,7 +515,7 @@ const mutants = [
     edits: [[P, '    else awaitPack(inst, k, p);\n', '']] },
   { name: 'the waiting leader walks onto the spawn', case: 'all-down-walks-on',
     edits: [[P, '  if (cheb(k, at) <= reach && inArea(inst, p, k.x, k.y)) { if (k.goal) clearGoal(k); return; }\n', '']] },
-  { name: 'a pack respawns mid-fight', case: 'pack-not-respawn-mid-fight', edits: [[P, '    if (w.phase === PHASE.FIGHT && pocketNow(inst) === p) continue;\n', '']] },
+  { name: 'a pack respawns mid-fight', case: 'pack-not-respawn-mid-fight', edits: [[P, '    if (w.phase === PHASE.FIGHT && fightPocket(inst) === p) continue;\n', '']] },
   { name: 'a pack comes back round a party passing through (the Muster Barrows four)', case: 'pack-waits-for-a-party-passing-through',
     edits: [[P, '    if (pocketNow(inst) !== p && heroAtPack(inst, p)) continue;\n', '']] },
   { name: 'the route\'s own pocket waits for its leader too', case: 'pack-waits-for-a-party-passing-through',

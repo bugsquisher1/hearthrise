@@ -26,6 +26,7 @@
 //   node tools/world-art/twin-icons.mjs --out <d>  write to a folder instead (a preview)
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createImage, encodePNG } from './png.mjs';
@@ -284,7 +285,8 @@ const mithrilTemperSalts = () => saltCrock(MITHRIL, BONE, BONE_HI, MITHRIL[3]);
 const runeTemperSalts = () => saltCrock(STEEL, BONE, BONE_HI, FROST);
 const emberTemperSalts = () => saltCrock([VOID, SOOT, SHADOW_HI, STONE_LO], TORCH, TORCH_HI, BLOOD_HI);
 
-export const DRAW = Object.freeze({ temper_salts: temperSalts, fine_temper_salts: fineTemperSalts, mithril_temper_salts: mithrilTemperSalts, rune_temper_salts: runeTemperSalts, ember_temper_salts: emberTemperSalts, bronze_rimmed_shield: bronzeRimmedShield, kingsgrate, iron_hatchets: ironHatchets, oak_crossbow: oakCrossbow, crown_shard: crownShard });
+/* 2026-12-06: an id import-item-icons-2026-12-05.mjs now finishes from a PixelLab pick (ITEM_PICK_IDS_D4B) is no longer drawn here (withoutPicks) */
+export const DRAW = withoutPicks({ temper_salts: temperSalts, fine_temper_salts: fineTemperSalts, mithril_temper_salts: mithrilTemperSalts, rune_temper_salts: runeTemperSalts, ember_temper_salts: emberTemperSalts, bronze_rimmed_shield: bronzeRimmedShield, kingsgrate, iron_hatchets: ironHatchets, oak_crossbow: oakCrossbow, crown_shard: crownShard });
 
 /** A grid (hex or null per pixel) as a binary-alpha 32x32 image. */
 export function toImage(g) {

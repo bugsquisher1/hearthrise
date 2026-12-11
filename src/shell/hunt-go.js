@@ -23,7 +23,7 @@
 //                       characters that sit in no party (own characters join at once,
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, staminaOf, huntOf, goldFloorOf } from '../session/hunt-sections.js';
+import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -42,7 +42,7 @@ import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
 import { storeUsePrice, CHARGE_SHEAF } from '../data/supply-basics.js';
-import { DANGER_GROUNDS, DANGER } from '../data/danger.js';
+import { DANGER_GROUNDS, DANGER, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
 
@@ -90,8 +90,8 @@ const A_CAST = t('prep.per_casts', { n: CHARGE_SHEAF });
    scale, or with no ground picked, the server's row stands as it is. Display only. */
 function onGround(s, cs, hunt) {
   if (!onScale(hunt) || !Array.isArray(s.store)) return s;
-  const g = DANGER_GROUNDS[hunt], d = dangerOf(cs), held = d && Number.isInteger(d.held[hunt]) ? d.held[hunt] : g.floorStep;
-  const from = partyMembershipOf(cs) ? g.floorStep : Math.max(g.floorStep, held - DANGER.startMargin);
+  const g = DANGER_GROUNDS[hunt], open = openStepOf(g), d = dangerOf(cs), held = d && Number.isInteger(d.held[hunt]) ? d.held[hunt] : open;
+  const from = partyMembershipOf(cs) ? open : Math.max(open, held - DANGER.startMargin);
   const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, g.topStep)));
   return Object.assign({}, s, { store: s.store.map((r) => {
     const lo = at(r.id, from), hi = at(r.id, g.topStep);
@@ -300,13 +300,19 @@ export function supplyWords(s, cs, carried) {
   const kinds = new Map();
   const seen = new Set();
   const stored = new Map((bankOf(cs) || []).map((r) => [r.id, r.qty]));
+  const inHunt = !!huntBagOf(cs);
   for (const sl of s.slots) {
     const p = slotSupply(sl, s, carried);
     if (!p) continue;
     /* Two slots spending the same stock (two spells of one family) say it once. */
     if (p.own && seen.has(p.own.id)) p.own = null;
     else if (p.own) seen.add(p.own.id);
-    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;
+    /* town count = the bag + THIS hero's share of Storage, what its start draws (1195, 1197-party-storage-draw.sql); said apart */
+    if (p.own && p.kind !== 'rune') {
+      const bag = Math.min(p.own.n, (carried.find((r) => r.id === p.own.id) || {}).qty || 0);
+      p.own.stored = inHunt ? stored.get(p.own.id) || 0 : p.own.n - bag;
+      if (!inHunt) p.own.n = bag;
+    }
     if (!p.own && !p.store && !p.off) continue;
     if (!kinds.has(p.kind)) kinds.set(p.kind, []);
     kinds.get(p.kind).push(p);

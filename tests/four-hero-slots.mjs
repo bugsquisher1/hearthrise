@@ -33,6 +33,7 @@ import { join } from 'node:path';
 import { bootReplay, inventory, ROOT } from './schema-replay.mjs';
 import { setGold, goldOf } from './_gold.mjs';
 import { isMain } from './_is-main.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BEFORE = '2027-03-21-sewer-deadly-xp.generated.sql';
 const MIG = '2027-03-22-four-slots.sql';
@@ -148,7 +149,12 @@ async function run(mutate) {
   const { AccountSession } = await import(u('src/session/account-session.js'));
   const SO = await import(u('src/app/slot-offer.js'));
   const screen = async (a) => {
-    const server = { rpc: async (name, args) => (name !== 'hr_load' ? { ok: true, status: 200, body: { ok: false, error: 'unknown' }, closed: false }
+    /* the roster is ONE read (hr_boot, 1183-boot-one-read.sql, later on the chain than this replay): its answer built from this replay's own
+       hr_load of every slot, as hr_boot answers them */
+    const bodies = {};
+    for (let s = 0; s <= 5; s++) bodies[s] = await load(a, s);
+    const server = { rpc: async (name, args) => (name === 'hr_boot' ? { ok: true, status: 200, closed: false, body: bootAnswer(args, (s) => bodies[s]) }
+      : name !== 'hr_load' ? { ok: true, status: 200, body: { ok: false, error: 'unknown' }, closed: false }
       : { ok: true, status: 200, body: await load(a, args.p_slot), closed: false }) };
     const auth = { userId: () => a.uid, token: () => 'jwt', signOut: async () => {} };
     const tab = { get: () => null, set: () => true, remove: () => {}, keys: () => [] };

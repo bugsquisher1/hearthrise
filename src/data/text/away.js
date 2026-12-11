@@ -42,11 +42,62 @@ export const AWAY_TEXT = Object.freeze({
   card_ended_ago: 'Hunt ended {time} ago',
   card_ended: 'Hunt ended',
   /* A run of fuel still burning says how it ends (retention dive 2026-11-20); its press opens the Work window. */
-  work_how_bench: 'Runs until out of materials',
   see_hero: 'See your hero',
   work_change: 'Stop or change it',
   /* THE WHILE YOU WERE AWAY CARD (src/shell/windows/away.js, UI audit 2026-11-18 #2): its head, each hero's labels and the line under the figures. */
   card_gone: 'Away {time}',
+  /* THE RESULTS SCREEN (src/shell/away-party.js; Tyler 2026-12-07). WHAT ENDED, said once: one hero by {name}, two or more as the party, by the
+     reason their hunts share (the server's end reason); hunts that ended for different reasons read as back. */
+  lead_hunting_one: '{name} is still hunting',
+  lead_hunting_party: 'Your party is still hunting',
+  lead_stamina_one: '{name} ran out of stamina',
+  lead_stamina_party: 'Your party ran out of stamina',
+  lead_hours_one: '{name} hunted the full time',
+  lead_hours_party: 'Your party hunted the full time',
+  lead_died_one: '{name} died',
+  lead_died_party: 'Your heroes died',
+  lead_heals_out_one: '{name} ran out of food',
+  lead_heals_out_party: 'Your party ran out of food',
+  lead_ammo_out_one: '{name} ran out of ammo',
+  lead_ammo_out_party: 'Your party ran out of ammo',
+  lead_runes_out_one: '{name} ran out of runes',
+  lead_runes_out_party: 'Your party ran out of runes',
+  lead_gold_out_one: '{name} ran out of gold for supplies',
+  lead_gold_out_party: 'Your party ran out of gold for supplies',
+  lead_bag_full_one: '{name} filled the bag',
+  lead_bag_full_party: 'Your party filled their bags',
+  lead_outgrown_one: '{name} outgrew the ground',
+  lead_outgrown_party: 'Your party outgrew the ground',
+  lead_ended_one: "{name}'s hunt ended",
+  lead_ended_party: "Your party's hunts ended",
+  lead_back: 'Welcome back',
+  /* the table's heads and its total row */
+  col_hero: 'Hero',
+  col_level: 'Level',
+  col_gold: 'Gold',
+  col_party: 'Party',
+  /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
+  next_hunting: 'Still hunting: {time} of stamina left',
+  next_rest: 'Out of stamina · Full again in {time}',
+  next_rest_now: 'Out of stamina · Full again soon',
+  next_ready: 'Ready to hunt: {time} of stamina',
+  next_some: '{n} of {count} heroes ready to hunt',
+  /* Tamsin's pay while away, once for the party: {tasks} the tasks she paid, {gold} the sum */
+  card_tally: 'Tally done: {tasks} · {gold}',
+  /* the one press while every hero is out of stamina: the card read, the heroes rest in town */
+  lead_rest: 'Rest',
+  /* THE PARTY'S LINES UNDER THE TOTALS (src/shell/away-party.js, lane/ux-first-screen-2, 8b.4). The store bill: {gold} what the store took for
+     supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}). */
+  card_bill: 'Store supplies: {gold}',
+  card_bill_most: '{name} {gold}',
+  /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
+  card_talent: 'Talents: {what}',
+  card_talent_auto: { one: 'spent as suggested for {count} hero', other: 'spent as suggested for {count} heroes' },
+  card_talent_auto_one: 'spent as suggested for {name}',
+  card_talent_left: { one: '{n} point to spend', other: '{n} points to spend' },
+  card_talent_open: 'Open Talents',
+  /* the fold the heroes' own blocks stand in once the card has a totals line */
+  card_details: 'Details',
   card_best: 'Best find',
   card_still: 'Still hunting',
   card_still_stamina: 'Still hunting, {time} of stamina left',
@@ -57,9 +108,9 @@ export const AWAY_TEXT = Object.freeze({
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the
      Rare chance it rolled at, the server's own (flame-sections.js flameHuntOf). One of the three, by what the server says happened. */
-  card_flame: 'Flame: burned {n} Remains · Rare chance +{pct}%',
-  card_flame_burned: 'Flame: burned {n} Remains',
-  card_flame_luck: 'Flame: Rare chance +{pct}%',
+  card_flame: 'Hearth: burned {n} Remains · Luck +{pct}%',
+  card_flame_burned: 'Hearth: burned {n} Remains',
+  card_flame_luck: 'Hearth: Luck +{pct}%',
   /* Under the Gold figure, which is what the purse kept (QA audit 2026-11-18 A6): {looted} the coins, {paid} the store's supplies. */
   card_gold_both: '{looted} in coins, {paid} on supplies',
   card_gold_looted: '{looted} in coins',
@@ -76,7 +127,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Tip: Hunts → Risk → Steady',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
-  next_party: 'Tip: Party → If one comes home → The rest hunt on',
+  next_party: 'Tip: Party → If one runs out → The rest hunt on',
   next_longer: 'Tip: longer hunt (up to stamina left)',
   next_food: 'Tip: pack more food',
   next_ammo: 'Tip: pack more ammo',
@@ -84,7 +135,7 @@ export const AWAY_TEXT = Object.freeze({
   next_gold: 'Tip: lower the gold reserve or pack supplies',
   next_gold_gone: 'Tip: sell loot or pack supplies',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
-  next_outgrown: 'Tip: Hunts → pick a Recommended ground',
+  next_outgrown: 'Tip: take a party to the Sewer',
   /* gold_out with food or drink in the bag that no slot of the bar uses (after-hunt.js spareSupplyOf): {item} its name. */
   next_bar: 'Tip: put {item} on the bar',
 
@@ -103,7 +154,7 @@ export const AWAY_TEXT = Object.freeze({
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
   train_cost: '{fee} gp/h, paid hourly in advance · up to {hours} h · Out of gold: waits in town',
   train_level: 'Yard from Level {level}',
-  train_party: 'Training is solo',
+  train_party: 'Leave the party to train',
   after_hunting: 'Change this after the hunt',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
@@ -117,8 +168,11 @@ export const AWAY_TEXT = Object.freeze({
   done_gold: '{name} waited in town · Yard: {fee} gp/h',
   done_gold_purse: '{name} waited in town · Yard: {fee} gp/h · Gold: {purse}',
   done_level: '{name} waited in town · Yard requires Level {level}',
-  done_party: '{name} waited in town · Training is solo',
+  done_party: '{name} waited in town · Leave the party to train',
   done_no_train: '{name} waited in town · Can\'t train {skill}',
+  /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
+  done_keep: '{name}: heading back out',
+  done_kept: '{name}: kept going · {ground}',
 
   /* CARRY ON (Tyler RULED 27-1, 2026-11-20; src/shell/carry-on.js, 1024-carry-on.sql): the return card's one press for the whole account, and
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}
@@ -158,14 +212,16 @@ export const AWAY_TEXT = Object.freeze({
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',
   line_wear_tip: 'Equips better gear from the bag before each hunt',
+  /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
+  line_keep: 'Keep going',
+  line_keep_tip: 'Starts the next hunt when one ends, on the Recommended ground',
   line_on: 'On',
   line_off: 'Off',
   /* ONE label for the one rule, on the company card and the party's switch (1093-party-rule.sql: the leader's line is the party's) */
-  line_falls: 'If one comes home',
+  line_falls: 'If one runs out',
   line_hunt_on: 'The rest hunt on',
   line_all_home: 'All come home',
   line_mixed: 'Set hero by hero',
-  line_reading: 'Reading your plan…',
   carry_wore: 'Equipped {items}',
   carry_wear_refused: 'Gear unchanged',
   carry_task: 'Took Tamsin\'s task',

@@ -23,6 +23,8 @@ import { FACTIONS_TEXT } from './factions.js';
 import { GLOW_TEXT } from './glow.js';
 import { FARM_TEXT } from './farm.js';
 import { FIGHT_TEXT } from './fight.js';
+import { GLOSSARY_TEXT } from './glossary.js';
+import { HEARTH_TEXT } from './hearth.js';
 import { HEROES_TEXT } from './heroes.js';
 import { HOUSE_TEXT } from './house.js';
 import { HUD_TEXT } from './hud.js';
@@ -63,6 +65,8 @@ export const TEXT = Object.freeze({
   glow: GLOW_TEXT,
   farm: FARM_TEXT,
   fight: FIGHT_TEXT,
+  glossary: GLOSSARY_TEXT,
+  hearth: HEARTH_TEXT,
   heroes: HEROES_TEXT,
   house: HOUSE_TEXT,
   hud: HUD_TEXT,

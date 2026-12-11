@@ -1,0 +1,49 @@
+{
+ "calls": {
+  "s-carters-rest": {
+   "slots_n": 16,
+   "job": "511440f2-dcfd-4f5a-9086-a93b993ad05a",
+   "object": "97e39115-ff16-4937-8dc4-71d053382459",
+   "styles": [
+    "../../../world/morrow/mh_kegs.png",
+    "../../../world/morrow/mh_sack_spilt.png",
+    "../../../world/morrow/cr_kitchen_scraps.png"
+   ],
+   "ids": [
+    "cr_troll_tracks",
+    "cr_gnawed_tankard",
+    "cr_torn_apron",
+    "cr_smashed_slates"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 611,
+   "balance_after_submit": 611,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s-ox-road": {
+   "slots_n": 16,
+   "job": "3f859896-e382-4893-8f0d-e5c225030f7c",
+   "object": "41fc57ab-4d1f-4365-a140-ac6148cf3d83",
+   "styles": [
+    "../../../world/morrow/mh_ore_dropped.png",
+    "../../../world/morrow/mh_lost_wheel.png",
+    "../../../world/morrow/mh_yoke_dropped.png"
+   ],
+   "ids": [
+    "ox_hoof_ruts",
+    "ox_teamster_hat",
+    "ox_spilled_coal",
+    "ox_horn_shard"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 611,
+   "balance_after_submit": 611,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 578
+}

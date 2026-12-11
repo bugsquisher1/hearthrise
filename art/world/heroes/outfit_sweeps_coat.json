@@ -51,7 +51,49 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
+      }
+    },
+    {
+      "name": "death",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "attack",
+      "fps": 10,
+      "loop": false,
+      "hit": 3,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
+        "nw": 6
+      }
+    },
+    {
+      "name": "corpse",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1,
+        "e": 1,
+        "n": 1,
+        "w": 1
       }
     }
   ],
@@ -131,9 +173,29 @@
         "s": "art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/hit/south-east-r2 lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/hit/south-west-r1 lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/hit/north-east-r2 lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/hit/north-west-r2 lay 0 1 2 3 4"
+      },
+      "attack": {
+        "s": "art/world-src/gen-2026-12-05/d3-attacks/sweeps_coat/south/t2 lay 0 1 2 3 6 8",
+        "e": "art/world-src/gen-2026-12-05/d3-attacks/sweeps_coat/east/t2 lay 0 2 4 5 7 8",
+        "n": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10b/clips/clean/out/outfit_sweeps_coat/attack/north-r1 lay 0 2 4 5 6 8",
+        "w": "art/world-src/gen-2026-12-05/d3-attacks/sweeps_coat/west/t2 lay 0 1 2 3 6 8",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/attack/south-east-r1 lay 0 2 4 5 6 8",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/attack/south-west-r2 lay 0 2 3 5 6 8",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/attack/north-east-r2 lay 0 2 3 4 6 8",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_sweeps_coat/attack/north-west-r1 lay 0 2 3 4 6 8"
+      },
+      "death": {
+        "s": "art/world-src/gen-2026-12-05/d2-b40/sweeps_coat-death/south lay 0 2 4 6 7 8",
+        "e": "art/world-src/gen-2026-12-05/d2-b40/sweeps_coat-death/east lay 0 2 4 6 7 8",
+        "n": "art/world-src/gen-2026-12-05/d2-b40/sweeps_coat-death/north lay 0 2 4 6 7 8",
+        "w": "art/world-src/gen-2026-12-05/d2-b40/sweeps_coat-death/west lay 0 2 4 6 7 8"
       }
     }
   },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab character 2abf0617-bb4c-4dcc-83e3-2a8f9cc9f207 (style 1, 64 px canvas, 8 rotations and a template walk at the heroes' 8 fps) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, stone, iron, earth, skin, bronze, bone, torch, blood, gold, cloth ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
+  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab character 2abf0617-bb4c-4dcc-83e3-2a8f9cc9f207 (style 1, 64 px canvas, 8 rotations and a template walk at the heroes' 8 fps) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, stone, iron, earth, skin, bronze, bone, torch, blood, gold, cloth ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (hit, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (hit, attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
 }

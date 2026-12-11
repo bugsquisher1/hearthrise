@@ -32,13 +32,13 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { DANGER } from '../../data/danger.js';
 import { monsterMaxHit } from '../combat.js';
 import { castsOf, spellHit, spellRow, mends } from '../../data/monster-spells.js';
-import { cheb, dist2, freeNear, tileKey, walkable } from './grid.js';
+import { cheb, dist2, freeNear, los, tileKey, walkable } from './grid.js';
 import { inArea, resetPack, healPack, isAdd } from './leash.js';
-import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest } from './movement.js';
+import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest, wayRound } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
 import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
-import { holderTank, turnTanks, pickInForce } from './targeting.js';
+import { holderTank, turnTanks, pickInForce, roleOf } from './targeting.js';
 import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
@@ -63,6 +63,9 @@ const cycling = (inst) => inst.world.phase !== '';
 /* THE ROUTE: every pocket for every party size, a lone hero's too (Tyler 2026-11-08: one difficulty for every group). */
 const routeOf = (inst) => inst.ground.route;
 const pocketNow = (inst) => { const r = routeOf(inst); return r[inst.world.routeIdx % r.length]; };
+/* THE POCKET A FIGHT IS ON: the pulled pack's (its `aggro`, persisted), which is the route's own unless the leader pulled a pack on
+   the way (packOnTheWay); with none pulled, the route's (a leash reset ends the fight: runPhase) */
+const fightPocket = (inst) => { const i = inst.world.packs.findIndex((pk) => pk.aggro); return i >= 0 ? i : pocketNow(inst); };
 const packMonsters = (inst, p) => inst.world.units.filter((u) => isMonster(u) && u.alive && u.pocket === p);
 const heroes = (inst) => inst.world.units.filter((u) => isHero(u));
 
@@ -208,7 +211,7 @@ export function respawnPacks(inst, sc) {
        the wounds as its own: startPull ends the window) */
     if (pack.woundsUntil > 0 && sc.atMs >= pack.woundsUntil) healPack(inst, p);
     if (pack.alive || sc.atMs < pack.respawnAtMs) continue;
-    if (w.phase === PHASE.FIGHT && pocketNow(inst) === p) continue;
+    if (w.phase === PHASE.FIGHT && fightPocket(inst) === p) continue;
     /* Not the route's next pull: it waits for a hero on or beside its tiles, else it can ring him with nothing to pull it (a no-fight
        stall). The route's own pocket never waits: a ring on its leader is pulled where it stands (travel's walled rule). */
     if (pocketNow(inst) !== p && heroAtPack(inst, p)) continue;
@@ -288,11 +291,37 @@ function nextPocket(inst, k) {
   if (k) clearGoal(k);
 }
 
-/* TRAVEL (PC-03..06): walk to the pack centre; pull inside its area within pullDist of the
-   centre (or on arriving); a kiting leader pulls from its distance + 1 instead. */
+/*
+ * A PACK ON THE WAY (Tyler 2026-12-06: "On depth 4 of 20 (Sewer) after killing the rat king, the party walked right past the swarm of
+ * bats"). The route's walk from one pocket to the next crosses other pockets: the Sewer's from the King back to the drain rats runs
+ * through the bats' room, Carter's Rest's past the stable trolls, Hask's Ford's past the bannermen, Muster Barrows' past the pikemen
+ * (12 to 20 walk-pasts an hour, a party of four at the band's middle). A living pack of a route pocket still ahead in this lap, nobody's
+ * pull, with a monster within HUNT_TUNING.passNotice tiles of the walking leader and in his sight, while he stands inside its area, sees
+ * him: he pulls it where he stands, as the route's own pack. Cleared, the route is where it was (runPhase): the party walks on to the
+ * pocket it was bound for. Answers that pocket, or -1. (Not in the Burning Tower, whose floors are one room each.)
+ */
+function packOnTheWay(inst, k, p) {
+  if (towerOf(inst.ground)) return -1;
+  const w = inst.world;
+  const route = routeOf(inst);
+  /* only a pocket whose turn in this lap is still ahead: one the lap has already pulled stands up again behind the party (on the Danger
+     scale a pack is down only a moment), and pulling it every time the walk passes farmed it (Carter's Rest's troll pickers, passed on
+     the way to three later pockets: a Steady four held depth 100 for 64 and earned 1.63x the hours table) */
+  for (let i = (w.routeIdx % route.length) + 1; i < route.length; i++) {
+    const q = route[i];
+    if (q === p || !w.packs[q] || !w.packs[q].alive || w.packs[q].aggro || !inArea(inst, q, k.x, k.y)) continue;
+    if (packMonsters(inst, q).some((m) => cheb(m, k) <= HUNT_TUNING.passNotice && los(inst.grid, k, m))) return q;
+  }
+  return -1;
+}
+
+/* TRAVEL (PC-03..06): walk to the pack centre (a melee leader round the monsters standing); pull inside its area within pullDist of the
+   centre (or on arriving, or walled); a kiting leader pulls from its distance + 1 instead. A pack on the way is pulled first (packOnTheWay). */
 function travel(inst, sc, k) {
   const w = inst.world;
   const p = pocketNow(inst);
+  const passed = packOnTheWay(inst, k, p);
+  if (passed >= 0) { startPull(inst, sc, k, passed); return; }
   const mons = packMonsters(inst, p);
   if (!w.packs[p].alive || !mons.length) {
     /* A PACK EMPTIED OUTSIDE A PULL (a hurt monster walking home after a fall back dies of a bleed, NK-1; a wave leaves with a heal and none
@@ -306,12 +335,13 @@ function travel(inst, sc, k) {
   const here = inArea(inst, p, k.x, k.y);
   if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }
   const arrived = !!k.goal && k.x === k.goal[0] && k.y === k.goal[1] && atRest(k);
-  /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A full box
-     (density 8) rings the pull tile, so its centre is never reached; a melee leader pulls from the ring's edge
-     (a kiter keeps its range rule above). A ring with a gap is walked round as before. */
+  /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A melee leader's way (below) goes round
+     wherever a short way does, so a pack monster on his next step walls him. A full box (density 8) rings the pull tile, so its centre
+     is never reached; a melee leader pulls from the ring's edge (a kiter keeps its range rule above). A ring with a gap is walked round. */
+  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;
   const step = k.path && k.path[0];
   const walled = !kites(k) && !!step && !!k.goal && atRest(k) && mons.some((m) => m.x === step[0] && m.y === step[1])
-    && !!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1]);
+    && (rounds || (!!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1])));
   if (here && (dist2(k, c) <= inst.ground.pullDist * inst.ground.pullDist || arrived || walled)) {
     if (walled && !arrived && roomierEdge(inst, k, p, Math.round(c.x), Math.round(c.y))) return;
     startPull(inst, sc, k, p);
@@ -321,7 +351,10 @@ function travel(inst, sc, k) {
   occupancy(inst);
   const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)))
     || [mons[0].x, mons[0].y];
-  setGoal(inst, k, g[0], g[1]);
+  /* A MELEE LEADER'S WAY IN GOES ROUND THE MONSTERS (Tyler 2026-12-07 "the tank zigzags"), never a longer detour than a side-step's
+     (movement.js wayRound) */
+  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);
+  else setGoal(inst, k, g[0], g[1]);
   k.aiMs = AI_REPATH_MS.travel;
 }
 
@@ -339,6 +372,7 @@ function travel(inst, sc, k) {
 function roomierEdge(inst, k, p, cx, cy) {
   const here = roomAt(inst, p, k.x, k.y);
   if (here >= ROOM_MAX) return false;
+  occupancy(inst);
   const byRoom = new Map();
   for (let y = cy - 2; y <= cy + 2; y++) {
     for (let x = cx - 2; x <= cx + 2; x++) {
@@ -377,11 +411,11 @@ function awaitPack(inst, k, p) {
 }
 
 /* The living heroes regain HP (PC-12): the resting rate out of a fight, the
-   in-fight rate during one (CORE_NUMBERS Q6), each times the hero's Inner Flame regen
-   rate (`regenPm`, src/core/vitals.js regenPermille). A hero wearing an OWN HEAL (the fist
+   in-fight rate during one (CORE_NUMBERS Q6), each times the hero's regen
+   rate (`regenPm`, src/core/vitals.js REGEN_BASE_PM). A hero wearing an OWN HEAL (the fist
    line's wraps: `selfHealPm`, written on the unit at every boundary, combat-sim.js syncUnit)
    regains that permille of max HP a second on top, while hurt, in a fight or out of one, never
-   multiplied by Inner Flame (a wiki formula, per 100 ms sub-step, carried below one HP in hpMilli):
+   multiplied by the regen rate (a wiki formula, per 100 ms sub-step, carried below one HP in hpMilli):
      milli-HP += floor(maxHp x (rate x regenPm + selfHealPm x 1000) x 100 / 1,000,000) */
 function tickHeroes(inst, sc) {
   const rate = inst.world.phase !== PHASE.FIGHT ? HUNT_TUNING.oocRegenPermillePerS : VITALS.inFightRegenPermillePerS;
@@ -424,7 +458,7 @@ export function runPhase(inst, sc) {
   if (!k) return;
   if (w.phase === PHASE.TRAVEL) { travel(inst, sc, k); return; }
   if (w.phase === PHASE.FIGHT) {
-    const p = pocketNow(inst);
+    const p = fightPocket(inst);
     if (!packMonsters(inst, p).length) {
       /* THE BURNING TOWER (tower.js): the room is down, the heroes standing clear the floor and the stair opens (the respawn below). */
       if (towerOf(inst.ground)) towerCleared(inst, sc);
@@ -435,7 +469,8 @@ export function runPhase(inst, sc) {
          down only a moment (the pace is the party's) */
       pullEnds(inst, sc, true);
       w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst);
-      w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = true;
+      /* (a pack cleared on the way leaves the route where it was: the party walks on to the pocket it was bound for) */
+      w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = p === pocketNow(inst);
     } else if (!w.packs[p].aggro) {
       /* (a pull the leash took home ends too: its margin is read like any pull's) */
       pullEnds(inst, sc);

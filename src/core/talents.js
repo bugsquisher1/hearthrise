@@ -168,23 +168,23 @@ export function suggestedPick(node, plan) {
 const ROAD_ORDER = ['r1', 'r2', 'r3', 'x1', 'w1', 'r4', 'r5', 'x2', 'w2'];
 const roadNodes = (move) => ROAD_ORDER.map((s) => move + '.' + s).filter((id) => own(NODE_INDEX, id));
 
-/** The moves a bar left empty casts for `discipline`: its role's default set (ROLE_RULES), the rows the discipline holds. */
-export function barMovesOf(discipline) {
+/** The moves a bar left empty casts for `discipline` (its role's ROLE_RULES rows it holds); `spare`: only those held for spare mana. */
+export function barMovesOf(discipline, spare) {
   const key = Object.keys(ROLE_KEYS).find((k) => ROLE_KEYS[k] && ROLE_KEYS[k].discipline === discipline);
   const role = key ? ROLE_KEYS[key].roles[0] : null;
   if (!role || !own(ROLE_RULES, role)) return [];
-  return ROLE_RULES[role].map((s) => s.action.id).filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
+  return ROLE_RULES[role].filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte')).map((s) => s.action.id)
+    .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
 }
 
-/** The roads a hero of discipline `discipline` walks: its own country's, then the roads in other countries of moves its weapon casts too
-    (17 section 1), each country's in its map order, then the Great Hearth's; the roads of its bar's moves first (barMovesOf: the road
-    follows the bar, lane/talents-ux). */
+/** The roads a hero of `discipline` walks (17 section 1): its country's, then other countries' roads of moves its weapon casts, in map
+    order, then the Great Hearth's; its bar's moves first, one held back for spare mana last of those (playtest 2026-12-06). */
 export function roadsFor(discipline) {
   const shared = Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH)
     .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
-  const all = [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared];
-  const bar = new Set(barMovesOf(discipline));
-  return [...all.filter((m) => bar.has(m)), ...all.filter((m) => !bar.has(m)), ...COUNTRY_ROADS[HEARTH]];
+  const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
+  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
+  return [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);
 }
 
 /**
@@ -227,14 +227,11 @@ export function spendSuggested(nodes, discipline, plan, level) {
 }
 
 /* ── THE STANDING RULE, AS THE ENGINE PLAYS IT (lane/arm-talents-temper, 2026-12-05; Security 2026-12-04 part C, the C-2 lighting note) ──
-   The server's rule (1069-talent-standing-rule.sql, 1073-talents-plan-server.sql hr_talent_standing): when a hero's Level rises with
-   "Spend as suggested" on (player_state.talent_auto 'party' | 'solo'), every point it has left goes first to its saved plan for the ground
-   it walks (hr_talent_plan_steps, never a vow), then along the suggested road and into the open road (hr_talent_walk); the commit that
-   credits the Level writes it. That commit is the window's END, an instant the tick's 90 s cuts and the viewed door's cuts place apart, so
-   the engine plays the same walk itself: at every boundary the build is standingBuild of the window's build at the Level NOW (combat-sim.js
-   syncUnit, hunt-spawn.js heroAtLevel), and a Level's point plays from the swing it arrives however the windows are cut. A point the rule
-   will place never idles. Every input is held while the hero hunts (the nodes, the setting, the worn weapon, the plan's ground and its
-   saved build: 1141-talents-armed.sql), so the build the commit writes is the build the engine played. */
+   The server's rule (1069, 1073 hr_talent_standing): when a Level rises with "Spend as suggested" on (player_state.talent_auto), every
+   point left goes to the saved plan for the ground walked (hr_talent_plan_steps, never a vow), then the suggested road and the open road
+   (hr_talent_walk), written by the commit crediting the Level. The windows cut that instant apart, so the engine plays the walk itself:
+   at every boundary the build is standingBuild of the window's build at the Level NOW (combat-sim.js syncUnit, hunt-spawn.js heroAtLevel),
+   and a point plays from the swing it arrives. Every input is held while hunting (1141-talents-armed.sql): the commit writes what played. */
 
 /**
  * hr_talent_plan_steps' TWIN (1073-talents-plan-server.sql), line for line: each point to the FIRST planned node in map order (the
@@ -322,6 +319,18 @@ export function nextFork(nodes, discipline, plan) {
 const STEP = HUNT_TUNING.stepMs;
 const MEMO = new Map();
 const keyOf = (nodes) => Object.keys(nodes).sort().map((k) => k + '=' + nodes[k]).join(',');
+/* A FROZEN build's normalized nodes and key, read once (standingBuild's, asked at every boundary); any other build each time */
+const NORMALIZED = new WeakMap();
+function normalizedOf(nodesIn) {
+  const frozen = !!nodesIn && typeof nodesIn === 'object' && Object.isFrozen(nodesIn);
+  let n = frozen ? NORMALIZED.get(nodesIn) : undefined;
+  if (!n) {
+    const nodes = normalize(nodesIn);
+    n = { nodes, key: keyOf(nodes) };
+    if (frozen) NORMALIZED.set(nodesIn, n);
+  }
+  return n;
+}
 
 /** The moves a hero of `discipline` casts: its discipline's (Mend included) and its borrowed ones. */
 /* (read off the rows' own disciplines: the bar's list is hunt-spawn.js heroSetup's to read, the engine's one reader of it) */
@@ -334,9 +343,9 @@ const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g =
  * by (build, discipline, Level): a settle asks the same few a window. A build the catalogue refuses counts only its legal part.
  */
 export function grantsOf(nodesIn, discipline, level) {
-  const nodes = normalize(nodesIn);
+  const { nodes, key } = normalizedOf(nodesIn);
   const L = Math.max(1, Math.floor(Number(level) || 1));
-  const memo = keyOf(nodes) + '|' + discipline + '|' + L;
+  const memo = key + '|' + discipline + '|' + L;
   const hit = MEMO.get(memo);
   if (hit) return hit;
   const k = ramp(L);

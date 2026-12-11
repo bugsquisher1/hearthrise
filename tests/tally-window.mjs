@@ -75,11 +75,12 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { COACH_TEXT } from '../src/data/text/coach.js';
 import { pinFonts } from './_test-fonts.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* TW-10's phone: the hunt screen's own fixture, whose action bar keeps HS-22's 100 px (alpha's runs 104 px at 844x390). */
@@ -119,10 +120,12 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(clone(s.env), { version: ++s.version, ok: true }))({ p_slot: slot })));
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
     if (name === 'hr_tally_view') return json(s.board);
-    /* the server keeps what hr_put_client_state sends and hands it back in every envelope (as hr_state_of does) */
-    if (name === 'hr_put_client_state') { s.env.client_state = Object.assign({}, s.env.client_state, body.p_patch); return json({ ok: true }); }
+    /* the server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does) */
+    if (name === 'hr_put_client_states') { s.env.client_state = Object.assign({}, s.env.client_state, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     if (RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, 400));
       /* a weight asked for is kept (hero_tally), and her board is then answered in it (`weighted`, when the case has one) */
@@ -181,7 +184,7 @@ async function dragBy(page, sel, dx, dy) {
 }
 /* the HUD layout puts the stub has seen since call `from`, once `want(layout)` holds for one of them (or 3 s) */
 async function putsOf(s, from, want) {
-  const got = () => s.calls.slice(from).filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && c.body.p_patch.hudLayout).map((c) => c.body.p_patch.hudLayout);
+  const got = () => s.calls.slice(from).filter((c) => c.name === 'hr_put_client_states').flatMap((c) => Object.values(c.body.p_puts || {})).filter((p) => p.hudLayout).map((p) => p.hudLayout);
   for (const end = Date.now() + 3000; !got().some(want) && Date.now() < end;) await new Promise((ok) => setTimeout(ok, 50));
   return got();
 }
@@ -462,9 +465,13 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await page.keyboard.press('Enter');
         await wait(page, () => document.querySelector('.hs-win.is-home[data-hs-win="chat"]'), null, 3000);
         await page.keyboard.press('Escape');
+        /* the analyzer's sections open (tall, 560 px): with it waiting under a docked window each layout pass re-fired the shell's
+           observer on its own writes and looped (lane/layout-loop, shell.js settledObserver) */
+        for (const b of await page.$$('[data-hs-widget="analyzer"] .ha-fold[aria-expanded="false"]')) await b.click();
+        await page.waitForTimeout(300);
         for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {
           await page.keyboard.press(key);
-          if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }
+          if (!(await waitWin(page, id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }
           await page.waitForTimeout(700);
           const cut = await page.evaluate(() => {
             const t = document.querySelector('[data-hs-widget="tally"]');
@@ -473,6 +480,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
             const bad = Array.from(l.querySelectorAll('.hs-tally-row')).filter((r) => { const q = r.getBoundingClientRect(); return !(q.top >= b.top - 1 && q.bottom <= b.bottom + 1); });
             return bad.length ? 'its list shows ' + Math.round(b.height) + ' px, a row is ' + Math.round(bad[0].getBoundingClientRect().height) + ' px (--hs-room ' + t.style.getPropertyValue('--hs-room') + ')' : '';
           });
+          /* the analyzer waiting under the dock is in nobody's way: the Tally never stacks under its hidden box (widget-stack.js) */
+          const hid = await page.evaluate(() => {
+            const a = document.querySelector('[data-hs-widget="analyzer"]'), t = document.querySelector('[data-hs-widget="tally"]');
+            if (!a || !t || !a.classList.contains('is-under-dock') || !t.offsetWidth) return '';
+            const p = a.getBoundingClientRect(), q = t.getBoundingClientRect();
+            return q.top >= p.bottom ? 'the Tally (top ' + Math.round(q.top) + ') stacks under the hidden analyzer (foot ' + Math.round(p.bottom) + ')' : '';
+          });
+          if (hid) fails.push('TW-8 docked: with ' + id + ' open ' + hid);
           if (cut) fails.push('TW-8 docked: with ' + id + ' open the Tally is cut: ' + cut);
           await page.keyboard.press(key);
           await page.waitForTimeout(400);
@@ -995,7 +1010,7 @@ const MUTANTS = [
   ['a first Take names no weight', 'src/shell/windows/tally.js', "takeTask(ctx.account, cs, task, first ? first.weight : null)", "takeTask(ctx.account, cs, task, null)"],
   ['the weight picker stands over her board again', 'src/shell/windows/tally.js', "    + '<h3 class=\"hw-ledger-head is-on ht-head ht-board-head\"><span></span></h3>'", "    + '<div class=\"ht-weights\"></div><h3 class=\"hw-ledger-head is-on ht-head ht-board-head\"><span></span></h3>'"],
   ['the tally sits at its anchor, over the analyzer', 'src/shell/widget-stack.js', '      const top = stackBelow(at, above, DOCK_EDGE);', '      const top = Math.round(at.top);'],
-  ['a tally with nothing to show keeps its box', 'src/shell/widgets/tally-hud.js', "  cls(el, 'is-quiet', !tl || (!held.length && (hunting || !met)));", "  cls(el.querySelector('.hs-tally'), 'is-quiet', !tl || (!held.length && (hunting || !met)));"],
+  ['a tally with nothing to show keeps its box', 'src/shell/widgets/tally-hud.js', "  cls(el, 'is-quiet', !tl || inBar || (!held.length && (hunting || !met)));", "  cls(el.querySelector('.hs-tally'), 'is-quiet', !tl || inBar || (!held.length && (hunting || !met)));"],
   ['a new hero\'s first screen carries Tamsin\'s line beside the coach', 'src/shell/widgets/tally-hud.js', '  const met = !!tl && (!!tl.weight || tl.recent.length > 0);', '  const met = !!tl;'],
   /* TW-11: move and fold (Tyler 2026-10-25) */
   ['a folded analyzer keeps its full minimum height', 'src/shell/shell.js', "      el.style.minHeight = L.folded ? '' : phoneMq.matches", "      el.style.minHeight = phoneMq.matches"],

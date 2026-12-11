@@ -1,0 +1,93 @@
+{
+ "calls": {
+  "gatekeeper-s-r1": {
+   "path": "/objects/4c759eff-7552-4819-b879-eba410501c20/animations",
+   "jobs": [
+    [
+     "south",
+     "72d59b9c-1cc9-4c8b-90b4-3d16a500fb47"
+    ]
+   ],
+   "object": "4c759eff-7552-4819-b879-eba410501c20",
+   "group": "f37e071c-98f5-45ea-a65c-d305736eb822",
+   "balance_before": 1122,
+   "balance_after_submit": 1122,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 1118
+  },
+  "banded_pikeman-s-r1": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "jobs": [
+    [
+     "south",
+     "f7599597-d0a8-48e7-9bcb-afb157ccc804"
+    ]
+   ],
+   "object": "fd5d913f-f372-41a2-b45b-098b375b3570",
+   "group": "f794ea6c-067c-4238-bdae-759c381e71f5",
+   "balance_before": 1122,
+   "balance_after_submit": 1122,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 1120
+  },
+  "goblin_skulker-se-r1": {
+   "path": "/objects/377f0632-4b81-40a0-be61-47e4d71ae282/animations",
+   "jobs": [
+    [
+     "south-east",
+     "a7d1fe05-0874-44c7-bb7d-de63f727a71b"
+    ]
+   ],
+   "object": "377f0632-4b81-40a0-be61-47e4d71ae282",
+   "group": "b6f2ca6f-78c2-49a7-8297-36573f9b7272",
+   "balance_before": 1122,
+   "balance_after_submit": 1122,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 1119
+  },
+  "grayjaw-s-r1": {
+   "path": "/objects/6cbec90d-34bd-4056-a4c0-546a98637161/animations",
+   "jobs": [
+    [
+     "south",
+     "a0e80819-7e0b-460e-8914-b04be1acc578"
+    ]
+   ],
+   "object": "6cbec90d-34bd-4056-a4c0-546a98637161",
+   "group": "6874f30a-2ded-4ee6-8e16-aaf1503f1bee",
+   "balance_before": 1122,
+   "balance_after_submit": 1122,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 1120
+  },
+  "slime-s-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "212c1edb-27aa-42d1-9136-a3d273f83f32"
+    ]
+   ],
+   "balance_before": 1122,
+   "balance_after_submit": 1122,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 1119
+  }
+ },
+ "balance_after_all": 1118
+}

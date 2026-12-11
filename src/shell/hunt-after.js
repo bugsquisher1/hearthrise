@@ -19,7 +19,7 @@ import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf } from '../session/training-sections.js';
-import { townActivityWords, partyMembershipOf } from '../session/party-sections.js';
+import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { skillName } from './widgets/bits.js';
 
@@ -36,11 +36,14 @@ export function afterPick(value) {
   return { choice, skill: skill || null };
 }
 
+/* Is the hero under the yard's Level (the server's `training.rate`)? The yard would refuse it (`low_level`), so it is never offered (newcomer
+   audit 2026-12-05: a Level 5 hero was offered four yard skills and only the line under the pick said "Yard from Level 10"). */
+const underYard = (tr) => !!tr.rate && tr.rate.minLevel !== null && tr.rate.level !== null && tr.rate.level < tr.rate.minLevel;
+
 /* The line under a training choice: what it costs and for how long, or why the hero would wait instead. */
 function trainNote(tr, skill, party) {
   const q = tr.quotes.find((x) => x.skill === skill);
   if (party) return t('away.train_party');
-  if (tr.rate && tr.rate.minLevel !== null && tr.rate.level !== null && tr.rate.level < tr.rate.minLevel) return t('away.train_level', { level: tr.rate.minLevel });
   if (!q || tr.maxHours === null) return '';
   return t('away.train_cost', { fee: whole(q.feeH), hours: tr.maxHours });
 }
@@ -63,7 +66,7 @@ export function afterChoices(cs) {
       if (!doing) continue;
       options.push({ value: row.id, label: t('away.opt_job', { doing }) });
       notes[row.id] = a.job.left !== null ? t('away.note_job_left', { n: whole(a.job.left) }) : t('away.note_job');
-    } else if (row.runs === 'training' && tr && row.place === 'yard') {
+    } else if (row.runs === 'training' && tr && row.place === 'yard' && !underYard(tr)) {
       for (const skill of tr.skills) {
         const v = afterValue(row.id, skill);
         options.push({ value: v, label: t('away.opt_train', { skill: skillName(skill) }) });
@@ -75,8 +78,10 @@ export function afterChoices(cs) {
   const want = afterValue(a.choice, a.skill);
   const wait = options.find((o) => AFTER_INDEX[o.value] && AFTER_INDEX[o.value].runs === 'nothing');
   const picked = options.some((o) => o.value === want) ? want : (wait ? wait.value : '');
-  const fell = picked !== want && AFTER_INDEX[a.choice] && AFTER_INDEX[a.choice].runs === 'job';
-  return { options, picked, note: fell ? t('away.note_no_job') : notes[picked] || '' };
+  const fell = picked !== want && AFTER_INDEX[a.choice] ? AFTER_INDEX[a.choice].runs : null;
+  /* a yard choice the hero is under the Level of (a death took one) waits in town, and says from which Level the yard takes it */
+  const note = fell === 'job' ? t('away.note_no_job') : fell === 'training' && tr && underYard(tr) ? t('away.train_level', { level: tr.rate.minLevel }) : notes[picked] || '';
+  return { options, picked, note };
 }
 
 /* A plan as a label ("Then: wait in town"), from a choice, its skill and the job it would go back to. A hunt and a training session read
@@ -105,6 +110,9 @@ export function afterDoneWords(cs, id, name) {
   const d = a && a.last && a.last.session === id ? a.last.done : null;
   if (!d || d.state === 'resumed') return '';
   const skill = d.skill ? skillName(d.skill) : '';
+  /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
+  if (d.state === 'keep') return t('away.done_keep', { name });
+  if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
   if (d.state === 'pending') return t('away.done_pending', { name, skill });
   if (d.state === 'started') return t('away.done_started', { name, skill });
   if (d.why === 'chose_wait') return t('away.card_idle', { name });

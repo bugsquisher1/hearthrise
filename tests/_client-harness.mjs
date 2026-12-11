@@ -9,6 +9,10 @@
 //   SDK_STUB          the fake supabase-js (auth in the storage the client
 //                     hands it, channels a test can push frames into)
 //   UID               the stub user's id
+//   waitWin(page, id, ms)  THE way a page test waits for a window: built AND past a
+//                     door's loading line (src/shell/window-door.js); winDrawn is its
+//                     in-page predicate. tests/door-aware-waits.mjs refuses a bare
+//                     built wait anywhere else.
 // mutant-anchors: none — a helper, not a guard
 // ════════════════════════════════════════════════════════════════════════
 import { createServer } from 'node:http';
@@ -16,6 +20,12 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBuild, stampFile, stampKind } from '../tools/lib/version-stamp.mjs';
+
+/* A window behind a door (src/shell/window-door.js) is marked built while it still shows its Loading line, so "built" alone
+   is not "drawn". Self-contained: Playwright ships it into the page. */
+export const winDrawn = (w) => !!document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving) [data-hs-built]')
+  && !document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving) [data-hs-body] > [data-hs-door]');
+export const waitWin = (page, id, ms = 3000) => page.waitForFunction(winDrawn, id, { timeout: ms }).then(() => true, () => false);
 
 export const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',

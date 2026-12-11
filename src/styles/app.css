@@ -204,8 +204,15 @@
 .char-row.is-empty .char-pick { background: var(--bg-1); }
 .char-row.is-empty .char-name b { font-weight: 400; color: var(--ink-3); }
 .char-row.is-empty .char-pick:hover b, .char-row.is-empty .char-pick:focus-visible b { color: var(--ink-2); }
+/* THREE OR FOUR HEROES STAND TWO BY TWO (Tyler's playtest 2026-12-06: he scrolled to see his heroes; tests/recruits-world.mjs RW-7): the
+   list is a 2-column grid in a wider card, so four rows take two rows' height on a desktop and on the phone's 423 px. Steel between cells. */
+.auth-card:has(.char-list > .char-row:nth-child(3)) { width: min(40rem, 100%); }
+.char-list:has(> .char-row:nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: var(--steel-sep); }
+.char-list:has(> .char-row:nth-child(3)) > .char-row { border-top: 0; display: flex; }
+.char-list:has(> .char-row:nth-child(3)) .char-pick { gap: 10px; padding: 6px 10px 6px 12px; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .char-pick { min-height: 48px; padding: 4px 12px 4px 16px; }
+  .char-list:has(> .char-row:nth-child(3)) .char-pick { padding: 4px 8px 4px 10px; }
 }
 
 /* Forged Steel: the strip stands on a steel edge (the thin frame's bottom run, 3 art px = 6 px) over the World.
@@ -228,6 +235,26 @@
 /* One tab per open character (src/app/character-strip.js): role, name, doing, three thin bars, the alert badge. */
 .char-tabs { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .char-tab-row { display: flex; min-width: 0; }
+/* ONE PARTY, ONE UNIT (character-strip.js, party-unit.js): a hero alone stands bare; a party's heroes stand inside one frame, headed
+   "Party of N", the leader's tab crowned. The frame is earned: it is the one container in the strip, and it says the heroes move as one. */
+.char-unit { display: flex; min-width: 0; }
+.char-unit-heroes { display: flex; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.char-unit.is-party { box-sizing: border-box; margin: 4px 0 2px; border: 1px solid var(--line-strong); background: var(--bg-0); }
+.char-unit-head {
+  display: flex; align-items: center; flex: none; box-sizing: border-box; max-width: 4.6em; padding: 0 8px;
+  border-right: 1px solid var(--line);
+  font-family: var(--f-label); font-size: var(--t-micro); line-height: 1.05; color: var(--gold-2); text-align: center; text-wrap: balance;
+}
+.char-unit-head[hidden] { display: none; }
+.char-unit.is-party .char-tab, .char-unit.is-party .char-unopened { padding-top: 0; padding-bottom: 0; }
+/* the leader's crown, before the leader's name */
+.char-tab-title { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.char-lead { display: grid; place-items: center; flex: none; width: 14px; height: 14px; color: var(--gold-2); }
+.char-lead[hidden] { display: none; }
+.char-lead .hs-glyph { width: 14px; height: 14px; fill: currentColor; }
+/* another player's hero in the party: not a press, not yours (no bars, no badge, a hollow foot) */
+.char-ally { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 200px; padding: 0 8px; font-size: 0.85rem; color: var(--ink-3); border-bottom: 2px dotted var(--line); cursor: default; }
+.char-ally .char-tab-name { font-weight: 400; }
 .char-tab {
   position: relative;
   display: flex; align-items: center; gap: 6px;
@@ -299,12 +326,11 @@
 .char-place .world-scenes { order: -1; margin-left: 0; gap: 4px; }
 .char-place .world-scene { min-height: 34px; min-width: 64px; padding: 0 12px; }
 .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place { display: none; }
-/* A TIGHT STRIP (character-strip.js fitDoing): the heroes' names take the room of the place's name and of two of the account's presses */
-.char-strip.is-tight .world-title, .char-strip.is-tight .char-tool:not(.is-all) { display: none; }
+/* A TIGHT STRIP (character-strip.js fitDoing): the heroes' names take the room of the place's name */
+.char-strip.is-tight .world-title { display: none; }
 .char-strip.is-tight .char-bars { width: auto; }
 .char-strip.is-tight .char-tab { padding: 2px 6px 1px; }
 .char-strip.is-tight .world-scene { min-width: 0; padding: 0 8px; }
-.app:has(.char-strip.is-tight) .hw-account { display: block; }
 /* ...and where that is not enough, a name stands over two lines in the line's room, the viewed hero's whole before any other's */
 .char-strip.is-names .char-tab { gap: 4px; padding-inline: 4px; }
 .is-names .char-tab > .char-badge { right: calc(100% - 29px); }
@@ -320,7 +346,7 @@
 .game #panel-world { flex: 1; min-height: 0; padding: 8px; }
 /* THE STRIP ON A PHONE (phone playtest 2026-10-31: the tabs squashed to 12 px, and at 667 px the icon row lay over All
    characters, Characters and Sign out). One row 40 px tall, the icon row's own height, its foot where the World already
-   started: first "Heroes", the All characters sheet that also holds Character list and Sign out, with the count of
+   started: first "Heroes", the All characters sheet (Character list and Sign out are the Menu's), with the count of
    alerts waiting; then the tabs, thumb-wide and viewed one first, panning under the thumb. Where the icon row leaves no
    room for a tab (the container query: the strip's padding already clears the row) Heroes is the way to them. */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
@@ -328,7 +354,7 @@
   .game #panel-world { padding-top: 2px; }
   .char-strip-tools { order: -1; height: 40px; margin-left: 0; }
   .char-tool { position: relative; height: 40px; padding: 0 4px; font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); }
-  .char-tool:not(.is-all), .char-tool-wide { display: none; }
+  .char-tool-wide { display: none; }
   .char-tool.is-all { box-sizing: border-box; width: 58px; padding: 0; } /* the row gives back 60 px (shell.css), whichever font the word lands in */
   .char-tool-short { display: inline; }
   .char-tool .char-all-badge.is-on { display: block; position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 3px; line-height: 16px; }
@@ -337,6 +363,12 @@
   .char-tab-row { flex: none; }
   /* the hero on screen first, and the one that gives up room: the others stay a thumb wide, all four in view */
   .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }
+  /* the unit holding the hero on screen leads too, and a party's frame stands inside the 40 px band */
+  .char-unit { flex: none; }
+  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }
+  .char-unit.is-party { margin: 0; }
+  .char-unit.is-party .char-tab, .char-unit.is-party .char-unopened, .char-unit.is-party .char-ally { height: 38px; }
+  .char-unit-head { padding: 0 6px; }
   .char-tab { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 6px; justify-content: center; }
   /* the hero on screen reads whole beside its badge (v0.2.141 gate: "Bre…" with room to spare); the others stay a thumb's glyph */
   .char-tab.is-shown { max-width: 180px; }
@@ -407,7 +439,8 @@
 .hero-way { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; text-align: left; background: var(--bg-1);
   border: 0; box-shadow: var(--steel-well); color: var(--ink-2); font: inherit; font-size: var(--t-micro); line-height: 1.35; cursor: pointer; }
 .hero-way b { color: var(--ink); }
-.hero-way[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold-2); background: var(--bg-2); }
+.hero-way:hover { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--gold-2); }
+.hero-way[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold-2); background: var(--bg-2); color: var(--ink); }
 .hero-way:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hero-way-mark { color: var(--gold-2); font-weight: 700; }
 .hero-way-tag { color: var(--ink-2); }

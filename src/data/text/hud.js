@@ -1,13 +1,21 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/hud.js — THE TOWN AND HUNT HUD'S WORDS: the vitals hub around the Level medal, the stamina
 // refill, the Tally widget and the hunt's top bar (src/shell/widgets/vitals-hub.js, stamina-buy.js,
-// tally-hud.js, hunt-topbar.js).
+// tally-hud.js, hunt-topbar.js) and the HUD layout window (hud-settings.js).
 //
 // One row per label, read by t('hud.<key>'). Labels, not sentences (Tyler 2026-11-14): a tooltip or a status
 // line is the short form players know from MMOs.
 // ════════════════════════════════════════════════════════════════════════
 
 export const HUD_TEXT = Object.freeze({
+  /* THE HUD SETTINGS (src/shell/hud-settings.js). {name} a panel's label. */
+  hudset_note: 'Show, hide or fade any part of the screen.',
+  hudset_drag: 'Drag a panel title to move it.',
+  hudset_put_back: 'Put back',
+  hudset_put_back_label: 'Put the {name} back',
+  hudset_reset: 'Reset layout',
+  hudset_in_hunt: 'in a hunt',
+  hudset_opacity: '{name} opacity',
   /* THE VITALS HUB. {rate} "0.6/s"; {level}, {next} Levels; {pct} a whole percent. */
   hp: 'Health',
   hp_k: 'HP',
@@ -30,13 +38,18 @@ export const HUD_TEXT = Object.freeze({
      hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */
   food_store: 'Food: {price}',
   food_n: 'Food ×{n}',
-  /* the socket's tooltip: {where} is where_hunt or where_bag */
+  /* the socket's tooltip: {where} is where_hunt or where_town */
   where_hunt: 'hunt bag',
-  where_bag: 'bag',
+  where_town: 'bag and Storage',
   food_title: 'Food in {where}: {n} (mostly {item})',
+  /* in town a food the bar names counts the bag plus this hero's share of Storage (vitals-hub.js foodStockOf, 1197) */
+  food_title_town: 'Food in bag and your share of Storage: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
   food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',
   food_none_title: 'No food in {where}, no store food on the bar',
+  /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
+  food_idle: '{item} ×{n} in {where}, not on the bar',
+  food_buys: 'Bar buys {item} ({price} each)',
 
   /* A BOUGHT HUNTING BLOCK (the "+" after the timer, and the Shop's Services tab asks the same). {hours} "2 h", {price} "1,750 gp". */
   stam_ask: 'Buy {hours} of stamina for {price}?',
@@ -118,19 +131,30 @@ export const HUD_TEXT = Object.freeze({
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
   depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
   leave_failed: 'Hunt not ended · {why}',
+  /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
+  task_line: '{label} {n} of {of}',
+  task_done: '{label} done',
+  steps_level: 'Lv {n}',
+  steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
+  steps_depth_aria: 'Depth {depth} of {of}',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
   leave_twice: 'Leave hunt? Backspace again · Esc to stay',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */
   an_title: 'Hunt analyzer',
   an_skill: 'Skill',
+  /* the hero line's two numbers (analyzer.js HERO_HTML): Profit/h is premium's, a free hero's is coins and loot */
+  an_hero_xp: 'XP/h',
+  an_hero_profit: 'Profit/h',
+  an_hero_loot: 'Coins + loot/h',
+  an_hero_later: 'Rates after {min} min',
   an_later: 'Per hour: after {min} min',
   an_later_premium: 'Per hour: after {min} min',
   an_tab_session: 'Session',
   an_tab_training: 'Training',
   an_tab_taken: 'Taken',
   an_tab_dealt: 'Dealt',
-  an_sec_totals: 'Session',
+  an_sec_totals: 'Totals',
   an_kills: 'Monsters killed',
   an_level_xp: 'Level XP',
   /* the hunt's coins (the server's `coins`), so it is never read as the gold the purse kept: the cards' Gold is coins less supplies

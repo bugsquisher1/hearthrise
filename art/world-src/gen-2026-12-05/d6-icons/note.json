@@ -1,0 +1,47 @@
+{
+ "calls": {
+  "d6-drakehide": {
+   "slots_n": 64,
+   "job": "caf41a0e-8d0a-4f02-84ce-88e9b8620722",
+   "object": "42f92eb1-2df3-42c7-8f7e-244e56232b8b",
+   "styles": [
+    "styles/cob-helm.png",
+    "styles/cob-body.png",
+    "styles/cob-boots.png"
+   ],
+   "ids": [
+    "drakehide_helmet",
+    "drakehide_body",
+    "drakehide_pants",
+    "drakehide_boots",
+    "drakehide_gloves",
+    "drakehide_belt"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2906,
+   "balance_after_submit": 2906,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2896,
+ "lane": "batch 6 A: the drakehide set re-rolled as shaded scaled green (style: the imported cobalt picks)",
+ "override": {
+  "drakehide_helmet": "d6-drakehide c12",
+  "drakehide_body": "d6-drakehide c13",
+  "drakehide_pants": "d6-drakehide c14",
+  "drakehide_boots": "d6-drakehide c15",
+  "drakehide_gloves": "d6-drakehide c16",
+  "drakehide_belt": "d6-drakehide c17"
+ },
+ "read": "PASS: small overlapping scales, dark forest green in the shadows to leaf green on the lit side, shaded like the cobalt set, not neon; row 2 picked (columns in slot order)",
+ "picks": {
+  "drakehide_helmet": "d6-drakehide c12 (by eye)",
+  "drakehide_body": "d6-drakehide c13 (by eye)",
+  "drakehide_pants": "d6-drakehide c14 (by eye)",
+  "drakehide_boots": "d6-drakehide c15 (by eye)",
+  "drakehide_gloves": "d6-drakehide c16 (by eye)",
+  "drakehide_belt": "d6-drakehide c17 (by eye)"
+ }
+}

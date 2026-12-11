@@ -341,9 +341,17 @@ const ARMS = {
     if (head < 0) return ['HARNESS: ' + FILE + ' no longer restates hr_loot_rule_set'];
     try {
       await db.exec(own.slice(head, own.indexOf('end $$;', head) + 'end $$;'.length));
-      for (const m of [MIG, join(ROOT, 'supabase', 'migrations', '2027-04-24-loot-plan-copy.sql'), join(ROOT, 'supabase', 'migrations', '1130-lever-sweep.sql')]) {
+      for (const m of [MIG, join(ROOT, 'supabase', 'migrations', '2027-04-24-loot-plan-copy.sql')]) {
         await db.exec(readFileSync(m, 'utf8').replace(/\r\n/g, '\n'));
       }
+      /* 1186-keep-going.sql moved hr_company_line_set on after 1130, whose §0 accepts only its pre or post image: put 1130's own body
+         back first (inside the rolled-back transaction), then lay 1130 and 1186 again, as a retry of the staged tail does. */
+      const sweep = readFileSync(join(ROOT, 'supabase', 'migrations', '1130-lever-sweep.sql'), 'utf8').replace(/\r\n/g, '\n');
+      const cl = sweep.indexOf('create or replace function public.hr_company_line_set(p_line text, p_value text, p_idem uuid)');
+      if (cl < 0) return ['HARNESS: 1130-lever-sweep.sql no longer restates hr_company_line_set'];
+      await db.exec(sweep.slice(cl, sweep.indexOf('end $fn$;', cl) + 'end $fn$;'.length));
+      await db.exec(sweep);
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     return before === after ? [] : ['a second apply moved the schema, a body or a baseline row'];

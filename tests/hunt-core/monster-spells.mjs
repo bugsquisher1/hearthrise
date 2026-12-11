@@ -27,7 +27,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:f
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { loadCore, plant, makeReport, ROOT, hero, mon, world, instOf, groundRow, gridOf, spanFixture, runSpan, member, T0, judgeMutants, inMutantBatch } from './fixtures/h1.js';
+import { loadCore, plant, makeReport, ROOT, hero, mon, world, instOf, groundRow, gridOf, spanFixture, runSpan, member, T0, judgeMutants, inMutantBatch, EAST_ROOM_START } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 
@@ -383,7 +383,9 @@ const cases = {
       const a = member(M, 'a', { unitId: 1, seat: 0, hp: 5000, maxHp: 5000 }), b = member(M, 'b', { unitId: 2, seat: 1, hp: 5000, maxHp: 5000 });
       const snap = a.snapshot;
       a.snapshot = (st) => Object.assign(snap(st), { resistPm: { frost: 500 } });
-      const fx = spanFixture(M, 11, { members: [a, b], spanMs: 90000 });
+      /* (set down in the east room, for three minutes: from the corridor the packs on the way are pulled first, packOnTheWay, and the
+         room's rats cast too few strikes in 90 s for the resisting hero's top to show) */
+      const fx = spanFixture(M, 11, { members: [a, b], spanMs: 180000, ground: EAST_ROOM_START() });
       const text = JSON.parse(runSpan(M, fx, []));
       const by = (u) => text.events.filter((e) => e.type === 'dmg' && e.ability === 't_group' && e.t === u).map((e) => e.amount);
       const A = by(1), B = by(2);
@@ -594,12 +596,14 @@ const cases = {
     /* BOTH PATHS: the span in one piece, and cut inside windups and at fixed instants (each cut stores the world and reads it back, as the
        server does between settles with the browser closed), play the same events with the wait on */
     return withSpells(M, [{ ...RING, cdMs: 6000 }, BLAST], { rat: 't_ring', slime: 't_blast' }, () => {
-      const one = runSpan(M, spanFixture(M, 7), []);
+      /* (the party set down in the east room, for two minutes: from the corridor its walk is pulled by the packs on the way, packOnTheWay,
+         and the casters it meets first fall before a second spell in one) */
+      const one = runSpan(M, spanFixture(M, 7, { ground: EAST_ROOM_START(), spanMs: 120000 }), []);
       const ev = JSON.parse(one).events.filter((e) => e.type === 'spell');
       if (ev.length < 2) return 'the staggered fixture cast ' + ev.length + ' spell(s): the parity proves nothing';
       let s = 7; const cuts = ev.slice(0, 4).map((e) => e.atMs + 1);
-      for (let i = 0; i < 9; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; cuts.push(T0 + 1 + (s % 59998)); }
-      return runSpan(M, spanFixture(M, 7), cuts) === one ? null : 'a staggered span cut between settles differs from the one span';
+      for (let i = 0; i < 9; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; cuts.push(T0 + 1 + (s % 119998)); }
+      return runSpan(M, spanFixture(M, 7, { ground: EAST_ROOM_START(), spanMs: 120000 }), cuts) === one ? null : 'a staggered span cut between settles differs from the one span';
     }, SPAN);
   },
   'no-spell-no-trace': (M) => {
@@ -693,7 +697,7 @@ const mutants = [
   { name: 'the settle never carries physical resistance to the unit', case: 'physical-resist', edits: [['src/core/combat-sim.js', '  if (snap.resistPm) u.resistPm = snap.resistPm; else if (u.resistPm) delete u.resistPm;\n', '']] },
   { name: 'the Legguards ship with no attribute', case: 'physical-resist', edits: [['src/data/special-attributes.js', "      resistPm: Object.freeze({ physical: 30 }), tier: 7, rarity: 'mythic', reqSkill: 'level' }),", "      tier: 7, rarity: 'mythic', reqSkill: 'level' }),"]] },
   { name: 'gear never sums its resistPm', case: 'resist-takes-less', edits: [['src/core/combat.js', '  if (resist) Object.assign(s, { resistPm: resist });\n', '']] },
-  { name: 'the engine never reads the switch', case: 'switch-off-no-cast', edits: [[S, '    const list = castsOf(rowOf(inst, u.kind));', '    const list = (rowOf(inst, u.kind).spells || []).filter((id) => spellOn(rowOf(inst, u.kind), id));']] },
+  { name: 'the engine never reads the switch', case: 'switch-off-no-cast', edits: [[S, '    if (!list) { list = castsOf(rowOf(inst, u.kind));', '    if (!list) { list = (rowOf(inst, u.kind).spells || []).filter((id) => spellOn(rowOf(inst, u.kind), id));']] },
   { name: 'the switch is always on', case: 'switch-off-no-cast', edits: [['src/data/monster-spells.js', 'export const castsOf = (m) => (SPELL_SWITCH.live === true ? spellsOf(m).concat(derivedSpellsOf(m)) : []);', 'export const castsOf = (m) => spellsOf(m).concat(derivedSpellsOf(m));']] },
   { name: 'a windup outlives the switch going off', case: 'switch-off-no-cast', edits: [[S, "(spellOn(mrow, u.cast.s) && list.includes(u.cast.s) ? null : 'reset')", "(spellOn(mrow, u.cast.s) ? null : 'reset')"]] },
   { name: 'off, the rows are no longer named', case: 'switch-off-no-cast', edits: [['src/data/monster-spells.js', 'export const spellsOf = (m) => (m && Array.isArray(m.spells) ? m.spells.filter(own) : []);', 'export const spellsOf = (m) => (SPELL_SWITCH.live === true && m && Array.isArray(m.spells) ? m.spells.filter(own) : []);']] },

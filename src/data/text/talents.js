@@ -107,6 +107,18 @@ export const TALENTS_TEXT = Object.freeze({
      QA pass 18 P2-1/P2-2: the same words spent on one screen and toggled on the other, and neither said On or Off), and its answer */
   auto_on: 'Spend as suggested: On',
   auto_off: 'Spend as suggested: Off',
+  /* RESET (the map's band, src/shell/windows/talents/index.js; 1063 hr_talent_reset): its price is the server's quote; the ask names it */
+  reset: 'Reset',
+  reset_at: 'Reset · {price}',
+  reset_ask: 'Reset all? {price}',
+  reset_free: 'Free',
+  reset_none: 'No resets left today',
+  resetting: 'Resetting…',
+  reset_done: Object.freeze({ one: '{count} point back', other: '{count} points back' }),
+  /* the alert when Spend as suggested placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the moves' names */
+  auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent as suggested ({roads})', other: '{hero}: {count} Talent points spent as suggested ({roads})' }),
+  /* ...the same lines of two or more heroes stand as one (src/data/alerts.js `merge`): {count} the heroes */
+  auto_spent_heroes: 'Talent points spent as suggested for {count} heroes',
   /* why the toggle is off while the hero hunts (the server answers hunt_open: src/data/refusal-words.js) */
   not_in_hunt: 'Not during a hunt',
   /* WHAT IS SPENT (lane/talents-ux, P2-1: at Level 5 "Points: 0" and a fork picked, and nothing said where the points went): each road
@@ -115,6 +127,33 @@ export const TALENTS_TEXT = Object.freeze({
   spent_auto: 'Spent as suggested',
   spent_none: 'Nothing spent',
   not_on_bar: 'Not on bar',
+  /* WHAT THE ROADS ARE, AND WHAT THE BUILD GIVES IN ALL (Tyler 2026-12-06: the Roads confused him; lane/teach-first-hunt). The explainer is
+     the one sentence block on the tab, in Tyler's voice. The totals are labels and values: the numbers the hunt uses at the hero's Level. */
+  about: 'You get 1 point each Level from Level 2. A point left unspent costs a little power. A fork lets you pick 1 of 3. Every bonus grows with your Level until Level 200.',
+  total_head: 'Total gained at Level {level}',
+  total_damage: 'Damage',
+  total_taken: 'Damage taken',
+  total_pct: '{value}%',
+  total_when_party: 'In a party',
+  total_when_solo: 'Alone',
+  total_when_near_fall: 'Near falling back',
+  total_when_shielded: 'Shielded',
+  total_when_taunting: 'While taunting',
+  total_when_cast: 'After {move} ({sec} s)',
+  total_out_damage: 'Damage {value}%',
+  total_out_heal: 'Healing {value}%',
+  total_cd: 'Cooldown {value} s',
+  total_cd_pm: 'Cooldown {value}%',
+  total_mana: 'Mana {value}',
+  total_mana_pm: 'Mana cost {value}%',
+  total_reach: 'Reach {value}',
+  total_hits: 'Max targets {value}',
+  total_status: 'Effect {value} s',
+  total_hold: 'Hold {value} s',
+  total_borrowed: 'Borrowed at {value}%',
+  total_idle: 'Unspent points',
+  total_none: 'Nothing yet',
+  total_full: 'Full size at Level 200',
   /* THE PLAN (lane/r-ui-roads-2): a saved build for the hero's hunt, paid one point at a time */
   plan_route: 'Plan route',
   plan: 'Plan',

@@ -17,6 +17,7 @@
 //     Σ player_inventory.qty + Σ player_equipment (1 per row)
 //       + Σ account_bank.qty (Storage, one per ACCOUNT)
 //       + Σ hunt_bag.qty_left (a running hunt's packed supplies) + Σ hunt_bag_pending.qty (a carry on its way)
+//       + Σ hunt_equip_pending (1 per row: a piece put on in a hunt, on its way)
 //       + Σ market_listings.qty (the escrow)
 //        == opening + Σ intended mints − Σ intended burns
 //
@@ -146,6 +147,9 @@ import { readFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town path the fuzz prices is inert machinery until
+   its own retirement, driven by the fixture rows planted in each replayed catalogue (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, FIXTURE_FUEL_RUNS } from './_fuel-runs.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const MIG = (f) => join(ROOT, 'supabase', 'migrations', f);
@@ -922,6 +926,7 @@ async function boot(injectionId) {
     ({ db } = await bootReplay(patches
       ? { patches, fullChain: 'the fuzz judges the CHAIN-END economy; the injection file is checked above to be the LAST writer' }
       : {}));
+    await plantFuelRuns(db);
   } catch (e) {
     // A `gate: true` injection is one the MIGRATION'S OWN do$$ block is
     // supposed to refuse. That is a stronger result than the fuzz catching it
@@ -1008,6 +1013,7 @@ async function bootFinalBody(injectionId, signature) {
   let db;
   try {
     ({ db } = await bootReplay({}));
+    await plantFuelRuns(db);
   } catch (e) {
     if (e.harness) { process.stderr.write(`HARNESS: ${e.message}\n`); process.exit(2); }
     process.stderr.write(`HARNESS: migrations would not apply (CLEAN chain, before the "${injectionId}" `
@@ -1251,6 +1257,8 @@ async function reconcile(db, books, ctx) {
   for (const r of invRows) add(r.item_id, Number(r.q));
   for (const r of eqRows) add(r.item_id, 1);
   for (const r of huntRows) add(r.item_id, Number(r.q));
+  /* a piece put on in a hunt, on its way to the worn set (1175-hunt-equip.sql): it left the bag at the press and is the hero's until it lands */
+  for (const r of await q('select item_id from hunt_equip_pending where item_id is not null')) add(r.item_id, 1);
   for (const r of lstRows) add(r.item_id, Number(r.q));
   for (const r of stoRows) add(r.item_id, Number(r.q));
 
@@ -3015,7 +3023,7 @@ async function accrualPhase(db, books, keys, rng, applyAs, q, divergences) {
     ({ computeAccrual } = await import('../supabase/functions/hr-accrue/accrual.js'));
     ({ ITEMS: ITEMS_DATA } = await import('../src/data/items.js'));
     ({ MONSTERS: MONSTERS_DATA } = await import('../src/data/monsters.js'));
-    ({ FUEL_RUNS: FUEL } = await import('../supabase/functions/hr-accrue/catalogue.js'));
+    FUEL = FIXTURE_FUEL_RUNS;   // the retired runs (the edge's own index is empty since lane/cloud-retire-flame-skill)
   } catch (e) {
     divergences.push(`accrual phase skipped: ${e.message}`);
     return { ran: false };

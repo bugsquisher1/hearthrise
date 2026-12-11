@@ -226,7 +226,7 @@ const HEARTH_NODES = [
 const S = 'shield';
 const SHIELD_NODES = [
   ...road(S, 'challenge', 'hearth',
-    [opt('long_hold', 'Long Hold', 'Taunt holds 12 s (from 8 s) · +4 s cooldown', [mod('challenge', { holdMs: 4000, cdMs: 4000 })], 'party'),
+    [opt('long_hold', 'Long Hold', 'Taunt holds 14 s (from 10 s)', [mod('challenge', { holdMs: 4000 })], 'party'),
       opt('hard_challenge', 'Hard Challenge', '−6% damage taken while you hold a taunt · Casts when solo',
         /* "taunted enemy" RULED (the designer, lane/tuning-pass 2026-11-23, 29-tuning-pass.md): every blow at the hero while it holds a taunt, and the
            text says so. A holding tank's blows are its held monsters' in nearly every pull, the ledger is per hero, and a per-attacker step would

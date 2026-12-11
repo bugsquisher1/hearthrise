@@ -30,17 +30,17 @@ import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
-import { observeSessions } from '../../session/character-session.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
+import { partyResultHtml, partyResultRows, patchPartyResult } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
-import { heldStep, nextPressWords } from '../launcher-coach.js';
+import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
+import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-town.js';
 import { crewOf, companyTown, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
@@ -84,8 +84,7 @@ const againOffWords = (cur) => {
 /* The tutorial card up now (a card of the guide, never the "What next" line), or null. */
 const nextStepOf = (ctx) => heldStep(ctx);
 
-/* Every character the account opens is recorded from its first envelope, so no hunt event is played unseen. */
-observeSessions(attach);
+/* Every character the account opens is recorded from its first envelope by the recorder itself (../../hunt-view/summary-recorder.js), so this window can load on its first open. */
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };
@@ -174,7 +173,7 @@ export function renderHuntSummary() {
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
        figures, then why it ended (../result-block.js, the away card's block too) */
-    + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
+    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
     /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, right under why it ended */
     + riskHtml()
@@ -194,6 +193,7 @@ export function renderHuntSummary() {
     + '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden></button>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="again">' + t('controls.hunt_again') + '</button>'
     /* Wait: the leader's other answer to "Corwenna is away", as Hunts' Enter's (go-ask.js), only while that ask stands (QA pass 16) */
+    + '<button type="button" class="hh-tool" data-hs-act="again-alone" hidden>' + t('summary.again_alone') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
     /* after a ground outgrown, the next ground in Hunt again's place: a link (../goto.js), so it is in view as the window opens (audit 2026-11-19 L2);
        shown only as the window's gold press (is-primary below), so it is never drawn as a text link */
@@ -308,6 +308,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* A lost called fight: where it was lost and what answers it (hunt-view/boss-loss.js). */
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
+    /* A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js) */
+    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf));
     patchResult(root.querySelector('.hres'), resultOf(cur));
     /* the hunt report, and the hunt before this one on the same ground for its change line (the list runs newest first) */
     patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null);
@@ -339,7 +341,11 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* a training card's press opens the Training window on its Start (its own door, hr_training_start) */
     const trainAgain = !!cur.train;
     /* THE LEADER OF A PARTY THE ACCOUNT FILLS ALONE: "Hunt again, all four" is Carry on for that party's heroes (21-combat change 9, ../carry-on.js) */
-    const own = route && route.how === 'party' ? ownPartyOf(ctx, cs) : null;
+    /* ...and A MEMBER of that party: the player owns its leader too, so every hero's card has the party's one press (playtest 2026-12-07) */
+    const own = route && (route.how === 'party' || route.led) ? ownPartyOf(ctx, cs) : null;
+    /* A MEMBER OF ANOTHER PLAYER'S PARTY: its leader picks the hunt; Go alone leaves the party and hunts this ground in one press */
+    const alone = !own && !!route && route.led === true && !!again;
+    prop(root.querySelector('[data-hs-act="again-alone"]'), 'hidden', !alone || huntOpen || trainAgain);
     /* an ask of Hunt again's stands while the server's record still makes it (go-ask.js); the party's own (a bill, the plan's heroes) is judged by its press */
     const ask = again && route && route.how && !own ? againAsk(ctx, cs, again.hunt, route.how) : null;
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
@@ -349,13 +355,13 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
-    const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');
-    prop(go, 'disabled', sc.pending || huntOpen || !again || !route.how || !!job);
+    const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party' || !!own);
+    prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
-    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : route.why || 'Same ground, bar and limits');
+    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : (!own && route.why) || 'Same ground, bar and limits');
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
-    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
+    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
     const card = huntOpen ? null : nextStepOf(ctx);
     const next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card);
@@ -367,7 +373,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     patchTown(root, ctx, sc, town);
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
-    if (!trainAgain && (huntOpen || !again || !route.how || !!job)) cls(go, 'is-primary', false);
+    if (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job)) cls(go, 'is-primary', false);
     /* A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the window led with a greyed Hunt again and "Hunt again off: Ground
        outgrown", the Next ground row under the sticky foot): the foot's gold press is that ground, Show's own link, and Hunt again goes */
     /* ...and so is Recruit your party (FB-5, art review 2026-11-21 #2; Tyler RD-Q6 a): its press is the foot's, a link to All characters, where
@@ -435,7 +441,7 @@ function patchTown(root, ctx, sc, town) {
       prop(btn, 'disabled', sc.pending);
       text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
       /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */
-      attr(btn, 'data-hs-goto', s.place ? gotoKey(targetOf(s.place)) : null);
+      attr(btn, 'data-hs-goto', s.place && !s.town ? gotoKey(targetOf(s.place)) : null);
       /* ...never the next ground's Show: the foot carries that press (Go to <ground>), so the window keeps one gold press */
       cls(btn, 'is-primary', town.primary === s.id && s.id !== 'ground' && s.id !== 'party');
       const done = el.querySelector('.hsum-done');
@@ -452,6 +458,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   const town = townOf(ctx, cs, sc, cur.id);
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;
+  if (s.town) { aloneThroughTown(ctx, s); return; }
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
@@ -528,14 +535,16 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (action === 'expand') { ctx.show('storage'); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
+  if (action === 'again-alone') { goAlone(ctx, cs, sc, repaint); return true; }
   if (action === 'again') {
     const list = summariesOf(cs);
     const cur = list.find((s) => s.id === sc.pick) || list[0];
     if (cur && cur.train) { ctx.show('training'); return true; }
     const args = huntAgainOf(cur);
-    const how = args ? againRoute(partyMembershipOf(cs), args.hunt).how : null;
-    if (how && pressJobBlock(cs, ctx.peers(), how === 'party')) { repaint(); return true; }
-    const own = how === 'party' ? ownPartyOf(ctx, cs) : null;
+    const route = args ? againRoute(partyMembershipOf(cs), args.hunt) : null;
+    const how = route ? route.how : null;
+    const own = route && (how === 'party' || route.led) ? ownPartyOf(ctx, cs) : null;
+    if ((how || own) && pressJobBlock(cs, ctx.peers(), how === 'party' || !!own)) { repaint(); return true; }
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
     else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), 'Setting out…', () => 'Setting out…', cs);
@@ -561,6 +570,27 @@ function askedFirst(ctx, cs, sc, repaint, hunt, how) {
   if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
   else { armAsk(sc, ask.key, ask.words); repaint(); }
   return true;
+}
+
+/* GO ALONE: a member of another player's party leaves it and hunts the card's ground by itself, one press (two intents in order; the second only
+   after the server said the first). The leader and the rest are untouched: a hero only ever moves itself. */
+function goAlone(ctx, cs, sc, repaint) {
+  const list = summariesOf(cs);
+  const args = huntAgainOf(list.find((s) => s.id === sc.pick) || list[0]);
+  if (!args || sc.pending) return;
+  runIntent(sc, repaint, async () => {
+    const left = await cs.leaveParty();
+    return left && left.ok ? cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))) : left;
+  }, 'Setting out…', () => 'Setting out…', cs);
+}
+
+/* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read): as the party path's Recruit your party leaves the hero in town, the card
+   closes and the coach's town cards lead (Tamsin's wolves, Sell, Bless) to the ground's own Enter. Sends nothing. With no card up (tips off) or
+   the card already the ground's Enter, Hunts opens on the ground, the way it went before. */
+function aloneThroughTown(ctx, s) {
+  if (aloneWay(heldCard(ctx)) === 'town') { ctx.wm.close('hunt-summary'); return; }
+  const g = targetOf(s.place);
+  if (g && ctx.wm.goTo(g.win, g) && typeof ctx.refresh === 'function') ctx.refresh(g.win);
 }
 
 /* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */

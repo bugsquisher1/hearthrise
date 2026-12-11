@@ -32,6 +32,8 @@
 //   gm       true: shown only when the server's `gm` section says so (launcher.js, characters.js)
 //   section  a section key: shown only while the server sends that section for the hero on screen (launcher.js
 //            rowOffered, the icon row, a place's tap); hidden, it never opens
+//   place    'town': a window of a place in town (a counter, a board, a yard). Going Home closes it (live audit 2026-12-07:
+//            the Shop stayed open and usable over the house; src/shell/window-manager.js leavingFor)
 //   orElse   with `section`: while the server hides it, a tap in the world that names it opens this window instead
 //   menuTabs [{ tab, label, glyph }]: more lines in its group's menu, right under its own, each opening this window on that tab
 //            (launcher.js groupHtml, launcher-menu.js actMenu); offered with the row, so a `section` row's lines go with it
@@ -67,10 +69,18 @@ import { TOWN_NAME } from './world/town/plan.js';
    under a group's icon, in the order listed here: the places in town, the people, and the system menu. Every window keeps its key,
    so a group costs a key player nothing and a mouse player one press. A phone shows the same groups, each menu a slide-out sheet.
    A group's icon stands in the row where its first member's would. */
+/* THE ACCOUNT'S PRESSES (02-architecture.md 8b.4, lane/ux-first-screen-2: "Character list and Sign out move into Menu. They sat beside the
+   hero's name as links"): the Menu's last lines on every screen, each the app's own press (`app`: its data-app, src/app/boot.js), never a
+   window. `text` names the player text row of its label. */
+export const MENU_ACCOUNT = Object.freeze([
+  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),
+  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', glyph: 'uiDoor' }),
+]);
+
 export const LAUNCHER_GROUPS = Object.freeze([
   Object.freeze({ id: 'town', label: 'Town', glyph: 'uiCastle' }),
   Object.freeze({ id: 'social', label: 'Social', glyph: 'uiPeople' }),
-  Object.freeze({ id: 'menu', label: 'Menu', glyph: 'navMore' }),
+  Object.freeze({ id: 'menu', label: 'Menu', glyph: 'navMore', account: MENU_ACCOUNT }),
 ]);
 
 export const SHELL_WINDOWS = Object.freeze([
@@ -88,21 +98,28 @@ export const SHELL_WINDOWS = Object.freeze([
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
      name the rest; the icon row keeps the full label. */
-  Object.freeze({ id: 'skills-trade', label: 'Work', title: 'Work', key: 'g', glyph: 'uiPickaxe', width: 380, object: 'ledger', help: 'windows.help_skills' }),
+  /* WORK IS FOUND (lane/work-discovery, blind audit 2026-12-07: nobody found town work in 85 minutes behind an unlabeled pick): its icon
+     carries its name (`named`), and the Town menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
+  Object.freeze({ id: 'skills-trade', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
      its old key R opens the Shop on it. */
-  Object.freeze({ id: 'shop', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
+  Object.freeze({ id: 'shop', place: 'town', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
-  Object.freeze({ id: 'market', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
+  Object.freeze({ id: 'market', place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */
   Object.freeze({ id: 'storage', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
   /* Tamsin's tally (2026-12-23-tally-tasks.sql): kill tasks counted by the server, paid in town. Her board on the
      Common opens it too (src/data/world/stations.js TAP_OPENS), and so does the HUD's tally. */
-  Object.freeze({ id: 'tally', label: 'Tamsin\'s tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),
+  Object.freeze({ id: 'tally', place: 'town', label: 'Tamsin\'s tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, object: 'ledger' }),
   /* What gold buys in town (Tyler 2026-11-04; the designer's gold sinks section): Hearth powders, a round at the Tavern, later the Town Works. X is its shortcut (every
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */
-  Object.freeze({ id: 'havora', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  Object.freeze({ id: 'havora', place: 'town', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  /* THE HEARTH PANEL, the company's Inner Flame (21-flame-temper-imbue-loot.md section 1.5; lane/cloud-company-flame): its Level, height, Rare
+     chance, Burn and the stoke rule. Shown only while the server sends the `flame` section (the inner_flame switch); the Hearth's stands
+     open it (src/data/world/stations.js), and while it is dark they open the bag, as before. No key: every letter is taken. */
+  Object.freeze({ id: 'hearth', place: 'town', label: 'Hearth', title: 'The Great Hearth', key: null, noShortcut: true, group: 'town', section: 'flame', orElse: 'inventory',
+    glyph: 'uiFlame', width: 400, object: 'ledger' }),
   /* The farm plots (P1 2026-10-22: no client door to farming). Per hero: each hero has its own plots on the server. */
   Object.freeze({ id: 'farm', label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
   /* Lane S2: stamina refills, blessings and the character's name, each priced by the server. */
@@ -111,7 +128,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* Combat training (the designer's "2026-11-13 Combat training spec"): one combat skill for gold by the hour at the yard, or free
      on the house dummy. Shown only while the server sends the `training` section; the yard's dummies open it, and while it is
      hidden the yard opens Hunts, as before. No letter: the yard and the icon open it. */
-  Object.freeze({ id: 'training', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
+  Object.freeze({ id: 'training', place: 'town', label: 'Training', title: 'Training Yard', key: null, noShortcut: true, group: 'town', section: 'training', orElse: 'hunts',
     glyph: 'uiSword', width: 420, object: 'ledger' }),
   /* The Burning Tower (Tyler 2026-11-14; the board's "2026-11-14 The Burning Tower"): the climb's start floors, this week's keys and the Hearth
      Chest, one window. Shown only while the server sends the `tower` section (the burning_tower switch); the Great Hearth's tap opens it
@@ -121,7 +138,7 @@ export const SHELL_WINDOWS = Object.freeze([
      (tower.css), so at 1440x900 the rules and the door both read whole above the bar; on a short World it rises as any window does */
   /* `menuTabs` (QA audit 2026-11-18 N2: the Hearth Chest was reached only through Burning Tower, then Chest): its own line in the Town menu,
      opening the window on its Chest tab */
-  Object.freeze({ id: 'tower', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', section: 'tower', orElse: 'inventory',
+  Object.freeze({ id: 'tower', place: 'town', label: 'Burning Tower', title: 'The Burning Tower', key: null, noShortcut: true, group: 'town', section: 'tower', orElse: 'inventory',
     glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })]) }),
   /* The setup builder (Tyler 2026-11-11): the setups column beside the HUD's own 2 x 10 slot grid, so it is as wide as Hunts. No icon of its
      own since the bar's groups (2026-11-16): the door beside the bar's setup name opens it (action-bar.js, drawn from this row: the
@@ -133,8 +150,8 @@ export const SHELL_WINDOWS = Object.freeze([
      character strip's "All characters", so it takes no launcher icon). */
   Object.freeze({ id: 'hunt-party', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
   Object.freeze({ id: 'characters', label: 'All characters', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
-  /* UI audit 2026-11-18 #2: the return is ONE card, docked where the summary docks (src/shell/windows/away.js opens it from the alert centre's away lines) */
-  Object.freeze({ id: 'away', label: 'While you were away', key: null, noShortcut: true, glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }),
+  /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
+  Object.freeze({ id: 'away', label: 'While you were away', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
   /* No `rise` on this card or the away card (v0.2.141 gate and QA pass 10: at 1440x900 each lay over the action bar): the result leads and the presses' foot is sticky, so the card reads
      from the top and its presses stay in view while it scrolls above the bar; on a short World (UI audit 2026-11-18 #1: 404 px of a 1,194 px
      card) it rises as any window does (window-fit.js, DOCK_ROOM_PX) */
@@ -151,13 +168,15 @@ export const SHELL_WINDOWS = Object.freeze([
      Character window's Faction tab offers it again). Shown only while the server sends the `factions` section (its switch). */
   Object.freeze({ id: 'faction-join', label: 'Choose a side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". It opens floating there (never docked) as the
-     shell mounts on desktop (`startsOpen`, lane/a-chat-opens: a new account found only the online count there) until the player closes
-     it, and the player resizes it (both kept in the residue). Enter on it open starts a line rather than closing it (`typing`).
+     shell mounts on desktop (`startsOpen`, lane/a-chat-opens: a new account found only the online count there) once the player has opened
+     it, until they close it, and the player resizes it (both kept in the residue). CHAT STARTS SMALL (02-architecture.md 8b.4, lane/ux-first-
+     screen-2: full size it covered a quarter of the town with "No messages yet"): `peek` is its small form, the HUD widget of its last two
+     lines (src/shell/widgets/chat-peek.js), which a new account starts with; a press on it opens the window. Enter on it open starts a line rather than closing it (`typing`).
      `besideCoach`: the coach's card stays up while it is open (played 2026-11-10: Chat is the window a new player leaves open, and with it open
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
   Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
-    startsOpen: 'chatOpen', typing: true, share: 0.281 }),
+    startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281 }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
   Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),

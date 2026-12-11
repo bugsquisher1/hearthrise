@@ -76,12 +76,15 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 /* (1050-setups-free-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
-  '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql'];
+  '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1155-retire-old-flame-regen.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
    hr_hearth_burn still stands as that file wrote it (the whole file would grant the retired refill back and refuse its own hygiene check). */
-const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'], '2027-04-19-key-under-lock.sql': ['hr_hearth_burn'] });
+/* And 1155-retire-old-flame-regen.sql (lane/cloud-company-flame): the newest hr_hearth_burn (no old Inner Flame Level asked, no XP paid),
+   re-applied last over the key-under-lock image, as a replay does; its hr_vitals_of and its self-check are not this arm's. */
+const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'], '2027-04-19-key-under-lock.sql': ['hr_hearth_burn'],
+  '1155-retire-old-flame-regen.sql': ['hr_hearth_burn'] });
 /* A LATER FILE RESTATED A BODY ONE OF THESE FILES PINS (2027-04-19-key-under-lock.sql: hr_hearth_burn over 2027-02-27-town-shows.sql's image;
    2027-05-05-hearth-moods.sql: hr_hearth_flame_of, the chest's window first).
    The pin refuses any other image, so the file's own body goes back first, as the chain held it when the file ran, and the later file is
@@ -146,7 +149,7 @@ export const MUTANTS = {
     db: [BURN, "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n    v_start := greatest(now(), coalesce((select max(f.ends_at) from public.hearth_flames f where f.map_id = v_map), now()));",
       "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n    v_start := greatest(now(), coalesce((select max(f.ends_at) from public.hearth_flames f where f.map_id = v_map), now()), coalesce((select max(s.ends_at) from public.town_shows s where s.map_id = v_map), now()));"] },
   burn_key_first: { arm: 'TS-NAMED', why: 'the Hearth\'s key is held over the charge, which deadlocks against a powder on the same account',
-    db: [BURN, "    -- THE BURN: the item and the XP, journalled, exactly once on this key\n", "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n"] },
+    db: [BURN, "    -- THE BURN: the item, journalled, exactly once on this key (1155 (a): no XP moves)\n", "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n"] },
   burn_race_charges: { arm: 'TS-NAMED', why: 'a burn that lost the queue race keeps the item and the XP',
     db: [BURN, "raise exception using errcode = 'HR942', message = 'hearth_busy'; end if;", "return jsonb_build_object('ok', false, 'error', 'hearth_busy', 'wait_s', 1); end if;"] },
   /* THE CLIMB */
@@ -264,7 +267,7 @@ async function buysOf(X, view, purse, hunt) {
 /* A stranger's read of the square, with `whose` standing in it. */
 async function strangerSees(db, whose, viewer) {
   await db.query("update public.hr_flags set enabled = true where key = 'town_presence'");
-  await as(db, whose, 'select public.hr_town_here(0, $1)', [THE_MAP]);
+  await as(db, whose, 'select public.hr_town_here(array[0], $1)', [THE_MAP]);
   await db.query('update public.town_bodies set look = null, look_at = null where user_id = $1', [whose]);
   const read = await as(db, viewer, 'select public.hr_town_view(0, $1, null, null, null, null, null)', [THE_MAP]);
   return { read, walker: (read && read.walkers || []).find((w) => w.id === whose) || null };

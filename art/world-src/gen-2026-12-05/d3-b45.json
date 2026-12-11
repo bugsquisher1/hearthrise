@@ -1,0 +1,68 @@
+{
+ "conc": 5,
+ "jobs": {
+  "east-idle": {
+   "path": "/animate-with-text-v3",
+   "out": "clips/idle/east",
+   "body": {
+    "first_frame": {
+     "$file": "d3-b45/east-a.png"
+    },
+    "action": "the slime sitting in place facing right, its base flat on the floor and never lifting, only breathing: the jelly slowly swells a little taller and settles back, the same colours throughout, the skull and bones stay wholly inside the jelly, nothing else appears in the frame",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "east-walk": {
+   "path": "/animate-with-text-v3",
+   "out": "clips/walk/east",
+   "body": {
+    "first_frame": {
+     "$file": "d3-b45/east-a.png"
+    },
+    "action": "the slime creeps to the right by squashing flat and stretching ahead, its base sliding along the floor, the same colours throughout, the skull and bones stay wholly inside the jelly, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "east-attack": {
+   "path": "/animate-with-text-v3",
+   "out": "clips/attack/east",
+   "body": {
+    "first_frame": {
+     "$file": "d3-b45/east-a.png"
+    },
+    "action": "the slime rears up tall, then slams its whole body forward to the right onto the floor, then pulls back into its shape, the same colours throughout, the skull and bones stay wholly inside the jelly, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "east-hit": {
+   "path": "/animate-with-text-v3",
+   "out": "clips/hit/east",
+   "body": {
+    "first_frame": {
+     "$file": "d3-b45/east-a.png"
+    },
+    "action": "the slime is struck from the right: it squashes and wobbles back by a pixel, then settles, the same colours throughout, the skull and bones stay wholly inside the jelly, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "east-death": {
+   "path": "/animate-with-text-v3",
+   "out": "clips/death/east",
+   "body": {
+    "first_frame": {
+     "$file": "d3-b45/east-a.png"
+    },
+    "last_frame": {
+     "$file": "d2-b45/dead.png"
+    },
+    "action": "the slime shudders, bursts and collapses flat into a puddle on the floor and lies still, the same colours throughout, nothing else appears in the frame",
+    "frame_count": 6,
+    "no_background": true
+   }
+  }
+ }
+}

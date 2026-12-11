@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-slake-b": {
+   "slots_n": 16,
+   "job": "410645a3-415e-4007-8976-778f00b44078",
+   "object": "72dd9bb6-a8cb-4a08-a143-440a16a64249",
+   "styles": [
+    "../../world/slake/mr_drowned_pikes.png",
+    "../../world/slake/mr_eel_trap.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "ids": [
+    "sl_eel_smokehouse_rack",
+    "sl_reed_bundles",
+    "sl_waterlogged_chest",
+    "sl_crayfish_pots",
+    "sl_drowned_banner"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1852,
+   "balance_after_submit": 1852,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-muster-a": {
+   "slots_n": 16,
+   "job": "41813489-4271-4acb-a235-48bf3396c1c8",
+   "object": "d22b10aa-4bd3-4537-bd3b-e4b93dca360f",
+   "styles": [
+    "../../world/muster/mu_cairn.png",
+    "../../world/muster/mu_crates.png",
+    "../../world/muster/mu_bier_unburned.png"
+   ],
+   "ids": [
+    "mu_grave_spade",
+    "mu_wreath_stones",
+    "mu_tent_collapsed",
+    "mu_campfire_kettle",
+    "mu_drum_fallen"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1852,
+   "balance_after_submit": 1852,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-muster-b": {
+   "slots_n": 16,
+   "job": "816122e1-697a-46a3-9aa9-a3c5b8037a61",
+   "object": "40d40b9c-e1b4-40bf-b7db-1f7e66ba44cc",
+   "styles": [
+    "../../world/muster/mu_cairn.png",
+    "../../world/muster/mu_crates.png",
+    "../../world/muster/mu_bier_unburned.png"
+   ],
+   "ids": [
+    "mu_pike_rack",
+    "mu_ration_sacks",
+    "mu_grave_marker_helm",
+    "mu_boots_row",
+    "mu_bedroll_pack"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1852,
+   "balance_after_submit": 1852,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-stead-a": {
+   "slots_n": 16,
+   "job": "d9a814e0-924a-4c36-8528-2d793709e4d3",
+   "object": "92007bf9-2965-4e60-ab61-ed03c96996d8",
+   "styles": [
+    "../../world/stead/wk_hen_coop.png",
+    "../../world/stead/wk_scarecrow.png",
+    "../../world/stead/wk_well_head.png"
+   ],
+   "ids": [
+    "wk_milk_churns",
+    "wk_beehives",
+    "wk_cabbage_cart",
+    "wk_wash_tub",
+    "wk_firewood_block"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1852,
+   "balance_after_submit": 1852,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 1807
+}

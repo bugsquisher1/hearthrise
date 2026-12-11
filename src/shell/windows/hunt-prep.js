@@ -37,6 +37,11 @@ import { t } from '../../render/player-text.js';
 import { setupsHtml, patchSetups, actSetups } from './hunt-prep/setups.js';
 import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft } from './hunt-prep/builder.js';
 import { holdAsks } from '../armed-ask.js';
+import { assignToBar, barKind } from '../bar-assign.js';
+import { runIntent } from '../intent-words.js';
+
+/* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
+const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
 
 const SCRATCH = new WeakMap();
 /* The window's state for one character: `pending` and `msg` (intent-words.js runIntent), `naming` the setup whose name
@@ -120,11 +125,17 @@ function patchCarry(root, ctx, cs, sc, hunting) {
   rows(list, carry || [], {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, '<li class="hw-line"><span class="hw-line-name"><b></b><small></small></span>'
+      + '<button type="button" class="hh-tool" data-hs-act="carry-bar" data-item="' + r.id + '" hidden>' + t('prep.put_on_bar') + '</button>'
       + '<button type="button" class="hh-tool" data-hs-act="carry" data-item="' + r.id + '"></button></li>'),
     patch: (li, r) => {
+      /* a food or drink no slot names is never used (the bar names ONE item a slot, bar-assign.js): said, and one press puts it on */
+      const idle = !r.named && !!barConsume(r.id);
       text(li.querySelector('b'), itemName(r.id));
-      text(li.querySelector('small'), t('prep.carry_line', { have: whole(r.have), inHunt: whole(r.inHunt) }) + (r.wait ? ', ' + r.wait : ''));
-      const b = li.querySelector('button');
+      text(li.querySelector('small'), t('prep.carry_line', { have: whole(r.have), inHunt: whole(r.inHunt) }) + (r.wait ? ', ' + r.wait : '') + (idle ? ', ' + t('prep.not_on_bar') : ''));
+      const onBar = li.querySelector('[data-hs-act="carry-bar"]');
+      prop(onBar, 'hidden', !idle);
+      prop(onBar, 'disabled', sc.pending);
+      const b = li.querySelector('[data-hs-act="carry"]');
       text(b, t('prep.carry_press', { n: whole(r.max) }));
       attr(b, 'aria-label', carryWords(r));
       prop(b, 'disabled', sc.pending);
@@ -143,6 +154,12 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
     const row = (carryRows(cs) || []).find((r) => r.id === el.getAttribute('data-item'));
     const at = el.getBoundingClientRect();
     if (row && !sc.pending) askCarry(ctx, body, sc, repaint, row, { x: at.left, y: at.bottom });
+    return true;
+  }
+  /* Put on the bar: ONE intent, the whole bar restated with it in front of the store's slot of its kind (bar-assign.js) */
+  if (action === 'carry-bar' && ev.type === 'click') {
+    const id = el.getAttribute('data-item');
+    if (!sc.pending && barConsume(id)) runIntent(sc, repaint, () => assignToBar(cs, id), t('prep.putting_on_bar'), null, cs);
     return true;
   }
   if (action === 'ready' && ev.type === 'click') { sc.readyOpen = !sc.readyOpen; repaint(); return true; }

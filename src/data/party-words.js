@@ -29,7 +29,8 @@ const RISK_KILLS = ' · Death risk';
    names him; a keyed hall is opened, a boss is called out. The other Risks fall back, so the server writes none. */
 const ROOM_WARN = Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' });
 
-/* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. Every one is
+/* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name; never a Leave or a change of ground, hunt-sessions.js
+   LEAVES_ALONE). An unknown name keeps the plain line. Every one is
    the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
    home, "Party ended · Bramwell left the hunt" read as the party breaking up; the party stands, back in town). */
 const CAME_HOME_BECAUSE = Object.freeze({
@@ -46,7 +47,6 @@ const CAME_HOME_BECAUSE = Object.freeze({
   outgrown: 'Party came home · {member} outgrew the ground',
   /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
   bag_full: 'Party came home · {member}’s bag is full',
-  changed: 'Party came home · {member} moved to another hunt',
   server: 'Party came home · {member}’s hunt stopped by the server',
 });
 

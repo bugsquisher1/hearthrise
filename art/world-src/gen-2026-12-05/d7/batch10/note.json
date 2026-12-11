@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-town-a": {
+   "slots_n": 16,
+   "job": "de2e00d3-66a7-469e-a39e-a662b3d615a9",
+   "object": "79018793-9da6-4844-b006-5f44c6b22bf9",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "ids": [
+    "tc_flower_tubs",
+    "tc_notice_board",
+    "tc_market_baskets",
+    "tc_street_lamp",
+    "tc_bench_stone"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1617,
+   "balance_after_submit": 1617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d7-town-b": {
+   "slots_n": 16,
+   "job": "681c9cdf-927a-40d9-82c7-5087551d5b4f",
+   "object": "c3cc625b-5cd4-4e12-9376-3eabcf218a5f",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "ids": [
+    "tc_firewood_cart",
+    "tc_well_bucket",
+    "tc_crate_stack_market",
+    "tc_flag_post",
+    "tc_cobbler_stall"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1617,
+   "balance_after_submit": 1617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d7-town-c": {
+   "slots_n": 16,
+   "job": "0c7a1930-ff6e-4766-a27a-5e454a5215be",
+   "object": "4f4c0594-fde1-4b0b-91e5-653989d8b6ec",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "ids": [
+    "tc_hearth_tinder_bin",
+    "tc_ember_bucket",
+    "tc_offering_bowls",
+    "tc_soot_broom",
+    "tc_warm_stones"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1617,
+   "balance_after_submit": 1617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d7-ford-c": {
+   "slots_n": 16,
+   "job": "8fbe7af3-8f17-494a-8d85-a3fa2e305aeb",
+   "object": "3d0c5244-7ed4-43a2-8462-91aec97a859a",
+   "styles": [
+    "../../world/ford/hf_toll_stone.png",
+    "../../world/ford/hf_ford_marker.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "ids": [
+    "hf_soldier_pack_clean",
+    "hf_oar_rack",
+    "hf_mud_boots",
+    "hf_eel_bucket",
+    "hf_patched_coracle"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1617,
+   "balance_after_submit": 1617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1542
+}

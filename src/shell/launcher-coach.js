@@ -33,6 +33,8 @@ import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
+import { pathShows } from '../session/path-sections.js';
+import { restsNow, readMs } from './coach-rest.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -73,27 +75,8 @@ export function coachCovered(wm) {
   return open.some((id) => !beside.has(id));
 }
 
-/* THE COACH STANDS ASIDE IN A HUNT (the panel 2026-10-31: What next, Plant your land and the rest sat over the hero for a
-   whole hunt): a card open under the hunt bar folds to its title once it has had its reading time, twice over and at least
-   COACH_HUNT_OPEN_MS. The player's own press on the tab opens it for good (residue seen = this card, not min). Its ring stays.
-   Display scratch per character: gates, spends and stores nothing. */
-export const COACH_HUNT_OPEN_MS = 20000;
-const OPEN_SINCE = new WeakMap();
-export function restsNow(ctx, card) {
-  /* A card whose title says nothing alone keeps its words (newcomer panel 2026-11-01: "Cash in", "Your first Level"). */
-  if (card.holdOpen) return false;
-  const cs = ctx.character;
-  const now = typeof ctx.now === 'function' ? ctx.now() : null;
-  if (now === null) return false;
-  const r = cs.record && cs.record.residue ? cs.record.residue.coach : null;
-  if (r && r.seen === card.id && r.min !== true) return false;
-  /* BACK FROM AN ABSENCE the away line speaks first (away-recap.js): no card opens over the hunt the player came back to */
-  const h = huntOf(cs);
-  if (r && r.back && h && h.sessionId === r.back) return true;
-  const s = OPEN_SINCE.get(cs);
-  if (!s || s.id !== card.id) { OPEN_SINCE.set(cs, { id: card.id, since: now }); return false; }
-  return now - s.since >= Math.max(COACH_HUNT_OPEN_MS, 2 * readMs(card));
-}
+/* THE COACH STANDS ASIDE IN A HUNT, and how long a card is read: coach-rest.js (re-exported here, one door for the coach) */
+export { restsNow, readMs, COACH_HUNT_OPEN_MS } from './coach-rest.js';
 
 /* ── LONG ENOUGH TO READ (designer playtest 2026-10-24: "Your hero fights alone" and "That's a level" were never on
    screen; the first kill lands 3 s in) ── A card the SERVER finishes on its own (AUTO_KINDS: the first kill, a level)
@@ -109,11 +92,6 @@ const auto = (r) => !!r && !!r.done && AUTO_KINDS.includes(r.done.kind);
    the control it named has nothing left to do. A frozen copy per card, so the box sees the same card each paint. */
 const SPENT = new Map();
 const spent = (c) => { if (!SPENT.has(c.id) || SPENT.get(c.id).src !== c) SPENT.set(c.id, { src: c, card: Object.freeze({ ...c, spent: true }) }); return SPENT.get(c.id).card; };
-/** How long a card stays up before a later one replaces it: about 4 words a second, 4 to 9 s. */
-export function readMs(card) {
-  const words = String(card.title + ' ' + card.text).split(/\s+/).filter(Boolean).length;
-  return Math.max(4000, Math.min(9000, 1500 + words * 250));
-}
 
 /* ── THE SHELL'S FACTS (the lane 1 / lane 2 interface, src/session/tutorial-sections.js header) ──
    What only the shell knows, computed with the SAME function its control uses, so a card and its button never
@@ -147,7 +125,7 @@ export function coachFactsOf(cs, account) {
       const lv = levelOf(c);
       by.set(c.slot, { slot: c.slot, level: lv ? lv.level : (by.get(c.slot) || {}).level ?? null, name: nameOf(c) || (by.get(c.slot) || {}).name || null,
         /* `joins`: the own hero it is planned to join once both are free (the server's `company` section), a seat already promised */
-        open: true, hunting: huntOpenOf(c), joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null });
+        open: true, hunting: huntOpenOf(c), huntId: huntOpenOf(c) ? (huntOf(c) || {}).huntId || null : null, joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null });
     }
     roster = Array.from(by.values()).sort((a, b) => a.slot - b.slot);
   }
@@ -166,6 +144,8 @@ export function coachFactsOf(cs, account) {
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
     /* the ground the Hunts window recommends this hero or its party, or null */
     advised: advisedHunt(cs),
+    /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
+    shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
   if (cs.record) FACTS.set(cs, { record: cs.record, account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
   return sh;
@@ -205,14 +185,18 @@ export function markCoachHid(cs, card) {
 }
 
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
-   kept quiet for the visit (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, or on the next visit. */
-const quietOn = (cs, card) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
-/** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit. True when written. */
+   kept quiet (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, the Level moves, or on the next visit. */
+/* A NEW LEVEL IS A CHANGE (the designer's 2026-12-10 re-read: a Got it on Depth kept "Your recruits are ready" quiet for a whole Thicket hunt, Level 5 to
+   10 in 2 h 45 min, one visit): the quiet is this visit's at the server's Level, so a hunting day that climbs shows the card at the next Level */
+const quietKey = (cs) => { const lv = levelOf(cs); return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64); };
+/* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
+const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
+/** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit at this Level. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
   const next = pointerCardOf(cs, coachFactsOf(cs, account || null)), r = Object.assign({}, (cs.record.residue && cs.record.residue.coach) || {});
   delete r.quiet; delete r.quietIn;
-  return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: visitOf(cs) }) : r);
+  return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r);
 }
 
 /* A card a read finishes (read on sight, or its Got it): the player may close it, which records the read. A card that
@@ -509,6 +493,10 @@ export function ringPlan(card, at) {
     case 'hunt_picker': {
       /* the ground the card enters, or the one its words name (ring.hunt: the first Risk pick); a card naming none rings nothing in the window */
       const hunt = (card.done && card.done.hunt) || g.hunt || null;
+      /* a card whose press is on the ground's page and is not Enter (Hunt together's Bring all): that press first, else the ground's line */
+      if (card.hooksFirst) {
+        return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);
+      }
       if (!hunt) return [];
       /* as every hunt card, Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone
          showing ANOTHER ground's page, the way back to the list (a card's tier press, ring.tier, left with the tiers: lane/retire-tier-chain) */
@@ -536,7 +524,9 @@ export function ringPlan(card, at) {
       /* a finished job: its Collect (job_due) */
       if (g.collect === true) return [inWin('skills-trade', '[data-hs-act="tjob-collect"]:not([disabled])')];
       return typeof g.job !== 'string' ? [] : [inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"] [data-hs-act="work-go"]:not([disabled])'),
-        inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"]'), inWin('skills-trade', '.hw-tab[data-tab="jobs"][aria-selected="false"]')];
+        inWin('skills-trade', '.hw-jobs-line[data-id="' + g.job + '"]:not(.is-picked)'),
+        /* the Jobs board (work-jobs.js): the job's category while another shows, then its line in the list */
+        inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + g.job + '"]'), inWin('skills-trade', '.hw-tab[data-tab="jobs"][aria-selected="false"]')];
     case 'tally':
       /* Her window asks for the weight that suits on a first visit (tally.js suggestedWeight), so Take is rung while it can fire; off (the server has not said the role), the picker,
          or the Change press over her board that opens it while it is folded (the picker sits behind Change since the 11-11 ledger) */

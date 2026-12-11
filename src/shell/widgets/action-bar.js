@@ -43,7 +43,7 @@ import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWi
 import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
 import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
-import { resetConfigureView } from '../windows/configure-action.js';
+import { resetConfigureView } from '../windows/configure-action-door.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { DRAG_TYPE } from '../windows/inventory/actions.js';
 import { refusalWords } from '../intent-words.js';
@@ -260,10 +260,14 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const now = ctx.now();
   /* Read once for the whole bar; each slot's reason comes from these (slot-waits.js). */
   const facts = factsNow(cs);
+  /* A CALM BAR (Tyler's bar ruling, lane/ux-reveal): empty slots are quiet, and only the NEXT empty one (the first in priority order)
+     shows a soft '+'. Every empty slot still shows its '+' under the pointer or the focus (hunt.css .hb-slot.is-next). */
+  const next = slots.findIndex((x) => !x || x.empty);
   for (const li of el.querySelectorAll('.hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));
     const sl = slots[i] || { empty: true };
     patchSlot(li, sl, wires[i], ctx, facts.bag, facts.used, conflicts.get(i), slotWhy(sl, facts));
+    cls(li, 'is-next', i === next);
     patchCooldown(li, sl, casts, now);
   }
   const set = s && s.presets.find((p) => p.preset === s.preset);

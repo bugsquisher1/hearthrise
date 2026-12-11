@@ -168,6 +168,19 @@ function rowHtml(ctx, r) {
     + '<span class="ca-namebox"><span class="ca-name"></span><span class="ca-need"><span class="ca-lock" aria-hidden="true">' + glyphSvg(ctx.glyphs, 'uiLock') + '</span><span class="ca-need-t"></span></span></span>'
     + cells + '</button>';
 }
+/* A run's head row: its name over the name column, each column's label over its cells (data-c, so a rule that hides a column hides it). */
+function headHtml(run) {
+  return '<div class="ca-head" aria-hidden="true"><span></span><span class="ca-name' + (run.label ? ' ca-run-label' : '') + '">' + esc(run.head) + '</span>'
+    + run.cols.map((c, i) => '<span class="ca-c' + (i === 2 ? ' ca-sort' : '') + '" data-c="' + i + '">' + esc(c) + '</span>').join('') + '</div>';
+}
+/** The pinned pick's markup. A pick from any run but the first carries its own run's head, so a drink's 72 reads under Mana, never under
+    the first run's Heals (blind QA 2026-12-11). Exported for tests/configure-action-pin.mjs. */
+export function pinHtml(ctx, table, picked, row = rowHtml) {
+  if (!picked) return '';
+  const run = table.runs.find((x) => x.kind === picked.kind);
+  const head = run && table.runs[0] && table.runs[0].kind !== picked.kind ? '<div class="ca-run" data-run="' + esc(run.kind) + '">' + headHtml(run) + '</div>' : '';
+  return head + row(ctx, picked).replace('data-x="pick"', 'data-x="find"');
+}
 function patchRow(el, r, picked, off) {
   text(el.querySelector('.ca-name'), r.name);
   cellsOf(r).forEach((v, i) => text(el.querySelector('[data-c="' + i + '"]'), String(v)));
@@ -260,8 +273,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
        sheet's list showed its heads and no row); the section keeps it for a reader (aria-label). */
     build: (run) => element(ctx.doc, '<section class="ca-run" data-run="' + esc(run.kind) + '"' + (run.label ? ' aria-label="' + esc(run.label) + '"' : '') + '>'
       /* Each head cell carries its column's data-c, so a rule that hides a column hides its head with it. */
-      + '<div class="ca-head" aria-hidden="true"><span></span><span class="ca-name' + (run.label ? ' ca-run-label' : '') + '">' + esc(run.head) + '</span>'
-      + run.cols.map((c, i) => '<span class="ca-c' + (i === 2 ? ' ca-sort' : '') + '" data-c="' + i + '">' + esc(c) + '</span>').join('') + '</div>'
+      + headHtml(run)
       + '<div class="ca-list"></div></section>'),
     patch: (sec, run) => rows(sec.querySelector('.ca-list'), run.rows, {
       key: (r) => keyOf(r.action),
@@ -271,8 +283,8 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   });
   const pin = root.querySelector('.ca-pinned');
   const pinKey = picked ? keyOf(picked.action) : '';
-  if (pin.getAttribute('data-for') !== pinKey) { pin.innerHTML = picked ? rowHtml(ctx, picked).replace('data-x="pick"', 'data-x="find"') : ''; attr(pin, 'data-for', pinKey); }
-  if (picked) patchRow(pin.firstElementChild, picked, true, off);
+  if (pin.getAttribute('data-for') !== pinKey) { pin.innerHTML = pinHtml(ctx, table, picked); attr(pin, 'data-for', pinKey); }
+  if (picked) patchRow(pin.querySelector('.ca-row'), picked, true, off);
   cls(pin, 'is-on', !!picked);
   text(root.querySelector('.ca-empty'), table.empty || '');
   /* THE DETAIL: the hovered row against the pick, else the pick */
@@ -299,8 +311,10 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   /* The spell card's requirement, the level it unlocks at (an area ability's `unlock`), and an alone spell's callout beside it
      (Tyler 2026-11-09: "Make that callout clear to the player"). */
   text(root.querySelector('.ca-req'), f && f.requires ? [f.requires, f.unlock, f.alone].filter(Boolean).join(' · ') : '');
-  /* A rune spell's supply (configure-runes.js): the carried runes it may spend, then the rune shop or leaving the hunt. */
-  patchRunes(root, d, { doc: ctx.doc, bag, store: set.store, skills: facts.skills, off });
+  /* A rune spell's supply (configure-runes.js): the carried runes it may spend, then the rune shop or leaving the hunt. It is the
+     PICK's supply, so it shows only while the pane shows the pick: a hovered bolt under a Water spell's slot read "No Water runes". */
+  const showsPick = !!shown && keyOf(shown.action) === keyOf(d.action);
+  patchRunes(root, showsPick ? d : { action: {} }, { doc: ctx.doc, bag, store: set.store, skills: facts.skills, off });
   /* THE FOOT */
   const msg = root.querySelector('.ca-msg');
   text(msg, s.msg);

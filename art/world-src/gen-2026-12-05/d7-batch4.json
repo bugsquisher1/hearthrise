@@ -1,0 +1,67 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, the yard and halls of a small grey stone castle held by soldiers, high top-down view, single color black outline, light from the upper left, no painted shadow, muted grey stone, iron and dark red colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-hold-a": {
+   "slots": 16,
+   "styles": [
+    "../../world/pyre/pf_iron_brazier_cold.png",
+    "../../world/pyre/pf_water_buckets.png",
+    "../../world/pyre/pf_torch_stand.png"
+   ],
+   "items": {
+    "kh_armor_stand": "an iron cuirass and helm on a wooden armor stand",
+    "kh_whetstone_wheel": "a soldier's grinding whetstone wheel on a wooden frame",
+    "kh_arrow_bundles": "two bundles of arrows tied with cord leaning on a barrel",
+    "kh_water_trough": "a long stone water trough half full",
+    "kh_kit_chest": "an open soldier footlocker chest with a folded tunic and a dagger inside"
+   }
+  },
+  "d7-hold-b": {
+   "slots": 16,
+   "styles": [
+    "../../world/pyre/pf_iron_brazier_cold.png",
+    "../../world/pyre/pf_water_buckets.png",
+    "../../world/pyre/pf_torch_stand.png"
+   ],
+   "items": {
+    "kh_guard_stool_dice": "a wooden stool with dice and a tin mug, a guard's game left unfinished",
+    "kh_stocks": "wooden punishment stocks with three holes",
+    "kh_hay_bales": "two stacked hay bales with a pitchfork",
+    "kh_cannonball_stack": "a small pyramid of round stone shot",
+    "kh_shield_wall_rack": "three round painted shields stacked against each other"
+   }
+  },
+  "d7-sewer-d": {
+   "slots": 16,
+   "styles": [
+    "../../world/sewer/barrels.png",
+    "../../world/sewer/rat_nest.png",
+    "../../world/sewer/drowned_lantern.png"
+   ],
+   "items": {
+    "sw_drowned_cart_wheel": "a broken cart wheel half sunk in black mud",
+    "sw_bone_pile_rats": "a small pile of bones with two rat skulls",
+    "sw_cloak_snagged": "a torn grey cloak snagged on a rusty nail",
+    "sw_candle_shrine": "a tiny shrine of three melted candles on a brick ledge",
+    "sw_coin_purse": "a rotten leather coin purse with a few copper coins spilled"
+   },
+   "description": "a single small map prop for a top-down pixel art game ground, an old brick sewer under a mill town, wet stone and dark water, high top-down view, single color black outline, light from the upper left, no painted shadow, muted damp brick, moss and rust colours, transparent background, nothing else appears in the frame"
+  },
+  "d7-warren-c": {
+   "slots": 16,
+   "styles": [
+    "../../world/warren/cw_mine_cart.png",
+    "../../world/warren/cw_tool_rack.png",
+    "../../world/warren/cw_copper_pots.png"
+   ],
+   "items": {
+    "cw_rope_coil": "a coil of rope with an iron grapple hook",
+    "cw_powder_keg": "a small black powder keg with a fuse and a goblin skull mark",
+    "cw_crate_stolen": "a smashed human crate with copper pots and rags spilling out",
+    "cw_bucket_chain": "a wooden bucket on an iron chain",
+    "cw_drying_hides": "a goblin rack of stretched rat hides drying"
+   },
+   "description": "a single small map prop for a top-down pixel art game ground, a goblin copper mine in a dark cave, rough brown rock, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, copper and rust colours, transparent background, nothing else appears in the frame"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "lane": "batch 5 A (0 gens): the drakehide set onto the green hide ramp and the wolfram armour onto the gray metal ramp by d5-remap.mjs (luminance rank kept, hue replaced, outline kept), from the d4-icons picks",
+ "read": "PASS: drakehide reads as green scaled hide with its old shading; wolfram matches the wolfram sword and shield gray; the wolfram belt is now a dark gray metal-plated belt",
+ "ramps": {
+  "green": [
+   "#16241a",
+   "#2c4a2c",
+   "#3d6234",
+   "#557a3e",
+   "#73944c",
+   "#7ccf4a"
+  ],
+  "gray": [
+   "#17141a",
+   "#2f2723",
+   "#3a3a3e",
+   "#4f4e52",
+   "#6a6865",
+   "#8a867d",
+   "#aaa49a"
+  ]
+ }
+}

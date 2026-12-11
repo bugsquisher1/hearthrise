@@ -1,0 +1,565 @@
+{
+ "calls": {
+  "bone_wall-hit-north-r7": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c75a5b23-595b-4749-91f8-84c80f5ad833"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 37
+  },
+  "bone_wall-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "668ca6eb-4f9e-4127-a52e-d48424dcf9b1"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 32
+  },
+  "bone_wall-hit-north-r4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "61b637f0-e5ad-4f25-8a4a-8fd2f741fa17"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 32
+  },
+  "outfit_sorcerer-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "63ed849c-247f-43e7-a39f-7838f2c4ef85"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 24
+  },
+  "outfit_sorcerer-attack-south-west-r4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0ca5936c-7759-4458-bd02-e54f2b21b0cc"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 28
+  },
+  "outfit_sorcerer-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e06e3248-21fd-4282-b0f0-2c5347bbb96a"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 30
+  },
+  "outfit_sorcerer-attack-south-west-r5": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3d049146-549c-4038-a42b-721cdf9865aa"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 35
+  },
+  "bone_wall-hit-north-r5": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1ae27ad1-a3b8-492c-a738-e4c4f4485465"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 32
+  },
+  "outfit_sorcerer-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2f9e5e53-3b54-46c6-baf1-865b7bbeb6fa"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 36
+  },
+  "bone_wall-hit-north-r6": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "de15e852-774f-4eb8-87c2-ff3697bc1e45"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 37
+  },
+  "bone_wall-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b4428f85-fef9-4a06-a0f2-46e639879551"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 37
+  },
+  "bone_wall-hit-north-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6d03513d-07eb-4179-8408-5601baab4e8b"
+    ]
+   ],
+   "balance_before": 40,
+   "balance_after_submit": 40,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 30
+  },
+  "outfit_sorcerer-attack-south-west-r7": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "81505abd-baee-476c-b798-11304560a51a"
+    ]
+   ],
+   "balance_before": 37,
+   "balance_after_submit": 37,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 27
+  },
+  "outfit_sorcerer-attack-south-west-r6": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9f3c7e65-c81c-4df8-a015-e67c14fd7322"
+    ]
+   ],
+   "balance_before": 37,
+   "balance_after_submit": 37,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 23
+  },
+  "outfit_berserker-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "bc2bbfa3-91a9-4b54-b205-a9d4dbe3eebf"
+    ]
+   ],
+   "balance_before": 37,
+   "balance_after_submit": 37,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 27
+  },
+  "outfit_berserker-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "35ebf605-3c60-4447-be59-07a1c46caf1d"
+    ]
+   ],
+   "balance_before": 36,
+   "balance_after_submit": 36,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 24
+  },
+  "outfit_berserker-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b03f6169-5ba3-4767-9baf-66cefd26d36e"
+    ]
+   ],
+   "balance_before": 35,
+   "balance_after_submit": 35,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 19
+  },
+  "outfit_berserker-attack-north-east-r4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c0d13e90-b7e1-4035-8417-a04a6c2fb623"
+    ]
+   ],
+   "balance_before": 32,
+   "balance_after_submit": 32,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 24
+  },
+  "outfit_berserker-attack-north-east-r5": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3c84ccf3-b55b-476e-8e95-6668bc4020bf"
+    ]
+   ],
+   "balance_before": 32,
+   "balance_after_submit": 32,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 20
+  },
+  "outfit_berserker-attack-north-east-r6": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "be932a56-29ee-478d-b98f-df5f3bdd8d2d"
+    ]
+   ],
+   "balance_before": 32,
+   "balance_after_submit": 32,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 12
+  },
+  "outfit_berserker-attack-north-east-r7": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e30abe3a-0938-4686-9a70-267a2470b64d"
+    ]
+   ],
+   "balance_before": 30,
+   "balance_after_submit": 30,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 22
+  },
+  "outfit_berserker-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a6ac0437-d317-4578-a871-a6ddc2b5d6e7"
+    ]
+   ],
+   "balance_before": 30,
+   "balance_after_submit": 30,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 21
+  },
+  "outfit_berserker-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6d29a7b3-e959-4305-bf6a-ea211352e294"
+    ]
+   ],
+   "balance_before": 28,
+   "balance_after_submit": 28,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 16
+  },
+  "outfit_berserker-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e759f3bf-1007-4cd3-976a-5f42934d306a"
+    ]
+   ],
+   "balance_before": 27,
+   "balance_after_submit": 27,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 16
+  },
+  "outfit_berserker-attack-south-west-r4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8d8ff60e-4ec4-40b6-9170-8902c5a4360c"
+    ]
+   ],
+   "balance_before": 27,
+   "balance_after_submit": 27,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 16
+  },
+  "outfit_berserker-attack-south-west-r5": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "681ad61a-905e-4ce2-8aa7-aea429c7ba15"
+    ]
+   ],
+   "balance_before": 24,
+   "balance_after_submit": 24,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 14
+  },
+  "outfit_berserker-attack-south-west-r6": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3738cd52-6040-4fdc-9755-056fcb1f2e26"
+    ]
+   ],
+   "balance_before": 24,
+   "balance_after_submit": 24,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8
+  },
+  "outfit_berserker-attack-south-west-r7": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3537729a-16f6-4a33-8b3e-343146095da7"
+    ]
+   ],
+   "balance_before": 24,
+   "balance_after_submit": 24,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 14
+  },
+  "outfit_dawnward-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "773ab72e-42fd-43bf-bd58-33732a018407"
+    ]
+   ],
+   "balance_before": 23,
+   "balance_after_submit": 23,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 12
+  },
+  "outfit_dawnward-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a97b5f5b-1e90-443b-8bb4-4423e465dc4c"
+    ]
+   ],
+   "balance_before": 22,
+   "balance_after_submit": 22,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 10
+  },
+  "outfit_dawnward-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9547b40b-dfa3-4966-b286-a39ab825e525"
+    ]
+   ],
+   "balance_before": 21,
+   "balance_after_submit": 21,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 10
+  },
+  "outfit_dawnward-attack-south-east-r4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e5d2e467-8887-4af8-960f-449222faa1c9"
+    ]
+   ],
+   "balance_before": 20,
+   "balance_after_submit": 20,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8
+  },
+  "outfit_dawnward-attack-south-east-r5": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e2fb9be4-7924-481b-a42d-8bb505a3b1b3"
+    ]
+   ],
+   "balance_before": 19,
+   "balance_after_submit": 19,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7
+  },
+  "outfit_dawnward-attack-south-east-r6": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c37fef9b-3113-401a-9b3a-28b13ffb42b5"
+    ]
+   ],
+   "balance_before": 16,
+   "balance_after_submit": 16,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5
+  },
+  "outfit_dawnward-attack-south-east-r7": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8fae242f-8da2-4c56-b05f-efa27e7c4853"
+    ]
+   ],
+   "balance_before": 16,
+   "balance_after_submit": 16,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6
+  }
+ },
+ "balance_after_all": 5
+}

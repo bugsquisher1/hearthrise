@@ -1,0 +1,197 @@
+{
+ "calls": {
+  "wagonmaster-death-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "24196e8a-9089-48d4-806c-a60f063792a0"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 675
+  },
+  "barrow_knight-death-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6108be0d-5857-4658-9134-ac44fc45c601"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 671
+  },
+  "barrow_knight-death-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a43bf249-d514-41e8-9b64-6b9e22e309ac"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 674
+  },
+  "yoke_ox-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "332155e5-9b2c-4943-832f-77f58d7a66d9"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 679
+  },
+  "wagonmaster-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "79b89bb9-e4f0-4434-aabf-431e4d870ded"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 674
+  },
+  "wagonmaster-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4d045f7a-a0b9-4def-b47f-d5cf227fd81c"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 670
+  },
+  "yoke_ox-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4df118b3-f53c-477e-9d1e-278a6d09d76b"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 679
+  },
+  "wagonmaster-hit-south-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9125eb4e-0797-4848-8258-c1a6a2c751f9"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 672
+  },
+  "troll_picker-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1f68a380-0576-4e8b-9d3c-369cbf6d0b82"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 673
+  },
+  "wagonmaster-hit-south-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1abaa47a-b143-478b-b7af-2824a618b1cd"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 679
+  },
+  "wagonmaster-death-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ce6f8239-296f-44ae-8895-cb0ed832acb2"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 674
+  },
+  "troll_picker-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "665f0fe8-ced5-41eb-b762-08584f4eeb88"
+    ]
+   ],
+   "balance_before": 682,
+   "balance_after_submit": 682,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 674
+  }
+ },
+ "balance_after_all": 670
+}

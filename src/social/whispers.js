@@ -46,27 +46,39 @@ export class WhisperStore {
     this._listeners = new Set();
     this._screen = { tab: null, open: false, at: 0 };
     this._leave = null;
-    this._me = null;
+    this._me = null; this._loaded = null;   // the login whose inbox this hears (listen); the login whose history was read (load)
     this._busy = false; this._again = false; this._dead = false;
   }
 
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
   _changed() { for (const fn of Array.from(this._listeners)) { try { fn(); } catch (e) { console.error('[whispers] a listener failed', e); } } }
 
-  /** Read the recent whispers and start hearing new ones (once per sign-in). */
-  async load() {
+  /** Start hearing new whispers (the inbox topic), once per sign-in; `gate` (social-session.js JoinGate) says whether a join needs its
+      catch-up read (a join before the page's start read left does not: that read is the history). */
+  listen(gate) {
     const me = this._account.userId;
-    if (!me || this._me === me) return false;
+    if (!me || this._me === me) return;
     this._me = me;
-    if (this._rt) this._leave = this._rt.whispers(me, (row) => { if (this._take(row, true)) this._changed(); }, () => this._catchUp());
-    return this._read(true);
+    const caught = () => this._catchUp();
+    if (this._rt) this._leave = this._rt.whispers(me, (row) => { if (this._take(row, true)) this._changed(); }, gate ? gate.wrap(caught) : caught);
+  }
+
+  /** Read the recent whispers and start hearing new ones (once per sign-in). `snap`: the page's start read carried the read (hr_boot
+      `social.whispers`, 1183-boot-one-read.sql), taken as this one. */
+  async load(snap, gate) {
+    const me = this._account.userId;
+    if (!me || this._loaded === me) return false;
+    this._loaded = me;
+    this.listen(gate);
+    return this._read(true, false, snap);
   }
 
   /* The recent whispers, ADDED to what is held (a line already held is skipped by id). `told`: tell the
      listeners even when nothing was added (the sign-in read). `live`: the lines are news the socket missed
-     (a catch-up after a join), so one to this account opens its conversation as a pushed one does. */
-  async _read(told, live) {
-    const ans = await this._account.server.rpc('hr_whispers_recent', {});
+     (a catch-up after a join), so one to this account opens its conversation as a pushed one does. `snap`: that read's answer, already
+     here (the start read's); one that is not the server's word is read again. */
+  async _read(told, live, snap) {
+    const ans = snap && snap.ok === true ? { ok: true, body: snap } : await this._account.server.rpc('hr_whispers_recent', {});
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) return false;
     let any = false;

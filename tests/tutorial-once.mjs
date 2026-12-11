@@ -19,9 +19,9 @@
 //         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
 //   TO-10 a party's first Sewer hunt teaches its lessons in order on the hunt's own clock, naming the party's real heroes from the server's
 //         seats; a lone hero, and a hero on its own Target, are not taught what is untrue for them (Tyler 2026-12-06, lane/teach-first-hunt)
-//   TO-11 a Got it keeps the card it raises quiet until something changes, and a new Level is a change: a lone hero's Got it on Depth in the
-//         Thicket shows the recruits card at the next Level of the same hunt; home from the Cellar's end a town card leads, never the recruits
-//         card (the designer's 2026-12-10 re-read)
+//   TO-11 a lone hero's hunt in the Thicket opens on the recruits card, ahead of Depth; a Got it keeps the card it raises quiet until something
+//         changes, and a new Level is a change (Depth shows at the next Level of the same hunt); home from the Cellar's end a town card leads,
+//         never the recruits card (the designer's 2026-12-10 re-read)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -215,8 +215,9 @@ export async function rules(base) {
   }
   /* TO-11 (the designer's 2026-12-10 re-read: a lone hero pressed Got it on Depth and never met "Your recruits are ready" in 2 h 45 min of the
      Thicket, Level 5 to 10 in one visit; home from the Cellar's Level 5 end, Go on alone skipped every town card): one hero, the recruit press
-     ready, through the press itself (actCoach). A Got it keeps the card it would raise quiet (12-targets 24.7) until something changes, and a new
-     Level is a change: the recruits card shows at Level 6 of the same hunt. In town it never stands over the town cards (the end card offered it) */
+     ready, through the press itself (actCoach). In the hunt the recruits card leads the hunt's tips (Depth was ahead of it, then food, drink and
+     the stance). A Got it keeps the card it would raise quiet (12-targets 24.7) until something changes, and a new Level is a change: Depth shows at
+     Level 6 of the same hunt. In town the recruits card never stands over the town cards (the end card offered it) */
   {
     const recruitsReady = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
     const solo = (hunting) => {
@@ -236,16 +237,16 @@ export async function rules(base) {
       now: () => t, wm: { openIds: () => [], isOpen: () => false } });
     const cs = solo(true);
     const first = L.heldCard(ctxAt(cs, 1000));
-    if (!first || first.id !== 'depth') fails.push('TO-11 CONTROL: the Thicket at Level 5 opens on ' + JSON.stringify(first && first.id) + ', want Depth');
+    if (!first || first.id !== 'more_heroes') fails.push('TO-11 the Thicket at Level 5 opens on ' + JSON.stringify(first && first.id) + ', want Your recruits are ready ahead of Depth');
     else {
       L.actCoach(ctxAt(cs, 2000), {}, 'coach-got', { type: 'click', target: null });
       const raised = L.heldCard(ctxAt(cs, 3000));
-      if (raised) fails.push('TO-11 Got it on Depth raised ' + raised.id + ' at once (24.7: the card it raises waits for a change)');
+      if (raised) fails.push('TO-11 Got it on the recruits card raised ' + raised.id + ' at once (24.7: the card it raises waits for a change)');
       /* the server's Level moves inside the same hunt */
       cs.record = { data: Object.assign({}, cs.record.data, { level: levelBlock(charXpForLevel(6)), state: Object.assign({}, cs.record.data.state, { level_xp: charXpForLevel(6) }) }),
         residue: cs.record.residue };
       const at6 = L.heldCard(ctxAt(cs, 4000));
-      if (!at6 || at6.id !== 'more_heroes') fails.push('TO-11 at Level 6 of the same Thicket hunt the coach shows ' + JSON.stringify(at6 && at6.id) + ', want Your recruits are ready');
+      if (!at6 || at6.id !== 'depth') fails.push('TO-11 at Level 6 of the same Thicket hunt the coach shows ' + JSON.stringify(at6 && at6.id) + ', want Depth, kept quiet at Level 5');
     }
     /* home from the outgrown Cellar at Level 5: a town card leads (Go on alone closes into town for it), never the recruits card */
     const town = L.heldCard(ctxAt(solo(false), 1000));

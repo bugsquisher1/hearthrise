@@ -20,7 +20,7 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
 // mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
@@ -161,8 +161,9 @@
 //   PH-43 EVERY PLACEHOLDER FITS (667x375, 844x390, 1024x768, touch; the hero step at 667x375; QA pass 14): in Chat, Clan, Friends, Settings,
 //         Storage, the Book, the bag and the hero's name, the words a box shows before it is typed in fit it whole
 //   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: the bought hours stood over every job): with work left the first
-//         job's Start is whole in the sheet with no scroll; with the day spent the block's Buy is, above the first job; while a job runs a
-//         press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it)
+//         job's Start is whole in the sheet with no scroll, and the Jobs list shows a whole job under its card (QA phone pass 2026-12-11: the
+//         day line and the why each took a row, and the list kept 20 px at 667x375 and 35 at 844x390); with the day spent the block's Buy is,
+//         above the first job; while a job runs a press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it)
 //   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear
 //         the hunt's rules refuse (a bow for the worn sword, 1175-hunt-equip.sql) says why ("Only another sword while hunting") whole in the
 //         sheet, on the picked line pinned to its foot
@@ -2097,13 +2098,19 @@ async function workFirstPress(page, tag, spent, fails) {
   const m = await page.evaluate((w) => {
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
     const list = document.querySelector(w + ' .hw-trade-list');
+    /* the Jobs list's lines whole in its own view, the window's and the screen's, unscrolled (QA phone pass 2026-12-11: 20 px of list) */
+    const rows = document.querySelector(w + ' .hw-jobs-rows'), rr = rows ? rows.getBoundingClientRect() : null;
+    const foot = rr ? Math.min(rr.top + rows.clientTop + rows.clientHeight, document.querySelector(w).getBoundingClientRect().bottom, innerHeight) : 0;
+    const lines = rows ? Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length : 0;
     return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-work-go')),
       buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent,
-      win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')) };
+      win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')),
+      rows: box(rows), rowsScroll: rows ? rows.scrollTop : null, lines, line: box(rows && rows.querySelector('.hw-jobs-line')) };
   }, W);
   const whole = (b) => !!b && b.top >= m.list.top - 0.5 && b.bottom <= Math.min(m.H, m.list.bottom) + 0.5;
   if (m.scroll) fails.push('PH-42 [' + tag + '] CONTROL: the sheet opened scrolled ' + m.scroll + ' px');
   if (!spent && !whole(m.start)) fails.push('PH-42 [' + tag + '] with work left the first job\'s Start is not in the sheet unscrolled: ' + JSON.stringify(m));
+  if (!spent && (m.rowsScroll !== 0 || m.lines < 1)) fails.push('PH-42 [' + tag + '] with work left the Jobs list shows no whole job under the card unscrolled: ' + JSON.stringify(m));
   if (spent && (!whole(m.buy) || !m.start || m.buy.bottom > m.start.top)) fails.push('PH-42 [' + tag + '] with the day spent the block\'s Buy is not in the sheet above the jobs: ' + JSON.stringify(m));
 }
 /* ...and a press on a Start that is off (a job runs) puts its why on the window's line, never an older "Job started" (QA pass 14) */
@@ -3019,6 +3026,7 @@ const MUTANTS = [
   ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', false);"],
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
+  ['PH-42 the day line and the why each keep a row over the jobs', 'src/styles/work.css', '  .hs-win .hw-trade-list > .hw-tabs { margin-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-now { height: 44px; box-sizing: border-box; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: absolute; top: 23px;', '  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }\n  .hs-win .hw-jobs > .hw-jobs-why { position: static; top: 23px;'],
   ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
   ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],
   ['PH-33 the widget keeps its 320 px floor beside a sheet', 'src/styles/hunt.css', '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }\n', ''],

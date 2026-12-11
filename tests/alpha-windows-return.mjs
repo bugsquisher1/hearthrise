@@ -49,8 +49,9 @@
 //   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
 //         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press;
 //         scrolled back up, the words go with the card and never lie over the press
-//   AW-109 THE AWAY CARD'S SPANS (QA pass 11, qa-mid-1211): one span in its head for the whole party, the one every hero has, else the
-//         shortest (the player's own), and a hero line longer by a minute says its own. A DAY OF TOWN WORK (qa-mid-1211: the viewed hero's
+//   AW-109 THE AWAY CARD'S SPANS (QA pass 11, qa-mid-1211): one span in its head for the whole party, the one every hero has (stamps one
+//         pace apart are one: the 2026-12-11 render put "Away 12 h 16 min" on three lines under a head of 12 h 13 min), else the shortest (the
+//         player's own), and a hero line longer by more than a stamp's pace says its own. A DAY OF TOWN WORK (qa-mid-1211: the viewed hero's
 //         job sentence stood as the head, in caps, the other three under Details): the head is the span in the UI face, no what-ended line,
 //         each job a row of the jobs table, no job's words in Details
 //   AW-108 THE PLATES CLEAR THE BAR'S OWN PANEL (QA pass 11 B: an alert over the stamina panel's head, "5 online" over its Buy, the summary open beside):
@@ -800,7 +801,7 @@ async function checks(overrides, shots, opts) {
           /* AW-109 (the docked card's rise over a short World's bar) left with the docked card: the return is a centred card since 2026-12-07 */
           /* one span in the head for the party, and a hero's own on its line where it is longer */
           const spans = [];
-          for (const gone of [[37380000, 37350000], [37380000, 1800000]]) {
+          for (const gone of [[37380000, 37350000], [44160000, 43980000], [37380000, 1800000]]) {
             list.forEach((a, i) => { a.facts.gone = gone[i]; });
             AW.renderAway.patch(body, ctx);
             spans.push([body.querySelector('.haway-gone').textContent, ...Array.from(body.querySelectorAll('.haway-place'), (e) => e.textContent)].join(' | '));
@@ -818,7 +819,7 @@ async function checks(overrides, shots, opts) {
           host.remove();
           return { out, spans, work };
         });
-        const SPANS = ['Away 10 h 23 min | x | x', 'Away 30 min | x · Away 10 h 23 min | x'];
+        const SPANS = ['Away 10 h 23 min | x | x', 'Away 12 h 16 min | x | x', 'Away 30 min | x · Away 10 h 23 min | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
         const WORK = ['Away 24 h 1 min', 'UI', '(none)', '(no hunt table)', 'Bevis / Cook Shrimp / 292 Cooked Shrimp / +502', 'Corra / Cook Shrimp / 10 m left / ', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
@@ -840,6 +841,7 @@ const MUTANTS = [
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
   ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/windows/away.js', 'return most - least < ONE_SPAN_MS ? most : least;', 'return most;'],
   ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],
+  ['AW-109 stamps a few minutes apart read as two absences', 'src/shell/windows/away.js', 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', 'const ONE_SPAN_MS = 60000;'],
   ['AW-109 a day of town work heads the card with one hero\'s job (qa-mid-1211)', 'src/shell/away-party.js', "  if (!hunts.length) return '';", "  if (!hunts.length) { const w = (list || []).find((a) => a && a.work); return w ? w.facts.body : ''; }"],
   ['AW-109 the jobs are no table, each job said under Details (qa-mid-1211)', 'src/shell/windows/away.js', "text(li.querySelector('.haway-why'), a.work || shared ? '' : b.why);", "text(li.querySelector('.haway-why'), shared ? '' : b.why); prop(jobTable, 'hidden', true);"],
   ['AW-109 the head is set in Cinzel again (qa-mid-1211)', 'src/styles/summary.css', '.haway-gone { margin: 2px 2px 10px; font-weight: 800;', '.haway-gone { margin: 2px 2px 10px; font-family: var(--f-display); font-weight: 800;'],

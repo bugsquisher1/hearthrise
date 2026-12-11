@@ -1389,6 +1389,11 @@ async function playtestRules(base) {
   const { foodStockOf } = await imp('src/shell/widgets/vitals-hub.js');
   const town = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 5 }], [{ id: 'cooked_shark', qty: 150 }]), settingsOf(csOf([slot('cooked_shark')])));
   if (town.n !== 155) fails.push('AW-83b the town food socket counts ' + town.n + ' (want 155: 5 in the bag and 150 in Storage)');
+  /* AW-83c (QA mid 12-11): four heroes in town over 292 in Storage. The slot's server count is this hero's share (1197) and the start
+     draws it, so the socket says it too; food no slot names stays the bag plus Storage in the idle line. */
+  const share = settingsOf(csOf([{ ...slot('cooked_shark'), count: 73 }]));
+  const split = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 12 }], [{ id: 'cooked_shark', qty: 280 }, { id: 'cooked_trout', qty: 50 }], share), share);
+  if (split.n !== 73 || !split.idle || split.idle.qty !== 50) fails.push('AW-83c the town food socket counts ' + split.n + ', idle ' + JSON.stringify(split.idle) + ' (want 73, the slot\'s server count, and 50 Cooked Trout idle)');
   /* AW-84 */
   const { tipHtml } = await imp('src/shell/windows/item-tip.js');
   const plain = (s) => s.replace(/<[^>]+>/g, '|');
@@ -1440,6 +1445,7 @@ const MUTANTS = [
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
   ['ff6: the town food socket leaves Storage out (qa 12-11)', 'src/shell/widgets/vitals-hub.js', '  if (!bank || !bank.length) return bag;', '  return bag;'],
+  ['ff6: the town food socket counts all of Storage over the slot\'s share (qa mid 12-11)', 'src/shell/widgets/vitals-hub.js', " && Number.isInteger(s.count) && m.has(s.action.id)) m.set(s.action.id, s.count);", ' && false) m.set(s.action.id, s.count);'],
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],

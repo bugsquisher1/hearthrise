@@ -61,6 +61,10 @@ export function purseShort(cs, price) {
 /** "Need 100,000 gp": a paid press the purse can't pay, off. */
 export const needGoldWords = (price) => t('controls.need_gold', { price: gold(price) });
 
+/** A line's words and the note an answer left on it, the note left out when the line already says it (QA mid 12-11: a party tally card read
+    "(Mirela: Pick an armor weight first) Pick an armor weight first"). Pure. */
+export const withNote = (words, note) => (note && !String(words).includes(note) ? words + ' ' + note : words);
+
 /** The plain-words reason for a refusal code: the verb's own line for it, the code's own line, its family's, else the fallback. */
 export function refusalWords(code, verb) {
   const byVerb = typeof verb === 'string' && own(REFUSAL_VERB_WORDS, verb) ? REFUSAL_VERB_WORDS[verb] : null;

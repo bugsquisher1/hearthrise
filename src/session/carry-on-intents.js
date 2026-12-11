@@ -32,6 +32,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { settleTownActivity } from './party-intents.js';
 import { huntOf } from './hunt-sections.js';
 import { partyMembershipOf } from './party-sections.js';
+import { companyPlanOf } from './company-sections.js';
 import { COMPANY_LINES } from '../data/company-lines.js';
 
 const VERB = 'carry_on';
@@ -131,6 +132,16 @@ export function companyWear(account, cs, slots) {
     await Promise.all(all.filter((o) => o && o.status !== 'closed' && typeof o.load === 'function' && isObj(envs[o.slot])).map((o) => o.load(envs[o.slot])));
     return { ok: true, heroes: woreOf(r.body.heroes) };
   });
+}
+
+/** "WEAR UPGRADES" AT EVERY START DOOR (QA mid 12-11: the line stood On beside the Hunts window's Enter and the Tower's, and 13 hours of
+    hunts later three recruits still wore their practice gear; only the One Start below dressed anyone): with the company's line on, the
+    server dresses `heroes` (the own heroes the start takes) before the door's own start. Its answer never stops the start. */
+export async function wearForStart(account, cs, heroes) {
+  const plan = companyPlanOf(cs);
+  const slots = (Array.isArray(heroes) ? heroes : []).filter((o) => o && Number.isInteger(o.slot)).map((o) => o.slot);
+  if (!plan || !plan.wearOn || !slots.length) return null;
+  try { return await companyWear(account, cs, slots); } catch (e) { return null; }
 }
 
 /** THE ONE PRESS. `gold`: the plan's Blessings gold the player was shown. `jobs`: the heroes whose town job the hunt stops. `wear`: the

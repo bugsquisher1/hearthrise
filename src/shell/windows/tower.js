@@ -21,6 +21,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sections.js';
 import { startClimb } from '../../session/tower-intents.js';
+import { wearForStart } from '../../session/carry-on-intents.js';
+import { goingOwn } from '../go-ask.js';
 import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
@@ -335,7 +337,8 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   if (action === 'tower-enter') {
     const landing = landingPicked(sc, tw);
     if (enterBlock(cs, tw, landing, ctx.peers())) { repaint(); return true; }
-    runIntent(sc, repaint, () => startClimb(ctx.account, cs, landing), t('tower.busy_start'),
+    /* the door's "Wear upgrades" line is kept: the climbing own heroes are dressed first (carry-on-intents.js wearForStart) */
+    runIntent(sc, repaint, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), false)).then(() => startClimb(ctx.account, cs, landing)), t('tower.busy_start'),
       () => t('tower.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
     return true;
   }

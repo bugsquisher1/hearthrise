@@ -84,8 +84,8 @@ export const SHOP_TEXT = Object.freeze({
   bless_heroes_ask: { one: 'Bless 1 hero? {cost} · Used up on death', other: 'Bless {count} heroes? {cost} · Used up on death' },
   bless_heroes_done: 'Blessed {count} heroes',
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
-  block_quote: '+{hours} for {price} · Blocks today: {n} of {max} · Price rises per block',
-  block_quote_short: '+{hours} for {price} · Need {short} more · Blocks today: {n} of {max}',
+  block_quote: '+{hours} for {price} · Blocks today: {n}\u00a0of\u00a0{max} · Price rises per block',
+  block_quote_short: '+{hours} for {price} · Need {short} more · Blocks today: {n}\u00a0of\u00a0{max}',
   block_full: 'Full day of stamina banked',
   block_used: 'All {max} blocks bought today · Resets 00:00 UTC',
   /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block

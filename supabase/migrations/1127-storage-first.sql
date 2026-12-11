@@ -96,9 +96,11 @@ begin
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)');
   -- ...or 1176-hunt-restock-storage.sql's (b084e289: it splices this body after this file, so a retry of this file finds it; this file
   -- lays its own image back and a retry of 1176 splices it again), or 1183-play-cap-account.sql's (5283b840: it restates this body after
-  -- 1176 with the play cap per account only; this file's image still resolves there, 1183 keeping hr_play_refusal's signature).
+  -- 1176 with the play cap per account only; this file's image still resolves there, 1183 keeping hr_play_refusal's signature), or
+  -- 1199-tally-own-take.sql's (df7003d9: 1183's body, the hero's standing tally takes landing at its start; tests/carry-on.mjs CO-APPLY
+  -- lays this file again over it, and 1199 after it).
   if v_md5 is null or v_md5 not in ('dc7e7616c6c4edc5a50da6c518625c08', '284e35fd449021f2c2a5122250fa039f', 'b084e28923eea98d647504720e1b4341',
-                                    '5283b840d4a9ffc9a125febbdd8b3735') then
+                                    '5283b840d4a9ffc9a125febbdd8b3735', 'df7003d9ba3882416a96d42c4424597a') then
     raise exception 'PIN: hr_hunt_enter_for prosrc md5 is %, expected 2027-02-10-party-instance-reset.sql''s dc7e7616 or this file''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])');
   if v_md5 is null or v_md5 not in ('283df2b4b99057f348e5b6664e2626ec', '5dc6fb3ad7c41b8494245496cef32707') then

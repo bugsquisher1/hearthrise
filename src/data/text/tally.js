@@ -99,6 +99,10 @@ export const TALLY_TEXT = Object.freeze({
   ask_heroes: '{who} took {task}. Should {heroes} take it too?',
   /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
   ask_why_heroes: '{heroes} can\'t take it yet. {why}',
+  /* A STANDING TAKE (1199-tally-own-take.sql): {who}, one of the player's own heroes, took {task}; {heroes}, the player's others in that
+     party, could not yet (hunting, or no room) and get it by themselves, with no Take to press (src/shell/tally-asks.js tallyAskText) */
+  own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
+  own_full: '{who} took {task}. It goes to {heroes} when there is room.',
 
   /* While an ask is out, and what she says when it lands. */
   checking: 'Checking tasks…',

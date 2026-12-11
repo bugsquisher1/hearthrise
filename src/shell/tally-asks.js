@@ -6,45 +6,52 @@
 // party changed, or once the hero holds that task. A hero who can't take it yet reads why, in the refusal's own words. A No thanks is
 // remembered by the server for 24 hours (1182-tally-decline-remembered.sql), so the same task is not raised again. The card's
 // "Auto-accept the party leader's choices" box is the widget's (src/shell/widgets/alerts.js followBox), read from the same section.
+// A STANDING TAKE (1199-tally-own-take.sql: this account's own hero took it, this hero could not yet) is no card: it reads when it lands
+// (tally.own_wait / tally.own_full), with No thanks only and no box; the server lands it by itself. The server picks the armor weight a
+// take goes in, so a Take sends only its answer.
 // Split out of alerts.js to keep it one job (tests/client-module-size.mjs MS-1).
 // ════════════════════════════════════════════════════════════════════════
-import { tallyPartyOf, answerAsk } from '../session/tally-party.js';
-import { countsWords, tallyOf } from '../session/tally-sections.js';
-import { setTally } from '../session/tally-intents.js';
+import { tallyPartyOf } from '../session/tally-party.js';
+import { countsWords } from '../session/tally-sections.js';
 import { huntName } from '../session/party-sections.js';
-import { settingsOf } from '../session/hunt-sections.js';
-import { preferredWeight } from '../core/upgrade-pick.js';
 import { refusalWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
 import { listWords } from '../render/format.js';
-import { nameOf, equipmentOf } from '../session/item-sections.js';
+import { nameOf } from '../session/item-sections.js';
 
-/* THE WEIGHT A CARD'S TAKE GOES IN (QA mid 12-11: three recruits who never met Tamsin read "Pick an armor weight first" on a card that has no
-   pick, and the reason still stood once a weight was set): the hero's own, else the one her window sets on a first visit (worn armor, else
-   the role's: preferredWeight), or null when nothing says one. */
-const askWeightOf = (cs) => preferredWeight((tallyOf(cs) || {}).weight, equipmentOf(cs), (settingsOf(cs) || {}).role);
+/* A standing take's words: it waits for room, or for the hero's next hunt (in town, busy or hunting). */
+const ownWords = (reason) => (reason === 'tally_full' ? 'own_full' : 'own_wait');
 
 /**
  * This hero's party tally cards as alert candidates: [{ id, kind: 'tallyask', session: null, ask, take, hero, why, words, text }].
  * `take` names the take a card answers (its task and who took it), so the cards of several own heroes for ONE take stand as one line
  * (widgets/alerts.js shownAlerts; live audit 2026-12-07: a stacked toast each); `hero` and `why` let that line name, once, which hero a
- * refusal holds back (tallyAskText). A missing weight is no reason once one suits: the card's Take sets it (answerTallyAsk).
+ * refusal holds back (tallyAskText). A standing take (`ownTake`: its words) has no Take (`button` empty) and is keyed by its words too, so
+ * one that moves from waiting to full is a new line, and the standing takes of one take merge only with the same words.
  */
 export function tallyAskLines(cs) {
   const hero = (cs && nameOf(cs)) || (cs && Number.isInteger(cs.slot) ? t('heroes.slot_name', { n: cs.slot + 1 }) : '');
-  const asks = (tallyPartyOf(cs) || { asks: [] }).asks, suits = asks.some((k) => k.reason === 'weight_needed') && !!askWeightOf(cs);
-  return asks.map((k) => {
+  return (tallyPartyOf(cs) || { asks: [] }).asks.map((k) => {
     const words = { who: k.from || t('tally.ask_someone'), task: countsWords(k.task, huntName(k.hunt)) };
-    const why = k.reason && !(k.reason === 'weight_needed' && suits) ? refusalWords(k.reason) : '';
+    if (k.own) {
+      const ownTake = ownWords(k.reason);
+      return { id: 'tallyown:' + k.id + ':' + ownTake, kind: 'tallyask', session: null, ask: k.id, take: k.task + '|' + (k.from || '') + '|' + ownTake,
+        hero, why: '', words, ownTake, button: '', text: tallyAskText([{ hero, why: '', words, ownTake }]) };
+    }
+    const why = k.reason ? refusalWords(k.reason) : '';
     return { id: 'tallyask:' + k.id, kind: 'tallyask', session: null, ask: k.id, take: k.task + '|' + (k.from || ''), hero, why, words,
       text: tallyAskText([{ hero, why, words }]) };
   });
 }
 
 /** The words of one take's cards (one own hero or several): who took what, the heroes asked, and each reason once with the heroes it
- *  holds back ("Alma and Cole can't take it yet. Pick an armor weight first"). Pure. */
+ *  holds back ("Alma and Cole can't take it yet. Max tasks reached, finish or abandon one"). A standing take says when it lands, naming its heroes. Pure. */
 export function tallyAskText(lines) {
   const first = lines[0], heroes = [...new Set(lines.map((l) => l.hero).filter(Boolean))];
+  if (first.ownTake) {
+    const named = { ...first.words, heroes: listWords(heroes, heroes.length) };
+    return first.ownTake === 'own_full' ? t('tally.own_full', named) : t('tally.own_wait', named);
+  }
   const whys = new Map();
   for (const l of lines) {
     if (!l.why) continue;
@@ -57,13 +64,4 @@ export function tallyAskText(lines) {
   const all = (hs) => heroes.length > 1 && hs.length === heroes.length;
   const held = [...whys].map(([why, hs]) => (hs.length && !all(hs) ? t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why }) : why));
   return held.length ? said + ' (' + held.join(' · ') + ')' : said;
-}
-
-/** Take (true) or decline (false) one card. A hero with no armor weight yet takes in the one that suits it, set first as her window's first
- *  visit sets it (hr_tally_set), so a card's Take never stops at a pick the card cannot make. */
-export async function answerTallyAsk(account, cs, ask, take) {
-  const tally = take ? tallyOf(cs) : null;
-  const w = tally && !tally.weight ? askWeightOf(cs) : null;
-  if (w) { const r = await setTally(account, cs, { weight: w }); if (!r.ok) return r; }
-  return answerAsk(account, cs, ask, take);
 }

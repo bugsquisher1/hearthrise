@@ -44,8 +44,8 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
-import { setFollow, tallyPartyOf } from '../../session/tally-party.js';
-import { tallyAskText, answerTallyAsk } from '../tally-asks.js';
+import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
+import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
 import { gold } from '../../render/format.js';
@@ -126,10 +126,11 @@ const toSummary = (ctx, a) => {
 /**
  * A party tally card's "Auto-accept the party leader's choices" (1177-tally-party.sql hero_party_follow): the hero's own server column,
  * read from the `tally_party` section the hero holds now (never a copy kept on the line), so the box says what the server says.
- * Shown only on a tally card whose hero has the section. Pure: { shown, checked, label }.
+ * Shown only on a tally card whose hero has the section; never on a standing take (1199-tally-own-take.sql: the account's own take, which
+ * follows no leader). Pure: { shown, checked, label }.
  */
 export function followBox(ctx, a) {
-  const cs = a && a.action === 'tallytake' && ctx && typeof ctx.peers === 'function' ? ctx.peers().find((p) => p.slot === a.slot) : null;
+  const cs = a && a.action === 'tallytake' && !a.ownTake && ctx && typeof ctx.peers === 'function' ? ctx.peers().find((p) => p.slot === a.slot) : null;
   const party = cs ? tallyPartyOf(cs) : null;
   return { shown: !!party, checked: !!party && party.follow, label: party ? t('tally.follow') : '' };
 }
@@ -165,6 +166,8 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do');
       text(go, a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
+      /* a line with no next action has no button (a standing tally take: the server lands it, only No thanks is the player's) */
+      prop(go, 'hidden', !a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
@@ -236,10 +239,12 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   /* A party invite: Join / No thanks, that character's one answer. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
   /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
-  /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero */
+  /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero.
+     The answer is all it sends: the server picks the armor weight a take goes in (1199-tally-own-take.sql). A standing take has no Take. */
   if (a.action === 'tallytake') {
+    if (action === 'alert-do' && !a.button) return;
     const each = a.keys ? ctx.alerts.list().filter((x) => a.keys.includes(x.key)) : [a];
-    for (const x of each) if (x.ask) await settle(ctx, el, x, (cs) => answerTallyAsk(ctx.account, cs, x.ask, action === 'alert-do'));
+    for (const x of each) if (x.ask) await settle(ctx, el, x, (cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));
     return;
   }
   /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn);

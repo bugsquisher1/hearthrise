@@ -2,10 +2,12 @@
 // src/session/tally-party.js — TAMSIN'S TALLY IN A PARTY: THE CARDS AND THE SETTING, READ SAFELY, AND THEIR TWO VERBS.
 //
 // The `tally_party` section (supabase/migrations/1177-tally-party.sql hr_tally_party_view):
-//   { follow, asks: [{ id, task, hunt, from, reason, at }] }
+//   { follow, asks: [{ id, task, hunt, from, reason, at, own }] }
 // follow  "Auto-accept the party leader's choices" for this hero (a server column, so it works with the browser closed)
 // asks    tasks another hero of this party took, offered to this hero; gone when answered, after 24 hours or when the party changes.
 //         A No thanks is remembered 24 hours (1182-tally-decline-remembered.sql): that task is not offered again, nor auto-taken
+// own     a STANDING TAKE (1199-tally-own-take.sql): this account's own hero took it and this hero could not yet (hunting, no room).
+//         It has no clock and no Take: the server lands it at the hero's next start or when a place frees; only No thanks ends it
 // The alert card shows `follow` beside Take / No thanks (src/shell/widgets/alerts.js followBox), as the Tally window does.
 // The section is REPLACED by each envelope (CLAUDE.md §6). Null = the server sent none: the setting stays off (fail safe).
 //   answerAsk(account, cs, ask, take)   hr_tally_ask_answer: take or decline one card
@@ -33,7 +35,7 @@ export function parseTallyParty(v) {
     .filter((a) => isObj(a) && UUID.test(String(a.id)) && ID.test(String(a.task)))
     .map((a) => Object.freeze({ id: a.id, task: a.task, hunt: ID.test(String(a.hunt)) ? a.hunt : null,
       from: typeof a.from === 'string' && a.from ? a.from.slice(0, 24) : null,
-      reason: REASON.test(String(a.reason)) ? a.reason : null, at: typeof a.at === 'string' ? a.at : null }));
+      reason: REASON.test(String(a.reason)) ? a.reason : null, at: typeof a.at === 'string' ? a.at : null, own: a.own === true }));
   const out = Object.freeze({ follow: v.follow === true, asks: Object.freeze(asks) });
   SEEN.set(v, out);
   return out;

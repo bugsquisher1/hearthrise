@@ -38,7 +38,9 @@ begin
   if to_regprocedure('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)') is null then
     raise exception 'PRECONDITION: apply 1182-tally-decline-remembered.sql first'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_tally_ask_party(uuid,integer,text)');
-  if v_md5 is null or v_md5 not in ('0db28ef8353d7d99543d01bb52e9b5c5', '8057ac0a6f9185dc6e8d89d9dca364c3') then
+  -- ...or 1199-tally-own-take.sql's (cf9181e7: it restates this body after this file; a retry of the staged tail finds it here, lays this
+  -- file's image back, and 1199's retry lays its own again)
+  if v_md5 is null or v_md5 not in ('0db28ef8353d7d99543d01bb52e9b5c5', '8057ac0a6f9185dc6e8d89d9dca364c3', 'cf9181e770b7ce407fd2934eeee46b22') then
     raise exception 'PIN: hr_tally_ask_party is neither 1182''s image (0db28ef8) nor this file''s own: md5 % - re-derive this restatement', v_md5; end if;
 end $mig$;
 
@@ -115,8 +117,10 @@ end $$;
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the restated image, the helper runs for no client role, hygiene STRICT
 -- (b) one account, three heroes in one party (slot 0 wears the crown; nobody set to follow), and another account's hero D: slot 1 (no
---     crown) takes a task. Slot 0 holds it (journalled via own, naming slot 1 and the party) with no card; slot 2, with no armor weight,
---     holds nothing and has ONE card whose reason is weight_needed; D holds nothing and has a plain card
+--     crown) takes a task. Slot 0 holds it (journalled via own, naming slot 1 and the party) with no card; slot 2, whose tally is full,
+--     holds nothing and has ONE card whose reason is tally_full; D holds nothing and has a plain card. (Slot 2 was a hero with no armor
+--     weight, refused weight_needed, until 1199-tally-own-take.sql: the server now picks a weight, so a retry of this file over 1199's
+--     take would take it. A full tally is refused by both images, before any weight is read.)
 -- (c) slot 2's No thanks on it, then slot 0 drops and takes it again: slot 2 is neither taken nor asked (its own No outranks)
 do $chk$
 declare
@@ -149,7 +153,12 @@ begin
     update public.player_state set active_kind = 'idle', active_id = null where user_id in (c_a, c_d);
     insert into public.hero_tally (user_id, slot, weight) values (c_a, 0, 'light'), (c_a, 1, 'light'), (c_d, 0, 'light')
       on conflict (user_id, slot) do update set weight = 'light';
-    delete from public.hero_tally where user_id = c_a and slot = 2;
+    insert into public.hero_tally_tasks (user_id, slot, place, task_id, target)
+      select c_a, 2, x.n, x.task_id, x.target
+        from (select t.task_id, t.target, row_number() over (order by t.ord, t.task_id)::int as n
+                from public.hr_tally_tasks t join public.hr_hunt_grounds g on g.hunt_id = t.hunt_id
+               where t.task_id <> v_task and not t.party and g.ends_at_level is null) x
+       where x.n <= (select c.held_max from public.hr_tally_config c where c.only_row);
     v_party := public.hr_party_open(c_a, 0);
     perform public.hr_party_seat_into(v_party, c_a, 1);
     perform public.hr_party_seat_into(v_party, c_a, 2);
@@ -168,8 +177,8 @@ begin
       raise exception 'tally-own §4(b): the own crown hero was not taken (%)', public.hr_tally_party_view(c_a, 0); end if;
     if exists (select 1 from public.hero_tally_tasks where user_id = c_a and slot = 2 and task_id = v_task)
        or jsonb_array_length(public.hr_tally_party_view(c_a, 2)->'asks') <> 1
-       or (public.hr_tally_party_view(c_a, 2)->'asks'->0->>'reason') is distinct from 'weight_needed' then
-      raise exception 'tally-own §4(b): the own hero with no armor weight has no card with its reason (%)', public.hr_tally_party_view(c_a, 2); end if;
+       or (public.hr_tally_party_view(c_a, 2)->'asks'->0->>'reason') is distinct from 'tally_full' then
+      raise exception 'tally-own §4(b): the own hero with a full tally has no card with its reason (%)', public.hr_tally_party_view(c_a, 2); end if;
     if exists (select 1 from public.hero_tally_tasks where user_id = c_d and task_id = v_task)
        or jsonb_array_length(public.hr_tally_party_view(c_d, 0)->'asks') <> 1 then
       raise exception 'tally-own §4(b): another account''s hero was taken, or not asked (%)', public.hr_tally_party_view(c_d, 0); end if;

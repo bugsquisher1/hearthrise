@@ -4,6 +4,8 @@
 // Audit 2026-11-15 F12/F20: a hero banked a million gold by Level 50 and wore the Practice Shield to 87, and the
 // hunt summary's Back in town card said nothing once the bag was sorted. It names ONE buy, never a wall of options
 // (lane/a-next-steps; the designer's handoff, board "2026-11-15 The audit's balance findings" F8 and F12: gear ahead as power):
+//   weapon   the Shop's armory weapon of the hero's family it wears within WEAPON_AHEAD Levels (designer 2026-12-11), covered: right after gear;
+//            short: on the shelf, so the nearest names it with how much more it needs
 //   gear     a Shop piece Equip upgrades would put on (upgrade-plan.js upgradePlan, the one plan every Equip press uses,
 //            over the worn set after the bag's own upgrades go on): a bare slot first, then the cheapest. Its weight rule
 //            is the plan's (weightFits, designer ruling 2b of 2026-11-18): a bare slot any weight, a worn piece off the
@@ -100,6 +102,27 @@ function gearBuy(o) {
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
       : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };
+}
+
+/* THE ARMORY AHEAD (designer 2026-12-11, lane/gold-sink; PRIORITY_BOARD "2026-12-11 What gold buys"): the Shop's weapon of the hero's own
+   family the hero wears within WEAPON_AHEAD Levels (the plan's own pick, read as if the hero stood WEAPON_AHEAD Levels on), at ANY price, so a
+   Level 7 club with 21,000 gold reads "Next buy: Iron Warhammer (21,000 gp, Level 10)" and saves for it, and one short reads the same with
+   "Need N more" (the shelf's nearest). A pick the hero wears now and the purse covers is gearBuy's. One row or none. */
+const WEAPON_AHEAD = 3;
+function weaponRows(o) {
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const offers = (o.shop && o.shop.offers ? o.shop.offers : []).filter((x) => x.kind === 'gear' && ITEMS[x.item] && ITEMS[x.item].slot === 'weapon' && Number.isSafeInteger(x.price));
+  if (level === null || !offers.length) return [];
+  const price = new Map(offers.map((x) => [x.item, x.price]));
+  const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: level + WEAPON_AHEAD,
+    pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
+  const p = plan.picks.find((x) => price.has(x.id) && ITEMS[x.id].slot === 'weapon');
+  if (!p) return [];
+  const it = ITEMS[p.id], now = meets(it, o.skills, level);
+  const gains = p.gains.slice(0, 2).map((g) => g.text).join(', ');
+  return [{ kind: 'weapon', gold: price.get(p.id), title: now ? t('summary.buy_gear', { item: itemName(p.id), price: gold(price.get(p.id)) })
+    : t('summary.buy_gear_at', { item: itemName(p.id), price: gold(price.get(p.id)), level: it.reqLv || 1 }),
+    words: gains && p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) }) : '', icon: p.id, place: { kind: 'shop', item: p.id } }];
 }
 
 /* Every armor row for a slot, by weight, built once from the catalogue (a new piece's row joins with no code). */
@@ -217,11 +240,11 @@ function refillRows(o) {
 }
 
 /* Every shelf, in the order a tie of one price goes. */
-const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);
+const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):
- *   1. a Shop piece Equip upgrades would put on (gearBuy)
+ *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, the purse covering it (weaponRows)
  *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers, its materials in hand (a refill after 4)
  *   3. else the deed the purse covers, with the materials it waits on
  *   4. else where the hero's weight or its off-hand comes from (findPiece, findOffhand), then a refill
@@ -241,6 +264,9 @@ export function nextBuy(o) {
   if (!o || !Number.isSafeInteger(o.purse) || o.purse <= 0) return null;
   const power = gearBuy(o);
   if (power) return power;
+  /* the armory's weapon the hero grows into, once the purse covers it: power before comfort, as gearBuy */
+  const ahead = weaponRows(o)[0];
+  if (ahead && ahead.gold <= o.purse) return ahead;
   const fronts = [];
   SHELF.forEach((read, rank) => {
     const c = read(o);

@@ -68,6 +68,8 @@
 //   T11 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1, next-buy.js shopGoals): the Buy tab's line is the next GOLD buy (the shelf, never a
 //       find) and the next hunting block only while the server sells one and the purse holds it, one block row never beside a refill, each
 //       Show to where it is bought; nothing before the server's purse is read; labels only
+//   T12 THE ARMORY (designer 2026-12-11, lane/gold-sink): a Level 7 club with 21,590 gold reads "Next buy: Iron Warhammer (21,000 gp, Level 10)",
+//       short of it the nearest with how much more, at most three Levels ahead, its own family; the edge sells it at the shown price
 // No ?v= on imports here (tests/**).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt summary - mutation proof"):
@@ -781,6 +783,43 @@ async function runTests(M) {
     eq(calls.filter((c) => c.name === 'hr_bank_move_many').length, 2, 'one ask per press');
   });
 
+  await t('T12 the armory: a Level 7 club with 21,590 gold reads the Iron Warhammer as its next buy and buys it at the price it read', async () => {
+    const { NB } = M;
+    /* designer 2026-12-11, lane/gold-sink (three playtests: a club swung the Practice Club at 14 with 341,000 gold). The Shop's rows as the
+       server lists them (src/data/supply-basics.js SHOP_ARMORY: the plain iron weapon a way, 1.5 h of wage at item Level 20) */
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const shop = { offers, bids: new Map() };
+    const club = { weapon: 'practice_club', helmet: 'leather_helmet', gloves: 'leather_gloves', belt: 'bronze_belt', cape: 'traveler_cape', necklace: 'hunter_necklace',
+      earrings: 'copper_studs', ring1: 'copper_ring', ring2: 'copper_ring' };
+    const sk = { melee: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } };
+    const at = (over) => NB.nextBuy(Object.assign({ purse: 21590, equipment: club, skills: sk, level: 7, prefer: 'medium', chosen: null, shop, dummy: null, home: null, bag: [], bank: [] }, over || {}));
+    const price = SB.armoryPrice('iron_warhammer');
+    eq(price, 21000, 'the armory\'s price: 1.5 h of wage at item Level 20, as a list price');
+    const nb = at();
+    eq(nb && [nb.kind, nb.title, nb.icon, nb.place], ['weapon', 'Next buy: Iron Warhammer (21,000 gp, Level 10)', 'iron_warhammer', { kind: 'shop', item: 'iron_warhammer' }],
+      'a Level 7 club saves for the hammer it wears at 10, its own family');
+    ok(/vs Practice Club$/.test(nb.words), 'it says what it beats: ' + nb.words);
+    /* short of it, the Shop's own goal line (no find: a drop is not bought) names it as the nearest, with how much more */
+    const short = NB.shopGoals({ purse: 15000, equipment: club, skills: sk, level: 7, prefer: 'medium', chosen: null, shop, dummy: null, home: null, bag: [], bank: [], block: null })[0];
+    eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
+    /* at 10 it is gearBuy's plain buy (the armory alone on the shelf here: a cheaper jewel the Level now wears goes first, the cheapest rule) */
+    const arms = { offers: offers.filter((o) => SB.SHOP_ARMORY.items.includes(o.item)), bids: new Map() };
+    eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
+    eq(at({ level: 5 }) && at({ level: 5 }).kind !== 'weapon', true, 'never more than three Levels ahead');
+    eq(at({ equipment: { ...club, weapon: 'iron_warhammer' } }) && at({ equipment: { ...club, weapon: 'iron_warhammer' } }).kind !== 'weapon', true, 'worn already: never again');
+    const bow = at({ equipment: { ...club, weapon: 'practice_bow' }, skills: { ranged: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } } });
+    eq(bow && bow.icon, 'longbow', 'a bow reads its own family\'s, never the hammer');
+    /* the buy: the edge sells the offer the Shop listed at the price the row showed, and the purse covers it (shop-buy.js, catalogue.js) */
+    const CAT = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/catalogue.js')).href);
+    const SBUY = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/shop-buy.js')).href);
+    const r = SBUY.resolveOffer('supply.iron_warhammer');
+    eq([r.ok, r.offer && r.offer.gold, r.offer && SBUY.shownGate(21000, r.offer), CAT.SHOP_LISTED_OFFERS.has('supply.iron_warhammer')],
+      [true, 21000, null, true], 'shop_buy sells it (a listed offer), at the price the row showed');
+    const d = SBUY.buyDelta(r.offer, 1);
+    eq([d.gold, d.items, 21590 + d.gold >= 0], [-21000, { iron_warhammer: 1 }, true], 'one hammer for 21,000 gold, out of 21,590');
+  });
+
   await t('T5 with gold to spend the card names ONE next buy the purse covers, from the server\'s sections, last and never the gold press', async () => {
     const { NB } = M;
     /* audit 2026-11-15 F12/F20 and the Practice Shield worn to 87: a tank at 31 with an Ironbound Shield on offer (the Bronze-Rimmed is the Practice Shield's equal since 28-named-pieces.md) */
@@ -1425,6 +1464,8 @@ const MUTANTS = [
   /* the designer's 2026-12-10 re-read: Go on alone a link straight to Hunts, or Hunts opened over a town card */
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
   { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
+  { test: 'T12', file: NEXT, from: "level: level + WEAPON_AHEAD,", to: 'level,' },
+  { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse) return ahead;", to: '' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
   { test: 'T5', file: NEXT, from: "if (!d || !d.hasHome || ", to: "if (!d || " },

@@ -25,7 +25,8 @@
 //                       its floor (L8) lives the hour on the six seeds and levels no worse than the Thicket at the
 //                       Thicket's floor; its net gold and the start kit's hour are printed (evidence)
 //   shop-outfits-defense  the Shop's gear (designer 2026-10-22) sells no slot a walked ground's regular gear drops AT ITS TIER (a Rare
-//                       named piece may share a slot with a Shop basic), has gloves and
+//                       named piece may share a slot with a Shop basic; the armory's plain iron weapons, designer 2026-12-11, are the
+//                       one exception, each a dropped weapon's twin at an hour of wage or more), has gloves and
 //                       a belt a new hero can afford (one medium), and a start-kit Melee at the Thicket floor who buys them
 //                       trains Defense (0 without) and lives the hour (its net is printed)
 //   thicket-solo-starter-kit  a new hero alone at the Thicket's floor (the solo-first ground, band 5-15), wearing
@@ -327,7 +328,18 @@ cases['shop-outfits-defense'] = async (M) => {
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
     for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot && regular(d)) dropped.set(keyOf(d.id), d.id + ' (' + s.monster + ')');
   }
-  for (const o of gear) if (dropped.has(keyOf(o.item))) bad.push(o.item + ': the Shop sells a tier-' + tierOf(o.item) + ' ' + ITEMS[o.item].slot + ', which ' + dropped.get(keyOf(o.item)) + ' drops');
+  /* THE ARMORY (designer 2026-12-11, lane/gold-sink; supply-basics.js SHOP_ARMORY) is the one named exception: the plain iron weapon of every
+     way, sold from Level 10 because most ways' first iron weapon drops at Level 16 to 29, at hours of wage (a whole hunted hour or more, never a
+     book premium), so the free drop is always the better deal once it can drop. Each must be a weapon some walked ground drops plainly (the
+     armory sells the twin, never a piece of its own), and every other Shop piece keeps (a). */
+  const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
+  const { wage } = await imp('src/data/wage.js');
+  const dropsPlain = new Set([...dropped.values()].map((v) => v.split(' ')[0]));
+  for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
+    if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
+    if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');
+  }
+  for (const o of gear) if (!SHOP_ARMORY.items.includes(o.item) && dropped.has(keyOf(o.item))) bad.push(o.item + ': the Shop sells a tier-' + tierOf(o.item) + ' ' + ITEMS[o.item].slot + ', which ' + dropped.get(keyOf(o.item)) + ' drops');
   const armour = (o) => !!ARMOUR_WEIGHT[ITEMS[o.item].armourClass] || Number(ITEMS[o.item].defB) > 0;
   const pick = (slot) => gear.filter((o) => ITEMS[o.item].slot === slot && armour(o) && o.price <= M.kit.START_CURRENCY.gold).sort((a, b) => a.price - b.price)[0];
   const gl = pick('gloves'), bt = pick('belt');
@@ -557,6 +569,9 @@ const mutants = [
     edits: [['src/data/grounds/krells_hold/pack.js', 'def: 3, xp: 1045,', 'def: 3, xp: 627,'], ['src/data/grounds/krells_hold/pack.js', 'def: 22, xp: 1889,', 'def: 22, xp: 1133,']] },
   { name: 'a whelp pays like a Chief (a kill stops climbing with the monster)', case: 'harder-pays-more',
     edits: [['src/data/monsters.js', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [1, 4]', 'hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [3000, 4167]']] },
+  /* the armory (designer 2026-12-11, lane/gold-sink): an armory weapon under an hour of wage undercuts the drop it twins */
+  { name: 'the armory sells an iron weapon for a tenth of an hour of wage', case: 'shop-outfits-defense',
+    edits: [['src/data/supply-basics.js', '  hoursPm: 1500,', '  hoursPm: 100,']] },
   { name: 'the Shop sells a helmet the Thicket wolves drop', case: 'shop-outfits-defense',
     edits: [['src/data/supply-basics.js', "  good('copper_studs', 'gear'),", "  good('copper_studs', 'gear'),\n  good('leather_helmet', 'gear'),"]] },
   /* the tier is the rule's (lane/d-drop-homes): a tier-1 shield as regular loot on a walked ground competes with the outfitter's Bronze-Rimmed */

@@ -125,7 +125,7 @@ function huntGearOf(cs) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));

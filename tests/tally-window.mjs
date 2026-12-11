@@ -57,7 +57,8 @@
 //         overlaps no World panel at 1440x900, 1100x800 or 1024x700 (it stacks under the
 //         analyzer), nor on the phone (922x423) when the player shows it there (under the
 //         hunt bar); beside a docked window (Inventory, Character at 1440x900) every held line shows whole and the layout never
-//         loops (v0.2.130 gate D1: stacked under an analyzer the bag hid, squeezed to 51 px); with nothing to show it takes no room (its empty box sat on the analyzer
+//         loops (v0.2.130 gate D1: stacked under an analyzer the bag hid, squeezed to 51 px), and beside the Party window, which
+//         ends above the hidden analyzer's foot, it never stacks under that hidden box; with nothing to show it takes no room (its empty box sat on the analyzer
 //         and pushed the town camera off the hero, window-camera WC-3)
 //   TW-11 MOVE AND FOLD (Tyler 2026-10-25: "need to be able to move and minimize hunt analyzer and Tally"),
 //         hunting with three tasks held at 1440x900: the analyzer's dash folds it to its title and the Tally
@@ -471,10 +472,25 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
            observer on its own writes and looped (lane/layout-loop, shell.js settledObserver) */
         for (const b of await page.$$('[data-hs-widget="analyzer"] .ha-fold[aria-expanded="false"]')) await b.click();
         await page.waitForTimeout(300);
-        for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {
+        /* THE HIDDEN ANALYZER'S FOOT, READ BESIDE A SHORT WINDOW (lane/set-reds-1211e, run 48858376318 in-page-48: the stack-under-a-hidden-
+           analyzer mutant escaped). A Tally stacked under the hidden box lands below its foot; beside a window that reaches past that foot
+           (measured on set/v0.3.8 aa16f6411b: the bag's foot 639 and the Character sheet's 591, the hidden analyzer's 571) it still slides
+           left of the dock, and the pass's second stack puts it back, so nothing on screen differs. Only beside a window that ends ABOVE the foot does it stay in the column under
+           the hidden box. The Party window (Y) is that window here, and `short` proves it was (a check that read nothing is no pass). */
+        let short = '';
+        for (const [key, id] of [['b', 'inventory'], ['c', 'character'], ['y', 'hunt-party']]) {
           await page.keyboard.press(key);
           if (!(await waitWin(page, id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }
           await page.waitForTimeout(700);
+          if (id === 'hunt-party') {
+            short = await page.evaluate(() => {
+              const a = document.querySelector('[data-hs-widget="analyzer"]'), w = document.querySelector('.hs-win[data-hs-win="hunt-party"]');
+              if (!a || !w || !a.offsetWidth) return 'the analyzer is not drawn';
+              if (!a.classList.contains('is-under-dock')) return 'the analyzer does not wait under the Party window';
+              const p = a.getBoundingClientRect(), q = w.getBoundingClientRect();
+              return q.bottom < p.bottom ? 'ok' : 'the Party window (foot ' + Math.round(q.bottom) + ') reaches past the hidden analyzer\'s foot (' + Math.round(p.bottom) + ')';
+            });
+          }
           const cut = await page.evaluate(() => {
             const t = document.querySelector('[data-hs-widget="tally"]');
             if (!t || !t.offsetWidth || t.classList.contains('is-under-dock')) return '';   // waiting beside the dock, not squeezed
@@ -494,6 +510,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.keyboard.press(key);
           await page.waitForTimeout(400);
         }
+        if (short !== 'ok') fails.push('TW-8 docked: the Tally beside a window shorter than the hidden analyzer is not read: ' + (short || 'the Party window never opened'));
         /* Chat at its home is sized by capDock inside the observer's own pass (shell.js), so the observer must not watch it: watched, any
            pass that moves its cap loops. Read from the page's own observer (the init script below tags what it watches), since nothing in
            this hunt moves Chat's cap any more (lane/c-first-hour: Chat never moves for the coach card). */

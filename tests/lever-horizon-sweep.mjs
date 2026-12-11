@@ -14,7 +14,8 @@
 // mutant-anchors: none — --selftest plants each defect as a body restated inside a rolled-back transaction on the replay (the bar's hold
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
-//   a NEW verb raises the company fire, a NEW verb writes the task board; hr_talent_build_save saves the walked ground's build mid-hunt,
+//   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
+//   scoped by verb); hr_talent_build_save saves the walked ground's build mid-hunt,
 //   1141-talents-armed.sql); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
@@ -92,6 +93,10 @@ export const ACCEPTED = Object.freeze([
   ...['hero_tally', 'hero_tally_tasks', 'hero_tally_claims', 'hero_tally_given'].map((t) => ({ col: t + '.*', side: 'apply',
     verbs: ['hr_tally_accept', 'hr_tally_set', 'hr_tally_collect', 'hr_tally_drop', 'hr_tally_ask_answer'],
     why: 'the task board: hr_tally_count credits the window\'s kills (meta.km) to the tasks open on that ground as they stand at the commit, and hr_tally_claim pays a finished one under its day cap. A task taken mid-window counts at most that window\'s kills from its start (one settle window, about 2 min); it pays only on completion, journalled. Nothing the engine plays reads it. A party card\'s Take (hr_tally_ask_answer, 1177) and a follow take for another hero are hr_tally_take, which answers tally_in_town while that hero hunts (Security S-82)' })),
+  /* 1203-tally-own-take.sql (S-94) made the commit read the party cards and standing takes: hr_tally_claim, which the commit calls only for a
+     member whose hunt this settle ENDED, lands the hero's standing takes in a place its pay or let-go freed (hr_tally_own_land) */
+  { col: 'hero_tally_asks.*', side: 'apply', verbs: ['hr_tally_accept', 'hr_tally_ask_answer', 'hr_tally_collect', 'hr_tally_drop'],
+    why: 'a party tally card or a standing take (1177, 1182, 1203; S-82, S-84, S-94), read by the commit only in hr_tally_claim, which hr_hunt_apply_instance calls for a member whose hunt this settle ENDED, after hr_tally_count has credited the window: a paid task\'s own standing row goes, and a place the pay or a let-go freed lands the hero\'s standing takes (hr_tally_own_land through hr_tally_take, which answers tally_in_town while the hero hunts, so a running hunt\'s commit lands none). A write mid-window (a party take raising a card or a standing take, a No thanks, an abandon\'s own row) changes only which task the hero holds once home: a task landed there starts at 0 kills, after the window\'s count, and pays only on completion (hr_tally_claim, day-capped, journalled). Nothing the engine plays reads it and no end comes forward (Security 2026-12-11 v0.3.8 review, lever horizon: a standing take never lands mid-hunt, V8-7)' },
   { col: 'hr_faction_companies.*', side: 'apply', verbs: ['hr_faction_join', 'hr_faction_swap_cancel', 'hr_faction_swap_finish', 'hr_faction_swap_start'],
     why: 'the company\'s side, read by hr_faction_credit to file the window\'s standing time: a join or swap mid-window files at most that window\'s minutes to the new side, under the hero\'s day cap and the swap\'s room. Standing time, never a fight input' },
   { col: 'account_bank.*', side: 'apply',
@@ -388,6 +393,14 @@ const PLANTS = [
         return jsonb_build_object('ok', true); end $f$;
       grant execute on function public.hr_zz_sweep_probe_task(int, text) to authenticated;
       insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_task', 'p_slot integer, p_task text', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
+  /* lane/set-reds-1211e: the hero_tally_asks row (1203, S-94) is scoped by verb too: a NEW verb that raises a standing take is red */
+  { side: 'apply', name: 'a NEW client verb raises a standing take no ACCEPTED row names (the commit lands hero_tally_asks: the row is scoped by verb)', sql: `
+      create function public.hr_zz_sweep_probe_ask(p_slot int, p_task text) returns jsonb language plpgsql security definer
+        set search_path = public, pg_catalog as $f$ begin
+        update public.hero_tally_asks set from_user = user_id, from_slot = slot, declined_at = null where user_id = auth.uid() and slot = p_slot and task_id = p_task;
+        return jsonb_build_object('ok', true); end $f$;
+      grant execute on function public.hr_zz_sweep_probe_ask(int, text) to authenticated;
+      insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_ask', 'p_slot integer, p_task text', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
 ];
 
 async function main() {

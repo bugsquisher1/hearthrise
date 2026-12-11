@@ -9,8 +9,8 @@
     "postinstall": "node node_modules/electron/install.js",
     "site": "node ../tools/build-site.mjs",
     "start": "npm run site && electron .",
-    "smoke": "npm run site && node smoke.mjs",
-    "pack": "npm run site && node pack.mjs"
+    "smoke": "npm run site && node shell-smoke.mjs",
+    "pack": "npm run site && node pack-win.mjs"
   },
   "devDependencies": {
     "electron": "45.7.0",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// desktop/smoke.mjs — the shell, headless, against the built site (../_site): exits with the shell's own verdict.
+// desktop/shell-smoke.mjs — the shell, headless, against the built site (../_site): exits with the shell's own verdict.
 // Runs under xvfb-run when there is no display (Linux CI), else directly. See main.cjs note 5 for what is red.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// desktop/pack.mjs — the Windows build for Steam: electron-builder's unpacked x64 folder (dist/win-unpacked), the form a
+// desktop/pack-win.mjs — the Windows build for Steam: electron-builder's unpacked x64 folder (dist/win-unpacked), the form a
 // Steam depot uploads (Steam installs the files itself; an installer would be a second installer). The app's version is
 // the game's own (src/build-info.js BUILD.version), so this package.json never carries a second copy of it.
 import { spawnSync } from 'node:child_process';

@@ -51,6 +51,9 @@
 //                 (no clock), and her next start lands it (via own, standing, by Corwen).
 //   TP-14 WEIGHT  the weight the server picks (hr_tally_weight_suits) is the client's rule (src/core/upgrade-pick.js preferredWeight) over
 //                 the real catalogue and role: chosen, else the most worn (a tie to the heavier), else the role's.
+//   TP-15 HELD TAKE (QA phone 2026-12-11) another account's card, asked with C in town: C goes hunting and the section's reason is the
+//                 server's now (tally_in_town), the client's line holds its Take (held, saying why), and the server refuses a Take; back
+//                 in town the reason is gone, the Take is on, and it holds.
 //   The races (a leave or an answer at the leader's take) need two backends: tests/tally-party-race.mjs, PostgreSQL 17.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, rmSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
@@ -154,6 +157,11 @@ export const MUTANTS = {
     db: ['public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  perform public.hr_tally_own_land(v_uid, p_slot);\n', ''] },
   own_lines_as_cards: { arm: 'TP-13', why: 'the reader drops the standing take\'s mark: it reads as a card with a Take',
     js: ['src/session/tally-party.js', [['own: a.own === true }));', 'own: false }));']]] },
+  reason_stored: { arm: 'TP-15', why: 'the section reads the reason stored when the card was asked, not the server\'s now (QA phone 2026-12-11)',
+    db: ['public.hr_tally_party_view(uuid,integer)', "'reason', public.hr_tally_blocker(a.user_id, a.slot, a.task_id, null, exists (select 1 from public.hunt_sessions h\n"
+      + "                   where h.user_id = a.user_id and h.slot = a.slot and h.ended_at is null))->'error',", "'reason', a.reason,"] },
+  held_card_takes: { arm: 'TP-15', why: 'the client offers a card\'s Take while the server says the hero can\'t take it yet',
+    js: ['src/shell/tally-asks.js', [['held: !!k.reason, text:', 'held: false, text:']]] },
 };
 
 async function q(db, sql, p) { return (await db.query(sql, p)).rows; }
@@ -549,6 +557,46 @@ const ARMS = {
       const js = X.UP.preferredWeight(chosen, eq, role);
       if (!role || !srv || srv !== js) out.push(`chosen ${chosen}, worn ${JSON.stringify(eq)}, role ${role}: the server picks ${srv}, the client's rule ${js}`);
     }
+    return out;
+  },
+
+  'TP-15': async (db, M, X) => {
+    const out = [];
+    const [A, , C] = X.H.UIDS;
+    for (const u of [A, C]) {
+      await X.H.character(db, M, u, { inv: {} });
+      await db.query("insert into public.hero_tally (user_id, slot, weight) values ($1, 0, 'light') on conflict (user_id, slot) do update set weight = 'light'", [u]);
+    }
+    await db.query('update public.hr_hunt_config set enabled = true where id');
+    await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1", [C]);
+    /* C opens the party and wears the crown (so C alone can start), A sits in it; A takes Glade Poachers with C in town: a plain card */
+    const party = await one(db, 'select public.hr_party_open($1::uuid, 0)::text', [C]);
+    await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [party, A]);
+    await db.query("update public.hunt_parties set hunt_id = 'mill_cellar' where id = $1", [party]);
+    const r = await take(db, A, GLADE);
+    let sec = await section(db, C);
+    const card = async () => (await asks(db, C)).find((k) => k.task === GLADE) || null;
+    /* the client's line over the section as the server sent it (src/shell/tally-asks.js) */
+    const lineOf = async () => X.TA.tallyAskLines({ slot: 0, read: (k) => (k === 'tally_party' ? sec : k === 'name' ? 'Cole' : undefined) }).find((l) => l.take.startsWith(GLADE + '|')) || null;
+    const k0 = await card();
+    if (!r || r.ok !== true || !k0 || k0.own !== false || k0.reason !== null) return ['CONTROL: A\'s take in town answered ' + JSON.stringify(r) + ', C reads ' + JSON.stringify(k0)];
+    /* C goes hunting: the card's reason is the server's now, though it was asked in town; the client holds its Take, saying why */
+    const st = await rpc(db, C, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', ['mill_cellar', '[]', idem()]);
+    const sid = await one(db, 'select id::text from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [C]);
+    if (!st || st.ok !== true || !sid) return ['CONTROL: C\'s start answered ' + JSON.stringify(st)];
+    sec = await section(db, C);
+    const k1 = await card(), l1 = await lineOf();
+    if (!k1 || k1.reason !== 'tally_in_town') out.push('C, hunting, reads the card\'s reason ' + JSON.stringify(k1 && k1.reason) + ', not the server\'s now (tally_in_town)');
+    if (!l1 || l1.held !== true || !l1.why) out.push('C\'s line offers its Take while C hunts: ' + JSON.stringify(l1 && { held: l1.held, why: l1.why }));
+    const no = await answer(db, C, k0.id, true);
+    if (!no || no.ok !== false || no.error !== 'tally_in_town' || await holds(db, C, GLADE)) out.push('CONTROL: C\'s Take while hunting answered ' + JSON.stringify(no));
+    /* back in town (the hunt left): the card says nothing, the Take is on, and it holds */
+    await db.query("select public.hr_hunt_close($1::uuid, 'left', now(), true)", [sid]);
+    sec = await section(db, C);
+    const k2 = await card(), l2 = await lineOf();
+    if (!k2 || k2.reason !== null || !l2 || l2.held !== false) out.push('C, back in town, reads ' + JSON.stringify({ card: k2, held: l2 && l2.held }));
+    const yes = await answer(db, C, k0.id, true);
+    if (!yes || yes.ok !== true || !(await holds(db, C, GLADE))) out.push('C\'s Take back in town answered ' + JSON.stringify(yes));
     return out;
   },
 };

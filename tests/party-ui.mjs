@@ -223,6 +223,7 @@ function fakeDom() {
     classList: { s: new Set(), contains(c) { return this.s.has(c); }, toggle(c, on) { if (on) this.s.add(c); else this.s.delete(c); } },
     getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; },
     querySelector(sel) { if (!this.subs.has(sel)) this.subs.set(sel, fake()); return this.subs.get(sel); },
+    querySelectorAll() { return []; },
     get firstElementChild() { return this.kids[0] || this.querySelector(':first'); }, get lastElementChild() { return this.querySelector(':last'); },
     get nextElementSibling() { return this.up ? this.up.kids[this.up.kids.indexOf(this) + 1] || null : null; },
     insertBefore(el, ref) { el.remove(); const i = this.kids.indexOf(ref); this.kids.splice(i < 0 ? this.kids.length : i, 0, el); el.up = this; },
@@ -579,8 +580,86 @@ async function pureRules(M, base) {
     const keep = M.WA.renderAlerts.patch;
     M.WA.renderAlerts.patch = () => {};
     try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => one.key }); } finally { M.WA.renderAlerts.patch = keep; }
-    const want = 'ask_answer:0,ask_answer:1,ask_answer:2,ask_answer:3';
-    return calls.join() === want || 'the card\'s Take sent ' + calls.join() + ', want ' + want + ' (the answer alone: the server picks the weight)';
+    /* Wren's full tally holds her card (AL-TALLY-HELD): the Take answers the three free to take it, and hers stays, saying why */
+    const want = 'ask_answer:0,ask_answer:1,ask_answer:2';
+    return calls.join() === want || 'the card\'s Take sent ' + calls.join() + ', want ' + want + ' (the answer alone: the server picks the weight; never Wren\'s, held)';
+  });
+
+  /* AL-TALLY-HELD (QA phone 2026-12-11, lane/qa-phone-1211): a party of four hunted The Sewer; the leader left and took Gray Wolf Pups at
+     Tamsin's board, and the card for the three still hunting read "... Should Fenn, Liss and Tobin take it too? (Tamsin's board is in town)"
+     and still offered Take: a press was refused tally_in_town, and the line already said those words, so nothing changed. A card's reason is
+     the server's NOW (1199 hr_tally_party_view): while it holds back every hero the line lists, the Take is HELD (off) and a press sends
+     nothing (No thanks still answers each); a Take answers only the heroes free to take it; a card follows the server back to town; and a
+     refusal of any hero on the line is said on it. */
+  await t('AL-TALLY-HELD', async () => {
+    const id = (n) => '00000000-0000-4000-8000-00000000050' + n;
+    const card = (n, reason) => ({ id: id(n), task: 'sewer_rat_king', hunt: null, from: 'Wrenna', reason, at: null, own: false });
+    const hero = (slot, name, reason) => { const sec = { follow: false, asks: [card(slot, reason)] }; return { slot, read: (k) => (k === 'name' ? name : k === 'tally_party' ? sec : undefined) }; };
+    const why = M.IW.refusalWords('tally_in_town'), full = M.IW.refusalWords('tally_full');
+    const calls = [];
+    let answer = { ok: true, status: 200, body: { ok: true } };
+    /* the alert centre's own order (src/shell/alerts.js fire): the kind's defaults, then the line's fields over them */
+    const ctxOf = (heroes) => {
+      const lines = heroes.flatMap((cs) => M.TA.tallyAskLines(cs).map((l) => ({ key: l.id, slot: cs.slot, action: 'tallytake', button: 'Take', decline: 'No thanks', msg: '', pending: false, ...l })));
+      const dom = fakeDom();
+      const account = { server: { rpc: async (name, args) => { calls.push(name.replace('hr_tally_', '') + ':' + args.p_slot + ':' + args.p_take); return answer; } }, characters: () => heroes };
+      return { character: heroes[0], account, peers: () => heroes, wm: {}, doc: dom.doc, glyphs: {}, dom,
+        alerts: { list: () => lines, dismiss: () => {}, mark: (k, p, m) => { const a = lines.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } } } };
+    };
+    const lineOf = (ctx) => M.WA.shownAlerts(ctx).filter((a) => a.kind === 'tallyask');
+    /* the line as painted: its words (with a refusal's note) and its Take */
+    const painted = (ctx) => {
+      M.WA.renderAlerts.patch(ctx.dom.el, ctx);
+      const li = ctx.dom.el.querySelector('.hw-alert-list').kids[0];
+      const go = li && li.querySelector('.hw-alert-do');
+      return li ? { text: li.querySelector('.hw-alert-text').textContent, take: go.textContent, off: go.disabled === true, hidden: go.hidden === true } : null;
+    };
+    const press = async (ctx, act, a) => {
+      const from = calls.length;
+      await M.WA.renderAlerts.act(ctx, ctx.dom.el, act, { type: 'click' }, { getAttribute: () => a.key });
+      return calls.slice(from).join();
+    };
+    /* the QA's three, hunting: one line, held, saying why once; a press of Take sends nothing; No thanks answers each */
+    const hunting = ctxOf([hero(1, 'Fenn', 'tally_in_town'), hero(2, 'Liss', 'tally_in_town'), hero(3, 'Tobin', 'tally_in_town')]);
+    const [three] = lineOf(hunting), seen = painted(hunting);
+    if (!three || lineOf(hunting).length !== 1 || !three.held || three.text.split(why).length !== 2 || !three.text.includes('Fenn, Liss and Tobin')) return 'the hunting heroes\' line reads ' + JSON.stringify(three);
+    if (!seen || !seen.off || seen.hidden || seen.take !== 'Take' || seen.text !== three.text) return 'the held line is painted ' + JSON.stringify(seen) + ' (want Take shown and off, the line saying why)';
+    const did = await press(hunting, 'alert-do', three);
+    if (did) return 'a press of a held Take sent ' + did;
+    const no = await press(hunting, 'alert-no', three);
+    if (no !== 'ask_answer:1:false,ask_answer:2:false,ask_answer:3:false') return 'the held line\'s No thanks sent ' + no;
+    /* one hunting, one in town: the line's Take is on, and answers only the hero free to take it; the hunting hero's card stays */
+    const mixed = ctxOf([hero(1, 'Fenn', 'tally_in_town'), hero(4, 'Ada', null)]);
+    const [both] = lineOf(mixed), shown = painted(mixed);
+    if (!both || both.held || !shown || shown.off) return 'a line with a hero free to take it is held: ' + JSON.stringify({ held: both && both.held, shown });
+    const go = await press(mixed, 'alert-do', both);
+    if (go !== 'ask_answer:4:true') return 'the Take of Fenn (hunting) and Ada (in town) sent ' + go + ', want Ada\'s alone';
+    /* a refusal the read did not see (Ada's tally filled since) is said on the one line, whichever hero it was */
+    answer = { ok: true, status: 200, body: { ok: false, error: 'tally_full' } };
+    const raced = ctxOf([hero(1, 'Fenn', 'tally_in_town'), hero(4, 'Ada', null)]);
+    await press(raced, 'alert-do', lineOf(raced)[0]);
+    const said = painted(raced);
+    if (!said || !said.text.endsWith(' ' + full)) return 'Ada\'s refusal is silent on the line: ' + JSON.stringify(said);
+    /* ...and the QA's own press, a lone card the read had no reason for, refused tally_in_town, says why */
+    answer = { ok: true, status: 200, body: { ok: false, error: 'tally_in_town' } };
+    const lone = ctxOf([hero(5, 'Liss', null)]);
+    const before = lineOf(lone)[0].text;
+    await press(lone, 'alert-do', lineOf(lone)[0]);
+    const after = painted(lone);
+    if (!after || after.text !== before + ' ' + why) return 'a refused Take reads ' + JSON.stringify(after && after.text) + ', want the line and why';
+    answer = { ok: true, status: 200, body: { ok: true } };
+    /* the alert centre follows the server: held while hunting, free once the read says the hero is back in town */
+    const srv = fakeServer();
+    srv.env[0].tally_party = { follow: false, asks: [card(0, 'tally_in_town')] };
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const cs = (await acc.open(0)).session;
+    if (!cs) return 'the fixture character did not open';
+    const live = () => centre.list().find((a) => a.kind === 'tallyask');
+    if (!live() || !live().held || !live().text.includes(why)) return 'the hunting hero\'s card reads ' + JSON.stringify(live() && { held: live().held, text: live().text });
+    srv.env[0].tally_party = { follow: false, asks: [card(0, null)] };
+    await cs.load();
+    return (live() && !live().held && !live().text.includes(why)) || 'back in town the card still reads ' + JSON.stringify(live() && { held: live().held, text: live().text });
   });
 
   /* AL-TALLY-OWN (game-designer 2026-12-11, 1199-tally-own-take.sql): one of the player's own heroes took the task, and these heroes could not
@@ -2443,6 +2522,13 @@ const PURE_MUTANTS = [
   ['a standing take offers a Take (AL-TALLY-OWN)', 'src/shell/tally-asks.js', 'ownTake, button: \'\', text:', 'ownTake, text:'],
   ['a hero with no room reads as waiting for the next hunt (AL-TALLY-OWN)', 'src/shell/tally-asks.js', "(reason === 'tally_full' ? 'own_full' : 'own_wait')", "'own_wait'"],
   ['a standing take offers the auto-accept box (AL-TALLY-OWN)', 'src/shell/widgets/alerts.js', "a.action === 'tallytake' && !a.ownTake && ctx", "a.action === 'tallytake' && ctx"],
+  /* AL-TALLY-HELD (QA phone 2026-12-11) */
+  ['a card the server says can\'t be taken yet offers its Take (AL-TALLY-HELD)', 'src/shell/tally-asks.js', 'held: !!k.reason, text:', 'held: false, text:'],
+  ['a held line\'s Take is painted on (AL-TALLY-HELD)', 'src/shell/widgets/alerts.js', "prop(go, 'disabled', a.pending || !!a.held || (", "prop(go, 'disabled', a.pending || ("],
+  ['a Take answers a hero held back too (AL-TALLY-HELD)', 'src/shell/widgets/alerts.js', ".filter((x) => action !== 'alert-do' || !x.held);", ';'],
+  ['a merged line is held by its first card alone (AL-TALLY-HELD)', 'src/shell/widgets/alerts.js', '    row.held = !!row.held && !!a.held;\n', ''],
+  ['a later card\'s refusal goes unsaid on the merged line (AL-TALLY-HELD)', 'src/shell/widgets/alerts.js', '    row.msg = row.msg || a.msg;\n', ''],
+  ['a card keeps the words and hold of its first read (AL-TALLY-HELD)', 'src/shell/alerts.js', "if (card && (card.text !== a.text || !!card.held !== !!a.held)) { a.text = card.text; a.held = !!card.held; any = true; }", ''],
   ['a press of a standing take\'s line sends a Take (AL-TALLY-OWN)', 'src/shell/widgets/alerts.js', "    if (action === 'alert-do' && !a.button) return;\n", ''],
   ['a refusal the line already says is said twice (AL-TALLY-WEIGHT)', 'src/shell/intent-words.js', 'note && !String(words).includes(note) ?', 'note ?'],
   ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],

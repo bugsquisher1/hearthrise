@@ -22,6 +22,9 @@
 --      when a pay or an abandon in town frees a place, a Repeat first. Another player's take still raises a 24 h card.
 --   3. THE SERVER PICKS THE WEIGHT. No take stops at armor weight: a hero with none takes the weight it wears most, else its role's,
 --      and keeps it, on every take path, saved and journalled.
+-- QA phone 2026-12-11: another player's card read "(Tamsin's board is in town)" from when it was asked and still offered Take; a press was
+-- refused tally_in_town and the line read the same words, so the refusal said nothing. A card's reason is now the server's live one,
+-- and its Take is held (off) while there is one (src/shell/tally-asks.js `held`).
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
 -- hr_tally_weight_suits(p_user, p_slot) -> text            NEW, owner-only, STABLE: src/core/upgrade-pick.js preferredWeight's rule
@@ -35,7 +38,8 @@
 -- hr_tally_ask_party (1) a live card is left as it stands (taker, time, reason) under the card key hr:tally_ask:<user>:<slot>:<task>,
 --   except another account's card under the hero's own account's take, which becomes the standing take; (2) an outgrown own hero is
 --   skipped. Everything else is 1194's.
--- hr_tally_party_view  each ask says `own` (a standing take). Same order, cap, filters.
+-- hr_tally_party_view  each ask says `own` (a standing take), and its `reason` is the server's NOW (hr_tally_blocker over the hero's
+--   open hunt and tally), never the one stored when it was asked: the client holds a card's Take while it says one. Same order, cap, filters.
 -- hr_tally_take_on_entry  the suiting weight when none is chosen (kept, journalled); its take spends the hero's standing take of it.
 -- hr_tally_claim     a place a pay (not kept) or a let-go frees lands the standing takes after the Repeats; a paid task's own standing
 --   take is spent with it.
@@ -63,11 +67,12 @@
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- A take: one advisory key and one indexed read per member asked. A start: one indexed read of the hero's standing takes (none: one
--- read). A settle: nothing more unless a pay frees a place (then that read). Rows: at most one hero_tally_asks row per hero and task,
+-- read). A settle: nothing more unless a pay frees a place (then that read). The section: one hr_tally_blocker per listed card (at
+-- most six, after the cap), none for a hero with no card. Rows: at most one hero_tally_asks row per hero and task,
 -- deleted when it lands, so 100x players add no table growth beyond the cards they already hold.
 --
 -- EDGE: none. CLIENT: src/shell/tally-asks.js words a standing take (tally.own_wait / tally.own_full), with No thanks only and no follow
--- box; a card's Take sends only its answer (the server picks the weight). Same lane.
+-- box; a card's Take sends only its answer (the server picks the weight), and is held while the card says why. Same lane.
 -- REVERSIBLE: restate the ten bodies from their pinned images (§0) and drop hr_tally_weight_suits and hr_tally_own_land; amend 1127's pin
 -- back. No begin/commit. No cron.* write.
 -- ════════════════════════════════════════════════════════════════════════
@@ -89,7 +94,7 @@ begin
       ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'df157cd412074ba29d03590dd3453013', 'f066194a2617792e529abed36e652213', null),
       -- 1194's image (applied with v0.3.7)
       ('public.hr_tally_ask_party(uuid,integer,text)', '8057ac0a6f9185dc6e8d89d9dca364c3', 'cf9181e770b7ce407fd2934eeee46b22', null),
-      ('public.hr_tally_party_view(uuid,integer)', '0fffb382285d3ec7ffa3e4a8bb187b20', 'c8c00e455a2054c6bbacce8786f8bd28', null),
+      ('public.hr_tally_party_view(uuid,integer)', '0fffb382285d3ec7ffa3e4a8bb187b20', 'e8451aa3a1139c37f45afa073e515bbc', null),
       ('public.hr_tally_take_on_entry(uuid,integer,text)', '45a1cd1f248da9de66667a98b80388bb', '1827ada042172c232dcf77d8f8da0ccb', null),
       ('public.hr_tally_claim(uuid,integer,uuid)', 'ae1fddc4b15a64df32a9dba7e6219040', '3c945a43a34873929400fd9d61750e8e', null),
       ('public.hr_tally_drop(integer,text,uuid)', 'ffe2a6479f94d7545e60c283757dab5b', '3497016da5f19f7728910992bcbac8d7', null),
@@ -305,15 +310,18 @@ begin
   -- only be refused already_held, the browser saying one thing while the server says another (CLAUDE.md section 6).
   -- TALLY-DECLINE (1182-tally-decline-remembered.sql): never a tombstone (a No thanks kept 24 hours): it was answered.
   -- TALLY-OWN-TAKE (1199-tally-own-take.sql): `own` marks a standing take (its own account's take, no clock), which the client words
-  -- as one and offers no Take for (src/shell/tally-asks.js).
+  -- as one and offers no Take for (src/shell/tally-asks.js). Its `reason` is the server's NOW (hr_tally_blocker over the hero's open hunt
+  -- and tally; QA phone 2026-12-11: a stored one said "in town" to a hero back in town, or nothing to one gone hunting): the client
+  -- holds a card's Take while it says one. Postponed past the cap (an expensive call in the select list): six calls at most.
   -- PLAN-CACHE (tests/settle-budget.mjs SB-3): plpgsql, so PostgreSQL 17 plans it once a backend, not once a call (a section every
   -- envelope reads, a settle's four heroes included).
   return jsonb_build_object(
     'follow', coalesce((select f.leader_choices from public.hero_party_follow f where f.user_id = p_user and f.slot = p_slot), false),
     'asks', coalesce((select jsonb_agg(x.j order by x.at desc, x.id) from (
         select a.id, a.at, jsonb_build_object('id', a.id, 'task', a.task_id, 'hunt', c.hunt_id,
-                 'from', left(public.hr_character_name(a.from_user, a.from_slot), 24), 'reason', a.reason, 'at', a.at,
-                 'own', a.from_user = a.user_id) as j
+                 'from', left(public.hr_character_name(a.from_user, a.from_slot), 24), 'reason', public.hr_tally_blocker(a.user_id, a.slot, a.task_id, null, exists (select 1 from public.hunt_sessions h
+                   where h.user_id = a.user_id and h.slot = a.slot and h.ended_at is null))->'error',
+                 'at', a.at, 'own', a.from_user = a.user_id) as j
           from public.hero_tally_asks a join public.hr_tally_tasks c on c.task_id = a.task_id
          where a.user_id = p_user and a.slot = p_slot and a.declined_at is null
            and public.hr_tally_ask_live(a.party_id, a.user_id, a.slot, a.from_user, a.from_slot, a.at)
@@ -850,7 +858,7 @@ begin
       ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', '1ac50d174460d7f8a501754fe40375a4'),
       ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'f066194a2617792e529abed36e652213'),
       ('public.hr_tally_ask_party(uuid,integer,text)', 'cf9181e770b7ce407fd2934eeee46b22'),
-      ('public.hr_tally_party_view(uuid,integer)', 'c8c00e455a2054c6bbacce8786f8bd28'),
+      ('public.hr_tally_party_view(uuid,integer)', 'e8451aa3a1139c37f45afa073e515bbc'),
       ('public.hr_tally_take_on_entry(uuid,integer,text)', '1827ada042172c232dcf77d8f8da0ccb'),
       ('public.hr_tally_claim(uuid,integer,uuid)', '3c945a43a34873929400fd9d61750e8e'),
       ('public.hr_tally_drop(integer,text,uuid)', '3497016da5f19f7728910992bcbac8d7'),
@@ -944,6 +952,12 @@ begin
        or (select count(*) from public.hero_tally_asks where user_id = c_d and task_id = v_task and from_user = c_a and from_slot = 0) <> 1
        or (public.hr_tally_party_view(c_d, 0)->'asks'->0->>'own') is distinct from 'false' then
       raise exception 'tally-own-take §4(c): another account''s hero was taken, or has no plain card (%)', public.hr_tally_party_view(c_d, 0); end if;
+    -- a card's reason is the server's now, never the one stored when it was asked (QA phone 2026-12-11): D is in town with room
+    update public.hero_tally_asks set reason = 'tally_in_town' where user_id = c_d and slot = 0 and task_id = v_task;
+    if (public.hr_tally_party_view(c_d, 0)->'asks'->0->'reason') is distinct from 'null'::jsonb
+       or (public.hr_tally_party_view(c_a, 2)->'asks'->0->>'reason') is distinct from 'tally_full' then
+      raise exception 'tally-own-take §4(c): a card reads its stored reason, not the server''s now (%, %)', public.hr_tally_party_view(c_d, 0),
+        public.hr_tally_party_view(c_a, 2); end if;
     -- (d)
     update public.hero_tally_asks set at = at - interval '1 hour' where task_id = v_task and ((user_id = c_a and slot = 2) or user_id = c_d);
     select at into v_at from public.hero_tally_asks where user_id = c_a and slot = 2 and task_id = v_task;

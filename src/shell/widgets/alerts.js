@@ -106,6 +106,9 @@ export function shownAlerts(ctx) {
     row.sum += Number.isSafeInteger(a.gold) ? a.gold : 0;
     if (row.slots.length > 1) row.text = a.take ? tallyAskText(row.parts) : t(merge, { count: row.slots.length, gold: gold(row.sum) });
     row.pending = row.pending || a.pending;
+    /* a tally card's Take is held only while it holds back every hero listed; a refusal of any of them says why on the one line */
+    row.held = !!row.held && !!a.held;
+    row.msg = row.msg || a.msg;
   }
   return out.slice(0, ALERTS_SHOWN);
 }
@@ -168,7 +171,8 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       text(go, a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
       /* a line with no next action has no button (a standing tally take: the server lands it, only No thanks is the player's) */
       prop(go, 'hidden', !a.button);
-      prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
+      /* ...and a held one (a tally card the server says why it can't take yet, tally-asks.js) is off, the line saying why */
+      prop(go, 'disabled', a.pending || !!a.held || (a.action === 'restart' && !a.session));
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
       text(no, a.decline || '');
@@ -240,10 +244,11 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
   /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
   /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero.
-     The answer is all it sends: the server picks the armor weight a take goes in (1199-tally-own-take.sql). A standing take has no Take. */
+     The answer is all it sends: the server picks the armor weight a take goes in (1199-tally-own-take.sql). A standing take has no Take,
+     and a Take never answers for a hero the server says can't take it yet (`held`: hunting, no room): that card stays, saying why. */
   if (a.action === 'tallytake') {
     if (action === 'alert-do' && !a.button) return;
-    const each = a.keys ? ctx.alerts.list().filter((x) => a.keys.includes(x.key)) : [a];
+    const each = (a.keys ? ctx.alerts.list().filter((x) => a.keys.includes(x.key)) : [a]).filter((x) => action !== 'alert-do' || !x.held);
     for (const x of each) if (x.ask) await settle(ctx, el, x, (cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));
     return;
   }

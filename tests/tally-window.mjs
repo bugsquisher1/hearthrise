@@ -36,6 +36,8 @@
 //   TW-20 ONE TOP BAR (UI audit 2026-11-18 #10, UI-10): the place's name and Town / Home stand in the character strip, the World starts
 //         under it, the icon row is the bar's height and a ring on it stands inside its icon; with nothing above it in the column the
 //         town's card hangs from the ringed icon, its tip under the ring's middle
+//   TW-21 HER BOARD ON A PHONE (QA phone 2026-12-11): at 922x423 every row's words stand left of its reward box (the Level line, drawn
+//         unbroken whole, ran under it), each piece of the Level line unbroken, and no board line ends or starts on a dot
 //   TW-17 THE CREATURE'S HEAD (art brief 15, 2026-11-12): an entry draws the 32 px head of its creature in its own 44 px well when the head set
 //         has it (assets/icons-bundle/pixel/heads/<monster>.png, src/data/monster-art.js) and nothing, no broken image, when it does not (faceOf)
 //   TW-16 TAKE ME THERE: an entry's ground link opens the Hunts window on that ground
@@ -348,7 +350,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const row = await page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'); return li && { name: li.querySelector('.ht-row-name b').textContent,
           go: li.querySelector('.ht-row-go .hs-goto')?.getAttribute('data-hs-goto'), ground: li.querySelector('.ht-row-go').textContent, lvl: li.querySelector('.ht-row-lvl').textContent,
           gold: li.querySelector('.ht-pay b').textContent, piece: li.querySelector('.ht-pay-name').textContent, icon: !!li.querySelector('.ht-pocket .hh-icon'), take: li.querySelector('.ht-take').textContent }; });
-        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || row.lvl !== 'Level 16 · 1.5–2.5 h (0.5 h party)' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16 · 1.5–2.5 h (0.5 h party)' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
         /* TW-15 SHE GIVES IT ONCE (the mock lane 2026-11-11): the Adept Hat is on two rows, so her board says so, ONCE under it (the v0.2.130
            gate: the note sat under 5 of 6 rows). sharedPieces read pick.pick while tally-intents.js hands it over as pick.kind, so it never showed. */
         const once = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -531,6 +533,27 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           return out;
         });
         if (o.length) fails.push('TW-8 the phone HUD panels overlap: ' + o.join(', '));
+      }
+      await ctx.close();
+    }
+    { // TW-21 HER BOARD ON A PHONE (QA phone 2026-12-11, lane/qa-phone-1211): at 922x423 "Level 5 · 0.25–0.5 h (0.25 h party)", drawn
+      // unbroken, ran under the reward box. Every row's words stand left of its pocket, and no line of her board ends or starts on a dot.
+      const { ctx, page, up } = await open(clone(TOWN));
+      await page.setViewportSize({ width: 922, height: 423 });
+      if (!(up && await show(page))) fails.push('TW-21 her window did not open on the phone');
+      else {
+        await page.waitForTimeout(300);
+        const rows = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="tally"] .ht-row')).filter((li) => li.getClientRects().length).map((li) => {
+          const r = document.createRange(); r.selectNodeContents(li.querySelector('.ht-row-name'));
+          const right = Math.max(...Array.from(r.getClientRects(), (b) => (b.width ? b.right : -Infinity)));
+          return { task: li.getAttribute('data-task'), right: Math.round(right), pocket: Math.round(li.querySelector('.ht-pocket').getBoundingClientRect().left),
+            lvl: li.querySelector('.ht-row-lvl').textContent.replace(/ /g, ' ') };
+        }));
+        if (!rows.some((x) => / h party\)$/.test(x.lvl))) fails.push('TW-21 CONTROL: no row on the phone reads a party time ' + JSON.stringify(rows));
+        const under = rows.filter((x) => x.right > x.pocket);
+        if (under.length) fails.push('TW-21 on the phone a row\'s words run under its reward box: ' + JSON.stringify(under));
+        const dangling = await page.evaluate(DANGLING_DOTS, { root: '[data-hs-win="tally"] .ht-list', px: 0 });
+        if (dangling.length) fails.push('TW-21 on the phone a board line ends or starts on a dot: ' + JSON.stringify(dangling.slice(0, 3)));
       }
       await ctx.close();
     }
@@ -996,7 +1019,9 @@ const MUTANTS = [
   ['a coach card can end on one word again', 'src/styles/shell.css', ':is(.hs-launchers, .hs-widget) > .hs-pointer { text-wrap: pretty; }', ''],
   /* TW-18: a separator drawn by CSS again (the old .hw-hunt-fit dot) */
   ['an entry\'s count runs together in text', 'src/shell/windows/tally.js', '<span class="ht-count"><b></b> <small></small></span>', '<span class="ht-count"><b></b><small></small></span>'],
-  ['a row\'s ground and its Level run together in text', 'src/shell/windows/tally.js', "prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl);", "prop(li.querySelector('.ht-row-sep'), 'hidden', true);"],
+  /* TW-21 the Level line drawn unbroken whole again (QA phone 2026-12-11: under the reward box at 922x423) */
+  ['a row\'s Level line never wraps (TW-21)', 'src/styles/windows.css', '.ht-row-lvl .hh-sep { white-space: normal; }', ''],
+  ['a row\'s ground and its Level run together in text', 'src/shell/windows/tally.js', "prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl.length);", "prop(li.querySelector('.ht-row-sep'), 'hidden', true);"],
   ['held tasks stay on her board', 'src/shell/windows/tally.js', "rows(root.querySelector('.ht-list'), board.filter((r) => !r.held),", "rows(root.querySelector('.ht-list'), board,"],
   ['a done entry is not lifted', 'src/shell/windows/tally.js', "  cls(li, 'is-done', h.done);", "  cls(li, 'is-done', false);"],
   ['an entry says its ground counts here while hunting elsewhere', 'src/shell/windows/tally.js', "const here = st.hunting && st.huntId === h.hunt;", "const here = st.hunting;"],

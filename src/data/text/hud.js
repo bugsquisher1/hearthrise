@@ -50,6 +50,10 @@ export const HUD_TEXT = Object.freeze({
   /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
   food_idle: '{item} ×{n} in {where}, not on the bar',
   food_buys: 'Bar buys {item} ({price} each)',
+  /* the bar buys store food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2): a press to Work on that job */
+  food_cook: 'Cook {n} {item}',
+  /* ...and the line it stands on, on the welcome back card */
+  food_cook_why: 'Bar buys {item}',
 
   /* A BOUGHT HUNTING BLOCK (the "+" after the timer, and the Shop's Services tab asks the same). {hours} "2 h", {price} "1,750 gp". */
   stam_ask: 'Buy {hours} of stamina for {price}?',

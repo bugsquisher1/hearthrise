@@ -43,7 +43,8 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick } from '../src/app/hero-create.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
+import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { roveStep } from '../src/utils/dom.js';
 import { HOW_YOU_FIGHT, validate as validateHowToPlay, STARTER_PICKS } from '../src/data/how-to-play.js';
@@ -162,10 +163,15 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
      its own; every color region's legend says what it dyes on the outfit shown. ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"
      offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and an outfit that
      dyes nothing (the Staff's Grove Robe) says so in its own words */
+  /* H-C11 (designer re-read 2026-12-11): before a pick the preview is a blank figure with its weapon cut away, never the knight's sword and shield */
+  const blank = previewLook(null), picked = previewLook('tank');
+  if (!blank.blank || blank.sprite === OUTFITS[START_OUTFIT] || blank.sprite !== OUTFITS[BLANK_OUTFIT] || BLANK_CUT !== 'hunt-weapons')
+    out.push('H-C11 before a pick the preview draws ' + JSON.stringify(blank) + ' (want the blank ' + OUTFITS[BLANK_OUTFIT] + ')');
+  if (picked.blank || picked.sprite !== OUTFITS[outfitFor('tank')]) out.push('H-C11 a pick draws ' + JSON.stringify(picked) + ', want its own outfit');
   if (/Plate Harness|Starting outfit/.test(start(null))) out.push('H-C7 before a pick the step names an outfit: ' + start(null));
   if (!/Fur Wraps/.test(start('club')) || !/Grove Robe/.test(start('healer'))) out.push('H-C7 a pick names another outfit: ' + start('club') + ' / ' + start('healer'));
   for (const set of [null, 'tank', 'healer', 'club', 'ranger', 'mage', 'dual_axes']) {
-    const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+    const row = set ? OUTFIT_ROWS[outfitFor(set)] : { regions: [] };   // H-C11: the blank figure before a pick dyes nothing, so offers nothing
     const offered = BASE_REGIONS.filter((g) => shown(g, set));
     if (offered.join() !== BASE_REGIONS.filter((g) => row.regions.includes(g)).join()) out.push('H-C7 ' + (set || 'no pick') + ' offers colors for ' + offered.join(', ') + ', its outfit dyes ' + row.regions.join(', '));
     const html = howHtmlOf(set);

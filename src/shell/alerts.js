@@ -274,6 +274,8 @@ export function createAlertCenter(account, opts) {
   const returning = new Set();
   let n = 0;
 
+  /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
+  const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   /* A RELOAD DURING A SLOW FIRST LOAD ATE THE AWAY CARD (played 2026-11-04: reloaded 0.6 s and 2 s after Play, the next load said nothing). The card isn't read
      until it has been up AWAY_READ_MS, and a hero not judged yet has told nothing: leaving then keeps the absence for the next load. Display state only. */
@@ -341,8 +343,10 @@ export function createAlertCenter(account, opts) {
        reload for the second hero of the party, which never stored the id) */
     if (DEDUPE.has(c.kind) && alerts.some((a) => a.kind === c.kind && a.text === c.text)) { if (!c.transient) keepSeen(cs, stored, ids); return false; }
     const kind = ALERT_INDEX[c.kind];
+    /* NEWS OF A LEVEL IS REPLACED BY THE NEXT (designer re-read 2026-12-11: the Level 5 talent line stood at Level 10): a kind marked `replaces` keeps one line a hero */
+    if (kind.replaces) for (let i = alerts.length - 1; i >= 0; i--) if (alerts[i].kind === c.kind && alerts[i].slot === cs.slot) alerts.splice(i, 1);
     alerts.unshift(Object.assign({ key: 'a' + (++n), slot: cs.slot, action: kind.action, button: kind.button, decline: kind.decline || null,
-      share: kind.share || null, glyph: kind.glyph, pending: false, msg: '' }, c));
+      share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
     const fadeMs = /** @type {{ fadeMs?: number }} */ (kind).fadeMs;
@@ -496,6 +500,8 @@ export function createAlertCenter(account, opts) {
     forget(cs, unsaid);
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
+      /* A FADING LINE PAST ITS TIME GOES ON THE NEXT READ TOO (2026-12-11): a timer a hidden tab held back never keeps it up */
+      if (faded(a)) { alerts.splice(i, 1); any = true; continue; }
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
       /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
       if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }

@@ -64,13 +64,6 @@ try {
   await page.waitForFunction(() => { const c = document.querySelector('.hero-preview'); return c && c.getContext('2d').getImageData(96, 96, 1, 1) && c.toDataURL().length > 2000; }, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const hash = (q) => page.evaluate((s) => document.querySelector(s).toDataURL(), q);
-  const big0 = await hash('.hero-preview');
-  await page.click('[data-hero-region="head"][data-hero-dye="8"]');
-  const big1 = await hash('.hero-preview');
-  step('CW-2 a Head pick repaints the big preview', big0 !== big1);
-  await page.click('[data-hero-region="body"][data-hero-dye="11"]');
-  const big2 = await hash('.hero-preview');
-  step('CW-2 a Body pick repaints it too', big1 !== big2);
   const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
@@ -78,6 +71,18 @@ try {
   /* ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"): a part the outfit shown leaves as drawn is not offered; a pick whose outfit
      shows it brings its colors (the Hooded Leathers' skirt panel, the Fur Wraps' boots), and the pick repaints the big preview */
   const offered = () => page.evaluate(() => Array.from(document.querySelectorAll('.hero-region')).filter((f) => f.getClientRects().length).map((f) => f.querySelector('[data-hero-legend]').getAttribute('data-hero-legend')).join(','));
+  /* the blank figure before a pick (designer re-read 2026-12-11) dyes nothing, so no color is offered until a way to fight is picked */
+  step('CW-2 no color is offered on the blank figure before a pick', (await offered()) === '', await offered());
+  const blank = await hash('.hero-preview');
+  await page.click('.hero-way[data-hero-set="tank"]');
+  const big0 = await hash('.hero-preview');
+  step('CW-2 a pick draws its outfit over the blank figure', big0 !== blank);
+  await page.click('[data-hero-region="head"][data-hero-dye="8"]');
+  const big1 = await hash('.hero-preview');
+  step('CW-2 a Head pick repaints the big preview', big0 !== big1);
+  await page.click('[data-hero-region="body"][data-hero-dye="11"]');
+  const big2 = await hash('.hero-preview');
+  step('CW-2 a Body pick repaints it too', big1 !== big2);
   const plate = await offered();
   step('CW-2 the plate offers its Plume and Waist cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
   await page.click('.hero-way[data-hero-set="ranger"]');

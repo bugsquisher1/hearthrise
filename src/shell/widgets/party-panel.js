@@ -48,6 +48,7 @@ import { gaugeHtml, patchGauge, panelHtml } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords } from './party-leave.js';
 import { foldButtonHtml } from '../widget-move.js';
+import { targetOf, patchParts } from '../goto.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { t } from '../../render/player-text.js';
 
@@ -237,18 +238,20 @@ export function patchOff(b, why, pending) {
 
 /** THE SEATS TO COME (lane/first-minute): a lone first hero's party shows the recruits the server will make (the recruits section,
     recruit-sections.js) as dim rows, 'Recruit · Level 5', from the first hunt on; at that Level (the server's ready) they light and say
-    where they come from. Display only: the press is in All characters (recruits-pane.js). [] off a lone hero or with no offer. Pure. */
+    where they come from. The press is in All characters (recruits-pane.js): a lit row is a link there (`target`, ../goto.js; the designer's
+    2026-12-10 re-read: three lit rows a lone hero could not press), the end card's own door; a dim one is words. [] off a lone hero or with no offer. Pure. */
 export function recruitRows(cs, r) {
   const o = r && !r.inParty && r.members.length <= 1 ? recruitsOf(cs) : null;
   if (!o) return [];
-  return o.slots.map((slot) => ({ slot, ready: o.ready, words: o.ready ? t('party.recruit_ready') : t('party.recruit_at', { n: o.at }) }));
+  return o.slots.map((slot) => ({ slot, ready: o.ready, words: o.ready ? t('party.recruit_ready') : t('party.recruit_at', { n: o.at }),
+    target: o.ready ? targetOf({ kind: 'recruits' }) : null }));
 }
 function patchRecruitRows(list, seats, doc) {
   prop(list, 'hidden', !seats.length);
   rows(list, seats, {
     key: (x) => x.slot,
     build: () => element(doc, '<li class="hp-recruit"><span class="hp-portrait" aria-hidden="true"></span><span class="hp-recruit-words"></span></li>'),
-    patch: (li, x) => { text(li.querySelector('.hp-recruit-words'), x.words); cls(li, 'is-ready', x.ready); },
+    patch: (li, x) => { patchParts(li.querySelector('.hp-recruit-words'), [x.target ? { words: x.words, target: x.target } : x.words]); cls(li, 'is-ready', x.ready); },
   });
 }
 

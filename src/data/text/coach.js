@@ -69,10 +69,6 @@ export const COACH_TEXT = Object.freeze({
   talent_point_title: 'Talent point',
   talent_point: 'Character → Talents → Spend as suggested',
   talent_point_in: 'Press Talents, then Spend as suggested',
-  /* the same card while "Spend as suggested" is on (lane/talents-ux, QA pass 18 P2-1: the rule spent the points and picked a fork with
-     nothing said): the point is already spent, the tab says where and turns the rule off */
-  talent_point_auto: 'Spent as suggested · Character → Talents',
-  talent_point_auto_in: 'Press Talents to see it',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
   depth: 'Depth climbs by itself · Deeper pays more',
@@ -135,6 +131,7 @@ export const COACH_TEXT = Object.freeze({
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s tally (Q)',
   goal_deed: 'Buy the {deed} in the House',
+  goal_house: 'Buy the House (E)',
   goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',

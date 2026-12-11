@@ -1377,6 +1377,10 @@ async function playtestRules(base) {
   const hub = (slots) => foodOf([{ id: 'cooked_shark', qty: 400 }], slots === null ? null : settingsOf(csOf(slots)));
   const f = [hub([slot(storeFood)]), hub([slot('cooked_shark')]), hub(null)].map((x) => x.n + '/' + (x.idle ? x.idle.qty : 0));
   if (f.join() !== '0/400,400/0,400/0') fails.push('AW-83 the food socket counts ' + f.join(', ') + ' (want 400 Cooked Shark idle while no slot names it)');
+  /* AW-83b (QA blind 12-11): food held only in Storage is what a start draws (1127, 1193), so the town socket counts it */
+  const { foodStockOf } = await imp('src/shell/widgets/vitals-hub.js');
+  const town = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 5 }], [{ id: 'cooked_shark', qty: 150 }]), settingsOf(csOf([slot('cooked_shark')])));
+  if (town.n !== 155) fails.push('AW-83b the town food socket counts ' + town.n + ' (want 155: 5 in the bag and 150 in Storage)');
   /* AW-84 */
   const { tipHtml } = await imp('src/shell/windows/item-tip.js');
   const plain = (s) => s.replace(/<[^>]+>/g, '|');
@@ -1427,6 +1431,7 @@ const MUTANTS = [
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
+  ['ff6: the town food socket leaves Storage out (qa 12-11)', 'src/shell/widgets/vitals-hub.js', '  if (!bank || !bank.length) return bag;', '  return bag;'],
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],

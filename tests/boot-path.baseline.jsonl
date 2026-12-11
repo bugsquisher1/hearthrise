@@ -225,3 +225,5 @@
 {"id":"12998b8b","on":"2026-12-10","move":{"town":{"gzipBytes":2038}},"why":"merge: solid-prop blocks on the 16 hunt grids (hunt-ground data, +2.0 KB)"}
 {"id":"7123e37c","on":"2026-12-10","move":{"town":{"gzipBytes":5}},"why":"re-read 12-10: two coach/away text rows, a few bytes longer"}
 {"id":"01d0e3a3","on":"2026-12-10","move":{"town":{"gzipBytes":324}},"why":"visual-alive-1211 screen kick (+0.3 KB) merged onto d-reread-1211's raise"}
+{"id":"58bd65df","on":"2026-12-11","move":{"town":{"gzipBytes":126}},"why":"qa-blind-1211 food socket counts Storage (+0.1 KB)"}
+{"id":"1c87903d","on":"2026-12-11","move":{"town":{"gzipBytes":286}},"why":"hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read"}

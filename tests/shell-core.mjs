@@ -1239,6 +1239,27 @@ async function runTests(mods) {
     w.centre.destroy(); had.centre.destroy(); over.centre.destroy(); young.centre.destroy();
   });
 
+  /* R6t (designer re-read 2026-12-11: the Level 5 Talent line was still up at Level 10): a hero's next Talent line REPLACES its last, and a
+     fading line past its time goes on the next read even when its timer never ran (a hidden tab holds timers back) */
+  t('R6t a Talent line is replaced by the next Level\'s and a faded line goes on the next read', () => {
+    let now = 0;
+    const subs = new Set();
+    const hero = { slot: 0, env: { name: 'Odalys' }, record: { residue: {} }, read: (k) => hero.env[k], serverNow: () => 0, flushResidue: () => Promise.resolve(),
+      setResidue(f, v) { this.record = { residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; },
+      subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
+    const centre = AL.createAlertCenter({ viewed: 0, character: () => hero, characters: () => [hero], subscribe: () => () => {} }, { track: () => {}, clock: () => now });
+    const talents = () => centre.list().filter((a) => a.kind === 'talent').map((a) => a.text);
+    centre.say(hero, { id: 'talent:5:4', kind: 'talent', session: null, text: 'Odalys: 1 Talent point spent as suggested (Level 5)' });
+    now = 10_000;
+    centre.say(hero, { id: 'talent:10:9', kind: 'talent', session: null, text: 'Odalys: 5 Talent points spent as suggested (Level 10)' });
+    eq(talents(), ['Odalys: 5 Talent points spent as suggested (Level 10)'], 'the Level 10 line replaced the Level 5 one');
+    centre.say(hero, { id: 'party:n-1', kind: 'party', session: null, text: 'Bram left the party' });
+    now = 10_000 + 30_000;
+    for (const fn of subs) fn(hero, 'changed');
+    eq(talents(), [], 'the Talent line past its 30 s fade went on the next read');
+    centre.destroy();
+  });
+
   /* ── R3y: A TRAINING SESSION IS NO HUNT (Tyler 2026-11-16: a yard session's away line read "You went 10 minutes without landing a
      blow, so you headed home. Check your weapon, your ammo and your action bar."): the away line, the alert and the end label say
      training, never a hunt's words; a running yard raises no supply line (it spends none) ── */

@@ -40,7 +40,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { SUPPLY_SHOP_OFFERS, BASIC_INDEX, SHOP_GEAR_SLOTS } from '../src/data/supply-basics.js';
+import { SUPPLY_SHOP_OFFERS, BASIC_INDEX, SHOP_GEAR_SLOTS, SHOP_ARMORY, armoryPrice } from '../src/data/supply-basics.js';
 import { storeAsk } from '../src/data/store-kit.js';
 import { SUPPLIES } from '../src/data/supplies.js';
 import { ITEMS } from '../src/data/items.js';
@@ -77,7 +77,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* ONE STORE CEILING (lane/prices-wage-hours, 2026-11-23; 27-formula-overhaul.md K-3), FOLDED INTO this still-STAGED forward file: tools,
    outfitter pieces, plain jewels and seeds at src/data/store-kit.js storeAsk, and the shop's buy-back cap laid on the standing bids (a
    lowered price caps its bid in this file, so its self-check holds before 1058 re-issues the bids, and on a second apply after it). */
-export const OUT_NAME = '1009-approved-rows-alpha-catalogue.generated.sql';
+/* THE ARMORY (lane/gold-sink, designer 2026-12-11): 1009 is APPLIED history; the plain iron weapon of every way joins the outfitter's gear
+   rows at its hours of wage (src/data/supply-basics.js SHOP_ARMORY) in this forward file, the same full delete+insert replace. No other row moves. */
+export const OUT_NAME = '1206-shop-armory-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */
@@ -120,6 +122,16 @@ export function supplyRows(offers = SUPPLY_SHOP_OFFERS, { items = ITEMS, supplie
       if (!JEWEL_SHOP_SLOTS.includes(it.slot)) throw new Error(`gear offer ${o.item} is a crafted ${it.slot}, not jewelry: no Shop premium`);
       if (o.price !== JEWEL_SHOP_PRICE[o.item] || o.price !== storeAsk(it.v)) throw new Error(`gear offer ${o.item} at ${o.price} g is not its shop price (${JEWEL_SHOP_PRICE[o.item]} g, the store's ask ${storeAsk(it.v)} over its book ${it.v})`);
       if (it.bop || !(Number(it.v) > 0)) throw new Error(`gear offer ${o.item} is bound or has no book value`);
+      return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
+    }
+    if (o.kind === 'gear' && items[o.item].slot === 'weapon') {
+      /* THE ARMORY (designer 2026-12-11, lane/gold-sink; src/data/supply-basics.js SHOP_ARMORY): a listed, plain, unbound weapon of the
+         armory's tier (no Rare, no Trait, no named piece, never a Tower weapon), at its hours of wage at its own item Level. The anchor,
+         never the better piece. */
+      const it = items[o.item];
+      if (!SHOP_ARMORY.items.includes(o.item) || o.basic !== null) throw new Error(`gear offer ${o.item} is a weapon the armory does not list (SHOP_ARMORY.items) or has a basic`);
+      if ((Number(it.tier) || 1) !== SHOP_ARMORY.tier || !['common', 'uncommon'].includes(it.rarity || 'common') || it.bop) throw new Error(`gear offer ${o.item} is not a plain, unbound tier-${SHOP_ARMORY.tier} weapon`);
+      if (o.price !== armoryPrice(o.item)) throw new Error(`gear offer ${o.item} at ${o.price} g is not its armory price ${armoryPrice(o.item)} (${SHOP_ARMORY.hoursPm} milli-hours of wage at item Level ${it.iL})`);
       return { offer: o.offer, item: o.item, kind: o.kind, price: o.price };
     }
     if (o.kind === 'gear') {
@@ -347,6 +359,8 @@ function gearCases(base) {
   if (at < 0) return [['no gear row to plant on', null]];
   const g = (patch) => base.map((o, i) => (i === at ? { ...o, ...patch } : o));
   const v = (id) => storeAsk(ITEMS[id].v);
+  const arm = base.findIndex((o) => o.item === 'iron_sword');
+  const armory = (patch) => base.map((o, i) => (i === arm ? { ...o, ...patch } : o));
   return [
     ['gear for a slot a ground drops (a helmet)', g({ item: 'leather_helmet', offer: 'supply.leather_helmet', price: v('leather_helmet') })],
     ['gear above Level 1', g({ item: 'studded_belt', offer: 'supply.studded_belt', price: v('studded_belt') })],
@@ -357,6 +371,11 @@ function gearCases(base) {
     ['a crafted ring under its premium', g({ item: 'banded_signet', offer: 'supply.banded_signet', price: JEWEL_SHOP_PRICE.banded_signet - 1 })],
     ['a Fine ring in the Shop', g({ item: 'banded_signet_keen', offer: 'supply.banded_signet_keen', price: JEWEL_SHOP_PRICE.banded_signet })],
     ['the crafted cloak in the Shop at a jewel premium', g({ item: 'warband_bulwark', offer: 'supply.warband_bulwark', price: 12000 })],
+    /* the armory's (designer 2026-12-11) */
+    ['a weapon the armory does not list (a steel sword)', g({ item: 'steel_sword', offer: 'supply.steel_sword', price: armoryPrice('steel_sword') })],
+    ['a Rare weapon in the armory (Kingstooth)', g({ item: 'kingstooth', offer: 'supply.kingstooth', price: armoryPrice('kingstooth') })],
+    ['an armory weapon under its hours of wage', armory({ price: armoryPrice('iron_sword') - 1 })],
+    ['an armory weapon at the store ask over its book', armory({ price: storeAsk(ITEMS.iron_sword.v) })],
   ];
 }
 

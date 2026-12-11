@@ -52,6 +52,7 @@ import { DRINK_ITEMS } from './drinks.js';
 import { madeAtLevel } from './trades.js';
 import { storePrice, storeTerms, storePriceOf, storeAsk } from './store-kit.js';
 import { CRAFTED_RUNE_FAMILIES } from './stonecraft.js';
+import { wageListPrice } from './wage.js';
 
 /* A basic heal or drink gives this share of its crafted partner (floored); a
    basic arrow gives this share of its partner's ammo bonus. */
@@ -238,6 +239,22 @@ export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);
    Grayjaw's Ruff, may share a slot with a Shop basic: tests/hunt-core/forest-cave.mjs shop-outfits-defense). */
 export const SHOP_GEAR_SLOTS = Object.freeze(['gloves', 'belt', 'cape', 'earrings', 'ring', 'necklace', 'shield']);
 const sell = (item, kind, basic, price) => Object.freeze({ offer: 'supply.' + item, item, kind, basic, price });
+/* THE ARMORY (designer ruling 2026-12-11, lane/gold-sink; PRIORITY_BOARD "2026-12-11 What gold buys"). Three playtests: a club hero swung the
+   Practice Club at Level 14 with 341,000 gold, because the first iron weapon of most ways drops at the Glade or later (Iron Warhammer 26, Oak
+   Crossbow 29) and the Shop sold no weapon. The Shop now sells the plain iron weapon of every way, worn from Level 10, at `hoursPm` milli-hours
+   of wage at the piece's own item Level (wage.js wageListPrice: 1.5 h at item Level 20 = 21,000 gp). That is a day-one goal: a Level 7 purse
+   (about 21,000) buys one, and a four's weapons (84,000) are the first day's real buy before the House and the bought blocks.
+   It is the store's ANCHOR, never the better piece: the same plain twin drops free from the Glade on, and a Rare (a Trait) or a Tower weapon
+   (+1 skill and a Trait) beats it. Plain, tier 2, no Trait, never bound. tools/gen-alpha-catalogue.mjs refuses an armory row off any of these
+   rules; the vendor bids at most half its price (buy-then-sell loses). The hours are the designer's lever: one row, every price moves with the wage. */
+export const SHOP_ARMORY = Object.freeze({
+  hoursPm: 1500,
+  tier: 2,
+  /* one per weapon family (gear-tiers.js WEAPON_FAMILIES: sword, warhammer, bow, staff, wand, hatchets, crossbow) */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_wand', 'iron_hatchets', 'oak_crossbow']),
+});
+/** An armory weapon's price: its hours of wage at its own item Level, as a list price (never typed). */
+export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */
 const good = (item, kind) => sell(item, kind, null, storeAsk(Number(ITEMS[item].v) || 0));
 /* A CRAFTED PARTNER'S LIST PRICE is its store row's, never typed (lane/econ-levers): the basic's price a point times the item's own heal or
@@ -281,6 +298,8 @@ export const SUPPLY_SHOP_OFFERS = Object.freeze([
   good('copper_ring', 'gear'),
   good('hunter_necklace', 'gear'),
   good('bronze_rimmed_shield', 'gear'),
+  /* the armory: a plain iron weapon a way, Level 10, priced in hours of wage (SHOP_ARMORY above) */
+  ...SHOP_ARMORY.items.map((item) => sell(item, 'gear', null, armoryPrice(item))),
   /* PLAIN JEWELRY STAYS IN THE SHOP, at the one ceiling (K-3): a fighter is never blocked, and a crafter can sell the plain piece
      for anything under this and still beat the Shop (src/data/jewelry.js JEWEL_SHOP_PRICE, the same ask; tests/catalogue-coherence.mjs C6). */
   good('banded_signet', 'gear'),

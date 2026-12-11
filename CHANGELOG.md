@@ -7,21 +7,21 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.7 — 2026-12-11 (Solid Ground)
 
-**Solid ground.** Sheds, crates and other props are solid now, so heroes and monsters walk around them. Every open ground has new details and story props to find. The camera stays on the map, so the Mill Cellar's edge no longer shows half a black screen.
+**Solid ground.** Sheds, crates and barrels are solid now, so heroes and monsters walk around them. Many hunting grounds have new details to spot, and some tell a story. The camera stays on the map, so the Mill Cellar's edge no longer shows half a black screen.
 
-**Better moves.** Heroes swing and flinch in every direction, and monsters got their missing moves. A heavy blow shakes the screen. Reduced motion turns that off.
+**Better moves.** Heroes swing and flinch in every direction, and monsters got their missing moves. A heavy blow shakes the screen, unless your device is set to reduce motion.
 
-**Storage counts.** Food in Storage now counts on your bar, in town and when you start a hunt. In a party, each hero takes an even share.
+**Storage counts.** Food and drink in Storage now count on your bar, in town and when you start a hunt. Your heroes who use the same food or drink share it evenly.
 
-**Town work and leaving.** A town job tells you what it took and where it came from. Leave takes only that hero out of the hunt, and they're back in town in about five seconds.
+**Town work and leaving.** A town job tells you what it took and where it came from. Leave now takes just one hero out of a party's hunt, and they're back in town in about five seconds.
 
-**Clearer tips.** The recruit tip comes first. Go on alone takes you through town. Got it keeps a tip quiet until your next Level. The kobold tip stays in the Sewer.
+**Clearer tips.** The recruit tip comes first. Go on alone now walks you through town to your next ground. Got it hides a tip until your next Level. The kobold tip only shows in the Sewer.
 
-**Kill tasks.** The Thicket's tasks come in order, Pups first, then Gray Wolves, then Briarcoat Wolves. A party's take shows as one line, and a recruit's Take no longer gets stuck on armor weight.
+**Kill tasks.** The Thicket's tasks come in order, Pups first, then Gray Wolves, then Briarcoat Wolves. When one of your heroes takes a task, your other heroes in the party take it too. Take now picks a recruit's armor weight for them instead of getting stuck.
 
 **Wear upgrades everywhere.** With Wear upgrades on, your heroes put on their best gear before every hunt, from Hunts, the Tower or the Catacombs.
 
-**Smoother screens.** Town loads a little faster, the character sheet shows up at once, and switching heroes is smoother. The drink pin sits under Mana, the Alerts boxes have names, and the Talent card goes away once your point is spent. Hero creation shows a plain figure until you pick a weapon.
+**Smoother screens.** Town loads a little faster. The character sheet shows up at once, and switching heroes is smoother. When you set up a bar slot, the drink you picked now shows under Mana, not Heals. The Talent card goes away once you spend your point. Hero creation shows a plain figure until you pick a weapon.
 
 ## v0.3.6 — 2026-12-08 (A Clearer Start)
 

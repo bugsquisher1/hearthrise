@@ -16,6 +16,7 @@ import { settingsOf } from '../session/hunt-sections.js';
 import { preferredWeight } from '../core/upgrade-pick.js';
 import { refusalWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
+import { listWords } from '../render/format.js';
 import { nameOf, equipmentOf } from '../session/item-sections.js';
 
 /* THE WEIGHT A CARD'S TAKE GOES IN (QA mid 12-11: three recruits who never met Tamsin read "Pick an armor weight first" on a card that has no
@@ -41,7 +42,7 @@ export function tallyAskLines(cs) {
 }
 
 /** The words of one take's cards (one own hero or several): who took what, the heroes asked, and each reason once with the heroes it
- *  holds back ("Alma, Cole: Pick an armor weight first"). Pure. */
+ *  holds back ("Alma and Cole can't take it yet. Pick an armor weight first"). Pure. */
 export function tallyAskText(lines) {
   const first = lines[0], heroes = [...new Set(lines.map((l) => l.hero).filter(Boolean))];
   const whys = new Map();
@@ -51,10 +52,10 @@ export function tallyAskText(lines) {
     if (l.hero && !hs.includes(l.hero)) hs.push(l.hero);
     whys.set(l.why, hs);
   }
-  const said = heroes.length > 1 ? t('tally.ask_heroes', { ...first.words, heroes: heroes.join(', ') }) : t('tally.ask', first.words);
-  /* a reason that holds back every hero the line lists says no names again ("Take it too? Brask, Tobin (Brask, Tobin: ...)") */
+  const said = heroes.length > 1 ? t('tally.ask_heroes', { ...first.words, heroes: listWords(heroes, heroes.length) }) : t('tally.ask', first.words);
+  /* a reason that holds back every hero the line lists says no names again ("Should Brask and Tobin take it too? (Brask and Tobin can't take it yet. ...)") */
   const all = (hs) => heroes.length > 1 && hs.length === heroes.length;
-  const held = [...whys].map(([why, hs]) => (hs.length && !all(hs) ? t('tally.ask_why_heroes', { heroes: hs.join(', '), why }) : why));
+  const held = [...whys].map(([why, hs]) => (hs.length && !all(hs) ? t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why }) : why));
   return held.length ? said + ' (' + held.join(' · ') + ')' : said;
 }
 

@@ -541,7 +541,7 @@ async function pureRules(M, base) {
     const one = shown.find((a) => (a.keys || []).length === 2), why = M.IW.refusalWords('weight_needed');
     if (shown.length !== 2 || !one) return 'one take\'s cards and another take\'s should be 2 lines, got ' + JSON.stringify(shown.map((a) => a.text));
     const n = one.text.split(why).length - 1;
-    return (one.text.includes('Alma') && one.text.includes('Cole: ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
+    return (one.text.includes('Alma') && one.text.includes('Cole can\'t take it yet. ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
   });
 
   /* AL-TALLY-WEIGHT (QA mid 12-11): three recruits who never met Tamsin had no armor weight. The party's card read "Take it too? Brask, Tobin,
@@ -567,7 +567,7 @@ async function pureRules(M, base) {
     const one = shown.length === 1 ? shown[0] : null;
     if (!one) return 'one take\'s cards should be one line, got ' + JSON.stringify(shown.map((a) => a.text));
     const said = (name) => one.text.split(name).length - 1;
-    if (said('Brask') !== 1 || said('Ada') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren: ' + why) || said(why) !== 1) return 'the line said ' + JSON.stringify(one.text) + ' (want the weight reason for Wren alone, whom nothing suits)';
+    if (said('Brask') !== 1 || said('Ada') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren can\'t take it yet. ' + why) || said(why) !== 1) return 'the line said ' + JSON.stringify(one.text) + ' (want the weight reason for Wren alone, whom nothing suits)';
     const both = lineOf([hero(5, 'Vale', {}), hero(6, 'Wren', {})]).shown[0];
     if (!both || both.text.split('Wren').length - 1 !== 1 || !both.text.endsWith('(' + why + ')')) return 'a reason for every hero listed said ' + JSON.stringify(both && both.text);
     if (M.IW.withNote(one.text, why) !== one.text || M.IW.withNote('A', 'B') !== 'A B' || M.IW.withNote('A', '') !== 'A') return 'a refusal the line already says is said again: ' + M.IW.withNote(one.text, why);
@@ -2393,7 +2393,7 @@ const PURE_MUTANTS = [
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
   ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
-  ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: hs.join(', '), why })", 'why'],
+  ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],
   /* AL-TALLY-WEIGHT (QA mid 12-11) */
   ['a card\'s Take never sets the weight that suits (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', '  if (w) { const r = await setTally(account, cs, { weight: w }); if (!r.ok) return r; }\n', ''],
   ['a weight that suits still reads as the reason (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', "k.reason && !(k.reason === 'weight_needed' && suits) ?", 'k.reason ?'],

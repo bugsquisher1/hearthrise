@@ -67,7 +67,7 @@ function inviteEntry(ctx, x) {
 /** The skeleton (built once per opening). */
 /** A hero's party label: "Party leader: Mill Cellar" / "Party: Mill Cellar" with the ground a seat hunts now, the bare label with none picked
     (QA pass 9: "Party leader: a hunt") or all home (the server's `hunt` is the ground it LAST took: QA pass 11), "No party" outside one. Pure. */
-/** An Alerts checkbox's screen-reader name, its alert and its hero: "Rare drops from Wren" (blind QA 2026-12-11: each read "on"). Pure. */
+/** An Alerts checkbox's screen-reader name, its hero and its alert: "Wren's alerts: Rare drops" (blind QA 2026-12-11: each read "on"). Pure. */
 export function alertBoxName(kind, hero) {
   const k = ALERT_KINDS.find((x) => x.id === kind);
   return t('heroes.alert_box', { alert: k ? k.label : kind, name: hero || '' });

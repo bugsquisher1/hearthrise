@@ -4,7 +4,7 @@
 # tools/qa/coverage/run.mjs plays every way to fight (6 solo heroes), a crafter and a party of four from
 # fresh accounts through the real engine on the replayed chain (tools/qa/local-world.mjs, PGlite, nothing
 # leaves the runner), for HOURS in-game hours each, and reports coverage, stalls, refusals and pace.
-# Its 8 units (each solo hero, the crafter, the party) run one per job; the merge job writes one report.
+# Its 7 solo units (each way, the crafter) run one per job, the party of four in its own job (PARTY_HOURS); the merge job writes one report.
 # Not a gate: it never blocks a push. It runs on every release branch and by hand (workflow_dispatch).
 # Read the result: the job summary, the merge job's log (between the COVERAGE REPORT lines), or the `coverage-report` artifact.
 # ============================================================
@@ -28,6 +28,7 @@ concurrency:
 
 env:
   HOURS: ${{ github.event.inputs.hours || '220' }}
+  PARTY_HOURS: '120'
 
 jobs:
   shard:
@@ -36,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,8 +49,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps --only-shell chromium
-      - name: Play shard ${{ matrix.shard }}/8 for ${{ env.HOURS }} in-game hours
-        run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/8 --hours "$HOURS" --out out
+      - name: Play shard ${{ matrix.shard }}/7 for ${{ env.HOURS }} in-game hours
+        run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/7 --no-party --hours "$HOURS" --out out
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -57,8 +58,33 @@ jobs:
           path: out/
           if-no-files-found: warn
 
+  # THE PARTY OF FOUR, its own job: four open pages on one world play about 3x slower than a solo hero, so 220 h hit the
+  # 340-minute limit (run 47651478045). It plays PARTY_HOURS instead.
+  party:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install node modules and the headless browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps --only-shell chromium
+      - name: Play the party of four for ${{ env.PARTY_HOURS }} in-game hours
+        run: node tools/qa/coverage/run.mjs --ways none --no-crafter --party --shard 1/1 --hours "$PARTY_HOURS" --out out
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: coverage-shard-party
+          path: out/
+          if-no-files-found: warn
+
   merge:
-    needs: shard
+    needs: [shard, party]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

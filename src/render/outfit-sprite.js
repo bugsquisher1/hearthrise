@@ -132,6 +132,15 @@ export function drawFigure(canvas, art, sprite, o) {
   return true;
 }
 
+/** Where the sprite's head stands in its frame, art px { cx, top }, as the World reads it for a name plate (world/core/compose.js head);
+    null before its set has landed. */
+export function outfitHead(art, sprite) {
+  const set = setsOf(art).find((a) => a && a.manifest && a.manifest.sprites && a.manifest.sprites[sprite]);
+  const row = set ? set.manifest.sprites[sprite] : null;
+  if (!row || !Array.isArray(row.anchor)) return null;
+  return { cx: row.anchor[0], top: row.anchor[1] - (row.height || 20) };
+}
+
 /** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */
 export function dyesOf(colors, doc) {
   const css = doc && doc.defaultView ? doc.defaultView.getComputedStyle(doc.documentElement) : null;

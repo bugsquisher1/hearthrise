@@ -35,8 +35,12 @@
 /* THE ONE TICK COLOUR (UI audit 2026-11-18: the bag's Advanced view and All characters' alert boxes drew the browser's blue, Settings' gold):
    every box, choice and slider the game draws is gold. Zero specificity, so a control styled on purpose keeps its own. */
 :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); color-scheme: dark; }
-/* THE ONE FACE (QA pass 11: the Catacombs' vault doors and the chest's keys stood in the browser's own font): a control's words are its window's. */
-:where(button, input, select, textarea) { font-family: inherit; }
+/* THE ONE FACE (QA pass 11: the Catacombs' vault doors and the chest's keys stood in the browser's own font): a control's words are its window's,
+   in its window's size too (visual program #5, type: the browser's own 13.3 px stood under the floor on Havora's powders). */
+:where(button, input, select, textarea) { font-family: inherit; font-size: 100%; }
+/* THE TYPE FLOOR (visual program #5, type; ART_DIRECTION §10): a <small> is the scale's floor step, never the browser's `smaller`, which put
+   Hunts' drop notes, the bag's worth and the hero's Level line at 12.1 px. Zero specificity: a rule that sizes its own still wins. */
+:where(small) { font-size: var(--t-micro); }
 /* clip, never hidden: a hidden box still scrolls when told to (a focus, a scroll-into-view), and at 667 x 375 a
    too-wide child slid the whole game 102 px off the left edge, the icon row with it (phone-touch PH-1). */
 .app.is-game { height: 100vh; display: flex; flex-direction: column; overflow: clip; }
@@ -253,13 +257,13 @@
 .char-lead[hidden] { display: none; }
 .char-lead .hs-glyph { width: 14px; height: 14px; fill: currentColor; }
 /* another player's hero in the party: not a press, not yours (no bars, no badge, a hollow foot) */
-.char-ally { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 200px; padding: 0 8px; font-size: 0.85rem; color: var(--ink-3); border-bottom: 2px dotted var(--line); cursor: default; }
+.char-ally { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 200px; padding: 0 8px; font-size: var(--t-micro); color: var(--ink-3); border-bottom: 2px dotted var(--line); cursor: default; }
 .char-ally .char-tab-name { font-weight: 400; }
 .char-tab {
   position: relative;
   display: flex; align-items: center; gap: 6px;
   min-width: 0; max-width: 360px;
-  font: inherit; font-size: 0.85rem; text-align: left;
+  font: inherit; font-size: var(--t-micro); text-align: left;
   color: var(--ink-2);
   background: none;
   border: 0;
@@ -293,7 +297,7 @@
 .char-unopened {
   display: flex; align-items: center;
   min-width: 0; max-width: 300px;
-  font: inherit; font-size: 0.85rem; text-align: left;
+  font: inherit; font-size: var(--t-micro); text-align: left;
   color: var(--ink-2);
   background: none;
   border: 0;
@@ -339,7 +343,7 @@
 .is-names .char-tab-row:has(.is-shown) { flex: none; }
 .is-names .char-tab .char-tab-doing { display: none; }
 .is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; padding-right: 1px; font-size-adjust: var(--f-ui-aspect); line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
-.char-tool { font: inherit; font-size: 0.85rem; color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
+.char-tool { font: inherit; font-size: var(--t-micro); color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
 .char-tool:hover { color: var(--ink); }
 .char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }
 .game { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
@@ -490,7 +494,7 @@
 /* THE LOADING SHELL (play.html .boot-shell; src/platform/load-shell.js): the crest, one line and a thin bar, in the middle
    of the page until the first screen takes over. */
 .boot-shell { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
-.boot-shell-line { margin: 0; font-family: var(--f-ui); font-size: 15px; color: var(--ink); text-align: center; }
+.boot-shell-line { margin: 0; font-family: var(--f-ui); font-size: var(--t-small); color: var(--ink); text-align: center; }
 .boot-shell-bar { width: min(280px, 70vw); height: 4px; background: var(--line); }
 .boot-shell-fill { display: block; width: 0; height: 100%; background: var(--gold); transition: width .2s linear; }
 /* The press after the page's own tries: drawn with no image, since the images may be what is not arriving (the gold plate's text alone is dark on dark). */

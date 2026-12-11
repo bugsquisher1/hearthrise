@@ -187,13 +187,18 @@ export function markCoachHid(cs, card) {
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
    kept quiet for the visit (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, or on the next visit. */
 /* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
-const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
-/** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit. True when written. */
+/* A STEP IS NEVER HELD (the designer's 2026-12-10 re-read: a Got it on Depth kept "Your recruits are ready" quiet for a 2 h 45 min Thicket hunt, a lone
+   hero's whole visit): only a TIP waits, a card only a read finishes or the What next line. A card the server finishes on the player's own press
+   (Recruit, Take, Sell, Enter) is the way on, so it shows. */
+const onlyRead = (d) => d.kind === 'read' || (d.kind === 'any' && d.of.every(onlyRead));
+const holds = (card) => !!card && !card.paced && (!card.done || onlyRead(card.done));
+const quietOn = (cs, card) => { if (!holds(card)) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && r.quiet === card.id && r.quietIn === visitOf(cs); };
+/** After a Got it on `cs` (its hide or read written): keep the tip it would raise quiet for this visit (a step shows). True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
   const next = pointerCardOf(cs, coachFactsOf(cs, account || null)), r = Object.assign({}, (cs.record.residue && cs.record.residue.coach) || {});
   delete r.quiet; delete r.quietIn;
-  return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: visitOf(cs) }) : r);
+  return cs.setResidue('coach', holds(next) ? Object.assign(r, { quiet: next.id, quietIn: visitOf(cs) }) : r);
 }
 
 /* A card a read finishes (read on sight, or its Got it): the player may close it, which records the read. A card that

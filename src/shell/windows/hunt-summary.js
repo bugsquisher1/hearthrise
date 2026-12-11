@@ -38,9 +38,9 @@ import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { partyResultHtml, partyResultRows, patchPartyResult } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
-import { heldStep, nextPressWords } from '../launcher-coach.js';
+import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
+import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-town.js';
 import { crewOf, companyTown, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
@@ -441,7 +441,7 @@ function patchTown(root, ctx, sc, town) {
       prop(btn, 'disabled', sc.pending);
       text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
       /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */
-      attr(btn, 'data-hs-goto', s.place ? gotoKey(targetOf(s.place)) : null);
+      attr(btn, 'data-hs-goto', s.place && !s.town ? gotoKey(targetOf(s.place)) : null);
       /* ...never the next ground's Show: the foot carries that press (Go to <ground>), so the window keeps one gold press */
       cls(btn, 'is-primary', town.primary === s.id && s.id !== 'ground' && s.id !== 'party');
       const done = el.querySelector('.hsum-done');
@@ -458,6 +458,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   const town = townOf(ctx, cs, sc, cur.id);
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;
+  if (s.town) { aloneThroughTown(ctx, s); return; }
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
@@ -581,6 +582,15 @@ function goAlone(ctx, cs, sc, repaint) {
     const left = await cs.leaveParty();
     return left && left.ok ? cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))) : left;
   }, 'Setting out…', () => 'Setting out…', cs);
+}
+
+/* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read): as the party path's Recruit your party leaves the hero in town, the card
+   closes and the coach's town cards lead (Tamsin's wolves, Sell, Bless) to the ground's own Enter. Sends nothing. With no card up (tips off) or
+   the card already the ground's Enter, Hunts opens on the ground, the way it went before. */
+function aloneThroughTown(ctx, s) {
+  if (aloneWay(heldCard(ctx)) === 'town') { ctx.wm.close('hunt-summary'); return; }
+  const g = targetOf(s.place);
+  if (g && ctx.wm.goTo(g.win, g) && typeof ctx.refresh === 'function') ctx.refresh(g.win);
 }
 
 /* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */

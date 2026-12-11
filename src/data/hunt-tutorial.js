@@ -406,11 +406,13 @@ export const HUNT_TUTORIAL = Object.freeze([
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
   /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
      `recruits` section), this card points at it: All characters, then its one press. Done when the account holds a second hero. */
+  /* WHILE HUNTING ALONE (the designer's 2026-12-10 re-read): the end card offers the recruits in town, and a hero who went on alone walks the town
+     cards to its ground; the card asks again in the hunt, never standing over that walk. */
   step('more_heroes', 'Your recruits are ready',
     t('coach.more_heroes', { count: RECRUITS.count }),
     /* A card that asks never walls: played 2026-11-01, a hero who wants one hero sat on this card in every hunt past 5 minutes, ahead of the Thicket's lessons. */
     'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),
-    { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'recruits_ready' }],
+    { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'recruits_ready' }],
       /* the strip's All characters (a phone's strip calls it Heroes, UI-10), then in that window its one press */
       hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* Gated on THIS hero's Level (the server's level_xp), not only on the account having a second hero in town: a

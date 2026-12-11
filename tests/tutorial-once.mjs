@@ -19,6 +19,9 @@
 //         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
 //   TO-10 a party's first Sewer hunt teaches its lessons in order on the hunt's own clock, naming the party's real heroes from the server's
 //         seats; a lone hero, and a hero on its own Target, are not taught what is untrue for them (Tyler 2026-12-06, lane/teach-first-hunt)
+//   TO-11 a Got it holds back the next TIP for the visit, never a STEP: a lone hero's Got it on Depth in the Thicket shows the recruits card
+//         next; home from the Cellar's end, the town steps follow one another to the Thicket's Enter with no recruits card over them
+//         (the designer's 2026-12-10 re-read)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -210,6 +213,43 @@ export async function rules(base) {
     if (!f10 || JSON.stringify(f10.partySeats) !== JSON.stringify([{ name: 'Wren', role: 'melee_dps' }, { name: 'Cade', role: 'tank' }, { name: 'Tess', role: 'healer' }]))
       fails.push('TO-10 the coach\'s facts carry the party as ' + JSON.stringify(f10 && f10.partySeats));
   }
+  /* TO-11 (the designer's 2026-12-10 re-read: a lone hero pressed Got it on Depth and never met "Your recruits are ready" in 2 h 45 min of
+     the Thicket, one visit; home from the Cellar's Level 5 end, Go on alone skipped every town card): one hero, the recruit press ready, through
+     the press itself (actCoach). A Got it holds back the next TIP for the visit, never a STEP the server finishes on the player's press */
+  {
+    const recruitsReady = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
+    const solo = (hunting) => {
+      const e = fresh();
+      Object.assign(e, { level: levelBlock(charXpForLevel(5)), recruits: recruitsReady });
+      e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(5) });
+      if (hunting) Object.assign(e, { hunt: { session_id: 'to11-thicket', hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
+        danger: { risk: null, held: {}, playing: { hunt: 'meadowbrook_thicket', from: 'steady', risk: 'steady', start: 1, step: 1, cool: 0 } } });
+      else e.hunt = { session_id: 'to11-cellar', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'outgrown', phase: 'ended' } };
+      const cs = { slot: 0, record: { data: e, residue: residueOf({}) }, read: (k) => cs.record.data[k],
+        setResidue(k, v) { cs.record = { data: cs.record.data, residue: residueOf(Object.assign({}, cs.record.residue, { [k]: v })) }; return true; } };
+      cs.accountCoach = new AccountCoach(null);
+      return cs;
+    };
+    /* the shell's account: one hero on the roster, so "a second hero" is a fact the coach can read */
+    const walk = (cs) => {
+      const acct = { characters: () => [cs], lastRoster: () => [{ slot: 0, exists: true, level: 5, name: 'Solo' }], statedLimit: () => 4 };
+      const seen = [];
+      for (let i = 0, t = 0; i < 6; i++) {
+        const c = L.heldCard({ character: cs, account: acct, now: () => (t += 1000), wm: { openIds: () => [], isOpen: () => false } });
+        seen.push(c ? c.id : null);
+        if (!c) break;
+        L.actCoach({ character: cs, account: acct, now: () => t }, {}, 'coach-got', { type: 'click', target: null });
+      }
+      return seen;
+    };
+    const thicket = walk(solo(true));
+    if (thicket.slice(0, 2).join() !== 'depth,more_heroes') fails.push('TO-11 in the Thicket, Got it on Depth walks ' + JSON.stringify(thicket) + ', want the recruits card next');
+    /* ...and a TIP still waits for the visit (12-targets 24.7): what the recruits card's Got it raises is held */
+    else if (thicket[2] !== null) fails.push('TO-11 a tip after a Got it shows at once: ' + JSON.stringify(thicket));
+    /* home from the outgrown Cellar: the town steps one after another to the Thicket's Enter, and no recruits card over them (the end card offered it) */
+    const town = walk(solo(false));
+    if (town.slice(0, 3).join() !== 'sell_loot,tamsins_task,into_the_thicket') fails.push('TO-11 in town, Got it walks ' + JSON.stringify(town) + ', want Sell junk, Tamsin\'s wolves, Into the Thicket');
+  }
   return fails;
 }
 
@@ -239,6 +279,10 @@ const MUTANTS = [
   ['the Sewer lessons ignore the hunt clock (TO-10)', 'src/data/hunt-tutorial.js', "hunt_for: (p, f) => f.huntId === p.hunt && known(f.huntMs, (ms) => ms >= p.min),", 'hunt_for: (p, f) => f.huntId === p.hunt,', 'TO-10'],
   ['the coach reads no party seats (TO-10)', 'src/session/tutorial-sections.js', "partySeats: party ? party.seats.filter((s) => !!s.name).map((s) => ({ name: s.name, role: s.role })) : [],", 'partySeats: [],', 'TO-10'],
   ['Follow the tank ignores the Target picked (TO-10)', 'src/data/hunt-tutorial.js', " && f.targetMode === 'follow' && f.role !== 'tank'", '', 'TO-10'],
+  /* the designer's 2026-12-10 re-read: a Got it held the recruits card (and every town step) for the visit; the recruits card stood over the town walk */
+  ['a Got it holds a step for the visit (TO-11)', 'src/shell/launcher-coach.js', 'const holds = (card) => !!card && !card.paced && (!card.done || onlyRead(card.done));', 'const holds = (card) => !!card && !card.paced;', 'TO-11'],
+  ['a Got it holds nothing, a tip shows at once (TO-11)', 'src/shell/launcher-coach.js', 'const holds = (card) => !!card && !card.paced && (!card.done || onlyRead(card.done));', 'const holds = (card) => false;', 'TO-11'],
+  ['the recruits card stands over the town walk (TO-11)', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'recruits_ready' }]", "when: [{ kind: 'recruits_ready' }]", 'TO-11'],
 ];
 
 async function main() {

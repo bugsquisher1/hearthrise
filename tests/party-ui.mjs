@@ -46,7 +46,7 @@
 //         shown (and after a reload), a refusal in words; every other seat read-only
 //   PR-7  ONE TANK HOLDS ON THE ROWS: "Holds every lap" / "Guards the party", a pick made mid-lap waits for
 //         the lap, a weak pick warns by name; the lines go in town and come back
-//   PR-8  THE PARTY'S ONE RULE (1093-party-rule.sql): "If one runs out", the leader's switch from the server (read-only
+//   PR-8  THE PARTY'S ONE RULE (1093-party-rule.sql): "Out of stamina or supplies", the leader's switch from the server (read-only
 //         on every other seat, who picks it named; none when the section does not say), ONE hr_party_leave_together_set
 //         (slot, yes/no, key), off in flight, every own seat re-read, a reload shows it, a refusal in words; under The rest
 //         hunt on a member's own end leaves this hero hunting, its row says how and the rest are told once; under All come
@@ -1041,7 +1041,7 @@ async function pureRules(M, base) {
     return want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, '', 'the next hunt');
   });
 
-  /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "If one runs out", the leader's line, the same on
+  /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "Out of stamina or supplies", the leader's line, the same on
      every seat. The leader's board carries the switch "The rest hunt on | All come home" as the SERVER says (the party section's
      leave_together); every other seat sees the same switch read-only and who picks it; a section that does not say shows none. A
      press puts the server's pick straight back, sends ONE hr_party_leave_together_set naming only the slot, the yes/no and a key,
@@ -1068,7 +1068,7 @@ async function pureRules(M, base) {
     const cs = (await acc.open(0)).session;
     if (!cs) return 'the fixture character did not open';
     const LABEL = M.PT.t('away.line_falls');
-    if (LABEL !== 'If one runs out' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
+    if (LABEL !== 'Out of stamina or supplies' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
     /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
     const ruleOf = (dom, ctx) => {
       panelShown(M, dom, ctx);
@@ -2050,7 +2050,7 @@ async function pageRules(overrides, shots) {
           inside: !!br && br.left >= pr.left - 0.5 && br.right <= pr.right + 0.5, picks: pick('rule-hunt-on') + ',' + pick('rule-all-home'),
           rowBoxes: document.querySelectorAll('.hp-party .hp-m .hp-together').length };
       });
-      if (!rule.shown || rule.label !== 'If one runs out' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
+      if (!rule.shown || rule.label !== 'Out of stamina or supplies' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
         fails.push('PR-8 [' + tag + '] the party panel’s rule reads ' + JSON.stringify(rule));
       }
       /* PR-8b A SEAT'S LINE READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove): the longest state a seat says,

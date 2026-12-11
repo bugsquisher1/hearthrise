@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1206-piece-drop-notice.sql — A DROPPED TRAIT OR SIGNATURE PIECE IS NEWS: ONE `rare_drop` EVENT A PIECE, AND ITS
+-- supabase/migrations/1207-piece-drop-notice.sql — A DROPPED TRAIT OR SIGNATURE PIECE IS NEWS: ONE `rare_drop` EVENT A PIECE, AND ITS
 --   SYSTEM LINE FROM THE PIECE'S OWN ROW (lane/drop-notice-phone, systems-engineer, 2026-12-11; fast-forward playtest round 3, "a dropped
 --   piece is only half announced").
 --
--- STATUS: supabase/migration-notes/1206-piece-drop-notice.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after every file on its base (1205). Needs 1157-signature-drops.sql and
+-- STATUS: supabase/migration-notes/1207-piece-drop-notice.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after every file on its base (1206, the Shop's armory). Needs 1157-signature-drops.sql and
 --   1173-signature-day-fuse.sql (the land it restates, §0 pins its image) and 2026-11-24-rare-broadcast.sql (the trigger it restates).
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- EDGE: none (the engine proposes the same `traits`; the land writes the event). CLIENT: src/social/chat-lines.js reads the line's piece
@@ -37,7 +37,7 @@
 -- key (trait_pieces_kill_once) still lands it once. The trigger's journal is UNIQUE on the event, so an event is announced at most once.
 -- A second apply finds both bodies at their own image (the markers) and restates the same text: byte-identical (tests/schema-drift.mjs).
 --
--- ── EXPLOIT SURFACE DELTA (THE PRE-EA SECURITY LIST: 13-security-list.md S-98) ─────────────────────────────────────────────────────────
+-- ── EXPLOIT SURFACE DELTA (THE PRE-EA SECURITY LIST: 13-security-list.md S-99) ─────────────────────────────────────────────────────────
 -- No value moves: no gold, item, XP or ranking; no client verb, grant, table or column. A client cannot write hunt_session_events (select
 -- only), chat_messages or the journal (rare-broadcast's §4(e) holds). The line names only what the server's own trait_pieces row holds: an
 -- event naming another account's piece, an unknown piece or another base is not announced (§4(e)). It touches a drop surface (it tells
@@ -66,7 +66,7 @@ begin
     ('public.hr_world_notice_rare()', 'be6b929ddff5c1dde5e7fe51bd7ccffd')) p(sig, pre) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) is distinct from r.pre and position('PIECE-NOTICE (1206-piece-drop-notice.sql)' in v_src) = 0 then
+    if md5(v_src) is distinct from r.pre and position('PIECE-NOTICE (1207-piece-drop-notice.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;
 end $mig$;
@@ -109,7 +109,7 @@ begin
   -- SIGNATURE-DROPS (1157-signature-drops.sql): RESTATED WHOLE (1071's body). A piece of rarity 'signature' is proved against the server's
   -- hr_signature_drops and the member's journal (which monster its kills were); a window that found only Signatures and moved no pity is
   -- the `signatures` switch's alone, every other `traits` is trait_drops' as before.
-  -- PIECE-NOTICE (1206-piece-drop-notice.sql): RESTATED WHOLE (1157's body with 1173-signature-day-fuse.sql's splice folded in). Every
+  -- PIECE-NOTICE (1207-piece-drop-notice.sql): RESTATED WHOLE (1157's body with 1173-signature-day-fuse.sql's splice folded in). Every
   -- piece it lands is a `rare_drop` event of the member's session (the same journalled path a stack rare takes, hr_hunt_settle_session),
   -- so the frame carries it as news (hr_frame_news) and hr_world_notice_rare posts its System line from the piece's own row.
   v_named := case when jsonb_typeof(p_traits) = 'object' and jsonb_typeof(p_traits->'found') = 'array'
@@ -306,7 +306,7 @@ begin
     insert into public.hero_pity as hp (user_id, slot, rarity, misses) values (p_user, p_slot, v_rar, v_after)
       on conflict (user_id, slot, rarity) do update set misses = excluded.misses, updated_at = now() where hp.misses is distinct from excluded.misses;
   end loop;
-  -- PIECE-NOTICE (1206-piece-drop-notice.sql): EACH PIECE LANDED IS NEWS, one `rare_drop` event a piece in the member's own session, at
+  -- PIECE-NOTICE (1207-piece-drop-notice.sql): EACH PIECE LANDED IS NEWS, one `rare_drop` event a piece in the member's own session, at
   -- its kill's instant held inside the window, naming the trait_pieces row (its id, base and rarity: the server's own words above). The
   -- event is a hunt_session_events row (select-only to a client), so the line hr_world_notice_rare posts from it is the server's alone. A
   -- call with no session (a self-check's probe) names no session and writes no event.
@@ -344,7 +344,7 @@ declare
   v_p     public.trait_pieces%rowtype;
   v_body  text;
 begin
-  -- PIECE-NOTICE (1206-piece-drop-notice.sql): RESTATED WHOLE (2026-11-24-rare-broadcast.sql's body). An event that names a piece
+  -- PIECE-NOTICE (1207-piece-drop-notice.sql): RESTATED WHOLE (2026-11-24-rare-broadcast.sql's body). An event that names a piece
   -- (hr_trait_pieces_land's) is told from the piece's own trait_pieces row; every other rule is the stack rare's, as before.
   select * into v_rule from public.hr_world_notice_rules where kind = 'rare_drop';
   if not found then return null; end if;
@@ -412,7 +412,7 @@ declare
   v_u    constant uuid := '000000c0-0000-4000-a000-000000001206';
   v_ins  constant uuid := '000000c0-0000-4000-a000-000000012060';
   v_hunt constant text := 'muster_barrows';
-  c_mark constant text := 'PIECE-NOTICE (1206-piece-drop-notice.sql): EACH PIECE LANDED IS NEWS';
+  c_mark constant text := 'PIECE-NOTICE (1207-piece-drop-notice.sql): EACH PIECE LANDED IS NEWS';
   c_land constant text := 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)';
   v_t0   timestamptz := now() - interval '10 minutes';
   v jsonb; v_src text; v_sid uuid; v_gid text; v_il int; v_step int; v_d int; v_top int; v_wpn text; v_tr text; v_at bigint;
@@ -424,7 +424,7 @@ begin
      or position('''rare_drop''' in v_src) = 0 or position('SIGNATURE-DAY-FUSE (1173' in v_src) = 0 then
     raise exception 'piece-drop-notice §4(a): the land does not carry PIECE-NOTICE once over 1173''s body'; end if;
   v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = 'public.hr_world_notice_rare()'::regprocedure);
-  if position('PIECE-NOTICE (1206-piece-drop-notice.sql)' in v_src) = 0 or position('[[signature:' in v_src) = 0 then
+  if position('PIECE-NOTICE (1207-piece-drop-notice.sql)' in v_src) = 0 or position('[[signature:' in v_src) = 0 then
     raise exception 'piece-drop-notice §4(a): hr_world_notice_rare does not tell a piece'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r)
               where has_function_privilege(g.r, c_land, 'execute') or has_function_privilege(g.r, 'public.hr_world_notice_rare()', 'execute')) then

@@ -41,7 +41,7 @@
 //   WN-1  A WORLD NOTICE (a System row, written only by the server: 2026-11-24-rare-broadcast.sql)
 //         reads as one sentence, the hero's name first, its item a link and its hunt
 //         marker the hunt's name; in a player's line a hunt marker stays as typed
-//   WN-2  A DROPPED PIECE'S NOTICE (1206-piece-drop-notice.sql) names the piece as a link carrying it (its standing, base, Traits or
+//   WN-2  A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql) names the piece as a link carrying it (its standing, base, Traits or
 //         Signature, so its card reads as the piece), each Trait by name and rank; its markers are a notice's only
 //   RB-1  WORLD_NOTICES.rare_drop (src/data/chat-channels.js) is the migration's seeded rule
 //   MN-1  THE MENU lists the data rows its providers allow, in row order: Trade
@@ -273,7 +273,7 @@ async function pureRules(M) {
     if (!spoof || spoof.system) fail('WN-1 a player\'s line with the notice\'s role reads as a notice');
     const said = lineOf(row({ body: 'meet in [[hunt:mill_cellar]]' }));
     if (!said || said.system || said.parts.map((x) => x.text || '').join('') !== 'meet in [[hunt:mill_cellar]]') fail('WN-1 a player\'s hunt marker became ' + JSON.stringify(said && said.parts));
-    /* WN-2: A DROPPED PIECE'S NOTICE (1206-piece-drop-notice.sql, the server's words from the piece's own row) reads "Mira found a Rare:
+    /* WN-2: A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql, the server's words from the piece's own row) reads "Mira found a Rare:
        [Mithril Sword] (File Breaker I).": the piece a link carrying itself (its standing, base and Traits, so its card is the piece's), each
        Trait its name and rank; a Signature by its own name; the markers are a notice's only (a player's line keeps them as typed) */
     const said2 = (l) => l && l.parts.map((x) => (x.piece ? '<' + x.piece.rarity + ':' + x.item + '>' : x.item ? '<' + x.item + '>' : x.text)).join('');

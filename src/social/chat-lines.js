@@ -14,7 +14,7 @@
 // 2026-11-24-rare-broadcast.sql): it reads as one sentence, the hero's name
 // first ("Mira found Crown Shard in The Millrace Sewer."), and only there does
 // a `[[hunt:<id>]]` marker become the hunt's name; in a player's line it is
-// left as typed. A DROPPED PIECE's notice (1206-piece-drop-notice.sql: "found a
+// left as typed. A DROPPED PIECE's notice (1207-piece-drop-notice.sql: "found a
 // Rare: [[rare:<base>]] ([[trait:<id>:<rank>]])." or "found a Signature:
 // [[signature:<id>]].") names it by markers the server read from the piece's own
 // row: the piece is a link part carrying `piece` { rarity, base, traits,
@@ -32,7 +32,7 @@ import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
 const LINK = /\[\[(item|hunt|rare|very_rare|signature|trait):([a-z0-9_]{1,64})(?::([1-9]))?\]\]/g;
-/* the markers only a server notice carries (2026-11-24-rare-broadcast.sql, 1206-piece-drop-notice.sql); in a player's line each stays as typed */
+/* the markers only a server notice carries (2026-11-24-rare-broadcast.sql, 1207-piece-drop-notice.sql); in a player's line each stays as typed */
 const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
 const spelled = (id) => id.replace(/_/g, ' ');

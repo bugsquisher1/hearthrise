@@ -21,7 +21,7 @@
 //        12-targets 8.6: the four wear a steel sword, plate and a shield, so they find a Mithril Sword, mithril plate and the Mithril-Faced
 //        Shield); one `trait` journal row a piece; more than one hero found (personal loot); the read hands each hero the
 //        pity the server holds; the viewer's answers name every piece its kills made (the drop moment); the `pieces` section lists them
-//        with their session (the return card's line). THE DROP IS NEWS (1206-piece-drop-notice.sql): every piece is ONE rare_drop event of
+//        with their session (the return card's line). THE DROP IS NEWS (1207-piece-drop-notice.sql): every piece is ONE rare_drop event of
 //        its finder's session at its kill, each event one world notice (a hero's first three of the day posted, the rest capped), a posted
 //        piece's System line the server's words from its row; both doors write the same piece events.
 //   TP-3 THE WORN PIECE, BOTH PATHS: with trait_pieces and signatures lit, the leader wears a First Rank III piece on its steel body and
@@ -208,7 +208,7 @@ async function roll(boot, o = {}) {
     EVIDENCE.push('TP-2 bases by worn slot ' + JSON.stringify(Object.fromEntries(kinds)));
     const journal = (await closed.db.query(`select meta->>'piece' as piece from public.player_ledger where kind = 'trait' and intent = 'trait_piece'`)).rows.map((x) => x.piece).sort();
     if (JSON.stringify(journal) !== JSON.stringify(a.map((p) => p.id).sort())) problems.push('TP-2 the journal names ' + journal.length + ' pieces, the table holds ' + a.length);
-    /* THE DROP IS NEWS, BOTH PATHS (1206-piece-drop-notice.sql; fast-forward round 3: a piece was told nowhere outside the summary): every piece
+    /* THE DROP IS NEWS, BOTH PATHS (1207-piece-drop-notice.sql; fast-forward round 3: a piece was told nowhere outside the summary): every piece
        landed is ONE rare_drop event of its finder's own session, at its kill, naming it (its base and rarity); each event has one world-notice
        row, the first three of a hero's day posted, the rest capped (the rare_drop rule); a posted piece's System line is the server's words
        from its row, "found a Rare: [[rare:<base>]] ([[trait:<id>:<rank>]])."; the two doors write the same piece events */
@@ -383,7 +383,7 @@ const MUTANTS = [
     find: 'and e.equip_slot = p.worn_equip_slot and e.item_id = p.base\n', repl: 'and e.equip_slot = p.worn_equip_slot\n', want: /^TP-3/, test: worn },
   { name: 'the dark switch is ignored', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: "if not public.hr_flag_on('trait_drops') then perform public.hr_reject('traits_dark'); end if;", repl: '', want: /^TP-1/, test: dark },
-  /* (1206-piece-drop-notice.sql) a landed piece is news: the land that writes no event, the line that trusts the event's words */
+  /* (1207-piece-drop-notice.sql) a landed piece is news: the land that writes no event, the line that trusts the event's words */
   { name: 'the land tells no piece (notice)', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: '  if p_session is not null and jsonb_array_length(v_out) > 0 then', repl: '  if false then', want: /^TP-2/, test: roll },
   { name: 'the line tells a piece as a stack rare (notice)', fn: 'public.hr_world_notice_rare()',

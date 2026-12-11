@@ -86,7 +86,7 @@ function partsHtml(parts) {
     if (p.goto) return linkHtml(p.text, p.goto);
     if (!p.item) return esc(p.text);
     /* a Rare or Signature link in its frame's colour, the rest in stone (src/shell/item-standing.js). A dropped piece's notice
-       (1206-piece-drop-notice.sql) names the piece: its own name (a Signature's), its frame, and its card on a press (data-piece) */
+       (1207-piece-drop-notice.sql) names the piece: its own name (a Signature's), its frame, and its card on a press (data-piece) */
     const std = standingOf(p.piece || p.item);
     return '<button type="button" class="hc-link' + (std ? ' is-' + std : '') + '" data-hs-act="link" data-item="' + esc(p.item) + '"'
       + (p.piece ? ' data-piece="' + esc(JSON.stringify(p.piece)) + '"' : '') + '>' + esc(p.piece ? '[' + pieceName(p.piece) + ']' : linkLabel(p.item)) + '</button>';

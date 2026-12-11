@@ -334,14 +334,15 @@ export function mountShell(root, o) {
   }
   /* Desktop: a docked window whose column crosses the bottom bar's home ends above it (hud.js dockCap), so a window
      that grows (a Settings tab) never moves the bar, and the home window (Chat) stands above it. The phone's sheet is
-     full height in town; the bar clears it as before. */
+     full height, in town and in a hunt alike; the bar narrows beside it (hunt.css). */
   function capDock() {
     const b = shell.getBoundingClientRect();
     const rel = (e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; };
     const shown = Array.from(worldHud.querySelectorAll('[data-hs-widget]'));
-    /* In a hunt the phone's sheet ends above the bar too: its setup, target and stance stay in reach (window-fit.js). */
+    /* ...in a hunt too (critic audit 2026-12-11, 750x342: a sheet over the bar kept 53 px for the Shop, 45 for Talents); its setup, target
+       and stance come back as it closes, and Leave stays on the hunt bar over it (window-fit.js keeps the desktop's in reach). */
     const hunting = fightOn(opts);
-    const bars = phoneMq.matches && !hunting ? [] : shown.filter((e) => hud.layoutOf(e.getAttribute('data-hs-widget')).anchor === 'bc').map(rel);
+    const bars = phoneMq.matches ? [] : shown.filter((e) => hud.layoutOf(e.getAttribute('data-hs-widget')).anchor === 'bc').map(rel);
     /* ...and a docked desktop window starts under the hunt bar (hud-widgets.js keepClear); the phone's waits beside the sheet (clearOfDock). */
     const keep = phoneMq.matches ? [] : shown.filter((e) => hud.row(e.getAttribute('data-hs-widget')).keepClear).map(rel);
     fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep } : null);   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)

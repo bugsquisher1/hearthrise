@@ -22,6 +22,8 @@
 //              --hud-fold-below (tokens.css), 'narrow-alone' only while the hero has no party too (hud.js FOLD_RULES)
 //   keepClear  (optional, true) a top bar whose controls no window covers in a hunt: a docked desktop window whose column
 //              crosses it starts one gap below it (src/shell/window-fit.js fitDocked; the bottom bars are kept clear by anchor)
+//   overBar    (optional, true) on a phone, open and stacked under the hunt bar, it runs to the World's foot over the action bar's
+//              column and the bar steps beside it (src/shell/hud-room.js roomForStack, hunt.css; critic audit 2026-12-11)
 //   section    (optional) an envelope section behind a server switch: the widget's lines in HUD layout and in Settings are
 //              listed only while the server sends it (a feature switched off shows nothing, its settings included)
 //
@@ -89,7 +91,7 @@ export const HUD_WIDGETS = Object.freeze([
      covers Hunt details, Summary or Leave hunt (QA phone playtest 10-24: one press on Hunt details hid all three). */
   Object.freeze({
     id: 'analyzer', label: 'Hunt analyzer', layer: 'world', anchor: 'tr', dx: 12, dy: 12,
-    min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow',
+    min: Object.freeze([260, 120]), opacity: 0.9, visible: true, removable: true, when: 'hunt', folded: 'narrow', overBar: true,
     below: Object.freeze(['hunt-topbar']),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),

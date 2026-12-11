@@ -1018,6 +1018,11 @@
         "bytes": 3769486,
         "on": "2026-12-11",
         "why": "lane/ring-dance, re-measured on set/v0.3.8: one claim a tile (movement.js walkedTo and claimsOf; roles.js ring slot and queue tile, shooters.js shooter tile skip a tile another walker is bound for, and a monster's walk never binds the hero it comes for), so no two walkers trade one tile; +1,943 B with the rule's comment"
+      },
+      {
+        "bytes": 3769771,
+        "on": "2026-12-11",
+        "why": "lane/next-reds-1211c: src/data/traits.js T names a Trait row's fields in its JSDoc (n, fixedOn, when, ...), so gear-steps.js fixedTraitsOf type-checks (TS2339 x3 on next) and a misspelled row field goes red (+285 B, a comment; no code moved)"
       }
     ]
   }

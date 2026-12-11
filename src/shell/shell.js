@@ -339,8 +339,7 @@ export function mountShell(root, o) {
     const b = shell.getBoundingClientRect();
     const rel = (e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; };
     const shown = Array.from(worldHud.querySelectorAll('[data-hs-widget]'));
-    /* ...in a hunt too (critic audit 2026-12-11, 750x342: a sheet over the bar kept 53 px for the Shop, 45 for Talents); its setup, target
-       and stance come back as it closes, and Leave stays on the hunt bar over it (window-fit.js keeps the desktop's in reach). */
+    /* ...in a hunt too (critic audit 2026-12-11, 750x342: Shop 53 px, Talents 45); setup, target and stance come back as it closes (window-fit.js) */
     const hunting = fightOn(opts);
     const bars = phoneMq.matches ? [] : shown.filter((e) => hud.layoutOf(e.getAttribute('data-hs-widget')).anchor === 'bc').map(rel);
     /* ...and a docked desktop window starts under the hunt bar (hud-widgets.js keepClear); the phone's waits beside the sheet (clearOfDock). */

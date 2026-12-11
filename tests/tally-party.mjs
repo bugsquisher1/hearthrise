@@ -14,7 +14,7 @@
 //                 Take / No thanks alert), A is not, C holds nothing until it answers; C's Take holds it and the card goes.
 //   TP-2 FOLLOW   B, set to "Auto-accept the party leader's choices", holds A's task with NO call of its own (the browser closed),
 //                 journalled via follow, and gets no card. With no armor weight chosen it takes the next one in the weight that suits it
-//                 and keeps it (1199); a follower that cannot take it (a full tally) gets the card with the reason.
+//                 and keeps it (1203); a follower that cannot take it (a full tally) gets the card with the reason.
 //   TP-3 DECLINE  C's No thanks: the card goes, nothing is held, a second answer refuses ask_gone.
 //   TP-4 NON-LEAD C (not the leader) takes a task: A and B are asked, B is NOT auto-taken (it follows the leader only).
 //   TP-5 GONE     the party changes (the taker leaves): the card is gone from the section and its answer refuses ask_gone.
@@ -27,7 +27,7 @@
 //                 The window's leader seat is the one B follows. (CONFIRMED before the fix: C's take landed on B, A's only asked.)
 //   TP-8 HELD     a card stands for a task, then the hero holds that task through another door (the Start's entry take,
 //                 hr_tally_take_on_entry): the section lists no card a Take could only have refused already_held. The entry take clears
-//                 the row (1199), and a card a take in flight leaves after it (planted) is never listed either.
+//                 the row (1203), and a card a take in flight leaves after it (planted) is never listed either.
 //   THE NO IS REMEMBERED (1182-tally-decline-remembered.sql, lane/prep-bar-tally, 2026-12-07):
 //   TP-9 DECLINED C (no crown) takes a task, B says No thanks: the crown's take of it from its own card neither lands on B (who
 //                 follows the crown) nor asks B; C dropping it and taking it again does not ask B; a day on (the No 25 hours old) the
@@ -42,7 +42,7 @@
 //   TP-12 MID-ASK a No that lands between the ask's read and what it does next, planted at that door (one backend here): (a) at the
 //                 crown's follow take: the take re-reads it under B's lock and takes nothing; (b) between the ask's read and its card
 //                 upsert (B not following): the upsert leaves the No, no card is listed. tests/tally-party-race.mjs R5 races (b) on PG 17.
-//   TALLY-OWN-TAKE (1199-tally-own-take.sql, game-designer 2026-12-11):
+//   TALLY-OWN-TAKE (1203-tally-own-take.sql, game-designer 2026-12-11):
 //   TP-13 OWN     one account's four heroes in one party (Mirela wears the crown); Tobin wears leather and chose no weight, Mirela is
 //                 hunting. Corwen takes Glade Poachers: Tobin holds it in Medium, kept and journalled (weight_set suits), with no card;
 //                 Mirela keeps ONE standing take naming Corwen (no Take: the client reads "It goes to Mirela on the next hunt."). Tobin
@@ -138,7 +138,7 @@ export const MUTANTS = {
   held_card_shown: { arm: 'TP-8', why: 'a card is listed for a task the hero already holds (its Take can only be refused already_held)',
     db: ['public.hr_tally_party_view(uuid,integer)',
       '\n           and not exists (select 1 from public.hero_tally_tasks t where t.user_id = a.user_id and t.slot = a.slot and t.task_id = a.task_id)', ''] },
-  /* TALLY-OWN-TAKE (1199-tally-own-take.sql, game-designer 2026-12-11) */
+  /* TALLY-OWN-TAKE (1203-tally-own-take.sql, game-designer 2026-12-11) */
   weight_stops_take: { arm: 'TP-13', why: 'a take stops at armor weight again: a hero with none chosen is refused weight_needed, though its leather suits',
     db: [BLOCKER_FN, '  if p_weight is null and public.hr_tally_weight_suits(p_user, p_slot) is null then',
       '  if p_weight is null and not exists (select 1 from public.hero_tally h where h.user_id = p_user and h.slot = p_slot and h.weight is not null) then'] },
@@ -227,7 +227,7 @@ const ARMS = {
     /* SEC-TALLY: whose take it was, in the follower's own row (a write onto another account's hero is attributable and reversible) */
     else if (meta.by_user !== P.A || meta.by_slot !== 0 || meta.party !== P.party) out.push('the follower\'s journal row does not name the leader and the party: ' + JSON.stringify(meta));
     if (!P.task2) return out.concat('CONTROL: no second task');
-    /* a follower with no armor weight chosen takes it in the one that suits it, and keeps it (1199-tally-own-take.sql: no take stops at
+    /* a follower with no armor weight chosen takes it in the one that suits it, and keeps it (1203-tally-own-take.sql: no take stops at
        the weight) */
     await db.query('update public.hero_tally set weight = null where user_id = $1', [P.B]);
     const suits = await one(db, 'select public.hr_tally_weight_suits($1::uuid, 0)', [P.B]);
@@ -346,7 +346,7 @@ const ARMS = {
     if (got !== CELLAR || !(await holds(db, P.C, CELLAR))) return ['CONTROL: the entry take took ' + JSON.stringify(got)];
     const left = (await asks(db, P.C)).filter((a) => a.task === CELLAR);
     if (left.length) out.push('a card stands for a task the hero holds (its Take could only be refused already_held): ' + JSON.stringify(left));
-    /* the entry take clears the card's row itself (1199-tally-own-take.sql), so none is left to stand again once the task is paid */
+    /* the entry take clears the card's row itself (1203-tally-own-take.sql), so none is left to stand again once the task is paid */
     if ((await one(db, 'select count(*)::int from public.hero_tally_asks where user_id = $1 and slot = 0 and task_id = $2', [P.C, CELLAR])) !== 0) return out.concat('the entry take left the card\'s row standing');
     /* a card a take in flight wrote just after this hero's own take landed (two backends; its end state planted here): still never listed */
     await db.query('insert into public.hero_tally_asks (user_id, slot, task_id, party_id, from_user, from_slot, reason) values ($1, 0, $2, $3, $4, 0, null)', [P.C, CELLAR, P.party, P.A]);

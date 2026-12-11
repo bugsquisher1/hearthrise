@@ -8,9 +8,9 @@
 --   roles: healer light, mage light, melee_dps heavy, ranger medium, tank heavy
 --
 -- WHAT THIS IS FOR (lane/tally-own-take, game-designer 2026-12-11). A tally take never stops at armor weight: a hero with none chosen takes
--- the weight it wears most, else its role's, and keeps it (src/core/upgrade-pick.js preferredWeight). 1199-tally-own-take.sql
+-- the weight it wears most, else its role's, and keeps it (src/core/upgrade-pick.js preferredWeight). 1203-tally-own-take.sql
 -- hr_tally_weight_suits reads the role's row here (the role hr_hunt_role_of reads). Server-only: RLS on, no client grant.
--- ORDER: before 1199-tally-own-take.sql, whose §0 refuses without it. SAFE TO RE-RUN (a full replace).
+-- ORDER: before 1203-tally-own-take.sql, whose §0 refuses without it. SAFE TO RE-RUN (a full replace).
 -- ════════════════════════════════════════════════════════════════════════
 
 create table if not exists public.hr_role_weights (
@@ -18,7 +18,7 @@ create table if not exists public.hr_role_weights (
   weight text not null check (weight in ('heavy', 'medium', 'light'))
 );
 alter table public.hr_role_weights enable row level security;
-comment on table public.hr_role_weights is '1198-tally-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
+comment on table public.hr_role_weights is '1202-tally-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
 
 delete from public.hr_role_weights;
 insert into public.hr_role_weights (role, weight) values

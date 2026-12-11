@@ -530,7 +530,7 @@ async function pureRules(M, base) {
 
   /* AL-TALLY-NAMES (live audit 2026-12-07): "Bram Oakley took the Rat King in The Sewer. Take it too? (Pick an armor weight first)" on each
      recruit's toast, no hero named. One take's cards are ONE line listing the heroes, a reason names its hero once; a card for ANOTHER take
-     stays its own line (its Take is another choice). The reason here is a full tally: since 1199-tally-own-take.sql the server picks the
+     stays its own line (its Take is another choice). The reason here is a full tally: since 1203-tally-own-take.sql the server picks the
      armor weight, so a card no longer says to pick one. */
   await t('AL-TALLY-NAMES', async () => {
     const id = (n) => '00000000-0000-4000-8000-00000000010' + n;
@@ -546,7 +546,7 @@ async function pureRules(M, base) {
     return (one.text.includes('Alma') && one.text.includes('Cole can\'t take it yet. ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
   });
 
-  /* AL-TALLY-WEIGHT (QA mid 12-11; game-designer 2026-12-11, 1199-tally-own-take.sql): three recruits who never met Tamsin had no armor weight,
+  /* AL-TALLY-WEIGHT (QA mid 12-11; game-designer 2026-12-11, 1203-tally-own-take.sql): three recruits who never met Tamsin had no armor weight,
      and the party's card read "Take it too? Brask, Tobin, Mirela (Brask, Tobin, Mirela: Pick an armor weight first)". THE SERVER PICKS THE
      WEIGHT a take goes in (the one worn most, else the role's) and keeps it, so a card carries no weight reason and its Take sends the answer
      alone: one hr_tally_ask_answer a hero, never hr_tally_set. A reason that holds back every hero listed names none of them again, and a
@@ -588,7 +588,7 @@ async function pureRules(M, base) {
   /* AL-TALLY-HELD (QA phone 2026-12-11, lane/qa-phone-1211): a party of four hunted The Sewer; the leader left and took Gray Wolf Pups at
      Tamsin's board, and the card for the three still hunting read "... Should Fenn, Liss and Tobin take it too? (Tamsin's board is in town)"
      and still offered Take: a press was refused tally_in_town, and the line already said those words, so nothing changed. A card's reason is
-     the server's NOW (1199 hr_tally_party_view): while it holds back every hero the line lists, the Take is HELD (off) and a press sends
+     the server's NOW (1203 hr_tally_party_view): while it holds back every hero the line lists, the Take is HELD (off) and a press sends
      nothing (No thanks still answers each); a Take answers only the heroes free to take it; a card follows the server back to town; and a
      refusal of any hero on the line is said on it. */
   await t('AL-TALLY-HELD', async () => {
@@ -662,7 +662,7 @@ async function pureRules(M, base) {
     return (live() && !live().held && !live().text.includes(why)) || 'back in town the card still reads ' + JSON.stringify(live() && { held: live().held, text: live().text });
   });
 
-  /* AL-TALLY-OWN (game-designer 2026-12-11, 1199-tally-own-take.sql): one of the player's own heroes took the task, and these heroes could not
+  /* AL-TALLY-OWN (game-designer 2026-12-11, 1203-tally-own-take.sql): one of the player's own heroes took the task, and these heroes could not
      take it yet. That is no card but a STANDING TAKE: the line says when it lands ("Corwen took the Rat King. It goes to Mirela and Brask on
      the next hunt.", "... It goes to Tobin when there is room."), ONE line for the heroes it waits for in the same words, with No thanks only:
      no Take (the server lands it by itself, so a press of the line sends nothing) and no "Auto-accept the party leader's choices" box. Its No
@@ -2512,11 +2512,11 @@ const PURE_MUTANTS = [
   /* AL-MERGE, UI-NAMES (QA pass 16) */
   ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
   ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],
-  /* AL-TALLY-WEIGHT (QA mid 12-11; 1199-tally-own-take.sql: the server picks the weight) */
+  /* AL-TALLY-WEIGHT (QA mid 12-11; 1203-tally-own-take.sql: the server picks the weight) */
   ['a card\'s Take sets an armor weight before its answer (AL-TALLY-WEIGHT)', 'src/shell/widgets/alerts.js', "(cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));",
     "(cs) => ctx.account.server.rpc('hr_tally_set', { p_slot: cs.slot, p_weight: 'heavy' }).then(() => answerAsk(ctx.account, cs, x.ask, action === 'alert-do')));"],
   ['a reason for every hero listed names them all again (AL-TALLY-WEIGHT)', 'src/shell/tally-asks.js', 'hs.length && !all(hs) ?', 'hs.length ?'],
-  /* AL-TALLY-OWN (game-designer 2026-12-11, 1199-tally-own-take.sql) */
+  /* AL-TALLY-OWN (game-designer 2026-12-11, 1203-tally-own-take.sql) */
   ['a standing take reads as a card (AL-TALLY-OWN)', 'src/shell/tally-asks.js', '    if (k.own) {\n', '    if (false) {\n'],
   ['the reader drops the standing take\'s mark (AL-TALLY-OWN)', 'src/session/tally-party.js', 'own: a.own === true }));', 'own: false }));'],
   ['a standing take offers a Take (AL-TALLY-OWN)', 'src/shell/tally-asks.js', 'ownTake, button: \'\', text:', 'ownTake, text:'],

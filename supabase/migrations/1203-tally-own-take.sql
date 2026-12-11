@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1199-tally-own-take.sql — TAMSIN'S TALLY IN A PARTY: THE FIRST TAKE OWNS THE CARD, YOUR OWN HEROES NEED NO CARD,
+-- supabase/migrations/1203-tally-own-take.sql — TAMSIN'S TALLY IN A PARTY: THE FIRST TAKE OWNS THE CARD, YOUR OWN HEROES NEED NO CARD,
 --   AND THE SERVER PICKS THE ARMOR WEIGHT (lane/tally-own-take, backend-architect, 2026-12-11; game-designer 2026-12-11).
 --
--- STATUS: supabase/migration-notes/1199-tally-own-take.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1198-tally-role-weights.generated.sql (hr_role_weights, which
+-- STATUS: supabase/migration-notes/1203-tally-own-take.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1202-tally-role-weights.generated.sql (hr_role_weights, which
 --   hr_tally_weight_suits reads; §0 refuses without it) and 1194-tally-own-heroes-take.sql (whose hr_tally_ask_party it restates). Every
 --   restated body is PINNED in §0 on the chain end it was written against (origin/set/v0.3.7 42607d9d02, 1191 to 1197 applied with
 --   v0.3.7) or its own image. One applied file is AMENDED IN PLACE so its retry accepts this file's image: 1127-storage-first.sql (its §0,
@@ -84,24 +84,24 @@ do $mig$
 declare v_r record; v_md5 text;
 begin
   if to_regclass('public.hr_role_weights') is null then
-    raise exception 'PRECONDITION: apply 1198-tally-role-weights.generated.sql first (hr_role_weights)'; end if;
+    raise exception 'PRECONDITION: apply 1202-tally-role-weights.generated.sql first (hr_role_weights)'; end if;
   if to_regprocedure('public.hr_hunt_role_of(uuid,integer)') is null or to_regclass('public.hr_item_slots') is null
      or to_regprocedure('public.hr_company_seat_pending(uuid,integer)') is null then
     raise exception 'PRECONDITION: a helper or table this file reads is missing'; end if;
   for v_r in select * from (values
-      ('public.hr_tally_blocker(uuid,integer,text,text,boolean)', 'b85d37d35c4b919f0946df215abe894f', '7edf521d674d3786d0d269fde9e843b5', null::text),
-      ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', '4d2a38eb11f00eacbc9f1614094ac2d2', '1ac50d174460d7f8a501754fe40375a4', null),
-      ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'df157cd412074ba29d03590dd3453013', 'f066194a2617792e529abed36e652213', null),
+      ('public.hr_tally_blocker(uuid,integer,text,text,boolean)', 'b85d37d35c4b919f0946df215abe894f', '2fc4da84e2d6fab293a14d6e3a99a559', null::text),
+      ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', '4d2a38eb11f00eacbc9f1614094ac2d2', '224dd22cf118b419bdec5ec51aa9546f', null),
+      ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'df157cd412074ba29d03590dd3453013', 'cf4169197675fda0cf548a535311d048', null),
       -- 1194's image (applied with v0.3.7)
-      ('public.hr_tally_ask_party(uuid,integer,text)', '8057ac0a6f9185dc6e8d89d9dca364c3', 'cf9181e770b7ce407fd2934eeee46b22', null),
-      ('public.hr_tally_party_view(uuid,integer)', '0fffb382285d3ec7ffa3e4a8bb187b20', 'e8451aa3a1139c37f45afa073e515bbc', null),
-      ('public.hr_tally_take_on_entry(uuid,integer,text)', '45a1cd1f248da9de66667a98b80388bb', '1827ada042172c232dcf77d8f8da0ccb', null),
-      ('public.hr_tally_claim(uuid,integer,uuid)', 'ae1fddc4b15a64df32a9dba7e6219040', '3c945a43a34873929400fd9d61750e8e', null),
-      ('public.hr_tally_drop(integer,text,uuid)', 'ffe2a6479f94d7545e60c283757dab5b', '3497016da5f19f7728910992bcbac8d7', null),
+      ('public.hr_tally_ask_party(uuid,integer,text)', '8057ac0a6f9185dc6e8d89d9dca364c3', '29c568562b893fc6c356c9ef8456ff7c', null),
+      ('public.hr_tally_party_view(uuid,integer)', '0fffb382285d3ec7ffa3e4a8bb187b20', '729103481f87b2cded0b7a694bf1af0d', null),
+      ('public.hr_tally_take_on_entry(uuid,integer,text)', '45a1cd1f248da9de66667a98b80388bb', '99906f68551480c80b82396b3af63fc4', null),
+      ('public.hr_tally_claim(uuid,integer,uuid)', 'ae1fddc4b15a64df32a9dba7e6219040', 'f44070e94abf98641f7d8c201ca8e02c', null),
+      ('public.hr_tally_drop(integer,text,uuid)', 'ffe2a6479f94d7545e60c283757dab5b', 'c6f71f0be529a470a305952989523fae', null),
       -- 1183's image (1127's, 284e35fd, is laid again before this file by tests/carry-on.mjs CO-APPLY; this file's body is 1183's)
-      ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '5283b840d4a9ffc9a125febbdd8b3735', 'df7003d9ba3882416a96d42c4424597a', '284e35fd449021f2c2a5122250fa039f'),
+      ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '5283b840d4a9ffc9a125febbdd8b3735', '0394fb8972f87d1e32d461ad1d20d7c1', '284e35fd449021f2c2a5122250fa039f'),
       -- 1108's body with 1120's splice
-      ('public.hr_carry_on(integer[],bigint,uuid)', 'c1f357c76effea18493819a2977d4679', '3ac9b87c1c391a97ef70cf21755a0fd7', null)
+      ('public.hr_carry_on(integer[],bigint,uuid)', 'c1f357c76effea18493819a2977d4679', '435bbc238d9c5ce3119e2a6b6e787b78', null)
     ) t(fn, pre, post, also) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null or v_md5 not in (v_r.pre, v_r.post, coalesce(v_r.also, v_r.pre)) then
@@ -115,7 +115,7 @@ create or replace function public.hr_tally_weight_suits(p_user uuid, p_slot inte
 returns text language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_w text;
 begin
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): the armor weight a take goes in,
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): the armor weight a take goes in,
   -- src/core/upgrade-pick.js preferredWeight's rule (her window's first visit reads the same): the weight the hero chose at her board,
   -- else the one it wears most on helmet, body, pants and boots (wornWeightOf: a tie goes to the heavier), else its role's
   -- (hr_role_weights, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE; the role hr_hunt_role_of reads, the Setup's), else null.
@@ -153,7 +153,7 @@ begin
   select min(g) into v_place from generate_series(1, v_cfg.held_max) g
    where not exists (select 1 from public.hero_tally_tasks x where x.user_id = p_user and x.slot = p_slot and x.place = g);
   if v_place is null then return jsonb_build_object('ok', false, 'error', 'tally_full', 'held_max', v_cfg.held_max); end if;
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): a take never stops at armor weight
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): a take never stops at armor weight
   -- while one suits (hr_tally_weight_suits: the chosen, else the most worn, else the role's); weight_needed is left to a hero nothing suits
   if p_weight is null and public.hr_tally_weight_suits(p_user, p_slot) is null then
     return jsonb_build_object('ok', false, 'error', 'weight_needed'); end if;
@@ -170,7 +170,7 @@ begin
   -- by_user, by_slot, party; the hero whose card it answered: from_user, from_slot, party). It rides in the journal row.
   -- SEC-S84 (1182-tally-decline-remembered.sql, Security 2026-12-07): a take for ANOTHER hero reads that hero's No again under its lock;
   -- the ask's own read ran before the lock was tried, so a No that committed in between was taken over. `declined` is internal.
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): a hero with no armor weight chosen
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): a hero with no armor weight chosen
   -- and none given takes in the one that suits it (hr_tally_weight_suits: the most worn, else its role's) and KEEPS it (hero_tally),
   -- journalled with the take (weight, weight_set 'suits'): every take path, her board, a card, a follow, an own take and a standing one.
   if not p_wait then
@@ -216,7 +216,7 @@ begin
   -- TALLY-PARTY (1177-tally-party.sql): a card stands 24 hours, while both heroes are still in that open party.
   -- PLAN-CACHE (SEC-TALLY, tests/settle-budget.mjs SB-3): plpgsql, so PostgreSQL 17 plans it once a backend, not once a call (every
   -- envelope reads the section, a settle's four heroes included).
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11): a STANDING TAKE (a row its own account's hero raised:
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11): a STANDING TAKE (a row its own account's hero raised:
   -- p_from_user = p_user, hr_tally_ask_party) has no clock and outlives its taker's seat: it stands while the hero sits in that open
   -- party (only No thanks or leaving ends it). Another account's card is unchanged.
   return case when p_from_user = p_user then true
@@ -244,7 +244,7 @@ begin
   -- 24 hours old; a tombstone outlives the party it was declined in (the No is about the task).
   -- TALLY-OWN (1194-tally-own-heroes-take.sql, live audit 2026-12-07): a hero of the taker's OWN account is taken at once (via 'own'),
   -- crown or not: the player chose the task for the account. A refused take leaves the card with its reason; its own No still outranks.
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11): FIRST TAKE OWNS THE CARD. A live card is the first take's:
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11): FIRST TAKE OWNS THE CARD. A live card is the first take's:
   -- a later take of the task leaves its taker, its time and its reason, and so asks only heroes with no card yet. An own hero whose
   -- take is refused keeps a STANDING TAKE instead of a card: the row names its own account's taker, has no clock (hr_tally_ask_live)
   -- and lands by itself (hr_tally_own_land) at the hero's start or when a pay or an abandon in town frees a place; an outgrown own
@@ -309,7 +309,7 @@ begin
   -- SEC-TALLY (Security 2026-12-06): never a card for a task the hero holds now (the Start's entry take, a crossing take): its Take could
   -- only be refused already_held, the browser saying one thing while the server says another (CLAUDE.md section 6).
   -- TALLY-DECLINE (1182-tally-decline-remembered.sql): never a tombstone (a No thanks kept 24 hours): it was answered.
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql): `own` marks a standing take (its own account's take, no clock), which the client words
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql): `own` marks a standing take (its own account's take, no clock), which the client words
   -- as one and offers no Take for (src/shell/tally-asks.js). Its `reason` is the server's NOW (hr_tally_blocker over the hero's open hunt
   -- and tally; QA phone 2026-12-11: a stored one said "in town" to a hero back in town, or nothing to one gone hunting): the client
   -- holds a card's Take while it says one. Postponed past the cap (an expensive call in the select list): six calls at most.
@@ -334,7 +334,7 @@ create or replace function public.hr_tally_own_land(p_user uuid, p_slot integer)
 returns integer language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_a record; v_r jsonb; v_n int := 0;
 begin
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11, "own heroes need no card"): THE STANDING TAKES LAND. Each live
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11, "own heroes need no card"): THE STANDING TAKES LAND. Each live
   -- standing take of this hero (a task its own account's hero took in its party when this hero could not take it: hr_tally_ask_party),
   -- oldest first, is taken now through the one take (hr_tally_take, via 'own', by_user / by_slot naming the account's hero that took it,
   -- the party, `standing`), asking no one. One still refused for room (tally_full) or the hunt (tally_in_town), or one nothing suits a
@@ -369,7 +369,7 @@ declare v_t public.hr_tally_tasks%rowtype; v_cfg public.hr_tally_config%rowtype;
         v_suits boolean := false;
 begin
   -- COMPANY-START (1051-company-start.sql): the ground's first task taken as the hero enters it (GR-78), best effort.
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): no weight chosen is no stop: the
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11, "the server picks the weight"): no weight chosen is no stop: the
   -- one that suits (hr_tally_weight_suits: the most worn, else the role's) is KEPT and journalled (weight_set 'suits'); the hero's
   -- standing take of the task, if any, is spent with it (as hr_tally_take spends a card), so a later freed place never takes it again.
   select * into v_t from public.hr_tally_tasks t where t.hunt_id = p_hunt and not t.party order by t.ord, t.task_id limit 1;
@@ -406,7 +406,7 @@ begin
   -- TALLY (2026-12-23-tally-tasks.sql)
   -- TALLY-OUTGROWN (1133-tally-outgrown.sql): an open task on a ground the hero has outgrown (the door's rule, hr_tally_outgrown) is let go
   -- here, journalled (tally_release:<task>) and said (`released`); a finished one there is still paid, a kept one not taken again.
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11): a place this pay or let-go frees (a task paid and not kept, or
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11): a place this pay or let-go frees (a task paid and not kept, or
   -- let go) goes to the hero's standing takes (hr_tally_own_land) once every kept task is taken again in its own place: Repeat goes
   -- first. A paid task's own standing take is spent with it, so the freed place never takes the same task again.
   select * into v_cfg from public.hr_tally_config where only_row;
@@ -502,7 +502,7 @@ begin
   delete from public.hero_tally_tasks where user_id = v_uid and slot = p_slot and place = v_t.place;
   perform public.hr_tally_journal(v_uid, p_slot, v_verb, jsonb_build_object('task', p_task, 'place', v_t.place, 'kills', v_t.kills,
     'target', v_t.target, 'done', v_t.done_at is not null, 'hunting', v_s.id is not null));
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11): an abandon in town frees a place for the hero's standing takes
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11): an abandon in town frees a place for the hero's standing takes
   -- (hr_tally_own_land); the abandoned task's own standing take goes with it, so the abandon sticks.
   delete from public.hero_tally_asks a where a.user_id = v_uid and a.slot = p_slot and a.task_id = p_task and a.from_user = v_uid;
   if v_s.id is null then perform public.hr_tally_own_land(v_uid, p_slot); end if;
@@ -524,7 +524,7 @@ declare
   -- PLAY-CAP (2027-01-19-play-cap.sql; per account only since 1183-play-cap-account.sql): the account's play lock before the
   -- predicate, then the account's cap (hr_play_refusal) on a hero not playing yet; the pointer's trigger (hr_play_cap_guard) stamps
   -- the hero's network, which only the market's same-network check reads.
-  -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11): once the predicate and the play cap pass, before the session
+  -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11): once the predicate and the play cap pass, before the session
   -- opens (a take is made in town), the hero's standing takes land (hr_tally_own_land, under the locks below): every door's start.
   -- PARTY-INSTANCE-RESET (2027-02-10-party-instance-reset.sql): a restarted party instance starts every per-hunt column
   -- over (#60), its density and its strike count included.
@@ -657,7 +657,7 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 -- Tamsin's task taken on entry. The wear went on before it (hr_company_wear_apply, the server's own pick).
 -- START-PACKS-THE-BAG (1107-start-packs-the-bag.sql): (7) packs what the hero's own Enter packs (hr_hunt_saved_bag), Storage's lines in.
 -- CARRY-ON-KEEPS-THE-LEADER (1108-carry-on-keeps-the-leader.sql): (0) re-leads only a pinned party or one whose leader left.
--- TALLY-OWN-TAKE (1199-tally-own-take.sql): (0) a hero planned into another seat lands its standing takes before the seat moves.
+-- TALLY-OWN-TAKE (1203-tally-own-take.sql): (0) a hero planned into another seat lands its standing takes before the seat moves.
 declare
   c_verb  constant text := 'carry_on';
   v_uid   uuid := auth.uid();
@@ -717,7 +717,7 @@ begin
   foreach v_slot in array coalesce(v_slots, '{}'::int[]) loop
     -- CARRY-ON-COMPANY-HOME (1120-carry-on-company-home.sql): a hero at a trade job is not free: it stays planned.
     continue when exists (select 1 from public.trade_jobs j where j.user_id = v_uid and j.slot = v_slot and j.settled_at is null);
-    -- TALLY-OWN-TAKE (1199-tally-own-take.sql; game-designer 2026-12-11): a hero about to take its planned seat lands its standing takes
+    -- TALLY-OWN-TAKE (1203-tally-own-take.sql; game-designer 2026-12-11): a hero about to take its planned seat lands its standing takes
     -- first (hr_tally_own_land), while it still sits in the party they were raised in; every other hero lands them at its door, (7)
     if exists (select 1 from public.hero_plans hp where hp.user_id = v_uid and hp.slot = v_slot and hp.party_with is not null) then
       perform public.hr_tally_own_land(v_uid, v_slot);
@@ -852,18 +852,18 @@ declare
 begin
   -- (a)
   for v_r in select * from (values
-      ('public.hr_tally_weight_suits(uuid,integer)', 'f75025b7f03cd6fea79625b24e3a2be5'),
-      ('public.hr_tally_own_land(uuid,integer)', '8c6e7fae3a5562af7b140ebd4ed1f4b9'),
-      ('public.hr_tally_blocker(uuid,integer,text,text,boolean)', '7edf521d674d3786d0d269fde9e843b5'),
-      ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', '1ac50d174460d7f8a501754fe40375a4'),
-      ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'f066194a2617792e529abed36e652213'),
-      ('public.hr_tally_ask_party(uuid,integer,text)', 'cf9181e770b7ce407fd2934eeee46b22'),
-      ('public.hr_tally_party_view(uuid,integer)', 'e8451aa3a1139c37f45afa073e515bbc'),
-      ('public.hr_tally_take_on_entry(uuid,integer,text)', '1827ada042172c232dcf77d8f8da0ccb'),
-      ('public.hr_tally_claim(uuid,integer,uuid)', '3c945a43a34873929400fd9d61750e8e'),
-      ('public.hr_tally_drop(integer,text,uuid)', '3497016da5f19f7728910992bcbac8d7'),
-      ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', 'df7003d9ba3882416a96d42c4424597a'),
-      ('public.hr_carry_on(integer[],bigint,uuid)', '3ac9b87c1c391a97ef70cf21755a0fd7')) t(fn, post) loop
+      ('public.hr_tally_weight_suits(uuid,integer)', '7d5500eb74085934681ae3c2748821b8'),
+      ('public.hr_tally_own_land(uuid,integer)', 'c85e5920baa398a5b737327b433478fc'),
+      ('public.hr_tally_blocker(uuid,integer,text,text,boolean)', '2fc4da84e2d6fab293a14d6e3a99a559'),
+      ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', '224dd22cf118b419bdec5ec51aa9546f'),
+      ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'cf4169197675fda0cf548a535311d048'),
+      ('public.hr_tally_ask_party(uuid,integer,text)', '29c568562b893fc6c356c9ef8456ff7c'),
+      ('public.hr_tally_party_view(uuid,integer)', '729103481f87b2cded0b7a694bf1af0d'),
+      ('public.hr_tally_take_on_entry(uuid,integer,text)', '99906f68551480c80b82396b3af63fc4'),
+      ('public.hr_tally_claim(uuid,integer,uuid)', 'f44070e94abf98641f7d8c201ca8e02c'),
+      ('public.hr_tally_drop(integer,text,uuid)', 'c6f71f0be529a470a305952989523fae'),
+      ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '0394fb8972f87d1e32d461ad1d20d7c1'),
+      ('public.hr_carry_on(integer[],bigint,uuid)', '435bbc238d9c5ce3119e2a6b6e787b78')) t(fn, post) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_r.fn::regprocedure) is distinct from v_r.post then
       raise exception 'tally-own-take §4(a): % did not land on this file''s image', v_r.fn; end if;
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop

@@ -129,7 +129,7 @@ const toSummary = (ctx, a) => {
 /**
  * A party tally card's "Auto-accept the party leader's choices" (1177-tally-party.sql hero_party_follow): the hero's own server column,
  * read from the `tally_party` section the hero holds now (never a copy kept on the line), so the box says what the server says.
- * Shown only on a tally card whose hero has the section; never on a standing take (1199-tally-own-take.sql: the account's own take, which
+ * Shown only on a tally card whose hero has the section; never on a standing take (1203-tally-own-take.sql: the account's own take, which
  * follows no leader). Pure: { shown, checked, label }.
  */
 export function followBox(ctx, a) {
@@ -244,7 +244,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
   /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
   /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero.
-     The answer is all it sends: the server picks the armor weight a take goes in (1199-tally-own-take.sql). A standing take has no Take,
+     The answer is all it sends: the server picks the armor weight a take goes in (1203-tally-own-take.sql). A standing take has no Take,
      and a Take never answers for a hero the server says can't take it yet (`held`: hunting, no room): that card stays, saying why. */
   if (a.action === 'tallytake') {
     if (action === 'alert-do' && !a.button) return;

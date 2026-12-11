@@ -502,7 +502,7 @@ export function createAlertCenter(account, opts) {
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
       if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
-      /* A tally card is this read's: its words and its held Take follow the server's reason now (1199, QA phone 2026-12-11: back in town, still held) */
+      /* A tally card is this read's: its words and its held Take follow the server's reason now (1203, QA phone 2026-12-11: back in town, still held) */
       const card = a.kind === 'tallyask' ? now.find((c) => c.id === a.id) : null;
       if (card && (card.text !== a.text || !!card.held !== !!a.held)) { a.text = card.text; a.held = !!card.held; any = true; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */

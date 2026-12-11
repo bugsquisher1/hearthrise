@@ -50,7 +50,7 @@
 //                    rows; no client may write a tally table.
 //   TT-9  REFUSE     the refusals in words: tally_full, tally_in_town (taking a task while
 //                    hunting), tally_pays_in_town, bad_order, unknown_task, not_held. A first take with no
-//                    armor weight is no refusal (1199-tally-own-take.sql): it goes in the weight that suits
+//                    armor weight is no refusal (1203-tally-own-take.sql): it goes in the weight that suits
 //                    the hero (hr_tally_weight_suits), which is kept and journalled.
 //   TT-10 PROJECTION the client's reader (src/session/tally-sections.js) reads the real section
 //                    and is REPLACED by the next envelope, never merged.

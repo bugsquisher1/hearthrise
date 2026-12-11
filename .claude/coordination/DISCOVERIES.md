@@ -4304,7 +4304,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
   returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
   CONTROL line, or wait on the button as long as the rest of the file waits (8 s).
-- **2026-12-11 backend-architect (lane/tally-own-take): the qa-mid tally cards, server half, STAGED.** 1199-tally-own-take.sql (S-93)
+- **2026-12-11 backend-architect (lane/tally-own-take): the qa-mid tally cards, server half, STAGED.** 1203-tally-own-take.sql (S-93)
   closes qa-mid (2)'s server half and the second own hero's card: the first take owns a card (never re-worded or re-timed), an own hero
   that can't take it yet keeps a standing take with no clock that lands at its next start or a freed place, and the server picks and
   keeps the armor weight (1198 hr_role_weights). The client's answerTallyAsk weight step is gone (AL-TALLY-WEIGHT, AL-TALLY-OWN).
@@ -4357,7 +4357,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   nothing can start there ("Leave the hunt first" reads), but nothing can be browsed either.
 - **2026-12-11 qa-engineer (lane/qa-phone-1211): a recruit's tally card offers Take while the asked heroes hunt, and the refusal is silent.**
   FIXED 2026-12-11 (backend-architect, lane/tally-own-take): own heroes get no card (a standing take, No thanks only); another player's
-  card lists the server's reason NOW (1199 hr_tally_party_view, hr_tally_blocker) and its Take is held (off) while it says one, a Take
+  card lists the server's reason NOW (1203 hr_tally_party_view, hr_tally_blocker) and its Take is held (off) while it says one, a Take
   answers only heroes free to take it, and any refusal on a merged line is said (tests: tally-party TP-15, party-ui AL-TALLY-HELD).
   P3, owner: lane/tally-own-take (tally-asks.js and the ask SQL). Repro (922x423): a party of four hunts The Sewer; view the leader, Leave;
   Tamsin's tally, Take Gray Wolf Pups; Hunts, Rejoin. The card reads "Wrenna took Gray Wolf Pups… Should Fenn, Liss and Tobin take it too?

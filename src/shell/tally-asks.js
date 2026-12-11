@@ -7,7 +7,7 @@
 // reason NOW, and its Take is held (off) until the server lists the card with none (QA phone 2026-12-11). A No thanks is
 // remembered by the server for 24 hours (1182-tally-decline-remembered.sql), so the same task is not raised again. The card's
 // "Auto-accept the party leader's choices" box is the widget's (src/shell/widgets/alerts.js followBox), read from the same section.
-// A STANDING TAKE (1199-tally-own-take.sql: this account's own hero took it, this hero could not yet) is no card: it reads when it lands
+// A STANDING TAKE (1203-tally-own-take.sql: this account's own hero took it, this hero could not yet) is no card: it reads when it lands
 // (tally.own_wait / tally.own_full), with No thanks only and no box; the server lands it by itself. The server picks the armor weight a
 // take goes in, so a Take sends only its answer.
 // Split out of alerts.js to keep it one job (tests/client-module-size.mjs MS-1).
@@ -39,7 +39,7 @@ export function tallyAskLines(cs) {
       return { id: 'tallyown:' + k.id + ':' + ownTake, kind: 'tallyask', session: null, ask: k.id, take: k.task + '|' + (k.from || '') + '|' + ownTake,
         hero, why: '', words, ownTake, button: '', text: tallyAskText([{ hero, why: '', words, ownTake }]) };
     }
-    /* the reason is the server's now (1199 hr_tally_party_view): while there is one the Take is HELD (off), the line saying why, so a press
+    /* the reason is the server's now (1203 hr_tally_party_view): while there is one the Take is HELD (off), the line saying why, so a press
        is never offered that the server could only refuse in the words the line already reads (QA phone 2026-12-11: silent) */
     const why = k.reason ? refusalWords(k.reason) : '';
     return { id: 'tallyask:' + k.id, kind: 'tallyask', session: null, ask: k.id, take: k.task + '|' + (k.from || ''), hero, why, words,

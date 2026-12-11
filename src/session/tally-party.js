@@ -6,7 +6,7 @@
 // follow  "Auto-accept the party leader's choices" for this hero (a server column, so it works with the browser closed)
 // asks    tasks another hero of this party took, offered to this hero; gone when answered, after 24 hours or when the party changes.
 //         A No thanks is remembered 24 hours (1182-tally-decline-remembered.sql): that task is not offered again, nor auto-taken
-// own     a STANDING TAKE (1199-tally-own-take.sql): this account's own hero took it and this hero could not yet (hunting, no room).
+// own     a STANDING TAKE (1203-tally-own-take.sql): this account's own hero took it and this hero could not yet (hunting, no room).
 //         It has no clock and no Take: the server lands it at the hero's next start or when a place frees; only No thanks ends it
 // The alert card shows `follow` beside Take / No thanks (src/shell/widgets/alerts.js followBox), as the Tally window does.
 // The section is REPLACED by each envelope (CLAUDE.md §6). Null = the server sent none: the setting stays off (fail safe).

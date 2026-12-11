@@ -2295,12 +2295,12 @@ end $$;
 
 /* THE NINTH GENERATED FILE (lane/tally-own-take, 2026-12-11; game-designer 2026-12-11, "the server picks the weight"): THE WEIGHT A ROLE
    SUITS. A tally take by a hero with no armor weight chosen takes the weight it wears most, else its role's (src/core/upgrade-pick.js
-   preferredWeight, the rule her window and the party card read), and keeps it. Postgres makes that pick (1199-tally-own-take.sql
+   preferredWeight, the rule her window and the party card read), and keeps it. Postgres makes that pick (1203-tally-own-take.sql
    hr_tally_weight_suits), so the role half comes from src/data/hunt-roles.js WEIGHT_FOR_ROLE, never typed twice: hr_role_weights, one row a
    role. Every role a weapon key plays (hr_hunt_weapon_roles) has a row, proved by the file's own self-check. */
 const { WEIGHT_FOR_ROLE: ROLE_WEIGHT_MAP } = await imp('src/data/hunt-roles.js');
 const { TALLY_RULES: ROLE_WEIGHT_RULES } = await imp('src/data/tally-tasks.js');
-const OUT_ROLE_WEIGHTS = join(ROOT, 'supabase', 'migrations', '1198-tally-role-weights.generated.sql');
+const OUT_ROLE_WEIGHTS = join(ROOT, 'supabase', 'migrations', '1202-tally-role-weights.generated.sql');
 const roleWeights = Object.keys(ROLE_WEIGHT_MAP).sort().map((role) => ({ role, weight: ROLE_WEIGHT_MAP[role] }));
 for (const r of roleWeights) {
   if (!/^[a-z][a-z0-9_]{0,31}$/.test(r.role)) die(`WEIGHT_FOR_ROLE names the role "${r.role}", which is no role id`);
@@ -2318,9 +2318,9 @@ const sqlRoleWeights = `-- ═════════════════�
 --   roles: ${roleWeights.map((r) => r.role + ' ' + r.weight).join(', ')}
 --
 -- WHAT THIS IS FOR (lane/tally-own-take, game-designer 2026-12-11). A tally take never stops at armor weight: a hero with none chosen takes
--- the weight it wears most, else its role's, and keeps it (src/core/upgrade-pick.js preferredWeight). 1199-tally-own-take.sql
+-- the weight it wears most, else its role's, and keeps it (src/core/upgrade-pick.js preferredWeight). 1203-tally-own-take.sql
 -- hr_tally_weight_suits reads the role's row here (the role hr_hunt_role_of reads). Server-only: RLS on, no client grant.
--- ORDER: before 1199-tally-own-take.sql, whose §0 refuses without it. SAFE TO RE-RUN (a full replace).
+-- ORDER: before 1203-tally-own-take.sql, whose §0 refuses without it. SAFE TO RE-RUN (a full replace).
 -- ════════════════════════════════════════════════════════════════════════
 
 create table if not exists public.hr_role_weights (
@@ -2328,7 +2328,7 @@ create table if not exists public.hr_role_weights (
   weight text not null check (weight in ('heavy', 'medium', 'light'))
 );
 alter table public.hr_role_weights enable row level security;
-comment on table public.hr_role_weights is '1198-tally-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
+comment on table public.hr_role_weights is '1202-tally-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
 
 delete from public.hr_role_weights;
 insert into public.hr_role_weights (role, weight) values

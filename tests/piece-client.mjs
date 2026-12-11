@@ -11,7 +11,7 @@
 // ci-run: node tests/piece-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js src/shell/widgets/bits.js
+// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js src/shell/widgets/bits.js src/shell/upgrade-plan.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PC-1  THE READERS (src/session/piece-sections.js): dark (no section) reads null and nothing; lit, a row reads as the server sent it, a
@@ -50,7 +50,8 @@
 //   PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (src/core/upgrade-pick.js; lane/tower-weapon-keep): PC-5's two paths agree
 //         that a worn one stays for a plain weapon of exactly its steps and goes for one of more (CONTROL), one in the bag goes on over its
 //         plain twin and over a Rare of fewer steps, never over better numbers, a plain weapon of better numbers and fewer steps is the
-//         player's call, and a piece on such a base counts both Traits (hr_worn_traits_of)
+//         player's call, and a piece on such a base counts both Traits (hr_worn_traits_of); the line names the Trait it goes on for
+//         at its twin's numbers ("Upgrade: Palisade Sword (adds Worrier I)", src/shell/upgrade-plan.js)
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -195,6 +196,10 @@ async function pure(base) {
   /* a piece on a base that always carries a Trait plays both (hr_worn_traits_of, 1071-trait-pieces.sql): 20 x 200 + 4000 + 4000 = Mithril's */
   tw('a Rare Palisade Sword (File Breaker I) against a Mithril Sword of exactly its steps', { mithril_sword: 1 }, 'palisade_sword', null,
     [['weapon', { base: 'palisade_sword', traits: [{ id: 'file_breaker', rank: 1 }] }]]);
+  /* the line names the Trait a Tower weapon goes on for at its twin's numbers (upgrade-plan.js traitGains) */
+  const UP = await u('src/shell/upgrade-plan.js');
+  const twin = UP.upgradeWords(UL.upgradeOf(Object.assign(csOf(heroEnv({ palisade_sword: 1 }, [], { equipment: { weapon: 'iron_sword' } })), { slot: 0 })));
+  if (twin !== 'Upgrade: Palisade Sword (adds Worrier I)') out.push('PC-12 a Tower weapon over its plain twin reads ' + JSON.stringify(twin));
 
   /* PC-6 */
   const older = csOf({ pieces: SECTION, now: '2026-11-27T10:00:00Z', bank: {} });
@@ -354,6 +359,7 @@ const MUTANTS = [
   ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && same(x.after, c.after))', ''],
   ['better numbers drop a Trait of more steps', 'src/core/upgrade-pick.js', '(dominates(x.after, c.after) && x.at >= c.at)', 'dominates(x.after, c.after)'],
   ['a piece forgets its base\'s Trait', 'src/core/upgrade-pick.js', ', ...fixedTraitsOf(piece.base)]', ']'],
+  ['the line says nothing of a Tower weapon\'s Trait', 'src/shell/upgrade-plan.js', '.concat(traitGains(k.id, k.replaces))', ''],
   ['a Signature is priced as its base', 'src/core/upgrade-pick.js', "if (!piece || piece.rarity === 'signature' || piece.signature || !ITEMS[piece.base]) return null;", 'if (!piece || !ITEMS[piece.base]) return null;'],
   ['a piece reads as worn by every hero', 'src/core/upgrade-pick.js', 'if (!w || w.slot !== slot ||', 'if (!w ||'],
   ['the Start reads no pieces', 'supabase/functions/hr-accrue/company-wear.js', 'wearInputOf((k) => h.env[k], h.slot)', 'wearInputOf((k) => h.env[k])'],

@@ -135,7 +135,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',
-  lead_party_out: 'Party hunting {ground} · Pick a ground to move it',
+  lead_party_out: 'Hunting: {ground} · Pick a ground to move the party',
   lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
   /* a hero new to the party, that never went (hunts.js rejoinWord) */
   lead_join: 'Your party is hunting {ground} · Join to hunt with them',

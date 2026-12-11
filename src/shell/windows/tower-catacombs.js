@@ -21,6 +21,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { catacombOf, wingRow, keyForDoor, nextKeyDoor } from '../../session/catacomb-sections.js';
 import { startDescent } from '../../session/tower-intents.js';
+import { wearForStart } from '../../session/carry-on-intents.js';
+import { goingOwn } from '../go-ask.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -341,7 +343,7 @@ export function actCatacomb(ctx, cs, sc, action, ev, el, repaint) {
   if (sc.pending || !ctx.account) return true;
   const door = doorPicked(sc, w);
   if (descentBlock(cs, cat, w, door, ctx.peers())) { repaint(); return true; }
-  runIntent(sc, repaint, () => startDescent(ctx.account, cs, w.wing, door), t('catacomb.busy_start'),
+  runIntent(sc, repaint, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), false)).then(() => startDescent(ctx.account, cs, w.wing, door)), t('catacomb.busy_start'),
     () => t('catacomb.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
   return true;
 }

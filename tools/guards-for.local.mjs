@@ -294,6 +294,7 @@ async function selftest() {
       ['tests/fixture-x.mjs', "const f = 'tests/fixtures/member.js';\n"],
       ['tests/tick-x.mjs', 'const f = `${DIR}tick-contract.js`; const g = `${DIR}side-tick-gather.js`;\n'],
       ['tests/probe-x.mjs', "const PROBE = \"import('./tests/activity-seam.mjs').then((m) => m.runAll())\";\n"],
+      ['tests/release-plan.mjs', "const NOTES = join(ROOT, 'supabase', 'migration-notes');\n"],
     ]);
     const tb = (f) => [...impl.touched([f], SRC).keys()].sort().join(',');
     const hand = impl.pickTests([['tests/char-wipe-world.mjs', 'x'], ['tests/ci-shape.mjs', 'y']], new Set(['tests/char-wipe-world.mjs']));
@@ -329,6 +330,8 @@ async function selftest() {
       [![...onTree(['src/shell/windows/party-roster.js', 'src/styles/hunt.css']).keys()].some((t) => t.startsWith('tests/hunt-core/')),
         'BY THE REAL TREE, LEAN: a window and a stylesheet reach no hunt-core test through a fixture'],
       [tb('tools/balance-program/levers/world.mjs') === 'tests/levers-x.mjs', 'an edit to levers/world.mjs picks its importer only, never a walk importing qa/local-world.mjs'],
+      [tb('supabase/migration-notes/1195-x.sql.json').split(',').includes('tests/release-plan.mjs'),
+        'a changed apply note picks the release plan, which reads every note\'s words as its dependencies (12-11: a "folded into" reached GitHub)'],
       [tb('tools/qa/local-world.mjs') === 'tests/walk-world.mjs', 'an edit to qa/local-world.mjs picks the walk that imports it'],
       [tb('src/data/world.js') === 'tests/data-x.mjs', 'src/data/world.js picks the guard naming it, not one naming src/world/local-world.js'],
       [tb('src/core/member.js') === 'tests/member-x.mjs', 'a literal\'s directories bind as the tail of the real path (core/member.js names src/core/member.js; tests/fixtures/member.js does not)'],

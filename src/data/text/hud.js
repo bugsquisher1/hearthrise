@@ -42,6 +42,8 @@ export const HUD_TEXT = Object.freeze({
   where_hunt: 'hunt bag',
   where_town: 'bag and Storage',
   food_title: 'Food in {where}: {n} (mostly {item})',
+  /* in town a food the bar names counts the bag plus this hero's share of Storage (vitals-hub.js foodStockOf, 1197) */
+  food_title_town: 'Food in bag and your share of Storage: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
   food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',
   food_none_title: 'No food in {where}, no store food on the bar',

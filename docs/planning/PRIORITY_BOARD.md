@@ -78,6 +78,41 @@ Tests: `tests/combat-training.mjs` (CT-ROW, CT-PAY, CT-BOOST and the new CT-WORT
 | 5. Into the Thicket: Enter | Hunts, the Thicket open from Level 5 | yes |
 
 Under the old rule nothing after step 1 showed for the rest of the stay. Amended: `docs/design/redesign/12-targets.md` 24.7 rule 2.
+### 2026-12-10 Tower chest weapons carry their type's Trait (game-designer, lane/d-tower-chests, on set/v0.3.7 1cea4e9b86): MEASURED, BUILT, `1198` STAGED (drop-table class, on the pre-EA Security list)
+
+**How it plays.** Every weapon the Hearth Chest finds carries the Trait that suits its type, and a better key gives a higher rank: Bronze I, Silver II, Gold and Platinum III. The key's tip names it before the open (Sword Trait: Worrier III), the loot line and the card name it after, and the combat log names it on every blow it lifts. At Gold and Platinum it is the only rank III File Breaker, Worrier or Snuffed in the game, and on the Emberforged and Dawnsteel tiers the Tower's are the only weapons with a Trait at all.
+
+**The real gap.** The 11-16 "+0.1% to 3.1%" was a lone hero on the old chain, where a +skill raises max hit. On the redesign's grounds the step pipeline sets every amount and a +skill only aims (`src/core/hunt/amount.js`, `combat.js` accuracy), and a key's tier is the one the grounds drop at its Level, so a Tower weapon was its twin. Measured with the Lab (`tools/balance-sim` pool, the real engine, MID kits, Steady from each ground's held start, paired dice, 6 seeds x 2 h, three fours), a seat's damage an hour against the same seat with the twin, se 0.2 to 0.6 a cell:
+
+| Key, ground, Level | Bare Tower weapon (the +skill alone) | With its Trait |
+|---|---|---|
+| Bronze, Mosslight Glade, 23 | -0.5% to +0.5% | 0.0% to +1.0% (rank I) |
+| Silver, Muster Barrows, 60 | -0.5% to +0.5% | hammer +1.3%, mage +1.4%, tank +1.4%, axes +1.0% to 2.0%, sword +0.6%, bow, crossbow and healer -0.7% to +0.6% |
+| Gold, Krell's Hold, 97 | -0.6% to +0.5% | hammer +1.8%, mage +1.9%, tank +1.3%, axes +1.7%, sword +0.8%, bow, crossbow and healer -0.4% to +0.3% |
+| Platinum, Ox Road, 120 | -0.4% to +0.6% | hammer +1.3%, mage +1.6%, tank +2.4%, axes +1.3% to 2.4%, sword +0.3%, bow, crossbow and healer -0.8% to +0.6% |
+
+One weapon tier on the same seat (Krell's Hold, the MID rune weapon swapped for its ember twin) is +0.9% to 1.8%. Party Level XP an hour moves with the damage, +0.1% to +4.1% over the twin in the twelve cells, mostly inside noise at this length (se 0.3 to 3.8). The clearest is the Platinum tank four, +3.4% (se 0.6). At Platinum the twin is what the Ox Road drops: dawn hatchets and warhammer about every 1.4 hunted hours, the wand 1.6, the staff 2.0, the bow and crossbow about 17.5, the sword 82.
+
+**The dial: one fixed Trait a Tower weapon** (`src/data/traits.js` fixedOn, the server's `hr_piece_fixed`), at the rank its key's first landing rolls (`maxRankAt(towerLevelAt(from))`, the rule every ground follows). Each type gets the Trait its own play switches on, by hold share (the share of its blows the Trait's condition held on, three grounds, three fours):
+
+| Type | Trait | Holds on |
+|---|---|---|
+| Hatchets | Worrier (vs bleeding) | 70% to 77%, their own Rend and Gash bleed |
+| Sword | Worrier | a tank's 37% to 51% beside an axe user, a lone sword's 12% to 23% |
+| Warhammer, Wand | File Breaker (area, 3+ hit) | hammer 33% to 46%, mage 36% to 48% |
+| Crossbow | File Breaker | 27% to 31% |
+| Bow | Soft Scale (vs weak) | 12% to 26%, the ranger's own Trait |
+| Staff | Snuffed (party, vs chilled) | 7% to 11% of every seat's blows, with a chiller in the party |
+
+**Bands.** Rank III is 10 power steps when it holds against a weapon tier's 4 (5.6 two-handed), so at these holds a Gold or Platinum weapon is worth about a tier to the types it suits, the doctrine's "a rank 3 Trait outweighs its slot's next base". The gear slice's cap (20 steps a channel, `src/core/power-ledger.js`) holds it like any Trait. Item Level, wear-ahead, the +skill, the odds and the Cinders do not move, and no other band moved, so no other dial was set. A whole kit a tier up still wins. Carry-over refuses a fixed-Trait base (`1144`), so the Trait never leaves its weapon. No new faucet: the NPC price is the twin's, and the opens and held caps stand.
+
+**The chase** (the real chest rows, own type, one metal, no stoke): median 8 / 15 / 25 / 42 keys, 1.3 / 2.5 / 4.2 / 7.0 weeks at 6 opens a week, 90% by 23 / 42 / 72 / 119 keys. Every Tower weapon trades, so the market shortens it.
+
+**Rejected.** A higher item Level or tier (the same weapon, bigger, and it breaks wear-ahead). Two Traits (a Very Rare's, the next patch, and GSF-8 refuses it). A bigger +skill (it only aims). Better odds (weeks is right for the only source).
+
+**Flags.** The bow and crossbow gain nothing measurable in these fours (-0.8% to +0.6%): their Traits hold, but the blows they hold on are light. When the Trait pool grows, give them a Trait their own blows switch on. Worrier wants a bleeding target and Snuffed a chilled one, so the sword and staff gain most beside an axe user or a mage. A healer's staff has no heal Trait to carry, and Ram's Head is on no Tower weapon. Not measured: Tyler's 11-18 "both are good" for a boss's weapon against a Tower one. The Hall Fire Wand (Lord Krell's Signature, a kill burst on a rune wand) now meets the Gold wand (ember, File Breaker III), so the next Signature read checks each is best somewhere. The Lab never wears a plain item's fixed Trait (DISCOVERIES, Systems). The bag frames a Tower weapon as plain (HANDOFFS, Art).
+
+**Built** (`28-named-pieces.md` section 7 holds the 28 rows and the walk-through): traits.js fixedOn, gear-steps.js fixedTraitsOf (screens read it through source-names.js itemTraits), the item card, the paper doll, the chest's loot line and the key's tip (tower.js own_trait). `1198-tower-weapon-traits-catalogue.generated.sql` STAGED: 28 `hr_piece_fixed` rows, `gen-trait-pieces --check`, census re-pinned. Pinned: tower-weapons-play `trait` (every row's Trait and rank, and a worn Trait lifts a blow, 5 mutants), item-standing IS-2, piece-client PC-9, tower-window TW-4, gear-stats GSF-8.
 
 ### 2026-12-10 Post-batch re-read, sign-in to Level 10 (game-designer, lane/d-reread-1211, on set/v0.3.7 fe4dc4f70): PLAYED on the local world twice (a fresh club hero, Cellar to Level 5, Go on alone, Thicket to Level 10 in 3 h; the second walk pressed Got it on every card), two text rows BUILT, the rest handed off
 
@@ -223,7 +258,7 @@ The four-xp fail is not these grounds. The live Krell's Hold reads 0.62-0.66 on 
 | 1 | A Morrow Hills region kit (road, dry stone wall, moor grass, the inn, ore wagons, the broken bridge, Harry's cart, Holly's brazier), then the two maps drawn on it, rooms as the 11-14 design lists them | Art director with the designer. Sample first: the Troll Picker and one run of inn wall at x2 beside Krell's Hold |
 | 2 | 10 bodies with clips and 10 heads (the pack's art list, `node tools/pack.mjs art <g> --write`) | Art director |
 | 3 | The full grade on the real maps (6 seeds x 4 h). The farm layout is only a first read | Designer |
-| 4 | The Tower's top key stays worth chasing once the Ox Road drops Dawnsteel weapons hourly (coherence C6: the 130 key, or Tyler's 11-18 "Tower weapons should be pretty major upgrades") | Tower lane |
+| 4 | ANSWERED 2026-12-10 (lane/d-tower-chests, `1198` STAGED): the Platinum weapon is the Ox Road's Dawnsteel plus its type's Trait at rank III, and no ground drops a weapon Trait on that tier. The board's "2026-12-10 Tower chest weapons" decision has the measure | Tower lane |
 | 5 | Faction screen fixes from QA's play (`agent-aab9077aed963d567/.scratch/factions-findings.md` 2-9): a confirm on Join and Swap, the swap line that says the opposite of the server, the First Flame in gold by default, add-ons that show, the labels, and where standing comes from on hunt cards and the summary | Client lane, the designer for the words, art director for #5 |
 | 6 | `node tools/pack.mjs ship` for each (one additive file each, dated 2027-06-01 or later), the switch on, both grounds played in `tools/qa/local-world.mjs` | Systems, Coordinator applies |
 
@@ -443,7 +478,7 @@ Typical low: the median, over a band's floors, of the lowest seat's low HP on th
 **9. The Tower, the Catacombs, scaled hunts.**
 | System | State on the server | Real use | Read |
 |---|---|---|---|
-| The Burning Tower | on for everyone since 11-17 18:08 UTC | 1 climb, 11 floors, 3 minutes, 1 key, 0 chests opened | About half of hunting's XP, no gold, costs stamina (ASSUMED from the 11-15 table, not re-run). Its pull is the chest, and a chest weapon is +0.1% to 3.1% over its twin (ASSUMED, 11-16 table). Tyler ruled 11-18 they "should be pretty major upgrades". Until that lands the Tower has no reason, so judge its use after |
+| The Burning Tower | on for everyone since 11-17 18:08 UTC | 1 climb, 11 floors, 3 minutes, 1 key, 0 chests opened | About half of hunting's XP, no gold, costs stamina (ASSUMED from the 11-15 table, not re-run). Its pull is the chest. MEASURED 2026-12-10 (lane/d-tower-chests): a chest weapon was its twin, -0.6% to +0.6% of its wearer's damage, because a +skill only aims on a scale ground. Tyler ruled 11-18 they "should be pretty major upgrades": each now carries its type's Trait, about one weapon tier at Gold and Platinum for the hammer, mage, tank and axes, and the only rank III File Breaker, Worrier and Snuffed in the game (`1198` STAGED). Judge its use after that ships |
 | The Unmarked Catacombs | switched off | none | The Tower's shape again with armor in the chest. Each key family has its own 6 opens a week, so it adds a second weekly errand and no choice between them. Keep it off until the Tower shows weekly use |
 | Scaled hunts | switched off since 11-08 | none | The first audit's "no scaled hunt in 14 days" was the switch, not players. It waits for linings (11-18: old grounds stay useful through scaled hunts) |
 

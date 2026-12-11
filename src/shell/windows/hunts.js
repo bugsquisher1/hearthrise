@@ -39,6 +39,7 @@ import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { startPartyHunt, settleTownActivity, inviteOwn, bringOwnHeroes, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
+import { wearForStart } from '../../session/carry-on-intents.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
@@ -486,13 +487,14 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
       return true;
     }
     dropAsk(sc);
+    /* "Wear upgrades" on this page is kept by its Enter too (carry-on-intents.js wearForStart): the going heroes are dressed first */
     if (lead && !rejoining) {
-      runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), () => startPartyHunt(ctx.account, cs, hunt)), t('hunts.gathering', { ground: huntName(hunt) }),
-        (res) => partyWentWords(hunt, res), cs).then(thenClose);
+      runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, lead, false)).then(() => startPartyHunt(ctx.account, cs, hunt))),
+        t('hunts.gathering', { ground: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs).then(thenClose);
       return true;
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */
-    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => cs.enterHunt(hunt, packFor(bagOf(cs)), preset), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

@@ -20,13 +20,16 @@
 //   traitNames(ev)   the names of the Traits an event's `tr` lists, in its order ([] for none)
 //   traitRule(id, rank)   what a Trait does at a rank, in a player's words: its row's `tip` with the rank's shown percent
 //                    (GEAR_STEPS.shownPct; lane/traits-live: a piece's card names its rule, not its name alone), or null
+//   itemTraits(id)   the Traits a plain item always carries, [{ id, rank }] ([] for none): a named piece's (a Tower weapon, the
+//                    Barrow-King's Mantle; gear-steps.js fixedTraitsOf, the server's hr_piece_fixed), so a screen names them through
+//                    this one door (tests/gear-steps.mjs GS-6), as it names a piece's (lane/d-tower-chests)
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES } from '../data/abilities.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
 import { TALENT_NODES } from '../data/talents.js';
-import { TRAITS, GEAR_STEPS } from '../data/gear-steps.js';
+import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { t, hasText } from './player-text.js';
 
@@ -71,6 +74,9 @@ export function traitRule(id, rank) {
   const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
   return TRAITS[id].tip.replace('{pct}', String(shown.rank[i])).replace('{gain}', String(shown.tradeGain[i]));
 }
+
+/** The Traits plain item `id` always carries (the header's itemTraits), [{ id, rank }]; [] for none. */
+export const itemTraits = (id) => fixedTraitsOf(id);
 
 const spelled = (id) => { const s = String(id).replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 

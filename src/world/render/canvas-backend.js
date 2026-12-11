@@ -9,7 +9,8 @@
 //      mask (--world-shadow-alpha; casts sheared by castMatrix), y-sorted sprites, the raised layer, then light:
 //      ambient with stepped point-light pools and a vignette outdoors; masks redraw only on a changed signature;
 //   2. copy it to the screen in ONE nearest-neighbour drawImage at zoom z, offset by the camera's remainder (camera.js);
-//   3. draw nameplates, the walk mark and speech bubbles at SCREEN resolution so text stays crisp.
+//   3. draw nameplates, the walk mark and speech bubbles at SCREEN resolution so text stays crisp: words in the World's own pixel
+//      type (render/world-type.js), one type px to one art px of the base grid, never under the 12 px floor.
 // A FRAME IS PAINTED ONLY WHEN ITS DRAW LIST CHANGED (frame-sig.js, PB-IDLE). THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer).
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
@@ -17,7 +18,7 @@ import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZ
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
-import { layPlates } from '../core/plates.js';
+import { layPlates, stackFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
@@ -26,6 +27,7 @@ import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
 import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
+import { createWorldType } from '../../render/world-type.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -43,6 +45,26 @@ const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers 
 /* A held picture is painted again this often, whatever the list says: a canvas a browser blanked without telling (no
    contextrestored) heals itself rather than staying blank. A tenth of a percent of what a still town used to paint. */
 const HEAL_MS = 5000;
+/* A map's edge (edgeIn) and veil tiles (veilTile) follow from its art alone, so they outlive the pane a hero switch remounts (perf run 48700821277: a 110 ms switch frame) */
+const VEIL_MAPS = 2;
+const PAGE = new WeakMap();   // document -> { edges: Map(map key -> edges), veils: Map(map key -> Map(tile -> canvas)), least recent first }
+function pageArt(doc) {
+  let p = PAGE.get(doc);
+  if (!p) PAGE.set(doc, (p = { edges: new Map(), veils: new Map() }));
+  return p;
+}
+/** The veil tiles of map `key`, made the most recent; past VEIL_MAPS the least recent map's tiles give their pixels back. */
+function veilsOf(page, key) {
+  const tiles = page.veils.get(key) || new Map();
+  page.veils.delete(key);
+  page.veils.set(key, tiles);
+  for (const [k, old] of page.veils) {
+    if (page.veils.size <= VEIL_MAPS) break;
+    for (const c of old.values()) { c.width = 0; c.height = 0; }
+    page.veils.delete(k);
+  }
+  return tiles;
+}
 
 /**
  * @param {{win: Window, doc: Document, book: object, images: object, tables: object,
@@ -70,10 +92,9 @@ export function createCanvasBackend(o) {
   comp.c.addEventListener('contextrestored', repaint);
   const stubs = new Map();
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
-  let map = null;
-  const veils = new WeakMap();   // veilTile's tiles, by map then tile
+  let map = null, mapKey = '', veils = null;
+  const page = pageArt(doc);
   const rocks = new WeakMap();   // rockRuns per map (the light's pools stop there)
-  const edgeOf = new WeakMap();   // edgeIn: where each edge's art begins, per map
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
@@ -391,7 +412,8 @@ export function createCanvasBackend(o) {
 
   /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
-  const plateWidths = new Map();   // font|text -> px wide (overlay's measure), cleared past 512
+  const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
+  const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)
   const platesOf = (list) => list.plates.slice().sort((a, b) => plateRank(a) - plateRank(b));
 
   /* Screen-resolution marks: the target square, HP bars, damage floats, then
@@ -408,16 +430,20 @@ export function createCanvasBackend(o) {
       ctx.fillRect(x, y, b.pct > 0 ? Math.max(1, Math.round(w * b.pct)) : 0, h); // living = at least 1 px (timeline.js T13)
       if (mh) { ctx.fillStyle = tone('bar-mana'); ctx.fillRect(x, y + h + 1, Math.round(w * b.mana), mh); }
     }
-    /* VW-08: a bleed badge with its stack count, right of the bar. */
+    /* VW-08: a bleed badge with its stack count, right of the bar: in the bold type, ringless on its own fill (the ring's clear
+       column and row are its margin, one more type px each side). */
     for (const k of list.badges || []) {
       const [x, y] = at(k.x, k.y);
       const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr));
+      const text = '×' + k.n, typed = wt.covers(text, 'bold'), bz = wt.scale('bold', zs);
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-      const text = '×' + k.n, w = Math.ceil(ctx.measureText(text).width) + Math.round(px * 0.6), h = px + 2;
+      const w = typed ? (wt.width(text, 'bold') + 2) * bz : Math.ceil(ctx.measureText(text).width) + Math.round(px * 0.6);
+      const h = typed ? wt.height('bold') * bz : px + 2;
       ctx.fillStyle = tone('bar-back');
       ctx.fillRect(x - 1, y - h - 1, w + 2, h + 2);
       ctx.fillStyle = tone('bleed');
       ctx.fillRect(x, y - h, w, h);
+      if (typed) { wt.draw(ctx, text, x + w / 2, y - h / 2, { face: 'bold', fill: tone('bleed-ink'), z: zs, base: 'middle' }); continue; }
       ctx.fillStyle = tone('bleed-ink');
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -436,24 +462,30 @@ export function createCanvasBackend(o) {
     /* Names never print over each other, and a title stands under its name (core/plates.js lays them out: yours first,
        each plate that would touch one already placed steps up a line until it is clear). */
     plateHits = [];
+    /* A plate is in the World's type when the type has every letter of its lines (`typed`); one the type lacks a letter of keeps
+       the web face, at the web face's size. Every typed line is one height: yours is told by its color, not its size. */
     const plateFont = (px) => '700 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-    const laid = layPlates(platesOf(list).map((p, n) => { const [x, y] = at(p.x, p.y - 3); return Object.assign({}, p, { x, y, n }); }), {
-      measure: (s, px) => {
+    const tp = wt.scale('plate', zs);
+    const laid = layPlates(platesOf(list).map((p, n) => { const [x, y] = at(p.x, p.y - 3); return Object.assign({}, p, { x, y, n, typed: wt.covers(p.text, 'plate') && (!p.title || wt.covers(p.title, 'plate')) }); }), {
+      measure: (s, px, p) => {
+        if (p.typed) return wt.width(s, 'plate') * tp;
         /* a name's width at a size is kept: a hunt with Monster names on lays dozens of plates every painted frame */
         const f = plateFont(px), k = f + '|' + s;
         let w = plateWidths.get(k);
         if (w === undefined) { if (plateWidths.size >= 512) plateWidths.clear(); ctx.font = f; w = ctx.measureText(s).width; plateWidths.set(k, w); }
         return w;
       },
-      px: (kind) => font(kind === 'self' ? 5 : 4.5), width: W, edge: 16 * zs });
+      px: (kind, p) => (p.typed ? wt.height('plate') * tp : font(kind === 'self' ? 5 : 4.5)), width: W, edge: 16 * zs });
     for (const { plate: p, x, px, lines, box } of laid) {
-      ctx.font = plateFont(px);
-      ctx.lineWidth = Math.max(2, Math.round(px / 6));
       ctx.globalAlpha = p.alpha == null ? 1 : p.alpha;
       if (p.ref) plateHits.push(Object.assign({ id: p.id, ref: p.ref, n: p.n }, box));   // n: its place in platesOf (a plate that gave way is not laid)
-      ctx.strokeStyle = tone('plate-line');
+      const fill = tone('plate-' + (p.kind || 'self')), line = tone('plate-line');
+      if (p.typed) { for (const l of lines) wt.draw(ctx, l.text, x, l.y, { face: 'plate', fill, line, z: zs }); continue; }
+      ctx.font = plateFont(px);
+      ctx.lineWidth = Math.max(2, Math.round(px / 6));
+      ctx.strokeStyle = line;
       for (const l of lines) ctx.strokeText(l.text, x, l.y);
-      ctx.fillStyle = tone('plate-' + (p.kind || 'self'));
+      ctx.fillStyle = fill;
       for (const l of lines) ctx.fillText(l.text, x, l.y);
     }
     ctx.globalAlpha = 1;
@@ -462,32 +494,54 @@ export function createCanvasBackend(o) {
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
     aims(list, at, nameTop);
-    for (const f of list.floats || []) {
+    /* Two floats never print over each other (core/plates.js stackFloats): each is measured where it would stand, a heavy one at the
+       size its pop reaches (so nothing over it twitches as the pop comes and goes), and one a newer one would touch rises clear of it. */
+    const floats = (list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
-      /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, 1.35x, popping to 1.2x and back in its first popMs */
+      /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, larger, popping larger still and back in its first popMs.
+         In the type: the big figures, a whole type px or more larger while the pop is past its half (never a fractional scale);
+         a number in the bold figures; words in the plate letters; a text no face covers in the web face, 1.35x. */
       const pop = f.heavy && Number.isFinite(f.age) && f.age < HIT_WEIGHT.popMs ? 1 + (HIT_WEIGHT.pop - 1) * Math.sin((Math.PI * f.age) / HIT_WEIGHT.popMs) : 1;
-      const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
-      const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
-      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-      ctx.lineWidth = Math.max(2, Math.round(px / 5));
-      ctx.globalAlpha = f.alpha;
+      const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));
       const [x, y] = at(f.x, f.y);
       const top = f.unit != null ? nameTop.get(f.unit) : undefined;
       const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
-      ctx.strokeStyle = tone('plate-line');
-      ctx.strokeText(f.text, x, y - lift);
-      ctx.fillStyle = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind));
-      ctx.fillText(f.text, x, y - lift);
-    }
+      const foot = y - lift;
+      if (face) {
+        const tf = wt.scale(face, zs), most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
+        const w = wt.width(f.text, face) * room;
+        return { f, face, x, k: tf + (pop >= 1 + (HIT_WEIGHT.pop - 1) / 2 ? most : 0), box: { l: x - w / 2, r: x + w / 2, t: foot - wt.height(face) * room, b: foot, age: f.age } };
+      }
+      const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
+      const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
+      const reach = Math.round(px * (f.heavy ? HIT_WEIGHT.pop / pop : 1));
+      ctx.font = '800 ' + reach + 'px ' + (css('--f-ui') || 'sans-serif');
+      const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
+      return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
+    });
+    const rise = stackFloats(floats.map((d) => d.box));
+    floats.forEach(({ f, face, x, k, px, box }, i) => {
+      const y = box.b - rise[i];
+      ctx.globalAlpha = f.alpha;
+      const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
+      if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }
+      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
+      ctx.lineWidth = Math.max(2, Math.round(px / 5));
+      ctx.strokeStyle = line;
+      ctx.strokeText(f.text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(f.text, x, y);
+    });
     ctx.globalAlpha = 1;
     for (const b of list.bubbles || []) bubble(b, at, font(4.2));
   }
 
-  /* A speech bubble: a boxed line with a tail, its foot on (b.x, b.y). */
+  /* A speech bubble: a boxed line with a tail, its foot on (b.x, b.y); its line in the plate letters, ringless on the bubble. */
   function bubble(b, at, px) {
+    const typed = wt.covers(b.text, 'plate'), tb = wt.scale('plate', zs);
     ctx.font = '600 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
     const padX = Math.round(px * 0.6), padY = Math.round(px * 0.45), tail = Math.round(px * 0.5);
-    const w = Math.ceil(ctx.measureText(b.text).width) + 2 * padX, h = px + 2 * padY;
+    const w = (typed ? wt.width(b.text, 'plate') * tb : Math.ceil(ctx.measureText(b.text).width)) + 2 * padX, h = (typed ? wt.height('plate') * tb : px) + 2 * padY;
     const [x, y] = at(b.x, b.y);
     /* Kept on the canvas: slid in from the sides, and dropped below the top edge (the tail is then left off). */
     const left = Math.max(4, Math.min(W - w - 4, Math.round(x - w / 2))), top = Math.max(4, y - h - tail);
@@ -504,6 +558,7 @@ export function createCanvasBackend(o) {
     ctx.lineWidth = Math.max(1, Math.round(dpr));
     ctx.strokeStyle = tone('bubble-line');
     ctx.stroke();
+    if (typed) { wt.draw(ctx, b.text, left + w / 2, top + h / 2, { face: 'plate', fill: tone('bubble-ink'), z: zs, base: 'middle' }); return; }
     ctx.fillStyle = tone('bubble-ink');
     ctx.textBaseline = 'middle';
     ctx.fillText(b.text, left + w / 2, top + h / 2);
@@ -599,7 +654,7 @@ export function createCanvasBackend(o) {
     s.begin();
     s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
     s.add(decals);
-    s.add(edgeOf.has(map));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
+    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
     if (s.end()) { floorGood = false; groundOn(g, decals, view); return; }
     if (!floorGood) {
       sizeTo(floor.c, view.w, view.h);
@@ -624,7 +679,7 @@ export function createCanvasBackend(o) {
     const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
     if (tx0 >= 0 && ty0 >= 0 && tx1 <= mw && ty1 <= mh) return;
     const e = edgeIn();
-    if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads edgeOf)
+    if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads page.edges)
     const fold = (t, n, lo, hi) => {
       if (t >= 0 && t < n) return t;
       const d = t < 0 ? -1 - t : t - n, b = Math.max(1, Math.min(EDGE_BAND, n - lo - hi)), i = d % (2 * b), k = i < b ? i : 2 * b - 1 - i;
@@ -645,7 +700,7 @@ export function createCanvasBackend(o) {
      mostly lit (over EDGE_LIT of its px brighter than EDGE_DARK), at most EDGE_SEEK in; read once per map from the baked
      ground, only once every chunk holds its art (before that the edge itself, not kept). */
   function edgeIn() {
-    const kept = edgeOf.get(map);
+    const kept = page.edges.get(mapKey);
     if (kept) return kept;
     const all = [];
     for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
@@ -667,7 +722,7 @@ export function createCanvasBackend(o) {
       l: seek((k) => lit(k * T + mid, 0, 1, H0)), r: seek((k) => lit(W0 - k * T - mid - 1, 0, 1, H0)),
       t: seek((k) => lit(0, k * T + mid, W0, 1)), b: seek((k) => lit(0, H0 - k * T - mid - 1, W0, 1)),
     };
-    edgeOf.set(map, e);
+    page.edges.set(mapKey, e);
     return e;
   }
   /* THE RAGGED VEIL past the map (core/hunt-light.js veilDensity): stepped flat darkness of --world-void, each art px one of
@@ -675,8 +730,8 @@ export function createCanvasBackend(o) {
      once per map and kept; further out every tile is one flat step at the cap, so the ground past it still reads faintly */
   function veilTile(tx, ty, d) {
     if (d > EDGE_VEIL_TILES + 1) d = EDGE_VEIL_TILES + 1;
-    let byMap = veils.get(map);
-    if (!byMap) veils.set(map, (byMap = new Map()));
+    if (page.veils.get(mapKey) !== veils) veils = veilsOf(page, mapKey);
+    const byMap = veils;
     const key = d > EDGE_VEIL_TILES ? 'far@' + T : tx + ',' + ty + '@' + T;
     let c = byMap.get(key);
     if (c) return c;
@@ -780,6 +835,7 @@ export function createCanvasBackend(o) {
       map = m;
       if (art) ({ book, images, tables } = art); else ({ book, images, tables } = o);
       T = m.T || 32; CHUNK = 16 * T;
+      mapKey = m.id + '@' + T;
       dirty = true;
       /* another grid's art is whole before it shows; only this art's sheets can still be on their way */
       ground.use(m, { book, tables, images, arrived: art ? null : o.arrived });

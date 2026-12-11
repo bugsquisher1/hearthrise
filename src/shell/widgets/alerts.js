@@ -36,7 +36,7 @@
 import { ALERTS_SHOWN, ALERT_INDEX } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { glyphSvg } from '../launcher.js';
-import { refusalWords, playCapOf } from '../intent-words.js';
+import { refusalWords, playCapOf, withNote } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -44,8 +44,8 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
-import { answerAsk, setFollow, tallyPartyOf } from '../../session/tally-party.js';
-import { tallyAskText } from '../tally-asks.js';
+import { setFollow, tallyPartyOf } from '../../session/tally-party.js';
+import { tallyAskText, answerTallyAsk } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
 import { gold } from '../../render/format.js';
@@ -162,7 +162,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
-      text(li.querySelector('.hw-alert-text'), msg ? a.text + ' ' + msg : a.text);
+      text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do');
       text(go, a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
@@ -239,7 +239,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero */
   if (a.action === 'tallytake') {
     const each = a.keys ? ctx.alerts.list().filter((x) => a.keys.includes(x.key)) : [a];
-    for (const x of each) if (x.ask) await settle(ctx, el, x, (cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));
+    for (const x of each) if (x.ask) await settle(ctx, el, x, (cs) => answerTallyAsk(ctx.account, cs, x.ask, action === 'alert-do'));
     return;
   }
   /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn);

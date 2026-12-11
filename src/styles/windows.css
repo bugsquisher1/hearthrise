@@ -471,7 +471,7 @@
 .hw-hd-page { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 18px 12px; }
 .hw-hd-head { margin-bottom: 8px; }
 /* The ground's name, as a place is named: Cinzel in gold (ART_DIRECTION §10). */
-.hw-hd-name { margin: 0; font-family: var(--f-display); font-size: calc(var(--t-h2) * 1.2); font-weight: 700; line-height: 1.15; letter-spacing: .05em; color: var(--gold-2); }
+.hw-hd-name { margin: 0; font-family: var(--f-display); font-size: var(--t-num); font-weight: 700; line-height: 1.15; letter-spacing: .05em; color: var(--gold-2); }
 /* Under the level line, a dim gold rule with the small diamond at its middle (assets/ui/steel-diamond.png, x2). */
 .hw-hd-band { position: relative; margin: 2px 0 0; padding-bottom: 18px; font-size: var(--t-small); }
 .hw-hd-band::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 8px; height: 2px; background: var(--steel-rule); }
@@ -1267,7 +1267,7 @@
 .hv-lead { margin: 0 2px 10px; color: var(--ink-2); }
 .hv-why { margin: 0 2px 6px; }
 .hv-powders { display: flex; gap: 6px; margin: 0 0 10px; }
-.hv-powder { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 6px; border: 1px solid var(--steel-sep); background: var(--bg-0); color: var(--ink); font-family: var(--f-label); font-weight: 700; cursor: pointer; }
+.hv-powder { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 6px; border: 1px solid var(--steel-sep); background: var(--bg-0); color: var(--ink); font-family: var(--f-label); font-size: var(--t-micro); font-weight: 700; cursor: pointer; }
 .hv-powder:hover { color: var(--gold-2); }
 .hv-powder[aria-checked="true"] { outline: 2px solid var(--gold); outline-offset: -2px; color: var(--gold-2); }
 .hv-powder:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }

@@ -8,7 +8,7 @@
 // a small GoTrue shim (sign-up from the real screen, real ES256 tokens the real jwt.js verifies).
 //
 //   node tools/qa/local-world.mjs smoke [--shots DIR] [--viewport 1280x720] [--touch]
-//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party first) -> Go on alone -> a 2nd hunt there,
+//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party first) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
 //        skipped past the 1st -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
 //        A machine's first run replays the whole chain (75 s on the dev PC 2026-11-19); after that tests/pglite-template.mjs restores the longest cached prefix, shared by every worktree, so this is a
 //        manual tool, not a CI guard. HR_LOCAL_WORLD_TRACE=1 logs every call over 500 ms. HR_CHROME picks the browser (tests/_chrome.mjs).
@@ -967,11 +967,25 @@ async function smoke({ shots, viewport, touch, site }) {
       ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && /Go on alone to Meadowbrook Thicket/.test(summary)
       && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
-    /* this walk goes on alone: the Go on alone row's Show opens Hunts on that ground (a link, goto.js), where the second hunt goes (on a phone the ground's page stands over the list, so its row is attached, not shown) */
+    /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
+       holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;
+       with no town card left it opens Hunts on that ground (a link, goto.js). Either way the second hunt goes there (on a phone the ground's
+       page stands over the list, so its row is attached, not shown) */
     await p.page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="ground"] [data-hs-act="town"]');
-    const shown = await p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+    const picked = () => p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+    let shown = await picked();
+    const town = shown ? null : await p.page.evaluate(() => ({
+      summaryClosed: !document.querySelector('[data-hs-win="hunt-summary"] .hsum-card')?.offsetParent,
+      coach: (document.querySelector('.hs-pointer')?.innerText || '').replace(/\s+/g, ' ').slice(0, 120),
+    }));
     await p.shot('next-ground');
-    step('Go on alone opens Hunts on that ground', shown, await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()));
+    if (town && town.summaryClosed) {
+      await p.page.click('[data-hs-open="hunts"]');
+      await p.page.click('.hw-hunt[data-hunt="meadowbrook_thicket"]');
+      shown = await picked();
+    }
+    step('Go on alone: into town while a coach card waits, then Hunts on that ground', shown && (!town || town.summaryClosed),
+      JSON.stringify({ town, picked: await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()) }));
     /* A second hunt, on that ground, skipped further than the first one lasted: still the newest, so the analyzer reads IT (the skip moves
        ended sessions too; without that the open hunt's entered_at fell behind the ended one's and read "Hunt ended"). */
     await p.page.click('.hw-hunt-enter');
@@ -1001,11 +1015,12 @@ async function smoke({ shots, viewport, touch, site }) {
     const again = await bagOf();
     await p.shot('bag-after-reload');
     step('reload: the bag comes back from the server, loot included', /bones /.test(bag) && bag === again, bag + ' VS ' + again);
-    const rest = `select public.hr_stamina_of(user_id, slot, now())::bigint as ms from public.player_state limit 1`;
+    const rest = `select public.hr_stamina_of(user_id, slot, now())::bigint as ms, public.hr_stamina_cap(user_id, slot, now())::bigint as cap from public.player_state limit 1`;
     const tired = await sql(rest);
     await world.wait(30);
     const rested = await sql(rest);
-    step('a wait rests a hero in town (30 min of stamina back)', Number(rested.ms) - Number(tired.ms) >= 29 * 60000, JSON.stringify({ tired, rested }));
+    /* 30 min back, or up to the day's cap when the hero was nearer full than that (a fast Cellar leaves a hero 29 min under a Premium 12 h) */
+    step('a wait rests a hero in town (30 min of stamina back, or full)', Number(rested.ms) - Number(tired.ms) >= Math.min(29 * 60000, Number(tired.cap) - Number(tired.ms)) && Number(rested.ms) <= Number(rested.cap), JSON.stringify({ tired, rested }));
     step('no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
     step('every client file the page asked for was served (' + world.asked.served.size + ' files' + (site ? ' from ' + site : '') + ', ' + world.asked.missed.length + ' answered 404)',
       world.asked.served.size > 100 && world.asked.missed.length === 0, Array.from(new Set(world.asked.missed)).slice(0, 8).join(' | '));

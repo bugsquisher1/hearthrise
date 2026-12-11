@@ -4,6 +4,11 @@ _Important things agents learn about the codebase, game, or constraints. Append 
 
 ---
 
+## 2026-12-10 · game-designer (lane/d-tower-chests) · on a scale ground a +skill only aims, and the Lab never wears a plain item's fixed Trait
+- **DISCOVERY:** (1) `combat.js` reads a weapon's +skill for accuracy only once the step pipeline sets the amount (any hunt with a stance on a ground with a refLevel), so a +skill weapon measures within noise of its twin: the Tower's +1 to +4 was +0.0 to 0.7% of its wearer's damage. (2) A Trait plays only with a stance (`amount.js stepsOn` reads `dangerOn(world)`): a Lab or test hunt with no `risk` plays the old chain and every Trait reads 0, silently. (3) `tools/balance-sim/cell.mjs` hands a seat only `cell.traitsBySeat`, never the Traits its worn plain items always carry (the server unions `hr_piece_fixed` in `hr_worn_traits_of`), so a kit wearing a Tower weapon or the Barrow-King's Mantle under-reads.
+- **AFFECTED:** every balance read of a +skill item or a fixed-Trait item; `tools/balance-sim`, `tools/balance-program/grid-kit.mjs` BIS kits.
+- **REQUIRED ACTION:** Systems: union `src/data/gear-steps.js fixedTraitsOf(item)` over each seat's worn items in the Lab, as `hr_worn_traits_of` does. Anyone measuring Traits: set `options: { risk, danger }`.
+
 ## 2026-11-27 · game-designer (lane/designer-greater-mend) · a town's borrow card says when a move opens, never what it costs
 - **DISCOVERY:** the Talents window's town and Havora options (`src/shell/windows/talents/card.js`, the `.rdw-opt-at` line) show "Opens at Level N" from `borrowBand`, but not the band's price. A hero reads "Use Greater Mend with any weapon" and gets a fifth of its heal (the fourth band, −80%), or −30% / −50% on other moves, with nothing on the card to say so. A good mechanic that reads badly: the price is the decision.
 - **AFFECTED:** the Talents window (R-UI), every border town and the Havora crossing.
@@ -4234,11 +4239,48 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 qa-engineer: Configure action pins a picked drink above the Food run.** P3, owner: art-director. Slot 8 Thin Turnip
   Juice opens with its pinned row (72, 6, 0.08, store) directly over the Food heads "Heals / Gold / g per HP", so 72 mana reads as
   72 heals (configure-action.js .ca-pinned sits above every run). Give the pin its run's heads, or a unit on its first cell.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211, local world on set/v0.3.7 ebb9c4a17f, one account, four heroes, Level 5 to 19): mid-game pass.**
+  FIXED in this lane, each with its test: (1) P1 class, the town Food socket counted the bag plus ALL of Storage ("Food ×2,336") beside
+  slots that read the hero's 1197 share (1,013) and a start that drew the share (vitals-hub.js foodStockOf now takes a named slot's
+  server count; AW-83c). (2) P2, a party Tally card for a recruit who never opened Tamsin's window read "Pick an armor weight first",
+  had no pick, its Take was refused in those words (said twice), and the reason stood once a weight was set; the card's Take now sets
+  the weight her window would (worn armor, else the role's) and then answers (tally-asks.js answerTallyAsk; AL-TALLY-WEIGHT). Server
+  half left: 1194 auto-takes own heroes with a null weight, so a recruit with none never auto-takes (owner: backend-architect, P3).
+  (3) P2, "Wear upgrades: On" stood beside the Hunts window's Enter, the Tower's and the Catacombs', and only the One Start dressed
+  anyone (13 h of hunts, recruits still in practice gear; a Bold death at 0 kills in it); every start door now sends company_wear
+  first (carry-on-intents.js wearForStart; AW-26b). (4) P3, the "Kobolds shoot the farthest hero" card rose over a first fall back
+  in Wickstead; it speaks in the Sewer only now (TO-10).
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): the day-two away card headlines one hero's job.** P3, owner: art-director (typography
+  lane). Repro: four heroes in town jobs, day skip 1, reload: the card's display line is the viewed hero's job sentence in caps
+  ("CORWEN AT WORK: COOK SHRIMP · JOB DONE · 292 COOKED SHRIMP, +502 COOKING XP"), the other three only under Details, and no
+  "Away 24 h" headline. Same card: "Party +20" sits in the Level column, and "Store supplies: 50,540 gp · Mirela 32,541 gp" does not
+  say whether Mirela's is part of the first figure.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): a second own hero's Take raises a new card for the rest.** P3, owner: game-designer.
+  Repro: Corwen takes Glade Poachers at her board, Tobin answers his card; Brask's card now reads "Tobin took Glade Poachers ...
+  Take it too?" (a new ask, a new 24 h clock) instead of the leader's one. Unanswered cards expire after 24 h, so a recruit whose
+  card is never opened silently never gets the task.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): text and small reads, P4 unless said.** (a) Work quote "Makes about 2,044 Cooked
+  Shrimp (14 h of hunting) · 58 m": the trailing time has no label (work-jobs.js quoteWords). (b) Cook detail "Needs 146 Turnips,
+  have 0 ·" ends on a separator. (c) Tower knock-out notices for heroes not on screen carry a "Hunt summary" button that is off with
+  no reason (press their tab instead). (d) Tower Chest tab says "Keys: 0" and "Keys held 0/120" for one count. (e) The Tower hunt
+  summary's Party table lists only the heroes knocked out on the same floor (Corwen, Brask at 30; Mirela, Tobin climbed to 34).
+  (f) Services: "Bless all" crowds the TEMPER header at 1440x900 (styles lane). (g) Combat floating text stacks over heroes in a
+  four-hero fight (scene.js lane). (h) The town Food socket's tooltip still reads "Food in bag and Storage: N" where N is now this
+  hero's share (hud.js where_town).
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): not reached this pass.** Level 40 (four heroes reached 19 in about 24 game hours,
+  Steady on the Glade ~52k Level XP/h); a Tower chest (Bronze Key at Floor 40, the party's best is 34); Steady and Careful never
+  died (Careful held Depth 1 for 2 h, Steady fell back 6 times at Depth 16); the one Bold death (Warrens, Level 17, practice gear)
+  cost 21,297 Level XP with the Blessing's 50% (server and card agree to the point, Level 17 to 16).
 - **2026-12-11 systems-engineer (lane/set-reds-1211): a swing against a MOVING foe can still turn 45 degrees mid-clip.** P3, owner:
   art-director with hunt-view. SC-10's red was a mid-step swing aimed from where the draw lagged (12.2,8.2, the rat 24 degrees below
   east, se now drawn), not from the tile the server struck from (13,9, due east). Fixed: a walking swing aims from its step's tile
   (timeline positionAt tx/ty). Left: scene.js reads the foe's bearing every frame, so a foe walking across an octant line turns the
   swing mid-clip. Latching a one-shot's facing at its window's start would end it; a look call, not taken in a reds lane.
+  FIXED 2026-12-11 (art-director, lane/swing-latch): the look call is ONE FACING A CLIP, read at the clip's EVENT, not its window's
+  start. A swing, cast or skill faces its foe where its blow lands, from the tile it struck from; a flinch keeps the facing it was
+  struck in (clip-hook.js H7 heldAt, scene.js S14). Latched at the window start, a rat stepping across the line during the wind-up
+  drew the strike frame 45 degrees off its own spark. Not latched: the knight's guard (a held stance; it keeps the shield on its foe
+  like an idle), walks and idles. Death was already latched (S6). SC-35 is red on the base in all three cases, 5 mutants. Found in the pane (Thicket, per-frame draw log): a second cause of the same turn, a ring (Turning Cut) hitting two wolves at once turned to the last one at its strike frame, 3 of 52 skills in 90 s. Fixed in the same lane (H7: a strike keeps all its same-instant blows, so the clip after the blow is the one it wound up as), SC-35 ring and mixed cases red without it, 2 mutants.
 - **2026-12-11 systems-engineer: every shipped combatant now has a flinch within one 45 degree step of every facing.** P4, info. The
   recoil (clip-hook.js H2, ART_DIRECTION §11) plays for no shipped sprite and stays for new art. SC-15 proves it on a rat whose north
   three flinches are taken out (tests/hunt-scene.mjs withoutFlinch), so the rule holds whatever the atlas draws next.
@@ -4247,3 +4289,13 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   no mutant trips MAX_ONE_KIND, spacing and density always fire beside another rule; only the re-aimed scattered mutant proves the
   stand-alone share alone (it escapes with that rule off). Fixed here: that mutant and the open-ground-flinches stale selftest no
   longer lean on live data that only grows or shrinks. Left: one mutant each for a field of one prop, a grid, and a dense ground.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): alpha-windows-frame AW-93 CONTROL can go red under load.** P2 (P1 if GitHub
+  sees it), owner: the next set-reds lane (test-only). Seen once in guards-for --run at 4 at a time on a busy PC: "AW-93 CONTROL: the
+  667x340 Market is not the empty one"; alone exit 0. Cause: tests/alpha-windows-frame.mjs opens the Market, sleeps a fixed 400 ms,
+  then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
+  instead of the fixed sleep, then run the CLIPPED read.
+- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
+- **2026-12-11 art-director (lane/visual-type): tower-window TW-12 "CONTROL: no end card" went red once in the guards-for pool at 100% CPU, exit 0 alone.** P3,
+  owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
+  returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
+  CONTROL line, or wait on the button as long as the rest of the file waits (8 s).

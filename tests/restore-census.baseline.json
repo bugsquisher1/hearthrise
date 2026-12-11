@@ -2055,7 +2055,7 @@
   },
   "hr_piece_fixed": {
    "class": "seeded",
-   "replay": 1,
+   "replay": 29,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the named pieces that always carry a Trait (traits.js fixedOn). Empty, a worn named piece plays no Trait. Rebuilt from repo, never restored."
   },
   "hr_piece_grounds": {

@@ -11,7 +11,13 @@
 //           `equip`, src/shell/widgets/upgrade-line.js). Above the lists, "For your gold": the
 //           account's next buy and the next hunting block while the purse holds it, each
 //           with Show to where it is bought (12-targets 26.5 SG-1, next-buy.js shopGoals).
-//   Sell    every unlocked bag stack the shop bids on, loot first, one Sell per
+//   Sell    the account's free Rares first (fast-forward round 3: the tab listed only
+//           stacks, so a found Trait or Signature piece could not be sold here): each
+//           at the server's own price (the `pieces` section's `sell`, what the card
+//           says), off with the why when the store buys none or the day's sales are
+//           spent; its confirmation names the piece, then ONE `hr_piece_sell` at that
+//           price (src/session/piece-intents.js). Then every unlocked bag stack the
+//           shop bids on, loot first, one Sell per
 //           line and "Sell all junk" — each a confirmation with the total, then
 //           ONE `vendor_sell_many`. Locked stacks are listed as kept. The
 //           confirmation stands right under Sell all junk and is brought into view
@@ -47,6 +53,9 @@ import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { holdAsks, leaveAsks } from '../armed-ask.js';
+import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
+import { sellPiece } from '../../session/piece-intents.js';
+import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
 
 const TABS = Object.freeze([['buy', t('controls.buy')], ['sell', t('controls.sell')], ['services', 'Services']]);
 const QTYS = Object.freeze([1, 5, 10, 25, 50, 100]);
@@ -94,6 +103,9 @@ export function renderShop() {
       + '<ul class="hw-ledger hw-buy-list" data-kind="' + kind + '"></ul>').join('')
     + '<p class="hh-empty hw-buy-none">No prices yet</p>' + upgradeLineHtml() + '</section>'
     + '<section class="hw-pane" data-pane="sell">'
+    /* the account's free Rares first, each its own sale (pieceSales); the bag's head stands only under them */
+    + '<h3 class="hw-ledger-head hw-sell-pieces-head">' + esc(t('shop.pieces_head')) + '</h3><ul class="hw-ledger hw-sell-pieces" aria-label="' + esc(t('shop.pieces_head')) + '"></ul>'
+    + '<h3 class="hw-ledger-head hw-sell-stacks-head">' + esc(t('shop.stacks_head')) + '</h3>'
     /* the confirmation lies over the two presses, under the stuck tabs wherever the list is scrolled, and moves no row (QA pass 13: it pushed them 91 to
        147 px, so another stack's Sell stood under the cursor); the coach rings its Sell: data-coach-hook */
     + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
@@ -190,8 +202,49 @@ function sellNote(plan, kept, spare) {
   return parts.join(' · ');
 }
 
+/**
+ * THE RARES THE STORE BUYS (1072-piece-verbs.sql hr_piece_sell; fast-forward round 3): the account's free pieces (no hero wears one, no
+ * market holds one), newest first as the server sent them, each at the server's own `sell` (the price its card says and the Sell sends),
+ * with the why its Sell is off: the store buys none, or the account's sales to the store today are spent (`sell_left`). Nothing here prices
+ * or counts. `left`: the server's sales left today. Pure.
+ * @returns {{ pieces: Array<{ piece: object, price: number|null, why: string|null }>, left: number }}
+ */
+export function pieceSales(cs) {
+  const sec = piecesOf(cs);
+  if (!sec) return { pieces: [], left: 0 };
+  return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,
+    why: p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null })) };
+}
+
+/* A piece's sale asked for that no longer stands as asked (sold, worn or listed elsewhere, or the server's price moved): asked again. */
+const pieceMoved = (ask, sales) => { const s = sales.pieces.find((x) => x.piece.id === ask.piece); return !s || s.why !== null || s.price !== ask.total; };
+
+function patchPieceSales(root, st, ctx, sales) {
+  const sc = st.sc;
+  cls(root.querySelector('.hw-sell-pieces-head'), 'is-on', sales.pieces.length > 0);
+  rows(root.querySelector('.hw-sell-pieces'), sales.pieces, {
+    key: (s) => s.piece.id,
+    /* the piece in its frame (bits.js itemIconHtml reads the piece), its name and step, its Traits and where it was found */
+    build: (s) => element(ctx.doc, '<li class="hw-line" data-hs-act="piece-line" data-item="' + esc(s.piece.base) + '" data-piece="' + esc(s.piece.id) + '">'
+      + '<span class="hw-ico">' + itemIconHtml(ctx.glyphs, s.piece) + '</span><span class="hw-line-name"><b></b><small></small></span>'
+      + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(s.piece.id) + '"></button></li>'),
+    patch: (li, s) => {
+      text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
+      /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
+      text(li.querySelector('small'), [traitWords(s.piece), Number.isInteger(s.piece.il) ? t('item.piece_item_level', { level: whole(s.piece.il) }) : ''].filter(Boolean).join(' · '));
+      const b = li.querySelector('button');
+      /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
+      text(b, s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));
+      prop(b, 'disabled', sc.pending || !!s.why);
+      attr(b, 'data-off-why', s.why);
+    },
+  });
+}
+
 function patchSell(root, st, ctx) {
   const sc = st.sc;
+  const sales = pieceSales(st.cs);
+  patchPieceSales(root, st, ctx, sales);
   const locked = st.rules ? st.rules.locked : new Set();
   const bids = st.shop ? st.shop.bids : new Map();
   const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));
@@ -216,7 +269,9 @@ function patchSell(root, st, ctx) {
       prop(b, 'disabled', sc.pending || isLocked);
     },
   });
-  cls(root.querySelector('.hw-sell-none'), 'is-on', !list.length);
+  cls(root.querySelector('.hw-sell-none'), 'is-on', !list.length && !sales.pieces.length);
+  /* the bag's own head stands only under the Rares, so a hero with none reads the tab as it always did */
+  cls(root.querySelector('.hw-sell-stacks-head'), 'is-on', list.length > 0 && sales.pieces.length > 0);
   const lb = root.querySelector('[data-hs-act="sell-loot"]');
   text(lb, plan.lines.length ? t('shop.sell_junk_for', { total: gold(plan.total) }) : t('shop.sell_junk'));
   prop(lb, 'disabled', sc.pending || !plan.lines.length);
@@ -226,13 +281,22 @@ function patchSell(root, st, ctx) {
   prop(sb, 'disabled', sc.pending);
   text(root.querySelector('.hw-sell-note'), sellNote(plan, kept, spare));
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
-  if (sc.confirm && !sc.pending && saleMoved(sc.confirm, st.items, bids)) sc.confirm = null;
+  if (sc.confirm && !sc.pending && (sc.confirm.piece ? pieceMoved(sc.confirm, sales) : saleMoved(sc.confirm, st.items, bids))) sc.confirm = null;
   const cf = root.querySelector('[data-pane="sell"] .hw-confirm');
   const opening = !!sc.confirm && !cf.classList.contains('is-on');
   cls(cf, 'is-on', !!sc.confirm);
   /* a confirmation that opens below the window's fold is brought into view inside it, once, as it opens */
   if (opening) revealInWindow(cf);
-  if (sc.confirm) {
+  /* A RARE'S SALE names the piece, its Traits with it, and the store's sales left today (the server's) */
+  const asked = sc.confirm && sc.confirm.piece ? sales.pieces.find((x) => x.piece.id === sc.confirm.piece) : null;
+  if (asked) {
+    const s = asked;
+    text(cf.querySelector('.hw-confirm-q'), t('shop.piece_sell_q', { name: standingWord(s.piece) + ' ' + nameWithTraits(s.piece) }));
+    text(cf.querySelector('.hw-confirm-note'), t('shop.piece_sales_left', { n: whole(sales.left) }));
+    const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
+    text(yes, t('shop.piece_sell_for', { gold: gold(sc.confirm.total) }));
+    prop(yes, 'disabled', sc.pending);
+  } else if (sc.confirm && !sc.confirm.piece) {
     const p = sc.confirm;
     text(cf.querySelector('.hw-confirm-q'), p.lines.length === 1 ? 'Sell ' + itemName(p.lines[0].item) + ' ×' + whole(p.lines[0].qty) + '?' : 'Sell ' + p.lines.length + ' stacks?');
     text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : ''].filter(Boolean).join(' '));
@@ -299,11 +363,17 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     showTip(ctx.doc, el, id, { qty: have ? have.qty : 0, bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, offers: shop ? shop.offers : null, ground: heroGroundOf(cs) });
     return false;
   }
+  /* a Rare's card is the piece's own: its Traits or Signature, and the price its Sell sends (item-tip.js reads `piece`) */
+  if (ev.type === 'mouseover' && action === 'piece-line') {
+    const s = pieceSales(cs).pieces.find((x) => x.piece.id === el.getAttribute('data-piece'));
+    if (s) showTip(ctx.doc, el, s.piece.base, { piece: s.piece, offers: shop ? shop.offers : null, ground: heroGroundOf(cs) });
+    return false;
+  }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   /* A PRESS ON A BUY THAT IS OFF (breaker BR3 2026-11-29: the last "Paid 1,500 gp." stood over a press that bought nothing): its why,
      the row's own ("Need 187 gp more", "Requires Farming 11"), replaces the Shop's line. Nothing is sent. */
   if (ev.type === 'pointerdown') {
-    const why = action === 'buy' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
+    const why = (action === 'buy' || action === 'sell-piece') && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
     if (why) { sc.msgAt = null; sayOff(sc, repaint, why); }
     /* ANOTHER ROW'S BUY WHILE ONE IS OUT (QA pass 16 B: a second Buy a second after the first bought nothing and said nothing): it waits for
        that answer, then goes at the Shop's price then (buyOffer). Its row is off only for the press out; the same row's second press is the
@@ -333,6 +403,22 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'confirm-no') { sc.confirm = null; repaint(); return true; }
+  /* A RARE: the press asks (the confirmation names the piece), the yes sends ONE hr_piece_sell at the price the server showed for it; the
+     piece leaves the list only with the answer's envelope (rule 11). A sale that moved since it was asked is asked again. */
+  if (action === 'sell-piece') {
+    const s = pieceSales(cs).pieces.find((x) => x.piece.id === el.getAttribute('data-piece'));
+    sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;
+    repaint();
+    return true;
+  }
+  if (action === 'confirm-yes' && sc.confirm && sc.confirm.piece) {
+    const sales = pieceSales(cs), s = sales.pieces.find((x) => x.piece.id === sc.confirm.piece);
+    if (pieceMoved(sc.confirm, sales)) { sc.confirm = null; repaint(); return true; }
+    sc.confirm = null;
+    sc.msgAt = null;
+    runIntent(sc, repaint, () => sellPiece(ctx.account, cs, s.piece), t('bag.selling'), () => t('shop.piece_paid', { gold: gold(s.price) }), cs);
+    return true;
+  }
   if (action === 'confirm-yes' && sc.confirm) {
     if (saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null)) { sc.confirm = null; repaint(); return true; }
     const lines = sc.confirm.lines;

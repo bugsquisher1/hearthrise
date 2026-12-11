@@ -2135,6 +2135,11 @@
    "replay": 11,
    "note": "Generated catalogue (1185-keep-going-catalogue.generated.sql from src/shell/hunt-list.js huntRows): the grounds the Hunts list recommends from, the bands every screen shows. Empty, Keep going has no road: no end waits on the press and none moves on. Rebuilt from repo, never restored."
   },
+  "hr_role_weights": {
+   "class": "seeded",
+   "replay": 5,
+   "note": "Generated catalogue (1198-tally-role-weights.generated.sql, tools/gen-catalogues.mjs --check from src/data/hunt-roles.js WEIGHT_FOR_ROLE): hunt role -> the armor weight it suits, the role step of the weight a tally take goes in when the hero chose none and wears no armor (1199-tally-own-take.sql hr_tally_weight_suits). Rebuilt from repo, never restored; nothing player-owned. Empty, a take with no weight chosen and no armor worn is refused weight_needed."
+  },
   "hr_room_perks": {
    "class": "seeded",
    "replay": 40,

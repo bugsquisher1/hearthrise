@@ -143,6 +143,10 @@
 //         does) reads whole, its bars inside its tab; Town and Home take their own press. The Menu holds Character list at every size
 //         Four 20-letter names (QA pass 11: at 1024x768 the hero on screen was the one cut the most, "Wen..."): every name on a desktop, the
 //         viewed hero's on a phone, is whole inside its tab, the tabs in the strip, whichever hero is viewed
+//         A party of four in a hunt (667x375, 844x390, 922x423, and four 20-letter names at 667x375; QA phone pass 2026-12-11: at 667 the
+//         fourth tab lay under the icon row): every tab whole in the strip, a thumb's press clear of the row, the hero on screen named once
+//         (its tab, or Heroes over its word).
+//         On a phone each tab's glyph carries where its hero is, inside its tab: a sword in a fight, the Town icon's castle in town
 //   PH-37 THE HUNT BAR'S WORDS ON A PHONE (844x390): "Meadowbrook Thicket" whole over its Risk and depth, both inside the bar; beside an open
 //         sheet the Risk and depth read whole inside the bar, the bar is at most 96 px tall with its Leave (the clock, Details and Summary wait), and
 //         the coach card under that bar waits for the sheet to close
@@ -248,7 +252,10 @@ async function stub(page, s, fonts) {
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* PH-36: a fixture with a name a slot */
-    const named = (e, slot) => { if (e.stub_names) { e.name = e.stub_names[slot] || e.name; delete e.stub_names; } return e; };
+    const named = (e, slot) => { if (e.stub_names) { e.name = e.stub_names[slot] || e.name; delete e.stub_names; }
+      /* ...and a party of the account's own heroes: each slot its own seat in it */
+      if (e.stub_seats) { if (e.party) e.party.self_seat = e.stub_seats[slot]; delete e.stub_seats; }
+      return e; };
     /* one hero first (Tyler RD-Q6 a): no empty slot shows beside a hero, so the creation step's door here is a hero the server holds unnamed */
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.unnamedSlot1 && slot === 1 ? { ok: false, error: 'needs_name', slot: 1, hero_slots: [0, 1] } : named(s.next(), slot))));
@@ -1544,6 +1551,7 @@ async function stripReach(page, tag, fails) {
       tools: Array.from(document.querySelectorAll('.char-tool:not(.is-all)')).filter(shown).length,
       now: (() => { const n = document.querySelector('.char-tool-now'); return n && shown(n) ? n.textContent : null; })(),
       viewed: (document.querySelector('.char-tab.is-shown .char-tab-name') || {}).textContent,
+      viewedSeen: shown(box) && !!document.querySelector('.char-tab.is-shown .char-tab-name') && shown(document.querySelector('.char-tab.is-shown .char-tab-name')),
       viewedCut: (() => { const n = document.querySelector('.char-tab.is-shown .char-tab-name'); return n && shown(n) ? n.scrollWidth > n.clientWidth + 1 || !!n.closest('.is-names') : null; })(),   // a name on two lines with room for one is cut too
       /* the icon row stands over the strip's foot: its band then draws the strip's steel rule along its own foot (a ::before), at the strip's width */
       band: (() => { const row = document.querySelector('.hs-launchers'), st = document.querySelector('.char-strip'), a = getComputedStyle(row, '::before');
@@ -1554,9 +1562,10 @@ async function stripReach(page, tag, fails) {
   if (f.band.rowBottom >= f.band.stripBottom && f.band.rule !== f.band.stripRule) fails.push('PH-11 [' + tag + '] the icon row\'s band steps over the strip\'s rule: ' + JSON.stringify(f.band));
   /* THE HERO ON SCREEN READS WHOLE where the tabs have room (v0.2.141 gate: "Bre…" at 110 px with a strip of room beside it) */
   if (f.tabsBox && f.tabsBox.width >= 180 && f.viewedCut) fails.push('PH-11 [' + tag + '] the hero on screen is cut with room beside it: ' + JSON.stringify([f.viewed, f.tabsBox.width]));
-  /* The hero on screen is named whichever way the strip fits: a tab, or the press to every hero (667 px: no tab, no name anywhere, QA 2026-11-04). */
-  if (!f.tabsBox && (!f.now || f.now !== f.viewed)) fails.push('PH-11 [' + tag + '] no tabs and the hero on screen is not named: ' + JSON.stringify([f.now, f.viewed]));
-  if (f.tabsBox && f.now) fails.push('PH-11 [' + tag + '] the tabs and Heroes both name the hero');
+  /* The hero on screen is named whichever way the strip fits, and once: its tab, or the press to every hero (667 px: no tab, no name anywhere,
+     QA 2026-11-04; a party of four in a hunt at 667, every tab its glyph, QA phone pass 2026-12-11). */
+  if (!f.viewedSeen && (!f.now || f.now !== f.viewed)) fails.push('PH-11 [' + tag + '] no tab names the hero on screen and Heroes does not: ' + JSON.stringify([f.now, f.viewed]));
+  if (f.viewedSeen && f.now) fails.push('PH-11 [' + tag + '] the tab and Heroes both name the hero');
   if (!f.all || !window_onScreen(f.all, page.viewportSize()) || !f.hit || f.all.height < 40) fails.push('PH-11 [' + tag + '] All characters is not a thumb\'s press on screen: ' + JSON.stringify(f.all) + ' hit ' + f.hit);
   else if (window_cross(f.all, f.row)) fails.push('PH-11 [' + tag + '] the icon row lies over All characters: ' + JSON.stringify([f.all, f.row]));
   if (!f.word) fails.push('PH-11 [' + tag + '] All characters\' word is cut');
@@ -1795,8 +1804,53 @@ async function fourTabs(o, tag, fails, phone) {
   if (f.place.length !== 2 || f.place.some((x) => !x)) fails.push('PH-36 [' + tag + '] Town or Home cannot be pressed: ' + JSON.stringify(f.place));
   /* no account word takes the names' room: Character list is the Menu's at every size (8b.4) */
   if (f.tools.some((a) => a !== 'all')) fails.push('PH-36 [' + tag + '] an account word still stands in the strip: ' + f.tools.join());
+  if (phone) await placeMarks(page, tag, fails, 'uiCastle');
   const menu = await menuAccount(page, phone ? 44 : 1);
   if (menu.characters !== 'ok') fails.push('PH-36 [' + tag + '] the Menu holds no Character list in reach: ' + menu.characters);
+}
+
+/* PH-36 WHERE EACH HERO IS (QA phone pass 2026-12-11: a phone's tabs are glyphs, its doing line hidden, so no tab said whether its hero
+   hunted or stood in town): each tab's glyph carries one mark, drawn, inside its tab, and the one for the place its hero is in (`want`:
+   the sword `attack` in a fight, the Town icon's `uiCastle` in town; character-strip.js WHERE_GLYPH). */
+async function placeMarks(page, tag, fails, want) {
+  const marks = await page.evaluate(() => Array.from(document.querySelectorAll('.char-tab')).map((b) => {
+    const m = b.querySelector('.char-where'), r = window.__r(m), t = window.__r(b), g = m && m.querySelector('svg');
+    return { name: b.querySelector('.char-tab-name').textContent, key: m && m.getAttribute('data-where'), drawn: !!r && r.width >= 12 && !!g && g.getBoundingClientRect().width >= 12,
+      in: !!r && !!t && r.left >= t.left - 0.5 && r.right <= t.right + 0.5 && r.top >= t.top - 0.5 && r.bottom <= t.bottom + 0.5 };
+  }));
+  if (marks.length !== 4) { fails.push('PH-36 [' + tag + '] CONTROL: ' + marks.length + ' tabs to mark'); return; }
+  for (const m of marks) if (m.key !== want || !m.drawn || !m.in) fails.push('PH-36 [' + tag + '] ' + m.name + '\'s tab does not say where the hero is (want ' + want + '): ' + JSON.stringify(m));
+}
+
+/* PH-36 IN A HUNT (QA phone pass 2026-12-11: at 667x375 a party of four of the account's own heroes laid its fourth tab under the icon row
+   and half hid its third, the party's head and the viewed hero's name taking the room): every tab whole inside its box, a thumb's press,
+   clear of the icon row; the hero on screen named once (its tab, or the press to every hero over its word); each tab marked a fight. */
+const FOUR = ['Aldous', 'Wenna', 'Corliss', 'Kip'];
+const partyOf = (names) => (env) => {
+  twoHeroes(env); env.hero_slots = [0, 1, 2, 3]; env.stub_names = names; env.stub_seats = [0, 1, 2, 3];
+  env.party = Object.assign(clone(HUNT.party), { id: '11111111-0000-4000-8000-00000000000c', max: 4, leader_seat: 0, self_seat: 0,
+    members: names.map((name, seat) => Object.assign(clone(HUNT.party.members[seat % 2]), { unit: seat + 1, seat, name, hunting: true, weapon: ['club', 'shield', 'staff', 'bow'][seat] })) });
+};
+async function fourInHunt(o, tag, fails, names, view) {
+  const { page } = o;
+  if (!(await wait(page, () => document.querySelectorAll('.char-unit.is-party .char-tab[data-slot]').length === 4, null, 10000))) {
+    fails.push('PH-36 [' + tag + '] CONTROL: no party of four in the strip: ' + await page.evaluate(() => document.querySelector('.char-tabs').textContent)); return; }
+  await page.evaluate((k) => document.querySelector('.char-tab[data-slot="' + k + '"]').click(), view);
+  if (!(await wait(page, (k) => document.querySelector('.char-tab.is-shown[data-slot="' + k + '"]') && document.querySelector('.ht-bar'), view))) { fails.push('PH-36 [' + tag + '] CONTROL: slot ' + view + ' did not come on screen'); return; }
+  await page.waitForTimeout(700);
+  const f = await page.evaluate(() => {
+    const shown = (e) => !!e && e.getClientRects().length > 0, box = window.__r('.char-tabs'), row = window.__r('.hs-launchers');
+    const name = document.querySelector('.char-tab.is-shown .char-tab-name'), now = document.querySelector('.char-tool-now');
+    return { box, row, mode: document.querySelector('.char-strip').className, viewed: name && name.textContent, nameSeen: shown(name) && name.scrollWidth <= name.clientWidth, now: shown(now) ? now.textContent : null,
+      tabs: Array.from(document.querySelectorAll('.char-tab')).map((b) => { const r = window.__r(b);
+        return { name: b.querySelector('.char-tab-name').textContent, w: r && Math.round(r.width), h: r && Math.round(r.height), hits: window.__hits(b),
+          in: !!r && r.left >= box.left - 0.5 && r.right <= box.right + 0.5, under: window.__cross(r, row) }; }) };
+  });
+  if (f.tabs.map((t) => t.name).join() !== names.join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.tabs.map((t) => t.name)); return; }
+  /* a party's frame takes its two 1 px lines from the strip's 40 (app.css .char-unit.is-party): a tab in it is 38 tall, the frame's line beside it */
+  for (const t of f.tabs) if (!t.in || !t.hits || t.under || t.w < 44 || t.h < 38) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s tab is cut, under the icon row or no thumb\'s press: ' + JSON.stringify(t) + ' box ' + JSON.stringify(f.box) + ' (' + f.mode + ')');
+  if (f.nameSeen ? !!f.now : f.now !== f.viewed) fails.push('PH-36 [' + tag + '] the hero on screen is not named once: tab ' + f.nameSeen + ', Heroes ' + JSON.stringify(f.now) + ' for ' + f.viewed + ' (' + f.mode + ')');
+  await placeMarks(page, tag, fails, 'attack');
 }
 
 /* PH-36 with the longest names the game takes: whole, whichever hero is on screen */
@@ -2421,6 +2475,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'four-heroes-' + tag);
       await done(o, tag);
     }
+    /* PH-36, a party of four in a hunt; at the smallest with four 20-letter names too, "Ysoldewyn Marshfield" on screen, whose name has to
+       give way even on two lines */
+    for (const [vp, names, view] of run('four') ? PHONES.map((p) => [p, FOUR, 0]).concat([[PHONES[0], LONG_NAMES, 2]]) : []) {
+      const tag = tagOf(vp) + ' hunt' + (names === FOUR ? '' : ' long');
+      const o = await open(vp, HUNT, partyOf(names), { crew: 4 });
+      if (!o.up) { fails.push('PH-36 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
+      await fourInHunt(o, tag, fails, names, view);
+      await shot(o.page, 'four-heroes-hunt-' + tag.replace(/ /g, '-'));
+      await done(o, tag);
+    }
     for (const vp of run('longfour') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }] : []) { // PH-36, 20-letter names
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => { townOnly(env); twoHeroes(env); env.hero_slots = [0, 1, 2, 3]; env.stub_names = LONG_NAMES; });
@@ -2836,6 +2900,13 @@ const MUTANTS = [
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],
   ['PH-36 a badge covers a long name\'s first letter', 'src/styles/app.css', '.is-names .char-tab > .char-badge { right: calc(100% - 29px); }\n', '', ['longfour']],
+  /* a party of four in a hunt on a phone (QA phone pass 2026-12-11) */
+  ['PH-36 a phone\'s party of four overruns its strip in a hunt', 'src/app/character-strip.js', '    if (phone && phone.matches) {', '    if (false) {', ['four']],
+  ['PH-36 the viewed hero keeps its name where the tabs need its room', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tab.is-shown .char-tab-main { display: none; }\n', '', ['four']],
+  ['PH-36 no word names the hero whose tab gave its name up', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tool-now { display: block;', '  .char-strip.is-glyphs .char-tool-now { display: none;', ['four']],
+  ['PH-36 a tab never says where its hero is', 'src/app/character-strip.js', "  patchWhere(li.querySelector('.char-where'), x.doing.kind, glyphs);\n", '', ['four']],
+  ['PH-36 a phone draws no place mark', 'src/styles/app.css', '  .char-where:not([hidden]) { display: grid; }\n', '', ['four']],
+  ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', idle: 'uiCastle'", "{ hunting: 'uiCastle', idle: 'uiCastle'", ['four']],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
@@ -2885,6 +2956,7 @@ const MUTANTS = [
   ['PH-5 the weapon slot\'s list opens under the fold', 'src/shell/windows/inventory/index.js', '  showSlotLine(root, st);\n', ''],
   ['PH-11 the icon row\'s band steps over the strip\'s rule', 'src/styles/shell.css', "  .hs-launchers::before { content: ''; position: absolute; left: -2px;", '  .hs-launchers::before { content: none; position: absolute; left: -2px;'],
   ['PH-11 the hero on screen is cut at 110 px', 'src/styles/app.css', '  .char-tab.is-shown { max-width: 180px; }\n', ''],
+  ['PH-11 Heroes names the hero beside its own tab', 'src/styles/app.css', '.char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }', '.char-tool-short, .char-tool .char-all-badge { display: none; }'],
   ['PH-5 the analyzer tabs are 30 px', 'src/styles/hunt.css', '  .ha-tab, .ht-bar .hh-tool { min-height: 40px; }', '  .ha-tab, .ht-bar .hh-tool { min-height: 30px; }', ['hunt']],
   /* the card's cap is the fallback where round() or lh is missing (the words' box is the tighter cap in Chromium): undo both */
   ['PH-6 nothing caps the phone coach', 'src/styles/shell.css', '{ max-height: calc(var(--coach-room) - 20px); }\n  .hs-pointer:not(.is-min) > .hs-coach-text {\n    grid-area: 2 / 1 / 3 / -1; padding-right: 14px;\n    min-height: 0; max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh);',

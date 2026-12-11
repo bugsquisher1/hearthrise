@@ -1038,6 +1038,18 @@ label.st-line { cursor: pointer; }
   .ha-clocks > span:first-child { display: none; }
   .ha-clocks:not(:has([data-premium]:not([hidden]))), .ha-analyzer.is-training .ha-clocks { display: none; }
   .ha-clocks small { display: inline; margin-right: 6px; }
+  /* DETAILS AS A SHEET ON A SHORT PHONE (src/shell/widget-stack.js; fast-forward QA 2026-12-11 at 750x342: under the bar its list showed the
+     Totals head and no number): from the hunt bar's top to the action bar, its room (hud-room.js). The session clock rides in its clocks
+     row on a line of its own, the plan under it; the hunt bar beside it is Details, Summary and Leave (its name and clock wait: at 667x375 the name kept one letter); the Party
+     panel waits while it shows, as the coach card does. The ID wins over the town's cap above, which a sheet never meets. */
+  #panel-world .hs-widget.is-sheet > .ha-analyzer { max-height: var(--hs-room, 100vh); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; }
+  .hs-widget.is-sheet .ha-analyzer:not(.is-training) .ha-clocks { display: flex; column-gap: 10px; grid-area: 3 / 1 / 4 / -1; justify-self: start; }
+  .hs-widget.is-sheet .ha-analyzer .ha-clocks > span:first-child { display: inline; }
+  .hs-widget.is-sheet .ha-analyzer :is(.ha-then, .ha-wait, .ha-ended) { grid-area: 4 / 1 / 5 / -1; }
+  .hs-widget.is-sheet .ha-analyzer .ha-scroll { grid-area: 5 / 1 / 6 / -1; }
+  .hs-widget.is-sheet .ha-analyzer .ha-more { grid-area: 6 / 1 / 7 / -1; }
+  .hs-widget.is-beside-sheet .ht-bar > :is(.ht-ground, .ht-clock) { display: none; }
+  .app:has(.hs-widget.is-sheet) .hs-widget.is-party { display: none; }
   /* The analyzer is the player's ask: while it shows, the coach card under the hunt bar waits (it would lie over
      the analyzer's head and its close); it comes back when the analyzer closes. */
   .app:has(.hs-widget.is-analyzer) .hs-widget.is-hunt-topbar > .hs-pointer { display: none; }

@@ -290,7 +290,7 @@ export function mountShell(root, o) {
         for (const p of at.push) edgeEls[p.i].style.top = p.top + 'px';
       }
     }
-    roomForStack();
+    stackWidgets.besideSheet(); roomForStack();   // a short phone's Details sheet: the hunt bar stands left of it (./widget-stack.js)
     stackWidgets();
     dockCoach();
     clearPlates();
@@ -322,7 +322,7 @@ export function mountShell(root, o) {
   const heroAt = () => { if (!fightOn(opts)) return null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
   const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder, onSpot } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt, heroDrawn: o && o.heroAt });
   /* A widget that stacks sits under the widgets it names (./widget-stack.js). */
-  const stackWidgets = createWidgetStack({ hud, worldHud, screenHud });
+  const stackWidgets = createWidgetStack({ hud, worldHud, screenHud, isPhone: () => phoneMq.matches, hunting: () => fightOn(opts), docked: () => dockRects().length > 0 });
 
   /* The docked windows' boxes in the World's px (the layer and the World HUD share the shell's box);
      layout boxes, so a window sliding in is where it will sit. Floating and centred windows are the

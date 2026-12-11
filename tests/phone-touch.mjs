@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/shell/widget-stack.js src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs detailsSheet wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -179,6 +179,9 @@
 //         Dispatch loot), and Dispatch loot is in reach at the bag's end
 //   PH-47 THE SHOP'S ANSWER COVERS NO BUY: wherever the list is scrolled, "Paid 8 gp." lies over no Buy the list shows
 //   PH-48 THE CHARACTER SHEET'S TABS: all six (Faction and Talents offered) whole inside the sheet, each taking its press, each --tap tall
+//   PH-49 DETAILS SHOWS NUMBERS (fast-forward QA 2026-12-11 at 750x342: the Totals head over one row or none): open, the Totals head and whole rows
+//         inside the panel's frame (844x390 3, a party 2); where the room under the hunt bar is short (667x375 5 rows, 750x342 3) it stands as a
+//         sheet from the bar's top beside it, the bar's Details, Summary and Leave pressable on one line off the Party panel, the session clock in the sheet
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -1295,6 +1298,35 @@ async function detailsTabs(page, tag, fails, floor, alone) {
   if (alone && f.scope) fails.push('PH-26 [' + tag + '] a hero alone keeps the This hero / Party switch');
   if (!alone && !f.scope) fails.push('PH-26 [' + tag + '] a party lost the This hero / Party switch');
   if (f.list < floor) fails.push('PH-26 [' + tag + '] the numbers have ' + f.list + ' px, under ' + floor);
+}
+/* PH-49: the open Details as the page draws it. `rows`: the Totals lines whole on screen, inside both the list's box and the panel's frame
+   (750x342 showed the head and none, the frame cutting the list's floor). `sheet`: the panel stands beside the hunt bar from its top. */
+const SHEET_NOW = () => {
+  const an = document.querySelector('.ha-analyzer'), widget = an.closest('.hs-widget'), bar = document.querySelector('.ht-bar');
+  const A = window.__r(an), cs = getComputedStyle(an), S = window.__r(an.querySelector('.ha-scroll'));
+  const top = Math.max(A.top + parseFloat(cs.borderTopWidth), S ? S.top : Infinity, 0), foot = Math.min(A.bottom - parseFloat(cs.borderBottomWidth), S ? S.bottom : -Infinity, innerHeight);
+  const whole = (q) => !!q && q.top >= top - 0.5 && q.bottom <= foot + 0.5;
+  const rows = Array.from(an.querySelectorAll('[data-sec="totals"] .ha-stats > dt')).filter((d) => whole(window.__r(d))).length;
+  const presses = ['details', 'summary', 'leave'].map((k) => { const b = bar.querySelector('[data-hs-act="' + k + '"]'), q = window.__r(b);
+    return { k, top: q && Math.round(q.top), on: window.__onScreen(q) && window.__hits(b) && !window.__cross(q, A) }; });
+  const party = window.__r('.hs-widget.is-party .hp-party') || window.__r('.hs-widget.is-party');
+  const session = an.querySelector('[data-clock="session"]');
+  return { sheet: widget.classList.contains('is-sheet'), an: A, bar: window.__r(bar), hub: window.__r('.hb-bar'), head: whole(window.__r(an.querySelector('[data-sec="totals"] .ha-sec-head'))),
+    rows, presses, party, session: window.__onScreen(window.__r(session)) ? session.textContent.trim() : '', clock: !!window.__r('.ht-bar .ht-clock') };
+};
+async function detailsSheet(page, tag, fails, want) {
+  const s = await page.evaluate(SHEET_NOW);
+  if (!s.head) fails.push('PH-49 [' + tag + '] the Totals head is cut or off the list');
+  if (s.rows < want.rows) fails.push('PH-49 [' + tag + '] Details shows ' + s.rows + ' whole Totals row(s), under ' + want.rows);
+  if (window_cross(s.an, s.bar)) fails.push('PH-49 [' + tag + '] the analyzer covers the hunt bar: ' + JSON.stringify([s.an, s.bar]));
+  if (window_cross(s.an, s.hub)) fails.push('PH-49 [' + tag + '] the analyzer runs over the action bar: ' + JSON.stringify([s.an, s.hub]));
+  if (!want.sheet) { if (s.sheet || s.an.top < s.bar.bottom) fails.push('PH-49 [' + tag + '] Details left the hunt bar\'s foot where its room holds it'); return; }
+  if (!s.sheet || Math.abs(s.an.top - s.bar.top) > 2) fails.push('PH-49 [' + tag + '] Details stays under the hunt bar (its top ' + Math.round(s.an.top) + ', the bar\'s ' + Math.round(s.bar.top) + ')');
+  const off = s.presses.filter((p) => !p.on).map((p) => p.k), rows = new Set(s.presses.map((p) => p.top));
+  if (off.length) fails.push('PH-49 [' + tag + '] beside the sheet the hunt bar\'s ' + off.join(', ') + ' cannot be pressed');
+  if (rows.size > 1) fails.push('PH-49 [' + tag + '] beside the sheet the hunt bar\'s presses stand on ' + rows.size + ' lines');
+  if (window_cross(s.party, s.bar)) fails.push('PH-49 [' + tag + '] the hunt bar lies over the Party panel');
+  if (!/\d+:\d\d/.test(s.session)) fails.push('PH-49 [' + tag + '] the session clock shows nowhere while the bar gives its own up (sheet: "' + s.session + '", bar clock ' + s.clock + ')');
 }
 /* Each row's words in the card as a host draws it, by the row's own title. Long cards scroll: `under` is the length each room must hold. */
 /* A wrapped title never leaves one word alone on its last line (1440x900, 2026-11-14: "Your hero fights on its / own"). The open card's
@@ -2875,15 +2907,17 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (o.up) { await groundBackHunting(o.page, tag, fails); await done(o, tag); } else fails.push('PH-25 [' + tag + '] the hunt did not mount');
     }
     /* 750x342 (newcomer audit 2026-12-05, a phone with its browser bar): the list's grid row was 0 px and snapRows held it there, so Details showed
-       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen */
+       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen. PH-49 (fast-forward QA 2026-12-11:
+       still the Totals head over one row or none): where the room under the bar is short (667x375, 750x342) Details stands as a sheet beside it */
     const SHORT_PHONE = { width: 750, height: 342 };
+    const sheetOf = (vp, alone) => (vp === SHORT_PHONE ? { sheet: true, rows: 3 } : vp.width === 844 ? { sheet: false, rows: alone ? 3 : 2 } : { sheet: true, rows: 5 });
     const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
     for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, (env) => { aloneInHunt(env); foldsOpen(env); }, { crew: 1 });
-      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await detailsSheet(o.page, tag + ' alone', fails, sheetOf(vp, true)); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
       const two = await open(vp, HUNT, foldsOpen);
-      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await detailsSheet(two.page, tag + ' party', fails, sheetOf(vp, false)); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
@@ -3011,7 +3045,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -3247,6 +3281,12 @@ const MUTANTS = [
   ['PH-47 the Shop\'s answer sticks over the list on a phone', 'src/styles/windows.css', '  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }\n', ''],
   ['PH-48 six Character tabs keep one row', 'src/styles/character.css', '  .hw-cs > .hw-tabs { flex-wrap: wrap; }\n  .hw-cs > .hw-tabs:not(:has(> .hw-tab[hidden])) { display: grid; grid-template-columns: repeat(3, 1fr); }\n', ''],
   ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { min-height: var(--tap);', '.hw-tab {'],
+  ['PH-49 Details stays under the hunt bar on a short phone', 'src/shell/widget-stack.js', 'export const SHEET_UNDER_PX = 160;', 'export const SHEET_UNDER_PX = 100;'],
+  ['PH-49 the sheet still stacks under the bar', 'src/shell/widget-stack.js', "if (!el || !el.offsetWidth || el === sheet) continue;", 'if (!el || !el.offsetWidth) continue;'],
+  ['PH-49 the sheet keeps the stacked cap', 'src/styles/hunt.css', '  #panel-world .hs-widget.is-sheet > .ha-analyzer { max-height: var(--hs-room, 100vh); grid-template-rows:', '  #panel-world .hs-widget.is-sheet > .ha-analyzer { grid-template-rows:'],
+  ['PH-49 the hunt bar stays under the sheet', 'src/shell/widget-stack.js', '    if (!on) return;\n    const b = worldHud', '    return;\n    const b = worldHud'],
+  ['PH-49 the Party panel does not wait', 'src/styles/hunt.css', '  .app:has(.hs-widget.is-sheet) .hs-widget.is-party { display: none; }\n', ''],
+  ['PH-49 the session clock goes with the bar\'s', 'src/styles/hunt.css', '  .hs-widget.is-sheet .ha-analyzer .ha-clocks > span:first-child { display: inline; }\n', ''],
 ];
 
 async function main() {

@@ -129,7 +129,7 @@ export async function rules(base) {
     supplies: [{ item: 'cooked_shrimp', source: 'own', count: eaten }], carried: { cooked_shrimp: left } });
   for (const [eaten, left, min, shows] of [[1, 149, 2, false], [6, 144, 30, false], [3, 2, 5, false], [30, 20, 60, true], [6, 4, 10, true]]) {
     const card = T.currentCard(ate(eaten, left, min), eatRow), said = card ? T.cardFor(card, ate(eaten, left, min)) : null;
-    if (!!card !== shows || (said && !/^Cook more Cooked Shrimp/.test(said.text))) fails.push('TO-7 ' + eaten + ' eaten in ' + min + ' min, ' + left + ' left: the food card ' + (card ? 'reads ' + JSON.stringify(said && said.text) : 'is not shown') + (shows ? ', want it' : ', want none'));
+    if (!!card !== shows || (said && !/^Make more Cooked Shrimp/.test(said.text))) fails.push('TO-7 ' + eaten + ' eaten in ' + min + ' min, ' + left + ' left: the food card ' + (card ? 'reads ' + JSON.stringify(said && said.text) : 'is not shown') + (shows ? ', want it' : ', want none'));
   }
   /* TO-8 (QA pass 16 B, shot d1-11: Got it on What next pressed three times, the card came back open): the press hides the line for this
      visit, whatever goal it names as the Level moves; the next visit (home from a hunt) shows it again. Through the press itself (actCoach). */

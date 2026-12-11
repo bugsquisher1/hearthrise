@@ -725,10 +725,13 @@ export const GEAR_ECONOMY = [
     /* (its restatement in shops.js DERIVED_PRICES left with that list, lane/retire-tier-chain 2026-11-26) */
     ev: 'CONFIRMED (read)' }),
   L('econ.training', 'economy', 'global', 'Training yard pay and fee', {
-    at: [at('src/data/training.js', 'xpPerHour: 30000,'), at('src/data/training.js', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });')],
+    at: [at('src/data/training.js', 'xpPerHour: 30000,'), at('src/data/training.js', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });'),
+      /* each skill's share of the rate (the designer, lane/d-skill-dials 2026-12-10): Defense 15%, so a yard night of Defense is worth about
+         a night of the weapon skill at the same hours and gold (tests/combat-training.mjs CT-WORTH) */
+      at('src/data/training.js', 'export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });')],
     rows: rows('the yard\'s grounds and hunts', [home('src/data/hunt-grounds.js#TRAINING_SPOTS', 'count'), home('src/data/hunt-grounds.js#TRAINING_GROUNDS', 'count'), home('src/data/hunts.js#TRAINING_HUNTS', 'count'), home('src/data/hunts.js#TRAINING_TRAVEL_S', 'count'), home('src/data/hunts.js#TRAINING_RESPAWN_MS', 'count'), home('src/data/hunts.js#trainingHunt', 'count')]),
-    def: '30,000 skill XP a settled hour for any skill at any level (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
-    range: 'whole. SQL twins hr_training_rules, hr_training_fee',
+    def: '30,000 skill XP a settled hour for a weapon skill at any level, Defense 15% of it (4,500; TRAINING_RATE_PM) (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)',
+    range: 'whole. SQL twins hr_training_rules, hr_training_grounds.xp_per_hour (1200), hr_training_fee',
     touches: 'skills of idle heroes; a gold sink', out: [], f: ['P09', 'E42'],
     tests: [['tests/combat-training.mjs', 'the yard']], testReads: ['TRAINING_RULES'],
     perturb: NP('not-in-runs', 'the matrix plays hunts, not the yard'),

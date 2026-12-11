@@ -255,6 +255,11 @@ const BASE_CLIPS = [
    frames before the body turns to the viewer (the read's refusal), the blow on index 3. `guard` is the shield raise, its last frame held
    while engaged (scene.js S13); `skill` plays in place of the swing on a skill blow (clip-hook.js H5). */
 const CA = 'art/world-src/gen-2026-12-07/combat-anim';
+/* lane/swing-diagonals (2026-12-11): the two diagonals the hero attacks lacked, pixminimax takes on each outfit's own object. A lay keeps the
+   frames before the body turns to the viewer, the blow on index 3: berserker sw (F1 stance, F3 raise, F5 over the head, F2 the chop out low-left,
+   hold, F1), dawnward se (F1, F2, F4 mace raised, F5 chopped down low-right, F7, F9). dawnward-attack-se-pm1 swings away from the foe: refused. */
+const G11 = 'art/world-src/gen-2026-12-11';
+const diagClip = (take, f, lay) => ({ [f]: { dir: `${G11}/${take}/${NAME[f]}`, lay } });
 const caClip = (clip, lays) => Object.fromEntries(Object.entries(lays).map(([f, lay]) => [f, { dir: `${CA}/${clip}/${NAME[f]}`, lay }]));
 const ANIM_ART = Object.freeze({
   outfit_knight: { guard: { fps: 10, dirs: caClip('knight-guard', { s: [0, 1, 2, 3], e: [0, 2, 3, 4], n: [0, 1, 2, 3], w: [0, 1, 2] }) } },
@@ -262,11 +267,12 @@ const ANIM_ART = Object.freeze({
   outfit_berserker: {
     /* north from the first skill roll (lane/anim-audit 2026-12-07, anim-audit [pop]): both hatchets up overhead and chopped down in front.
        brief 40's north spread both arms out level and held them there for four frames, the "axes flung wide" Tyler saw on every swing */
-    attack: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-attack', { s: [0, 2, 3, 6, 7, 8] }), caClip('berserker-skill', { n: [0, 3, 4, 5, 6, 8] })) },
+    attack: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-attack', { s: [0, 2, 3, 6, 7, 8] }), caClip('berserker-skill', { n: [0, 3, 4, 5, 6, 8] }), diagClip('berserker-attack-sw-pm1', 'sw', [0, 2, 4, 1, 1, 0])) },
     skill: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-skill-r1', { s: [0, 2, 3, 4, 5, 8] }),
       /* north from r1: overhead, then the X crossing down in front (lane/archer-ns-aim: the first roll's north spread both arms wide twice) */
       caClip('berserker-skill-r1', { n: [0, 1, 3, 4, 5, 8] }), caClip('berserker-skill', { w: [0, 2, 3, 4, 2, 0] })) },
   },
+  outfit_dawnward: { attack: { fps: 10, hit: 3, dirs: diagClip('dawnward-attack-se-pm2', 'se', [0, 1, 3, 4, 6, 8]) } },
   outfit_druid: {
     skill: { fps: 10, hit: 3, dirs: caClip('druid-skill', { s: [0, 1, 2, 4, 2, 0], e: [0, 1, 2, 3, 2, 0], n: [0, 1, 3, 4, 3, 0] }) },
     hit: { fps: 12, dirs: caClip('druid-hit', { e: HIT5, n: HIT5 }) },

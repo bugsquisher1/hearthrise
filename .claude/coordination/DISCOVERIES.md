@@ -4299,8 +4299,41 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   667x340 Market is not the empty one"; alone exit 0. Cause: tests/alpha-windows-frame.mjs opens the Market, sleeps a fixed 400 ms,
   then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
   instead of the fixed sleep, then run the CLIPPED read.
-- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
+- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** FIXED 2026-12-11 (asset-director, lane/swing-diagonals: berserker sw, dawnward se; HANDOFFS has what is left). P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
 - **2026-12-11 art-director (lane/visual-type): tower-window TW-12 "CONTROL: no end card" went red once in the guards-for pool at 100% CPU, exit 0 alone.** P3,
   owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
   returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
   CONTROL line, or wait on the button as long as the rest of the file waits (8 s).
+- **2026-12-11 qa-engineer (lane/qa-late-1211, local world on set/v0.3.8 b279bbc8da, one account, four heroes, Level 1 to 40 in 10 game
+  days, read from the screen; all four read "→ 40" on the away card and hold Level 40 XP on the server): the v0.3.8 items and the late game.** Info, nothing above P3 found. Held when played, reloaded and played
+  again: Leave takes out only its hero (7 Leaves, the rest hunted on, town at 5.6 to 6.8 s after "Leaving in 4s", Rejoin works); 292
+  Storage Cooked Shrimp read 73, 73, 223 (150 + 73), 221 on the four town bars and the party start drew exactly that; Tamsin's board
+  lists Pups, Gray Wolves, Briarcoats in that order; a leader's Take (Pups, Turncoats) and Carry on's Glade Poachers (4 days, one
+  ledger instant) took for all four; Wear upgrades dressed all four at the Tower door and the Hunts door (company_wear rows, practice
+  and Bronze gear to Iron, a Palisade Sword moved from Hollis's bag to Wren); 28 Tower weapons carry their key's rank in hr_piece_fixed
+  (Bronze 1, Silver 2, Gold and Platinum 3, no miss) and a Bronze Key gave "Palisade Sword · Sword +1 · Worrier I"; names and floats are
+  pixel type and floats stacked in two 3x frames; no unit on, pathing through or cutting the corner of a blocked tile (server samples:
+  Wickstead 2,275 units and 223 path steps, Coppercap 12,142 and 496). Late game: Floor 40 at Level 16 in 11 min, 8 Bronze Keys opened (1 weapon, 1 Signature); Steady fell back 12+ times
+  a day for 5 days with no death (lowest 5%, Wren, Walking Vine and Spore Cloud); Careful fell back 12+ times in Coppercap at Level 20
+  (lowest 44%); Bold killed Wren in Coppercap at Level 20 after 28 s and the card ("Death cost: 75,517 Level XP, 4,209 Defense XP and
+  939 Melee XP · Level 20 to Level 19") equals the ledger's death_xp row (the Hunts window had said "about −75,511"). Not played: the
+  drink half of the Storage share (no drink without a farm and a press; party-storage-draw PD-BOTH exit 0), the coach card ladder on Go
+  on alone (tally-ladder exit 0), a facing turn by eye (hunt-scene SC-35 exit 0), and the Catacombs door: hr_catacomb_section returns
+  null while hr_feature_on('unmarked_catacombs') is off, so the Tower window has no Catacombs tab.
+- **2026-12-11 qa-engineer (lane/qa-late-1211): a fresh party's first Take still asks the recruits.** P3, known (qa-mid-1211's server
+  half, owner backend-architect, lane/tally-own-take in flight). Reproduced on v0.3.8: fresh account, Mill Cellar to Level 5, recruit
+  3, the leader takes Gray Wolves at Tamsin's board: hero_tally_asks rows for slots 1 to 3 with reason weight_needed, three cards "Hollis
+  took Gray Wolves ... Take it too?", and after Wren answered, Ilse's and Corin's asks were re-raised from slot 1 and slot 2. Once each
+  had answered one card, every later leader Take took for all four at the same instant.
+- **2026-12-11 qa-engineer (lane/qa-late-1211): no one press moves or ends a party hunt.** P3, owner: game-designer. Repro: the party
+  hunts The Sewer, Hunts window, Wickstead: "Enter with party" is off ("Party still hunting The Sewer"); a Risk change waits ("Risk saved:
+  Bold (from next hunt)"). Moving four heroes took four tab switches and four Leave presses each time (Sewer to Wickstead, Careful to
+  Bold in Coppercap, Bold back home). The end card already has "Hunt again, all four"; a party move or a "Leave, all four" is the same
+  press the other way.
+- **2026-12-11 qa-engineer (lane/qa-late-1211): small reads, P4.** (a) Floats draw over name plates (owner: art-director, scene.js):
+  in a four-hero Coppercap fight at 3x, "16" covered the H of "Hollis" and "Power Strike" with "15" covered "Corin"; the floats
+  themselves did not touch. (b) The Tower Chest tab reads "Bronze · Held: 1" (this hero's) beside "Keys held 4 / 120" (all four
+  heroes'), the qa-mid (d) class (owner: lane/away-card-reads). (c) Hunt summary per-hero counts carry no unit beside a Level column:
+  "Sell junk for 7,803 gp · Hollis 18 · Wren 16 · Ilse 16 · Corin 17" with all four at Level 16, "Equip 18 better pieces · Wren 5 ·
+  Hollis 3 · Ilse 5 · Corin 5" (owner: art-director). (d) The same summary's "Lowest health 44%" is the viewed hero's and "Fell back 12+
+  times (last Wren at 28%)" the party's, side by side with no scope word.

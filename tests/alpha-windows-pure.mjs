@@ -1235,7 +1235,7 @@ async function panelLeftovers(base) {
     /* AW-63s (blind QA 2026-12-11): each Alerts checkbox read "on"; its name is its alert and its hero, set where the box is painted */
     const box = [CW.alertBoxName('rare', 'Wren'), CW.alertBoxName('death', 'Pell')];
     const paints = readFileSync(join(base, 'src/shell/windows/characters.js'), 'utf8').includes("attr(box, 'aria-label', alertBoxName(");
-    if (JSON.stringify(box) !== JSON.stringify(['Rare drops from Wren', 'Deaths from Pell']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
+    if (JSON.stringify(box) !== JSON.stringify(['Wren\'s alerts: Rare drops', 'Pell\'s alerts: Deaths']) || !paints) fails.push('AW-63s the Alerts boxes are named ' + JSON.stringify([box, paints]));
     const line = CW.partiesLine(4, 4, false);
     if (line !== 'In a party: 4 of 4 characters · Invite: right-click a player or a character tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* QA pass 11 A14: a full party has nobody to invite, "Uses 2 Bronze Bar" took no plural, one name typed twice answered "Name taken", and the rename line

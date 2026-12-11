@@ -33,7 +33,7 @@ export const PARTY_TEXT = Object.freeze({
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
   rule_read: 'If one runs out, {name} picks',
   /* a Leave, a death or a full bag sends only that hero home under either line (src/data/hunt-sessions.js LEAVES_ALONE, ENDS_ALONE) */
-  rule_tip: 'When a hero runs out of stamina or supplies · A Leave, a death or a full bag sends only that hero home',
+  rule_tip: 'Out of stamina or supplies · Leaving, dying or a full bag sends only that hero home',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */

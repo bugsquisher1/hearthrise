@@ -8,6 +8,14 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const HUD_TEXT = Object.freeze({
+  /* THE HUD SETTINGS (src/shell/hud-settings.js). {name} a panel's label. */
+  hudset_note: 'Show, hide or fade any part of the screen.',
+  hudset_drag: 'Drag a panel title to move it.',
+  hudset_put_back: 'Put back',
+  hudset_put_back_label: 'Put the {name} back',
+  hudset_reset: 'Reset layout',
+  hudset_in_hunt: 'in a hunt',
+  hudset_opacity: '{name} opacity',
   /* THE VITALS HUB. {rate} "0.6/s"; {level}, {next} Levels; {pct} a whole percent. */
   hp: 'Health',
   hp_k: 'HP',
@@ -189,13 +197,4 @@ export const HUD_TEXT = Object.freeze({
   an_next_in: 'next level in {time}',
   an_from_bag: 'from bag',
   an_store_paid: 'Store total',
-
-  /* THE HUD LAYOUT WINDOW (src/shell/hud-settings.js): a line per widget with its opacity, Put back once it is moved. {label} the widget's. */
-  set_note: 'Show, hide or fade any part of the screen.',
-  set_drag: 'Drag a panel title to move it.',
-  set_in_hunt: 'in a hunt',
-  set_opacity: '{label} opacity',
-  set_put_back: 'Put back',
-  set_put_back_label: 'Put the {label} back',
-  set_reset: 'Reset layout',
 });

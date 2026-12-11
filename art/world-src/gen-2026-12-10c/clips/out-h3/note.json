@@ -1,0 +1,389 @@
+{
+ "calls": {
+  "outfit_ranger-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c7ca269b-4ac1-40f1-97ef-15195df6bcd0"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 286
+  },
+  "outfit_flamebearer-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1c640e67-c64c-4499-b58c-c2d48a60b3d7"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 288
+  },
+  "outfit_druid-hit-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cbe14476-7edd-4960-9ac5-2217c964ca0f"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 286
+  },
+  "outfit_brute-hit-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c3060661-710f-4805-879f-5124e868e66a"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 286
+  },
+  "outfit_brute-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1026fc74-62cb-455f-9bb2-2fc368dd6a36"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 288
+  },
+  "outfit_druid-hit-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "42f1c1fe-45a3-4f00-a395-ed464923be88"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 283
+  },
+  "outfit_ranger-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ad73b7b2-45d6-49b3-b303-be8c745e6748"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 281
+  },
+  "outfit_ranger-hit-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d2a289b4-d813-4485-a60a-51bf894bec1e"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 288
+  },
+  "outfit_druid-hit-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9ec592ae-725b-4c22-a55d-6f0139a5fb27"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 267
+  },
+  "outfit_brute-hit-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4db5e882-46f0-4c1b-b92a-a21df3382801"
+    ]
+   ],
+   "balance_before": 301,
+   "balance_after_submit": 301,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 283
+  },
+  "outfit_flamebearer-hit-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "129438a8-db24-417c-a26e-8bb6af94d5c5"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 263
+  },
+  "outfit_flamebearer-hit-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9607087e-8d74-4fd3-a3ba-71a5a94a5667"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 264
+  },
+  "outfit_flamebearer-hit-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0a12389d-cb4a-4180-8a1f-3d63ef43e9e3"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 266
+  },
+  "outfit_flamebearer-hit-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b9ff3b51-cc4d-449e-964c-927dc973ca84"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 267
+  },
+  "outfit_flamebearer-hit-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "aa97ceab-0b0c-4efe-8bef-2a7e918004f5"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 267
+  },
+  "outfit_flamebearer-hit-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "befc327e-da90-4ff6-9671-1b3fd1e13c5e"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 271
+  },
+  "outfit_flamebearer-hit-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d11ccdc9-d901-47a4-837f-784a89003098"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 264
+  },
+  "outfit_flamebearer-hit-north-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "297432d6-d93f-4d76-83ff-6e89e68fce4c"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 267
+  },
+  "rat-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0b033d48-a7a2-4550-b24a-4c5481a3ac4c"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 271
+  },
+  "rat-hit-north-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "21a9a70f-3fca-4182-93a6-5c9a287e7a2a"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 271
+  },
+  "rat-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "55f3adc0-3bea-40d4-94ac-749653f03276"
+    ]
+   ],
+   "balance_before": 275,
+   "balance_after_submit": 275,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 271
+  },
+  "bone_wall-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6832c4e9-4ad6-4f1c-b844-a202f1cde124"
+    ]
+   ],
+   "balance_before": 271,
+   "balance_after_submit": 271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 260
+  },
+  "bone_wall-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "48b9f53d-6bdf-4d55-af29-f4ec27590adf"
+    ]
+   ],
+   "balance_before": 271,
+   "balance_after_submit": 271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 262
+  },
+  "bone_wall-hit-north-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "21c08ddd-6a43-4bb7-9322-3c6831e2930d"
+    ]
+   ],
+   "balance_before": 271,
+   "balance_after_submit": 271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 260
+  }
+ },
+ "balance_after_all": 260
+}

@@ -79,6 +79,7 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } f
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPLAIN = 'src/hunt-view/death-explain.js';
@@ -1478,32 +1479,43 @@ const MUTANTS = [
   { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 
+/* ONE MODULE GRAPH A BATCH (lane/sweep-reds-1211): each mutant imports a planted copy of src and ES modules never unload, so the
+   one-process loop held 145 copies and died at GitHub Node 20's 2,048 MB heap (full sweep 48671811780, client-guards-5, OOM at 57 s).
+   tests/_mutant-batch.mjs judges MUTANT_PER a child. */
+const MUTANT_PER = 10;
 async function selftest() {
   const tmp = mkdtempSync(join(tmpdir(), 'hunt-summary-'));
-  let caught = 0;
+  let n = 0;
   try {
-    for (const m of MUTANTS) {
-      const base = join(tmp, String(caught));
-      const skip = new Set(['styles', 'vendor'].map((n) => join(ROOT, 'src', n)));
+    const whys = await judgeMutants(MUTANTS, async (m) => {
+      const base = join(tmp, String(n++));
+      const skip = new Set(['styles', 'vendor'].map((d) => join(ROOT, 'src', d)));
       mkdirSync(join(base, 'src'), { recursive: true });
       mkdirSync(join(base, 'tests/fixtures'), { recursive: true });
-      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true, filter: (s) => !skip.has(s) });
+      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true, filter: (x) => !skip.has(x) });
       const p = join(base, m.file);
       const src = readFileSync(p, 'utf8');
-      if (!src.includes(m.from)) throw new Error('selftest: anchor for ' + m.test + ' not found in ' + m.file + ': ' + m.from);
+      if (!src.includes(m.from)) return 'anchor not found in ' + m.file + ': ' + m.from;
       writeFileSync(p, src.replace(m.from, m.to));
       const fails = await runTests(await load(base));
-      if (!fails.some((f) => f.startsWith(m.test + ' '))) { console.error('  MISSED: ' + m.test + ' stayed green with its defect planted (' + m.file + ')'); process.exit(1); }
-      caught++;
-      console.log('  caught  ' + m.test + '  (' + m.file + ')');
-    }
+      rmSync(base, { recursive: true, force: true });
+      return fails.some((f) => f.startsWith(m.test + ' ')) ? true : 'stayed green';
+    }, { per: MUTANT_PER });
+    let caught = 0;
+    MUTANTS.forEach((m, i) => {
+      if (whys[i] === true) { caught++; console.log('  caught  ' + m.test + '  (' + m.file + ')'); }
+      else console.error('  MISSED: ' + m.test + ' (' + m.file + '): ' + whys[i]);
+    });
+    console.log('hunt-summary selftest: ' + caught + '/' + MUTANTS.length + ' planted defects caught');
+    if (caught !== MUTANTS.length) process.exit(1);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
-  console.log('hunt-summary selftest: ' + caught + '/' + MUTANTS.length + ' planted defects caught');
 }
 
 if (process.argv.includes('--selftest')) {
-  const clean = await runTests(await load(ROOT));
-  if (clean.length) { console.error('hunt-summary selftest: the CLEAN arm is red\n  ' + clean.join('\n  ')); process.exit(1); }
+  if (!inMutantBatch()) {
+    const clean = await runTests(await load(ROOT));
+    if (clean.length) { console.error('hunt-summary selftest: the CLEAN arm is red\n  ' + clean.join('\n  ')); process.exit(1); }
+  }
   await selftest();
 } else {
   const fails = await runTests(await load(ROOT));

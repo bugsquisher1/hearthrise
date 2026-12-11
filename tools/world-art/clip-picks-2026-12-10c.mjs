@@ -6,7 +6,7 @@
 const C = '../../gen-2026-12-10c/clips/clean/out/', C3 = '../../gen-2026-12-10c/clips/clean/out-h3/', A2 = '../../gen-2026-12-10c/clips/clean/out-a2/', A3 = '../../gen-2026-12-10c/clips/clean/out-a3/', A4 = '../../gen-2026-12-10c/clips/clean/out-a4/';
 const row = (set, o, clip, f, roll, lay) => [set, 'outfit_' + o, clip, f, `${C}outfit_${o}/${clip}/${NAME[f]}-r${roll}`, lay];
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
-const L = [0, 1, 2, 3, 4];
+const L = [0, 1, 2, 3, 4], A5 = '../../gen-2026-12-10c/clips/clean/out-a5/';
 /** Batch h1: flinch diagonals. Misses: the brute's south-west (both rolls ghosted), the druid's south-east (both grew green bursts). */
 export const R10C_PICKS = Object.freeze([
   row('heroes', 'berserker', 'hit', 'ne', 1, L), row('heroes', 'berserker', 'hit', 'nw', 1, L),
@@ -36,7 +36,6 @@ export const R10C_PICKS = Object.freeze([
   ...[['heroes', 'brute', 'sw', 3, L], ['farheroes', 'druid', 'se', 1, [0, 1, 3, 4, 5]], ['farheroes', 'ranger', 'ne', 3, [0, 1, 3, 4, 5]],
     ['factionwear', 'flamebearer', 'ne', 1, L], ['factionwear', 'flamebearer', 'nw', 1, L], ['factionwear', 'flamebearer', 'sw', 1, [0, 2, 3, 4, 5]]]
     .map(([set, o, f, k, lay]) => [set, 'outfit_' + o, 'hit', f, `${C3}outfit_${o}/hit/${NAME[f]}-r${k}`, lay]),
-  ['hunt', 'rat', 'hit', 'n', `${C3}rat/hit/north-r2`, L],
   /* batch a1: swing diagonals, six of the nine raw frames, the blow on index 3 (HERO_SWING). Misses: the dawnward's north-east (bursts); the berserker's ne, se, sw and the dawnward's se lose the weapon mid-swing (anim-audit [weapon]). */
   ...[['brute', 'ne', 2, [0, 2, 3, 5, 6, 8]], ['brute', 'nw', 2, [0, 1, 4, 5, 6, 8]], ['brute', 'se', 1, [0, 2, 3, 4, 6, 8]], ['brute', 'sw', 1, [0, 2, 3, 4, 7, 8]],
     ['berserker', 'nw', 2, [0, 2, 4, 5, 6, 8]],
@@ -64,4 +63,8 @@ export const R10C_PICKS = Object.freeze([
   /* batch a4 (three rolls): a2's misses re-rolled. Miss: the sorcerer's south-west a third time (the staff grows or bursts). */
   ...[['druid', 'se', 1], ['witch', 'nw', 1], ['witch', 'se', 1], ['witch', 'sw', 1]]
     .map(([o, f, k]) => ['farheroes', 'outfit_' + o, 'attack', f, `${A4}outfit_${o}/attack/${NAME[f]}-r${k}`, f === 'sw' ? [0, 3, 4, 5, 6, 8] : [0, 2, 4, 5, 6, 8]]),
+  /* batch a5 (lane/art-gen-1210c, seven rolls, sheet-a5-*.png): the last misses. Misses again: the berserker's sw and dawnward's se swing (every kept roll punches with the weapon hidden) */
+  ['vaultdead', 'bone_wall', 'hit', 'n', `${A5}bone_wall/hit/north-r3`, L],
+  ...[['farheroes', 'sorcerer', 'sw', 7], ['heroes', 'berserker', 'ne', 4]]
+    .map(([set, o, f, k]) => [set, 'outfit_' + o, 'attack', f, `${A5}outfit_${o}/attack/${NAME[f]}-r${k}`, [0, 2, 4, 5, 6, 8]]),
 ]);

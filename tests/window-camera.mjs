@@ -455,6 +455,13 @@ async function huntVoid(browser, base) {
       const v = await huntView(page, at, CELLAR);
       fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot));
       const past = [v.art[0] - v.canvas[0], v.art[1] - v.canvas[1], v.canvas[2] - v.art[2], v.canvas[3] - v.art[3]].map((d) => Math.max(0, Math.round(d)));
+      /* the camera stops on the map (Coordinator 2026-12-09, camera.js): on an axis the art spans the uncovered World (the canvas
+         less the camera's strips), that World is all art; only the panels may cover World past it.
+         (lane/sweep-reds-1211: framed()'s edge exemption let a hero-centred, unbounded camera through: the mutant ESCAPED) */
+      for (const i of [0, 1]) {
+        const lo = v.canvas[i] + v.inset[i ? 'top' : 'left'], hi = v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right'];
+        if (v.art[i + 2] - v.art[i] >= hi - lo && (lo < v.art[i] - 2 || hi > v.art[i + 2] + 2)) fails.push('WC-11 [' + tag + '] ' + spot + ': the art spans the uncovered World on ' + (i ? 'y' : 'x') + ' (' + [lo, hi].map(Math.round) + ') but it reaches past the art (' + [v.art[i], v.art[i + 2]].map(Math.round) + '): the camera left the map');
+      }
       if (at === CELLAR_EAST && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
       /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it
          (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */

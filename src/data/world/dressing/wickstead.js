@@ -20,4 +20,6 @@ export default Object.freeze([
   { id: 'wk_gnawed_sack', near: { id: 'wk_old_barn', r: 6 }, where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 4, seed: 23 },
   { id: 'wk_fallen_wasp_nest', near: { id: 'wk_old_barn', r: 5 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 24 },
   { id: 'wk_fallen_sign', where: 'edge', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 25 },
+  /* the leavings of who came before (lane/art-gen-1210b, p2) */
+  { ids: ['wk_spilled_pail', 'wk_dead_wasps', 'wk_dropped_scythe', 'wk_web_patch', 'wk_turnip_spill'], where: 'open', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 41 },
 ]);

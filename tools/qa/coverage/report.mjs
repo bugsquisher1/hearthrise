@@ -181,7 +181,9 @@ export function reportText(R) {
   L.push('# Coverage bot: ' + R.gameHours + ' in-game hours, ' + R.heroes.length + ' hero(es), build ' + R.commit);
   L.push('');
   L.push('Wall clock ' + R.wallSeconds + ' s of play (' + R.bootSeconds + ' s to open the world). ' + R.actions + ' actions.');
-  for (const s of R.stopped || []) L.push('STOPPED EARLY at ' + s.hour + ' in-game hours (a harness failure, not the game): ' + s.error + '. Everything below is what was played until then.');
+  /* a planned end (journal.mjs stopWhy: the wall budget, the run's one server day spent) is no failure; anything else is the harness's */
+  for (const s of R.stopped || []) L.push((s.kind === 'wall' || s.kind === 'day' ? 'ENDED EARLY at ' + s.hour + ' in-game hours (planned, not the game): '
+    : 'STOPPED EARLY at ' + s.hour + ' in-game hours (a harness failure, not the game): ') + s.error + '. Everything below is what was played until then.');
   for (const h of R.heroes) L.push('- ' + h.name + ' (' + h.way + (h.focus === 'crafter' ? ', crafter' : '') + '): Level ' + h.level + ', ' + h.gold + ' gold, ' + h.huntHours + ' h hunting.');
   L.push('');
   L.push('## 1. Coverage');

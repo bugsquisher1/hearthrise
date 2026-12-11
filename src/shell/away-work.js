@@ -63,7 +63,10 @@ function awayJobLineOf(cs, was, awayWords, id, last) {
     /* the job whose result the line still waits for (alerts.js reads it once) */
     askJob: still || result ? null : id,
     action: still ? 'work' : 'show', button: still ? t('away.work_change') : t('away.see_hero'),
-    facts: { name, gone: now - was.at, body: who + ' · ' + facts },
+    facts: { name, gone: now - was.at, body: who + ' · ' + facts,
+      /* the card's jobs table (away-party.js jobsOf, qa-mid-1211): the job, and what it made (the server's result) or its time left */
+      job: what, left: still ? Math.max(0, job.endsAt - now) : null, made: result && result.face ? made : null,
+      item: result && result.face ? itemNameFor(result.face, made) : '', xp: result && Number.isFinite(result.xp) ? result.xp : null },
     text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,
   };
 }

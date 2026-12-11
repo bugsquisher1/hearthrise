@@ -21,8 +21,8 @@ export const WORK_TEXT = Object.freeze({
   day_done: 'No town work left today · Resets 00:00 UTC',
   /* A BOUGHT BLOCK OF TOWN WORK (1071-work-blocks.sql, the `time_blocks` section's `work`): 2 h more today, dearer each time, 4 a day,
      sold only while today can still use it whole. And the "buy daily" rule beside it (and beside the hunting block in Services). */
-  block_quote: '+{hours} today for {price} · Blocks today: {n} of {max} · Price rises per block',
-  block_quote_short: '+{hours} today for {price} · Need {short} more · Blocks today: {n} of {max}',
+  block_quote: '+{hours} today for {price} · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max} · Price rises per block',
+  block_quote_short: '+{hours} today for {price} · Need {short} more · Blocks\u00a0today:\u00a0{n}\u00a0of\u00a0{max}',
   block_used: 'All {max} work blocks bought today · Resets 00:00 UTC',
   /* the server's day_ending: the work left today plus a block would run past midnight, and a block is today's (audit 2026-11-29 R-10: beside
      "10 h of 10 h" the old words read as a contradiction) */
@@ -74,16 +74,16 @@ export const WORK_TEXT = Object.freeze({
   /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
   job_batch: 'A batch is {per} {item}',
   /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
-  job_quote: 'Makes {count} {item} · Cost {fee} · {hours}',
-  job_quote_free: 'Makes {count} {item} · {hours}',
+  job_quote: 'Makes {count} {item} · Cost {fee} · Time {hours}',
+  job_quote_free: 'Makes {count} {item} · Time {hours}',
   /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing (QA pass 9: "Makes about 107 from 143
      tries" read as jargon; "about" says a try can miss) */
-  job_quote_about: 'Makes about {made} {item} · Cost {fee} · {hours}',
-  job_quote_about_free: 'Makes about {made} {item} · {hours}',
+  job_quote_about: 'Makes about {made} {item} · Cost {fee} · Time {hours}',
+  job_quote_about_free: 'Makes about {made} {item} · Time {hours}',
   /* a kit (a meal set 146 bites, a rune set 1,500 casts, each about one hero's hunted hour; lane/kit-sizes): the goods and the hunting
      they cover, {hunt} like "8 h" (QA pass 9) */
-  job_quote_kit: 'Makes about {made} {item} ({hunt} of hunting) · Cost {fee} · {hours}',
-  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · {hours}',
+  job_quote_kit: 'Makes about {made} {item} ({hunt} of hunting) · Cost {fee} · Time {hours}',
+  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · Time {hours}',
   /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
   jobs_more: '{n} more jobs to unlock',
   /* a job's line in the Jobs list (work-jobs.js pickWords): the running job's, and an open job that costs nothing */

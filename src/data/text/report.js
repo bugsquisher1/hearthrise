@@ -18,6 +18,11 @@ export const REPORT_TEXT = Object.freeze({
   low: 'Lowest health {pct}% ({monster})',
   low_spell: 'Lowest health {pct}% ({monster}, {blow})',
   low_none: 'No damage taken',
+  /* ...on a party's card the lowest health is the viewed hero's own, named (qa-late-1211 d: "Lowest health 44%" stood beside the party's
+     "Fell back 12+ times (last Wren at 28%)" with no scope word); {name} the hero */
+  low_who: "{name}'s lowest health {pct}% ({monster})",
+  low_spell_who: "{name}'s lowest health {pct}% ({monster}, {blow})",
+  low_none_who: '{name} took no damage',
   close: { one: '{n} close call under 25% health', other: '{n} close calls under 25% health' },
   /* never "No close calls" under a "Close" word (audit 2026-11-29 R-18): the word reads the lowest health, this line the 25% mark */
   close_none: 'Never under 25% health',
@@ -49,6 +54,13 @@ export const REPORT_TEXT = Object.freeze({
   fell_many_died: 'Fell back {count} times (last {name}, killed by {monster})',
   fell_many_more: 'Fell back {count}+ times (last {name} at {pct}%, {monster})',
   fell_many_more_died: 'Fell back {count}+ times (last {name}, killed by {monster})',
+  /* ...and on a party's card the falls are the party's, said so beside the hero's own lowest health (qa-late-1211 d) */
+  fell_none_party: 'Party never fell back',
+  fell_one_party: 'Party fell back once · {name} at {pct}% ({monster})',
+  fell_many_party: 'Party fell back {count} times (last {name} at {pct}%, {monster})',
+  fell_many_died_party: 'Party fell back {count} times (last {name}, killed by {monster})',
+  fell_many_more_party: 'Party fell back {count}+ times (last {name} at {pct}%, {monster})',
+  fell_many_more_died_party: 'Party fell back {count}+ times (last {name}, killed by {monster})',
   fell_hero: 'Hero',
   fell_monster: 'unknown',
   /* THE EARNED LINE (src/shell/hunt-report.js earnedLine): the server's gold an hour and store supplies an hour, beside the Hunts window's estimate */

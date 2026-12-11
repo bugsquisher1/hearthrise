@@ -103,6 +103,12 @@
 .hw-plancopy-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 /* The Services tab's stamina quote: the tab's 8 px rhythm under its stamina line, not a bare paragraph's 16 px (visual pass 2). */
 .hw-stam-quote { margin: 0 0 8px; font-size: var(--t-small); color: var(--ink); }
+/* "Blocks to buy daily" (time-rule-pane.js, Services and Work): each count a whole press, never a sliver beside its word (qa-phone-1211 b:
+   Off, 1 and 2 were 39, 25 and 27 px wide at 922x423, on a setting that buys a 2 h block every day); 40 px tall where a finger presses */
+.hw-time-rule .hh-seg { min-width: 40px; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .hw-time-rule .hh-seg { min-height: 40px; }
+}
 /* Its well and gold bar are the Forged Steel confirmation's (shell.css). */
 .hw-confirm, .hw-plancopy-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
 .hw-confirm.is-on, .hw-plancopy-confirm.is-on { display: block; }
@@ -111,6 +117,9 @@
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
 :is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
 /* Temper under Services (temper-pane.js): a row's lines wrap; why its press is off reads in the cost colour, where the salts are made under it. */
+/* Its head keeps the room every head of the tab has over it (qa-mid-1211 f: "Bless all" sat on TEMPER at 1440x900; the head is its host's first
+   child, so hunt.css .hs-sub:first-child took its 12 px) */
+.hw-services > .hw-temper-host { margin-top: 12px; }
 .hw-temper-row .hw-line-name small { white-space: normal; }
 .hw-temper-row .hw-temper-why { color: var(--red); }
 :is(.hw-temper-next, .hw-temper-cost, .hw-temper-why, .hw-temper-where):empty { display: none; }

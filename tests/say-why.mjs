@@ -502,9 +502,7 @@ export const REASONS = Object.freeze({
   'src/shell/widgets/settings-intent.js': [
     { cond: 'v === null', words: 'v === null', where: 'an option the server has not sent' },
   ],
-  'src/shell/widgets/alerts.js': [
-    { cond: '!a.session', words: 'refusalWords', where: 'a restart with no session' },
-  ],
+  /* (alerts.js has no row: a line's press is off only while it is out; a restart with no session opens its hunt's summary, qa-mid-1211 c) */
   'src/shell/widgets/action-bar.js': [
     { cond: '!s', words: '!s', where: 'the rename box before the settings load' },
   ],

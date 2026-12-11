@@ -1845,3 +1845,37 @@ The threat table lives on each monster unit in the instance (`PERSISTED.unit`, o
 **Found:** combat-fixes-1207's way round lets melee reach the pull cleanly (correct, it stays). A Level 30 hammer at Muster Barrows on Careful then read 0.56 of an at-Level hero's kills against FG-2's 0.55; the mage read 0.55.
 
 **Ruled:** an under-level hero on a far ground on Careful gets about half an at-Level hero's kills, never more, so FG-2 stays 0.55 and the dial moves. `POWER.underEntrySteps` 13 to 14, band now 10 to 14. Not the way round's slack: that would undo melee's reach at every Level, not only under the floor. Measured on this set (`tests/far-ground.mjs`): Level 30 hammer Careful 0.53, mage 0.49; every other row 0.41 or lower; FG-1 gold at most 0.55 against 0.8.
+
+## 29. Coppercap Warrens pays its band; the bot's 63k was the harness (2026-12-11, designer and reliability, lane/coppercap-tune)
+
+**How it plays:** at 32 your four walks into the Warrens in Glade iron. The first two hours pay a little under the Glade you left, then the steel drops, the four holds deeper and the Warrens pays more than the Glade did. Alone, the list keeps you on the Glade to 44 and reads "Alone from Level 45" for the Warrens.
+
+**The claim read** (the coverage bot, 220 in-game hours, runs 47630710616 and 47651478045): "the Warrens pays 63k Level XP/h, under the Glade's 90k and half its target, so heroes stay on the Glade to 42". Both numbers are lone heroes. The 63k is ONE lone hero's ONE hour at Level 32 (70 kills), where the lone road (22.9, 23.2) sends nobody. The 90k is the lone heroes' Glade, 16 to 42, which is that road.
+
+**The party, from its own samples** (hunted hours between two Levels over the hours table's): the Glade 16 to 32 **0.93**; the Warrens 32 to 38 **0.95** (the healer 0.88), so the Warrens paced the four faster than the Glade. Then 38 to 40 at **0.51**, in-game 174 to 212 h, where 94 of its Warrens hunts ended `server` and it restarted hunts three times as often. That is the harness. `world.wait` moves the hunt rows and never the server's day, so every store buy of the run lands on one day key. The given bar's healer buys 511 to 577 drinks a hunted hour (measured on the engine at the Glade and the Warrens), so the store's 43,201 a day falls due at 75 to 85 hunted hours of full drinking. This healer stood at 92 when the pace broke. Past the cap each settle is refused `too_many_buys` (`why: day`) and the sixth forfeits the seat: 22.8 replayed exactly that on another script. The bot kept no forfeit code then, so this is the mechanism and the timing, not a read code. In real time a hero cannot reach the cap.
+
+**MEASURED on the real engine** (`held-four.mjs`, Steady, Level held, 2 seeds x 2 h a cell; Level XP a head an hour over the hours table):
+
+| Company | Level | The Glade, outgrown (opens at 110) | The Warrens from its floor (25) | The Warrens from its own hold |
+|---|---|---|---|---|
+| Reference four (hammer, bow, mage, healer; MID, played bar) | 32 | 1.05 | 1.00 | 1.09 |
+| | 36 | 1.03 | 0.95 | 1.03 |
+| | 41 | 0.94 | 0.93 | 0.97 |
+| | 45 | | | 0.94 |
+| Starter four (shield, bow, mage, healer; given bar), arriving in iron | 32 | 0.71 | 0.55 | 0.64 |
+| | 36 | 0.77 | 0.70 | 0.76 |
+| | 40 | 0.73 | 0.65 | 0.72 |
+| The same four in steel (the Warrens' own drop) | 32 | 0.86 | 0.75 | |
+| | 36 | | 0.78 | 0.87 |
+| | 40 | 0.80 | 0.79 | 0.86 |
+| | 45 | | | 0.82 (holds the top, 150) |
+
+The starter four in its own tier on the neighbours: the Glade 0.81, 0.82, 0.79 at 20, 24, 28; Hask's Ford 0.84 at 46 from its floor and 0.91 at 50 from its hold. The Warrens' 0.75 to 0.87 sits between them.
+
+**Ruled: in band, no dial moves.** Every Coppercap number reads what its definition says. The reference four holds 79 to 83 at 32 to 41 (`refStep` 80) and kills 121 to 124 a head an hour (the default 120 it pays by). C7's 0.8 to 1.2 holds at 0.93 to 1.09. A Warrens dial set to beat the outgrown Glade's first two hours would pay a company in steel past 1.0 of the table from its hold and move C7, gold and the Ford's handover with it. No migration, no catalogue, no edge.
+
+**The residue, and whose it is.** A company arriving at 32 to 41 earns 2 to 22% less in its first two hours in the Warrens than on the Glade it has outgrown (the steepest step of 22.8's played career, back over it by the third hour). The cause is the Glade's top, not the Warrens. A four that holds the Glade's top is paid its 70-step gap less 2 steps a Level over 23 (`PAY.levelSteps`), so 1.44x a kill at 32 and 1.27x at 40, and the Glade fades only 35 Levels past its reference (F-1, 22.7). The road sends the four on regardless: the Warrens' first two hours are 0.78 to 0.99 of the Glade's, over `NEXT_BAND_PM` 0.75, and the bot's own party went at 32. The Glade's row is on lane/d-tower-dials (the Glade re-read). The dial is the Glade's `topStep` or `PAY.levelSteps`, read across every band.
+
+**The harness, fixed** (`tools/qa/coverage/journal.mjs` stopWhy, run.mjs; selftest C6). The party's CI job (run 47651478045) hit GitHub's 340-minute limit and left NO report: from in-game 173.4 h every 45-minute wait cost 595 s of wall, `settleUp`'s 400 fires spent on an open hunt it could not settle. The healthy run played the same 220 h in 6,811 s (24 to 41 s an in-game hour, rising with Level). A run now ends itself with its report: a stuck world (exit 2), a hunt forfeited on the store's day cap (the one server day spent, exit 0), or `--wall-min` (exit 0). A `server` end is quoted with its ledger code, so the report names what forfeited it. The workflow lives on `claude/project-thread-77n3p5`, not in smoke.yml, so CI-SHAPE does not read it. Its party job, sized from the measure: `timeout-minutes` 240 (the healthy 116 minutes of play and boot, doubled), `--wall-min 225`, and the 220 h again in place of its 120.
+
+**Not done here:** a bot that crosses the server's day. A day skip per step settles every 90 s of server time where a wait settles once a step, about ten times the settles. A day turn (the clock on a day, every waiting stamp with it) belongs to `tools/qa/local-world.mjs`.

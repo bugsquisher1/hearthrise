@@ -316,9 +316,10 @@ export function patchChest(pane, cs, tw, sc) {
   const k = keyPicked(sc, tw);
   patchFamilyPicks(pane.querySelector('.tc-famp'), tw, familyShown(sc, tw), sc.pending);
   patchKeys(pane.querySelector('.tc-keys'), tw, shownKeys(sc, tw), k, sc.pending);
-  const none = pane.querySelector('.tc-none');
-  prop(none, 'hidden', !!k);
-  text(none, k ? '' : t('tower.no_keys'));
+  /* "Keys: 0" only where no family row says the keys held (qa-mid-1211 d: "Keys: 0" over "Keys held 0 / 120", one count said twice) */
+  const none = pane.querySelector('.tc-none'), heldSaid = !!c && c.families.some((f) => f.held !== null);
+  prop(none, 'hidden', !!k || heldSaid);
+  text(none, k || heldSaid ? '' : t('tower.no_keys'));
   patchFamilies(pane.querySelector('.tc-fams'), c ? c.families : []);
   text(pane.querySelector('.tc-resets'), c && c.weekEnds !== null && c.families.length ? t('tower.week_resets', { when: localWhen(c.weekEnds, serverNow(cs), true) }) : '');
   /* A PRESS'S ANSWER stands in the keys' and the stokes' place (mock A, opened): the loot, the week, the keys of that kind left */

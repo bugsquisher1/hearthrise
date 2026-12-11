@@ -800,6 +800,8 @@ async function runTests(M) {
     eq(nb && [nb.kind, nb.title, nb.icon, nb.place], ['weapon', 'Next buy: Iron Warhammer (21,000 gp, Level 10)', 'iron_warhammer', { kind: 'shop', item: 'iron_warhammer' }],
       'a Level 7 club saves for the hammer it wears at 10, its own family');
     ok(/vs Practice Club$/.test(nb.words), 'it says what it beats: ' + nb.words);
+    /* power before comfort: a cheaper bag rung the purse also covers waits behind it */
+    eq(at({ bagGrow: { next: { gold: 3000, adds: 20 } } }).kind, 'weapon', 'the weapon before a 3,000 gp bag rung');
     /* short of it, the Shop's own goal line (no find: a drop is not bought) names it as the nearest, with how much more */
     const short = NB.shopGoals({ purse: 15000, equipment: club, skills: sk, level: 7, prefer: 'medium', chosen: null, shop, dummy: null, home: null, bag: [], bank: [], block: null })[0];
     eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
@@ -1482,7 +1484,7 @@ const MUTANTS = [
   /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates;
      the hero slot from the account section; a refill only after a hunt out of stamina */
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
-  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
+  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([weaponRows, roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null };", to: 'refill: huntBlockOf(cs) };' },
   { test: 'T9', file: NEXT, from: "opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "''," },

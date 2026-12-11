@@ -28,3 +28,22 @@ export function restsNow(ctx, card) {
   if (!s || s.id !== card.id) { OPEN_SINCE.set(cs, { id: card.id, since: now }); return false; }
   return now - s.since >= Math.max(COACH_HUNT_OPEN_MS, 2 * readMs(card));
 }
+
+/* IN TOWN A WINDOW OPENED OR CLOSED IS A CHANGE (the designer 2026-12-10, CONFLICTS 12-10 b; 12-targets 24.7 rule 2): no Level moves in town,
+   so one Got it kept the whole town walk quiet (Sell junk, Tamsin's wolves, Into the Thicket). The player's next window, opened or closed (Chat
+   aside: it stands beside the card), lets the tip a Got it kept quiet show. A hunt keeps the Level rule (launcher-coach.js quietKey): a hunt's
+   windows move all the time. The last window set seen, per window manager: display scratch. */
+const WINDOWS_SEEN = new WeakMap();
+/** The shell's window change (shell.js onWm). True when written. */
+export function noteCoachWindows(ctx) {
+  const wm = ctx && ctx.wm, cs = ctx && ctx.character;
+  if (!wm || typeof wm.openIds !== 'function') return false;
+  const beside = new Set((typeof wm.rows === 'function' ? wm.rows() : []).filter((r) => r.besideCoach === true).map((r) => r.id));
+  const now = wm.openIds().filter((id) => !beside.has(id)).sort().join(','), was = WINDOWS_SEEN.get(wm);
+  WINDOWS_SEEN.set(wm, now);
+  const r = cs && cs.record && cs.record.residue ? cs.record.residue.coach : null, h = cs ? huntOf(cs) : null;
+  if (was === undefined || was === now || !r || typeof r.quiet !== 'string' || typeof cs.setResidue !== 'function' || (h && h.huntId && !h.ended)) return false;
+  const left = Object.assign({}, r);
+  delete left.quiet; delete left.quietIn;
+  return cs.setResidue('coach', left);
+}

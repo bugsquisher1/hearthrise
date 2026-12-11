@@ -384,7 +384,9 @@ export const HUNT_TUTORIAL = Object.freeze([
      `recruits` section), this card points at it: All characters, then its one press. Done when the account holds a second hero. */
   /* WHILE HUNTING ALONE, FIRST (the designer's 2026-12-10 re-read: behind Depth, food, drink and the stance it never showed in 2 h 45 min of the
      Thicket, each Got it keeping the next card quiet to the next Level): the end card offers the recruits in town, and a hero who went on alone
-     walks the town cards to its ground; in the hunt this card leads the hunt's tips, one Got it hides it for the hunt. */
+     walks the town cards to its ground; in the hunt this card leads the hunt's tips (the designer kept it first, 2026-12-10: recruiting is the
+     first hour's biggest choice). One Got it is the ACCOUNT's read (orGotIt), so no hero of it is asked again, on any hunt; the end card and the
+     party panel's Recruit rows still offer the recruits (TO-14). */
   step('more_heroes', 'Your recruits are ready',
     t('coach.more_heroes', { count: RECRUITS.count }),
     /* A card that asks never walls: played 2026-11-01, a hero who wants one hero sat on this card in every hunt past 5 minutes, ahead of the Thicket's lessons. */

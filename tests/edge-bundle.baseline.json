@@ -1013,6 +1013,16 @@
         "bytes": 3767543,
         "on": "2026-12-11",
         "why": "lane/d-tower-chests: the 28 Tower weapons' fixed Traits (src/data/traits.js fixedOn, the server's hr_piece_fixed) and gear-steps.js fixedTraitsOf, plus the corrected Tower key and weapon comments in chests.js and tower-weapons.js (+3,053 B)"
+      },
+      {
+        "bytes": 3769486,
+        "on": "2026-12-11",
+        "why": "lane/ring-dance, re-measured on set/v0.3.8: one claim a tile (movement.js walkedTo and claimsOf; roles.js ring slot and queue tile, shooters.js shooter tile skip a tile another walker is bound for, and a monster's walk never binds the hero it comes for), so no two walkers trade one tile; +1,943 B with the rule's comment"
+      },
+      {
+        "bytes": 3770240,
+        "on": "2026-12-11",
+        "why": "set/v0.3.8 merge of lane/d-skill-dials onto lane/ring-dance: both raised hr-accrue on their own base; together +754 B over ring-dance's row = d-skill-dials' yard rate by skill (training.js TRAINING_RATE_PM, trainingXpPerHour, Defense 15%) on top of one claim a tile"
       }
     ]
   }

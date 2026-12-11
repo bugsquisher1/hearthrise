@@ -1,22 +1,24 @@
 #!/usr/bin/env node
-// tools/balance-sim/yard-table.mjs — TRAINING PAYS ONE FIXED RATE, ON THE REAL SETTLE (the gate before ship; src/data/training.js).
+// tools/balance-sim/yard-table.mjs — TRAINING PAYS EACH SKILL ITS FIXED RATE, ON THE REAL SETTLE (the gate before ship; src/data/training.js).
 //
 // TYLER'S RULING (2026-11-14, final): "Training should also be the same RATE for every skill/level, not comparative to hunting grounds.
 // The rate should be the same regardless of the characters skill or level", "i do not want it to cost stamina", "training with the
 // weapon should be 2:1". The designer's numbers (PRIORITY_BOARD "2026-11-14 Training: one fixed rate, training items at 200%"): 30,000
 // skill XP an hour, 60,000 with a training item, labelled 200%. This replaces the 0.40x-of-a-fitting-hunt gate the 11-13 spec had: the
-// rate no longer reads hunting at all, so the gate is that the rate IS the rate, everywhere.
+// rate no longer reads hunting at all, so the gate is that the rate IS the rate, everywhere. THE DEFENSE DIAL (the designer, lane/d-skill-dials
+// 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT" intended): Defense trains at 15% of it, 4,500 an hour and
+// 9,000 on its item (training.js TRAINING_RATE_PM; tests/combat-training.mjs CT-WORTH says why); every other skill the whole rate.
 //
 //   node tools/balance-sim/yard-table.mjs              the gate: every row, exit 1 if any reads off the rate
 //   node tools/balance-sim/yard-table.mjs --table      also print the hunting comparison (each skill's best fitting hunt an hour against
 //                                                      the two rates: where training crosses hunting; printed, never gated)
-//   node tools/balance-sim/yard-table.mjs --selftest   the gate bites: a planted rate of 31,000, a per-blow pay and an item's extra paid to
-//                                                      another skill each read red
+//   node tools/balance-sim/yard-table.mjs --selftest   the gate bites: a planted rate of 31,000, a per-blow pay, an item's extra paid to
+//                                                      another skill and Defense back at the whole rate each read red
 //
 // THE ROW: for each trained skill (Melee, Ranged, Magic, Defense), place (the yard, the house dummy) and point (Level 10 at skill 10, Level
 // 30 at 30, Level 56 at 56, Level 110 at 80: the hammer career's main skill, PRIORITY_BOARD), ONE settled hour on the real engine
-// (accrual.js accrueHunt, the measured kit, the server's xp carry: tests/hunt-core/fixtures/play-ground.mjs xpFrac) pays EXACTLY xpPerHour
-// to the trained skill, and EXACTLY the item's rate with an hour of item time; nothing to any other skill, no Level XP, no coin, no item;
+// (accrual.js accrueHunt, the measured kit, the server's xp carry: tests/hunt-core/fixtures/play-ground.mjs xpFrac) pays EXACTLY the skill's
+// rate to the trained skill, and EXACTLY the item's rate with an hour of item time; nothing to any other skill, no Level XP, no coin, no item;
 // and one long window pays what many short ones do (checked at the Level 30 point).
 //
 // Exit: 0 every row on the rate · 1 a row off it · 2 harness.
@@ -32,9 +34,11 @@ export const POINTS = Object.freeze([[10, 10], [30, 30], [56, 56], [110, 80]]);
 export const ROLES = Object.freeze({ melee: 'melee_dps', ranged: 'ranger', magic: 'mage', defense: 'tank' });
 const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
 /* THE RULING'S NUMBERS, held HERE and not read from the data: the gate checks that the data and the engine pay what Tyler ruled, so a
-   change to the rate changes this line in the same commit, on purpose (the designer's 30,000; Tyler's "2:1" with the item). */
+   change to the rate changes this line in the same commit, on purpose (the designer's 30,000; Tyler's "2:1" with the item; the designer's
+   Defense dial, 15%: 4,500 and 9,000). */
 export const RATE = 30000;
 export const ITEM_RATE = 60000;
+export const SKILL_RATES = Object.freeze({ melee: [RATE, ITEM_RATE], ranged: [RATE, ITEM_RATE], magic: [RATE, ITEM_RATE], defense: [4500, 9000] });
 
 /** The gate's rows on the tree at `root`: [{ skill, place, level, skillLevel, item, xp, want, other, levelXp, coin, items, cut }]. */
 export async function yardTable(root, o = {}) {
@@ -59,7 +63,7 @@ export async function yardTable(root, o = {}) {
           const xp = r.heroXp[memberKey(role, 0)] || {};
           /* one long window against the ten-minute cut: at the Level 30 point (the cut is the same arithmetic at every point) */
           const cut = (o.cut !== false && level === 30) ? (play(HOUR).heroXp[memberKey(role, 0)] || {})[skill] : xp[skill];
-          rows.push({ skill, place, level, skillLevel: sk, item, xp: xp[skill] || 0, want: item ? ITEM_RATE : RATE, playedMs: r.playedMs,
+          rows.push({ skill, place, level, skillLevel: sk, item, xp: xp[skill] || 0, want: SKILL_RATES[skill][item ? 1 : 0], playedMs: r.playedMs,
             other: Object.entries(xp).filter(([k, v]) => k !== skill && v > 0).map(([k, v]) => k + ' ' + v),
             levelXp: r.levelXp, coin: r.coin, items: Object.keys(r.items).length, cut });
         }
@@ -91,7 +95,7 @@ async function huntTable(root) {
   const open = Object.keys(G.HUNT_GROUNDS).filter((g) => H.HUNT_INDEX[g] && H.HUNT_INDEX[g].staged !== true);
   const top = Math.max(...open.map((g) => H.HUNT_INDEX[g].band[1]));
   console.log('\n  THE HUNTING COMPARISON (printed, never gated): a lone hero\'s best fitting hunt an hour, skill = Level');
-  console.log('  skill    Level   best hunt XP an hour            vs ' + T.trainingXpPerHour(false) + '   vs ' + T.trainingXpPerHour(true));
+  console.log('  skill    Level   best hunt XP an hour            vs the skill\'s rate, and its item\'s');
   for (const [level] of POINTS) {
     let fit = open.filter((g) => level >= H.HUNT_INDEX[g].band[0] && level <= H.HUNT_INDEX[g].band[1]);
     if (!fit.length) fit = open.filter((g) => H.HUNT_INDEX[g].band[1] === top);
@@ -104,7 +108,7 @@ async function huntTable(root) {
         if (h > best) { best = h; ground = g; }
       }
       const vs = (n) => (best >= n ? 'hunting ahead' : 'training ahead');
-      console.log('  ' + skill.padEnd(8) + String(level).padStart(5) + '   ' + (String(Math.round(best)) + ' ' + ground).padEnd(32) + vs(T.trainingXpPerHour(false)).padEnd(16) + vs(T.trainingXpPerHour(true)));
+      console.log('  ' + skill.padEnd(8) + String(level).padStart(5) + '   ' + (String(Math.round(best)) + ' ' + ground).padEnd(32) + vs(T.trainingXpPerHour(false, skill)).padEnd(16) + vs(T.trainingXpPerHour(true, skill)));
     }
   }
 }
@@ -115,6 +119,7 @@ async function selftest() {
   const cases = [
     ['the clean tree reads green', [], false],
     ['a planted rate of 31,000 reads red', [['src/data/training.js', '  xpPerHour: 30000,', '  xpPerHour: 31000,']], true],
+    ['Defense back at the whole rate reads red', [['src/data/training.js', 'defense: 150 });', 'defense: 1000 });']], true],
     ['a per-blow pay reads red', [['src/core/hunt-rewards.js', '  if (ctx.train) return trainingSwing(members, events, unitOf);\n', '']], true],
     ['an item\'s extra paid to another skill reads red', [['src/core/hunt/training.js', "  if (units > 0) call(m.fx, 'addFixedXp', train.skill, units / XP_FRAC_SCALE);",
       "  if (units > 0) call(m.fx, 'addFixedXp', hs.tally.boostMs > 0 && train.skill !== 'defense' ? 'defense' : train.skill, units / XP_FRAC_SCALE);"]], true],
@@ -138,8 +143,8 @@ async function main() {
   print(rows);
   if (process.argv.includes('--table')) await huntTable(ROOT);
   const o = off(rows);
-  console.log(o.length ? 'yard-table: ' + o.length + ' of ' + rows.length + ' rows OFF the fixed rate (src/data/training.js xpPerHour, TRAINING_GEAR.boostPermille)'
-    : 'yard-table: green, all ' + rows.length + ' rows pay exactly the fixed rate (and the item\'s), one skill, one window or many');
+  console.log(o.length ? 'yard-table: ' + o.length + ' of ' + rows.length + ' rows OFF the fixed rate (src/data/training.js xpPerHour, TRAINING_RATE_PM, TRAINING_GEAR.boostPermille)'
+    : 'yard-table: green, all ' + rows.length + ' rows pay exactly their skill\'s fixed rate (and the item\'s), one skill, one window or many');
   process.exit(o.length ? 1 : 0);
 }
 

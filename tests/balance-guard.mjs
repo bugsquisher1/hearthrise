@@ -99,8 +99,9 @@ function yardLevels(level) {
   const idle = Math.max(0, 24 - pl.huntHoursADay - pl.townHoursADay);
   const days = Math.max(0, paceHours(level) - paceHours(TRAINING.TRAINING_RULES.minLevel)) / pl.huntHoursADay;
   const trained = days * idle * TRAINING.TRAINING_RULES.xpPerHour;
+  /* each skill at its own yard rate (training.js trainingXpPerHour: Defense 15%, the designer's 2026-12-10 dial) */
   const line = SL.skillsAt(LINES_SNAP, 'alone', 'hammer', level);
-  const over = (k) => XP.skillLevelFromXp(k, XP.skillXpForLevel(k, line[k]) + trained) - line[k];
+  const over = (k) => XP.skillLevelFromXp(k, XP.skillXpForLevel(k, line[k]) + days * idle * TRAINING.trainingXpPerHour(false, k)) - line[k];
   return { main: over('melee'), defense: over('defense'), days, trained };
 }
 /* THE SCALE (lane/econ-followups: G1 and G7 re-aimed): every Danger scale ground at the Level its reference step was measured at

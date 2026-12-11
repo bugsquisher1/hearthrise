@@ -243,8 +243,9 @@ renderTraining.patch = function patchTraining(body, ctx) {
   patchSkills(root.querySelector('.tw-skills'), cs, tr, skill);
   const q = quoteFor(tr, skill);
   text(root.querySelector('.tw-fee'), !q ? '' : where === 'house' ? t('training.fee_house') : t('training.fee', { gold: whole(q.feeH) }));
-  /* the server's rate for this hero now: the item's (200%) while that skill's item time runs and its switch is on */
-  const boosted = !!(q && tr.rate && q.xpH === tr.rate.xpHItem && tr.rate.xpHItem !== tr.rate.xpH);
+  /* the server's rate for this hero now, each skill its own (Defense 15%): the item's (200%) while that skill's item time runs and its
+     switch is on, as the quote says (1201: never guessed from a number, since Defense's 200% is no other skill's rate) */
+  const boosted = !!(q && q.item);
   text(root.querySelector('.tw-xp'), q && q.xpH !== null ? t(boosted ? 'training.xp_item' : 'training.xp', { xp: whole(q.xpH), skill: skillWord(skill) }) : '');
   text(root.querySelector('.tw-to-level'), q && q.hoursToNext !== null && q.level !== null
     ? t('training.to_level', { hours: t('training.time_hours', { count: Math.max(1, q.hoursToNext) }), skill: skillWord(skill), level: q.level + 1 }) : '');

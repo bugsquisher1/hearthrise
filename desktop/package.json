@@ -6,6 +6,7 @@
   "description": "Hearthrise desktop shell (Steam).",
   "main": "main.cjs",
   "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
     "site": "node ../tools/build-site.mjs",
     "start": "npm run site && electron .",
     "smoke": "npm run site && node smoke.mjs",

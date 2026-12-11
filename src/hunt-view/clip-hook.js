@@ -22,6 +22,10 @@
 //   H5 A SKILL READS AS SPECIAL: a blow with an ability (not 'basic') or a cast plays its role's own frame
 //      order (src/data/hunt-motion.js SKILL_MOTION: a held wind-up, a held strike), its blow frame still
 //      on the event's instant; a basic blow plays the clip straight.
+//   H7 ONE FACING A CLIP (art director 2026-12-11): a one-shot reads its facing at the instant of the event
+//      that caused it (heldAt: a swing, a cast or a skill at its blow; a flinch where its blow landed) and
+//      keeps it to its last frame, so a foe walking across an octant line never turns it mid-clip. Its
+//      strike frame meets the foe where the blow lands. Walks, idles and the guard stance follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 
@@ -93,6 +97,12 @@ export function createClipHook(o) {
     swings.set(key, v);
     return v;
   }
+  /* sprite id -> how long its flinch runs (ms), 0 without one: read once from the book (H7) */
+  const flinches = new Map();
+  function flinchMs(id) {
+    if (!flinches.has(id)) { const c = clipOf(id, 'hit'); flinches.set(id, c ? spanOf(book, id, c, 'hit') : 0); }
+    return flinches.get(id);
+  }
   /* A swing's clip window [start, end) for sprite `id`: its wind-up ends on the blow. */
   function windowOf(id, x) {
     const s = swingOf(id, x.seq || null);
@@ -144,6 +154,15 @@ export function createClipHook(o) {
         if (w && now >= w.start && now < w.end && (!best || w.start < best.w.start)) best = { t: x.t, at: x.at, w };
       }
       return best;
+    },
+    /**
+     * H7: the client instant the one-shot unit `u` (drawn as sprite `id`) plays at `now` reads its facing at, or null when
+     * none plays (its walk or idle follows the foe). `act` is swingAt's answer as the scene keeps it (a walk may hold it back).
+     */
+    heldAt(u, id, now, act) {
+      if (act) return act.at;
+      const h = struck.get(u);
+      return h && now >= h.at && now < h.at + flinchMs(id) ? h.at : null;
     },
     /** The last unit `u` acted on (it keeps facing it between swings), or undefined. */
     last: (u) => faced.get(u),

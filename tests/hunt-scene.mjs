@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -47,6 +47,9 @@
 //   SC-18 NO LOOK BACK (Tyler 2026-11-14: "the character faces away from the mob before starting to fight it"): a hero that
 //         killed one monster and walked to the next stands facing the foe its next blow is queued at, and with none queued
 //         its walk heading, never the body it walked away from (standing still by its kill, it keeps facing it: SC-10)
+//   SC-35 ONE FACING A CLIP (scene.js S14, clip-hook.js H7; art director 2026-12-11): a swing at a rat walking across an octant line
+//         faces where its blow lands for the whole clip; a flinch keeps the facing it was struck in to its last frame, then the
+//         tank turns with its foe again; a swing struck from one tile keeps that facing as its striker walks on to the next
 //   SC-13 A SNAPSHOT AHEAD OF THE SCREEN NEVER CUTS A DEATH SHORT (scene.js S9): a monster the
 //         pose lists dead stands until its kill plays in the window behind it, then lies as its corpse
 //   SC-12 THE LEVEL-UP MOMENT: "Level N" rises over the viewed hero once when the
@@ -562,6 +565,45 @@ async function rules(M) {
     /* (S13: an engaged knight holds its shield up, its drawn guard clip (lane/combat-anim-art), where it once breathed its idle) */
     ok('SC-18', near.length === 1 && near[0] === 'guard:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
     ok('SC-18', far.length === 1 && far[0] === 'guard:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
+  }
+
+  { // SC-35 ONE FACING A CLIP (scene.js S14, clip-hook.js H7): a rat walking up from 14,10 to 14,9 crosses the tank's south-east /
+    // east octant line 183 ms into its 312 ms step. Every one-shot keeps the facing of its event's instant from its first frame to its last.
+    const fight = async (tank, rat, events, more = []) => {
+      const body = envelope(7, S0);
+      const end = (tr) => ({ x: tr[tr.length - 1][0], y: tr[tr.length - 1][1] });
+      body.hunt.pose.units = body.hunt.pose.units.map((x) => (x.u === 1 ? Object.assign({}, x, end(tank)) : x.u === 101 ? Object.assign({}, x, end(rat), { hp: 30 }) : x))
+        .concat(more.map(([u, x, y]) => ({ u, side: 'monster', kind: 'rat', x, y, hp: 30, hp_max: 30 })));
+      const steps = (u, tr) => tr.map(([x, y, atMs]) => ({ u, x, y, atMs }));
+      body.hunt_track = body.hunt_track.filter((st) => st.u !== 1 && st.u !== 101)
+        .concat(steps(1, tank), steps(101, rat), more.map(([u, x, y]) => ({ u, x, y, atMs: S0 - 1000 })));
+      body.hunt_events = events;
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      return viewer(M, cs);
+    };
+    /* the tank's facings in the frames of [from, to) (server ms, every 10 ms) it is drawn in one of `anims` (any, when null) */
+    const facings = (v, from, to, anims) => {
+      const seen = new Set();
+      for (let s = from; s < to; s += 10) { const h = unitOf(v.at(at(s)), 1); if (h && (!anims || anims.includes(h.anim))) seen.add(h.dir + '/' + h.diag); }
+      return Array.from(seen);
+    };
+    const blow = (id, atMs, u, t) => ({ id, type: 'dmg', atMs, u, t, amount: 4, ability: 'basic', element: null });
+    const walkUp = (r) => [[14, 10, S0 - 2000], [14, 9, r]];
+    /* a swing: the blow lands 283 ms into the rat's step (it has crossed to east): the 600 ms clip faces where the blow lands, all of it */
+    const B = S0 + 1000;
+    const swung = facings(await fight([[13, 9, S0 - 1000]], walkUp(B - 283), [blow('a:1', B, 1, 101)]), B - 300, B + 300, ['attack']);
+    ok('SC-35', swung.length === 1 && swung[0] === 'e/null', 'a swing at the rat walking from south-east to east of the tank must face where its blow lands (east) for the whole clip, drew ' + JSON.stringify(swung));
+    /* a flinch: a rat west of the tank strikes it 100 ms into the walker's step while its next blow waits on the walker */
+    const R = S0 + 1000;
+    const v = await fight([[13, 9, S0 - 1000]], walkUp(R), [blow('b:1', R + 100, 106, 1), blow('b:2', R + 2000, 1, 101)], [[106, 12, 9]]);
+    const flinch = facings(v, R + 100, R + 500, ['hit']), after = facings(v, R + 600, R + 1000, null);
+    ok('SC-35', flinch.length === 1 && flinch[0] === 's/se', 'the tank\'s flinch must keep the facing it was struck in (south-east) to its last frame, drew ' + JSON.stringify(flinch));
+    ok('SC-35', after.length === 1 && after[0] === 'e/null', 'once the flinch ends the tank turns with the rat it fights (east), drew ' + JSON.stringify(after));
+    /* its own step: the tank strikes the rat on 14,8 from its step onto 13,9 and walks on to 14,9 inside the clip */
+    const T = S0 + 1000;
+    const walked = facings(await fight([[11, 9, T - 624], [12, 9, T - 312], [13, 9, T], [14, 9, T + 312]], [[14, 8, S0 - 1000]], [blow('c:1', T + 200, 1, 101)]), T - 100, T + 500, ['attack']);
+    ok('SC-35', walked.length === 1 && walked[0] === 'n/ne', 'a swing struck from 13,9 must keep facing the rat north-east of it as the tank walks on to 14,9, drew ' + JSON.stringify(walked));
   }
 
   { // SC-30 (lane/combat-actions, Tyler 12-07): a heal sized to the heal, and the archer looses with the bow raised
@@ -1122,7 +1164,12 @@ const MUTANTS = [
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
-  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;', 'ox = p.x, oy = p.y;'],
+  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
+  ['a one-shot turns with a foe that walks (SC-35)', 'src/hunt-view/scene.js', 'look = held === null ? now : held;', 'look = now;'],
+  ['a swing turns with its own next step (SC-35)', 'src/hunt-view/scene.js', 'const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);', 'const stood = p.moving ? p : null;'],
+  ['a swing faces where its foe stood at its wind-up, not where its blow lands (SC-35)', 'src/hunt-view/clip-hook.js', 'if (act) return act.at;', 'if (act) return act.w.start;'],
+  ['a flinch turns with a foe that walks (SC-35)', 'src/hunt-view/clip-hook.js', 'return h && now >= h.at && now < h.at + flinchMs(id) ? h.at : null;', 'return null;'],
+  ['a flinch holds its facing past its last frame (SC-35)', 'src/hunt-view/clip-hook.js', 'now < h.at + flinchMs(id) ? h.at : null;', 'true ? h.at : null;'],
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
   ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
   ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],

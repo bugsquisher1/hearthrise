@@ -2,6 +2,10 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-11 · lane/tower-weapon-keep (upgrade-pick weighs fixed Traits)
+1. *A protection gate must price both sides with one function.* The worn piece was priced in steps but the bag and plain worn items were not, so the gate leaked both ways. One `itemStepsPm` for any plain id (bare = 0) and `pieceStepsPm` adding its base's fixed Traits closed it.
+2. *A Trait at equal numbers is invisible to Pareto dominance.* The Palisade Sword ties the Iron Sword on every number; only a steps-aware `beats` (more steps at the same numbers) puts it on and keeps id order from picking the plain twin.
+
 ## 2026-12-04 · lane/signin-weight (the set's sign-in stage +39 KB after qa15-social)
 1. *Not the bundler: one import.* social-watch.js (a sign-in module, imported by boot.js) took `t` from render/player-text.js, which is every text table (41 files). esbuild only ever puts on the sign-in stage what the entry's static graph reaches. Attribute per source module with the metafile's bytesInOutput (a spy on esbuild.build) on a `--deliver minify` build, base and tip side by side.
 2. *Three guards were red and nobody ran them.* MP-1/5/6 and SITE-10 all said so; the lane ran build-site with `--deliver plain` (no esbuild) and guards-for never listed module-preload, which reads every client module by its imports, never by name. guards-for now lists it (and names build-site --check) for any client edit.

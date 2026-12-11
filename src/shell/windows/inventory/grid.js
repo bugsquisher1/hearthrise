@@ -31,6 +31,7 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { primaryOf, confirmWords, huntLoot, eatBlock } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
+import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
@@ -125,7 +126,7 @@ function patchPocket(li, r, st) {
   attr(li, 'aria-selected', String(st.sc.sel.has(r.id)));
   text(li.querySelector('.hw-barkey'), bi >= 0 ? barKeyLabel(bi) : '');
   const need = patchNeed(li, st.cs, r.id);
-  attr(li, 'aria-label', itemName(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '')
+  attr(li, 'aria-label', nameWithTraits(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '')
     + (locked ? ', locked' : '') + (fresh ? ', new' : '') + need);
   if (fresh) st.sc.shownNew.add(r.id);
 }
@@ -179,9 +180,12 @@ export function patchTools(root, st, ctx) {
     attr(pick, 'data-item', cur || '');
     pick.querySelector('.hw-pick-ico').innerHTML = cur ? itemIconHtml(ctx.glyphs, cur) : '';
   }
+  /* its name (one line, cut short when long), then a named piece's Trait and rank leading the line under it, as a Trait piece's fit row
+     says them (a Tower weapon: piece-words.js traitWords) */
   text(pick.querySelector('b'), cur ? itemName(cur) : '');
+  const traitLead = cur ? traitWords(cur) : '';
   /* The count every action here spends is the server's. */
-  text(pick.querySelector('small'), cur ? withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
+  text(pick.querySelector('small'), cur ? (traitLead ? traitLead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
   const prim = primaryOf(st, cur);
   const pb = pick.querySelector('[data-hs-act="primary"]');
   text(pb, prim ? prim[1] : '');

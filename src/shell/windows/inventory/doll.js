@@ -37,7 +37,7 @@ import { showTip } from '../item-tip.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
-import { pieceName, traitWords, traitRules, foundWords, standingWord } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 /* the Imbue block and the Carry over panel load when a line can show them (slot-doors.js) */
 import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine } from './slot-doors.js';
@@ -165,7 +165,9 @@ export function patchDoll(root, st, ctx) {
     const busy = (!!sc.wearing && sc.wearing.slots.includes(s)) || coming !== undefined;
     cls(b, 'is-wearing', busy);
     attr(b, 'aria-busy', busy ? 'true' : null);
-    attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) + ', ' + standingWord(piece) : id ? itemName(id) : 'empty')
+    /* a piece or a named piece (a Tower weapon: item-standing.js) says its step after its name */
+    const step = piece ? standingWord(piece) : id ? standingWord(id) : '';
+    attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) : id ? itemName(id) : 'empty') + (step ? ', ' + step : '')
       + (coming ? '. ' + t('bag.hunt_going_on', { item: itemName(coming) }) : ''));
     attr(b, 'title', coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : SLOT_LABEL.get(s));
   }
@@ -186,8 +188,10 @@ export function patchSlotLine(root, st, ctx) {
     attr(wr, 'data-item', worn || ''); attr(wr, 'data-piece', wornPiece ? wornPiece.id : null);
     wr.querySelector('.hw-ico').innerHTML = worn ? itemIconHtml(ctx.glyphs, wornPiece || worn) : '';
   }
-  /* a worn piece reads as itself: its name and its Traits (Unequip frees it to the account's pieces, never a plain copy: 1072) */
-  text(wr.querySelector('.hw-worn-name'), wornPiece ? pieceName(wornPiece) + (traitWords(wornPiece) ? ' · ' + traitWords(wornPiece) : '') : worn ? itemName(worn) : '');
+  /* a worn piece reads as itself: its name and its Traits (Unequip frees it to the account's pieces, never a plain copy: 1072); a worn
+     plain item that always carries a Trait (a Tower weapon) names it the same way */
+  const wornIs = wornPiece || worn;
+  text(wr.querySelector('.hw-worn-name'), wornIs ? nameWithTraits(wornIs) : '');
   /* The Training Yard turns every gear press here off (gear-gate.js: the server refuses it), and the line says why (training-words.js
      busyWords, post-140 audit C7). IN A HUNT (Tyler 2026-12-06) each press stands by the hunt's rules (gear-gate.js huntWearWhy: armor
      freely, the weapon only for one of its type, nothing off alone): an off one says its rule; a Rare goes on in town. Else the line
@@ -207,7 +211,7 @@ export function patchSlotLine(root, st, ctx) {
   rows(line.querySelector('.hw-fits'), fits, {
     key: (f) => f.id,
     build: (f) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(f.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, f.id) + '</span>'
-      + '<span class="hw-fit-name"><b>' + esc(itemName(f.id)) + '</b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
+      + '<span class="hw-fit-name"><b>' + esc(nameWithTraits(f.id)) + '</b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="wear" data-item="' + esc(f.id) + '">' + t('controls.equip') + '</button></li>'),
     patch: (li, f) => {
       const dl = li.querySelector('.hw-fit-delta');

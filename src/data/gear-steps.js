@@ -50,6 +50,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { POWER_LEDGER } from './power-ledger.js';
+import { TRAITS as TRAIT_ROWS } from './traits.js';
 
 export const GEAR_STEPS = Object.freeze({
   tierSteps: 20,
@@ -135,3 +136,14 @@ export const maxRankAt = (entryLevel) => {
 /* THE TRAITS live in src/data/traits.js (lane/traits-20: the 40 Tyler picked). Re-exported here so a scale ground row reads its pool
    from the gear table it already imports (danger.js DANGER_GROUNDS traits). */
 export { TRAITS, traitPool } from './traits.js';
+
+/* A PLAIN ITEM'S OWN TRAITS (a named piece's, traits.js fixedOn: the Barrow-King's Mantle and the Tower weapons), item -> [{ id, rank }] in
+   the Traits' order. The server plays them on whoever wears the item (tools/gen-trait-pieces.mjs hr_piece_fixed, hr_worn_traits_of); the
+   screens name them on the item (src/shell/piece-words.js). */
+const FIXED = new Map();
+for (const [id, t] of Object.entries(TRAIT_ROWS).sort(([, a], [, b]) => a.n - b.n)) {
+  for (const [item, rank] of Object.entries(t.fixedOn || {})) FIXED.set(item, Object.freeze([...(FIXED.get(item) || []), Object.freeze({ id, rank })]));
+}
+const NO_TRAITS = Object.freeze([]);
+/** The Traits plain item `itemId` always carries, [{ id, rank }] ([] for none: a plain piece rolls its Traits, never carries one). */
+export const fixedTraitsOf = (itemId) => (typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS);

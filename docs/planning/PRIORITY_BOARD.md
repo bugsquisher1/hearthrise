@@ -33,6 +33,87 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
+### 2026-12-10 Three dials ruled: Defense trains at 15%, the Great Hearth kept, the recruits card and the town quiet (game-designer, lane/d-skill-dials, on set/v0.3.7 ebb9c4a17)
+
+| Item | Ruling | Built |
+|---|---|---|
+| Defense training too strong (board line "Defense training is still too strong") | FIX: Defense trains at 15% of the yard rate | `src/data/training.js` TRAINING_RATE_PM, engine `src/core/hunt/training.js`, server 1200 + 1201 STAGED (renumbered past the Tower's 1198) |
+| The Great Hearth nobody levels (board line "The Great Hearth is the one skill nobody levels") | KEEP: it is the company flame now, not a skill | nothing (already live) |
+| Recruits card first among the hunt's tips (CONFLICTS 2026-12-10 a) | KEEP | TO-14 pins it asked once |
+| In town a Got it quiets the rest of the stay (CONFLICTS 2026-12-10 b) | CHANGE: the next window opened or closed releases it | `src/shell/coach-rest.js` noteCoachWindows, TO-13 |
+
+**1. Defense training.** How it plays: a night in the yard on Defense pays 4,500 Defense XP an hour (9,000 on its item), and the weapon skills keep 30,000. The yard's panel shows each skill's own rate. Why: Defense acts only through the monster's chance to land, so one Defense level moves a blow about three times as far as a weapon level, and a hero's Defense sits near half its Level, so its levels come cheap. Tyler's NO LEVEL IN COMBAT (11-18) leaves the training side as the place to fix it.
+
+Re-measured on this set. The board's 39% for 12 hours and 2,800 gold is stale: +10 Defense (11 to 21) at Level 24 cuts landed blows 14% and takes 23 yard hours and 46,400 gold. On the real engine at Level 24 (Mosslight Glade, a tank four, 4 seeds of 3 h), 24 yard hours on the tank's Defense (13 to 21, 49,200 gold) gave the four +5.1% XP an hour, and the same hours on Melee (15 to 22) +0.2%. At Level 60 (Muster Barrows) every variant read within 1.4% (noise).
+
+The dial. A night's price is its hours and its gold, and Defense's fee follows its own lower level (a Defense night costs about 60% of a weapon night). So the band is the two together: Defense's worth over the weapon skill's, a yard hour and a gold piece, their geometric mean, the reference hero, 12 hours, the engine's own formulas (`tests/combat-training.mjs` CT-WORTH, 0.5 to 2.0 from Level 24 to 200).
+
+| Level | Full rate: an hour / a gold piece | 15%: an hour / a gold piece | 15%: together |
+|---|---|---|---|
+| 24 | 5.3 / 7.3 | 1.08 / 1.75 | 1.37 |
+| 40 | 7.2 / 12.2 | 1.22 / 2.21 | 1.64 |
+| 60 | 6.5 / 11.2 | 1.00 / 1.76 | 1.33 |
+| 100 | 4.7 / 8.0 | 0.71 / 1.19 | 0.92 |
+| 150 | 3.5 / 5.7 | 0.52 / 0.85 | 0.66 |
+| 200 | 3.0 / 4.8 | 0.44 / 0.72 | 0.56 |
+
+A fifth (6,000) read 0.75 to 2.2 together (out at Level 40), so 15% it is. Levels 10 and 15 still read 2.6 to 2.8 together because Defense's first levels are cheap, and the yard opens at 10. Bands: only yard pay moves. No combat formula, monster row, skill line or Level read changes, so the death and party bands are untouched. G11 (a report line, every idle hour in the yard) now reads each skill at its own rate.
+
+Server: 1200 (generated) gives hr_training_grounds an xp_per_hour column, and 1201 makes the window's time bound, the quotes and the section read the ground's rate. Each yard quote now says if it is the item's rate, and the item time is read once per skill. 1200 is the first catalogue after 1155, so it also stops writing the four retired hr_hunt_limits rows. The two flame_regen rows had come back, and the restore census caught it. It now pins 45 limit rows (was 47). Pre-EA Security list: the yard's XP bound per skill (it only tightens). The edge deploys first, before 1201 applies. The new engine pays Defense 4,500 an hour, under the old bound's 30,000, so nothing is refused in between (the other way round, Defense yard settles would be refused value_over until the deploy).
+
+Tests: `tests/combat-training.mjs` (CT-ROW, CT-PAY, CT-BOOST and the new CT-WORTH, 23/23 mutants; CT-WORTH alone goes red at 400 and at 60 permille), `tools/balance-sim/yard-table.mjs` (64 rows, a Defense-at-full-rate selftest case), `tests/training-window.mjs` (9,000 Defense XP/h at 200% reads its item flag, red on the old guess).
+
+**2. The Great Hearth: KEEP.** The complaint is about the old Inner Flame skill and its regen, which retired (1155, APPLIED 12-06). The Great Hearth now hosts the company flame: Remains burned there raise Rare luck for every hero of the account (1160, APPLIED 12-06). Purpose test. The problem it solves: Rares feel random. The decision it adds: what to burn and when. It plugs into Remains (every hunt) and the Rare and Trait rolls. Production since 12-06, read-only: 3 companies, 2 fed, top Flame Level 3, 46 hunts with 19 carrying luck (21 permille on average, 49 at most), 1,038 Remains burned in hunts, 2 burns by hand, 0 named fuels. Nothing merges or is cut. Follow-up (21 F4, owed): about 2% luck barely shows, so the Flame Level pace and how a hunt shows its luck get the next flame pass.
+
+**3a. The recruits card leads the hunt's tips: KEEP.** Recruiting is the first hour's biggest choice. The lane read it as asked once a hunt, but its Got it is the account's read (`orGotIt`), so a hero who stays alone is asked once. The end card and the party panel's Recruit rows still offer the recruits (TO-14).
+
+**3b. The town quiet: CHANGE.** How it plays: in town, Got it on a card keeps the next tip quiet until the player opens or closes a window (Chat aside), so the town walk goes card by card at the player's pace. In a hunt the rule stays a new Level. Walk-through on real data (a hero home from the Cellar's end at Level 5, `src/data/hunt-tutorial.js`):
+
+| Step | Holds / can reach from the steps before | Doable |
+|---|---|---|
+| 1. Sell junk (`sell_loot`), Got it | home from the Cellar, its loot in the bag, the Shop open | yes, Tamsin's next task stays quiet |
+| 2. Open the Bag | the icon bar | yes, Tamsin's next task (`tamsins_task`) shows on the tally |
+| 3. Tamsin's next task, Got it | the tally | yes, Into the Thicket stays quiet |
+| 4. Close the Bag | the open window | yes, Into the Thicket (`into_the_thicket`) shows on Hunts |
+| 5. Into the Thicket: Enter | Hunts, the Thicket open from Level 5 | yes |
+
+Under the old rule nothing after step 1 showed for the rest of the stay. Amended: `docs/design/redesign/12-targets.md` 24.7 rule 2.
+### 2026-12-10 Tower chest weapons carry their type's Trait (game-designer, lane/d-tower-chests, on set/v0.3.7 1cea4e9b86): MEASURED, BUILT, `1198` STAGED (drop-table class, on the pre-EA Security list)
+
+**How it plays.** Every weapon the Hearth Chest finds carries the Trait that suits its type, and a better key gives a higher rank: Bronze I, Silver II, Gold and Platinum III. The key's tip names it before the open (Sword Trait: Worrier III), the loot line and the card name it after, and the combat log names it on every blow it lifts. At Gold and Platinum it is the only rank III File Breaker, Worrier or Snuffed in the game, and on the Emberforged and Dawnsteel tiers the Tower's are the only weapons with a Trait at all.
+
+**The real gap.** The 11-16 "+0.1% to 3.1%" was a lone hero on the old chain, where a +skill raises max hit. On the redesign's grounds the step pipeline sets every amount and a +skill only aims (`src/core/hunt/amount.js`, `combat.js` accuracy), and a key's tier is the one the grounds drop at its Level, so a Tower weapon was its twin. Measured with the Lab (`tools/balance-sim` pool, the real engine, MID kits, Steady from each ground's held start, paired dice, 6 seeds x 2 h, three fours), a seat's damage an hour against the same seat with the twin, se 0.2 to 0.6 a cell:
+
+| Key, ground, Level | Bare Tower weapon (the +skill alone) | With its Trait |
+|---|---|---|
+| Bronze, Mosslight Glade, 23 | -0.5% to +0.5% | 0.0% to +1.0% (rank I) |
+| Silver, Muster Barrows, 60 | -0.5% to +0.5% | hammer +1.3%, mage +1.4%, tank +1.4%, axes +1.0% to 2.0%, sword +0.6%, bow, crossbow and healer -0.7% to +0.6% |
+| Gold, Krell's Hold, 97 | -0.6% to +0.5% | hammer +1.8%, mage +1.9%, tank +1.3%, axes +1.7%, sword +0.8%, bow, crossbow and healer -0.4% to +0.3% |
+| Platinum, Ox Road, 120 | -0.4% to +0.6% | hammer +1.3%, mage +1.6%, tank +2.4%, axes +1.3% to 2.4%, sword +0.3%, bow, crossbow and healer -0.8% to +0.6% |
+
+One weapon tier on the same seat (Krell's Hold, the MID rune weapon swapped for its ember twin) is +0.9% to 1.8%. Party Level XP an hour moves with the damage, +0.1% to +4.1% over the twin in the twelve cells, mostly inside noise at this length (se 0.3 to 3.8). The clearest is the Platinum tank four, +3.4% (se 0.6). At Platinum the twin is what the Ox Road drops: dawn hatchets and warhammer about every 1.4 hunted hours, the wand 1.6, the staff 2.0, the bow and crossbow about 17.5, the sword 82.
+
+**The dial: one fixed Trait a Tower weapon** (`src/data/traits.js` fixedOn, the server's `hr_piece_fixed`), at the rank its key's first landing rolls (`maxRankAt(towerLevelAt(from))`, the rule every ground follows). Each type gets the Trait its own play switches on, by hold share (the share of its blows the Trait's condition held on, three grounds, three fours):
+
+| Type | Trait | Holds on |
+|---|---|---|
+| Hatchets | Worrier (vs bleeding) | 70% to 77%, their own Rend and Gash bleed |
+| Sword | Worrier | a tank's 37% to 51% beside an axe user, a lone sword's 12% to 23% |
+| Warhammer, Wand | File Breaker (area, 3+ hit) | hammer 33% to 46%, mage 36% to 48% |
+| Crossbow | File Breaker | 27% to 31% |
+| Bow | Soft Scale (vs weak) | 12% to 26%, the ranger's own Trait |
+| Staff | Snuffed (party, vs chilled) | 7% to 11% of every seat's blows, with a chiller in the party |
+
+**Bands.** Rank III is 10 power steps when it holds against a weapon tier's 4 (5.6 two-handed), so at these holds a Gold or Platinum weapon is worth about a tier to the types it suits, the doctrine's "a rank 3 Trait outweighs its slot's next base". The gear slice's cap (20 steps a channel, `src/core/power-ledger.js`) holds it like any Trait. Item Level, wear-ahead, the +skill, the odds and the Cinders do not move, and no other band moved, so no other dial was set. A whole kit a tier up still wins. Carry-over refuses a fixed-Trait base (`1144`), so the Trait never leaves its weapon. No new faucet: the NPC price is the twin's, and the opens and held caps stand.
+
+**The chase** (the real chest rows, own type, one metal, no stoke): median 8 / 15 / 25 / 42 keys, 1.3 / 2.5 / 4.2 / 7.0 weeks at 6 opens a week, 90% by 23 / 42 / 72 / 119 keys. Every Tower weapon trades, so the market shortens it.
+
+**Rejected.** A higher item Level or tier (the same weapon, bigger, and it breaks wear-ahead). Two Traits (a Very Rare's, the next patch, and GSF-8 refuses it). A bigger +skill (it only aims). Better odds (weeks is right for the only source).
+
+**Flags.** The bow and crossbow gain nothing measurable in these fours (-0.8% to +0.6%): their Traits hold, but the blows they hold on are light. When the Trait pool grows, give them a Trait their own blows switch on. Worrier wants a bleeding target and Snuffed a chilled one, so the sword and staff gain most beside an axe user or a mage. A healer's staff has no heal Trait to carry, and Ram's Head is on no Tower weapon. Not measured: Tyler's 11-18 "both are good" for a boss's weapon against a Tower one. The Hall Fire Wand (Lord Krell's Signature, a kill burst on a rune wand) now meets the Gold wand (ember, File Breaker III), so the next Signature read checks each is best somewhere. The Lab never wears a plain item's fixed Trait (DISCOVERIES, Systems). The bag frames a Tower weapon as plain (HANDOFFS, Art).
+
+**Built** (`28-named-pieces.md` section 7 holds the 28 rows and the walk-through): traits.js fixedOn, gear-steps.js fixedTraitsOf (screens read it through source-names.js itemTraits), the item card, the paper doll, the chest's loot line and the key's tip (tower.js own_trait). `1198-tower-weapon-traits-catalogue.generated.sql` STAGED: 28 `hr_piece_fixed` rows, `gen-trait-pieces --check`, census re-pinned. Pinned: tower-weapons-play `trait` (every row's Trait and rank, and a worn Trait lifts a blow, 5 mutants), item-standing IS-2, piece-client PC-9, tower-window TW-4, gear-stats GSF-8.
+
 ### 2026-12-10 Post-batch re-read, sign-in to Level 10 (game-designer, lane/d-reread-1211, on set/v0.3.7 fe4dc4f70): PLAYED on the local world twice (a fresh club hero, Cellar to Level 5, Go on alone, Thicket to Level 10 in 3 h; the second walk pressed Got it on every card), two text rows BUILT, the rest handed off
 
 **What the walk showed.** Sign-in to Level 5 reads well: the hero lands hunting, Fights on its own, Talent point, Rats done, then the outgrown end card with Recruit your party as its gold press. Past it, the solo path is silent. Go on alone goes from the end card straight to Hunts and Enter, so the hero never stands in town, and every town card (Tamsin's wolves, Cook your catch, Sell junk, Decide once, Bless) is passed by. From Level 5 to 10 (2 h 45 min) the second walk met two cards (Depth, Food running low) and never Your recruits are ready, while the party panel showed three recruits waiting the whole time.
@@ -177,7 +258,7 @@ The four-xp fail is not these grounds. The live Krell's Hold reads 0.62-0.66 on 
 | 1 | A Morrow Hills region kit (road, dry stone wall, moor grass, the inn, ore wagons, the broken bridge, Harry's cart, Holly's brazier), then the two maps drawn on it, rooms as the 11-14 design lists them | Art director with the designer. Sample first: the Troll Picker and one run of inn wall at x2 beside Krell's Hold |
 | 2 | 10 bodies with clips and 10 heads (the pack's art list, `node tools/pack.mjs art <g> --write`) | Art director |
 | 3 | The full grade on the real maps (6 seeds x 4 h). The farm layout is only a first read | Designer |
-| 4 | The Tower's top key stays worth chasing once the Ox Road drops Dawnsteel weapons hourly (coherence C6: the 130 key, or Tyler's 11-18 "Tower weapons should be pretty major upgrades") | Tower lane |
+| 4 | ANSWERED 2026-12-10 (lane/d-tower-chests, `1198` STAGED): the Platinum weapon is the Ox Road's Dawnsteel plus its type's Trait at rank III, and no ground drops a weapon Trait on that tier. The board's "2026-12-10 Tower chest weapons" decision has the measure | Tower lane |
 | 5 | Faction screen fixes from QA's play (`agent-aab9077aed963d567/.scratch/factions-findings.md` 2-9): a confirm on Join and Swap, the swap line that says the opposite of the server, the First Flame in gold by default, add-ons that show, the labels, and where standing comes from on hunt cards and the summary | Client lane, the designer for the words, art director for #5 |
 | 6 | `node tools/pack.mjs ship` for each (one additive file each, dated 2027-06-01 or later), the switch on, both grounds played in `tools/qa/local-world.mjs` | Systems, Coordinator applies |
 
@@ -247,7 +328,7 @@ Typical low: the median, over a band's floors, of the lowest seat's low HP on th
 - **A lone Mage on Dangerous levels as fast as a Deadly four and never dies.** Level 50 in 65 h, 70 in 104 h, 0 deaths, gold about even to 50. The hammer, bow and tank die every few minutes in the same hunts. The +10% monsters in flight fix most of it (70 in 130 h, 43 deaths, 2M gold).
 - **Risk has no middle for a party.** 1 death in the last 478 hunted hero-hours. In the sim a hunt kills every few minutes or never, and at +10% a Deadly four still dies 0 times.
 - **A party has one right answer.** Every recorded party hunt since 11-07 is Deadly (over 300 hero-hours, 0 deaths) at about 3x the pace table.
-- **Defense training is still too strong.** +10 Defense at Level 24 cuts damage taken 39% for 12 yard hours and 2,800 gold. +10 Melee adds 7% XP. Ruled "definitely NOT" intended on 11-18, still open.
+- **Defense training is still too strong.** +10 Defense at Level 24 cuts damage taken 39% for 12 yard hours and 2,800 gold. +10 Melee adds 7% XP. Ruled "definitely NOT" intended on 11-18, still open. **Ruled 2026-12-10: Defense trains at 15% of the yard rate (Decisions).**
 - **Dying is nearly free to insure.** Three Blessings cost 2,250 gold at Level 70 and take 75% off a death worth 10 hours alone.
 - **The casters pay for the party.** At the Pyre Field the Healer's store bill is 17k gold an hour against 14k coin, the bow's is 2k.
 - **The late game thins out.** No jewelry past Level 30, two Trophy drops in the whole game, one 3-minute Tower run. Scaled hunts and the Catacombs are switched off (the first audit read that as zero use).
@@ -386,7 +467,7 @@ Typical low: the median, over a band's floors, of the lowest seat's low HP on th
 - **Makes sense.** A gathering hour is worth 1k-4k gold and no stamina, a third or less of a hunted hour in the same band, so it fills the hours a hero can't hunt and never replaces hunting. Players use what they make: the shop's buys from players are dropped gear (the top 30 sold items are armor and weapons), not bars or fish.
 - **Crafting is the profit on the harder tiers** (section 5): about 6k gold an hour a hero of own runes and arrows on the busiest four.
 - **Jewelry: 21 Banded Signets made by one account, 0 Hallmark fees paid by anyone, ever.** No row past Level 30 (first audit). The itemization lanes own it.
-- **The Great Hearth is the one skill nobody levels.** 16 hours since 10-29 across five accounts. The Level 72-74 four has Inner Flame 3, 4, 4 and 14. It gives regen, and a party with a Healer doesn't want regen. It needs a reason or it merges into something that has one. Designer's next re-read.
+- **The Great Hearth is the one skill nobody levels.** 16 hours since 10-29 across five accounts. The Level 72-74 four has Inner Flame 3, 4, 4 and 14. It gives regen, and a party with a Healer doesn't want regen. It needs a reason or it merges into something that has one. Designer's next re-read. **Ruled 2026-12-10: KEEP, it hosts the company flame now (Decisions).**
 
 **8. Loot.**
 - **Gear pace is as ruled.** 10-39 pieces an hour for a lone hero at a floor on Normal, most grounds 16-26 (the ruling: about one an hour a slot a weight). Sold loot is 16-38% of coin in the record. It all goes to the shop in one Dispatch press.
@@ -397,7 +478,7 @@ Typical low: the median, over a band's floors, of the lowest seat's low HP on th
 **9. The Tower, the Catacombs, scaled hunts.**
 | System | State on the server | Real use | Read |
 |---|---|---|---|
-| The Burning Tower | on for everyone since 11-17 18:08 UTC | 1 climb, 11 floors, 3 minutes, 1 key, 0 chests opened | About half of hunting's XP, no gold, costs stamina (ASSUMED from the 11-15 table, not re-run). Its pull is the chest, and a chest weapon is +0.1% to 3.1% over its twin (ASSUMED, 11-16 table). Tyler ruled 11-18 they "should be pretty major upgrades". Until that lands the Tower has no reason, so judge its use after |
+| The Burning Tower | on for everyone since 11-17 18:08 UTC | 1 climb, 11 floors, 3 minutes, 1 key, 0 chests opened | About half of hunting's XP, no gold, costs stamina (ASSUMED from the 11-15 table, not re-run). Its pull is the chest. MEASURED 2026-12-10 (lane/d-tower-chests): a chest weapon was its twin, -0.6% to +0.6% of its wearer's damage, because a +skill only aims on a scale ground. Tyler ruled 11-18 they "should be pretty major upgrades": each now carries its type's Trait, about one weapon tier at Gold and Platinum for the hammer, mage, tank and axes, and the only rank III File Breaker, Worrier and Snuffed in the game (`1198` STAGED). Judge its use after that ships |
 | The Unmarked Catacombs | switched off | none | The Tower's shape again with armor in the chest. Each key family has its own 6 opens a week, so it adds a second weekly errand and no choice between them. Keep it off until the Tower shows weekly use |
 | Scaled hunts | switched off since 11-08 | none | The first audit's "no scaled hunt in 14 days" was the switch, not players. It waits for linings (11-18: old grounds stay useful through scaled hunts) |
 
@@ -416,9 +497,9 @@ Typical low: the median, over a band's floors, of the lowest seat's low HP on th
 | Tempering | Keep | 0.23M since 11-07, 1.75M ever, two accounts |
 | The House and the bench tax | Keep | 35% of gold out |
 | Gathering, benches, farming | Keep | 1,995 and 538 hours. Farming not judged in depth |
-| Training Yard | Fix through Defense | Fix 4 |
+| Training Yard | Fixed 2026-12-10 | Defense trains at 15% (Decisions) |
 | Skills against Level | Keep | Section 4 |
-| The Great Hearth | Needs a reason | 16 hours of use |
+| The Great Hearth | Keep (2026-12-10) | It hosts the company flame's Rare luck (Decisions) |
 | Town Works, Round, titles | Keep | One low-income account spent 23% of its lifetime gold there |
 | The Weighhouse | Not judged | 3 sales, 7 accounts |
 | Hero slots | Keep as ruled | A new account is alone to about Level 30-35 |

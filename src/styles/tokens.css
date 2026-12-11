@@ -259,7 +259,15 @@ body[data-theme="hearthlight"] {
 
      --t-h3 keeps its +1 over its tier because it is set in Alegreya Sans SC:
      genuine small caps have no ascenders and a cap-height near the x-height
-     of the regular face, so 15.5px SC reads roughly like 13.5px regular. */
+     of the regular face, so 15.5px SC reads roughly like 13.5px regular.
+
+     HELD (visual program #5, type; tests/type-tokens.mjs): every font-size in
+     src/styles/ is one of these eight steps (a `font` shorthand's too), never a
+     px, rem, em or calc of its own; nothing sits under --t-micro; a <small>
+     is --t-micro, not the browser's `smaller` (12.1 px), and a control takes
+     its window's size, not the browser's 13.3 px (app.css). The World's own
+     words are not on this scale: they are pixel type on the art grid
+     (src/data/world/world-type.js), sized by the World's zoom. */
   --t-micro: calc(14.5px * var(--ui-scale, 1)); /* unit labels, counts — THE FLOOR */
   --t-small: calc(16px   * var(--ui-scale, 1)); /* supporting text */
   --t-body:  calc(17px   * var(--ui-scale, 1)); /* default */
@@ -267,7 +275,7 @@ body[data-theme="hearthlight"] {
   --t-h3:    calc(16.5px * var(--ui-scale, 1)); /* small-caps section label (+1 for the SC face) */
   --t-h2:    calc(22.5px * var(--ui-scale, 1)); /* panel title */
   --t-h1:    calc(31px   * var(--ui-scale, 1)); /* screen title */
-  --t-num:   calc(27px   * var(--ui-scale, 1)); /* hero value */
+  --t-num:   calc(27px   * var(--ui-scale, 1)); /* hero value; a place's name on its page */
 
   /* ── 2. SHAPE ──────────────────────────────────────────────────────────
    * Near-square. Stone and iron have arrises, not 16px fillets. A 3px radius

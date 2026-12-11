@@ -12,8 +12,19 @@
 // peers            the browser's copy of a party member (member.js frozenOf / frozenSide) carries the +skill, so its spells grow there too,
 //                  while its frozen `lv` stays the BASE level (a rune's version and an ability's unlock read only that).
 // defense          a +Defense piece raises the to-hit defence a monster swings against (the snapshot's `def`), and nothing else does.
+// trait            THE TOWER'S TRAIT (the designer, lane/d-tower-chests 2026-12-10; src/data/traits.js fixedOn, docs/design/redesign/
+//                  28-named-pieces.md section 7): every key's weapon carries ONE Trait, its family's (the same at every key), at the rank
+//                  its key's first landing rolls (gear-steps.js maxRankAt of the floor's Level). On the real settle the Silver four,
+//                  handed those Traits as the server projects them (hr_piece_fixed through hr_worn_traits_of), first parts from the same
+//                  four with none on a blow one of them held on, and it lands harder. The gap over the twin is the Trait: with it gone
+//                  the weapon is its twin plus a +skill that, on a scale ground, only aims (the board's 2026-12-10 measurement).
+// lab-trait        THE LAB COUNTS IT (lane/tower-trait-reads 2026-12-11): the Balance Lab's runner (tools/balance-sim/cell.mjs, and its
+//                  browser twin lab-core.mjs, through tools/balance-sim/worn-traits.mjs) hands a hero in a Tower weapon that weapon's
+//                  Trait as the server projects it: the rows' own list, a weapon piece's Traits not worn beside it (its slot holds the
+//                  named piece) while another slot's are and a plain weapon keeps its own. The Gold key's axes alone on a Steady hunt at
+//                  their wear Level: the Trait holds on the hero's blows (the engine's `tr`), so the Lab measures the weapon WITH it.
 //
-// mutant-anchors: src/core/combat.js src/core/combat-sim.js src/core/member.js src/core/hunt/abilities.js src/data/chests.js
+// mutant-anchors: src/core/combat.js src/core/combat-sim.js src/core/member.js src/core/hunt/abilities.js src/data/chests.js src/data/traits.js src/data/gear-steps.js src/core/hunt/trait-rules.js tools/balance-sim/cell.mjs tools/balance-sim/worn-traits.mjs
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -42,6 +53,10 @@ function play(P, X, roles, o) {
   const r = P.run(WARRENS, L, roles, { spanMs: o.spanMs || HOUR / 4, secret: o.secret || '-4611686018427387904', windowMs: o.windowMs || 600000,
     equipment: (role) => Object.assign(P.kitFor(L, role), { weapon: o.weapon(role) }),
     ...(o.lv ? { start: (role) => ({ skills: Object.fromEntries(SKILLS.map((k) => [k, X.XP.skillXpForLevel(k, o.lv(role, k))])) }) } : {}),
+    /* the Traits each hero wears, as the server projects them (the fixture's opts.traits), and the hunt's stance (a Trait is a step of the
+       Danger scale's pipeline, amount.js stepsOn: it plays only on a hunt with one) */
+    ...(o.traits ? { traits: (role) => o.traits(role) } : {}),
+    ...(o.options ? { options: o.options } : {}),
     onWindow: (out) => {
       for (const p of out.members) if (p.hunt && p.hunt.unit_id) ids.add(p.hunt.unit_id);
       for (const e of out.events || []) events.push(e);
@@ -145,7 +160,82 @@ const cases = {
     if (b.acc !== a.acc || b.maxHit !== a.maxHit) return 'a +Defense piece moved the blow';
     return null;
   },
+  'trait': (P, X) => {
+    const { CH, GS, TW } = X;
+    const famTrait = {};
+    let n = 0;
+    for (const k of CH.CHEST_KEYS) {
+      const rank = GS.maxRankAt(TW.towerLevelAt(k.from));
+      if (!(rank >= 1)) return k.id + '\'s first landing, floor ' + k.from + ', rolls no Trait rank';
+      for (const [fam, id] of Object.entries(k.weapons)) {
+        const fx = GS.fixedTraitsOf(id);
+        if (fx.length !== 1) return id + ' carries ' + fx.length + ' Traits, not one';
+        const [{ id: tid, rank: r }] = fx;
+        if (!GS.TRAITS[tid] || GS.TRAITS[tid].slot !== 'weapon') return id + '\'s ' + tid + ' is no weapon Trait';
+        if ((famTrait[fam] ||= tid) !== tid) return id + ' carries ' + tid + ', the other ' + fam + ' weapons ' + famTrait[fam];
+        if (r !== rank) return id + ' carries ' + tid + ' at rank ' + r + ', its key\'s first landing rolls rank ' + rank;
+        n++;
+      }
+    }
+    if (n !== 28) return n + ' tower weapons carry a Trait, not 28';
+    /* the settle: the same four, the same dice, with and without the Traits; the events agree (a Trait's own mark `tr` aside) until a blow
+       a worn Trait held on, which lands harder */
+    const roles = ['tank', 'ranger', 'healer', 'mage'];
+    const fixed = (role) => GS.fixedTraitsOf(TOWER[role]);
+    const worn = new Set(roles.flatMap((r) => fixed(r).map((t) => t.id)));
+    /* Steady, from the held start (the Lab's own: the ground's reference step less the start margin) */
+    const stance = () => ({ risk: 'steady', danger: Math.max(0, X.DG.DANGER_GROUNDS[WARRENS].refStep - X.DG.DANGER.startMargin) });
+    const a = play(P, X, roles, { weapon: (r) => TOWER[r], traits: fixed, options: stance });
+    const b = play(P, X, roles, { weapon: (r) => TOWER[r], options: stance });
+    const bare = (e) => { const { tr, ...rest } = e || {}; void tr; return JSON.stringify(rest); };
+    const i = a.events.findIndex((e, j) => bare(e) !== bare(b.events[j]));
+    if (i < 0) return 'the Silver four\'s Traits never moved a blow on the Warrens';
+    const ea = a.events[i], eb = b.events[i] || {};
+    const held = typeof ea.tr === 'string' && ea.tr ? ea.tr.split(',') : [];
+    if (ea.type !== 'dmg' || !held.some((t) => worn.has(t)) || !(ea.amount > eb.amount)) return 'the four first parted on ' + JSON.stringify([ea, eb]);
+    return null;
+  },
+  'lab-trait': async (P, X) => {
+    const { CH, GS, GT, DG, ITEMS } = X;
+    const imp = (p) => import(pathToFileURL(join(X.root, p)).href);
+    const { seatTraitsOf } = await imp('tools/balance-sim/worn-traits.mjs');
+    const gold = CH.CHEST_KEYS.find((k) => k.id === 'gold'), axe = gold && gold.weapons.hatchets;
+    if (!axe || !ITEMS[axe]) return 'fixture: no Gold key axes in src/data/chests.js';
+    const fixed = GS.fixedTraitsOf(axe);
+    if (fixed.length !== 1) return 'the Gold key\'s axes ' + axe + ' carry ' + fixed.length + ' Traits, not one';
+    const tid = fixed[0].id, said = (x) => JSON.stringify((x || []).map((t) => t.id + ' ' + t.rank));
+    /* the projection: the rows' own list; a weapon piece's Trait is not worn beside the named weapon, a ring piece's is; a plain weapon keeps its own */
+    const other = (slot) => Object.keys(GS.TRAITS).find((id) => GS.TRAITS[id].slot === slot && GS.TRAITS[id].key !== GS.TRAITS[tid].key);
+    const wp = { id: other('weapon'), rank: 2 }, rp = { id: other('ring'), rank: 2 };
+    if (!wp.id || !rp.id) return 'fixture: no weapon or ring Trait to hand beside the axes';
+    const twin = GT.WEAPON_FAMILIES.find((f) => f.key === 'hatchets').ids[gold.weaponTier - 1];
+    const alone = seatTraitsOf({ weapon: axe }, null, GS);
+    if (said(alone) !== said(fixed)) return 'the Lab hands the Gold axes ' + said(alone) + ', the server projects ' + said(fixed);
+    const beside = seatTraitsOf({ weapon: axe, ring1: 'r', ring2: 'r' }, [wp, rp], GS);
+    if (said(beside) !== said([...fixed, rp])) return 'beside the Gold axes the Lab wears ' + said(beside) + ', not ' + said([...fixed, rp]) + ' (a weapon piece\'s Trait is never worn with a named weapon)';
+    const own = seatTraitsOf({ weapon: twin }, [wp], GS);
+    if (said(own) !== said([wp])) return 'the plain ' + twin + ' wears ' + said(own) + ', not its piece\'s ' + said([wp]);
+    /* the Lab's own run: the axes alone on a Steady hunt at their wear Level (a Trait plays on a hunt with a stance, amount.js stepsOn) */
+    const { loadCellRunner } = await imp('tools/balance-sim/cell.mjs');
+    const R = await loadCellRunner(X.root);
+    const g = 'pyre_field', row = DG.DANGER_GROUNDS[g];
+    if (!row) return 'fixture: no Danger row for ' + g;
+    let held = 0, marked = 0;
+    const cell = { id: 'tw:lab-trait', ground: g, party: ['axes'], level: ITEMS[axe].reqLv, hours: 0.25, seeds: 1, gear: { also: { weapon: axe } },
+      options: { risk: 'steady', danger: Math.max(0, row.refStep - DG.DANGER.startMargin) },
+      tap: (e) => { if (typeof e.tr === 'string' && e.tr) { marked++; if (e.tr.split(',').includes(tid)) held++; } } };
+    const res = R.runCell(cell);
+    if (res.heroes[0].kit.weapon !== axe) return 'fixture: the Lab hero wore ' + res.heroes[0].kit.weapon + ', not ' + axe;
+    if (!(held > 0)) return 'the Lab\'s hero in the Gold axes never played ' + tid + ' (' + marked + ' events held a Trait): the Lab measured the weapon without its Trait';
+    /* a Lab kit of Trait pieces beside it (cell.traitsBySeat, the Rare kits): the same list reaches the engine, and the summary says so */
+    const kitted = R.runCell({ ...cell, id: 'tw:lab-trait-kit', hours: 0.05, traitsBySeat: [[wp]], tap: undefined });
+    const worn = kitted.heroes[0].traits && kitted.heroes[0].traits.worn;
+    if (said(worn) !== said(fixed)) return 'a Rare kit beside the Gold axes wore ' + said(worn) + ', not ' + said(fixed);
+    return null;
+  },
 };
+/* the Lab's runner and the trees it reads, planted for a mutant of its own (tools/balance-sim/cell.mjs reads the engine from the root it is handed) */
+const LAB_TREES = ['tools/balance-sim', 'tools/lib', 'tests/_is-main.mjs'];
 
 const mutants = [
   { name: 'a worn +skill never reaches a blow', case: 'as-skill-levels', edits: [['src/core/combat.js',
@@ -161,28 +251,43 @@ const mutants = [
     'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);', 'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k) + ((m.skillPlus || {})[k] || 0);']] },
   { name: 'a +Defense piece never reaches the to-hit roll', case: 'defense', edits: [['src/core/member.js',
     "(Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)", '(Number(levelsOf(state.skills).defense) || 1) + (Number(c.eq.guardB) || 0)']] },
+  /* THE TOWER'S TRAIT drifting back: a weapon that lost its Trait, a rank that slipped, a family split, the projection that reads none */
+  { name: 'a Tower weapon is its twin again (no Trait)', case: 'trait', edits: [['src/data/traits.js', 'lamplighters_wand: 1, chandlers_wand: 2, ', 'lamplighters_wand: 1, ']] },
+  { name: 'a Gold weapon\'s Trait slips a rank', case: 'trait', edits: [['src/data/traits.js', 'sextons_wand: 3', 'sextons_wand: 2']] },
+  { name: 'a family carries two Traits', case: 'trait', edits: [['src/data/traits.js', 'vigil_bow: 3, steeplejacks_bow: 3', 'vigil_bow: 3'],
+    ['src/data/traits.js', 'westwood_hatchets: 1,', 'westwood_hatchets: 1, steeplejacks_bow: 3,']] },
+  { name: 'the server\'s projection drops a named piece\'s Trait', case: 'trait', edits: [['src/data/gear-steps.js',
+    "(typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS)", 'NO_TRAITS']] },
+  { name: 'the settle never plays a worn Trait', case: 'trait', edits: [['src/core/hunt/trait-rules.js',
+    '  if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length)) u.traitRules = r;', '  if (false) u.traitRules = r;']] },
+  /* THE LAB COUNTING IT drifting back: the runner handing the piece kits alone (the Tower weapon measured bare), a weapon piece worn beside it */
+  { name: 'the Lab hands a hero its pieces\' Traits only', case: 'lab-trait', also: LAB_TREES, edits: [['tools/balance-sim/cell.mjs',
+    '        if (worn.some(Boolean)) opts.traits = (role, i) => worn[i];', '        if (Array.isArray(cell.traitsBySeat)) opts.traits = (role, i) => cell.traitsBySeat[i] || null;']] },
+  { name: 'the Lab wears a weapon piece\'s Traits beside a named weapon', case: 'lab-trait', also: LAB_TREES, edits: [['tools/balance-sim/worn-traits.mjs',
+    'room[slot] = equips.filter((e) => !named.has(e)).length * perPiece;', 'room[slot] = equips.length * perPiece;']] },
 ];
 
 const R = makeReport('hunt-core/tower-weapons-play');
 const load = async (root) => {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
-  return { P: await loadPlay(root), X: { C: await imp('src/core/combat.js'), MB: await imp('src/core/member.js'), XP: await imp('src/core/xp.js'),
+  return { P: await loadPlay(root), X: { root, C: await imp('src/core/combat.js'), MB: await imp('src/core/member.js'), XP: await imp('src/core/xp.js'),
     CH: await imp('src/data/chests.js'), GT: await imp('src/data/gear-tiers.js'), G: await imp('src/data/hunt-grounds.js'),
+    GS: await imp('src/data/gear-steps.js'), TW: await imp('src/data/tower.js'), DG: await imp('src/data/danger.js'),
     ITEMS: (await imp('src/data/items.js')).ITEMS, MONSTERS: (await imp('src/data/monsters.js')).MONSTERS } };
 };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const home = await load(ROOT);
 for (const [cn, fn] of Object.entries(cases).filter(([k]) => !ONLY || ONLY.includes(k))) {
   let why = null;
-  try { why = fn(home.P, home.X); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+  try { why = await fn(home.P, home.X); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 for (const mu of PICKED) {
-  const p = plant(mu.edits, [...PLAY_TREES, 'tests/hunt-core/fixtures']);
+  const p = plant(mu.edits, [...PLAY_TREES, 'tests/hunt-core/fixtures', ...(mu.also || [])]);
   try {
     let why = null;
-    try { const m = await load(p.root); why = cases[mu.case](m.P, m.X); } catch (e) { why = 'threw ' + e.message; }
+    try { const m = await load(p.root); why = await cases[mu.case](m.P, m.X); } catch (e) { why = 'threw ' + e.message; }
     R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
     if (why && process.argv.includes('--verbose')) console.log('  caught: ' + mu.name + ' -> ' + why);
   } finally { p.done(); }

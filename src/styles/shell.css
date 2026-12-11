@@ -84,7 +84,7 @@
   border: var(--art-3) solid transparent; border-image: url('../../assets/ui/steel-frame-thin.png') 3 / var(--art-3) stretch; image-rendering: pixelated; }
 .hs-widget.is-tally.is-quiet { display: none; }
 .hs-widget.is-boss-bar.is-quiet { display: none; }
-.hs-boss { display: flex; flex-direction: column; gap: 4px; width: min(420px, 100%); padding: 4px 8px; background: var(--hud-fill); color: var(--ink); font-size: 13px; }
+.hs-boss { display: flex; flex-direction: column; gap: 4px; width: min(420px, 100%); padding: 4px 8px; background: var(--hud-fill); color: var(--ink); font-size: var(--t-micro); }
 .hs-boss-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .hs-boss-name { color: var(--gold-2); }
 .hs-boss-state { color: var(--ink-2); }

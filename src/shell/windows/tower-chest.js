@@ -28,7 +28,7 @@
 import { keyRow, stokeRow, familyRow } from '../../session/tower-sections.js';
 import { openChest, saveStokes } from '../../session/tower-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { CHESTS, CINDERS, TOWER_KEY_FAMILY } from '../../data/chests.js';
+import { CHESTS, CINDERS, TOWER_KEY_FAMILY, CHEST_KEYS } from '../../data/chests.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../../data/signatures.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
 import { TOWER_ART, SCALE } from '../../data/tower-art.js';
@@ -39,6 +39,7 @@ import { busyWords } from '../training-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { itemName, itemIconHtml, revealInWindow } from '../widgets/bits.js';
+import { traitWords } from '../piece-words.js';
 import { withNeed } from '../gear-gate.js';
 import { ppmWords, familyWord, keyFamilyWord, timesWords, lootList } from '../tower-words.js';
 import { metalWord } from '../tower-stage.js';
@@ -52,6 +53,14 @@ export function signatureShown(id) {
   const s = typeof id === 'string' && Object.hasOwn(SIGNATURES, id) ? SIGNATURES[id] : null;
   const d = s && Object.hasOwn(SIGNATURE_DROPS, id) ? SIGNATURE_DROPS[id] : null;
   return s && d && typeof d.base === 'string' ? { id, name: s.name, base: d.base } : null;
+}
+
+/** "Sword Trait: <its name and rank>": the Trait this weapon key's weapon of the hero's equipped type always carries (its card's own line,
+    traits.js fixedOn through piece-words.js traitWords; the server plays the same row, hr_piece_fixed), '' for none or no such row. */
+export function ownTrait(k, family) {
+  const row = k && k.gear !== 'armor' && typeof family === 'string' ? CHEST_KEYS.find((r) => r.id === k.key) : null;
+  const words = row && Object.hasOwn(row.weapons, family) ? traitWords(row.weapons[family]) : '';
+  return words ? t('tower.own_trait', { family: familyWord(family), trait: words }) : '';
 }
 
 /** THE KEY FAMILY SHOWN (2027-05-08-catacombs.sql: the chest lists every family whose switch is on): with one family, null (every key
@@ -275,7 +284,8 @@ export function lootHtml(r, k, cs, glyphs) {
   return finds.map((o) => well(o.bundle, itemName(o.bundle), t('tower.super_rare'), true)).join('')
     + sigs.map((x) => well(x.base, x.name, t('item.rarity_signature'), true, { base: x.base, rarity: 'signature', signature: x.id, traits: [] })).join('')
     + weapons.map((o) => well(o.weapon, itemName(o.weapon),
-      [o.family ? familyWord(o.family) : '', k && k.skillPlus !== null ? t('tower.plus', { plus: k.skillPlus }) : ''].filter(Boolean).join(' '), true)).join('')
+      [[o.family ? familyWord(o.family) : '', k && k.skillPlus !== null ? t('tower.plus', { plus: k.skillPlus }) : ''].filter(Boolean).join(' '),
+        traitWords(o.weapon)].filter(Boolean).join(' · '), true)).join('')
     + armor.map((o) => well(o.armor, itemName(o.armor), armorWords(o.slot, o.weight), true)).join('')
     + Object.entries(rest).filter(([, q]) => Number.isSafeInteger(q) && q > 0).map(([id, q]) => well(id, itemName(id), t('tower.count', { count: whole(q) }), false)).join('');
 }
@@ -334,6 +344,7 @@ export function patchChest(pane, cs, tw, sc) {
       : c.ownFamily && c.ownPm !== null ? t('tower.own', { family: familyWord(c.ownFamily), pct: ppmWords(c.ownPm * 1000) }) : '',
       Object.keys(k.inside).length ? t('tower.inside', { list: lootList(k.inside).join(', ') }) : '',
       k.skillPlus !== null ? t('tower.skill_plus', { plus: k.skillPlus }) : '',
+      ownTrait(k, c.ownFamily),
       /* the super-rare outfits this key can find, each at the server's chance */
       ...k.outfits.map((o) => t('tower.outfit_chance', { name: itemName(o.item), pct: ppmWords(o.pm * 1000) })),
       /* the Signatures this key's lock finds, each at the server's chance (none while the switch is off) */

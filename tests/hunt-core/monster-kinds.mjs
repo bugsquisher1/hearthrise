@@ -7,6 +7,7 @@
 //   shooter-aims-farthest    a pulled shooter aims at the hero farthest from it inside its pack's area (ties: lower id; none there: the
 //                            puller), a melee packmate at the puller; its target falls, it turns on the next farthest
 //   shooter-stands-and-shoots  the one engine (world-step): it walks into range, stops, takes no slot, and every blow is from range in sight
+//   shooter-takes-no-claimed-tile  a shooter walking into range never picks the tile another unit walks to (movement.js ONE CLAIM A TILE)
 //   challenge-turns-shooter  a tank's Challenge turns it on the tank; it shoots him from where it stands
 //   melee-walks-to-shooter   a Melee hero it shoots still walks to its mark (it is not held); a tank with only a shooter on him walks out
 //   mend-rows                a mend row's bounds (no r, len or element), never marked, never priced as a blow (biggestBlowOn)
@@ -172,6 +173,25 @@ const cases = {
     if (cheb([s.x, s.y], [17, 6]) <= 1) return 'the shooter walked in beside its target to ' + s.x + ',' + s.y;
     if (!out.track.some((st) => st.u === 10)) return 'the shooter never walked into range (it started out of it)';
     return Math.max(Math.abs(m.x - 11), Math.abs(m.y - 3)) <= 1 ? null : 'the melee packmate did not take its slot beside the tank';
+  }),
+
+  /* ONE CLAIM A TILE (lane/ring-dance, movement.js): a shooter walking into range never picks the tile another unit is walking to. The
+     rat at 12,1 shooting the Ranger at 17,6 walks to 15,4; with a slime already walking to 15,4 it picks another tile in range. */
+  'shooter-takes-no-claimed-tile': (M) => withRows(M, { rat: { range: 3 } }, () => {
+    const pick = (claim) => {
+      const s = E(M, 10, 0, 12, 1, 2, { kind: 'rat', hp: 9999, maxHp: 9999 });
+      const w = E(M, 11, 0, 17, 1, 1, { kind: 'slime', hp: 9999, maxHp: 9999 });
+      if (claim) Object.assign(w, { goal: claim, path: [[16, 2], [15, 3], claim], aiMs: 400 });
+      const inst = fight(M, [H(M, 1, 11, 3, 'tank', { chase: false }), H(M, 2, 17, 6, 'ranger', { chase: false }), s, w]);
+      M.movement.occupancy(inst);
+      M.roles.positionHeroes(inst, sc(M));
+      return s.goal;
+    };
+    const free = pick(null);
+    if (String(free) !== '15,4') return 'fixture: the shooter should walk to 15,4, it walks to ' + JSON.stringify(free);
+    const got = pick([15, 4]);
+    return got && String(got) !== '15,4' && M.grid.dist2({ x: got[0], y: got[1] }, { x: 17, y: 6 }) <= 9 ? null
+      : 'the shooter walks to ' + JSON.stringify(got) + ' while the slime walks to 15,4';
   }),
 
   'challenge-turns-shooter': (M) => withRows(M, { rat: { range: 3 } }, () => {
@@ -468,7 +488,8 @@ const mutants = [
   { name: 'the pull never asks a shooter', case: 'shooter-aims-farthest', edits: [['src/core/hunt/pull-cycle.js', 'm.target = aimOf(inst, m, k.id);', 'm.target = k.id;']] },
   { name: 'a shooter whose target fell turns on the leader', case: 'shooter-aims-farthest', edits: [[T, 'retarget(inst, m, aimOf(inst, m, k && k !== t ? k.id : null), sc);', 'retarget(inst, m, k && k !== t ? k.id : null, sc);']] },
   { name: 'a shooter takes a surround slot', case: 'shooter-stands-and-shoots', edits: [['src/core/hunt/roles.js', '    if (rangeOf(inst, m)) { placeShooter(inst, m, t); continue; }\n', '']] },
-  { name: 'a shooter never walks into range', case: 'shooter-stands-and-shoots', edits: [[S, '  if (!goToNearest(inst, m, (x, y) => inShot(inst, x, y, t, r))) clearGoal(m);', '  clearGoal(m);']] },
+  { name: 'a shooter never walks into range', case: 'shooter-stands-and-shoots', edits: [[S, '  if (!goToNearest(inst, m, (x, y) => inShot(inst, x, y, t, r) && !walkedTo(inst, m, x, y))) clearGoal(m);', '  clearGoal(m);']] },
+  { name: 'a shooter walks to the tile another unit walks to (ring-dance)', case: 'shooter-takes-no-claimed-tile', edits: [[S, 'inShot(inst, x, y, t, r) && !walkedTo(inst, m, x, y))) clearGoal(m);', 'inShot(inst, x, y, t, r))) clearGoal(m);']] },
   { name: 'a shooter it shoots holds a Melee hero', case: 'melee-walks-to-shooter', edits: [[T, 'engaged(inst, u).some((m) => m.target === u.id && !rangeOf(inst, m));', 'engaged(inst, u).some((m) => m.target === u.id);']] },
   { name: 'a tank holds for a shooter on him', case: 'melee-walks-to-shooter', edits: [['src/core/hunt/roles.js', 'const onMe = mons.filter((m) => m.target === h.id && !rangeOf(inst, m));', 'const onMe = mons.filter((m) => m.target === h.id);']] },
   /* piece 3: a monster that mends its pull */

@@ -22,12 +22,12 @@
 .notice h1 {
   margin: 1rem 0 0.5rem;
   font-family: var(--f-display);
-  font-size: 1.75rem;
+  font-size: var(--t-h1);
   color: var(--gold);
 }
 .notice p {
   margin: 0 0 1.25rem;
-  font-size: 1.05rem;
+  font-size: var(--t-body);
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -49,7 +49,7 @@
   display: block;
   width: fit-content;
   margin: 1.25rem auto 0;
-  font-size: 0.9rem;
+  font-size: var(--t-micro);
   color: var(--ink-2);
   text-underline-offset: 3px;
 }

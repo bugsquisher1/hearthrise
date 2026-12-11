@@ -43,6 +43,9 @@ import { rateCI, quantile, round, gini, underInto } from '../balance-sim/stats.m
 /* the sustain reads of a settled window (Balance Lab phase 2): the engine's tally, through the helper cell.mjs reads it with */
 import * as TALLY from '../../src/core/hunt/tally.js';
 import { sustainTotals, noteSustainEvent, readSustainWindow, sustainSummary } from '../balance-sim/sustain-reads.mjs';
+/* the worn Traits as the server projects them (a named piece's own with the pieces'), the list cell.mjs hands the same seat */
+import * as GS from '../../src/data/gear-steps.js';
+import { seatTraitsOf } from '../balance-sim/worn-traits.mjs';
 
 export { STYLES };
 export const ENGINE_VERSION = BUILD.version;
@@ -261,6 +264,8 @@ export function playCell(cell, seeds, hooks = {}) {
   const roles = R ? [...R.roles] : party.map((s) => { if (!STYLES[s]) throw new Error('balance-lab: unknown style ' + s); return STYLES[s].role; });
   const levels = R ? [...R.levels] : cellLevels(cell);
   const kits = R ? R.equipment.map((k) => ({ ...k })) : cellKits(cell, levels);
+  /* the worn Traits (cell.mjs, the same rule): each seat's named pieces' Traits with its pieces' (cell.traitsBySeat); null where none */
+  const worn = kits.map((k, i) => seatTraitsOf(k, Array.isArray(cell.traitsBySeat) ? cell.traitsBySeat[i] : null, GS));
   const keys = roles.map((r, i) => memberKey(r, i));
   const band = bandOf(cell.ground);
   const list = Array.isArray(seeds) ? seeds : Array.from({ length: cell.seeds || 1 }, (_, i) => i);
@@ -335,6 +340,8 @@ export function playCell(cell, seeds, hooks = {}) {
         const hp = [];
         for (const e of out.events || []) {
           if (e.type === 'pull') { P.pulls++; hp.push([e.atMs, null, 0]); continue; }
+          /* THE DANGER SCALE's pull log (cell.mjs, the same read: a cell whose options name a `risk`) */
+          if (e.type === 'danger') { (P.danger || (P.danger = [])).push([seed, e.atMs - T0, e.step, e.to, e.low, e.why, ...(e.why === 'fall' || e.why === 'death' ? [e.hero ?? null, e.monster || null] : [])]); continue; }
           const tk = unitKey[e.t], uk = unitKey[e.u];
           switch (e.type) {
             case 'dmg': {
@@ -484,8 +491,9 @@ export function playCell(cell, seeds, hooks = {}) {
         shouldStop: hooks.shouldStop,
         onProgress: hooks.onProgress ? (ms) => hooks.onProgress(Math.min(1, (doneMs + ms) / totalMs)) : null,
         temperSteps: cell.temperSteps || null, talents: Array.isArray(cell.talentsBySeat) ? cell.talentsBySeat : null,
-        /* the Traits each seat's pieces carry (cell.traitsBySeat, Rare and Very Rare kits: tools/balance-program/trait-kits.mjs) */
-        traits: Array.isArray(cell.traitsBySeat) ? (role, i) => cell.traitsBySeat[i] || null : null,
+        /* the worn Traits (above): the Traits each seat's pieces carry (cell.traitsBySeat, Rare and Very Rare kits: tools/balance-program/
+           trait-kits.mjs) with every named piece's own (a Tower chest weapon's one) */
+        traits: worn.some(Boolean) ? (role, i) => worn[i] : null,
       };
       if (R) Object.assign(o, { bar: R.bar ? (role, i) => clone(R.bar[i]) : null, bag: (role, i) => clone(R.bag[i]), start: R.start ? (role, i) => (R.start[i] ? clone(R.start[i]) : null) : null,
         options: R.options ? (role, i) => clone(R.options[i]) : null, leaveTogether: R.leaveTogether, density: R.density, temperSteps: R.temperSteps || null, dropEnded: real, talents: R.talents || null });
@@ -512,6 +520,7 @@ export function mergeTotals(parts) {
     P.kills += Q.kills; P.ttk.push(...Q.ttk); P.hours += Q.hours; P.segments += Q.segments; P.rareRolls += Q.rareRolls; P.pulls += Q.pulls;
     addInto(P.rareWins, Q.rareWins); addInto(P.killsBy, Q.killsBy);
     for (const [kd, [ms, n]] of Object.entries(Q.ttkBy || {})) { const s = P.ttkBy[kd] || (P.ttkBy[kd] = [0, 0]); s[0] += ms; s[1] += n; }
+    if (Q.danger) (P.danger || (P.danger = [])).push(...Q.danger);
     first.heroes.forEach((h, i) => {
       const g = t.heroes[i];
       for (const k of ['hours', 'wallHours', 'xpLostLevelBlessed', 'blessingGold', 'levelXp', 'coin', 'lootN', 'store', 'deaths', 'xpLostLevel', 'dealt', 'taken', 'healOut', 'shieldIn', 'blowsLanded', 'blowsMissed', 'dodged', 'castGold', 'manaShots', 'close', 'dips', 'regen']) h[k] += g[k];
@@ -616,6 +625,8 @@ export function summarise(cell, totals) {
       levelXpPerHeroPerH: round(heroes.reduce((s, h) => s + (h.levelXpPerH || 0), 0) / heroes.length, 0),
       createdPerH: round(heroes.reduce((s, h) => s + h.incomePerH + h.raresPerH, 0), 0),
       destroyedPerH: round(heroes.reduce((s, h) => s + h.storePerH, 0), 0),
+      /* the Danger scale's pull log (absent off the scale; cell.mjs, the same field) */
+      ...(P.danger ? { danger: P.danger } : {}),
       ttkBy: P.ttkBy },
     heroes,
   };

@@ -270,7 +270,10 @@ async function mintArm(db, M) {
       await db.query("select set_config('hr.test_now', (transaction_timestamp() + interval '40 minutes')::text, true)");
       if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [UID])) {
         await call(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
-        try { await C.drive(db, M, door, { ...h, from: h.from + C.SPAN }); } catch (e) { return { err: 'leaving the first climb: ' + String(e.message).slice(0, 400) }; }
+        /* the leave lands at its close time on the test clock (40 min on), so the windows settle through it, not one span on: a climber
+           still standing at the span's end was never left before lane/ring-dance (the base engine's climber fell first, at floor 57) */
+        const lands = Number(await one(db, 'select ceil(extract(epoch from leave_at) * 1000)::bigint from public.hunt_sessions where id = $1', [h.sid])) || 0;
+        try { await C.drive(db, M, door, { ...h, from: Math.max(h.from + C.SPAN, lands + 1000 - C.SPAN) }); } catch (e) { return { err: 'leaving the first climb: ' + String(e.message).slice(0, 400) }; }
       }
       /* a second climb the same week, from checkpoint 30 again, through the same landings */
       const h2 = await climbAgain(db);
@@ -334,12 +337,12 @@ async function mintArm(db, M) {
 /* A SECOND CLIMB by the same hero, from floor 1 again (checkpoint 0: any checkpoint up to the best may be picked), 40 minutes on (the server clock pinned: hr.test_now, this transaction), so its
    windows follow the first climb's: the same session setup as tests/tower-climb.mjs climber, on the hero that already exists. */
 async function climbAgain(db) {
-  await db.query("select set_config('hr.test_now', (transaction_timestamp() + interval '40 minutes')::text, true)");
-  /* a climb still standing at the span's end (a hero that holds its edge) is left the player's way first: one climb at a time */
-  if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [UID])) {
-    const left = await call(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
-    if (!left || left.ok !== true) throw new Error('leaving the first climb refused: ' + JSON.stringify(left));
-  }
+  /* 70 minutes on: the second climb starts 25 minutes back (45 on), after the first climb's leave landed (40 on), so its span spends no
+     stamina the first already spent (stamina_ahead) */
+  await db.query("select set_config('hr.test_now', (transaction_timestamp() + interval '70 minutes')::text, true)");
+  /* one climb at a time: a leave lands at its close time, never at once, so the caller settles the first climb's leave before this
+     (mintArm). A climb still open here is the harness's own slip, named, not a refused start */
+  if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [UID])) throw new Error('HARNESS: the first climb is still open (settle its leave first)');
   const r = await call(db, 'select public.hr_tower_start(0, 30, $1::uuid)', [idem()]);
   if (!r || r.ok !== true) throw new Error('the second hr_tower_start refused: ' + JSON.stringify(r));
   const sid = r.session_id;

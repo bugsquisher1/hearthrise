@@ -18,7 +18,7 @@ import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeW
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { standingOf } from '../item-standing.js';
-import { traitRules, pieceName } from '../piece-words.js';
+import { traitRules, pieceName, nameWithTraits } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords } from '../../data/armour-weights.js';
 import { ITEMS } from '../../data/items.js';
@@ -52,8 +52,8 @@ export function tipHtml(id, o) {
   /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
-     which Trait, so a player could not tell what the piece was for) */
-  for (const tr of traitRules(opt.piece)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
+     which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */
+  for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
   /* a made imbuement: what it does for THIS hero, its card's {pct} at its band (shell/imbue-words.js, 21 11.6.3) */
   const imb = imbueOfItem(id);
   const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';
@@ -89,7 +89,8 @@ export function tipHtml(id, o) {
       /* ONE BLOCK, so the short screen's two columns (windows.css .hw-tip > *: break-inside avoid) never leave "vs Iron Sword:" at the foot
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */
       const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null);
-      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? 'vs ' + esc(itemName(opt.worn)) : 'vs empty slot') + ':</p>';
+      /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up */
+      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? 'vs ' + esc(nameWithTraits(opt.worn)) : 'vs empty slot') + ':</p>';
       h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + (x.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
         : '<p class="hw-tip-cmp">No change.</p>') + '</div>';
     }

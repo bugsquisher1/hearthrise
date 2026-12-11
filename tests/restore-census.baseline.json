@@ -1795,7 +1795,7 @@
   },
   "hr_hunt_limits": {
    "class": "seeded",
-   "replay": 47,
+   "replay": 45,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the session limits (presets, slots, conditions, bag lines, falls and hours ranges, cooldowns, vigour_low threshold, sessions kept). Every RPC reads them; a missing key fails the RPC closed. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_resumable_kinds": {
@@ -2055,7 +2055,7 @@
   },
   "hr_piece_fixed": {
    "class": "seeded",
-   "replay": 1,
+   "replay": 29,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the named pieces that always carry a Trait (traits.js fixedOn). Empty, a worn named piece plays no Trait. Rebuilt from repo, never restored."
   },
   "hr_piece_grounds": {

@@ -57,4 +57,4 @@ function startSteam({ isPackaged, env = process.env, log = console }) {
   return { available: true, appId, personaName, reason: '', getAuthTicket };
 }
 
-module.exports = { startSteam, APP_ID, PLACEHOLDER_APP_ID, TICKET_IDENTITY };
+module.exports = { startSteam };

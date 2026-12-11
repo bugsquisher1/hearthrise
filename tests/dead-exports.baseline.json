@@ -67,7 +67,6 @@
     "src/data/town-criers.js validateCriers",
     "src/data/town-presence.js TOWN_VISIT",
     "src/data/training.js trainingFee",
-    "src/data/training.js trainingXpPerHour",
     "src/data/world/art-budget.js READABLE",
     "src/data/world/region-kits.js SIGNATURE_MAX",
     "src/data/world/stations.js stationFor",

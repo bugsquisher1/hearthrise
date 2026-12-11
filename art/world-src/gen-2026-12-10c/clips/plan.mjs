@@ -32,6 +32,8 @@ export const BATCHES = {
   a1: missing('attack').slice(0, 20),
   a2: missing('attack').slice(20, 40),
   a3: missing('attack').slice(40),
+  /* after h1 and h2 landed: the flinches still missing (misses re-rolled), plus the two monsters' refused north flinches */
+  h3: [...missing('hit'), ['hunt', 'rat', 'hit', 'n'], ['vaultdead', 'bone_wall', 'hit', 'n']],
 };
 const [batch, rolls = '2'] = process.argv.slice(2);
 if (batch) {

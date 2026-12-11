@@ -52,7 +52,10 @@
         "e": 5,
         "n": 5,
         "w": 5,
-        "se": 5
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -168,7 +171,10 @@
         "e": "art/world-src/gen-2026-11-18/faction-outfits/flamebearer-b79926f4/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_flamebearer/hit/north-r1 lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-18/faction-outfits/flamebearer-b79926f4/hit/west lay 0 1 2 3 4",
-        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_flamebearer/hit/south-east-r1 lay 0 1 2 3 4"
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_flamebearer/hit/south-east-r1 lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-h3/outfit_flamebearer/hit/south-west-r1 lay 0 2 3 4 5",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-h3/outfit_flamebearer/hit/north-east-r1 lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-h3/outfit_flamebearer/hit/north-west-r1 lay 0 1 2 3 4"
       },
       "attack": {
         "s": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/hero/clean/out/outfit_flamebearer/attack/south-r3 lay 0 2 3 4 6 8",

@@ -3,7 +3,7 @@
 // flinch or swing), rolled from the shipped idle frame 0 by art/world-src/gen-2026-12-10c/clips/plan.mjs, cleaned by
 // gen-2026-12-09/morrow/clean.mjs, read at x2 (sheet-<batch>-<outfit>.png). A lay that skips a frame skips the roll's burst there.
 // [set, sprite id, clip, facing, frames folder relative to art/world-src/gen-2026-12-09/m-hits/, lay (raw frame indices in play order)].
-const C = '../../gen-2026-12-10c/clips/clean/out/';
+const C = '../../gen-2026-12-10c/clips/clean/out/', C3 = '../../gen-2026-12-10c/clips/clean/out-h3/';
 const row = (set, o, clip, f, roll, lay) => [set, 'outfit_' + o, clip, f, `${C}outfit_${o}/${clip}/${NAME[f]}-r${roll}`, lay];
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
 const L = [0, 1, 2, 3, 4];
@@ -31,4 +31,10 @@ export const R10C_PICKS = Object.freeze([
   row('factionwear', 'emberkeeper', 'hit', 'nw', 1, L), row('factionwear', 'emberkeeper', 'hit', 'se', 1, L),
   row('factionwear', 'emberkeeper', 'hit', 'sw', 2, [0, 1, 3, 4, 5]),
   row('factionwear', 'flamebearer', 'hit', 'n', 1, L), row('factionwear', 'flamebearer', 'hit', 'se', 1, L),
+  /* batch h3 (three rolls, its own folder): the last flinch facings and the misses re-rolled, and the rat's north. Miss: the bone wall's
+     north again (every roll grew a head or a halo). */
+  ...[['heroes', 'brute', 'sw', 3, L], ['farheroes', 'druid', 'se', 1, [0, 1, 3, 4, 5]], ['farheroes', 'ranger', 'ne', 3, [0, 1, 3, 4, 5]],
+    ['factionwear', 'flamebearer', 'ne', 1, L], ['factionwear', 'flamebearer', 'nw', 1, L], ['factionwear', 'flamebearer', 'sw', 1, [0, 2, 3, 4, 5]]]
+    .map(([set, o, f, k, lay]) => [set, 'outfit_' + o, 'hit', f, `${C3}outfit_${o}/hit/${NAME[f]}-r${k}`, lay]),
+  ['hunt', 'rat', 'hit', 'n', `${C3}rat/hit/north-r2`, L],
 ]);

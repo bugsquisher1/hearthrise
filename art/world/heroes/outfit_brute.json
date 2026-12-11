@@ -53,6 +53,7 @@
         "n": 5,
         "w": 5,
         "se": 5,
+        "sw": 5,
         "ne": 5,
         "nw": 5
       }
@@ -157,6 +158,7 @@
         "n": "art/world-src/gen-2026-11-08b/outfit_brute-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/outfit_brute-hit/hit/west lay 0 1 2 3 4",
         "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_brute/hit/south-east-r2 lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out-h3/outfit_brute/hit/south-west-r3 lay 0 1 2 3 4",
         "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_brute/hit/north-east-r2 lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10c/clips/clean/out/outfit_brute/hit/north-west-r2 lay 0 1 3 4 5"
       },

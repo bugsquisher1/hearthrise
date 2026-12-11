@@ -49,7 +49,6 @@
   "hunt/cistern_spider/idle/nw [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
   "hunt/kobold_tosher/idle/se [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "hunt/rat/idle/ne [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
-  "hunt/rat/hit/n [facing]": "NEEDS NEW ART: this facing's flinch was refused on the read (hunt-clips.mjs) and never re-rolled; the renderer shows the nearest drawn facing (world/core/facing.js)",
   "hunt/slime/death/s [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",
   "hunt/slime/death/se [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",
   "hunt/slime/death/sw [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",

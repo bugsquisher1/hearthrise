@@ -171,7 +171,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (/Plate Harness|Starting outfit/.test(start(null))) out.push('H-C7 before a pick the step names an outfit: ' + start(null));
   if (!/Fur Wraps/.test(start('club')) || !/Grove Robe/.test(start('healer'))) out.push('H-C7 a pick names another outfit: ' + start('club') + ' / ' + start('healer'));
   for (const set of [null, 'tank', 'healer', 'club', 'ranger', 'mage', 'dual_axes']) {
-    const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+    const row = set ? OUTFIT_ROWS[outfitFor(set)] : { regions: [] };   // H-C11: the blank figure before a pick dyes nothing, so offers nothing
     const offered = BASE_REGIONS.filter((g) => shown(g, set));
     if (offered.join() !== BASE_REGIONS.filter((g) => row.regions.includes(g)).join()) out.push('H-C7 ' + (set || 'no pick') + ' offers colors for ' + offered.join(', ') + ', its outfit dyes ' + row.regions.join(', '));
     const html = howHtmlOf(set);

@@ -101,7 +101,9 @@ export function regionWords(g, set) {
     where the outfit the big preview wears dyes it, as the Outfit tab does (windows/character/outfit.js lists row.regions). A region it leaves
     as drawn keeps the color it has and comes back when a pick's outfit shows it. Pure. */
 export function regionShown(g, set) {
-  const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+  /* before a pick the preview is a blank figure (previewLook): nothing on it dyes, so no color is offered until a way to fight is picked */
+  if (!set) return false;
+  const row = OUTFIT_ROWS[outfitFor(set)];
   return !!row && row.regions.includes(g);
 }
 

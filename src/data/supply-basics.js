@@ -244,8 +244,8 @@ const sell = (item, kind, basic, price) => Object.freeze({ offer: 'supply.' + it
 export const SHOP_ARMORY = Object.freeze({
   hoursPm: 1500,
   tier: 2,
-  /* not yet the Iron Hatchets: their only plain drop is a Rare reveal (the board's ruling, item 1) */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_wand', 'oak_crossbow']),
+  /* not yet Iron Hatchets, Oak Wand: Rare reveals (the board's ruling, item 1) */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow']),
 });
 export const armoryPrice = (item) => wageListPrice(SHOP_ARMORY.hoursPm, Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */

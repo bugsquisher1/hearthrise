@@ -334,7 +334,10 @@ cases['shop-outfits-defense'] = async (M) => {
      armory sells the twin, never a piece of its own), and every other Shop piece keeps (a). */
   const { SHOP_ARMORY, armoryPrice } = await imp('src/data/supply-basics.js');
   const { wage } = await imp('src/data/wage.js');
-  const dropsPlain = new Set([...dropped.values()].map((v) => v.split(' ')[0]));
+  const dropsPlain = new Set();
+  for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
+    for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
+  }
   for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
     if (ITEMS[o.item].slot !== 'weapon' || !dropsPlain.has(o.item)) bad.push(o.item + ': an armory row that is not the plain twin of a weapon a walked ground drops');
     if (o.price !== armoryPrice(o.item) || o.price < wage(Number(ITEMS[o.item].iL) || 1)) bad.push(o.item + ': an armory row under one hour of wage at its item Level (' + o.price + ' g)');

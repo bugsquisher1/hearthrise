@@ -2,6 +2,14 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-10 lane/d-tower-chests (Tower chest weapons carry a Trait)
+- Before calling a +skill an upgrade, read where it lands: on a scale ground `combat.js` reads it for accuracy only, the amount is the step pipeline's. That is why the 11-16 "+0.1 to 3.1%" never showed on the redesign's grounds.
+- A Trait plays only on a hunt with a stance (`amount.js stepsOn` reads `dangerOn(world)`). A harness run with no `risk` plays the old chain and every Trait reads 0, silently.
+- A weapon holds two Traits, one a key (`trait-rules.js wornTraitsOf`): a fit run that hands five only measures the first two.
+- `whatIf.items` is stale in a pooled run (`gear-stats.js scaleItems` caches a view per catalogue and base Level on each worker's first job): measure a tier with the real next rung, never an iL what-if.
+- In this power model one weapon tier is +0.9 to 1.8% of its wearer's damage, and the gear slice caps every conditional step at 20. "Pretty major" in band is about one tier on the wearer, plus what the card and the blow say. Say that number, not a bigger one.
+- Pick a type's Trait by its hold on that type's own blows (the axes' own bleed: Worrier 70 to 74%), not by the Trait's seat label. A healer's damage Trait is worth little; a party Trait is the best a staff can carry.
+
 ## 2026-12-03 lane/pace-20plus (the pace past 20, food, the road, the sinks)
 - Before touching a pay lever ask what the measured bar is MADE of, one part at a time. "A third slower past 20" was one slot: the Level 1 food. Drink, moves and rune tiers were tenths.
 - A threshold and a stance line are one number. Food at 45 to 50% under a clean line of 45% reads as a weak hero, a weak stance (C-5) and a weak ground at once.

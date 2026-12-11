@@ -4,6 +4,11 @@ _Important things agents learn about the codebase, game, or constraints. Append 
 
 ---
 
+## 2026-12-10 · game-designer (lane/d-tower-chests) · on a scale ground a +skill only aims, and the Lab never wears a plain item's fixed Trait
+- **DISCOVERY:** (1) `combat.js` reads a weapon's +skill for accuracy only once the step pipeline sets the amount (any hunt with a stance on a ground with a refLevel), so a +skill weapon measures within noise of its twin: the Tower's +1 to +4 was +0.0 to 0.7% of its wearer's damage. (2) A Trait plays only with a stance (`amount.js stepsOn` reads `dangerOn(world)`): a Lab or test hunt with no `risk` plays the old chain and every Trait reads 0, silently. (3) `tools/balance-sim/cell.mjs` hands a seat only `cell.traitsBySeat`, never the Traits its worn plain items always carry (the server unions `hr_piece_fixed` in `hr_worn_traits_of`), so a kit wearing a Tower weapon or the Barrow-King's Mantle under-reads.
+- **AFFECTED:** every balance read of a +skill item or a fixed-Trait item; `tools/balance-sim`, `tools/balance-program/grid-kit.mjs` BIS kits.
+- **REQUIRED ACTION:** Systems: union `src/data/gear-steps.js fixedTraitsOf(item)` over each seat's worn items in the Lab, as `hr_worn_traits_of` does. Anyone measuring Traits: set `options: { risk, danger }`.
+
 ## 2026-11-27 · game-designer (lane/designer-greater-mend) · a town's borrow card says when a move opens, never what it costs
 - **DISCOVERY:** the Talents window's town and Havora options (`src/shell/windows/talents/card.js`, the `.rdw-opt-at` line) show "Opens at Level N" from `borrowBand`, but not the band's price. A hero reads "Use Greater Mend with any weapon" and gets a fifth of its heal (the fourth band, −80%), or −30% / −50% on other moves, with nothing on the card to say so. A good mechanic that reads badly: the price is the decision.
 - **AFFECTED:** the Talents window (R-UI), every border town and the Havora crossing.

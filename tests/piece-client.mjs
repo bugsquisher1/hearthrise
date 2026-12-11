@@ -246,6 +246,12 @@ async function pure(base) {
       || !/data-std="signature"/.test(first[1]) || !/Hearth Cinders/.test(loot)) {
     out.push('PC-9 the loot of a Signature reads ' + loot.slice(0, 300));
   }
+  /* (lane/d-tower-chests 2026-12-10) a Tower weapon in the loot names its Trait after its type and bonus, and a weapon key's tip names
+     the Trait its weapon of the hero's own type always carries (traits.js fixedOn, the line the item's card shows); an armor key none */
+  const won = TC.lootHtml({ key: 'gold', haul: {}, opens: [{ weapon: 'bierguard_sword', family: 'sword' }] }, gk, hero, undefined);
+  if (!/>Sword \+3 · Worrier III/.test(won)) out.push('PC-9 a Tower weapon in the loot reads ' + won.slice(0, 300));
+  const tipTrait = [TC.ownTrait(gk, 'sword'), TC.ownTrait(gk, 'staff'), TC.ownTrait(gk, null), TC.ownTrait(Object.assign({}, gk, { gear: 'armor' }), 'sword')];
+  if (tipTrait.join('|') !== 'Sword Trait: Worrier III|Staff Trait: Snuffed III||') out.push('PC-9 a key\'s tip names its Trait as ' + JSON.stringify(tipTrait));
   const coat = TC.revealHtml({ key: 'gold', metal: 'gold', haul: {}, opens: [{ signature: 'lock_keepers_chain', piece: A, bundle: null }, { bundle: 'sweeps_coat_bundle' }] });
   if (!/sweeps_coat_bundle\.png/.test(coat)) out.push('PC-9 an outfit found beside a Signature no longer leads the reveal: ' + coat.slice(0, 200));
   const named = TC.signatureShown('lychgate_leggings');
@@ -320,6 +326,8 @@ const MUTANTS = [
   ['the loot never lists a Signature', 'src/shell/windows/tower-chest.js', '  const sigs = r.opens.map((o) => signatureShown(o.signature)).filter(Boolean);', '  const sigs = [];'],
   ['a Signature in the loot wears its base\'s plain frame', 'src/shell/windows/tower-chest.js', "true, { base: x.base, rarity: 'signature', signature: x.id, traits: [] })", 'true)'],
   ['the reveal never rises a Signature', 'src/shell/windows/tower-chest.js', '  const up = bundle || (sig && sig.base) ||', '  const up = bundle ||'],
+  ['a found Tower weapon hides its Trait', 'src/shell/windows/tower-chest.js', '        traitWords(o.weapon)].filter(Boolean)', '        \'\'].filter(Boolean)'],
+  ['an armor key names a weapon Trait', 'src/shell/windows/tower-chest.js', "  const row = k && k.gear !== 'armor' && typeof family === 'string' ?", "  const row = k && typeof family === 'string' ?"],
   ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "const where = !p.ground ? ''"],
 ];
 

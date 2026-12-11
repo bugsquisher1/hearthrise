@@ -4247,3 +4247,7 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   no mutant trips MAX_ONE_KIND, spacing and density always fire beside another rule; only the re-aimed scattered mutant proves the
   stand-alone share alone (it escapes with that rule off). Fixed here: that mutant and the open-ground-flinches stale selftest no
   longer lean on live data that only grows or shrinks. Left: one mutant each for a field of one prop, a grid, and a dense ground.
+- **2026-12-11 art-director (lane/visual-type): tower-window TW-12 "CONTROL: no end card" went red once in the guards-for pool at 100% CPU, exit 0 alone.** P3,
+  owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
+  returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
+  CONTROL line, or wait on the button as long as the rest of the file waits (8 s).

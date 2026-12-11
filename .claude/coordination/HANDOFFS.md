@@ -1513,7 +1513,8 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Ruling (b) fixed:** the called Warrens' diggers move from rock (4,26) and (4,36) to floor (5,26) and (5,36).
 - engine-parity re-pinned (glade-1-kite moved: two Glade props moved).
 
-## 2026-12-11 · OPEN (art-director -> asset-director, `lane/swing-latch`) · two hero attack clips miss one diagonal
+## 2026-12-11 · FIXED (art-director -> asset-director, `lane/swing-latch`; fixed in `lane/swing-diagonals`) · two hero attack clips miss one diagonal
+- FIXED 2026-12-11 (asset-director, lane/swing-diagonals): berserker sw from pixminimax `berserker-attack-sw-pm1` lay 0 2 4 1 1 0; dawnward se from `dawnward-attack-se-pm2` lay 0 1 3 4 6 8 (pm1 refused, it swings away from the foe; kept as a record). Frames under art/world-src/gen-2026-12-11. Left: dawnward's idle se is still the mirrored rotation (anim-audit idle/sesw [hand], NEEDS NEW ART) so the stance shows a shield-side flip against it, and the se mace is tucked behind the cape in frames 0, 1 and 5 (baselined with a reason).
 - `heroes/outfit_berserker` attack has no `sw` facing and `heroes/outfit_dawnward` attack has no `se` (every other hero one-shot has all 8 or the 4 cardinals). A foe in that octant is struck on the nearest facing the clip has (clip-hook.js reach 1), 45 degrees off it. Seen in the pane: 1 of 113 berserker swings in the Thicket started one step off its foe.
 - Ask: draw the missing facing from the clip's own frames (no mirroring, ART_DIRECTION), then let anim-audit read it. No code change needed; clipFacing picks it up from the manifest.
 ## 2026-12-10 lane/visual-type: the World draws its words in its own pixel type; windows held to the type scale (art-director)
@@ -1523,3 +1524,10 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Floats stack (built here, scene.js untouched):** ART_DIRECTION §11 said two floats never overlap, and scene.js's four offsets could not keep that (every float rises at one speed, so "+42" printed on "Cooked Shrimp"). core/plates.js stackFloats now lays them each frame in screen px: the newest keeps its spot, an older one it would touch rises onto it, and a heavy blow keeps room for its pop. tests/world-type.mjs WT-STACK and WT-WORLD guard it. -> hunt view owner: a burst on one hero now stands as a column, so a crowded fight shows a taller one. Cap it in scene.js if playtests find it too tall.
 - **Boot path:** +3,047 B gzip (the type draws the first town frame's names) and +387 B (float stacking), each raised with its reason.
 - **Known limit:** on the phone the hero preview canvas is CSS-scaled ~1.34x, so its sprite and name pixels are uneven (the name still measures 12.07 CSS px). An integer-scaled preview box is a hero-create layout follow-up.
+
+## 2026-12-11 Coordinator: set/v0.3.8 opened; v0.3.7 applied and in its release run
+- **v0.3.7:** hr-accrue 313140fb deployed, then 1191-1197 applied in order (each exit 0, self-check in the apply), live-hash re-measured and the seven notes flipped in one commit (1e39b095ed). release/v0.3.7 at 9b49628dc3. A first release push over 300 changed files starts no run (paths-ignore); tools/release-preflight.local.mjs now says so before the push.
+- **set/v0.3.8** branches from 9b49628dc3. Merged clean: lane/swing-latch, lane/visual-type, lane/d-tower-chests (1198 STAGED, tower weapon Traits, pre-EA Security list: drop tables). live-hash re-seeded for 1198 (b279bbc8da).
+- **Renumber at merge:** lane/d-skill-dials stages 1198/1199 and renumbers past the tower file; lane/tally-own-take branches from set/v0.3.7 and may stage a migration of its own.
+- **Not landed: origin/claude/modest-sagan-33poc0** (a cloud Coordinator's branch, dd27db1382). Its fixes (LV-RING premise, engine lanes' proof list) are already on the set by other merges; nothing in it is missing here. Archive the cloud session; do not merge the branch.
+- **Art:** berserker attack sw and dawnward attack se drawn new by pixminimax (3 subscription gens, 2 left before the 12-14 reset); lane/swing-diagonals imports them.

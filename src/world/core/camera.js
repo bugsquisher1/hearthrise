@@ -24,8 +24,9 @@
 // so a docked panel never covers the hero. The art still draws under it, and a
 // panel is shorter than its strip, so the strip's art shows around it: the
 // whole view stays on the map's art wherever the hero allows (NO VOID, in town
-// on a walked map). In a hunt the viewed hero is always at the middle of that
-// part; past the map the backend draws the ground's own edge (frameView).
+// on a walked map). In a hunt the viewed hero is at the middle of that part,
+// leaned toward its fight, and on a phone moved off it as far as keeps that
+// fight in view (fightFit); past the map the backend draws the ground's own edge (frameView).
 //
 // A KEEP-ONLY COVER (game designer 2026-12-03: the hero is never drawn under
 // Chat at its home). The inset's `keep` strips (Chat at its home, on a walked
@@ -123,6 +124,22 @@ function shown(c, u, k, s, hold) {
 }
 
 /*
+ * THE FIGHT IN VIEW ON ONE AXIS (axis's `fit`, a hunt): `c` (where the uncovered part starts, `u` long) moved the least that frames
+ * both the fight's middle [f.lo, f.hi] and the hero's figure [k - f.h0, k + f.h1], clear of the keep-only strips `ea` / `eb`; where
+ * the two cannot both be framed, the fight's middle stands at the edge nearest the hero. A fight already framed leaves `c` where it is.
+ */
+function fitted(c, u, k, f, ea, eb) {
+  if (!f || k == null) return c;
+  if (f.lo >= c + ea && f.hi <= c + u - eb) return c;
+  const w0 = f.hi + eb - u, w1 = f.lo - ea;          // the starts that frame the fight's middle
+  const h0 = k + f.h1 + eb - u, h1 = k - f.h0 - ea;  // ...and the hero's figure
+  if (w0 > w1) return c;
+  const lo = Math.max(w0, h0), hi = Math.min(w1, h1);
+  if (lo <= hi) return Math.min(hi, Math.max(lo, c));
+  return w0 > h1 ? w0 : w1;
+}
+
+/*
  * One camera axis. The view is `v` long with `a` covered before and `b` after;
  * the world (or the room) spans [lo, hi]. A span that fits the uncovered part is
  * centred in it; a bigger one follows `t` (a showpiece leaning it, `show`), keeps
@@ -131,15 +148,17 @@ function shown(c, u, k, s, hold) {
  * (NO VOID). `art` (a hunt): the map's art [lo, hi] the whole view stays on, the
  * span being the room inside it. `ka`/`kb`: keep-only strips (cleanInset's `keep`)
  * the hero is held clear of too; they never centre anything, the margin shrinks to the
- * room they leave (a phone's sheet beside an open Party panel), and one that leaves none is dropped. Returns where the whole view starts
- * (the covered strip before it included).
+ * room they leave (a phone's sheet beside an open Party panel), and one that leaves none is dropped. `fit` (a hunt): the fight's middle
+ * the camera keeps in view past that hold where it needs the room (fitted). Returns where the whole view starts (the covered strip before
+ * it included).
  */
-function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
+function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0, fit = null) {
   const u = Math.max(1, v - a - b), span = hi - lo;
   let ea = Math.max(0, ka - a), eb = Math.max(0, kb - b);
   if (u - ea - eb <= 0) ea = eb = 0;
   const keep = Math.min(m, (u - ea - eb) / 2);
-  const hold = (c) => (k != null ? Math.min(k - keep - ea, Math.max(k + keep + eb - u, c)) : c);
+  const held = (c) => (k != null ? Math.min(k - keep - ea, Math.max(k + keep + eb - u, c)) : c);
+  const hold = fit ? (c) => fitted(held(c), u, k, fit, ea, eb) : held;
   let c;
   if (span <= u) c = lo + (span - u) / 2;
   else c = shown(t - u / 2, u, k, show, hold);
@@ -174,14 +193,15 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
  * view stays on the world (NO VOID); `o.wholeView === false` clamps only the
  * uncovered part to it. `o.art` ({x, y, w, h}, a hunt, frameView): the world is
  * the room and the whole view stays on this art instead. `o.show` ({x, y}: each
- * an axis's {lo, hi, w, reach}, showAt) leans the camera toward a showpiece.
- * @param {{wholeView?: boolean, art?: any, show?: any}} [o]
+ * an axis's {lo, hi, w, reach}, showAt) leans the camera toward a showpiece. `o.fit` ({x, y}: each an axis's {lo, hi, h0, h1},
+ * fightFit) keeps a hunt's fight in view with `art`.
+ * @param {{wholeView?: boolean, art?: any, show?: any, fit?: any}} [o]
  */
 export function follow(target, view, world, inset, keep, margin, o = {}) {
-  const i = cleanInset(inset), x0 = world.x || 0, y0 = world.y || 0, whole = o.wholeView !== false, A = o.art, S = o.show, K = i.keep || cleanInset(null);
+  const i = cleanInset(inset), x0 = world.x || 0, y0 = world.y || 0, whole = o.wholeView !== false, A = o.art, S = o.show, F = o.fit, K = i.keep || cleanInset(null);
   return {
-    x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w], S && S.x, K.left, K.right),
-    y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h], S && S.y, K.top, K.bottom),
+    x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w], S && S.x, K.left, K.right, F && F.x),
+    y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h], S && S.y, K.top, K.bottom, F && F.y),
   };
 }
 
@@ -199,6 +219,25 @@ export function fightLook(hero, fight) {
   for (const p of fight) { sx += p.x; sy += p.y; }
   const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));
   return { x: hero.x + lean(sx / fight.length - hero.x), y: hero.y + lean(sy / fight.length - hero.y) };
+}
+
+/* THE FIGHT IN VIEW (QA phone pass 2026-12-11: at 922x423 a Staff healer at Distance 5 watched an empty corridor, its fight under the
+   hunt bar, the Party panel or the action bar; a phone's World between its panels is under four tiles tall). The lean frames most fights.
+   Where it leaves the fight's middle (a monster's figure round the mean of its monsters, FIT_FOE: the party members standing back are no
+   fight) outside the uncovered World, the camera moves on just far enough to bring it in, the viewed hero's figure (FIT_HERO, its bar and
+   name over its head) kept in too; where the two cannot both be framed, the fight wins and the hero stands at the edge nearest it (axis
+   fitted). The backend asks it on a phone only: a desktop's World holds the fight with the hero (tests/window-camera.mjs WC-7). Tiles
+   before and after a tile's middle, across and down. */
+const FIT_FOE = Object.freeze({ x: [0.5, 0.5], y: [1, 0.5] });
+const FIT_HERO = Object.freeze({ x: [0.75, 0.75], y: [1.25, 0.5] });
+
+/** follow's `o.fit` for a hunt's monsters (`foes`, [{x, y}] tiles) at tile T (art px): each axis's fight middle and hero figure; null with none. */
+function fightFit(foes, T) {
+  if (!foes || !foes.length) return null;
+  let sx = 0, sy = 0;
+  for (const p of foes) { sx += p.x; sy += p.y; }
+  const at = (m, ax) => ({ lo: (m + 0.5 - FIT_FOE[ax][0]) * T, hi: (m + 0.5 + FIT_FOE[ax][1]) * T, h0: FIT_HERO[ax][0] * T, h1: FIT_HERO[ax][1] * T });
+  return { x: at(sx / foes.length, 'x'), y: at(sy / foes.length, 'y') };
 }
 
 /* THE HUNT'S AUTO ZOOM (no pick): whole steps only (ART_DIRECTION: integer scales, never smooth). x3 is the close-up,
@@ -307,8 +346,8 @@ export function alignOf(z) {
  * every edge (Coordinator 2026-12-06: the art clamp pushed the hero toward the
  * analyzer). There is still no black band (the UI audit's N10): past the map the
  * backend draws the ground's own edge, darkened by distance (canvas-backend.js
- * edgeFill).
- * @param {{inset?: any, keep?: any, from?: any, sinceMs?: number}} [o]
+ * edgeFill). Its fight's monsters (`o.foes`, [{x, y}] tiles) stay in view (fightFit).
+ * @param {{inset?: any, keep?: any, foes?: any, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -317,7 +356,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   const target = mid(look) || { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 };
   const inset = cleanInset(o.inset);
   const hunt = map.kind === 'hunt';
-  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T } } : { show: showAt(map, o.keep, vh - inset.top - inset.bottom) };
+  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T) } : { show: showAt(map, o.keep, vh - inset.top - inset.bottom) };
   const margin = hunt ? HUNT_KEEP_TILES * T : T;
   /* o.from / o.sinceMs: where the camera stood when the inset last changed, and how long ago (easedCam). */
   const cam = easedCam(o.from, follow(target, { w: vw, h: vh }, bounds, inset, mid(o.keep), margin, rule), o.sinceMs);

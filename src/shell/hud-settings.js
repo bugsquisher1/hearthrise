@@ -10,8 +10,8 @@ export function renderHudSettings(ctx) {
     const pct = Math.round(L.opacity * 100);
     return '<li class="hs-hudset-row">'
       + '<label class="hs-hudset-show"><input type="checkbox" data-hs-wshow="' + esc(row.id) + '"' + (L.visible ? ' checked' : '') + (row.removable ? '' : ' disabled') + '> '
-      + esc(row.label) + (row.when === 'hunt' ? ' <small>in a hunt</small>' : '') + '</label>'
-      + '<input type="range" min="40" max="100" step="5" value="' + pct + '" data-hs-wop="' + esc(row.id) + '" aria-label="' + esc(row.label) + ' opacity">'
+      + esc(row.label) + (row.when === 'hunt' ? ' <small>' + esc(t('hud.hudset_in_hunt')) + '</small>' : '') + '</label>'
+      + '<input type="range" min="40" max="100" step="5" value="' + pct + '" data-hs-wop="' + esc(row.id) + '" aria-label="' + esc(t('hud.hudset_opacity', { name: row.label })) + '">'
       + '<span class="hs-hudset-pct">' + pct + '%</span>'
       + (hud.isMoved(row.id) ? '<button type="button" class="hh-tool hs-hudset-put" data-hs-act="put-back" data-wid="' + esc(row.id) + '" aria-label="' + esc(t('hud.hudset_put_back_label', { name: row.label })) + '">' + esc(t('hud.hudset_put_back')) + '</button>' : '')
       + '</li>';

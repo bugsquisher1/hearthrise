@@ -4234,3 +4234,11 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 qa-engineer: Configure action pins a picked drink above the Food run.** P3, owner: art-director. Slot 8 Thin Turnip
   Juice opens with its pinned row (72, 6, 0.08, store) directly over the Food heads "Heals / Gold / g per HP", so 72 mana reads as
   72 heals (configure-action.js .ca-pinned sits above every run). Give the pin its run's heads, or a unit on its first cell.
+- **2026-12-11 systems-engineer (lane/set-reds-1211): a swing against a MOVING foe can still turn 45 degrees mid-clip.** P3, owner:
+  art-director with hunt-view. SC-10's red was a mid-step swing aimed from where the draw lagged (12.2,8.2, the rat 24 degrees below
+  east, se now drawn), not from the tile the server struck from (13,9, due east). Fixed: a walking swing aims from its step's tile
+  (timeline positionAt tx/ty). Left: scene.js reads the foe's bearing every frame, so a foe walking across an octant line turns the
+  swing mid-clip. Latching a one-shot's facing at its window's start would end it; a look call, not taken in a reds lane.
+- **2026-12-11 systems-engineer: every shipped combatant now has a flinch within one 45 degree step of every facing.** P4, info. The
+  recoil (clip-hook.js H2, ART_DIRECTION §11) plays for no shipped sprite and stays for new art. SC-15 proves it on a rat whose north
+  three flinches are taken out (tests/hunt-scene.mjs withoutFlinch), so the rule holds whatever the atlas draws next.

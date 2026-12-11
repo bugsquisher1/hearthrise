@@ -184,8 +184,7 @@ export const PREP_TEXT = Object.freeze({
   go_gold: 'Gold: {gold}',
   go_gold_under: 'Gold: {gold}, under your {keep} reserve (no supplies bought)',
   go_no_gold: 'Gold: none (hunt ends when supplies run out)',
-  /* EVERY HERO'S CHECKLIST (src/shell/readiness.js). {n} the slot, 1 first. */
-  ready_character: 'Character {n}',
+  /* EVERY HERO'S CHECKLIST (src/shell/readiness.js); a hero not named yet reads heroes.slot_name. */
   ready_loading: 'Loading this character…',
   ready_short_loading: 'not loaded yet',
   ready_weapon: 'Weapon: {item}',

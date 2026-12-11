@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ci-step: in-page-46 | A hero's colors, played (play.html, two accounts on the replayed chain)
+// ci-step: in-page-63 | A hero's colors, played (play.html, two accounts on the replayed chain)
 // ci-run: node tests/hero-colors-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/hero-colors-world.mjs — A HERO'S COLORS, PLAYED: A FRESH ACCOUNT, THE REAL GAME, NO PRODUCTION.
@@ -7,7 +7,7 @@
 //   node tests/hero-colors-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, brand-new accounts from the sign-in screen. Only this process's in-memory database moves
-// (a purse, to reach the price). A walk of the real game, run in CI (in-page-46); the rules are mutation-proven in CI by tests/hero-colors.mjs.
+// (a purse, to reach the price). A walk of the real game, run in CI (in-page-63, Node 26: local-world type-strips the engine); the rules are mutation-proven in CI by tests/hero-colors.mjs.
 //
 //   CW-1  the sign-in and the first screens fetch no mask: first load doesn't grow
 //   CW-2  the creation step previews the real hero: a pick repaints the big preview; a part is offered only on an outfit that shows it (QA pass 16 A),

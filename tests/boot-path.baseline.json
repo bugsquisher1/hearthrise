@@ -2153,11 +2153,11 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 800574,
+        "gzipBytes": 800607,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "text-home TH-1: the HUD settings window's 7 words and the tally's nameless-hero slot moved from hud-settings.js/tally-asks.js into the text table (src/data/text/hud.js, tally.js), which the town stage loads"
+        "why": "merge of cloud coord-reds-037 and lane/hunt-view-reds: text-home TH-1 moved the HUD settings window's 7 words and the tally's nameless-hero slot into the town-loaded text table (src/data/text/hud.js, tally.js); scene.js split into scene.js + scene-fx.js for the MS-1 cap (one more module's framing, no new code)"
       }
     ]
   }

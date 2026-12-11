@@ -5945,6 +5945,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/apt-ubuntu-source.mjs
+      - name: Apt Ubuntu source - a runner booted with no Ubuntu archive gets one, signed, and one with it is left alone
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/apt-ubuntu-source.mjs
       # tests/boot-path-heavy.mjs
       - name: Boot path - the hunt summary, the Tally and Storage load on their first open, never with the town
         if: ${{ !cancelled() }}

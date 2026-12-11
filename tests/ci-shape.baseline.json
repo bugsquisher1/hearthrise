@@ -899,6 +899,7 @@
     "node tests/w0f-fun-content.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/w0f-fun-content.mjs --selftest": "client-guards",
     "node tests/apt-mirror-pick.mjs": "client-guards",
+    "node tests/apt-ubuntu-source.mjs": "client-guards",
     "node tests/boot-path-heavy.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest": "client-guards",
     "node tests/button-system.mjs": "client-guards",

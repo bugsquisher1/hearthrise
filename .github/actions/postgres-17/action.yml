@@ -23,6 +23,11 @@
 # .github/actions/playwright-chromium, nightly 48083118766): tools/apt-mirror-pick.mjs puts a
 # mirror that answers ahead of a slow one before the first fetch, and a failed try's apt-get is
 # ended before the next, with the mirror it sat on sent last.
+#
+# NO UBUNTU ARCHIVE AT ALL (lane/ci-runner-1208, 2026-12-10; the story is in .github/actions/playwright-chromium,
+# job 149299793031): postgresql-17's dependencies come from the Ubuntu archive, so after a refresh that finished,
+# tools/apt-ubuntu-source.mjs adds a signed source for the runner's codename when none is configured (no package
+# probe here: the PGDG repository carries postgresql-17 itself).
 # ============================================================
 name: Install PostgreSQL 17
 description: PostgreSQL 17 server binaries from apt.postgresql.org, no cluster, no service.
@@ -55,11 +60,22 @@ runs:
           if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt || echo "::warning::the picked mirror list was not copied: apt reads the image's"; fi
         }
         pick_mirror
+        # NO UBUNTU ARCHIVE (header): after a refresh that finished, a runner with no Ubuntu source for its codename gets one.
+        ensure_ubuntu_source() {
+          rm -f "$RUNNER_TEMP/hr-ubuntu.sources"
+          timeout 30 node tools/apt-ubuntu-source.mjs --out="$RUNNER_TEMP/hr-ubuntu.sources" "$@" || echo "::warning::apt-ubuntu-source did not finish inside 30 s: apt's sources are as they were"
+          if [ -s "$RUNNER_TEMP/hr-ubuntu.sources" ]; then
+            echo "::warning::this runner booted with no Ubuntu archive source: /etc/apt/sources.list.d/hr-ubuntu-archive.sources added (tools/apt-ubuntu-source.mjs)"
+            sudo cp "$RUNNER_TEMP/hr-ubuntu.sources" /etc/apt/sources.list.d/hr-ubuntu-archive.sources || echo "::warning::the Ubuntu source was not copied: apt's sources are as they were"
+            timeout -k 20 120 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=3 || echo "::warning::apt-get update with the added Ubuntu source did not finish inside 120 s: the install tries as it is"
+          fi
+        }
         for try in 1 2; do
           rc=0
           timeout 300 bash -c 'while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock > /dev/null 2>&1; do sleep 5; done' || echo "::warning::the dpkg lock was still held after 300 s; trying anyway"
           timeout -k 20 240 sudo apt-get update -q -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=3 || rc=$?
           if [ "$rc" -eq 0 ]; then
+            ensure_ubuntu_source
             timeout -k 30 600 sudo apt-get install -y -q --no-install-recommends postgresql-17 || rc=$?
           fi
           if [ "$rc" -eq 0 ]; then break; fi

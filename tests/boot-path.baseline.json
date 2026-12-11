@@ -2174,6 +2174,14 @@
         "rounds": 3,
         "on": "2026-12-11",
         "why": "qa-blind-1211 food socket counts Storage (+0.1 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800998,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "lane/solo-town-2: the away card's outgrown Go to passes through town (windows/away.js groundWay, heldCard and aloneWay imports, +7 lines) and scene.js split into hunt-view/scene-fx.js (MS-1: the frame's effects, one more module boundary on the game half); town under +0.1 KB, sign-in unchanged"
       }
     ]
   }

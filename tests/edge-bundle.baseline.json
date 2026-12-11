@@ -1028,6 +1028,11 @@
         "bytes": 3770525,
         "on": "2026-12-11",
         "why": "lane/next-reds-1211c: src/data/traits.js T names a Trait row's fields in its JSDoc (n, fixedOn, when, ...), so gear-steps.js fixedTraitsOf type-checks (TS2339 x3 on next) and a misspelled row field goes red (+285 B, a comment; no code moved)"
+      },
+      {
+        "bytes": 3777540,
+        "on": "2026-12-11",
+        "why": "lane/ff-round3: src/core/prize-fit.js (a first Hall win's piece fits the hero's way, ~4.9 KB with its header; its data imports were already bundled) and its callers in drops.js/hunt-rewards.js, plus the items.js and boss-halls.js comment lines"
       }
     ]
   }

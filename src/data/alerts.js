@@ -28,7 +28,7 @@
 //   replaces a hero's next line of this kind takes the place of its last one (the talent line, src/shell/alerts.js fire)
 // ════════════════════════════════════════════════════════════════════════
 
-/** One kind's row: the five words every kind has, and the optional fields above only where a kind has them.
+/** One kind's row: the five fields every kind has, and the optional ones above only where a kind has them.
  * @typedef {Readonly<{id: string, label: string, glyph: string, action: string, button: string,
  *   decline?: string, share?: string, merge?: string, fadeMs?: number, replaces?: boolean}>} AlertKind */
 

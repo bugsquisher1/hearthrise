@@ -16,7 +16,7 @@
 //             mark) less its bag), Brenna's above 0; the party Start carries exactly each bar's count, Storage ends at what no bar counted,
 //             one bank_withdraw a hero and line; Brenna leading and Sol leading carry the same
 //   PD-SOLO   (a) Brenna home, the other three out, 150 back in Storage: her bar counts 150 and her Enter carries 150. (b) three heroes in
-//             town, no party, unequal claims (one holds 250 in its bag, one a no-food record): each bar counts the oracle's share; one
+//             town, no party, unequal claims (one holds 1,300 in its bag, one a no-food record): each bar counts the oracle's share; one
 //             hero's Enter carries exactly its bar and leaves the other two bars as they were; the next one's Enter carries its bar too
 //   PD-CARRY  Carry on, the four home again: the card's Storage lines are each hero's bar counts, the press withdraws exactly them and the
 //             hunts carry them
@@ -119,7 +119,7 @@ async function barOf(db, uid, slot, item) {
   return { count: view ? Number(view.count) : null, same: sameJson(view, proj) };
 }
 /* The claim's inputs for hero `slot`, as the server holds them: its hunt's worth over its stamina, the fill mark, its bag. */
-async function claimIn(db, uid, slot, item) {
+export async function claimIn(db, uid, slot, item) {
   return {
     target: Number(await one(db, 'select public.hr_hunt_draw_target($1, $2, $3, public.hr_stamina_of($1, $2, now()))', [uid, slot, item])),
     fill: Math.floor(600000 / Number(await one(db, `select ms from public.hr_hunt_lanes where lane = 'consumable' and active`))) + 1,
@@ -205,7 +205,7 @@ export async function readings(db) {
     const s = out.solo;
     await account(db, C, 3);
     await lastHunts(db, C, [null, null, { [DRINK]: 1 }]);
-    await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 250)`, [C, FOOD]);
+    await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1300)`, [C, FOOD]);
     await store(db, C, { [FOOD]: 1200 });
     s.before = await town(db, C, [0, 1, 2]);
     await free(db, C);
@@ -293,9 +293,10 @@ export function soloRed(x) {
   const f = s.before[FOOD];
   const claims = Object.fromEntries([0, 1, 2].map((k) => [k, claimOracle(f[k])]));
   const share = evenOracle(claims, 1200);
-  /* CONTROL: the claims bind unequally (one whole, two levelled with a unit left over), so order could matter */
-  if (!(f[0].held === 250 && claims[2] === f[2].fill && claims[0] !== claims[1] && Object.values(share).reduce((a2, n) => a2 + n, 0) === 1200
-        && share[2] === claims[2] && share[0] !== share[1])) out.push(`PD-SOLO CONTROL: the claims ${JSON.stringify(claims)} share ${JSON.stringify(share)}`);
+  /* CONTROL: the claims bind unequally, so order could matter: hero 0's bag leaves it a claim under the level (whole), hero 2's no-food
+     record claims the fill mark (whole), and Storage runs out on hero 1 (levelled) */
+  if (!(f[0].held === 1300 && claims[2] === f[2].fill && share[0] === claims[0] && share[2] === claims[2] && share[1] < claims[1]
+        && Object.values(share).reduce((a2, n) => a2 + n, 0) === 1200)) out.push(`PD-SOLO CONTROL: the claims ${JSON.stringify(claims)} share ${JSON.stringify(share)}`);
   for (const k of [0, 1, 2]) {
     if (f[k].bar.count !== f[k].held + (share[k] || 0)) out.push(`PD-SOLO (b) hero ${k}'s town bar counts ${f[k].bar.count}, want its bag ${f[k].held} and its share ${share[k] || 0}`);
   }
@@ -400,7 +401,7 @@ async function mutate() {
   const clean = redsOf(x0);
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
   const VIEW = 'public.hr_hunt_settings_view(uuid,integer)', PROJ = 'public.hr_hunt_preset_project(uuid,integer,integer)';
-  const CLAIM = 'public.hr_hunt_draw_claim(uuid,integer,jsonb,text[])', SHARE = 'public.hr_hunt_draw_share(uuid,integer,jsonb,jsonb)';
+  const CLAIM = 'public.hr_hunt_draw_claim(uuid,integer,jsonb,text[])', SHARE = 'public.hr_hunt_draw_share(uuid,integer,jsonb)';
   const EVEN = 'public.hr_hunt_draw_even(jsonb,bigint)', TOP = 'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)';
   const WANTS = 'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)';
   const bank = "coalesce((select ab.qty from public.account_bank ab where ab.user_id = p_user and ab.item_id = v_e->'action'->>'id'), 0)";
@@ -412,7 +413,9 @@ async function mutate() {
       "    v_t := coalesce((public.hr_hunt_restock_need(p_uid, p_slot, null, v_l.item, null)->>'fill')::bigint, 0);\n", '    v_t := 0;\n', 'PD-QA'],
     ['the bag is not counted (a hero holding food claims its whole target again)', CLAIM,
       'v_want := least(greatest(v_t - v_held, 0), c_max - v_held);', 'v_want := least(v_t, c_max - v_held);', 'PD-SOLO'],
-    ['Storage first come (each door its whole claim)', SHARE, '             greatest(v_stock, 0))->>(p_slot::text))::bigint, 0);', '             1000000)->>(p_slot::text))::bigint, 0);', 'PD-QA'],
+    ['Storage first come (each door its whole claim)', SHARE,
+      '             (select b.qty from public.account_bank b where b.user_id = p_uid and b.item_id = v_item))->>(p_slot::text))::bigint, 0);',
+      '             1000000)->>(p_slot::text))::bigint, 0);', 'PD-QA'],
     ['the share is the hero\'s alone (no other town hero claims)', SHARE, '              where ps.user_id = p_uid and ps.slot <> p_slot\n', '              where false\n', 'PD-QA'],
     ['a hero already out still claims (the town is every hero)', SHARE,
       '                and not exists (select 1 from public.hunt_sessions h where h.user_id = p_uid and h.slot = ps.slot and h.ended_at is null)\n', '', 'PD-QA'],
@@ -421,7 +424,7 @@ async function mutate() {
     ['the start tops food up past its share (the QA: Sol 266)', TOP,
       "    continue when exists (select 1 from public.hr_hunt_supplies q where q.item_id = v_r.item_id and q.kind in ('heal', 'mana'));\n", '', 'PD-QA'],
     ['Carry on\'s card takes each hero\'s whole claim (split by want, not evenly)', WANTS,
-      "  return public.hr_hunt_draw_share(p_uid, p_slot, null, '{}'::jsonb);",
+      '  return public.hr_hunt_draw_share(p_uid, p_slot, null);',
       "  return public.hr_hunt_draw_claim(p_uid, p_slot, null, array(select b.item_id from public.account_bank b where b.user_id = p_uid and b.qty > 0));", 'PD-CARRY'],
   ]) {
     const back = await sqlSwap(db, sig, from, to);

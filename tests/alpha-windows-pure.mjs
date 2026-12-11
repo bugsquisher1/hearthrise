@@ -236,17 +236,21 @@ async function planRules(base) {
   const say = (cs, o) => beforeLines(cs, o).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
   /* AW-27s FOOD IN STORAGE (QA pass 7: a Cook job's meals land in Storage and a hunt packs only the bag, so Before you go said "no Cooked
      Shrimp left" while Storage held them): a food the bar names that only Storage holds says where it is and offers Withdraw (the line's
-     `take`, the server's `bank` count); a stack in the bag needs none, and nothing anywhere still says none left. The town count is bag plus Storage (1195-bar-counts-storage.sql) */
+     `take`, the server's `bank` count); a stack in the bag needs none, and nothing anywhere still says none left. The town count is bag plus Storage (1195-bar-counts-storage.sql),
+     of which this hero's SHARE (1197-party-storage-draw.sql, the 12-11 QA: four heroes each read all 292): the line says and takes the
+     share the count holds, never all of Storage */
   {
     const bar = (n) => ({ preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', n), slot('consume', 'salted_shrimp', null)], store: STORE });
     const food = (cs) => beforeLines(cs).find((l) => l.id === 'food') || {};
     const stored = food(sess({ hunt_settings: bar(40), inventory: {}, bank: { cooked_shrimp: 40 } }));
     const carried = food(sess({ hunt_settings: bar(52), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 40 } }));
     const none = food(sess({ hunt_settings: bar(0), inventory: {}, bank: {} }));
+    const share = food(sess({ hunt_settings: bar(85), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 292 } }));
     if (!/^Food: 40 Cooked Shrimp in Storage, then Salted Shrimp \(\d+ gp\)$/.test(stored.text || '') || JSON.stringify(stored.take) !== '[{"item":"cooked_shrimp","qty":40}]'
         || !/^Food: 12 Cooked Shrimp \(40 in Storage\), then Salted Shrimp/.test(carried.text || '') || JSON.stringify(carried.take) !== '[{"item":"cooked_shrimp","qty":40}]'
-        || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length) {
-      fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none]));
+        || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length
+        || !/^Food: 12 Cooked Shrimp \(73 in Storage\), then Salted Shrimp/.test(share.text || '') || JSON.stringify(share.take) !== '[{"item":"cooked_shrimp","qty":73}]') {
+      fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none, share]));
     }
   }
   /* AW-27u A PURSE UNDER THE RESERVE IS SAID AT ENTER (QA pass 8: Enter went ahead with gold below the reserve without a word) */
@@ -1440,7 +1444,9 @@ const MUTANTS = [
   ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + ' · ' + t(", "  return full ? count : count + ' ' + t("],
   ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
-  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', '      p.own.stored = p.own.n - bag;\n', ''],
+  /* the 12-11 QA (1197-party-storage-draw.sql): the town line says all of Storage, not this hero's share (four heroes each read 292) */
+  ['plans: the town line says all of Storage, not the share', 'src/shell/hunt-go.js', '      p.own.stored = p.own.n - bag;\n', '      p.own.stored = stored.get(p.own.id) || 0;\n'],
   /* QA pass 8: the phone's Risk mark sits against the ground's name */
   ['plans: the hunt bar mark loses its gap', 'src/styles/hunt.css', '  .ht-ground .ht-mark { flex: none; white-space: nowrap; margin-left: .35em; }', '  .ht-ground .ht-mark { flex: none; white-space: nowrap; }'],
   /* QA pass 8: the sheet ask has no time limit */
@@ -1450,7 +1456,7 @@ const MUTANTS = [
   /* QA pass 8: a bag pocket's compare gets no worn set */
   ['plans: a bag tip drops the worn set', 'src/shell/windows/inventory/actions.js', '    equipment: st.eq,\n', ''],
   /* QA pass 8: a food the bag carries hides the bigger Storage stack */
-  ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', "if (p.own && p.kind !== 'rune') p.own.stored", "if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored"],
+  ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', 'p.own.stored = p.own.n - bag;', 'p.own.stored = bag > 0 ? 0 : p.own.n - bag;'],
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],

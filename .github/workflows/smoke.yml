@@ -2260,6 +2260,12 @@ jobs:
         run: |
           node tests/party-pay.mjs --keep-world
           node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
+      # tests/party-storage-draw.mjs
+      - name: Party storage draw - each hero draws its own even share of Storage and its town bar counts it, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-storage-draw.mjs
+          node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
       # tests/signature-drop.mjs
       - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}

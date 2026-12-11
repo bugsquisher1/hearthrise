@@ -47,17 +47,18 @@
 -- Unchanged from 1127/1132/1176: the door draws only under the account's Storage key TRIED (hr_hunt_enter_for, not restated), each Storage
 --   row under hr_bank_move_stack's lock and fuse, one bank_withdraw row a line. The share is read under that key, so no Storage write lands
 --   between it and the draw. A party start's seats are doors in one transaction: each reads Storage after the seats before it drew and
---   the claimants without them (they hold open sessions now), so each draws what the bar said (the property above). No transaction state
---   is written past 1132's own entry (the door spends its hero's entry as before). Idempotent: the doors' keys and receipts, as before.
+--   the claimants without them (they hold open sessions now), so each draws what the bar said (the property above): nothing is held back
+--   on the transaction for a seat still to start (1132 kept a split there; its one writer of a non-empty entry is restated away, Carry on's
+--   card still marks its heroes' empty entries and the door spends its own as before). Idempotent: the doors' keys and receipts, as before.
 --
 -- ── WHAT CROSSES TO ANOTHER PLAYER (CLAUDE.md §1) ─────────────────────────────
 -- Nothing. Every read is the account's own (its heroes, its Storage, its bars, its tallies); no client value reaches the rule.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
--- No verb, argument, grant, table or column. Five internal helpers (hr_hunt_draw_bar, hr_hunt_draw_claim, hr_hunt_draw_even,
---   hr_hunt_draw_share; hr_hunt_draw_wants restated) run for no client role and no engine (§7, asserted in §8). The share never exceeds
---   Storage (less what this transaction's press holds back) or a target; the account's own items move to its own heroes, journalled. A
---   player can raise a hero's share only by naming the item on its bar (the fill mark, at most 100,000 a line, the account's own goods).
+-- No verb, argument, grant, table or column. Four new internal helpers (hr_hunt_draw_bar, hr_hunt_draw_claim, hr_hunt_draw_even,
+--   hr_hunt_draw_share) and the two restated (hr_hunt_draw_wants, hr_hunt_storage_draw) run for no client role and no engine (§7, asserted
+--   in §8). The share never exceeds Storage or a target; the account's own items move to its own heroes, journalled. A player can raise a
+--   hero's share only by naming the item on its bar (the fill mark, at most 100,000 a line, the account's own goods).
 --
 -- ── COST (100x: 2,000 accounts x 4 heroes) ───────────────────────────────────
 -- Writes: none new (the ledger rows are 1127's: one bank_withdraw a hero line drawn). Reads: the TOWN BAR of a hero whose bar names a food
@@ -73,8 +74,10 @@
 -- GUARDS: tests/party-storage-draw.mjs (PD-EVEN, PD-QA, PD-SOLO, PD-CARRY, PD-BOTH both paths; --mutate); tests/storage-first.mjs,
 --   tests/hunt-restock-storage.mjs, tests/carry-on.mjs and tests/hunt-preset-read.mjs restated to the share; this file's §8.
 -- REVERSIBLE: restate hr_hunt_storage_draw (md5 3afefad3) and hr_hunt_draw_wants (5cc9c8fe) from the replay of 1132, splice the three
---   bodies back (drop the PARTY-STORAGE-DRAW lines: 1195's line for the two bar reads), drop the four helpers. Drawn goods stay where they
---   lie (a bag or a hunt bag, journalled). No begin/commit. No cron.* write.
+--   bodies back (drop the PARTY-STORAGE-DRAW lines: 1195's line for the two bar reads), drop the four helpers, restate hr_hunt_draw_items
+--   from 1127-storage-first.sql (§5c drops it: no caller is left). Post images: draw 7d6eef3c,
+--   wants 3e8f60a4, top-up b007500a, view 7ce1334e, Setup read 146bdcbd. Drawn goods stay where they lie (a bag or a hunt bag,
+--   journalled). No begin/commit. No cron.* write.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -91,11 +94,11 @@ begin
      or to_regprocedure('public.hr_hunt_draw_split(uuid,jsonb,jsonb)') is null then
     raise exception 'PRECONDITION: apply 1127-storage-first.sql, 1132-storage-share.sql and 1176-hunt-restock-storage.sql first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)', '3afefad32d32607050802e878fdfd2e2', '8aabd7c4c4d69600cdaae1d6270378cc'),
-    ('public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', '5cc9c8fe2756eafa2fccfb8b4a06747e', '37d39a8dc025562ed2fd608eab24beab'),
+    ('public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)', '3afefad32d32607050802e878fdfd2e2', '7d6eef3cf40d4e78d96b90af78f32127'),
+    ('public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', '5cc9c8fe2756eafa2fccfb8b4a06747e', '3e8f60a4d2c64aec78778cf4a2a3302e'),
     ('public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', 'fe8b43accd9e63d7e812be0689b4eae2', 'b007500a2c61320b6565588b9b8ce7a9'),
-    ('public.hr_hunt_settings_view(uuid,integer)', 'c63e199bb197791ab1af85a7de4248b0', '0bf7c7c8bae72325b8648282be438d29'),
-    ('public.hr_hunt_preset_project(uuid,integer,integer)', 'ae7bcbd1e7123cd93c1fb64f6a780e05', '564d7dea5a594773b6a6abda191ab919')) t(fn, pre, post) loop
+    ('public.hr_hunt_settings_view(uuid,integer)', 'c63e199bb197791ab1af85a7de4248b0', '7ce1334ea2c4d5de9cdc8cdfe5901be5'),
+    ('public.hr_hunt_preset_project(uuid,integer,integer)', 'ae7bcbd1e7123cd93c1fb64f6a780e05', '146bdcbd37a50c64d27862fb9c8b7fa0')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null or v_md5 not in (v_r.pre, v_r.post) then
       raise exception 'PIN: % is md5 %, neither the chain end this file was written against (%) nor its own (%). Re-derive this file.',
@@ -248,16 +251,16 @@ begin
 end $fn$;
 
 -- ── §4 A HERO'S SHARE (internal) ─────────────────────────────────────────────
-create or replace function public.hr_hunt_draw_share(p_uid uuid, p_slot int, p_bar jsonb, p_back jsonb)
+create or replace function public.hr_hunt_draw_share(p_uid uuid, p_slot int, p_bar jsonb)
 returns jsonb
 language plpgsql
 stable
 set search_path = public, pg_catalog
 as $fn$
 -- PARTY-STORAGE-DRAW (1197-party-storage-draw.sql): { item: share } for hero p_slot: of each own food and drink Storage holds that its bar
--- (p_bar placed, else hr_hunt_draw_bar) names, Storage less p_back (what this transaction's press still holds back for another hero) split
--- evenly among the account's heroes in town that claim it (no open hunt; p_slot always counts), each capped by its claim
--- (hr_hunt_draw_claim, hr_hunt_draw_even). Every start door draws exactly this, and the town bar counts it.
+-- (p_bar placed, else hr_hunt_draw_bar) names, Storage split evenly among the account's heroes in town that claim it (no open hunt;
+-- p_slot always counts), each capped by its claim (hr_hunt_draw_claim, hr_hunt_draw_even). Every start door draws exactly this, and the
+-- town bar counts it. Nothing is held back for a hero still to start: a hero's share never moves when another draws its own first.
 declare
   v_items text[];
   v_mine  jsonb;
@@ -265,7 +268,6 @@ declare
   v_h     record;
   v_c     jsonb;
   v_item  text;
-  v_stock bigint;
   v_n     bigint;
   v_out   jsonb := '{}'::jsonb;
 begin
@@ -285,11 +287,9 @@ begin
     if v_c <> '{}'::jsonb then v_all := v_all || jsonb_build_object(v_h.slot::text, v_c); end if;
   end loop;
   for v_item in select k.key from jsonb_each(v_mine) k order by k.key loop
-    v_stock := coalesce((select b.qty from public.account_bank b where b.user_id = p_uid and b.item_id = v_item), 0)
-               - case when jsonb_typeof(p_back->v_item) = 'number' then floor((p_back->>v_item)::numeric)::bigint else 0 end;
     v_n := coalesce((public.hr_hunt_draw_even(
              (select jsonb_object_agg(c.key, c.value->v_item) from jsonb_each(v_all) c where jsonb_typeof(c.value->v_item) = 'number'),
-             greatest(v_stock, 0))->>(p_slot::text))::bigint, 0);
+             (select b.qty from public.account_bank b where b.user_id = p_uid and b.item_id = v_item))->>(p_slot::text))::bigint, 0);
     if v_n > 0 then v_out := v_out || jsonb_build_object(v_item, v_n); end if;
   end loop;
   return v_out;
@@ -307,7 +307,7 @@ as $fn$
 -- town bar counts. p_ms and p_held are the card's own reads of the hero's stamina and bag: the share reads both itself, so they move nothing.
 begin
   if p_uid is null or p_slot is null then return '{}'::jsonb; end if;
-  return public.hr_hunt_draw_share(p_uid, p_slot, null, '{}'::jsonb);
+  return public.hr_hunt_draw_share(p_uid, p_slot, null);
 end $fn$;
 
 -- ── §5b THE DOOR'S DRAW (RESTATED WHOLE: 1132-storage-share.sql's body; the caller holds the hero's lock and the Storage key) ──
@@ -318,8 +318,8 @@ set search_path = public, pg_catalog
 as $fn$
 -- STORAGE-FIRST (1127-storage-first.sql): Storage -> bag, added to the line the hunt packs (hr_bank_move_stack: the account's row
 -- locked, the bag's stack fuse, one bank_withdraw row), never a new line past bag_lines. Answers { bag: the bag to pack, drawn: [{item, qty}] }.
--- STORAGE-SHARE (1132-storage-share.sql): a share this transaction's press already decided (hr.depot_share: Carry on's card) is drawn as
--- it stands, and this door spends its hero's entry.
+-- STORAGE-SHARE (1132-storage-share.sql): a share this transaction's press already decided (hr.depot_share: Carry on's card, which
+-- withdrew it itself and leaves an empty entry) is drawn as it stands, and this door spends its hero's entry.
 -- PARTY-STORAGE-DRAW (1197-party-storage-draw.sql): else this door draws its own hero's SHARE (hr_hunt_draw_share: Storage split evenly
 -- among the account's heroes in town whose bars name it, each up to its target), and only its own: a party's seats draw theirs at their
 -- own doors, and no seat's share moves with the order they start in. p_hours moves no share (the town bar says it before any pick).
@@ -327,10 +327,9 @@ declare
   v_lines  int := coalesce(public.hr_hunt_limit('bag_lines'), 0);
   v_bag    jsonb := case when jsonb_typeof(p_bag) = 'array' then p_bag else '[]'::jsonb end;
   v_drawn  jsonb := '[]'::jsonb;
-  v_g      jsonb;                              -- the transaction's split: { account: { slot: { item: qty } } }
+  v_g      jsonb;                              -- the transaction's decided shares: { account: { slot: { item: qty } } }
   v_acct   jsonb;                              -- this account's part of it
   v_mine   jsonb;                              -- this hero's share
-  v_back   jsonb;
   v_e      record;
   v_cap    int;
   v_line   bigint;
@@ -343,16 +342,7 @@ begin
   end;
   if jsonb_typeof(v_g) is distinct from 'object' then v_g := '{}'::jsonb; end if;
   v_acct := case when jsonb_typeof(v_g->(p_uid::text)) = 'object' then v_g->(p_uid::text) else '{}'::jsonb end;
-  if v_acct ? p_slot::text then
-    v_mine := v_acct->(p_slot::text);
-  else
-    -- Storage another hero of this transaction's press is still to draw stays its own.
-    select coalesce(jsonb_object_agg(x.item, x.n), '{}'::jsonb) into v_back
-      from (select i.key as item, sum(floor((i.value #>> '{}')::numeric)) as n
-              from jsonb_each(v_acct) s cross join lateral jsonb_each(case when jsonb_typeof(s.value) = 'object' then s.value else '{}'::jsonb end) i
-             where jsonb_typeof(i.value) = 'number' group by i.key) x;
-    v_mine := public.hr_hunt_draw_share(p_uid, p_slot, null, v_back);
-  end if;
+  v_mine := case when v_acct ? p_slot::text then v_acct->(p_slot::text) else public.hr_hunt_draw_share(p_uid, p_slot, null) end;
   -- this hero's entry is spent by this door
   perform set_config('hr.depot_share', (v_g || jsonb_build_object(p_uid::text, v_acct - p_slot::text))::text, true);
   if jsonb_typeof(v_mine) is distinct from 'object' or v_mine = '{}'::jsonb then
@@ -375,6 +365,11 @@ begin
   end loop;
   return jsonb_build_object('bag', v_bag, 'drawn', v_drawn);
 end $fn$;
+
+-- ── §5c 1127'S FIRST-LINE PICK HAS NO CALLER LEFT ────────────────────────────
+-- hr_hunt_draw_items (1127-storage-first.sql) named the first own line of each kind for 1132's wants and door; hr_hunt_draw_claim reads
+-- the first line of each kind itself (§2), and nothing else calls it.
+drop function if exists public.hr_hunt_draw_items(jsonb);
 
 -- ── §6 THE SPLICES (marker PARTY-STORAGE-DRAW; each anchor once) ──────────────
 -- Each anchor and its replacement are dollar-quoted, so the text a body holds after the splice is written here verbatim. A second apply
@@ -403,7 +398,7 @@ $b$),
     (3, 'public.hr_hunt_settings_view(uuid,integer)',
      $a$  for v_e in select value from jsonb_array_elements(v_list) loop
 $a$,
-     $b$  v_share := case when s.id is null then public.hr_hunt_draw_share(p_user, p_slot, v_list, '{}'::jsonb) end;
+     $b$  v_share := case when s.id is null then public.hr_hunt_draw_share(p_user, p_slot, v_list) end;
   for v_e in select value from jsonb_array_elements(v_list) loop
 $b$),
     (4, 'public.hr_hunt_settings_view(uuid,integer)',
@@ -426,7 +421,7 @@ $b$),
     (6, 'public.hr_hunt_preset_project(uuid,integer,integer)',
      $a$  for v_e in select value from jsonb_array_elements(v_list) loop
 $a$,
-     $b$  v_share := case when s.id is null then public.hr_hunt_draw_share(p_user, p_slot, v_list, '{}'::jsonb) end;
+     $b$  v_share := case when s.id is null then public.hr_hunt_draw_share(p_user, p_slot, v_list) end;
   for v_e in select value from jsonb_array_elements(v_list) loop
 $b$),
     (7, 'public.hr_hunt_preset_project(uuid,integer,integer)',
@@ -453,7 +448,7 @@ do $mig$
 declare v_f text; v_r text;
 begin
   foreach v_f in array array['public.hr_hunt_draw_bar(uuid,integer)', 'public.hr_hunt_draw_claim(uuid,integer,jsonb,text[])',
-                             'public.hr_hunt_draw_even(jsonb,bigint)', 'public.hr_hunt_draw_share(uuid,integer,jsonb,jsonb)',
+                             'public.hr_hunt_draw_even(jsonb,bigint)', 'public.hr_hunt_draw_share(uuid,integer,jsonb)',
                              'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)'] loop
     execute format('revoke all on function %s from public', v_f);
     foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
@@ -480,15 +475,15 @@ declare
 begin
   -- (a)
   for v_p in select * from (values
-    ('public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)', '8aabd7c4c4d69600cdaae1d6270378cc'), ('public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', '37d39a8dc025562ed2fd608eab24beab'),
-    ('public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', 'b007500a2c61320b6565588b9b8ce7a9'), ('public.hr_hunt_settings_view(uuid,integer)', '0bf7c7c8bae72325b8648282be438d29'),
-    ('public.hr_hunt_preset_project(uuid,integer,integer)', '564d7dea5a594773b6a6abda191ab919')) t(fn, post) loop
+    ('public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)', '7d6eef3cf40d4e78d96b90af78f32127'), ('public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', '3e8f60a4d2c64aec78778cf4a2a3302e'),
+    ('public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', 'b007500a2c61320b6565588b9b8ce7a9'), ('public.hr_hunt_settings_view(uuid,integer)', '7ce1334ea2c4d5de9cdc8cdfe5901be5'),
+    ('public.hr_hunt_preset_project(uuid,integer,integer)', '146bdcbd37a50c64d27862fb9c8b7fa0')) t(fn, post) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_p.fn::regprocedure) <> v_p.post then
       raise exception 'party-storage-draw §8(a): % is not this file''s body (md5 %)', v_p.fn,
         (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_p.fn::regprocedure); end if;
   end loop;
   foreach v_f in array array['public.hr_hunt_draw_bar(uuid,integer)', 'public.hr_hunt_draw_claim(uuid,integer,jsonb,text[])',
-                             'public.hr_hunt_draw_even(jsonb,bigint)', 'public.hr_hunt_draw_share(uuid,integer,jsonb,jsonb)',
+                             'public.hr_hunt_draw_even(jsonb,bigint)', 'public.hr_hunt_draw_share(uuid,integer,jsonb)',
                              'public.hr_hunt_draw_wants(uuid,integer,bigint,jsonb)', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)'] loop
     foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_r) and has_function_privilege(v_r, v_f, 'execute') then
@@ -498,6 +493,8 @@ begin
   if has_function_privilege('anon', 'public.hr_hunt_settings_view(uuid,integer)', 'execute')
      or has_function_privilege('anon', 'public.hr_hunt_preset_project(uuid,integer,integer)', 'execute') then
     raise exception 'party-storage-draw §8(a): anon reaches a bar read'; end if;
+  if to_regprocedure('public.hr_hunt_draw_items(jsonb)') is not null then
+    raise exception 'party-storage-draw §8(a): 1127''s hr_hunt_draw_items outlived its last caller'; end if;
   perform public.hr_assert_grant_hygiene(true);
 
   -- (b) THE EVEN SPLIT

@@ -251,7 +251,7 @@ const chestView = (page) => page.evaluate(() => {
     stokeHead: tx('.tc-stoke-box .tt-hd'), chance: 'Chance: ' + tx('.tc-chance-v'),
     resets: tx('.tc-resets'), fams: Array.from(w.querySelectorAll('.tc-fam')).map((d) => [d.querySelector('.tc-fam-name')].concat(Array.from(d.querySelectorAll('.tc-fam-week, .tc-fam-held')))
       .filter((e) => !e.hidden && e.textContent).map((e) => (e.tagName === 'H4' ? e.textContent : words(e)) + (e.querySelector('.tc-embers') ? ' [' + embers(e) + ']' : '')).join(' | ')),
-    result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-used:not([hidden]), .tt-result .tc-loot-item')).map((e) => (e.tagName === 'P' ? e.textContent : words(e.querySelector('span')))).join(' | '),
+    result: w.querySelector('.tt-result').hidden ? null : Array.from(w.querySelectorAll('.tt-result .tc-used:not([hidden]), .tt-result .tc-loot-item')).map((e) => (e.tagName === 'P' ? e.textContent : words(e.querySelector(':scope > span:not(.hh-icon)')))).join(' | '),
     keysShown: !!w.querySelector('.tc-keys').getClientRects().length, hand: w.querySelector('.tc-hand').getClientRects().length ? tx('.tc-hand') : null,
     none: w.querySelector('.tc-none').getClientRects().length ? tx('.tc-none') : null,
     scene: { chest: box('.tc-chest'), fire: box('.tc-fire'), reveal: box('.tc-reveal'), frame: box('.tc-scene') },

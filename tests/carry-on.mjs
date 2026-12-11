@@ -629,6 +629,18 @@ async function wordsArm() {
   if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
       || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
+  /* NEWCOMER AUDIT 2026-12-11 #5: "Hunt again, all four" re-used Bold unsaid and a Level 8 tank died; the press names the Risk its party goes
+     on, its leader's, on a Danger scale ground, and nothing off the scale */
+  {
+    const PID = '0e1d2c3b-4a59-4687-9a6b-5c4d3e2f1a01', scale = 'muster_barrows';
+    const heroAt = (seat) => ({ slot: seat, status: 'ready', read: (k) => (k === 'party' ? { id: PID, leader_seat: 0, self_seat: seat, members: [0, 1].map((n) => ({ seat: n, name: 'H' + n })) }
+      : k === 'danger' ? { risk: seat === 0 ? 'bold' : 'careful', held: {}, playing: null } : k === 'now' ? '2026-12-11T10:00:00Z' : undefined) });
+    const two = [heroAt(0), heroAt(1)], ctx = { account: { characters: () => two } };
+    const said = [S.againAllWords(4, S.againRiskOf(ctx, two[1], scale)), S.againAllWords(2, S.againRiskOf(ctx, two[1], 'boss_room_off_scale'))];
+    const src = readFileSync(new URL('../src/shell/windows/hunt-summary.js', import.meta.url), 'utf8');
+    if (said[0] !== 'Hunt again, all four (Bold)' || said[1] !== 'Hunt again, both' || !/againAllWords\(own\.length, againRiskOf\(ctx, cs, again\.hunt\)\)/.test(src))
+      bad.push('CO-WORDS the party\'s Hunt again names no Risk: ' + JSON.stringify(said));
+  }
   /* THE BILL STILL STANDS ON SCREEN (QA pass 9 F1's sweep): Hunt again says the Blessing bill once and the next press pays it, but a bill whose words left
      the line (an earlier hunt picked, a newer answer) was never given, so the next press says it again and sends nothing */
   {

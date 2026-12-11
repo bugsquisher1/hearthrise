@@ -1138,6 +1138,17 @@ async function itemTruthRules(base) {
   if (presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=turnip_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
   if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Put on the bar for a stack the bar names');
   if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Put on the bar');
+  /* THE RARE PICK OVER AN EMPTY GRID POINTS AT THE RARE PIECES (fast-forward round 3, pass G: "No matches" with the Signature in the strip right
+     under it): the account's free pieces under Rare; a worn piece, another pick or a search reads as before */
+  {
+    const { noneWords } = await imp('src/shell/windows/inventory/grid.js');
+    const PIECE = { id: '00000000-0000-4000-8000-0000000060a1', base: 'spidereye_studs', rarity: 'signature', signature: 'ferry_pennies', traits: [] };
+    const csWith = (pieces) => ({ slot: 0, read: (k) => (k === 'pieces' ? { pieces, sell_left: 3 } : null) });
+    const st = (cat, pieces, query = '') => ({ loaded: true, items: [{ id: 'bones', qty: 3 }], prefs: { cat }, sc: { query }, cs: csWith(pieces) });
+    const said = [noneWords(st('rare', [PIECE])), noneWords(st('rare', [])), noneWords(st('gear', [PIECE])), noneWords(st('rare', [PIECE], 'bone')),
+      noneWords(st('rare', [{ ...PIECE, worn: { slot: 0, equip_slot: 'earrings' } }])), noneWords({ ...st('rare', [PIECE]), items: [] })];
+    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches', 'No matches', 'Rare pieces: 1, shown below'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
+  }
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));
   for (const id of ['copper_ore', 'bronze_bar']) if (/\btin\b/.test(ITEM_DESC[id])) fails.push('AW-60 there is no tin: ' + ITEM_DESC[id]);
@@ -1575,6 +1586,7 @@ const MUTANTS = [
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
+  ['item truth: the Rare pick says No matches over the Rare pieces (FF round 3 pass G)', 'src/shell/windows/inventory/grid.js', "return st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st) ?", "return false ?"],
   ['item truth: Before you go offers no Put on the bar (FF round 3 pass G)', 'src/shell/hunt-go.js', 'out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), text:', 'out.push({ id: kind, take, text:'],
   ['item truth: panel: a pending friend request or invite is saved as seen (FF round 3 pass I)', 'src/shell/alerts.js', 'if (!c.transient && !WAITS.has(c.kind)) keepSeenByAll(cs, stored, ids);', 'if (!c.transient) keepSeenByAll(cs, stored, ids);'],
   ['item truth: panel: an id an older page saved silences a waiting line', 'src/shell/alerts.js', 'if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;', 'if (wasSeen(cs, c.id)) return false;'],

@@ -43,6 +43,7 @@ import { wearBlock, gearLockWhy, withNeed } from '../../gear-gate.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { storeAwayWords } from '../../storage-model.js';
 import { huntOf } from '../../../session/hunt-sections.js';
+import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
@@ -153,6 +154,15 @@ export function freeSpaces(st, phone) {
   return !phone && st.loaded && st.prefs.cat === 'all' && !st.sc.query && free > 0 ? free : 0;
 }
 
+/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Rare pick with the account's free Rare pieces held (the strip
+    under the grid, doll.js patchPieceStrip), it points at them (fast-forward round 3, pass G: "No matches" over the piece). Pure. */
+export function noneWords(st) {
+  if (!st.loaded) return '';
+  if (!st.items.length && !(st.prefs.cat === 'rare' && rarePieces(st))) return 'Bag empty';
+  return st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st) ? t('bag.rares_below', { n: whole(rarePieces(st)) }) : 'No matches';
+}
+const rarePieces = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs).length : 0);
+
 function patchBagPane(root, st, ctx) {
   const { sc } = st;
   const pane = root.querySelector('[data-pane="bag"]');
@@ -165,7 +175,7 @@ function patchBagPane(root, st, ctx) {
   });
   const none = pane.querySelector('.hw-none');
   cls(none, 'is-on', st.loaded && !st.shown.length);
-  text(none, !st.loaded ? '' : !st.items.length ? 'Bag empty' : 'No matches');
+  text(none, noneWords(st));
   patchElsewhere(pane, ctx, sc.query);
 }
 

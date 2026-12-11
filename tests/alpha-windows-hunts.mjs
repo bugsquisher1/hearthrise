@@ -634,7 +634,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    if (runs('AW-25', 'AW-28', 'AW-25L', 'AW-25b', 'AW-26', 'AW-27', 'AW-27s', 'AW-27m', 'AW-28b', 'AW-35')) { // AW-25 .. AW-28: the Hunts window, master-detail (designer plan 2026-10-22), a Level 1 hero in town
+    if (runs('AW-25', 'AW-28', 'AW-25L', 'AW-25b', 'AW-26', 'AW-26b', 'AW-27', 'AW-27s', 'AW-27m', 'AW-28b', 'AW-35')) { // AW-25 .. AW-28: the Hunts window, master-detail (designer plan 2026-10-22), a Level 1 hero in town
       const { ctx, page, errors, s, up } = await open({ mutateEnv: levelOne });
       const W = '[data-hs-win="hunts"] ';
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-25 the Hunts window did not open for a Level 1 hero');
@@ -885,10 +885,19 @@ async function checks(overrides, shots, opts) {
         }
         const enters = () => sent(s, 'hr_hunt_enter').length;
         const applies = () => sent(s, 'hr_hunt_preset_apply').length;
+        /* AW-26b "WEAR UPGRADES" ON (QA mid 12-11: the line stood On on this page and 13 hours of hunts later nobody had been dressed): Enter
+           asks the engine to dress the hero first (company_wear, the One Start's own verb), then enters; with the line unsaid it asks nothing */
+        const wearOrEnter = (from) => s.calls.slice(from).filter((c) => c.name === 'hr_hunt_enter' || (c.name === 'hr-accrue' && c.body.verb === 'company_wear')).map((c) => (c.name === 'hr_hunt_enter' ? 'enter' : 'wear'));
+        s.env.company = { wear_upgrades: true, if_one_falls: 'all_home', heroes: 1 };
+        await pushEnvelope(page, s);
         let e0 = enters(), a0 = applies();
+        const worn0 = s.calls.length;
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
         for (let i = 0; i < 30 && enters() === e0; i++) await page.waitForTimeout(100);
         await page.waitForTimeout(300);
+        if (wearOrEnter(worn0).join() !== 'wear,enter') fails.push('AW-26b Enter with Wear upgrades on sent ' + JSON.stringify(wearOrEnter(worn0)) + ' (want the dress, then the enter)');
+        delete s.env.company;
+        await pushEnvelope(page, s);
         const asIs = sent(s, 'hr_hunt_enter').slice(e0);
         if (asIs.length !== 1 || asIs[0].body.p_preset !== 0 || asIs[0].body.p_hunt !== 'mill_cellar' || applies() !== a0) fails.push('AW-26 Enter as the setup on now sent ' + JSON.stringify(s.calls.slice(-3).map((c) => c.name + ':' + JSON.stringify(c.body.p_preset))));
         /* Another setup: ONE apply, then ONE enter as it, one press; every control off while it is in flight. */
@@ -904,6 +913,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(300);
         const order = s.calls.slice(mark).filter((c) => c.name === 'hr_hunt_preset_apply' || c.name === 'hr_hunt_enter').map((c) => c.name + ':' + c.body.p_preset);
         if (order.join() !== 'hr_hunt_preset_apply:1,hr_hunt_enter:1') fails.push('AW-26 Enter as Bow sent ' + JSON.stringify(order));
+        if (wearOrEnter(mark).join() !== 'enter') fails.push('AW-26b Enter with no Wear upgrades line sent ' + JSON.stringify(wearOrEnter(mark)));
         /* A refused apply stops there, in words: nothing is entered. */
         s.reply = { ok: false, error: 'missing_item' };
         await page.click(W + '.hw-go[data-preset="1"]');
@@ -1166,6 +1176,8 @@ const MUTANTS = [
   ['AW-26 the chosen setup is never put on', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (false) {'],
   ['AW-26 the setup on now is put on again', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (s && Number.isInteger(want)) {'],
   ['AW-26 a refused apply still enters', 'src/shell/windows/hunts.js', "    if (!a || !a.ok) return a || { ok: false, error: 'network' };\n", ''],
+  ['AW-26b Enter dresses nobody with Wear upgrades on', 'src/shell/windows/hunts.js', '(preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(', '(preset) => Promise.resolve().then(() => cs.enterHunt('],
+  ['AW-26b a start dresses with the Wear upgrades line off', 'src/session/carry-on-intents.js', '  if (!plan || !plan.wearOn || !slots.length) return null;', '  if (!slots.length) return null;'],
   ['AW-26 Go as stays on while in flight', 'src/shell/windows/hunt-detail.js', "      prop(b, 'disabled', v.off);", "      prop(b, 'disabled', false);"],
   ['AW-26 a missing piece reads as a bare refusal', 'src/data/refusal-words.js', "  missing_item: 'Setup gear missing, nothing equipped',\n", ''],
   ['AW-26 Go as offers a set the server cannot put on', 'src/shell/hunt-go.js', '  const ids = new Set(saved.map((p) => p.preset).concat([s.preset]));', '  const ids = new Set(s.presets.map((p) => p.preset).concat([s.preset]));'],

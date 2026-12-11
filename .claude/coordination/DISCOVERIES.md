@@ -4234,3 +4234,35 @@ row. Give the head cells the rows' data-c and hide both with one selector.
 - **2026-12-11 qa-engineer: Configure action pins a picked drink above the Food run.** P3, owner: art-director. Slot 8 Thin Turnip
   Juice opens with its pinned row (72, 6, 0.08, store) directly over the Food heads "Heals / Gold / g per HP", so 72 mana reads as
   72 heals (configure-action.js .ca-pinned sits above every run). Give the pin its run's heads, or a unit on its first cell.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211, local world on set/v0.3.7 ebb9c4a17f, one account, four heroes, Level 5 to 19): mid-game pass.**
+  FIXED in this lane, each with its test: (1) P1 class, the town Food socket counted the bag plus ALL of Storage ("Food ×2,336") beside
+  slots that read the hero's 1197 share (1,013) and a start that drew the share (vitals-hub.js foodStockOf now takes a named slot's
+  server count; AW-83c). (2) P2, a party Tally card for a recruit who never opened Tamsin's window read "Pick an armor weight first",
+  had no pick, its Take was refused in those words (said twice), and the reason stood once a weight was set; the card's Take now sets
+  the weight her window would (worn armor, else the role's) and then answers (tally-asks.js answerTallyAsk; AL-TALLY-WEIGHT). Server
+  half left: 1194 auto-takes own heroes with a null weight, so a recruit with none never auto-takes (owner: backend-architect, P3).
+  (3) P2, "Wear upgrades: On" stood beside the Hunts window's Enter, the Tower's and the Catacombs', and only the One Start dressed
+  anyone (13 h of hunts, recruits still in practice gear; a Bold death at 0 kills in it); every start door now sends company_wear
+  first (carry-on-intents.js wearForStart; AW-26b). (4) P3, the "Kobolds shoot the farthest hero" card rose over a first fall back
+  in Wickstead; it speaks in the Sewer only now (TO-10).
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): the day-two away card headlines one hero's job.** P3, owner: art-director (typography
+  lane). Repro: four heroes in town jobs, day skip 1, reload: the card's display line is the viewed hero's job sentence in caps
+  ("CORWEN AT WORK: COOK SHRIMP · JOB DONE · 292 COOKED SHRIMP, +502 COOKING XP"), the other three only under Details, and no
+  "Away 24 h" headline. Same card: "Party +20" sits in the Level column, and "Store supplies: 50,540 gp · Mirela 32,541 gp" does not
+  say whether Mirela's is part of the first figure.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): a second own hero's Take raises a new card for the rest.** P3, owner: game-designer.
+  Repro: Corwen takes Glade Poachers at her board, Tobin answers his card; Brask's card now reads "Tobin took Glade Poachers ...
+  Take it too?" (a new ask, a new 24 h clock) instead of the leader's one. Unanswered cards expire after 24 h, so a recruit whose
+  card is never opened silently never gets the task.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): text and small reads, P4 unless said.** (a) Work quote "Makes about 2,044 Cooked
+  Shrimp (14 h of hunting) · 58 m": the trailing time has no label (work-jobs.js quoteWords). (b) Cook detail "Needs 146 Turnips,
+  have 0 ·" ends on a separator. (c) Tower knock-out notices for heroes not on screen carry a "Hunt summary" button that is off with
+  no reason (press their tab instead). (d) Tower Chest tab says "Keys: 0" and "Keys held 0/120" for one count. (e) The Tower hunt
+  summary's Party table lists only the heroes knocked out on the same floor (Corwen, Brask at 30; Mirela, Tobin climbed to 34).
+  (f) Services: "Bless all" crowds the TEMPER header at 1440x900 (styles lane). (g) Combat floating text stacks over heroes in a
+  four-hero fight (scene.js lane). (h) The town Food socket's tooltip still reads "Food in bag and Storage: N" where N is now this
+  hero's share (hud.js where_town).
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): not reached this pass.** Level 40 (four heroes reached 19 in about 24 game hours,
+  Steady on the Glade ~52k Level XP/h); a Tower chest (Bronze Key at Floor 40, the party's best is 34); Steady and Careful never
+  died (Careful held Depth 1 for 2 h, Steady fell back 6 times at Depth 16); the one Bold death (Warrens, Level 17, practice gear)
+  cost 21,297 Level XP with the Blessing's 50% (server and card agree to the point, Level 17 to 16).

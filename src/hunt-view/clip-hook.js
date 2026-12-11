@@ -22,6 +22,12 @@
 //   H5 A SKILL READS AS SPECIAL: a blow with an ability (not 'basic') or a cast plays its role's own frame
 //      order (src/data/hunt-motion.js SKILL_MOTION: a held wind-up, a held strike), its blow frame still
 //      on the event's instant; a basic blow plays the clip straight.
+//   H7 ONE FACING A CLIP (art director 2026-12-11): a one-shot reads its facing at the instant of the event
+//      that caused it (heldAt: a swing, a cast or a skill at its blow; a flinch where its blow landed) and
+//      keeps it to its last frame, so a foe walking across an octant line never turns it mid-clip. Its
+//      strike frame meets the foe where the blow lands. A strike on several foes at once (a ring) keeps
+//      the swing it wound up as, the first foe unless another's wind-up began sooner. Walks, idles and
+//      the guard stance follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 
@@ -67,7 +73,7 @@ function spanOf(book, id, clip, name) {
  */
 export function createClipHook(o) {
   const { book } = o, tl = o.timeline;
-  const swung = new Map();     // unit -> { t, at }: its last blow PLAYED (client ms of the blow)
+  const swung = new Map();     // unit -> [{ t, at, seq }]: the blows of its last strike PLAYED (client ms of the blow; a ring's every foe)
   const faced = new Map();     // unit -> { t, at }: the last unit it acted on, a friend it healed too (what it faces)
   const struck = new Map();    // unit -> { at, dx, dy }: the last blow that landed on it
   let ahead = new Map();       // unit -> [{ t, at }]: its blows still queued within leadCapMs (this frame's look)
@@ -106,7 +112,10 @@ export function createClipHook(o) {
       if (!ev || !Number.isInteger(ev.u) || !Number.isInteger(ev.t) || ev.u === ev.t) return;
       if (ev.type === 'dmg' || ev.type === 'miss' || ev.type === 'cast') faced.set(ev.u, { t: ev.t, at });
       const u = swingerOf(ev, o.foes);
-      if (u !== null) swung.set(u, { t: ev.t, at, seq: seqOf(u, ev) });
+      if (u === null) return;
+      /* H7: the blows of one strike share its instant (a ring's every foe): all of them stay, so it plays the swing it wound up as */
+      const s = swung.get(u), x = { t: ev.t, at, seq: seqOf(u, ev) };
+      if (s && s[0].at === at) s.push(x); else swung.set(u, [x]);
     },
     /** A blow landed on `u` at client time `at`, coming from (dx, dy) (whole art px away from the blow). */
     hit(u, at, dx, dy) { struck.set(u, { at, dx, dy }); },
@@ -134,16 +143,22 @@ export function createClipHook(o) {
      * (H3), with its window; else null. `last` is the unit's last played blow (what a standing unit faces).
      */
     swingAt(u, id, now) {
-      const list = [];
-      const s = swung.get(u);
-      if (s) list.push(s);
-      for (const x of ahead.get(u) || []) list.push(x);
+      const list = (swung.get(u) || []).concat(ahead.get(u) || []);
       let best = null;
       for (const x of list) {
         const w = windowOf(id, x);
         if (w && now >= w.start && now < w.end && (!best || w.start < best.w.start)) best = { t: x.t, at: x.at, w };
       }
       return best;
+    },
+    /**
+     * H7: the client instant the one-shot unit `u` (drawn as sprite `id`) plays at `now` reads its facing at, or null when
+     * none plays (its walk or idle follows the foe). `act` is swingAt's answer as the scene keeps it (a walk may hold it back).
+     */
+    heldAt(u, id, now, act) {
+      if (act) return act.at;
+      const h = struck.get(u), c = h && now >= h.at && clipOf(id, 'hit');
+      return c && now < h.at + spanOf(book, id, c, 'hit') ? h.at : null;
     },
     /** The last unit `u` acted on (it keeps facing it between swings), or undefined. */
     last: (u) => faced.get(u),

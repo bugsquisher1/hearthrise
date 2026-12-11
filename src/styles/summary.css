@@ -28,7 +28,7 @@
 .hsum-when:empty { display: none; }
 .hsum-reason { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink); line-height: 1.4; }
 .hsum-reason:empty { display: none; }
-.hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: 14px; white-space: pre-line; }
+.hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: var(--t-micro); white-space: pre-line; }
 /* a Call out series: fights, wins and what the server charged, under the reason */
 .hsum-series { margin: 0 2px 8px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .hsum-series[hidden] { display: none; }

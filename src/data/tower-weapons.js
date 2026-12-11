@@ -8,8 +8,11 @@
 // WHAT A ROW IS: one key (src/data/chests.js CHEST_KEYS id), one weapon family (gear-tiers.js WEAPON_FAMILIES key), the item id, its
 //   name and its one line. NOTHING ELSE IS WRITTEN HERE. Its stats are the standard weapon of its rank, read off the catalogue
 //   (chests.js towerWeaponItems: the family's rung at the key's weaponTier, every number copied), its +skill is the key's skillPlus on
-//   the family's own combat skill (combat.js SKILL_PLUS_FIELDS), and its source is the Hearth Chest (chests.js `weapons`). So a later key
-//   is its seven rows here and nothing else.
+//   the family's own combat skill (combat.js SKILL_PLUS_FIELDS), and its source is the Hearth Chest (chests.js `weapons`).
+//   ITS TRAIT (the designer, lane/d-tower-chests 2026-12-10, docs/design/redesign/28-named-pieces.md section 7): every row carries its
+//   family's one Trait at the rank its key's first landing rolls, in src/data/traits.js fixedOn (the server's hr_piece_fixed). That Trait
+//   is the weapon's edge over its twin: on a scale ground the +skill only aims. So a later key is its seven rows here and its seven
+//   Traits there (tests/hunt-core/tower-weapons-play.mjs `trait` refuses a row without one).
 //
 // THE NAMING VOICE (the Tower's lore, LOCKED by Tyler 2026-11-14: "For a few hundred years people brought their dead to the Hearth, and
 //   they'd leave the dead person's sword or bow on the ledge ... the Keepers locked them all in one big chest on the ledge, with a
@@ -42,7 +45,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('bronze', 'wand', 'lamplighters_wand', 'Lamplighter\'s Wand', 'The lamplighter carried the Hearth\'s fire to every street lamp in Havora with it'),
   row('bronze', 'hatchets', 'westwood_hatchets', 'Westwood Hatchets', 'A woodcutter\'s pair from the Westwood. She cleared the road to the Mine with them'),
   row('bronze', 'crossbow', 'orchard_keepers_crossbow', 'Orchard-Keeper\'s Crossbow', 'The orchard keeper shot boars out of the apple trees with it'),
-  /* SILVER (worn at Level 45, the Mithril or Maple numbers, +2): THE SAMPLE (CLAUDE.md §10), the design's five named on
+  /* SILVER (worn from Level 50, the Mithril or Maple numbers, +2): THE SAMPLE (CLAUDE.md §10), the design's five named on
      lane/d-burning-tower and the two it left (the hatchets and the crossbow). The audit moved two lines: the Meadowbrook and "the old
      crossing" each came up twice in seven. */
   row('silver', 'sword', 'tollkeepers_sword', 'Toll-Keeper\'s Sword', 'The toll-keeper\'s sword, from back when Havora ran the crossing itself'),
@@ -52,7 +55,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('silver', 'wand', 'chandlers_wand', 'Chandler\'s Wand', 'The candle-maker\'s wand. It still smells like wax'),
   row('silver', 'hatchets', 'raftwright_hatchets', 'Raftwright Hatchets', 'A raft builder\'s pair. Half the ferries on the river floated on logs he cut'),
   row('silver', 'crossbow', 'drovers_crossbow', 'Drover\'s Crossbow', 'A drover\'s crossbow. He drove cattle through Havora every spring and never lost one to the wolves'),
-  /* GOLD (worn at Level 75, the Emberforged or Runewood numbers, +3): the second batch, with Bronze. */
+  /* GOLD (worn from Level 90, the Emberforged or Runewood numbers, +3): the second batch, with Bronze. */
   row('gold', 'sword', 'bierguard_sword', 'Bierguard Sword', 'The guard who walked beside every bier on its way to the Hearth wore this'),
   row('gold', 'warhammer', 'passing_bell_hammer', 'Passing-Bell Hammer', 'It rang the passing bell every time somebody in Havora died'),
   row('gold', 'bow', 'vigil_bow', 'Vigil Bow', 'Somebody always sat up with the dead the night before a burning. This bow sat up with them'),
@@ -60,7 +63,7 @@ export const TOWER_WEAPONS = Object.freeze([
   row('gold', 'wand', 'sextons_wand', 'Sexton\'s Wand', 'The sexton started the dead\'s fires with it, back when the Hearth was only a hearth'),
   row('gold', 'hatchets', 'cordwood_hatchets', 'Cordwood Hatchets', 'They split the wood for every burning at the Hearth, and nothing else'),
   row('gold', 'crossbow', 'lychgate_crossbow', 'Lychgate Crossbow', 'The dead waited at the lychgate before their burning. Its guard kept the wolves off them with this'),
-  /* PLATINUM (worn at Level 88, the Dawnsteel or Duskwood numbers, +4): the third batch. "First" is the lock's theme, so it is said in two
+  /* PLATINUM (worn from Level 110, the Dawnsteel or Duskwood numbers, +4): the third batch. "First" is the lock's theme, so it is said in two
      names and one line, not in every line. */
   row('platinum', 'sword', 'coalbearers_sword', 'Coalbearer\'s Sword', 'She carried the coal that lit the Hearth, and this sword kept her alive on the road'),
   row('platinum', 'warhammer', 'hearth_masons_maul', 'Hearth-Mason\'s Maul', 'It set every stone of the Great Hearth, and not one of them has cracked since'),

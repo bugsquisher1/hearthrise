@@ -47,6 +47,10 @@
 //   S10 THE ANIMATION HOOK (clip-hook.js H1-H4): a standing unit swings on its own blow event,
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
+//   S14 ONE FACING A CLIP (clip-hook.js H7): a one-shot (a swing, a cast or skill at a foe, a flinch)
+//      is drawn on the facing of its event's instant from its first frame to its last, read from
+//      the tile the unit stood on or stepped to then, at the foe it wound up at when a strike lands on several;
+//      a walk, an idle and a guard follow the foe.
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
@@ -360,17 +364,22 @@ export function createHuntScene(o) {
       if (shift) p = Object.assign({}, p, { x: p.x + shift });
     }
     let hx = p.hx, hy = p.hy;
+    /* S14 ONE FACING A CLIP: a one-shot reads its foe at its event's instant (`held`), so a foe crossing an octant line never turns it */
+    const held = hook.heldAt(u, id, now, act), look = held === null ? now : held;
+    /* ...from the tile it stood on or stepped to at that instant (its own next step never turns it either). Walking, the tile its step
+       rolls to is where the server struck from: the draw rolls behind at its own pace (SC-25), so it never swings past its foe (SC-10) */
+    const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);
+    const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;
     if (p.moving && act) {
-      /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing), from the
-         tile its step rolls to, where the server struck from: the draw rolls behind at its own pace (SC-25), so it never swings past its foe (SC-10) */
-      const q = tl.positionAt(act.t, now), ox = Number.isFinite(p.tx) ? p.tx : p.x, oy = Number.isFinite(p.ty) ? p.ty : p.y;
+      /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing) */
+      const q = tl.positionAt(act.t, look);
       if (q && (q.x !== ox || q.y !== oy)) { hx = q.x - ox; hy = q.y - oy; }
     }
     if (!p.moving) {
       const was = hook.last(u);
       const s = act || hook.next(u) || (was && now - was.at >= 0 && !(tl.clientAt(p.since) > was.at) ? was : null);
-      const q = s && tl.positionAt(s.t, now);
-      if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
+      const q = s && tl.positionAt(s.t, look);
+      if (q && (q.x !== ox || q.y !== oy)) { hx = q.x - ox; hy = q.y - oy; }
     }
     let { dir, diag } = facingOf(hx, hy);
     /* S13 HOW A HERO STANDS IN A FIGHT (scene-pose.js aimSide, guardPose): an aim-only shooter turns to its foe's side */

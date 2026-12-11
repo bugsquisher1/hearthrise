@@ -5,10 +5,10 @@
 -- STATUS: supabase/migration-notes/1199-tally-own-take.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1198-tally-role-weights.generated.sql (hr_role_weights, which
 --   hr_tally_weight_suits reads; §0 refuses without it) and 1194-tally-own-heroes-take.sql (whose hr_tally_ask_party it restates). Every
---   restated body is PINNED in §0 on the chain end it was written against (origin/set/v0.3.7 42607d9d02) or its own image. Two files are
---   AMENDED IN PLACE so a retry of either accepts this file's images: 1194-tally-own-heroes-take.sql (STAGED; its §0, and its §4 slot 2 is
---   now refused tally_full, which its image and this file's both answer) and 1127-storage-first.sql (its §0, as it took 1183's image;
---   tests/carry-on.mjs CO-APPLY lays 1127 again before this file, so this file's §0 also accepts 1127's own hr_hunt_enter_for, 284e35fd).
+--   restated body is PINNED in §0 on the chain end it was written against (origin/set/v0.3.7 42607d9d02, 1191 to 1197 applied with
+--   v0.3.7) or its own image. One applied file is AMENDED IN PLACE so its retry accepts this file's image: 1127-storage-first.sql (its §0,
+--   as it took 1183's image; tests/carry-on.mjs CO-APPLY lays 1127 again before this file, so this file's §0 also accepts 1127's own
+--   hr_hunt_enter_for, 284e35fd).
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHY ──────────────────────────────────────────────────────────────────────
@@ -68,8 +68,8 @@
 --
 -- EDGE: none. CLIENT: src/shell/tally-asks.js words a standing take (tally.own_wait / tally.own_full), with No thanks only and no follow
 -- box; a card's Take sends only its answer (the server picks the weight). Same lane.
--- REVERSIBLE: restate the ten bodies from their pinned images (§0) and drop hr_tally_weight_suits and hr_tally_own_land; amend 1194 and
--- 1127 back. No begin/commit. No cron.* write.
+-- REVERSIBLE: restate the ten bodies from their pinned images (§0) and drop hr_tally_weight_suits and hr_tally_own_land; amend 1127's pin
+-- back. No begin/commit. No cron.* write.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -87,7 +87,7 @@ begin
       ('public.hr_tally_blocker(uuid,integer,text,text,boolean)', 'b85d37d35c4b919f0946df215abe894f', '7edf521d674d3786d0d269fde9e843b5', null::text),
       ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', '4d2a38eb11f00eacbc9f1614094ac2d2', '1ac50d174460d7f8a501754fe40375a4', null),
       ('public.hr_tally_ask_live(uuid,uuid,integer,uuid,integer,timestamp with time zone)', 'df157cd412074ba29d03590dd3453013', 'f066194a2617792e529abed36e652213', null),
-      -- 1194's own image (1194 restates it; a retry of the staged tail lays 1194 again before this file)
+      -- 1194's image (applied with v0.3.7)
       ('public.hr_tally_ask_party(uuid,integer,text)', '8057ac0a6f9185dc6e8d89d9dca364c3', 'cf9181e770b7ce407fd2934eeee46b22', null),
       ('public.hr_tally_party_view(uuid,integer)', '0fffb382285d3ec7ffa3e4a8bb187b20', 'c8c00e455a2054c6bbacce8786f8bd28', null),
       ('public.hr_tally_take_on_entry(uuid,integer,text)', '45a1cd1f248da9de66667a98b80388bb', '1827ada042172c232dcf77d8f8da0ccb', null),

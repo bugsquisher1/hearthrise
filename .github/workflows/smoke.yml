@@ -6183,6 +6183,12 @@ jobs:
         run: |
           node tests/tally-window-pure.mjs
           node tools/mutant-gate.mjs node tests/tally-window-pure.mjs --mutate
+      # tests/type-tokens.mjs
+      - name: Type tokens - every window size is a --t-* step over the 14.5 px floor, every face a --f-* token
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/type-tokens.mjs
+          node tools/mutant-gate.mjs node tests/type-tokens.mjs --mutate
       # tests/utc-midnight-shards.mjs
       - name: UTC midnight replay shards - every arm and every proof in exactly one shard, each job within budget
         if: ${{ !cancelled() }}
@@ -6204,6 +6210,12 @@ jobs:
         run: |
           node tests/work-job-ready.mjs
           node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate
+      # tests/world-type.mjs
+      - name: World type - names, damage and words drawn in the World's pixel type, whole scales, never under 12 px
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/world-type.mjs
+          node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
       # tools/lib/test-pool.mjs
       - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
         if: ${{ !cancelled() }}

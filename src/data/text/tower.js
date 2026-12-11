@@ -105,6 +105,8 @@ export const TOWER_TEXT = Object.freeze({
   own: 'Equipped type ({family}): {pct}',
   inside: 'Contents: {list}',
   skill_plus: 'Weapon bonus: +{plus} combat skill',
+  /* the Trait the key's weapon of the hero's equipped type always carries (lane/d-tower-chests: traits.js fixedOn), on the key's tip */
+  own_trait: '{family} Trait: {trait}',
   plus: '+{plus}',
   /* THE SUPER-RARE OUTFIT (the Key Warden, 2027-04-27-tower-chest.sql hr_chest_outfits): its chance on the key's tip, its label in the loot */
   outfit_chance: '{name}: {pct}',

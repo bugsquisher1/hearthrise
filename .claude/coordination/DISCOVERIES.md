@@ -4,6 +4,11 @@ _Important things agents learn about the codebase, game, or constraints. Append 
 
 ---
 
+## 2026-12-10 · game-designer (lane/d-tower-chests) · on a scale ground a +skill only aims, and the Lab never wears a plain item's fixed Trait
+- **DISCOVERY:** (1) `combat.js` reads a weapon's +skill for accuracy only once the step pipeline sets the amount (any hunt with a stance on a ground with a refLevel), so a +skill weapon measures within noise of its twin: the Tower's +1 to +4 was +0.0 to 0.7% of its wearer's damage. (2) A Trait plays only with a stance (`amount.js stepsOn` reads `dangerOn(world)`): a Lab or test hunt with no `risk` plays the old chain and every Trait reads 0, silently. (3) `tools/balance-sim/cell.mjs` hands a seat only `cell.traitsBySeat`, never the Traits its worn plain items always carry (the server unions `hr_piece_fixed` in `hr_worn_traits_of`), so a kit wearing a Tower weapon or the Barrow-King's Mantle under-reads.
+- **AFFECTED:** every balance read of a +skill item or a fixed-Trait item; `tools/balance-sim`, `tools/balance-program/grid-kit.mjs` BIS kits.
+- **REQUIRED ACTION:** Systems: union `src/data/gear-steps.js fixedTraitsOf(item)` over each seat's worn items in the Lab, as `hr_worn_traits_of` does. Anyone measuring Traits: set `options: { risk, danger }`.
+
 ## 2026-11-27 · game-designer (lane/designer-greater-mend) · a town's borrow card says when a move opens, never what it costs
 - **DISCOVERY:** the Talents window's town and Havora options (`src/shell/windows/talents/card.js`, the `.rdw-opt-at` line) show "Opens at Level N" from `borrowBand`, but not the band's price. A hero reads "Use Greater Mend with any weapon" and gets a fifth of its heal (the fourth band, −80%), or −30% / −50% on other moves, with nothing on the card to say so. A good mechanic that reads badly: the price is the decision.
 - **AFFECTED:** the Talents window (R-UI), every border town and the Havora crossing.
@@ -4271,6 +4276,11 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   east, se now drawn), not from the tile the server struck from (13,9, due east). Fixed: a walking swing aims from its step's tile
   (timeline positionAt tx/ty). Left: scene.js reads the foe's bearing every frame, so a foe walking across an octant line turns the
   swing mid-clip. Latching a one-shot's facing at its window's start would end it; a look call, not taken in a reds lane.
+  FIXED 2026-12-11 (art-director, lane/swing-latch): the look call is ONE FACING A CLIP, read at the clip's EVENT, not its window's
+  start. A swing, cast or skill faces its foe where its blow lands, from the tile it struck from; a flinch keeps the facing it was
+  struck in (clip-hook.js H7 heldAt, scene.js S14). Latched at the window start, a rat stepping across the line during the wind-up
+  drew the strike frame 45 degrees off its own spark. Not latched: the knight's guard (a held stance; it keeps the shield on its foe
+  like an idle), walks and idles. Death was already latched (S6). SC-35 is red on the base in all three cases, 5 mutants. Found in the pane (Thicket, per-frame draw log): a second cause of the same turn, a ring (Turning Cut) hitting two wolves at once turned to the last one at its strike frame, 3 of 52 skills in 90 s. Fixed in the same lane (H7: a strike keeps all its same-instant blows, so the clip after the blow is the one it wound up as), SC-35 ring and mixed cases red without it, 2 mutants.
 - **2026-12-11 systems-engineer: every shipped combatant now has a flinch within one 45 degree step of every facing.** P4, info. The
   recoil (clip-hook.js H2, ART_DIRECTION §11) plays for no shipped sprite and stays for new art. SC-15 proves it on a rat whose north
   three flinches are taken out (tests/hunt-scene.mjs withoutFlinch), so the rule holds whatever the atlas draws next.
@@ -4284,3 +4294,8 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   667x340 Market is not the empty one"; alone exit 0. Cause: tests/alpha-windows-frame.mjs opens the Market, sleeps a fixed 400 ms,
   then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
   instead of the fixed sleep, then run the CLIPPED read.
+- **2026-12-11 art-director (lane/swing-latch): two hero attack clips miss one diagonal.** P4, owner: asset-director. outfit_berserker attack has no sw facing, outfit_dawnward attack no se; a foe there is struck 45 degrees off (reach 1). Art gap, handed to the Asset Director (HANDOFFS 2026-12-11).
+- **2026-12-11 art-director (lane/visual-type): tower-window TW-12 "CONTROL: no end card" went red once in the guards-for pool at 100% CPU, exit 0 alone.** P3,
+  owner: qa-engineer (harness, not a fix lane). replay() gives the hero-pick Play button 4 s and TW-12's end-card step never checks what replay
+  returned, so under load the click is skipped and the `l` press lands on no hero. Fix at its source: check replay's result as its own
+  CONTROL line, or wait on the button as long as the rest of the file waits (8 s).

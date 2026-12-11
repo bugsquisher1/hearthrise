@@ -10,6 +10,9 @@
 //   node tools/qa/coverage/run.mjs --merge [--out DIR]
 //   node tools/qa/coverage/run.mjs --quick           the tank and the crafter, 2 in-game hours (a look before a long run)
 //     options: --hours N  --ways tank,mage|all|none  --no-crafter  --party / --no-party  --no-page  --out DIR (default out/)
+//              --wall-min N   end the play after N wall minutes with its report (a CI job's budget; journal.mjs stopWhy)
+//   A run also ends itself, with its report, when the world cannot settle an open hunt (exit 2) or when the server forfeits a hunt on the
+//   store's day cap: a wait never moves the server's day, so a long run piles every buy on one day key (exit 0; journal.mjs stopWhy).
 //   node tools/qa/coverage/run.mjs --selftest        its parts on fixtures, no world, under a second (smoke.yml registers it)
 //   node tools/qa/coverage/run.mjs --mutate          three planted faults in their own worlds, each must show (mutate.mjs)
 //
@@ -48,7 +51,7 @@ import { coverageMap } from './map.mjs';
 import { nextAction, keepHunting, partyHunt, newMemory, PACE, wantsJobQuotes, stallWhy } from './brain.mjs';
 import { randomUUID } from 'node:crypto';
 import { viewOf, packOf, roleOfSet, sameFamily } from './view.mjs';
-import { newJournal, holdingsOf, record, stall, sample, huntOutcome, mergeJournals } from './journal.mjs';
+import { newJournal, holdingsOf, record, stall, sample, huntOutcome, mergeJournals, stopWhy } from './journal.mjs';
 import { buildReport, verdicts, reportText, nextCostsOf } from './report.mjs';
 import { whole, short } from '../../../src/render/format.js';
 
@@ -68,9 +71,11 @@ export function waysFromData() {
  * Play `heroes` (each { name, way }) for `hours` of in-game time on one world clock.
  * @returns {Promise<{journal, wallMs, gameHours}>}
  */
-export async function play({ world, map, heroes, hours, log = console.log, pageCheck = true, openAccount }) {
+export async function play({ world, map, heroes, hours, log = console.log, pageCheck = true, openAccount, wallBudgetMs = 0 }) {
   const j = newJournal();
   const t0 = Date.now();
+  /* the hunts the server forfeited since the last step, with their ledger code (stopWhy reads them) */
+  let forfeits = [];
   const crew = [];
   for (const h of heroes) {
     const acct = await openAccount(world, h.name.toLowerCase(), () => {});
@@ -164,14 +169,18 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     /* the first Levels come minutes apart (LEVEL_PACE.early): look closer while a hunting hero is under Level 6 */
     const every = crew.some((c) => c.doing && c.doing.type === 'hunt' && c.level < 6) ? 5 : LOOK_MIN;
     const step = Math.max(1, Math.min(next - clock, every, budget - clock));
-    await world.wait(step);
+    const answer = await world.wait(step);
     clock += step;
     for (const c of crew) if (c.doing && c.doing.type === 'hunt') await watchHunt(c);
+    /* a stuck world, the run's one server day spent, or the wall budget: stop here with the report (journal.mjs stopWhy) */
+    const why = stopWhy({ answer, wallMs: Date.now() - t0, wallBudgetMs, forfeits });
+    forfeits = [];
+    if (why) throw Object.assign(new Error(why.error), { kind: why.kind });
     if (log) log('  ' + (clock / 60).toFixed(2) + ' h  ' + crew.map((c) => c.name + ': ' + (c.doing ? c.doing.type + ' ' + (c.doing.ground || c.doing.id || '') : 'idle')).join(' | ') + '  (' + Math.round((Date.now() - t0) / 1000) + ' s wall)');
   }
   } catch (e) {
     /* a harness failure hours in keeps what was played: the report says where it stopped and why (two 20 h shards were lost whole) */
-    stopped = { hour: Math.round((clock / 60) * 100) / 100, error: String(e && e.message || e).slice(0, 300) };
+    stopped = { hour: Math.round((clock / 60) * 100) / 100, error: String(e && e.message || e).slice(0, 300), kind: (e && e.kind) || 'error' };
     if (log) log('coverage: STOPPED at ' + stopped.hour + ' h: ' + stopped.error + ' (the report keeps what was played)');
   }
   const finals = {};
@@ -332,6 +341,12 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
         for (let i = 0; i < 5 && (v = await look(c)).hunting; i++) await world.wait(1);
       }
       const end = await endOf(c);
+      /* a hunt the server forfeited: its ledger row names the refusal that ended it (2027-05-29-forfeit-plan), quoted as a refusal */
+      if (end && end.reason === 'server') {
+        const f = await forfeitOf(end.id);
+        j.refusals.push({ hour: clock / 60, hero: c.name, action: 'hunt ' + d.ground + ' (forfeited by the server)', error: (f && f.code) || 'server', body: f && f.detail });
+        if (f) forfeits.push({ hero: c.name, ...f });
+      }
       c.huntMin = (c.huntMin || 0) + (end && end.minutes > 0 ? Math.min(clock - d.at, Math.round(end.minutes)) : clock - d.at);
       if (v.tally && tally && v.tally.session === tally.session) tally = v.tally;   // the ended session's final tally
       huntOutcome(j, { hour: d.at / 60, hero: c.name, ground: d.ground, tier: d.tier,
@@ -360,9 +375,16 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     if (pageCheck && Math.floor(clock / 60 / PAGE_EVERY_H) > c.lastPage) await pageLook(c, 'every ' + PAGE_EVERY_H + ' hours');
   }
 
+  /** The refusal a forfeited session ended on: its `window_forfeit` ledger row's code and detail (read-only), or null. */
+  async function forfeitOf(sessionId) {
+    const r = (await world.db.query(`select meta->>'code' as code, meta->'detail' as detail from public.player_ledger
+      where session_id = $1 and intent = 'window_forfeit' order by id desc limit 1`, [sessionId])).rows[0];
+    return r ? { code: r.code, detail: r.detail || null } : null;
+  }
+
   /** The newest ended session's reason (read-only). */
   async function endOf(c) {
-    const r = (await world.db.query(`select end_reason as reason, hunt_id, extract(epoch from ended_at - entered_at)::float8 / 60 as minutes
+    const r = (await world.db.query(`select id, end_reason as reason, hunt_id, extract(epoch from ended_at - entered_at)::float8 / 60 as minutes
       from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is not null order by entered_at desc limit 1`, [c.acct.uid])).rows[0];
     return r || null;
   }
@@ -482,7 +504,9 @@ if (isMain(import.meta.url)) {
   console.log('coverage: world up in ' + Math.round(bootMs / 1000) + ' s; ' + heroes.map((h) => h.name).join(', ') + ' for ' + hours + ' in-game hours');
   let code = 0;
   try {
-    const run = await play({ world, map, heroes, hours, openAccount, pageCheck: !has('--no-page') });
+    /* --wall-min: the play's own wall budget, so a CI job ends with its report before the runner's limit (journal.mjs stopWhy) */
+    const wallBudgetMs = Math.max(0, Number(opt('--wall-min', 0)) || 0) * 60000;
+    const run = await play({ world, map, heroes, hours, openAccount, pageCheck: !has('--no-page'), wallBudgetMs });
     run.bootMs = bootMs;
     const R = await buildReport({ world, map, run, finals: run.finals });
     if (shard) writeRun(out, shard.join('of'), run, Object.fromEntries(R.monsters.map((m) => [m.id, m.kills])));
@@ -490,7 +514,12 @@ if (isMain(import.meta.url)) {
     console.log(reportText(R).split('\n').slice(0, 60).join('\n'));
     console.log('coverage: ' + (shard ? 'shard ' + shard.join('/') + ' written to ' + out + ' (merge with --merge)' : 'wrote ' + join(out, 'coverage.md'))
       + ' (' + Math.round((Date.now() - t0) / 1000) + ' s wall, ' + run.gameHours.toFixed(1) + ' in-game hours)');
-    if (run.stopped) { console.error('coverage: HARNESS: stopped early at ' + run.stopped.hour + ' h: ' + run.stopped.error + ' (the report keeps what was played)'); code = 2; }
+    /* a planned end (the wall budget, the run's one server day spent) says so and exits 0; a stuck world or a thrown fault is the harness's (2) */
+    if (run.stopped) {
+      const planned = run.stopped.kind === 'wall' || run.stopped.kind === 'day';
+      console.error('coverage: ' + (planned ? 'ENDED' : 'HARNESS: stopped') + ' early at ' + run.stopped.hour + ' h: ' + run.stopped.error + ' (the report keeps what was played)');
+      if (!planned) code = 2;
+    }
   } catch (e) {
     console.error('coverage: HARNESS: ' + (e && e.stack || e));
     code = 2;

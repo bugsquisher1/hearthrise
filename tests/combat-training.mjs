@@ -14,8 +14,13 @@
 //              the eight training grounds (yard and house x four skills) hold one seat, one pocket and the dummy alone, stand in no ground
 //              list, and are reached by hunt; the fee is the designer's table (skill 1: 56, 20: 170, 37: 272, 56: 386, 99: 644)
 //   CT-PAY     THE FIXED RATE (Tyler 2026-11-14): every skill's yard on the real settle, with the server's xp carry, at Level 10, 30 and 56:
-//              one settled hour pays EXACTLY 30,000 of that skill and nothing else, no Level XP, coin, item or kill; the hero never under
-//              the floor
+//              one settled hour pays EXACTLY that skill's rate (30,000; Defense 4,500, 15%: TRAINING_RATE_PM) and nothing else, no
+//              Level XP, coin, item or kill; the hero never under the floor
+//   CT-WORTH   A YARD NIGHT OF DEFENSE IS WORTH ABOUT A NIGHT OF THE WEAPON SKILL AT THE SAME PRICE (the designer, lane/d-skill-dials
+//              2026-12-10; Tyler 2026-11-18: "definitely NOT" intended): on the engine's own formulas (to-hit.js, danger.js POWER), 12 yard
+//              hours of each for the reference hero (refHeroAt), each hour's fee at its skill's level then (trainingFee): Defense's danger
+//              steps over the weapon skill's, the geometric mean of a yard hour and a gold piece, are 0.5 to 2.0 from Level 24 to 200 and at
+//              most 3.0 at Level 10 and 15; CONTROL: at the full rate they are over 2 (3x to 7x an hour, more a gold piece)
 //   CT-BOOST   an item's hours pay 200% for exactly the time they cover and only on the trained skill: an hour of item time pays 60,000,
 //              half an hour 45,000, and the windows' claims (journal boost_ms) add up to the time spent
 //   CT-TICK    the door's arithmetic: any run of intervals pays the floor of its exact sum (no tick floors its own slice), the swing pays
@@ -65,6 +70,10 @@ async function loadAll(root) {
     M: await import(u('src/data/monsters.js')),
     MC: await import(u('src/data/monster-classes.js')),
     BE: await import(u('src/data/bestiary.js')),
+    /* CT-WORTH's formulas: the to-hit contest, the skill clock and the danger scale's step */
+    TH: await import(u('src/data/to-hit.js')),
+    XP: await import(u('src/core/xp.js')),
+    DG: await import(u('src/data/danger.js')),
     /* the engine's own instances (src/core imports with ?v=) */
     ET: await import(u('src/data/training.js') + V),
     EM: (await import(u('src/data/monsters.js') + V)).MONSTERS,
@@ -115,6 +124,10 @@ async function guard(X) {
   const fees = [[1, 400], [20, 2300], [37, 4000], [56, 5900], [99, 10200]].filter(([lv, f]) => T.trainingFee(lv) !== f);
   if (fees.length) bad.push('CT-ROW the fee table moved: ' + fees.map(([lv, f]) => 'skill ' + lv + ' ' + T.trainingFee(lv) + ' (want ' + f + ')').join(', '));
   if (rate !== 30000 || item !== 60000 || T.TRAINING_RULES.minLevel !== 10) bad.push('CT-ROW the rate is ' + rate + ' an hour, the item\'s ' + item + ', from Level ' + T.TRAINING_RULES.minLevel + ' (Tyler 2026-11-14: 30,000, 60,000, Level 10)');
+  /* each skill's share (the designer, 2026-12-10): the weapon skills the full rate, Defense 15%, at the yard, the house and on an item */
+  const RATE_PM = { melee: 1000, ranged: 1000, magic: 1000, defense: 150 };
+  if (JSON.stringify(T.TRAINING_RATE_PM) !== JSON.stringify(RATE_PM)) bad.push('CT-ROW the skills\' shares are ' + JSON.stringify(T.TRAINING_RATE_PM) + ', want ' + JSON.stringify(RATE_PM));
+  if (T.trainingXpPerHour(false, 'defense') !== 4500 || T.trainingXpPerHour(true, 'defense') !== 9000 || T.trainingXpPerHour(false, 'melee') !== rate) bad.push('CT-ROW Defense trains at ' + T.trainingXpPerHour(false, 'defense') + ' an hour, ' + T.trainingXpPerHour(true, 'defense') + ' on an item (want 4,500 and 9,000)');
 
   /* CT-PAY: each skill's yard pays exactly the rate an hour, that skill alone, at every point */
   const floorPm = T.TRAINING_RULES.hpFloorPm;
@@ -122,7 +135,8 @@ async function guard(X) {
     for (const L of POINTS) {
       const { res, members } = yard(X, skill, role, { L, spanMs: HOUR, windowMs: 10 * MINUTE });
       const xp = res.heroXp[X.play.memberKey(role, 0)] || {};
-      if (xp[skill] !== rate || res.playedMs !== HOUR) bad.push(`CT-PAY the ${skill} yard at Level ${L} paid ${xp[skill]} ${skill} in ${res.playedMs} ms (want exactly ${rate} an hour)`);
+      const own = T.trainingXpPerHour(false, skill);
+      if (xp[skill] !== own || res.playedMs !== HOUR) bad.push(`CT-PAY the ${skill} yard at Level ${L} paid ${xp[skill]} ${skill} in ${res.playedMs} ms (want exactly ${own} an hour)`);
       for (const k of Object.keys(xp)) if (k !== skill && xp[k] > 0) bad.push('CT-PAY the ' + skill + ' yard paid ' + k + ' ' + xp[k]);
       if (res.levelXp || res.coin || Object.keys(res.items).length || res.kills || res.falls) bad.push('CT-PAY the ' + skill + ' yard paid ' + JSON.stringify({ levelXp: res.levelXp, coin: res.coin, items: res.items, kills: res.kills, falls: res.falls }));
       for (const p of members) {
@@ -135,14 +149,48 @@ async function guard(X) {
   }
 
   /* CT-BOOST: the item's hours pay 200% for the time they cover, on the trained skill only */
-  for (const [skill, role] of [['melee', 'melee_dps'], ['magic', 'mage']]) {
-    /* half an hour and thirty seconds: the item time runs out inside a window (2-minute cuts), not on its edge */
-    for (const [boost, want] of [[HOUR, item], [HOUR / 2 + 30000, rate + (item - rate) * (HOUR / 2 + 30000) / HOUR], [0, rate]]) {
+  for (const [skill, role] of [['melee', 'melee_dps'], ['magic', 'mage'], ['defense', 'tank']]) {
+    const plain = T.trainingXpPerHour(false, skill), boosted = T.trainingXpPerHour(true, skill);
+    /* half an hour and thirty seconds: the item time runs out inside a window (2-minute cuts), not on its edge; the whole XP (Defense's
+       6,787.5 pays 6,787 and the carry holds the half) */
+    for (const [boost, want] of [[HOUR, boosted], [HOUR / 2 + 30000, Math.floor(plain + (boosted - plain) * (HOUR / 2 + 30000) / HOUR)], [0, plain]]) {
       const { res, members } = yard(X, skill, role, { L: 30, spanMs: HOUR, windowMs: 2 * MINUTE, session: { trainBoostMs: boost } });
       const xp = res.heroXp[X.play.memberKey(role, 0)] || {};
       const claimed = members.reduce((n, p) => n + (p.delta.journal.meta.boost_ms || 0), 0);
       if (xp[skill] !== want || claimed !== boost || Object.keys(xp).some((k) => k !== skill && xp[k] > 0)) bad.push(`CT-BOOST ${skill} with ${boost} ms of item time paid ${JSON.stringify(xp)} and claimed ${claimed} ms (want ${want}, ${boost})`);
     }
+  }
+
+  /* CT-WORTH: what a yard night (12 hours) of Defense and of the weapon skill buy the reference hero, in the danger scale's steps (Defense
+     through the monster's landed chance; the weapon skill through the hero's and its rating, out and in: member.js skillGapPm feeds both),
+     and what each night's fee asks (each hour at its skill's level then): the price of a night is its hours and its gold */
+  {
+    const { TH, XP, DG } = X;
+    const lnS = Math.log(1 + DG.DANGER.powerStep);
+    const night = (skill, from, perHour) => {
+      let xp = XP.skillXpForLevel(skill, from), gold = 0;
+      const lvOf = (x) => { let lv = from; while (XP.skillXpForLevel(skill, lv + 1) <= x) lv++; return lv; };
+      for (let h = 0; h < 12; h++) { gold += T.trainingFee(lvOf(xp)); xp += perHour; }
+      const lv = lvOf(xp), a = XP.skillXpForLevel(skill, lv), b = XP.skillXpForLevel(skill, lv + 1);
+      return { gain: lv + (xp - a) / (b - a) - from, gold };
+    };
+    /* Defense's worth over the weapon skill's, a yard hour and a gold piece, and their geometric mean */
+    const worth = (L, defRate) => {
+      const r = TH.refHeroAt(L), m0 = Math.round(r.main), d0 = Math.round(r.defense);
+      const aim = TH.aimFor(0.7, L), ev = TH.evasionFor(0.85, L);
+      const mon = (d) => TH.heldToHit(TH.toHitRatio(aim, TH.TO_HIT.base + d)), hero = (m) => TH.heldToHit(TH.toHitRatio(TH.TO_HIT.base + m + r.accuracy, ev));
+      const D = night('defense', d0, defRate), M = night('melee', m0, T.trainingXpPerHour(false, 'melee'));
+      const wd = Math.log(mon(d0) / mon(d0 + D.gain)) / lnS, wm = Math.log(hero(m0 + M.gain) / hero(m0)) / lnS + 2 * M.gain * DG.POWER.weightSkillPm / 1000;
+      const hour = wd / wm, coin = (wd / D.gold) / (wm / M.gold);
+      return { hour, coin, both: Math.sqrt(hour * coin) };
+    };
+    const at = (L, rate) => worth(L, rate).both;
+    const off = [];
+    for (const L of [24, 40, 60, 100, 150, 200]) { const v = at(L, T.trainingXpPerHour(false, 'defense')); if (!(v >= 0.5 && v <= 2.0)) off.push('Level ' + L + ' ' + v.toFixed(2)); }
+    for (const L of [10, 15]) { const v = at(L, T.trainingXpPerHour(false, 'defense')); if (!(v > 0 && v <= 3.0)) off.push('Level ' + L + ' ' + v.toFixed(2)); }
+    if (off.length) bad.push('CT-WORTH a yard night of Defense is worth ' + off.join(', ') + ' nights of the weapon skill at the same price (want 0.5 to 2.0 from Level 24, at most 3.0 at 10 and 15)');
+    const full = [24, 40, 60, 100].map((L) => worth(L, T.TRAINING_RULES.xpPerHour));
+    if (!full.every((w) => w.hour > 2 && w.both > 2)) bad.push('CT-WORTH CONTROL: at the full rate Defense reads ' + full.map((w) => w.hour.toFixed(2) + '/' + w.both.toFixed(2)).join(', ') + ', not the 3x to 7x measured: the measure moved');
   }
 
   /* CT-TICK: the door's arithmetic, on a member stub */
@@ -278,7 +326,10 @@ const MUTANTS = [
   { name: 'the time is never paid', edits: [['src/core/combat-sim.js', '      if (train) trainingTick(m, train, tick);\n', '']], want: /CT-PAY/ },
   { name: 'each interval floors its own slice', edits: [['src/core/hunt/training.js', '  return (i) => K(i) - K(i - 1);', '  return () => Math.floor(num / den);']], want: /CT-PAY|CT-TICK/ },
   { name: 'the rate moves', edits: [['src/data/training.js', '  xpPerHour: 30000,', '  xpPerHour: 31000,']], want: /CT-PAY|CT-ROW/ },
-  { name: 'the item pays the plain rate', edits: [['src/core/hunt/training.js', '    units += sliceOf(TRAINING_RULES.xpPerHour * (TRAINING_GEAR.boostPermille - 1000) / 1000, tickMs)(i);\n', '']], want: /CT-BOOST/ },
+  { name: 'the item pays the plain rate', edits: [['src/core/hunt/training.js', '    units += sliceOf(rate * (TRAINING_GEAR.boostPermille - 1000) / 1000, tickMs)(i);\n', '']], want: /CT-BOOST/ },
+  /* the designer's 2026-12-10 Defense dial: the yard pays Defense the full rate again, or the engine forgets the skill's share */
+  { name: 'Defense trains at the full rate', edits: [['src/data/training.js', 'defense: 150 });', 'defense: 1000 });']], want: /CT-WORTH|CT-ROW|CT-PAY/ },
+  { name: 'the engine pays every skill the full rate', edits: [['src/core/hunt/training.js', '  const rate = trainingXpPerHour(false, train.skill);', '  const rate = TRAINING_RULES.xpPerHour;']], want: /CT-PAY|CT-BOOST/ },
   { name: 'the item time never runs out', edits: [['src/core/hunt/training.js', '    hs.trainBoostMs -= tickMs;\n', '']], want: /CT-BOOST/ },
   { name: 'the item time is never claimed', edits: [['src/core/hunt/training.js', '    hs.tally.boostMs = (Number(hs.tally.boostMs) || 0) + tickMs;\n', '']], want: /CT-BOOST|CT-TICK/ },
   { name: 'the yard\'s bar stays open', edits: [['src/core/combat-sim.js', 'slots: train ? TRAINING_SLOTS : m.hero.slots', 'slots: m.hero.slots']], want: /CT-FREE/ },

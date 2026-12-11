@@ -1020,9 +1020,14 @@
         "why": "lane/ring-dance, re-measured on set/v0.3.8: one claim a tile (movement.js walkedTo and claimsOf; roles.js ring slot and queue tile, shooters.js shooter tile skip a tile another walker is bound for, and a monster's walk never binds the hero it comes for), so no two walkers trade one tile; +1,943 B with the rule's comment"
       },
       {
-        "bytes": 3770891,
+        "bytes": 3770240,
         "on": "2026-12-11",
-        "why": "lane/tower-weapon-keep: src/core/upgrade-pick.js prices an item's fixed Traits (fixedTraitsOf through the danger.js door) worn and in the bag, so the company Start (company-wear.js) never strips a Tower weapon's Trait; +1405 B of pick logic, no new file reached"
+        "why": "set/v0.3.8 merge of lane/d-skill-dials onto lane/ring-dance: both raised hr-accrue on their own base; together +754 B over ring-dance's row = d-skill-dials' yard rate by skill (training.js TRAINING_RATE_PM, trainingXpPerHour, Defense 15%) on top of one claim a tile"
+      },
+      {
+        "bytes": 3771645,
+        "on": "2026-12-11",
+        "why": "lane/tower-weapon-keep, re-measured on set/v0.3.8 after d-skill-dials: src/core/upgrade-pick.js prices the Traits an item always carries (fixedTraitsOf through the danger.js door) worn and in the bag, so the company Start (company-wear.js) never strips a Tower weapon's Trait for fewer steps; +1,405 B of pick logic, no new file reached"
       }
     ]
   }

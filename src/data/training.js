@@ -47,9 +47,10 @@ export const TRAINING_SKILLS = Object.freeze(['melee', 'ranged', 'magic', 'defen
 const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });
 
 export const TRAINING_RULES = Object.freeze({
-  /* THE RATE: skill XP an hour of settled training, the same for every skill, skill level and Level, at the yard and the house dummy
-     (Tyler 2026-11-14). No XP perk, buff or pace dial moves it. The gate: tools/balance-sim/yard-table.mjs (one settled hour on the
-     real engine pays exactly this, and boostPermille of it while an item's hours last). */
+  /* THE RATE: skill XP an hour of settled training, the same for every skill level and Level, at the yard and the house dummy
+     (Tyler 2026-11-14), each skill its TRAINING_RATE_PM share of it (Defense 15%, below). No XP perk, buff or pace dial moves it. The
+     gate: tools/balance-sim/yard-table.mjs (one settled hour on the real engine pays exactly the skill's rate, and boostPermille of it
+     while an item's hours last). */
   xpPerHour: 30000,
   /* A hero trains from this Level on (the designer's 11-10 gate: the first hour stays a hunting hour). */
   minLevel: 10,
@@ -163,7 +164,14 @@ export const TRAINING_GEAR_ITEM_ROWS = Object.freeze(Object.fromEntries(TRAINING
 /** One flavour line an item (src/data/item-descriptions.js spreads it). */
 export const TRAINING_GEAR_DESC = Object.freeze(Object.fromEntries(TRAINING_GEAR_ITEMS.map((g) => [g.id, TRAINING_GEAR.flavour[g.skill][g.hours + (g.bound ? 'b' : '')]])));
 
-/** The skill XP one settled hour of training pays: the rate, or boostPermille of it while a training item's hours last. */
-export function trainingXpPerHour(boosted) {
-  return boosted ? TRAINING_RULES.xpPerHour * TRAINING_GEAR.boostPermille / 1000 : TRAINING_RULES.xpPerHour;
+/* EACH SKILL'S SHARE OF xpPerHour, permille (yard, house, item alike; the server's hr_training_grounds.xp_per_hour). DEFENSE 15% (the
+   designer 2026-12-10, Tyler 11-18 "definitely NOT"): at the full rate a yard night of Defense was worth 3x to 7x a weapon night; at 15%
+   0.6x to 1.6x, hours and gold together (tests/combat-training.mjs CT-WORTH; PRIORITY_BOARD 2026-12-10). */
+export const TRAINING_RATE_PM = Object.freeze({ melee: 1000, ranged: 1000, magic: 1000, defense: 150 });
+
+/** Skill XP an hour of training `skill` (no skill: the full rate); boostPermille of it on an item. */
+export function trainingXpPerHour(boosted, skill) {
+  const pm = skill === undefined ? 1000 : TRAINING_RATE_PM[skill];
+  const rate = Math.floor(TRAINING_RULES.xpPerHour * (Number.isInteger(pm) ? pm : 0) / 1000);
+  return boosted ? rate * TRAINING_GEAR.boostPermille / 1000 : rate;
 }

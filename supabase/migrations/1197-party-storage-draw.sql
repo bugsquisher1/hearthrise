@@ -69,7 +69,9 @@
 -- KNOWN EDGES: (1) the bar shows the current Setup; a start on another Setup (a ground's own) draws for the bar that hunt runs. (2) A hunt
 --   already out tops itself up from Storage at its settles (1176), first come: a town hero's share is what Storage holds when it starts.
 --   (3) A bar that names a drink its hero never drinks claims its share (turn the slot off and it claims none). (4) A door whose Storage key
---   is busy (another of the account's Storage writes that instant) draws nothing, as since 1127.
+--   is busy (another of the account's Storage writes that instant) draws nothing, as since 1127. (5) The share is what a START draws, not
+--   an allowance: a hero that withdraws its share by hand (Before you go's Withdraw, the Storage window) stays in town with a smaller
+--   claim, and Storage is split again among the town, so every bar moves to what each start would now carry.
 -- EDGE: none. CLIENT: src/shell/hunt-go.js reads the town count as the bag plus this share (Before you go: "12 Cooked Shrimp (73 in Storage)").
 -- GUARDS: tests/party-storage-draw.mjs (PD-EVEN, PD-QA, PD-SOLO, PD-CARRY, PD-BOTH both paths; --mutate); tests/storage-first.mjs,
 --   tests/hunt-restock-storage.mjs, tests/carry-on.mjs and tests/hunt-preset-read.mjs restated to the share; this file's §8.

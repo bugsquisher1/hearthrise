@@ -1454,9 +1454,9 @@ const MUTANTS = [
   ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return full ? count : count + ' · ' + t(", "  return full ? count : count + ' ' + t("],
   ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
-  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', '      p.own.stored = p.own.n - bag;\n', ''],
+  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', 'stored.get(p.own.id) || 0 : p.own.n - bag;', 'stored.get(p.own.id) || 0 : 0;'],
   /* the 12-11 QA (1197-party-storage-draw.sql): the town line says all of Storage, not this hero's share (four heroes each read 292) */
-  ['plans: the town line says all of Storage, not the share', 'src/shell/hunt-go.js', '      p.own.stored = p.own.n - bag;\n', '      p.own.stored = stored.get(p.own.id) || 0;\n'],
+  ['plans: the town line says all of Storage, not the share', 'src/shell/hunt-go.js', 'stored.get(p.own.id) || 0 : p.own.n - bag;', 'stored.get(p.own.id) || 0 : stored.get(p.own.id) || 0;'],
   /* QA pass 8: the phone's Risk mark sits against the ground's name */
   ['plans: the hunt bar mark loses its gap', 'src/styles/hunt.css', '  .ht-ground .ht-mark { flex: none; white-space: nowrap; margin-left: .35em; }', '  .ht-ground .ht-mark { flex: none; white-space: nowrap; }'],
   /* QA pass 8: the sheet ask has no time limit */
@@ -1466,7 +1466,7 @@ const MUTANTS = [
   /* QA pass 8: a bag pocket's compare gets no worn set */
   ['plans: a bag tip drops the worn set', 'src/shell/windows/inventory/actions.js', '    equipment: st.eq,\n', ''],
   /* QA pass 8: a food the bag carries hides the bigger Storage stack */
-  ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', 'p.own.stored = p.own.n - bag;', 'p.own.stored = bag > 0 ? 0 : p.own.n - bag;'],
+  ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', ': p.own.n - bag;', ': bag > 0 ? 0 : p.own.n - bag;'],
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],

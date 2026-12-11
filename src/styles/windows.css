@@ -1530,6 +1530,10 @@
 
 /* THE BURNING TOWER window itself is src/styles/tower.css; the hunt bar's floor and the Havora door stay here, with their surfaces. */
 .ht-tower { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: lining-nums tabular-nums; }
+/* off the Tower it takes no room (its display beat the hidden attribute: an empty part and its gap stood in every hunt's bar) */
+.ht-tower[hidden] { display: none; }
+/* in the name's box (hunt-topbar.js), beside the name as a hunt's Risk and depth are, in the body face, not the name's capitals */
+.ht-ground .ht-tower { margin-left: 10px; font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink); white-space: nowrap; }
 .ht-tower .ht-floor { color: var(--gold-2); }
 .ht-tower.is-keeper .ht-floor { color: var(--gold); }
 .ht-floor-left { color: var(--ink); }

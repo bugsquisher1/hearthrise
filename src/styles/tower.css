@@ -310,6 +310,9 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
   .tt-climb-stage .tt-mk { right: calc(100% - var(--tr-col-x) + 4px); gap: 4px; }
   .tt-climb-stage .tt-mk-line { width: 4px; }
   .tt-climb-stage { height: 270px; min-height: 0; }
+  /* ...and at its ends a swipe on it goes on to the sheet (QA phone pass 2026-12-11 at 922x423: the sheet and the stage each scrolled, and a
+     swipe on the stage, 270 of the sheet's 329 px, never moved the sheet to the door under it) */
+  .tt-climb-stage { overscroll-behavior-y: auto; }
   .tt-climb-stage .tt-shaft { --tr-colw: var(--tr-colw-n); --tr-lw: var(--tr-lw-n); }
   .tt-climb-stage .tt-col { background-image: url('../../assets/ui/tower/chimney-narrow.png'); }
   .tt-climb-stage .tt-land { background-image: url('../../assets/ui/tower/landings-narrow.png'); }
@@ -325,6 +328,8 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
   .tt-big { font-size: var(--t-h2); }
   .tt-foot, .tt-foot.tc-foot { display: block; position: static; margin: 6px 0 0; padding-bottom: 4px; }
   .tt-foot > .tt-start-row { margin-bottom: 8px; }
+  /* the start's pick is a thumb's target, as every phone field is (windows.css: 40 px; QA phone pass 2026-12-11: 36 px at 922x423) */
+  .tt-start-row .hh-select { min-height: 40px; }
   /* THE DOOR UNDER THE TOWER (v0.2.141 visual gate, 922x423: the side column beside the 264 px stage was 96 px and held the whole door,
      "When / the hunt / ends" on three lines, the plan's select cut to "Train Mele", its cost on six, and the stage blank once scrolled
      past): the side's boxes stand beside the stage, the door (Before entering, When the hunt ends, the start, Enter) under both at the

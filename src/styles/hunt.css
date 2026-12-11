@@ -935,10 +935,15 @@ label.st-line { cursor: pointer; }
   .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }
   .ht-bar .hh-tool { padding: 0 8px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).
-     It keeps the World's width less the panel's column (200 px, its 4 px inset, 20 px clear); the ground's name
+     It keeps the World's width less the panel's column (240 px, its 4 px inset, 8 px clear: at 224 px, cut for a 200 px panel,
+     a full bar at 667x375 lay 24 px over it); the ground's name
      gives way first (an ellipsis), and while a leave pends its countdown stands where Leave hunt was (the button
      is off until the hunt ends, hunt-topbar.js). */
-  .hs-widget.is-hunt-topbar { max-width: calc(100% - 224px); }
+  .hs-widget.is-hunt-topbar { max-width: calc(100% - 252px); }
+  /* ...beside a folded panel (a lone hero's starts so: its name and its plus, hud-widgets.js) it keeps clear of that (121 px of the
+     HUD's width with the web font, 4 px inset, 7 px clear), not of the open column (QA phone pass 2026-12-11 at 667x375: the name kept "THE …"
+     with 99 px of World between the bar and the panel; at 160 px "Meadowbrook Thicket" still lost 19 px) */
+  .app:has(.hs-widget.is-party.is-folded) .hs-widget.is-hunt-topbar { max-width: calc(100% - 132px); }
   /* width auto, not fit-content: a fit-content bar is never narrower than the ground's whole name, so it ran out of
      its box instead of letting the name give way. The words sit at the bar's right end, under the icon row. */
   .ht-bar { flex-wrap: nowrap; width: auto; justify-content: flex-end; }
@@ -946,6 +951,9 @@ label.st-line { cursor: pointer; }
   /* the fee is a wide bar's (.ht-wide): the clock keeps its rule */
   .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 6px; margin-right: 2px; border-right: 2px solid var(--steel-sep); }
   .ht-bar .hh-tool { text-transform: capitalize; }
+  /* The bar has no room to spare: a face that is not the web font's (its file late or blocked) is brought to Alegreya's width, as the
+     squeezed bar's mark is (tests/_test-fonts.mjs, the guards draw it); Alegreya itself draws as it is */
+  .ht-bar :is(.hh-tool, .ht-clock, .ht-mark, .ht-tower) { font-size-adjust: var(--f-ui-aspect); }
   .ht-bar:has(.hh-intent-msg:not(:empty)) { flex-wrap: wrap; }
   /* THE NAME OVER ITS RISK AND DEPTH (QA pass 10: side by side, 844 px cut "Meadowbroo..."): two lines in the presses' own height. The NAME
      gives way where even that has no room, its depth mark stays whole (QA pass 7 at 922x423: "Depth 1 of …") */
@@ -954,6 +962,18 @@ label.st-line { cursor: pointer; }
   /* (QA pass 8: in a flex box the mark's leading space collapsed, "The SewerRisk Careful": a margin keeps the gap) */
   .ht-ground .ht-mark { flex: none; white-space: nowrap; margin-left: .35em; }
   .ht-ground > .ht-mark { margin-left: 0; }
+  /* A CLIMB'S FLOOR AND ITS TIME stand on the line under the name, where a hunt's Risk and depth stand, each whole; the name gives way
+     first (QA phone pass 2026-12-11 at 667x375: beside the clock "Floor 16" and "3:00 left" each broke onto two lines) */
+  .ht-bar .ht-ground .ht-tower { margin: 0; font-size: var(--t-micro); }
+  /* ...and a climb's one clock on a phone is its floor's time left: the time in the hunt gives way for it (at 667x375 beside the open
+     Party panel the bar's 425 px hold the floor and its time, three presses and no more) */
+  .ht-bar:has(> .ht-ground > .ht-tower:not([hidden])) > .ht-clock { display: none; }
+  /* ...and where even that has no room (the HUD under 690 px with the Party panel open: its bar's 397 px at 667x375 hold the presses and
+     148 px), the floor stands over its time and the name gives way whole: "Floor 30, Keeper" says where the hero is */
+  @container hud (max-width: 690px) {
+    .app:has(.hs-widget.is-party:not(.is-folded)) .ht-bar .ht-ground:has(> .ht-tower:not([hidden])) > .ht-name { display: none; }
+    .app:has(.hs-widget.is-party:not(.is-folded)) .ht-bar .ht-ground > .ht-tower { flex-flow: column; gap: 0; line-height: 1.15; }
+  }
   /* THE FIRST MINUTE'S STEPS are a wide bar's (PH-37 at 844x390: their 76 px cut "Meadowbrook Thicket" and its Risk and depth) */
   .ht-bar > .ht-steps { display: none; }
   /* AN ENDED HUNT ON A PHONE folds to its Summary press (live audit 2026-12-07 at 922x423: "Last hunt: ... / Summary" lay over the heroes' name tags) */

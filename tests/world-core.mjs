@@ -836,6 +836,64 @@ async function check(M) {
       'a sheet that stalls every try must fail after ' + LOAD_TRIES + ' (' + all + ' request(s), failed: ' + failed + ') and be asked afresh by the next ask (' + (imgs.length - all) + ' new)');
   });
 
+  /* W8 A HERO SWITCH MOUNTS THE WORLD AGAIN (src/app/world-pane.js; perf-budget run 48700821277, a 110 ms frame at a switch: each new
+     backend read the whole map's ground back for its edge and made the veil's tiles again inside the switch's first frame). A pane on
+     a hunt map the page has drawn reads none of its ground back and makes no veil tile; the veils of at most two maps are kept, and
+     one let go gives its pixels back at once. Counted (pixel reads, veil tiles made), never timed. */
+  fam('W8', () => {
+    let reads = 0, made = 0, clock = 0;
+    const veilCanvases = new Map();   // map id -> the veil tiles its first mount made
+    let making = null;
+    const mock = () => {
+      const st = {};
+      const c = { width: 0, height: 0, addEventListener() {}, setAttribute() {}, remove() {}, classList: { add() {}, remove() {} },
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) };
+      const g = new Proxy(st, {
+        get: (t, k) => (k in t ? t[k]
+          : k === 'getImageData' ? (x, y, w, h) => { if (w * h > 1) reads++; return { data: new Uint8ClampedArray(w * h * 4).fill(200) }; }
+          : k === 'createImageData' ? (w, h) => { made++; if (making) making.push(c); return { data: new Uint8ClampedArray(w * h * 4) }; }
+          : () => g),
+        set: (t, k, v) => { t[k] = v; return true; },
+      });
+      c.getContext = () => g;
+      return c;
+    };
+    const doc = { createElement: mock };
+    const win = { innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1, performance: { now: () => clock++ }, addEventListener() {}, removeEventListener() {},
+      setTimeout: () => 0, clearTimeout() {} };
+    const images = new Proxy({}, { get: (t, k) => (typeof k === 'string' ? { id: k, width: 1, height: 1 } : undefined) });
+    /* one mount, as a switch makes it: a new backend, the map compiled anew (world-boot.js mapOf), held until its first frame paints */
+    const pane = (id) => {
+      const cb = M.canvasM.createCanvasBackend({ win, doc, book, images, tables, css: () => '#204060' });
+      cb.mount({ appendChild() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) });
+      const m = compiled(id);
+      cb.setMap(m);
+      const state = { hero: { x: 1, y: 1 }, t: 0 };   // a corner: the camera stays on the map, its overscan past it
+      for (let i = 0; i < 10000 && !cb.ready(state); i++);
+      const r0 = reads, v0 = made;
+      if (!veilCanvases.has(id)) veilCanvases.set(id, (making = []));
+      cb.sync(state);
+      making = null;
+      cb.destroy();
+      return { reads: reads - r0, veils: made - v0 };
+    };
+    const firsts = [];
+    for (const r of M.maps.WORLD_MAPS) {
+      if (r.kind !== 'hunt' || firsts.length >= 3) continue;
+      const f = pane(r.id);
+      if (f.reads > 0 && f.veils > 0) firsts.push([r.id, f]); else veilCanvases.delete(r.id);
+    }
+    ok('W8', firsts.length >= 3, 'only ' + firsts.length + ' hunt map(s) show past their edge in a 1440x900 World with the hero in a corner: W8 needs three to prove the switch and the veils kept');
+    if (firsts.length < 3) return;
+    const [a, b, c] = firsts.map(([id]) => id);
+    const again = pane(c);
+    ok('W8', again.reads === 0 && again.veils === 0, 'a pane mounted again on ' + c + ' read ' + again.reads + ' line(s) of its ground back and made ' + again.veils
+      + ' veil tile(s): a hero switch pays the map\'s edge again inside its first frame (perf-budget run 48700821277)');
+    const kept = (id) => veilCanvases.get(id).filter((v) => v.width > 0).length;
+    ok('W8', kept(a) === 0 && kept(b) > 0 && kept(c) > 0, 'the veils kept after ' + firsts.length + ' maps: ' + a + ' ' + kept(a) + ', ' + b + ' ' + kept(b) + ', ' + c + ' ' + kept(c)
+      + ' tile(s) with pixels (want the last two maps kept and the ones before given back)');
+  });
+
   fam('G', () => {
     const idx = M.route.huntMapIndex(M.maps.WORLD_MAPS, M.hunts.HUNT_INDEX);
     const S = (a, c) => M.route.sceneFor(a, c, idx, M.maps.SCENE_MAPS);
@@ -1263,6 +1321,9 @@ const MUTANTS = [
   ['W5', 'a chunk let go keeps its pixels', 'src/world/render/ground-chunks.js', [['  function release(c) { c.width = 0; c.height = 0; }', '  function release(c) { }']]],
   ['W5', 'a new map drawn before its view\'s ground is baked', 'src/world/render/canvas-backend.js', [['      if ((!hold && !ground.stale()) || !map || !canvas) return true;', '      return true;']]],
   ['W5', 'a held frame resizes (so blanks) the shown canvas again (report #81)', 'src/world/render/canvas-backend.js', [['    dirty = false;\n  }\n', '    sizeTo(canvas, W, H);\n    dirty = false;\n  }\n']]],
+  ['W8', 'each pane reads its map\'s edge back and makes its veil again (perf-budget run 48700821277)', 'src/world/render/canvas-backend.js', [['  const page = pageArt(doc);', '  const page = { edges: new Map(), veils: new Map() };']]],
+  ['W8', 'the veil tiles of every map drawn are kept for ever', 'src/world/render/canvas-backend.js', [['    if (page.veils.size <= VEIL_MAPS) break;', '    break;']]],
+  ['W8', 'a map let go keeps its veil\'s pixels', 'src/world/render/canvas-backend.js', [['    for (const c of old.values()) { c.width = 0; c.height = 0; }\n', '']]],
   ['W7', 'a late sheet holds the town frame for good again (report #81)', 'src/world/view-sheets.js', [['return miss.some((set) => t - asked.get(set) < SHEET_HOLD_MS);', 'return miss.length > 0;']]],
   ['W7', 'the first view waits on a late sheet for good', 'src/world/view-sheets.js', [['await Promise.race([sheets.ensure(missing(now.cast)), new Promise((done) => win.setTimeout(done, SHEET_HOLD_MS))]);', 'await sheets.ensure(missing(now.cast));']]],
   ['W7', 'a pane with no loop is never woken at the limit', 'src/world/view-sheets.js', [['      win.setTimeout(wakeUp, SHEET_HOLD_MS);\n', '']]],

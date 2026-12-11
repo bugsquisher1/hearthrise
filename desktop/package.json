@@ -1,0 +1,58 @@
+{
+  "name": "hearthrise-desktop",
+  "productName": "Hearthrise",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hearthrise desktop shell (Steam).",
+  "main": "main.cjs",
+  "scripts": {
+    "site": "node ../tools/build-site.mjs",
+    "start": "npm run site && electron .",
+    "smoke": "npm run site && node smoke.mjs",
+    "pack": "npm run site && node pack.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  },
+  "build": {
+    "appId": "net.hearthrise.game",
+    "productName": "Hearthrise",
+    "executableName": "Hearthrise",
+    "copyright": "Hearthrise",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "steam.cjs",
+      "package.json",
+      "!node_modules/steamworks.js/dist/linux64/**",
+      "!node_modules/steamworks.js/dist/osx/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../_site",
+        "to": "site"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../assets/brand/hearthrise-mark.png"
+    }
+  }
+}

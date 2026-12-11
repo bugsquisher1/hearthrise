@@ -22,7 +22,8 @@
 //             tests/_chrome.mjs re-proves every page guard that boots Chromium).
 //   MIGRATION a changed supabase/migrations/*.sql picks the two replay guards and the self-check guard (town-hp-whole was applied before GitHub read it);
 //             so does a changed apply note or retirement (supabase/migration-notes/, supabase/migrations-retired/), with the
-//             migration-names guard (CLAUDE.md rule 12) — a note's seq or placement IS the order.
+//             migration-names guard (CLAUDE.md rule 12) — a note's seq or placement IS the order — and the release plan,
+//             which reads every note's words as its dependencies (a "folded into" in 1195's note reached GitHub on 12-11).
 //   HUB       (opt-in, the CI gate only) a file named by more than `hubAt` guards —
 //             play.html is named by ~80 page guards — picks none of them by name; the
 //             gate re-proves only the guards whose MUTANTS anchor on a LINE the diff
@@ -155,7 +156,7 @@ export function touchedBy(changed, sources, { hubAt = Infinity, hubs = [], names
     for (const [t, s] of sources) if (t !== h && importsOfT(t, s).has(h)) add(t, `imports ${basename(h)} (${pick.get(h)})`);
   }
   if (changed.some(isChainFile)) {
-    for (const t of ['tests/schema-drift.mjs', 'tests/apply-order-honesty.mjs', 'tests/selfcheck-no-global-dml.mjs', 'tests/migration-names.mjs']) if (sources.has(t)) add(t, 'migration changed');
+    for (const t of ['tests/schema-drift.mjs', 'tests/apply-order-honesty.mjs', 'tests/selfcheck-no-global-dml.mjs', 'tests/migration-names.mjs', 'tests/release-plan.mjs']) if (sources.has(t)) add(t, 'migration changed');
   }
   return pick;
 }

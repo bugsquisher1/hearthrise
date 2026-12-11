@@ -33,7 +33,7 @@ Legend — **Status:** ✅ shipped · 🔧 in progress · 📋 spec'd (approved,
 
 ## Decisions
 
-### 2026-12-11 Tower bow and crossbow, the Hall Fire Wand, the party rule's label, one press for the party's own heroes (game-designer, lane/d-tower-dials, on set/v0.3.8 b279bbc8da and 1cac5362be): RULED; the bow rows and the label BUILT, `1198` re-STAGED; crit's own cap HANDED to Systems; the party presses and the live Risk BRIEFED for their own lanes
+### 2026-12-11 Tower bow and crossbow, the Hall Fire Wand, the party rule's label, one press for the party's own heroes, the two ring-dance bands (game-designer, lane/d-tower-dials, on set/v0.3.8 b279bbc8da, 1cac5362be and 679dd8976b): RULED; the bow rows and the label BUILT, `1198` re-STAGED; crit's own cap HANDED to Systems; the party presses and the live Risk BRIEFED for their own lanes; V4-3 reads the tank (BUILT, no data dial); glade-harder needs no game dial, its re-aim onto the scale BRIEFED
 
 **How it plays.** A Tower bow now carries File Breaker like the warhammer, crossbow and wand, so a Raking Shot or a Flame Volley through three or more monsters lands harder. Once crit counts on its own cap (Systems), a ranger's Traits and Signature work like everyone else's. A mage who holds both wands keeps the Hall Fire Wand for packed grounds and the Sexton's Wand for a boss room. The party's switch reads "Out of stamina or supplies", then The rest hunt on or All come home.
 
@@ -92,9 +92,48 @@ One tier is +0.9% to 1.8%. **The rule: crit holds its own cap** of 20 steps, as 
 - Text: `hunts.stance_saved` loses "(from next hunt)" (`company-pane.js stanceSavedWords`), and `hunts.stance_next` "Applies from next hunt" retires.
 - Tests: `tests/hunt-core/danger.mjs` (a pick mid-hunt moves the fall-back line from the next unseen lap; a death computed before it lands; the stored world replays byte for byte), the viewed path and the browser-closed path (§4), `tests/edge-bundle.mjs --raise` with its reason. Not a money surface: no gold, Crown, price or drop moves.
 
+**5. The front seat after one claim a tile: V4-3 reads the tank, the front seat the ruling names; no data dial moves** (lineup-v4 V4-3, CONFLICTS 2026-12-10 lane/ring-dance). **How it plays:** a party that wants to go deep puts a tank up front. A tank four holds deeper than any hammer four or frontless four on all 12 grounds V4 judges. Three mages and a healer with nobody in front is the Muster Barrows build, where its Knights take a spell through the visor and its Pikemen are the area blow's work, and there it earns 2% more Level XP than the tank four.
+
+**Why it read red.** V4-3 asks whether the best fronted four with a healer beats the best four with no front (12-targets 8.9.1). Its fronted pool held only hammer fours, and a hammer is a damage seat in plate with no Challenge. One claim a tile (lane/ring-dance, correct) cut the frontless mage four's falls on Muster from 14 to 3 in 6 seed-hours and raised the damage the hammer in front takes from 160,955 to 177,339 an hour, so the hammer fours fell under it on Muster (1.137x) and Wyvern Roost (1.017x).
+
+**Measured** (lineup-v4's own cells on the merged set: Steady from the held start, the reference Level, MID kits, 3 seeds x 2 h; Level XP a head an hour, the step held at the end in brackets):
+
+| Ground | Best hammer four | Best tank four | Best frontless four | Frontless over the best fronted |
+|---|---|---|---|---|
+| Muster Barrows, 60 | 268,857 (601) | 299,760 (649) | three mages, healer 305,814 (618) | **1.020, the one ground** |
+| Mosslight Glade, 23 | 68,186 (58) | 66,739 (107) | 65,335 (44) | 0.958 |
+| Wyvern Roost, 140 | 765,816 (103) | 804,325 (128) | 779,128 (80) | 0.969 |
+| Hask's Ford, 45 | 182,875 (583) | 189,360 (650) | 176,282 (577) | 0.931 |
+| Coppercap Warrens, 41 | 148,274 (85) | 150,792 (149) | 138,814 (64) | 0.921 |
+| The Slake, 57 | 255,625 (99) | 269,975 (134) | 204,829 (31) | 0.759 |
+| Pyre Field, 80 | 452,179 (58) | 481,241 (100) | four healers 365,296 (110) | 0.759 |
+| Krell's Hold, 97 | 584,365 (50) | 664,809 (93) | 561,462 (10) | 0.845 |
+| Carter's Rest, 117 | 678,934 (164) | 736,476 (203) | 653,617 (124) | 0.887 |
+| The Ox Road, 120 | 670,677 (97) | 646,298 (108) | 619,532 (66) | 0.924 |
+| The Bone Wing, 175 | 956,931 (483) | 1,129,176 (533) | four healers 805,123 (550) | 0.713 |
+| The Flooded Wing, 160 | 983,814 (467) | 1,277,355 (495) | four healers 779,275 (495) | 0.610 |
+
+**The ruling.** V4-3's fronted pool gains the two fours a tank fronts: tank, bow, mage, healer and tank, mage, mage, healer (`tests/lineup-v4.mjs` LINEUPS, 12 cells a ground, two more). The rule is unchanged: the best fronted four with a healer out-earns the best frontless four on every ground but one, by at most 1.15x there. With the tank in it, Muster is the one ground at 1.020x. Its proof gains a pair: the tank four over the frontless four answers a ground where every other fronted four is under it, and under it too on two grounds is red. **Rejected:** the brute's splash (800 to 1000 put Wyvern Roost back at 0.984 and turned the Glade from 0.958 to 1.011 on dice; at 2 tiles it cut the Glade's mixed four 6% to 13%), Muster's rows (four casters is the build it asks for), and the engine's queue (one claim a tile is right).
+
+**Flag.** The tank with two mages is the best four on 9 of the 12 grounds, 1.03x to 1.35x the hammer mixed four that C7 and the bands are read on (the Flooded Wing most). V4-2 holds (it is not best on Muster, the Glade or the Ox Road). Read it when the reference company is next re-cut.
+
+**6. The Glade's lone healer: no game dial, the guard plays a hunt no player can start** (first-week-bands glade-harder, CONFLICTS 2026-12-10 lane/ring-dance). **How it plays:** a Level 16 healer alone at the Glade hunts on Steady, because the server starts every hunt on a scale ground on Steady when the plan names no Risk (`1057-danger-falls.sql`), and all 11 open grounds are on the scale. There she climbs to step 127 of 130 and never drops under 25% health.
+
+The red is real only on the tier path (a hunt with no Risk), which the guard plays and no player can (`tools/balance-sim` cells on the merged set, MID kit, the guard's seeds):
+
+| A lone healer, Level 16, the Glade | Under 25% health | Under 40% | Deaths | Typical low |
+|---|---|---|---|---|
+| The guard's hunt (no Risk, the tier path), 4 seeds x 1 h | 1 | 11 | 0 | 69.3% |
+| What a player plays (Steady from the floor, the server's start), 4 seeds x 1 h | 0 | 0 | 0 | 63.6% |
+| The same, 4 seeds x 4 h | 0 | 1 | 0 | 61.7% |
+
+On Steady from the floor the tank, hammer, bow and mage also read nothing under 25% and no death (2 seeds x 1 h each), and so does a lone healer at Wickstead (Level 8) and the Warrens (Level 32).
+
+**The ruling: no row and no kit moves.** The Glade's monster rows play only on the tier path (on the scale the formula writes their health and blows), and the healer's kit is the same on both paths, so a softer row would move the guard and nothing a player meets. The dial is the measuring, as in 12-targets 8.10: every first-week-bands case plays with no Risk. That is R10's unfinished half ("the tier path removed", 20-v030). **The brief (QA, with Systems for the mutants; HANDOFFS 2026-12-11):** each case plays what the server starts, Steady from `openStepOf` (`src/data/danger.js`). The bars on the scale: no death; alone, nothing under 25% health in the cell (on Steady each one is a fall back); the starter party at most one; Level XP at least half the pace of record. The typical-low bars (60% alone, 50% for the starter party, the Glade's "felt" under 92%) were the tier's Normal band and retire with it: the climb settles where a hero is pressed (53.8% to 63.6% at the Glade floor). Each tier-row mutant is planted again on what the scale reads (a role's pressure, the formula's step) and still caught. The words, rungs and pull cases are re-read with the designer in the same lane. Until then glade-harder is a named red.
+
 **Flags.** (a) The weapon answer (x1.20, 52 steps) fills the gear slice alone on any weak target's basic blow, for every seat, so Soft Scale adds only on ability blows. The designer measures moving the answer out the same way before Wyvern Roost, Soft Scale's home, opens. (b) A ranger's crit past 20 steps (a full leather set from item Level 60) adds nothing under either rule, a dead line on those pieces. (c) The wand a mage wants differs by ground. If the company plan does not remember a hero's weapon for each hunt, every Hall visit is a swap by hand (the first principle; package 9). Not checked here.
 
-**Built.** `traits.js` fixedOn (the four bows on File Breaker), `1198` regenerated (four rows) and its note, `28-named-pieces.md` sections 7 and 7.1 (the bow's walk-through), 27 D-8, the five text rows. Tests: `gear-stats` GSF-8 (the four rows), `tower-window` TW-4 (the Bronze key's tip), `party-ui`, `shell-core` R3p and `say-why` (the label). The engine change and its test are Systems' (HANDOFFS 2026-12-11).
+**Built.** `traits.js` fixedOn (the four bows on File Breaker), `1198` regenerated (four rows) and its note, `28-named-pieces.md` sections 7 and 7.1 (the bow's walk-through), 27 D-8, the five text rows. Tests: `gear-stats` GSF-8 (the four rows), `tower-window` TW-4 (the Bronze key's tip), `party-ui`, `shell-core` R3p and `say-why` (the label). The engine change and its test are Systems' (HANDOFFS 2026-12-11). The bands: `tests/lineup-v4.mjs` (the two tank fours, and the proof's pair for them); no row, kit or engine line moved for either band. `levers.json` re-written (`TRAITS` holds the Tower weapons' fixedOn keys, red on the set since the chest rows).
 
 ### 2026-12-10 Tower chest weapons carry their type's Trait (game-designer, lane/d-tower-chests, on set/v0.3.7 1cea4e9b86): MEASURED, BUILT, `1198` STAGED (drop-table class, on the pre-EA Security list)
 

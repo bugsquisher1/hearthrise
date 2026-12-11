@@ -18,7 +18,7 @@ import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZ
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
-import { layPlates } from '../core/plates.js';
+import { layPlates, stackFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
@@ -475,32 +475,44 @@ export function createCanvasBackend(o) {
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
     aims(list, at, nameTop);
-    for (const f of list.floats || []) {
+    /* Two floats never print over each other (core/plates.js stackFloats): each is measured where it would stand, a heavy one at the
+       size its pop reaches (so nothing over it twitches as the pop comes and goes), and one a newer one would touch rises clear of it. */
+    const floats = (list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
       /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, larger, popping larger still and back in its first popMs.
          In the type: the big figures, a whole type px or more larger while the pop is past its half (never a fractional scale);
          a number in the bold figures; words in the plate letters; a text no face covers in the web face, 1.35x. */
       const pop = f.heavy && Number.isFinite(f.age) && f.age < HIT_WEIGHT.popMs ? 1 + (HIT_WEIGHT.pop - 1) * Math.sin((Math.PI * f.age) / HIT_WEIGHT.popMs) : 1;
       const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));
-      ctx.globalAlpha = f.alpha;
       const [x, y] = at(f.x, f.y);
       const top = f.unit != null ? nameTop.get(f.unit) : undefined;
       const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
-      const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
+      const foot = y - lift;
       if (face) {
-        const tf = wt.scale(face, zs), up = pop >= 1 + (HIT_WEIGHT.pop - 1) / 2 ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0;
-        wt.draw(ctx, f.text, x, y - lift, { face, fill, line, z: tf + up });
-        continue;
+        const tf = wt.scale(face, zs), most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
+        const w = wt.width(f.text, face) * room;
+        return { f, face, x, k: tf + (pop >= 1 + (HIT_WEIGHT.pop - 1) / 2 ? most : 0), box: { l: x - w / 2, r: x + w / 2, t: foot - wt.height(face) * room, b: foot, age: f.age } };
       }
       const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
       const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
+      const reach = Math.round(px * (f.heavy ? HIT_WEIGHT.pop / pop : 1));
+      ctx.font = '800 ' + reach + 'px ' + (css('--f-ui') || 'sans-serif');
+      const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
+      return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
+    });
+    const rise = stackFloats(floats.map((d) => d.box));
+    floats.forEach(({ f, face, x, k, px, box }, i) => {
+      const y = box.b - rise[i];
+      ctx.globalAlpha = f.alpha;
+      const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
+      if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
       ctx.lineWidth = Math.max(2, Math.round(px / 5));
       ctx.strokeStyle = line;
-      ctx.strokeText(f.text, x, y - lift);
+      ctx.strokeText(f.text, x, y);
       ctx.fillStyle = fill;
-      ctx.fillText(f.text, x, y - lift);
-    }
+      ctx.fillText(f.text, x, y);
+    });
     ctx.globalAlpha = 1;
     for (const b of list.bubbles || []) bubble(b, at, font(4.2));
   }

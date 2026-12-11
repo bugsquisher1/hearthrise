@@ -12,7 +12,7 @@
 // ci-run: node tests/world-type.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
 //
-// mutant-anchors: src/data/world/world-type.js src/render/world-type.js src/world/render/canvas-backend.js src/app/hero-create.js
+// mutant-anchors: src/data/world/world-type.js src/render/world-type.js src/world/render/canvas-backend.js src/app/hero-create.js src/world/core/plates.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // On the real modules (src/data/world/world-type.js, src/render/world-type.js, src/world/render/canvas-backend.js over a fake canvas,
@@ -28,8 +28,12 @@
 //               and display scale
 //   WT-DRAW     the drawer copies a line at a whole scale with smoothing off (and back as it was after), in the caller's colors only (no
 //               line color, no ring), never under the floor whatever zoom it is handed, a line painted once; a text it lacks draws nothing
+//   WT-STACK    two floats never print over each other (src/world/core/plates.js stackFloats): the newest keeps its spot, an older one
+//               it touches stands on its top, the oldest of a burst on top of all; touching edges and floats clear of each other stay put;
+//               none is ever pushed down
 //   WT-WORLD    the World's canvas draws a name and its title, a foe's name, a hit, a heavy blow, an ability's words, XP and the bleed
-//               badge in the type, each at a whole scale with smoothing off, and none of them with the web face's fillText
+//               badge in the type, each at a whole scale with smoothing off, and none of them with the web face's fillText; the
+//               floats it draws touch none of the others (an ability's words and a heavy blow start a tile apart, 40 ms apart)
 //   WT-PREVIEW  the hero preview's name stands over the head at the preview's scale or the largest whole one it fits, never under the
 //               floor; a name too long even there ends in an ellipsis inside the canvas; no name, no head, a letter it lacks: none
 // Exit: 0 green · 1 red (--mutate: tests/_mutant-verdict.mjs).
@@ -204,6 +208,32 @@ async function pure(base) {
     if (JSON.stringify(bareColors) !== JSON.stringify(['#ff0000'])) fails.push('WT-DRAW a line with no line color paints ' + JSON.stringify(bareColors) + ', want its fill alone');
   }
 
+  { // WT-STACK
+    const { stackFloats } = await imp('src/world/core/plates.js');
+    const box = (l, t, age) => ({ l, r: l + 40, t, b: t + 20, age });
+    for (const [what, boxes, want] of [
+      ['the newest keeps its spot, an older one it touches stands on its top, one clear of both stays', [box(10, 75, 400), box(0, 80, 50), box(200, 75, 600)], [15, 0, 0]],
+      ['a burst stands as a column, the oldest on top', [box(0, 62, 600), box(0, 78, 300), box(0, 80, 0)], [22, 18, 0]],
+      ['edges that only meet are not over each other', [box(0, 60, 300), box(0, 80, 0)], [0, 0]],
+      ['with no age the later float is the newer', [box(0, 70, undefined), box(0, 80, undefined)], [10, 0]],
+    ]) {
+      const got = stackFloats(boxes);
+      if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('WT-STACK ' + what + ': rises ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
+    }
+    let seed = 7;
+    const rnd = (n) => { seed = (seed * 48271) % 2147483647; return Math.floor((seed / 2147483647) * n); };
+    for (let round = 0; round < 40; round++) {
+      const boxes = Array.from({ length: 2 + rnd(24) }, () => { const l = rnd(200), t = rnd(200); return { l, r: l + 10 + rnd(60), t, b: t + 8 + rnd(30), age: rnd(1000) }; });
+      const rise = stackFloats(boxes), laid = boxes.map((q, i) => ({ l: q.l, r: q.r, t: q.t - rise[i], b: q.b - rise[i] }));
+      const newest = boxes.reduce((m, q, i) => (q.age < boxes[m].age || (q.age === boxes[m].age && i > m) ? i : m), 0);
+      const over = laid.some((p, i) => laid.some((q, j) => j > i && p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t));
+      if (over || rise.some((d) => !(d >= 0)) || rise[newest] !== 0) {
+        fails.push('WT-STACK round ' + round + ': ' + (over ? 'two floats still print over each other' : rise[newest] ? 'the newest float was moved' : 'a float was pushed down') + ' ' + JSON.stringify(rise));
+        break;
+      }
+    }
+  }
+
   { // WT-WORLD
     const CB = await imp('src/world/render/canvas-backend.js');
     const BK = await imp('src/world/core/book.js');
@@ -251,6 +281,13 @@ async function pure(base) {
       }
       const web = words.map(([s]) => s).filter((s) => log.texts.includes(s));
       if (web.length) fails.push('WT-WORLD drawn in the web face (fillText): ' + JSON.stringify(web));
+      const rects = [['12', 'bold'], ['128', 'big'], ['Power Strike', 'plate'], ['+48 XP', 'bold']].map(([text, face]) => {
+        const d = typed.find((x) => x.src.width === T.typeWidth(text, face) && x.src.height === T.typeHeight(face));
+        return d && { text, l: d.a[0], t: d.a[1], r: d.a[0] + d.a[2], b: d.a[1] + d.a[3] };
+      }).filter(Boolean);
+      for (const [i, p] of rects.entries()) for (const q of rects.slice(i + 1)) {
+        if (p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t) fails.push('WT-WORLD the floats ' + JSON.stringify(p.text) + ' and ' + JSON.stringify(q.text) + ' print over each other: ' + JSON.stringify([p, q]));
+      }
     }
   }
 
@@ -315,6 +352,10 @@ const MUTANTS = [
   ['WT-WORLD floats back in the web face', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));", 'const face = null;'],
   ['WT-WORLD a heavy blow in the plain figures', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big'", "const face = false ? 'big'"],
   ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold')", 'typed = false'],
+  ['WT-STACK floats print over each other', 'src/world/core/plates.js', '      for (const q of laid) if (b.l < q.r && b.r > q.l && b.t - d < q.b && b.b - d > q.t) { d = b.b - q.t; moved = true; }\n', ''],
+  ['WT-STACK the oldest float keeps its spot', 'src/world/core/plates.js', 'ageOf(i) - ageOf(j) || j - i', 'ageOf(j) - ageOf(i) || i - j'],
+  ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', '      const y = box.b - rise[i];', '      const y = box.b;'],
+  ['WT-WORLD a heavy blow laid out at its resting size', 'src/world/render/canvas-backend.js', 'room = tf + most;', 'room = tf;'],
   ['WT-PREVIEW a long name runs off the canvas', 'src/app/hero-create.js', "while (text.length > 2 && typeWidth(text, 'plate') * z > width)", 'while (false)'],
   ['WT-PREVIEW a long name drops under the floor', 'src/app/hero-create.js', "const least = typeScale(1, dpr, 'plate');", 'const least = 1;'],
 ];

@@ -41,6 +41,7 @@ import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { THE_PATH } from '../data/the-path.js';
+import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
 import { huntOf, sessionModeOfHunt, huntBestsOf } from '../session/hunt-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
@@ -107,7 +108,7 @@ function crewOf(cs) {
  *        of two or more is offered no recruits and never told to go on alone (audit 2026-11-29 R-12: four one-hero accounts in one party
  *        each read "Recruit your party" and "Go on alone to The Sewer")
  * @returns {{ steps: {id:string, title:string, words:string, verb:string, icon:string|null, done:boolean, count:number,
- *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], cost?:number, place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[]}[], primary: string }}
+ *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], cost?:number, place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[], town?:boolean}[], primary: string }}
  */
 export function townSteps(o) {
   const did = (o && o.did) || new Map();
@@ -187,7 +188,11 @@ export function townSteps(o) {
   if (lv.length) {
     const lo = Math.min(...lv), hi = Math.max(...lv);
     const levels = lo === hi ? t('hunts.level_one', { level: lo }) : t('hunts.levels_range', { lo, hi });
-    out.push({ id: 'ground', count: 1, done: false, title: t(party ? 'summary.alone_to' : 'summary.ground_up', { ground: g.row.name }), name: g.row.name, verb: t('controls.show'), icon: null, glyph: 'uiMap',
+    /* GO ON ALONE PASSES THROUGH TOWN (the designer's 2026-12-10 re-read: its Show opened Hunts and Enter, so a lone hero never stood in town
+       and Tamsin's wolves, selling and Bless were passed by): `town`, its press stands the hero in town under the coach, whose last town card
+       is this ground's Enter (windows/hunt-summary.js aloneThroughTown); `place` stays the ground, its way when the coach has nothing to say */
+    out.push({ id: 'ground', count: 1, done: false, title: t(party ? 'summary.alone_to' : 'summary.ground_up', { ground: g.row.name }), name: g.row.name,
+      verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }), levels }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
@@ -223,6 +228,12 @@ export async function alwaysSell(cs, items) {
   const set = answers.filter((r) => r && r.ok).length;
   const no = answers.find((r) => !(r && r.ok));
   return Object.assign({ set }, no ? no : { ok: true });
+}
+
+/** WHERE GO ON ALONE GOES (the `town` ground step): 'town' while the coach holds `card` for this hero and it is not the ground's own Enter
+    (a card whose window is Hunts), else 'hunts', the ground's page as before (tips off, or nothing left in town to say). Pure. */
+export function aloneWay(card) {
+  return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';
 }
 
 /**

@@ -2174,6 +2174,14 @@
         "rounds": 3,
         "on": "2026-12-11",
         "why": "qa-blind-1211 food socket counts Storage (+0.1 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 801219,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read"
       }
     ]
   }

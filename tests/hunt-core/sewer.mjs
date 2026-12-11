@@ -1611,12 +1611,13 @@ const cases = {
     }
     if (invites.join() !== 'all,Bren') return 'the invites named ' + invites.join(', ');
     /* A POINT SPENT FOR THE HERO IS NEVER HELD OVER TOWN (02-architecture 8b.1 finding 5, played: back from the Cellar with three recruits the
-       only card up was "Spent as suggested"): in town Hunt together shows; in the hunt the point came in, the Talent card still says it */
+       only card up was "Spent as suggested"): in town Hunt together shows. ONE WORD FOR AN AUTO-SPENT POINT (designer re-read 2026-12-11: the
+       Talent card and the Talent line said the same thing): the line (talent-news.js) says it, so no Talent card comes in the hunt either */
     const auto = { talents: { points: 4, left: 0, auto: true } };
     const townAuto = M.tut.currentCard(co(['Brannoc'], auto));
     if (!townAuto || townAuto.id !== 'party_own') return 'an auto-spent Talent point in town shows ' + (townAuto && townAuto.id) + ', want Hunt together';
     const huntAuto = M.tut.currentCard(co(['Brannoc'], { ...auto, huntId: 'mill_cellar', huntMs: 60000 }));
-    if (!huntAuto || huntAuto.id !== 'talent_point') return 'in the hunt an auto-spent point shows ' + (huntAuto && huntAuto.id) + ', want the Talent card';
+    if (huntAuto && huntAuto.id === 'talent_point') return 'in the hunt an auto-spent point still raises the Talent card beside its Talent line';
     const four = co(['Brannoc', 'Tess', 'Lark', 'Bren']);
     if (id(four) !== 'go_below') return 'the company of four in town meets ' + id(four) + ', not the Sewer';
     /* TAMSIN FOLLOWS THE PARTY: back from the Sewer, her task is the Rat King, never the lone wolves */

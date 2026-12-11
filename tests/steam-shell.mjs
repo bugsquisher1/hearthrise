@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// tests/steam-shell.mjs — THE DESKTOP SHELL STAYS LOCKED, ON THE GAME'S ORIGIN, AND THE PAGE READS ITS BRIDGE SAFELY (lane/steam-shell).
+//
+//   node tests/steam-shell.mjs             the guard
+//   node tests/steam-shell.mjs --selftest  planted breaks on in-memory copies must each go red
+//
+// mutant-anchors: none — every --selftest mutant edits an in-memory copy of the sources, never a file
+//
+// desktop/ runs the web game in Electron (desktop/main.cjs header). Its runtime proof is `npm run smoke` in desktop/ (it needs
+// the Electron binary, so it is not a CI step); these are the invariants a source edit could break without anyone noticing:
+//   SS-1 the window keeps contextIsolation:true, nodeIntegration:false, sandbox:true, webSecurity:true, and loads preload.cjs
+//   SS-2 the preload exposes ONE name (hrSteam) on the main world, only for the game origin, frozen, with no ipcRenderer handed over
+//   SS-3 one game origin: main.cjs and preload.cjs name the same one, and it is in hr-accrue's CORS allowlist (so the shell's hunt
+//        calls are admitted without a server change: supabase/functions/hr-accrue/cors.js)
+//   SS-4 the ticket handler answers only a frame on the game origin
+//   SS-5 src/net/steam.js steamShell: null outside the shell or on a malformed bridge, a frozen read of a good one (executed)
+//   SS-6 the Steam App ID is one constant (desktop/steam.cjs), the placeholder 480 named as such
+// ci-step: client-guards | Steam shell - desktop window locked, one bridge, game origin in the CORS allowlist
+// ci-run: node tests/steam-shell.mjs
+// ci-step: client-guards | Steam shell - mutation proof
+// ci-run: node tests/steam-shell.mjs --selftest
+import { readFileSync } from 'node:fs';
+import { steamShell } from '../src/net/steam.js';
+import { ALLOWED_ORIGINS } from '../supabase/functions/hr-accrue/cors.js';
+
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const SOURCES = {
+  main: read('desktop/main.cjs'),
+  preload: read('desktop/preload.cjs'),
+  steam: read('desktop/steam.cjs'),
+};
+
+const originOf = (src) => (src.match(/const GAME_ORIGIN = '([^']+)'/) || [])[1];
+
+/** Every failure for these sources and this steamShell (empty = green). */
+function check(src, shellFn, allowed) {
+  const f = [];
+  const prefs = (src.main.match(/webPreferences:\s*\{([\s\S]*?)\n {4}\}/) || [])[1] || '';
+  for (const [k, v] of [['contextIsolation', 'true'], ['nodeIntegration', 'false'], ['sandbox', 'true'], ['webSecurity', 'true']]) {
+    if (!new RegExp('\\b' + k + ':\\s*' + v + '\\b').test(prefs)) f.push('SS-1 ' + k + ' is not ' + v);
+  }
+  if (!/preload:\s*path\.join\(__dirname, 'preload\.cjs'\)/.test(prefs)) f.push('SS-1 the window does not load preload.cjs');
+
+  const exposed = [...src.preload.matchAll(/exposeInMainWorld\(\s*'([^']+)'/g)].map((m) => m[1]);
+  if (exposed.length !== 1 || exposed[0] !== 'hrSteam') f.push('SS-2 the preload exposes ' + JSON.stringify(exposed));
+  if (!/if \(window\.location\.origin === GAME_ORIGIN\) \{/.test(src.preload)) f.push('SS-2 the bridge is not gated on the game origin');
+  if (!/exposeInMainWorld\('hrSteam', Object\.freeze\(/.test(src.preload)) f.push('SS-2 the bridge is not frozen');
+  const bridge = src.preload.slice(src.preload.indexOf('exposeInMainWorld'));
+  if (/ipcRenderer\s*[,}]|ipcRenderer\.(send|on)\b|:\s*ipcRenderer\b/.test(bridge)) f.push('SS-2 the bridge hands ipcRenderer to the page');
+
+  const o = originOf(src.main);
+  if (!o || o !== originOf(src.preload)) f.push('SS-3 main and preload name different origins: ' + o + ' / ' + originOf(src.preload));
+  if (!allowed.includes(o)) f.push('SS-3 ' + o + ' is not in hr-accrue ALLOWED_ORIGINS');
+
+  const handler = src.main.slice(src.main.indexOf("ipcMain.handle('hr-steam:ticket'"));
+  if (!/if \(!frame \|\| !isGameUrl\(frame\.url\)\) return/.test(handler.slice(0, 400))) f.push('SS-4 the ticket handler does not check the sender frame');
+
+  const ids = [...src.steam.matchAll(/\binit\(\s*(\d+)/g)];
+  if (ids.length) f.push('SS-6 a literal App ID is passed to init');
+  if (!/const PLACEHOLDER_APP_ID = 480;/.test(src.steam) || !/const APP_ID = /.test(src.steam)) f.push('SS-6 the App ID constant is gone');
+
+  const ticket = () => Promise.resolve('ab12');
+  const shapes = [
+    [{}, null], [{ hrSteam: null }, null], [{ hrSteam: 'x' }, null],
+    [{ hrSteam: { available: 'yes', personaName: '', getAuthTicket: ticket } }, null],
+    [{ hrSteam: { available: true, personaName: 7, getAuthTicket: ticket } }, null],
+    [{ hrSteam: { available: true, personaName: 'Ana' } }, null],
+  ];
+  for (const [win, want] of shapes) {
+    let got;
+    try { got = shellFn(win); } catch (e) { got = 'threw ' + e.message; }
+    if (got !== want) f.push('SS-5 a malformed bridge ' + JSON.stringify(win) + ' read as ' + JSON.stringify(got));
+  }
+  let good;
+  try { good = shellFn({ hrSteam: { available: true, personaName: 'N'.repeat(100), getAuthTicket: ticket } }); } catch (e) { good = null; }
+  if (!good || good.available !== true || !Object.isFrozen(good) || good.personaName.length !== 64 || typeof good.ticket !== 'function'
+    || Object.keys(good).sort().join() !== 'available,personaName,ticket') f.push('SS-5 a good bridge read as ' + JSON.stringify(good));
+  return f;
+}
+
+function report(fails) {
+  for (const m of fails) console.error('FAIL ' + m);
+  return fails.length ? 1 : 0;
+}
+
+if (process.argv.includes('--selftest')) {
+  const swap = (key, from, to) => ({ ...SOURCES, [key]: SOURCES[key].replace(from, to) });
+  const MUTANTS = [
+    ['SS-1 contextIsolation off', swap('main', 'contextIsolation: true', 'contextIsolation: false')],
+    ['SS-1 nodeIntegration on', swap('main', 'nodeIntegration: false', 'nodeIntegration: true')],
+    ['SS-1 sandbox off', swap('main', 'sandbox: true', 'sandbox: false')],
+    ['SS-2 a second exposed name', swap('preload', 'contextBridge.exposeInMainWorld(', "contextBridge.exposeInMainWorld('ipc', ipcRenderer);\n  contextBridge.exposeInMainWorld(")],
+    ['SS-2 no origin gate', swap('preload', 'if (window.location.origin === GAME_ORIGIN) {', 'if (true) {')],
+    ['SS-3 an origin the server refuses', swap('main', "const GAME_ORIGIN = 'https://hearthrise.net'", "const GAME_ORIGIN = 'app://hearthrise'")],
+    ['SS-4 no frame check', swap('main', "if (!frame || !isGameUrl(frame.url)) return { ok: false, error: 'not-the-game' };", '')],
+    ['SS-6 a literal App ID', swap('steam', 'steamworks.init(appId)', 'steamworks.init(480)')],
+  ];
+  let missed = 0;
+  const clean = check(SOURCES, steamShell, ALLOWED_ORIGINS);
+  if (clean.length) { console.error('selftest: the clean tree is red'); process.exit(report(clean)); }
+  for (const [name, src] of MUTANTS) {
+    const changed = Object.keys(src).some((k) => src[k] !== SOURCES[k]);
+    const caught = changed && check(src, steamShell, ALLOWED_ORIGINS).length > 0;
+    console.log((caught ? 'caught ' : 'MISSED ') + name + (changed ? '' : ' (the mutation matched nothing)'));
+    if (!caught) missed++;
+  }
+  for (const [name, fn] of [
+    ['SS-5 any object passes', (w) => (w && w.hrSteam ? Object.freeze({ ...w.hrSteam }) : null)],
+    ['SS-5 not frozen', (w) => { const s = steamShell(w); return s ? { ...s } : s; }],
+    ['SS-5 the name is not cut', (w) => { const s = steamShell(w); return s ? Object.freeze({ ...s, personaName: w.hrSteam.personaName }) : s; }],
+  ]) {
+    const caught = check(SOURCES, fn, ALLOWED_ORIGINS).length > 0;
+    console.log((caught ? 'caught ' : 'MISSED ') + name);
+    if (!caught) missed++;
+  }
+  console.log(missed ? 'steam-shell selftest: ' + missed + ' mutant(s) missed' : 'steam-shell selftest: every mutant caught');
+  process.exit(missed ? 1 : 0);
+}
+
+const fails = check(SOURCES, steamShell, ALLOWED_ORIGINS);
+if (!fails.length) console.log('ok   steam-shell: window locked, one frozen bridge on ' + originOf(SOURCES.main) + ' (in the CORS allowlist), seam executed');
+process.exit(report(fails));

@@ -6171,6 +6171,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/stale-chunk-reload.mjs
+      # tests/steam-shell.mjs
+      - name: Steam shell - desktop window locked, one bridge, game origin in the CORS allowlist
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/steam-shell.mjs
+      # tests/steam-shell.mjs
+      - name: Steam shell - mutation proof
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/steam-shell.mjs --selftest
       # tests/tally-first-task-fits.mjs
       - name: A tally task fits the kills its ground gives before it ends itself
         if: ${{ !cancelled() }}

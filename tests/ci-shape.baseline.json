@@ -970,6 +970,8 @@
     "node tests/shop-window-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate": "client-guards",
     "node tests/stale-chunk-reload.mjs": "client-guards",
+    "node tests/steam-shell.mjs": "client-guards",
+    "node tests/steam-shell.mjs --selftest": "client-guards",
     "node tests/tally-first-task-fits.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/tally-first-task-fits.mjs --mutate": "client-guards",
     "node tests/tally-window-pure.mjs": "client-guards",

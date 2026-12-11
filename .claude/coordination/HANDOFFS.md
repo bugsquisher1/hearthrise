@@ -1505,3 +1505,10 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Ruling (a): keep it. A prop blocks a step, not a shot.** How it plays: heroes and monsters walk round the barn, the fence and the cart, and an arrow or a spell still flies past a barrel. Sight-blocking buildings would add line-of-sight stalls for every ranged hero and no decision.
 - **Ruling (b) fixed:** the called Warrens' diggers move from rock (4,26) and (4,36) to floor (5,26) and (5,36).
 - engine-parity re-pinned (glade-1-kite moved: two Glade props moved).
+
+## 2026-12-10 lane/visual-type: the World draws its words in its own pixel type; windows held to the type scale (art-director)
+- **Built:** src/data/world/world-type.js (three faces drawn for Hearthrise: plate, bold, big; no font file, no licence) and src/render/world-type.js (raster, 8-side ring, whole-scale copy, the 12 px floor inside the drawer). canvas-backend.js overlay draws names, titles, floats, the bleed badge and bubbles in it; the hero preview draws the typed name. Any text a face lacks a letter of keeps the web face.
+- **Adding a letter:** a data row (monster, item, ability, hunt, deed, sign) with a new character turns tests/world-type.mjs WT-COVER red; draw the glyph in the face (rows of # and .), then node tests/world-type.mjs --sheet <png> to review it.
+- **Windows:** every font-size in src/styles is a --t-* step (tests/type-tokens.mjs); <small> and controls no longer fall to the browser's 12.1 / 13.3 px (Hunts drop notes, Worth, Level XP line, storage counts, Havora powders, Settings).
+- **-> hunt view owner (follow-up, not built here):** ART_DIRECTION §11 says two floats never overlap; scene.js puts an ability's words at NAME_DY -12 over the number lane at -10 (OFFSETS), so a heal can print on Power Strike for its first half-second. Larger pixel type makes it more visible. A stack-above rule per unit fixes it.
+- **Boot path:** +3,047 B gzip raised with its reason (the type draws the first town frame's names).

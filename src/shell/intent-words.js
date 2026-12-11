@@ -124,6 +124,8 @@ const SEAT_WORDS = Object.freeze({
   away: 'is away', no_stamina: 'has no stamina left', hunt_open: 'is still hunting', activity_running: 'is busy in town',
   insufficient_item: 'is short of supplies', activity_locked: 'is too low a level for that hunt', hunts_paused: 'cannot go while hunts are paused',
   too_many_playing: 'would be a fifth hero playing on that account',
+  /* 1205-full-bag-stays-home.sql: a bag with no free space starts no hunt (fast-forward round 3 pass G) */
+  bag_full: 'has a full bag',
 });
 
 /** WHO HELD A PARTY'S START BACK, AND WHY ("Mira is away and Oren has no stamina left"), from the seats a `not_ready` refusal names, else ''. Every

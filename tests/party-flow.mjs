@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1183-play-cap-account.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1205-full-bag-stays-home.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1183-play-cap-account.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -30,6 +30,8 @@
 //               an away member stays in town, named in `left`, its seat kept on the same clock, and the
 //               rest walk in on the leader's ground; back, its own Enter joins the running hunt; a new
 //               ground mid-hunt is refused
+//   PF-BAGFULL  (1205-full-bag-stays-home.sql, FF round 3 pass G) a seat at its bag cap holds the Start back, named bag_full, the party
+//               view reads it not ready, its own Enter is refused; one kind out, everyone walks in
 //   PF-LEADER   (2027-02-20-party-leader-starts.sql) a seated member cannot open the party's ground when nobody is on it
 //               (`not_party_leader`, nothing written), own second character included; the leader can; then the member goes in
 //   PF-KEEP     a member unseen 9 minutes keeps the seat, 11 loses it; the
@@ -416,6 +418,39 @@ const ARMS = {
     const n = await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid]);
     if (err(back) !== 'ok' || n !== 3) p.push('B, back, could not join the running hunt: ' + JSON.stringify(back && (back.error || back.ok)) + ', ' + n + ' on it');
     if (other && err(await start(db, A, other)) !== 'party_hunting') p.push('a new ground was taken mid-hunt');
+    return p;
+  },
+
+  /* PF-BAGFULL (1205-full-bag-stays-home.sql; fast-forward round 3 pass G: a hero at 100 of 100 kinds stayed seated, and every Enter marched
+     him in to take damage and go home bag_full in seconds): A's own second hero at its bag cap holds the party's Start back, named `bag_full`,
+     nobody enters; its own Enter is refused the same; one kind out, the Start walks every seat in */
+  'PF-BAGFULL': async (db) => {
+    const { hunt } = await world(db);
+    const p = [];
+    if (err(await own(db, A, 0, 1)) !== 'ok') return ['HARNESS: the own invite was refused'];
+    const pid = await partyOf(db, A);
+    const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 1', [A]));
+    await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
+      select $1, 1, i.item_id, 1 from public.hr_items i
+       where not exists (select 1 from public.player_inventory pi where pi.user_id = $1 and pi.slot = 1 and pi.item_id = i.item_id)
+       order by i.item_id limit greatest(0, $2 - (select count(*) from public.player_inventory where user_id = $1 and slot = 1))`, [A, cap]);
+    const used = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 1', [A]));
+    if (used !== cap) return ['HARNESS: the full bag holds ' + used + ' of ' + cap + ' kinds'];
+    const open = () => one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [A]);
+    const held = await start(db, A, hunt);
+    const by = (held && held.seats || []).map((x) => x.error).join();
+    if (err(held) !== 'not_ready' || by !== 'bag_full' || await open()) p.push('a seat at its bag cap did not hold the start back, named (answer ' + JSON.stringify(held) + ', ' + (await open()) + ' entered)');
+    const view = await one(db, 'select public.hr_hunt_party_view($1, 0)', [A]);
+    const mine = (view.members || []).find((m) => m.seat !== undefined && m.ready === false);
+    if (!mine || mine.ready_why !== 'bag_full') p.push('the party view does not read the full seat not ready: ' + JSON.stringify((view.members || []).map((m) => [m.name, m.ready, m.ready_why])));
+    await db.query('delete from public.hunt_party_members where party_id = $1 and user_id = $2 and slot = 1', [pid, A]);
+    const alone = await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [hunt, '[]', idem()]);
+    if (err(alone) !== 'bag_full' || alone.cap !== cap || alone.used !== cap) p.push('a hero at its bag cap entered alone: ' + JSON.stringify(alone));
+    if (err(await own(db, A, 0, 1)) !== 'ok') p.push('HARNESS: the own invite back was refused');
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 1 and item_id = (select item_id from public.player_inventory where user_id = $1 and slot = 1 order by item_id limit 1)', [A]);
+    await db.query('delete from public.hr_rate_counters');
+    const r = await start(db, A, hunt);
+    if (err(r) !== 'ok' || r.entered !== 2 || (await open()) !== 2) p.push('one space short, the start did not walk both seats in: ' + JSON.stringify(r && (r.seats || r.error || r.entered)));
     return p;
   },
 
@@ -1333,6 +1368,11 @@ const MUTANTS = [
      hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; hr_party_seat_ready and
      hr_hunt_enter_for are restated last by 1183-play-cap-account.sql, where their mutants plant. hr_hunt_enter_check is spliced since
      (2027-04-16-combat-training.sql), so its mutants plant in the chain end's body. */
+  /* 1205-full-bag-stays-home.sql (fast-forward round 3 pass G) */
+  { arm: 'PF-BAGFULL', fn: 'hr_hunt_enter_check', why: 'a full bag walks in (the pass G repro)',
+    find: ') >= v_st.bank_cap\n     and not (v_ground', repl: ') >= v_st.bank_cap + 1000000\n     and not (v_ground' },
+  { arm: 'PF-BAGFULL', fn: 'hr_hunt_enter_check', why: 'a bag at its cap less one is refused too',
+    find: ') >= v_st.bank_cap\n     and not (v_ground', repl: ') >= v_st.bank_cap - 1\n     and not (v_ground' },
   { arm: 'PF-OWN', fn: 'hr_hunt_enter_check', why: 'a ground-less party matches any hunt',
     find: '    if v_ph is distinct from p_hunt then\n      return jsonb_build_object(\'ok\', false, \'error\', \'party_hunt_mismatch\'',
     repl: '    if v_ph <> p_hunt then\n      return jsonb_build_object(\'ok\', false, \'error\', \'party_hunt_mismatch\'' },

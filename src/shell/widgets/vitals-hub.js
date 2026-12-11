@@ -82,11 +82,14 @@ export function foodOf(bag, set) {
 }
 
 /** THE FOOD A START CAN DRAW (QA blind 12-11: 150 Cooked Shrimp put in Storage read "Food: 4 gp" while its bar slot read 150): in town the
-    bag plus the account's Storage, as the server's bar view counts it (1193) and a start draws it (1127); a hunt reads its own bag. */
-export function foodStockOf(bag, bank) {
+    bag plus the account's Storage (1127); a hunt reads its own bag. A food the bar names counts what its slot's server count says, the
+    number the slot shows and the start draws (1197: the bag plus this hero's SHARE of Storage; QA mid 12-11: four heroes in town over 292
+    Cooked Shrimp read "Food ×292" beside slots of 73). Food no slot names stays the bag plus Storage, which the idle line names. */
+export function foodStockOf(bag, bank, set) {
   if (!bank || !bank.length) return bag;
   const m = new Map();
   for (const l of (bag || []).concat(bank)) m.set(l.id, (m.get(l.id) || 0) + l.qty);
+  for (const s of set ? set.slots : []) if (!s.empty && s.action.type === 'consume' && Number.isInteger(s.count) && m.has(s.action.id)) m.set(s.action.id, s.count);
   return [...m].map(([id, qty]) => ({ id, qty }));
 }
 
@@ -137,7 +140,7 @@ export function patchHub(el, ctx) {
     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
   const set = settingsOf(cs);
-  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs)), set);   // the uses played since the save taken off (../hud-predict.js), display only
+  const food = foodOf(huntBagOf(cs) ? carriedNow(cs) : foodStockOf(carriedNow(cs), bankOf(cs), set), set);   // the uses played since the save taken off (../hud-predict.js), display only
   const sock = el.querySelector('.hb-socket.is-food');
   const ico = sock.querySelector('.hb-socket-ico');
   /* Out of own food with a store food on the bar, the socket says that's what the hero eats (blind playtest 2026-10-31:

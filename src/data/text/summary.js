@@ -58,9 +58,11 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_cost: 'Cost: {total}',
   /* THE NEXT BUY (src/shell/next-buy.js; audit 2026-11-15 F12/F20: a million gold by Level 50 and the card said nothing): the one most
      useful thing the purse covers, its press opening where it is bought. {gains}: what the piece adds ("+1 Defense"); {pct}: the next rung's total. */
-  buy_gear: 'Next buy: {item} ({price})',
+  /* every buy is {what}, a name and its price, so the Shop's Saving for row (shop.goal_save) names the same thing (designer 2026-12-11, lane/gold-economy) */
+  buy_next: 'Next buy: {what}',
+  what_price: '{name} ({price})',
   /* the Shop's armory weapon the hero grows into within a few Levels (next-buy.js weaponRows, designer 2026-12-11): {level} the Level it is worn at */
-  buy_gear_at: 'Next buy: {item} ({price}, Level {level})',
+  what_price_at: '{name} ({price}, Level {level})',
   buy_gear_better: '{gains} vs {worn}',
   buy_gear_empty: '{gains}, empty {slot} slot',
   /* WHERE THE HERO'S WEIGHT COMES FROM (src/shell/next-buy.js findPiece): no Shop piece of the hero's armor weight fills a bare or off-weight
@@ -73,21 +75,27 @@ export const SUMMARY_TEXT = Object.freeze({
   weight_heavy: 'heavy',
   weight_medium: 'medium',
   weight_light: 'light',
-  buy_dummy: 'Next buy: House dummy skill ({price})',
+  name_dummy: 'House dummy skill',
   buy_dummy_words: 'Train at home, no hourly fee',
-  buy_room: 'Next buy: {room} upgrade ({price})',
+  name_room: '{room} upgrade',
   buy_room_words: 'Next: {rung}',
   /* the coach card's step as a press (src/data/hunt-tutorial.js nextActionOf): its action, never what happened (QA pass 9: "Next: Better gear found") */
   coach_next: 'Next: {action}',
   /* THE WHOLE SHELF (balance program L03): every other gold buy, each a label. {name} the server's name for the deed or the chest */
-  buy_named: 'Next buy: {name} ({price})',
   buy_deed_words: 'Opens {rooms}',
   /* the deed the purse covers, its materials not in hand: {items} "Copper Ore 20 and Normal Log 30" */
   buy_deed_needs: 'Needs {items}',
   buy_chest_words: { one: '+1 Storage space', other: '+{count} Storage spaces' },
-  buy_bag: 'Next buy: Bag space ({price})',
+  name_bag: 'Bag space',
   buy_bag_words: { one: '+1 bag space', other: '+{count} bag spaces' },
-  buy_refill: 'Next buy: Hunting block ({price})',
+  name_refill: 'Hunting block',
+  /* THE LATE SHELF (designer 2026-12-11, lane/gold-economy): the hero's next weapon glow, the hall's next work, the Key Ring (a key in the bag) */
+  name_glow: 'Weapon glow',
+  glow_words: 'Cosmetic · Shows on any weapon',
+  name_work: 'Hall work',
+  work_words: 'Changes how your hall looks in town',
+  name_ring: 'Key Ring',
+  ring_words: 'Keys off the bag',
   buy_refill_words: '+{time} of stamina',
   /* ...and a buy the purse does not cover yet: the nearest, with what it still needs ({short}: the server's price less the server's purse) */
   buy_need: 'Need {short} more',

@@ -92,6 +92,8 @@ export const SHOP_TEXT = Object.freeze({
      while the purse holds it ({price}: the server's quote) */
   goal_head: 'For your gold',
   goal_block: 'Hunting block ({price})',
+  /* the cheapest buy on the whole shelf the purse does not cover yet (next-buy.js shopGoals, designer 2026-12-11): {what} summary.what_price */
+  goal_save: 'Saving for: {what}',
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',

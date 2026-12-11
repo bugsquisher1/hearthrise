@@ -22,7 +22,10 @@
 //   deed     the House's next property rung, and the rooms it opens       chest  the account Storage's next chest
 //   bag      the bag's next rung (bought in Storage)                       dummy  the account's training dummy's next skill, a house owned
 //   (no tool shelf: the bench cut left no tool item; no hero slot: all four are the account's from the start, 1036)
+//   ring     the Key Ring, only while a chest key sits in the bag     glow   the hero's next weapon glow tier (a look)
+//   work     the hall's next work, once the hall holds every deed and rung (designer 2026-12-11, lane/gold-economy: the late sinks a full purse never met)
 //   refill   a bought hunting block (2 h of stamina), only after a hunt that ran out of stamina
+// SMALL CHANGE never holds the line: a covered rung under a twentieth of the purse waits behind a dearer covered one (SMALL_CHANGE).
 // GOLD IS NEVER HIDDEN BY GEAR THAT DROPS (12-targets 22.9; QA pass 13: 4.7M gold at Level 38 and no House, because one bare slot held the line from 15 to
 // 30 and a deed short of its materials was never named): what the purse can buy now stands ahead of a find, and the deed the purse covers is named with the
 // materials it waits on. A tank's shield a tier behind what it may wear is a find too, as a caster's book (it wore Practice to 38).
@@ -41,13 +44,19 @@ import { wherePlaces } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, huntBlockOf } from '../session/item-sections.js';
+import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, huntBlockOf, keyRingOf } from '../session/item-sections.js';
+import { weaponGlowOf } from '../session/weapon-glow-sections.js';
+import { hallWorksOf } from '../session/hall-works-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { settingsOf, huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
+
+/* A BUY'S NAME AND PRICE, one string ({what}), so Next buy and the Shop's Saving for row name the same thing (designer 2026-12-11, lane/gold-economy). */
+const what = (name, price, level) => (Number.isInteger(level) ? t('summary.what_price_at', { name, price: gold(price), level }) : t('summary.what_price', { name, price: gold(price) }));
+const buyTitle = (w) => t('summary.buy_next', { what: w });
 
 /* A room whose rungs do something (the House window offers no purchase for one that does nothing yet). */
 const roomDoes = (room) => (ROOM_PERKS[room] || []).some((m) => Object.values(m || {}).some((v) => v > 0));
@@ -98,7 +107,8 @@ function gearBuy(o) {
   const p = picks[0];
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
-  return { kind: 'gear', title: t('summary.buy_gear', { item: itemName(p.id), price: gold(price.get(p.id)) }),
+  const w = what(itemName(p.id), price.get(p.id));
+  return { kind: 'gear', what: w, title: buyTitle(w),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
       : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };
@@ -120,8 +130,8 @@ function weaponRows(o) {
   if (!p) return [];
   const it = ITEMS[p.id], now = meets(it, o.skills, level);
   const gains = p.gains.slice(0, 2).map((g) => g.text).join(', ');
-  return [{ kind: 'weapon', gold: price.get(p.id), title: now ? t('summary.buy_gear', { item: itemName(p.id), price: gold(price.get(p.id)) })
-    : t('summary.buy_gear_at', { item: itemName(p.id), price: gold(price.get(p.id)), level: it.reqLv || 1 }),
+  const w = what(itemName(p.id), price.get(p.id), now ? null : it.reqLv || 1);
+  return [{ kind: 'weapon', gold: price.get(p.id), what: w, title: buyTitle(w),
     words: gains && p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) }) : '', icon: p.id, place: { kind: 'shop', item: p.id } }];
 }
 
@@ -189,13 +199,16 @@ function findPiece(o) {
    { kind, gold, title, words, icon, glyph, place }. A rung that needs a material, a property tier or a free dummy the hero has not got is
    never a candidate, so gold alone stands between the purse and every one. A new sink is one reader in SHELF. */
 
+/* { what, title } of a shelf rung: its name and price, and the Next buy line over them. */
+const named = (name, price) => { const w = what(name, price); return { what: w, title: buyTitle(w) }; };
+
 /* The House's next room rungs the house is ready for, materials in hand (the bag, then Storage), cheapest first. */
 function roomRows(o) {
   const h = o.home;
   if (!h) return [];
   return h.rooms.filter((r) => r.next && r.opens <= h.tier && r.next.need <= h.tier && roomDoes(r.room) && holds(r.next.items, o.bag, o.bank))
     .sort((a, b) => (a.next.gold - b.next.gold) || (a.room < b.room ? -1 : 1))
-    .map((r) => ({ kind: 'room', gold: r.next.gold, title: t('summary.buy_room', { room: r.name, price: gold(r.next.gold) }),
+    .map((r) => ({ kind: 'room', gold: r.next.gold, ...named(t('summary.name_room', { room: r.name }), r.next.gold),
       words: r.next.name ? t('summary.buy_room_words', { rung: r.next.name }) : '', icon: null, glyph: 'navHouse', place: { kind: 'house' } }));
 }
 
@@ -205,7 +218,7 @@ function deedRows(o) {
   const d = h ? h.tiers.find((x) => !x.owned) : null;
   if (!d || d.need > h.tier) return [];
   const opens = h.rooms.filter((r) => r.opens === d.tier).map((r) => r.name), ready = holds(d.items, o.bag, o.bank);
-  return [{ kind: 'deed', gold: d.gold, ...(ready ? {} : { waits: true }), title: t('summary.buy_named', { name: d.name, price: gold(d.gold) }),
+  return [{ kind: 'deed', gold: d.gold, ...(ready ? {} : { waits: true }), ...named(d.name, d.gold),
     words: !ready ? t('summary.buy_deed_needs', { items: listWords(d.items.map((it) => itemName(it.id) + ' ' + it.qty)) }) : opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',
     icon: null, glyph: 'uiHome', place: { kind: 'house' } }];
 }
@@ -214,14 +227,14 @@ function deedRows(o) {
 function chestRows(o) {
   const c = o.chests && o.chests.next;
   if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];
-  return [{ kind: 'chest', gold: c.gold, title: t('summary.buy_named', { name: c.name, price: gold(c.gold) }),
+  return [{ kind: 'chest', gold: c.gold, ...named(c.name, c.gold),
     words: t('summary.buy_chest_words', { count: c.stacks }), icon: null, glyph: 'uiChest', place: { kind: 'house' } }];
 }
 
 /* The bag's next rung (hr_bag_expand_view), bought in Storage. */
 function bagRows(o) {
   const n = o.bagGrow && o.bagGrow.next;
-  return n ? [{ kind: 'bag', gold: n.gold, title: t('summary.buy_bag', { price: gold(n.gold) }), words: t('summary.buy_bag_words', { count: n.adds }),
+  return n ? [{ kind: 'bag', gold: n.gold, ...named(t('summary.name_bag'), n.gold), words: t('summary.buy_bag_words', { count: n.adds }),
     icon: null, glyph: 'navInventory', place: { kind: 'storage' } }] : [];
 }
 
@@ -229,23 +242,50 @@ function bagRows(o) {
 function dummyRows(o) {
   const d = o.dummy;
   if (!d || !d.hasHome || !Number.isSafeInteger(d.nextPrice) || d.busy) return [];
-  return [{ kind: 'dummy', gold: d.nextPrice, title: t('summary.buy_dummy', { price: gold(d.nextPrice) }), words: t('summary.buy_dummy_words'), icon: null, glyph: 'navHouse', place: { kind: 'house' } }];
+  return [{ kind: 'dummy', gold: d.nextPrice, ...named(t('summary.name_dummy'), d.nextPrice), words: t('summary.buy_dummy_words'), icon: null, glyph: 'navHouse', place: { kind: 'house' } }];
 }
 
 /* A bought hunting block, only after a hunt that ran out of stamina (the caller passes the server's quote then, item-sections.js huntBlockOf). */
 function refillRows(o) {
   const q = o.refill;
-  return q && q.available && Number.isSafeInteger(q.price) ? [{ kind: 'refill', gold: q.price, title: t('summary.buy_refill', { price: gold(q.price) }),
+  return q && q.available && Number.isSafeInteger(q.price) ? [{ kind: 'refill', gold: q.price, ...named(t('summary.name_refill'), q.price),
     words: t('summary.buy_refill_words', { time: hoursWords(q.blockMs) }), icon: null, glyph: 'uiHourglass', place: { kind: 'services' } }] : [];
 }
 
+/* THE LATE SHELF (designer 2026-12-11, lane/gold-economy; PRIORITY_BOARD "Gold is worth earning"): the sinks a full purse never met. */
+/* The hero's next weapon glow tier (weapon-glow-sections.js weaponGlowOf): a look, priced at the hero's own Level; Show opens the Outfit tab. */
+function glowRows(o) {
+  const g = o.glow;
+  return g && g.next && Number.isSafeInteger(g.next.price) && g.next.price > 0 ? [{ kind: 'glow', gold: g.next.price, ...named(t('summary.name_glow'), g.next.price),
+    words: t('summary.glow_words'), icon: null, glyph: 'navCharacter', place: { kind: 'look' } }] : [];
+}
+/* The hall's next work (hall-works-sections.js hallWorksOf), only once the hall holds every deed and rung (the server's `open`). */
+function workRows(o) {
+  const w = o.works;
+  return w && w.open && w.next && Number.isSafeInteger(w.next.price) ? [{ kind: 'work', gold: w.next.price, ...named(t('summary.name_work'), w.next.price),
+    words: t('summary.work_words'), icon: null, glyph: 'navHouse', place: { kind: 'house' } }] : [];
+}
+/* The Key Ring (item-sections.js keyRingOf), only while a chest key sits in the bag: it solves a problem the hero has, never a list price alone. */
+function ringRows(o) {
+  const r = o.ring;
+  const keyed = (o.bag || []).some((x) => x && ITEMS[x.id] && ITEMS[x.id].type === 'key' && x.qty > 0);
+  return r && !r.unlocked && r.offer && Number.isSafeInteger(r.offer.gold) && keyed ? [{ kind: 'ring', gold: r.offer.gold, ...named(t('summary.name_ring'), r.offer.gold),
+    words: t('summary.ring_words'), icon: null, glyph: 'navInventory', place: { kind: 'bag' } }] : [];
+}
+
 /* Every shelf, in the order a tie of one price goes. */
-const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);
+const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, ringRows, glowRows, workRows, refillRows]);
+
+/* SMALL CHANGE NEVER HOLDS THE LINE (designer 2026-12-11, lane/gold-economy; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023): a covered
+   rung under 1/SMALL_CHANGE of the purse is passed over while a dearer covered rung stands. It is still bought where it lives. */
+const SMALL_CHANGE = 20;
+const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):
  *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, the purse covering it (weaponRows)
- *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers, its materials in hand (a refill after 4)
+ *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers worth a twentieth of it (then
+ *      the small change), its materials in hand (a refill after 4)
  *   3. else the deed the purse covers, with the materials it waits on
  *   4. else where the hero's weight or its off-hand comes from (findPiece, findOffhand), then a refill
  *   5. none covered: the nearest, the cheapest of them all, its words saying how much more it needs (the server's price less the server's purse)
@@ -270,11 +310,14 @@ export function nextBuy(o) {
   const fronts = [];
   SHELF.forEach((read, rank) => {
     const c = read(o);
-    const front = c.find((x) => x.gold <= o.purse) || c[0];
+    const front = c.find((x) => x.gold <= o.purse && worthIt(o.purse)(x)) || c.find((x) => x.gold <= o.purse) || c[0];
     if (front) fronts.push({ rank, row: front });
   });
   fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));
-  const covered = fronts.filter((f) => f.row.gold <= o.purse).map((f) => f.row);
+  const all = fronts.filter((f) => f.row.gold <= o.purse).map((f) => f.row);
+  const big = all.filter(worthIt(o.purse));
+  /* the bigger rungs first, cheapest of them first; the small change after, so a purse with nothing else still names it */
+  const covered = big.concat(all.filter((r) => !big.includes(r)));
   const buy = covered.find((r) => !r.waits && r.kind !== 'refill') || covered.find((r) => r.waits) || (o.finds === false ? null : findPiece(o) || findOffhand(o)) || covered[0];
   if (buy) return buy;
   if (!fronts.length) return null;
@@ -289,7 +332,7 @@ function inputsOf(cs, plan) {
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
-    refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null };
+    refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }
 
 /** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */
@@ -298,10 +341,12 @@ export function nextBuyOf(cs, plan) {
 }
 
 /* ── THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1, the economy ruling of 2026-12-06; 26.3: the Buy tab "sells the starting band and names
-   none of the goals") ── The Buy tab opens with what the purse is for, above the gear, at most two rows, each with a Show press to where
+   none of the goals") ── The Buy tab opens with what the purse is for, above the gear, at most three rows, each with a Show press to where
    it is bought:
      buy    nextBuy's answer for GOLD: the same shelf and order as Back in town (a Shop piece, the room, deed, chest, bag rung or dummy skill
             the purse covers, else the nearest with "Need N more"), never a find (a drop is not bought) and never the refill (its own row)
+     save   SAVING FOR (designer 2026-12-11, lane/gold-economy): the cheapest rung on the whole shelf past the purse, with "Need N more",
+            so a purse always has a goal past what it covers; none when buy is itself short
      block  the next bought hunting block, only while the server sells one now and the purse holds its price
    Labels, never sentences. DISPLAY ONLY: every price, rung and gate is the server's section; the press opens the window where the buy is
    made (goto.js targetOf) and sends nothing, and the server prices it again there. */
@@ -312,12 +357,19 @@ export function nextBuyOf(cs, plan) {
  */
 export function shopGoals(o) {
   if (!o || !Number.isSafeInteger(o.purse) || o.purse <= 0) return [];
-  const buy = nextBuy(Object.assign({}, o, { refill: null, finds: false }));
+  const shelf = Object.assign({}, o, { refill: null, finds: false });
+  const buy = nextBuy(shelf);
+  /* SAVING FOR (designer 2026-12-11, lane/gold-economy): the cheapest rung on the whole shelf the purse does not cover, so a purse that covers
+     its next buy still names what it grows toward; none when the buy above is already short (it is that goal) */
+  const ahead = buy && Number.isSafeInteger(buy.short) ? null : SHELF.flatMap((read) => read(shelf)).filter((r) => r.gold > o.purse && r.kind !== 'refill')
+    .sort((a, b) => a.gold - b.gold)[0];
+  const save = ahead ? { kind: 'save', title: t('shop.goal_save', { what: ahead.what }), words: [ahead.words, t('summary.buy_need', { short: gold(ahead.gold - o.purse) })].filter(Boolean).join(' · '),
+    icon: ahead.icon || null, glyph: ahead.glyph, place: ahead.place, short: ahead.gold - o.purse } : null;
   const q = o.block;
   const block = q && q.available === true && Number.isSafeInteger(q.price) && q.price > 0 && q.price <= o.purse
     ? { kind: 'block', title: t('shop.goal_block', { price: gold(q.price) }), words: t('summary.buy_refill_words', { time: hoursWords(q.blockMs) }),
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
-  return [buy, block].filter(Boolean);
+  return [buy, save, block].filter(Boolean);
 }
 
 /** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */

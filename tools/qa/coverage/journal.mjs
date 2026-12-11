@@ -111,6 +111,30 @@ export function huntOutcome(j, { hour, hero, ground, tier, minutes, end, level, 
   g.netPerH = g.minutes > 0 ? Math.round((g.coins - g.supplyGold) / g.size / (g.minutes / 60)) : null;
 }
 
+/* WHEN A RUN STOPS ITSELF (lane/coppercap-tune, 2026-12-11). The party's 220 h CI job (run 47651478045) hit GitHub's limit and left no
+   report: from in-game 173.4 h every 45-minute wait took 595 s of wall, the world's settle loop running out its fires against an open
+   hunt it could not settle (tools/qa/local-world.mjs settleUp: 400 fires, then it returns with the lag still past its bar). The healthy
+   220 h run took 6,811 s (24 to 41 s an in-game hour). Three stops, each with the report of what was played:
+     stuck  a wait returned with an open hunt still STUCK_LAG_MS behind: the world cannot settle it, and every later wait would burn
+            the same ten minutes (a harness fault, exit 2)
+     day    the server forfeited a hunt with `too_many_buys` `why: day`: a wait moves the hunt rows and never the server's day, so every
+            store buy of the run lands on ONE day key and the party's healer meets the store's day cap after about 80 hunted hours (12-targets
+            22.8 and 29). In real time a hero cannot reach it, so past it the run measures the harness, not the game (a planned end, exit 0)
+     wall   the run's wall budget (`--wall-min`) is spent: the job ends with its report before the runner's limit (a planned end, exit 0)
+   PURE: the runner hands it the wait's answer, the wall so far and the forfeits it read; null is "go on". */
+export const STUCK_LAG_MS = 100000;   // settleUp's own bar: it stops firing once every open hunt is under 100 s behind
+export function stopWhy({ answer = null, wallMs = 0, wallBudgetMs = 0, forfeits = [] } = {}) {
+  if (answer && Number(answer.lagMs) >= STUCK_LAG_MS) {
+    return { kind: 'stuck', error: 'an open hunt the world cannot settle: ' + Math.round(Number(answer.lagMs) / 1000) + ' s behind after ' + answer.fires + ' tick fires'
+      + (Array.isArray(answer.reasons) && answer.reasons.length ? ' (' + JSON.stringify(answer.reasons).slice(0, 160) + ')' : '') };
+  }
+  const day = (forfeits || []).find((f) => f && f.code === 'too_many_buys' && f.detail && f.detail.why === 'day');
+  if (day) return { kind: 'day', error: 'the server forfeited ' + day.hero + '\'s hunt: too_many_buys (why: day, bought ' + JSON.stringify(day.detail.bought || {}).slice(0, 80)
+    + '). The run\'s one server day is spent (a wait never moves the day key), so the hours after it measure the harness' };
+  if (wallBudgetMs > 0 && wallMs >= wallBudgetMs) return { kind: 'wall', error: 'the wall budget is spent (' + Number((wallBudgetMs / 60000).toFixed(1)) + ' min)' };
+  return null;
+}
+
 /** Several shards' journals as one: a book's row keeps its earliest hour and every label; lists concatenate. */
 export function mergeJournals(list) {
   const out = newJournal();

@@ -1069,6 +1069,10 @@ async function pureRules(M, base) {
     if (!cs) return 'the fixture character did not open';
     const LABEL = M.PT.t('away.line_falls');
     if (LABEL !== 'Out of stamina or supplies' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
+    /* (lane/d-tower-dials 2026-12-11) the plan code's row names the switch by the same label, and the switch's tip names the rule's other
+       ends and the ones that send only that hero home (party-leave.js title; hunt-sessions.js END_ORDER, LEAVES_ALONE, ENDS_ALONE) */
+    const TIP = 'Also a gold reserve reached, a stop rule met or a ground outgrown · Leaving, dying or a full bag sends only that hero home';
+    if (M.PT.t('share.part_if_one_falls') !== LABEL || M.PT.t('party.rule_tip') !== TIP) return 'the plan row and the tip read ' + JSON.stringify([M.PT.t('share.part_if_one_falls'), M.PT.t('party.rule_tip')]);
     /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
     const ruleOf = (dom, ctx) => {
       panelShown(M, dom, ctx);

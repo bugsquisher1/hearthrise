@@ -167,6 +167,9 @@ async function pure(base) {
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));
+    /* QA blind 12-11: the first deed is the House itself, so it is not bought "in the House" */
+    const deedGoal = (name) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 9000, roster: [], visited: new Set(), huntId: 'x', home: { next: { name, gold: 100, items: [] } } }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
+    if (/the House in the House/.test(deedGoal('House')) || !/Buy the House/.test(deedGoal('House')) || !/Buy the Cellar in the House/.test(deedGoal('Cellar'))) fails.push('QW-UNIT the deed goal reads ' + JSON.stringify([deedGoal('House'), deedGoal('Cellar')]));
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
     if (fig.join(' | ') !== '250,000 gold, need 61,000 more | 250,000 gold | 250,000 gold') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
@@ -190,6 +193,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === 'House' ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? dieWords", "Number.isInteger(level) ? dieWords"],

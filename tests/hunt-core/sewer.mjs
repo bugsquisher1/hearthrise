@@ -1221,7 +1221,7 @@ const cases = {
     const ate = say(R({ ...inThicket, supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }));
     if ((say(R({ ...inThicket, supplies: own(2), carried: { cooked_shrimp: 18 } })) || {}).id === 'first_eat') return 'the food card came at the second meal with 18 left';
     const food = T.slots.findIndex((s) => s.id === 'cooked_shrimp'), shop = T.slots.findIndex((s) => s.id === 'salted_shrimp');
-    const ateWant = 'Cook more Cooked Shrimp before it runs out';
+    const ateWant = 'Cook more Cooked Shrimp in town · Work → Jobs';
     if (!ate || ate.id !== 'first_eat' || ate.text !== ateWant || ate.barSlot !== food || shop < 0) return 'the ate card reads ' + JSON.stringify(ate && ate.text) + ', wanted it to start "' + ateWant + '"';
     if ((say(R({ ...inThicket, supplies: own(2) }, 'first_eat')) || {}).id !== 'tamsin_pays') return 'read, the ate card does not give the chain back';
     const drink = T.slots.findIndex((s) => s.id === 'thin_turnip_juice');
@@ -1547,7 +1547,7 @@ const cases = {
     const K = tutKit(M, null, 'practice_club');
     const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
     const lv = 7, sewer = 'millrace_sewer';
-    const roster = (hunting) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting }));
+    const roster = (hunting, where = sewer) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting, huntId: slot === 0 || !hunting ? null : where }));
     const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'depth', 'fell_back', 'talent_point'];
     const base = { ...town, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null, inParty: true, partyNames: ['Brannoc', 'Tess', 'Lark', 'Bren'],
       levelXp: M.xp.charXpForLevel(lv), charLevel: lv, visited: new Set(['mill_cellar', sewer]), sellable: 0, job: false, tradeXp: {},
@@ -1569,6 +1569,8 @@ const cases = {
     if (id({ ...home, job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'the cook\'s finished job names no Collect: ' + id({ ...home, job: { recipe: 'meal_b0', due: true } });
     const cooked = { ...home, tradeXp: { cooking: 30 } };
     if (id(cooked) !== 'back_to_party') return 'cooked, with the party hunting, the card is ' + id(cooked) + ', not Back to your party';
+    /* QA blind 12-11: the party hunts Wickstead now, so no card sends the cook back down the Sewer */
+    if (id({ ...cooked, roster: roster(true, 'wickstead') }) === 'back_to_party') return 'Back to your party names The Sewer while the party hunts Wickstead';
     if (id({ ...cooked, roster: roster(false) }) !== 'home') return 'cooked, with the party home, the card is ' + id({ ...cooked, roster: roster(false) }) + ', not Build your home';
     const said = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'home'), { ...base, ...cooked, roster: roster(false) });
     if (!/for your first house$/.test(said.text) || said.ring.count !== 30) return 'the first house card reads ' + JSON.stringify([said.text, said.ring]);
@@ -2586,7 +2588,9 @@ const mutants = [
   { name: 'Cook food for the party speaks with nobody hunting', case: 'work-first-hour',
     edits: [['src/data/hunt-tutorial.js', "      { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' },", "      ], ring: { job: 'meal_b0' },"]] },
   { name: 'Back to your party speaks with no party hunting', case: 'work-first-hour',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting' },", "{ kind: 'in_party' },"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'in_party' },"]] },
+  { name: 'Back to your party names The Sewer wherever the party hunts', case: 'work-first-hour',
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'own_hero_hunting', hunt: SEWER },", "{ kind: 'own_hero_hunting' },"]] },
   { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },", "{ gotIt: true, when: [IN_TOWN], ring: { job: 'meal_b0' },"]] },
   { name: 'Decide once asks for every stack again', case: 'tutorial-town-chain',

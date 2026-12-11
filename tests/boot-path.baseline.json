@@ -2153,11 +2153,35 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 800803,
+        "gzipBytes": 800483,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "re-read 12-10: two coach/away text rows, a few bytes longer"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800807,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "visual-alive-1211 screen kick (+0.3 KB) merged onto d-reread-1211's raise"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800933,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-11",
-        "why": "hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read: +0.3 KB gzip"
+        "why": "qa-blind-1211 food socket counts Storage (+0.1 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 801219,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-11",
+        "why": "hero-create blank figure before a pick (drawFigure, previewLook) and the alert centre's replace/fade-on-read"
       }
     ]
   }

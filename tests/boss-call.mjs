@@ -37,6 +37,10 @@
 //
 // Exit: 0 green · 1 red · 2 harness.
 //
+// ONE MODULE GRAPH A BATCH (lane/nightly-reds-1211): --mutate judges its mutants through tests/_mutant-batch.mjs, MUTANT_PER a child.
+// Each mutant plants three trees (open, risk, shut) whose module graphs never unload, so the one-process loop held every copy: nightly
+// 48616130368's client-guards-3 died of heap at mutant 47 of 56 (Node 20, about 2,048 MB, ~41 MB a mutant).
+//
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-3, step "Call out - pays nothing, one door, the leader's fee, both paths"):
 //  CALL OUT (Tyler 2026-11-04, lane/c-boss-call): a paid fight that can't pay XP, coin or a drop. tests/boss-call.mjs is the money line on the real settle, tests/boss-call-db.mjs the server's half.
 // ════════════════════════════════════════════════════════════════════════
@@ -44,7 +48,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { ROOT as REPO, plant } from './hunt-core/fixtures/h1.js';
+import { ROOT as REPO, plant, judgeMutants } from './hunt-core/fixtures/h1.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(REPO, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -680,6 +684,11 @@ const MUTANTS = [
   { name: 'a room on the ground list', edits: [['src/data/hunt-grounds.js', 'export const OPEN_GROUNDS = Object.freeze(Object.fromEntries(Object.entries(HUNT_GROUNDS)', 'export const OPEN_GROUNDS = Object.freeze(Object.fromEntries(Object.entries({ ...HUNT_GROUNDS, ...CALLED_GROUNDS })']], want: /BC-ROW/ },
 ];
 
+/* Mutants a batch child (header). Measured at --max-old-space-size=2048 (CI's Node 20 limit), Node 26, 2026-12-10: a batch of ten
+   held 598 and 795 MB of heap at exit (peak RSS 872 and 948 MB), so ten leave the limit more than double; the one-process loop
+   died at 46. */
+const MUTANT_PER = 10;
+
 async function main() {
   if (process.argv.includes('--mutate') || process.argv.includes('--selftest')) {
     if (process.env.HR_MUTANT_CONTROL) {
@@ -687,15 +696,21 @@ async function main() {
       console.log('boss-call --mutate: control ran the clean tree: ' + (bad.length ? bad.join('; ') : 'green'));
       process.exit(0);
     }
-    let escaped = 0;
-    for (const m of MUTANTS) {
+    /* a batch child answers [caught, its first finding]; a batch that died answers a 'HARNESS: ...' string, never a catch */
+    const whys = await judgeMutants(MUTANTS, async (m) => {
       const got = await judge(m.edits);
-      const hit = got.some((p) => m.want.test(p));
-      if (!hit) escaped++;
-      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got[0] || 'every check held').slice(0, 120));
-    }
-    console.log(escaped ? 'boss-call --mutate: ' + escaped + ' ESCAPED' : 'boss-call --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
-    process.exit(escaped ? 1 : 0);
+      return [got.some((p) => m.want.test(p)), String(got[0] || 'every check held').slice(0, 120)];
+    }, { per: MUTANT_PER });
+    let escaped = 0, harness = 0;
+    MUTANTS.forEach((m, i) => {
+      const [hit, first] = Array.isArray(whys[i]) ? whys[i] : [false, String(whys[i])];
+      if (!Array.isArray(whys[i])) harness++;
+      else if (!hit) escaped++;
+      console.log('  ' + (hit ? 'caught ' : Array.isArray(whys[i]) ? 'ESCAPED' : 'HARNESS') + ' ' + m.name + ': ' + first.slice(0, 240));
+    });
+    console.log(harness ? 'boss-call --mutate: ' + harness + ' unjudged (harness)' + (escaped ? ', ' + escaped + ' ESCAPED' : '')
+      : escaped ? 'boss-call --mutate: ' + escaped + ' ESCAPED' : 'boss-call --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
+    process.exit(harness ? 2 : escaped ? 1 : 0);
   }
   const bad = await judge([]);
   for (const p of bad) console.log('FAIL  ' + p);

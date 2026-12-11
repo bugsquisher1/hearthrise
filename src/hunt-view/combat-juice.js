@@ -10,9 +10,10 @@
 //   chipsOf   the chips a landed blow throws (IMPACT_CHIPS): their tone by the blow's element, else who was struck
 //   spin      a shot's turn on screen: its flight's angle less the way its art points (PROJECTILE.heading); a round shot is never turned
 //   deathFx   a monster's death burst (DEATH_FX) by its kind, else its family; null keeps EVENT_FX.kill's poof
+//   kickOf    the World's jolt at an instant (SCREEN_KICK) from the heavy blows on or by the viewed hero: whole art px
 // Nothing here writes engine state or reads a client value another player could see.
 // ════════════════════════════════════════════════════════════════════════
-import { HIT_WEIGHT, IMPACT_CHIPS, PROJECTILE, DEATH_FX } from '../data/hunt-vfx.js';
+import { HIT_WEIGHT, IMPACT_CHIPS, PROJECTILE, DEATH_FX, SCREEN_KICK } from '../data/hunt-vfx.js';
 
 /**
  * @param {{unit: number, x: number, y: number, under?: boolean}[]} drawn  the units this frame draws (the viewed hero among them)
@@ -64,4 +65,23 @@ export function spin(id, angle) {
 /** A monster's death burst by its kind, else its row's family, else null. */
 export function deathFx(row, kind) {
   return (kind && DEATH_FX.kind[kind]) || (row && DEATH_FX.family[row.family]) || null;
+}
+
+/**
+ * The World's jolt at `now`: the strongest kick still live, its size dying out over SCREEN_KICK.lifeMs (rounded up, so it
+ * never fades to half a pixel), along SCREEN_KICK.steps. Whole art px; {x: 0, y: 0} at rest.
+ * @param {{at: number, amp: number}[]} kicks  each heavy blow's landing instant and its size in art px
+ * @param {number} now
+ */
+export function kickOf(kicks, now) {
+  let best = 0, from = 0;
+  for (const k of kicks) {
+    const age = now - k.at;
+    if (!(age >= 0 && age < SCREEN_KICK.lifeMs)) continue;
+    const a = Math.ceil(k.amp * (1 - age / SCREEN_KICK.lifeMs));
+    if (a > best) { best = a; from = k.at; }
+  }
+  if (!best) return { x: 0, y: 0 };
+  const q = SCREEN_KICK.steps[Math.floor((now - from) / SCREEN_KICK.stepMs) % SCREEN_KICK.steps.length];
+  return { x: q[0] * best, y: q[1] * best };
 }

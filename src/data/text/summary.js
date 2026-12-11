@@ -102,6 +102,8 @@ export const SUMMARY_TEXT = Object.freeze({
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
   alone_to: 'Go on alone to {ground}',
+  /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
+  alone_go: 'Go',
   /* The answers. */
   selling: 'Selling…',
   depositing: 'Depositing…',

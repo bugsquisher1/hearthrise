@@ -370,7 +370,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },
       { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' }, inWindow: t('coach.cook_food_in') }),
   step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
-    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting' },
+    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },
       { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
      in the first hunt at Level 2. One press spends every point along the suggested road. Passed by while the switch is off (no `talents`
@@ -379,6 +379,18 @@ export const HUNT_TUTORIAL = Object.freeze([
     'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }],
       inWindow: t('coach.talent_point_in'),
       hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-auto"]:not([disabled])'] }),
+  /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
+     `recruits` section), this card points at it: All characters, then its one press. Done when the account holds a second hero. */
+  /* WHILE HUNTING ALONE, FIRST (the designer's 2026-12-10 re-read: behind Depth, food, drink and the stance it never showed in 2 h 45 min of the
+     Thicket, each Got it keeping the next card quiet to the next Level): the end card offers the recruits in town, and a hero who went on alone
+     walks the town cards to its ground; in the hunt this card leads the hunt's tips, one Got it hides it for the hunt. */
+  step('more_heroes', 'Your recruits are ready',
+    t('coach.more_heroes', { count: RECRUITS.count }),
+    /* A card that asks never walls: played 2026-11-01, a hero who wants one hero sat on this card in every hunt past 5 minutes, ahead of the Thicket's lessons. */
+    'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),
+    { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'recruits_ready' }],
+      /* the strip's All characters (a phone's strip calls it Heroes, UI-10), then in that window its one press */
+      hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* THE DANGER SCALE, ONCE (02 package 3; 12-targets 2.6: the player sees only "Depth N of 20"): the first hunt on a ground the scale opens on */
   step('depth', 'Depth', t('coach.depth'),
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }] }),
@@ -404,15 +416,6 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
-  /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
-     `recruits` section), this card points at it: All characters, then its one press. Done when the account holds a second hero. */
-  step('more_heroes', 'Your recruits are ready',
-    t('coach.more_heroes', { count: RECRUITS.count }),
-    /* A card that asks never walls: played 2026-11-01, a hero who wants one hero sat on this card in every hunt past 5 minutes, ahead of the Thicket's lessons. */
-    'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),
-    { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'recruits_ready' }],
-      /* the strip's All characters (a phone's strip calls it Heroes, UI-10), then in that window its one press */
-      hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* Gated on THIS hero's Level (the server's level_xp), not only on the account having a second hero in town: a
      reactive card here interrupts the chain, so a Level 2 hero beside an older one was asked to party before its own
      Cellar steps (played on live 10-28, Pellow beside Corliss). Past the Cellar stretch it fits. */
@@ -895,7 +898,8 @@ const FACTS = Object.freeze({
   /* this hero sits in a party and the company has cooked (the first town job done, lane/work-discovery): the House is the next thing town work builds */
   party_cooked: (p, f) => (f.inParty !== true ? false : known(tradeXpIn(f, 'cooking'), (xp) => xp > 0)),
   /* another of the account's heroes is hunting now (the roster's): the party this hero left hunts on without it (lane/work-discovery) */
-  own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true)),
+  /* ...on `hunt` when it names one (QA blind 12-11: "Back to your party: Hunts → The Sewer" while the party hunted Wickstead) */
+  own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true && (!p.hunt || x.huntId === p.hunt))),
   partied: (p, f) => f.inParty === true || f.partied === true,
   /* in a party of 2+ now (the server's seats) */
   in_party: (p, f) => f.inParty === true,
@@ -1393,7 +1397,8 @@ function deedLine(f, offer) {
   const purse = Number.isSafeInteger(f.gold) ? f.gold : null;
   if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;
   const deed = f.home && f.home.next && Array.isArray(f.home.next.items) && !f.home.next.items.some((x) => !name(x.id)) ? f.home.next : null;
-  return deed && purse >= deed.gold ? t('coach.goal_deed', { deed: deed.name }) : null;
+  /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
+  return deed && purse >= deed.gold ? t(deed.name === 'House' ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
 }
 /* OUT OF STAMINA WITH GOLD IN HAND: a bought hunting block (time-blocks.js: 2 h, two a day), named at the moment it can be used, at the server's quote. Priced in hours of
    the hero's wage (src/core/wage.js), the day's first costs about twice what its hours earn, so it is named only to a hero whose purse holds it. Nearly out: under half an hour. */

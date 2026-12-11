@@ -9,7 +9,7 @@
 //   FM-2  the hunt bar's task line is the held task on THIS ground, the server's count ("Giant Rats 3 of 15"); none elsewhere
 //   FM-3  the ground's steps: the Cellar steps by Levels to its Level 5 end from the server's Level and progress
 //   FM-4  a lone first hero's party shows the server's recruit seats dim ("Recruit · Level 5"), lit once the server says ready,
-//         none in a party or with no offer
+//         a lit one a link to All characters (where the recruit press is), none in a party or with no offer
 //   FM-5  the Tally widget goes quiet while the bar carries its one task, and speaks again for a second task or a done one
 //   node tests/first-minute.mjs
 // ════════════════════════════════════════════════════════════════════════
@@ -86,6 +86,10 @@ const csOf = (sec, extra = {}) => Object.assign({ slot: 0, status: 'open', read:
   check('FM-4 three dim seats at Level 5', dim.length === 3 && dim.every((x) => !x.ready && x.words === 'Recruit · Level 5'), dim);
   const lit = recruitRows(csOf({ recruits: rec(true) }), lone);
   check('FM-4 lit when the server says ready', lit.length === 3 && lit.every((x) => x.ready && x.words === 'Recruit · Ready in town'), lit);
+  /* the designer's 2026-12-10 re-read: three lit rows a lone hero could not press. A lit row is a link to All characters, where the one recruit
+     press is (the end card's own door, goto.js `recruits`); a dim one is words, nothing to press until the server says ready */
+  check('FM-4 a lit row presses through to All characters', lit.every((x) => x.target && x.target.win === 'characters'), lit.map((x) => x.target));
+  check('FM-4 a dim row presses nothing', dim.every((x) => x.target === null), dim.map((x) => x.target));
   check('FM-4 none in a party', recruitRows(csOf({ recruits: rec(false) }), { inParty: true, members: [{ seat: 0 }, { seat: 1 }] }).length === 0, null);
   check('FM-4 none with no offer', recruitRows(csOf({}), lone).length === 0, null);
 }

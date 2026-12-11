@@ -102,7 +102,7 @@ export const COACH_TEXT = Object.freeze({
   more_heroes: { one: 'All characters → Recruit 1 hero', other: 'All characters → Recruit {count} heroes' },
   leave_party: 'Tell your party, then leave the hunt',
   bless: 'Shop → Services → Bless',
-  first_eat: 'Cook more {item} before it runs out',
+  first_eat: 'Cook more {item} in town · Work → Jobs',
   first_drink_store: 'Plant turnips for juice',
   first_drink_own: 'Brew more {item} before it runs out',
   /* a line's mouse press, and what it is on a touch screen (src/shell/key-words.js) */
@@ -131,6 +131,7 @@ export const COACH_TEXT = Object.freeze({
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s tally (Q)',
   goal_deed: 'Buy the {deed} in the House',
+  goal_house: 'Buy the House (E)',
   goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',

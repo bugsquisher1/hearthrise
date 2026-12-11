@@ -4279,3 +4279,8 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   no mutant trips MAX_ONE_KIND, spacing and density always fire beside another rule; only the re-aimed scattered mutant proves the
   stand-alone share alone (it escapes with that rule off). Fixed here: that mutant and the open-ground-flinches stale selftest no
   longer lean on live data that only grows or shrinks. Left: one mutant each for a field of one prop, a grid, and a dense ground.
+- **2026-12-11 qa-engineer (lane/qa-mid-1211): alpha-windows-frame AW-93 CONTROL can go red under load.** P2 (P1 if GitHub
+  sees it), owner: the next set-reds lane (test-only). Seen once in guards-for --run at 4 at a time on a busy PC: "AW-93 CONTROL: the
+  667x340 Market is not the empty one"; alone exit 0. Cause: tests/alpha-windows-frame.mjs opens the Market, sleeps a fixed 400 ms,
+  then reads `.hw-mk-invite.is-on` once, so a slow first draw reads as no empty Market. Fix: wait for that selector with a timeout
+  instead of the fixed sleep, then run the CLIPPED read.

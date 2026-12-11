@@ -4255,6 +4255,10 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   ("CORWEN AT WORK: COOK SHRIMP · JOB DONE · 292 COOKED SHRIMP, +502 COOKING XP"), the other three only under Details, and no
   "Away 24 h" headline. Same card: "Party +20" sits in the Level column, and "Store supplies: 50,540 gp · Mirela 32,541 gp" does not
   say whether Mirela's is part of the first figure.
+  FIXED 2026-12-11 (art-director, lane/away-card-reads): one head for the party ("Away 24 h 2 min" in the UI face), hunt heroes in a
+  Hero/Level/Gold table with a Total row (no "Party +20" in Level), town jobs in a Hero/Job/Made/Trade XP table, the bill "Mirela's share
+  N gp", every number the server's line. Stamps one stamp pace apart read as one absence (the render put "Away 12 h 16 min" on three
+  lines under a 12 h 13 min head). Tests: alpha-windows-return AW-109, return-card RC-12, shell-core R3. Shots: art/review/away-card-reads.
 - **2026-12-11 qa-engineer (lane/qa-mid-1211): a second own hero's Take raises a new card for the rest.** P3, owner: game-designer.
   Repro: Corwen takes Glade Poachers at her board, Tobin answers his card; Brask's card now reads "Tobin took Glade Poachers ...
   Take it too?" (a new ask, a new 24 h clock) instead of the leader's one. Unanswered cards expire after 24 h, so a recruit whose
@@ -4267,6 +4271,10 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   (f) Services: "Bless all" crowds the TEMPER header at 1440x900 (styles lane). (g) Combat floating text stacks over heroes in a
   four-hero fight (scene.js lane). (h) The town Food socket's tooltip still reads "Food in bag and Storage: N" where N is now this
   hero's share (hud.js where_town).
+  (a)-(g) FIXED 2026-12-11 (art-director, lane/away-card-reads), each with its test: (a) the quote's time reads "Time 58 m", (b) no
+  trailing dot, (c) a notice's Hunt summary opens that hero's card (played: Tobin's press switched to Tobin, his Floor 42 card), (d) one
+  key count, (e) every hero's own Floor (played: 43, 42, 42, 42), (f) Bless all clear of TEMPER at 1440x900, (g) 3 floats a hero and 8
+  on screen. (h) open, not this lane's (hud.js).
 - **2026-12-11 qa-engineer (lane/qa-mid-1211): not reached this pass.** Level 40 (four heroes reached 19 in about 24 game hours,
   Steady on the Glade ~52k Level XP/h); a Tower chest (Bronze Key at Floor 40, the party's best is 34); Steady and Careful never
   died (Careful held Depth 1 for 2 h, Steady fell back 6 times at Depth 16); the one Bold death (Warrens, Level 17, practice gear)
@@ -4332,3 +4340,11 @@ row. Give the head cells the rows' data-c and hide both with one selector.
   "Sell junk for 7,803 gp · Hollis 18 · Wren 16 · Ilse 16 · Corin 17" with all four at Level 16, "Equip 18 better pieces · Wren 5 ·
   Hollis 3 · Ilse 5 · Corin 5" (owner: art-director). (d) The same summary's "Lowest health 44%" is the viewed hero's and "Fell back 12+
   times (last Wren at 28%)" the party's, side by side with no scope word.
+  (a)-(d) FIXED 2026-12-11 (art-director, lane/away-card-reads), each with its test: (a) a float stands on any name plate it would
+  cover (stackFloats takes the laid plates; world-type WT-STACK), (b) "Keys held (all heroes)" (tower-window TW-7), (c) "Hollis 18
+  stacks", "Wren 5 pieces", "1 item", a hero's part never split by a wrap (hunt-summary T10), (d) "Corwen's lowest health 17%" and
+  "Party fell back 12+ times", on the live card too (hunt-report HR-PARTY). Shots before and after: art/review/away-card-reads.
+- **2026-12-11 art-director (lane/away-card-reads): small reads seen in the gate, not this lane's.** P4. (1) A hero who leaves a party
+  hunt on an ordinary ground gets a card with no Party table while the rest hunt on (party-result.js counts a hero still out only on a
+  run ground). (2) spanWords says "Away 4 h 0 min" for a whole hour (after-hunt.js). (3) The viewed hero's own hurt float is not lifted
+  over its own plate (nameTop has no self unit), it stands beside the HP bar. (4) Knock-out notices wrap "lost" alone onto a second line.

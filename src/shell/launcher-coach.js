@@ -199,6 +199,31 @@ export function markCoachQuiet(cs, account) {
   return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r);
 }
 
+/* IN TOWN, A WINDOW OPENED OR CLOSED IS A CHANGE (the designer's 2026-12-10 ruling on lane/solo-town-recruit's call b): a Level never moves in town,
+   so one Got it on Better gear found kept Sell junk, Tamsin's wolves and Into the Thicket quiet for the whole stay, and her wolves are taken only in
+   town. The quiet still gives the screen back (panel 2026-11-01: the Shop's next card landed at once); the player's next move in town, a window
+   opened or closed (Chat aside: it stands beside the card), lets the card it kept show. In a hunt the Level stays the change (QA pass 16 A: a hunt's
+   windows open and close all the time). The last window set seen, per window manager: display scratch, read on the shell's window change only. */
+const WINDOWS_SEEN = new WeakMap();
+const windowsOpen = (wm) => {
+  const beside = new Set((typeof wm.rows === 'function' ? wm.rows() : []).filter((r) => r.besideCoach === true).map((r) => r.id));
+  return wm.openIds().filter((id) => !beside.has(id)).sort().join(',');
+};
+/** The shell's window change (shell.js onWm): in town, a window opened or closed since the last change lets the card a Got it kept quiet show.
+    True when written. */
+export function noteCoachWindows(ctx) {
+  const wm = ctx && ctx.wm, cs = ctx && ctx.character;
+  if (!wm || typeof wm.openIds !== 'function') return false;
+  const now = windowsOpen(wm), was = WINDOWS_SEEN.get(wm);
+  WINDOWS_SEEN.set(wm, now);
+  if (was === undefined || was === now || !cs || !cs.record || typeof cs.setResidue !== 'function' || !visitOf(cs).endsWith(':town')) return false;
+  const r = cs.record.residue && cs.record.residue.coach;
+  if (!r || typeof r.quiet !== 'string') return false;
+  const left = Object.assign({}, r);
+  delete left.quiet; delete left.quietIn;
+  return cs.setResidue('coach', left);
+}
+
 /* A card a read finishes (read on sight, or its Got it): the player may close it, which records the read. A card that
    finishes on a server fact cannot be closed by a click (CLAUDE.md §6: its done is the server's); it only folds. */
 const readable = (card) => !!card && !!card.done && (card.done.kind === 'read'

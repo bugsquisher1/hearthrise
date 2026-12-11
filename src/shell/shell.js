@@ -51,7 +51,7 @@ import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
-import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen } from './launcher-coach.js';
+import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
 import { mountContextMenu } from './context-menu.js';
@@ -401,6 +401,7 @@ export function mountShell(root, o) {
   }
   let summaryWasOpen = false;
   function onWm() {
+    noteCoachWindows(ctx);   // in town, a window opened or closed lets the tip a Got it kept quiet show (launcher-coach.js)
     /* the player closed an ended hunt's summary: its hunt bar leaves town with it (huntUp) */
     const so = wm.isOpen('hunt-summary'); focus.left();   // ...and the window closing with the focus in it gives it back (./window-focus.js)
     if (summaryWasOpen && !so) { summaryClosedBy(ctx.character); if (ctx.alerts) ctx.alerts.rescan(ctx.character); }
@@ -433,6 +434,7 @@ export function mountShell(root, o) {
   const ringRoots = [shell, screen, opts.screen || doc.body];
   const offWm = wm.subscribe(onWm), offAsks = followAsks(wm);
   wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row));   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js)
+  noteCoachWindows(ctx);   // the windows the screen came up with: the first change the coach reads is the player's
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
 

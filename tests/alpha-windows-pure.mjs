@@ -1131,6 +1131,13 @@ async function itemTruthRules(base) {
   if (/Carried: /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (!noDrink.includes('Drink: no bar slot. Carried: 78 Turnip Juice')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
+  /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
+     stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
+     stack the bar names carries none */
+  const presses = (cs) => beforeLines(cs).filter((l) => l.bar).map((l) => l.id + '=' + l.bar).join();
+  if (presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=turnip_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
+  if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Put on the bar for a stack the bar names');
+  if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Put on the bar');
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));
   for (const id of ['copper_ore', 'bronze_bar']) if (/\btin\b/.test(ITEM_DESC[id])) fails.push('AW-60 there is no tin: ' + ITEM_DESC[id]);
@@ -1568,6 +1575,7 @@ const MUTANTS = [
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
+  ['item truth: Before you go offers no Put on the bar (FF round 3 pass G)', 'src/shell/hunt-go.js', 'out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), text:', 'out.push({ id: kind, take, text:'],
   ['item truth: panel: a pending friend request or invite is saved as seen (FF round 3 pass I)', 'src/shell/alerts.js', 'if (!c.transient && !WAITS.has(c.kind)) keepSeenByAll(cs, stored, ids);', 'if (!c.transient) keepSeenByAll(cs, stored, ids);'],
   ['item truth: panel: an id an older page saved silences a waiting line', 'src/shell/alerts.js', 'if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;', 'if (wasSeen(cs, c.id)) return false;'],
   ['item truth: panel: a live whisper fills the saved list', 'src/shell/alerts.js', '    if (!c.transient && !WAITS.has(c.kind)) keepSeen', '    if (!WAITS.has(c.kind)) keepSeen'],

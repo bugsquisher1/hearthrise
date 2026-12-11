@@ -665,7 +665,8 @@ async function checks(overrides, shots, opts) {
         s.env.trade_jobs.recipes.push({ id: 'shaft_b0', name: 'Saw Normal Planks', trade: 'woodcrafting', kind: 'shaft', band: 0, face: 'normal_plank', r_level: 1, inputs: { normal_log: 1 }, quote: { ok: false, error: 'short_inputs', count_cap: 40 } });
         await pushEnvelope(page, s);
         await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 5, W, 14000);
-        for (const [id, words] of [['drink_b0', 'Fee 113 gp · Need 77 gp more'], ['bar_b0', 'Fee 400 gp · Need 364 gp more'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
+        /* (a short input's dot is the house's, kept to "have 0" by its no-break space: qa-mid-1211 b, "have 0 ·" stood alone when the link wrapped) */
+        for (const [id, words] of [['drink_b0', 'Fee 113 gp · Need 77 gp more'], ['bar_b0', 'Fee 400 gp · Need 364 gp more'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
           await pickJob(id);
           const b = W + ' .hw-job[data-id="' + id + '"] [data-hs-act="work-go"]';
           const seen = await page.evaluate(([w, i]) => { const li = document.querySelector(w + ' .hw-job[data-id="' + i + '"]'); const go = li.querySelector('[data-hs-act="work-go"]'); go.scrollIntoView({ block: 'center' }); return { words: li.querySelector('.hw-job-quote').textContent, off: go.disabled }; }, [W, id]);

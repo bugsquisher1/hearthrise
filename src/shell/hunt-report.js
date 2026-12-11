@@ -202,15 +202,15 @@ function lineRows(host, doc, lines) {
 /** THE CARD'S SCOPE NAME (qa-late-1211 d): the viewed hero's `name` on a party's card, '' on a hero alone's. A party's card is one the
     window's party rows call so (`party`), or one whose own report took damage on two seats or more (the ledger's "Party healing" test
     above), so a live card, which stands no party table, names its scope too. Pure. */
-export function scopeOf(r, name, party = false) {
+export function partyScopeName(r, name, party = false) {
   return name && (party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1)) ? name : '';
 }
 
 /** Both blocks for the card `cur` (a stored or live summary), `prev` the hunt before it on the same ground (the change line), or null;
-    `name` the viewed hero's and `party` the window's party rows standing, for the risk block's scope (scopeOf). */
+    `name` the viewed hero's and `party` the window's party rows standing, for the risk block's scope (partyScopeName). */
 export function patchReport(root, doc, cur, prev, name = '', party = false) {
   const r = cur && !cur.train ? cur.report || null : null;
-  const risk = riskLines(r, cur ? cur.xpH : null, cur, scopeOf(r, name, party)), rules = rulesLines(r, prev ? prev.report : null, cur ? cur.supplies : null);
+  const risk = riskLines(r, cur ? cur.xpH : null, cur, partyScopeName(r, name, party)), rules = rulesLines(r, prev ? prev.report : null, cur ? cur.supplies : null);
   cls(root.querySelector('.hsum-report-risk .hw-ledger-head'), 'is-on', risk.length > 0);
   lineRows(root.querySelector('.hsum-risk'), doc, risk);
   cls(root.querySelector('.hsum-report-rules .hw-ledger-head'), 'is-on', rules.length > 0);

@@ -2438,7 +2438,7 @@ const PURE_MUTANTS = [
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
   /* AL-RUN (qa-mid-1211 c) */
   ['a run\'s end line has no door (AL-RUN)', 'src/shell/widgets/alerts.js', "  if (a.action === 'restart' && !a.session) return true;\n", ''],
-  ['a run\'s Hunt summary stands off (AL-RUN)', 'src/shell/widgets/alerts.js', "off: !!a.pending || (a.action === 'restart' && !a.session && !summary) };", "off: !!a.pending || (a.action === 'restart' && !a.session) };"],
+  ['a run\'s Hunt summary stands off (AL-RUN)', 'src/shell/widgets/alerts.js', "off: !!a.pending };", "off: !!a.pending || (a.action === 'restart' && !a.session) };"],
   /* AL-QA12 (QA pass 12) */
   ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (roomOfHunt(h.huntId) &&', '|| (false &&'],
   ['every ground\'s shared end is one line (AL-QA12)', 'src/shell/party-end-lines.js', '(roomOfHunt(h.huntId) && h.endReason', '(h.endReason'],

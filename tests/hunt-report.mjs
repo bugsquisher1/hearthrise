@@ -334,15 +334,15 @@ const ARMS = {
     if (party.concat(calm).some(unplain)) out.push('a scoped line is not a label: ' + JSON.stringify(party.concat(calm).filter(unplain)));
     /* ...the scope is the hero's name on a party's card: the window's party table standing (an ended card), or the report's own seats (the
        2026-12-11 render: a LIVE party card, no table, read "Lowest health 21%" over "Fell back 9 times (last Brask at 16%)" and "Party healing") */
-    const scope = [X.W.scopeOf(kept, 'Bran'), X.W.scopeOf(hurt, 'Bran'), X.W.scopeOf(hurt, 'Bran', true), X.W.scopeOf(kept, ''), X.W.scopeOf(null, 'Bran')];
+    const scope = [X.W.partyScopeName(kept, 'Bran'), X.W.partyScopeName(hurt, 'Bran'), X.W.partyScopeName(hurt, 'Bran', true), X.W.partyScopeName(kept, ''), X.W.partyScopeName(null, 'Bran')];
     if (JSON.stringify(scope) !== JSON.stringify(['Bran', '', 'Bran', '', ''])) out.push('the card\'s scope reads ' + JSON.stringify(scope) + ', want a party\'s report (two seats hurt) or table named, a hero alone not');
-    const live = said(kept, X.W.scopeOf(kept, 'Bran'));
+    const live = said(kept, X.W.partyScopeName(kept, 'Bran'));
     if (live[1] !== "Bran's lowest health 90% (Giant Rat)") out.push('a live party card reads ' + JSON.stringify(live.slice(0, 2)));
     /* ...and the card hands its report the hero's name and whether its party table stands */
     const win = readFileSync(join(X.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
     if (!win.includes("x.report) || null, nameOf(cs) || '', crew.length > 1);") || !win.includes('ctx.doc, crew, partySpotHead(cur.hunt));')) out.push('the end card does not name its hero on a party\'s report');
     const blocks = readFileSync(join(X.ROOT, 'src/shell/hunt-report.js'), 'utf8');
-    if (!blocks.includes('cur ? cur.xpH : null, cur, scopeOf(r, name, party))')) out.push('the report block does not scope its risk lines by scopeOf');
+    if (!blocks.includes('cur ? cur.xpH : null, cur, partyScopeName(r, name, party))')) out.push('the report block does not scope its risk lines by partyScopeName');
     return out;
   },
   'HR-RESIDUE': async (X) => {
@@ -423,7 +423,7 @@ const MUTANTS = [
   ['the end card never says its party table stands', 'HR-PARTY', 'src/shell/windows/hunt-summary.js', "x.report) || null, nameOf(cs) || '', crew.length > 1);", "x.report) || null, nameOf(cs) || '', false);"],
   ['a live party card names no scope (its report\'s seats unread)', 'HR-PARTY', 'src/shell/hunt-report.js', '(party || (!!r && !!r.depth && Array.isArray(r.depth.took) && r.depth.took.length > 1))', '(party)'],
   ['a hero alone\'s card is named too', 'HR-PARTY', 'src/shell/hunt-report.js', 'return name && (party ||', 'return name && (true ||'],
-  ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, scopeOf(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
+  ['the report block takes the name unscoped', 'HR-PARTY', 'src/shell/hunt-report.js', 'cur ? cur.xpH : null, cur, partyScopeName(r, name, party))', 'cur ? cur.xpH : null, cur, name)'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

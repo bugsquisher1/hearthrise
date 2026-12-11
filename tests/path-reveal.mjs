@@ -10,7 +10,8 @@
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
 //   PR-5  Settings Show every window shows them all, and its residue field is allowlisted
 //   PR-6  a hidden window's key does nothing (the window manager's keyable)
-//   PR-7  the welcome back totals: the party's row under the table for two or more heroes that hunted, none for one
+//   PR-7  the welcome back totals: the party's row under the table for two or more heroes that hunted, none for one; it sums the gold
+//         and never the Levels (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has)
 //
 //   node tests/path-reveal.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -95,7 +96,7 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 {
   const line = (slot, name, lvFrom, lvTo, gold, kills) => ({ slot, key: 'k' + slot, facts: { name, lvFrom, lvTo, gold, kills } });
   const two = resultsOf([line(0, 'A', 5, 9, 12000, 400), line(1, 'B', 5, 8, 3000, 350)]);
-  check('PR-7', JSON.stringify(two.total) === '{"levels":7,"gold":15000}' && two.rows.length === 2, 'two heroes give the party row (' + JSON.stringify(two.total) + ')');
+  check('PR-7', JSON.stringify(two.total) === '{"gold":15000}' && two.rows.length === 2, 'two heroes give the party row, its gold and no Levels (' + JSON.stringify(two.total) + ')');
   check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400)]).total === null, 'one hero gives none (its row is the total)');
   check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400), { slot: 1, work: true, facts: { kills: 9 } }]).total === null, 'a work line is no hunt');
 }

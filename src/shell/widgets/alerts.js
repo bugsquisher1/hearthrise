@@ -125,11 +125,9 @@ const toSummary = (ctx, a) => {
   return a.action === 'restart' ? !!partyMembershipOf(cs) : !!h && h.ended;
 };
 
-/** A line's button: its words and whether it is off (only while its press is in flight). Pure. */
+/** A line's button: its words and whether it is off, only while its press is in flight (a restart with no session opens the summary). Pure. */
 export function alertDoor(ctx, a, armed) {
-  const summary = toSummary(ctx, a);
-  return { words: a.pending ? 'Sending…' : summary ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button,
-    off: !!a.pending || (a.action === 'restart' && !a.session && !summary) };
+  return { words: a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button, off: !!a.pending };
 }
 
 /**
@@ -172,9 +170,9 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
-      const go = li.querySelector('.hw-alert-do'), door = alertDoor(ctx, a, armed);
-      text(go, door.words);
-      prop(go, 'disabled', door.off);
+      const go = li.querySelector('.hw-alert-do'), { words, off } = alertDoor(ctx, a, armed);
+      text(go, words);
+      prop(go, 'disabled', off);
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
       text(no, a.decline || '');

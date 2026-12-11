@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/text/hud.js — THE TOWN AND HUNT HUD'S WORDS: the vitals hub around the Level medal, the stamina
 // refill, the Tally widget and the hunt's top bar (src/shell/widgets/vitals-hub.js, stamina-buy.js,
-// tally-hud.js, hunt-topbar.js).
+// tally-hud.js, hunt-topbar.js) and the HUD layout window (hud-settings.js).
 //
 // One row per label, read by t('hud.<key>'). Labels, not sentences (Tyler 2026-11-14): a tooltip or a status
 // line is the short form players know from MMOs.
@@ -30,9 +30,8 @@ export const HUD_TEXT = Object.freeze({
      hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before the price read as a minus sign (QA pass 16) */
   food_store: 'Food: {price}',
   food_n: 'Food ×{n}',
-  /* the socket's tooltip: {where} is where_hunt or where_bag */
+  /* the socket's tooltip: {where} is where_hunt or where_town */
   where_hunt: 'hunt bag',
-  where_bag: 'bag',
   where_town: 'bag and Storage',
   food_title: 'Food in {where}: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
@@ -190,4 +189,13 @@ export const HUD_TEXT = Object.freeze({
   an_next_in: 'next level in {time}',
   an_from_bag: 'from bag',
   an_store_paid: 'Store total',
+
+  /* THE HUD LAYOUT WINDOW (src/shell/hud-settings.js): a line per widget with its opacity, Put back once it is moved. {label} the widget's. */
+  set_note: 'Show, hide or fade any part of the screen.',
+  set_drag: 'Drag a panel title to move it.',
+  set_in_hunt: 'in a hunt',
+  set_opacity: '{label} opacity',
+  set_put_back: 'Put back',
+  set_put_back_label: 'Put the {label} back',
+  set_reset: 'Reset layout',
 });

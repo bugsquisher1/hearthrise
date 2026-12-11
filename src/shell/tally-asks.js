@@ -22,7 +22,7 @@ import { nameOf } from '../session/item-sections.js';
  * refusal holds back (tallyAskText).
  */
 export function tallyAskLines(cs) {
-  const hero = (cs && nameOf(cs)) || (cs && Number.isInteger(cs.slot) ? 'Character ' + (cs.slot + 1) : '');
+  const hero = (cs && nameOf(cs)) || (cs && Number.isInteger(cs.slot) ? t('heroes.slot_name', { n: cs.slot + 1 }) : '');
   return (tallyPartyOf(cs) || { asks: [] }).asks.map((k) => {
     const words = { who: k.from || t('tally.ask_someone'), task: countsWords(k.task, huntName(k.hunt)) };
     const why = k.reason ? refusalWords(k.reason) : '';

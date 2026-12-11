@@ -30,7 +30,7 @@ import { t } from '../render/player-text.js';
  * @param {string|null} [ground] the hunt id the bar is judged against (default: the hero's ground, heroGroundOf)
  */
 export function readinessOf(cs, ground = heroGroundOf(cs)) {
-  const name = nameOf(cs) || t('prep.ready_character', { n: (cs && Number.isInteger(cs.slot) ? cs.slot : 0) + 1 });
+  const name = nameOf(cs) || t('heroes.slot_name', { n: (cs && Number.isInteger(cs.slot) ? cs.slot : 0) + 1 });
   /* In a hunt the supplies are in the hunt bag, not the bag (Enter moves them: Andy #74, 2,000 Swordfish read as "the store"). */
   const carried = carriedOf(cs);
   const checks = [];

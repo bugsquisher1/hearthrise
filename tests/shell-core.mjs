@@ -1631,6 +1631,15 @@ async function runTests(mods) {
         /* (idle since audit 2026-11-29 R-01: a stamp past the end would say the night after it; an idle one says nothing) */
         ok(was.s === AR.IDLE_STAMP && was.at >= END, 'the stamp went idle past the hunt\'s end once its card was read: ' + JSON.stringify(was));
         shut.destroy();
+        /* closed while the player looked away (attend: no stamp is renewed then): the next look retires it, told by the saved list */
+        bry.record = { residue: { awaySeen: { s: 's-b', at: T0, xp: XP57, lv: 57, gold: 0, sp: 0, kills: 0 } } };
+        const aside = centreOf(bry, 1);
+        aside.attend(false);
+        aside.dismiss(awayLine(aside).key);
+        ok(bry.record.residue.awaySeen.s === 's-b' && bry.record.residue.awaySeen.o === undefined, 'CONTROL: looked away, the stamp waits un-pinned: ' + JSON.stringify(bry.record.residue.awaySeen));
+        aside.attend(true);
+        eq(bry.record.residue.awaySeen.s, AR.IDLE_STAMP, 'looked back, the read card is retired');
+        aside.destroy();
         /* the next return, with the saved list lost (it is bounded) and the clock moved as an absence moves it: no card */
         bry.record = { residue: { awaySeen: Object.assign({}, was, { at: was.at - 3 * H }), alerts: { seen: [] } } };
         bry.env = Object.assign({}, env, { hunt: Object.assign({}, env.hunt, { session: { end_reason: 'stamina', ended_at: iso(END - 3 * H) } }) });

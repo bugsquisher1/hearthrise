@@ -6,13 +6,14 @@
 //                                                                                       2-3 h on 4 workers (measured 10-27)
 //   node tools/balance-sim/sim.mjs --plan ladder [--out tools/balance-sim/out/ladder]   96 cells in band: ~25 min on 4 workers
 //   node tools/balance-sim/sim.mjs --plan pacebounds                                    optional: full box (a career ~2 h),
-//                                                                                       a party of four (about 4 solo careers)
+//                                                                                       a party of four from Level 1
 //   node tools/balance-sim/pace.mjs [--pace DIR] [--ladder DIR] [--bounds DIR] [--fit] [--write] [--dash DIR]
 //
-// THE REFERENCE ("reasonably efficient hunting", ruling §2): a lone hero of each style, from Level 1, hunting where the
-// game recommends (the Hunts window's default pick, as built: the default density), wearing the best gear its Level may
+// THE REFERENCE ("reasonably efficient hunting", ruling §2): a company of four as an account grows one (one kind of hunt, Tyler
+// 2026-12-12): each way's first hero from Level 1, alone until its recruits join at RECRUITS.atLevel (plans.mjs companyOf), hunting
+// where the game recommends (the Hunts window's default pick, as built: the default density), wearing the best gear its Level may
 // wear and can get, carrying its XP and skills hour to hour (career.mjs). Per Level the reference rate is the median
-// style's Level XP an hour while at that Level; the measured hours to a Level are the median style's. Past the top of
+// company's first-hero Level XP an hour while at that Level; the measured hours to a Level are the median style's. Past the top of
 // the highest ground (the CEILING: no content, nothing to measure) the rate is LEVEL_PACE.contract, a x Level^b, the
 // trend of the grounds in their own bands (the 'ladder' plan): what a new ground must pay for the curve to hold.
 //
@@ -34,16 +35,17 @@ import { createHash } from 'node:crypto';
 import { simplex } from './lp.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 import { sourceQuery } from '../lib/version-stamp.mjs';
+import { RECRUITS } from '../../src/data/recruits.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 export const SNAPSHOT = join(HERE, 'level-pace.json');
 const u = (p) => pathToFileURL(join(ROOT, p)).href;
 
-/* ── THE FINGERPRINT: the data a ground's Level XP an hour is made of, and where a lone hero is sent. A change to any
+/* ── THE FINGERPRINT: the data a ground's Level XP an hour is made of, and where a company is sent. A change to any
    of it makes the measured pace stale (tests/level-curve.mjs C1). Monsters on the open grounds: xp, hp, level, atk,
-   def (never loot); every open ground: its hunt, band, group fit, solo Level, respawn and pockets (spawns and packs);
-   and the Hunts window's default pick for a lone hero at every Level to the ceiling (its behaviour, not its source:
+   def (never loot); every open ground: its hunt, band, stat profile (groupFit), respawn and pockets (spawns and packs);
+   and the Hunts window's default pick at every Level to the ceiling (its behaviour, not its source:
    a comment edit to the recommendation trips nothing, a new pick does).
    PER GROUND, UNDER THE CEILING (lane/b-ground-pack, phase 3): `ceiling` is the snapshot's (the top of the content it measured).
    Only the grounds whose floor sits under it are what the careers played, and the pick is read to it; a ground from the ceiling
@@ -59,7 +61,7 @@ export function paceFingerprint(D, ceiling = null) {
   const ids = new Set();
   const g = grounds.map((x) => {
     for (const p of x.pockets) for (const s of [...(p.pack || []), ...(p.spawns || [])]) ids.add(s.monster);
-    return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, soloFrom: x.soloFrom || null, respawnMs: x.respawnMs,
+    return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, respawnMs: x.respawnMs,
       pockets: x.pockets.map((p) => ({ pack: (p.pack || []).map((s) => [s.monster, s.n]), spawns: (p.spawns || []).map((s) => [s.monster, s.n]) })) };
   });
   const m = [...ids].sort().map((id) => { const r = D.MONSTERS[id] || {}; return [id, r.xp, r.hp, r.level, r.atk, r.def]; });
@@ -73,7 +75,7 @@ export async function loadPaceData(root = ROOT) {
   const { MONSTERS } = await import(v('src/data/monsters.js'));
   const { BUILD } = await import(v('src/build-info.js'));
   const { recommendedHunt } = await import(v('src/shell/hunt-list.js') + sourceQuery(root));
-  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, recommend: (L) => { const r = recommendedHunt([L]); return r ? r.hunt : null; } };
+  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, recommend: (L) => { const r = recommendedHunt([L, L, L, L]); return r ? r.hunt : null; } };
 }
 
 /** The targets the CAREERS are held to: LEVEL_PACE.targets less the one LEVEL_PACE.newPlayer holds on the start-kit hero
@@ -105,7 +107,7 @@ export function referenceRate(snap, contract) {
 const readRows = (dir) => (dir && existsSync(join(dir, 'cells.jsonl')) ? readFileSync(join(dir, 'cells.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const median = (v) => { const x = v.filter((y) => Number.isFinite(y)).sort((a, b) => a - b); if (!x.length) return null; return x.length % 2 ? x[(x.length - 1) / 2] : (x[x.length / 2 - 1] + x[x.length / 2]) / 2; };
 
-/** Per Level, each solo career's mean Level XP an hour over the chunks that STARTED at that Level (a chunk hunts the
+/** Per Level, each company career's first-hero mean Level XP an hour over the chunks that STARTED at that Level (a chunk hunts the
     ground the game recommends at its start, so this is the pay of that Level's ground); a Level no chunk started at (passed
     inside one chunk) takes the chunks that spanned it. The median over styles. (Until 2026-10-28 every spanning chunk
     counted, so the Level a ground opens at read part of the ground before it: L5 at 15.8k, the Cellar's 7.7k blended into
@@ -132,7 +134,7 @@ function ratesOf(careers) {
 function ladderOf(cells) {
   const by = {};
   for (const c of cells) {
-    if (c.cell.party.length !== 1 || !/x=LAD/.test(c.id)) continue;
+    if (!/x=LAD/.test(c.id)) continue;
     ((by[c.ground] = by[c.ground] || { band: c.hunt.band, at: {} }).at[c.cell.level] = by[c.ground].at[c.cell.level] || []).push(c.heroes[0].levelXpPerH);
   }
   const points = Object.entries(by).map(([g, v]) => {
@@ -272,8 +274,10 @@ async function main() {
   const HS = await import(u('src/data/hunt-sessions.js') + sourceQuery(ROOT));
   const D = await loadPaceData();
   const PACE = resolve(arg('pace', join(HERE, 'out', 'pace')));
-  const careers = readRows(PACE).filter((r) => r.kind === 'career' && r.party.length === 1 && !Number.isInteger(r.density));
-  if (!careers.length) { console.error('pace: no solo careers in ' + PACE + ' (run: node tools/balance-sim/sim.mjs --plan pace)'); process.exit(1); }
+  /* THE FOUR'S PACE (one kind of hunt, Tyler 2026-12-12): each career is a company as an account grows one (plans.mjs companyOf: the first
+     hero of a way alone to RECRUITS.atLevel, then its three recruits), read on the first hero (seat 0, keyed by its way) */
+  const careers = readRows(PACE).filter((r) => r.kind === 'career' && /^P:pace:/.test(r.id) && !Number.isInteger(r.density));
+  if (!careers.length) { console.error('pace: no company careers in ' + PACE + ' (run: node tools/balance-sim/sim.mjs --plan pace)'); process.exit(1); }
   const ceiling = Math.max(...Object.values(D.OPEN_GROUNDS).map((g) => D.HUNT_INDEX[g.hunt].band[1]));
   const targetLevels = LEVEL_PACE.targets.map((t) => t[0]);
   const measuredLevels = [...new Set([2, 5, 10, 15, 20, 25, 30, 40, 50, ...targetLevels])].filter((L) => L <= ceiling).sort((a, b) => a - b);
@@ -294,7 +298,7 @@ async function main() {
     curve: JSON.parse(JSON.stringify(LEVEL_CURVE)),
     fingerprint: paceFingerprint(D, ceiling),
     ceiling,
-    reference: 'median of ' + careers.length + ' solo styles, Level 1 to ' + ceiling + ', where the Hunts window recommends, as built (tools/balance-sim plan pace)',
+    reference: 'median of ' + careers.length + ' companies of four (each way\'s first hero, its three recruits from Level ' + RECRUITS.atLevel + '), read on the first hero, Level 1 to ' + ceiling + ', where the Hunts window recommends, as built (tools/balance-sim plan pace)',
     styles: careers.map((c) => c.party[0]),
     rate,
     measuredHours: measured,
@@ -416,12 +420,12 @@ async function main() {
       add({ id: 'L1', topic: 'Skills against Level', measured: 'A hero\'s weapon skill on the new curve: ' + skillAt(10) + ' at L10, ' + skillAt(25) + ' at L25, ' + skillAt(49)
         + ' at L49 (median style). The skill curve was fitted to keep skill near Level through L25.', target: 'Not ruled (13.2)', gap: 'Minor',
         proposal: 'Skills run a little ahead of Level early; no change in this layer.', decides: 'Tyler (13.2)' });
-      add({ id: 'L2', topic: 'Grounds past L50 (the contract)', measured: 'Today\'s solo grounds in band: ' + ladderLine + ' Level XP/h' + (snap.ladder ? ' = ' + snap.ladder.a + ' x L^' + snap.ladder.b : '') + '.',
+      add({ id: 'L2', topic: 'Grounds past L50 (the contract)', measured: 'The grounds in band, a company of four: ' + ladderLine + ' Level XP/h' + (snap.ladder ? ' = ' + snap.ladder.a + ' x L^' + snap.ladder.b : '') + '.',
         target: 'L100 600 h ... L1000 23,520 h', gap: 'Major', proposal: 'A new ground must pay about ' + LEVEL_PACE.contract.a + ' x L^' + LEVEL_PACE.contract.b + ' Level XP/h at its Level (L75 '
         + n(LEVEL_PACE.contract.a * 75 ** LEVEL_PACE.contract.b) + ', L150 ' + n(LEVEL_PACE.contract.a * 150 ** LEVEL_PACE.contract.b) + ') or the hours past L50 drift.', decides: 'Designer' });
-      add({ id: 'L3', topic: 'The L32-50 Glade stretch', measured: 'A lone hero stays in the Glade from L16 to L50 (the Warrens is a party ground): one Level takes ' + one(31).toFixed(1) + ' h at L31 and '
+      add({ id: 'L3', topic: 'The L32-50 stretch', measured: 'A company of four: one Level takes ' + one(31).toFixed(1) + ' h at L31 and '
         + one(49).toFixed(1) + ' h at L49 on the curve, ' + one(50).toFixed(1) + ' h at L50 at the contract rate.', target: 'Steady progression', gap: 'Major',
-        proposal: 'D5 (a solo ground or the Warrens\' solo Level for 32-50) shortens L32-50; re-measure the pace when it lands.', decides: 'Designer' });
+        proposal: 'The one-hunt ladder (new-ground/one-hunt-ladder.md: Bellstone Cut 24-35 before the Warrens) shortens the stretch; re-measure the pace when it lands.', decides: 'Designer' });
       add({ id: 'L4', topic: 'Inner Flame fuelling', measured: 'The Hearth\'s fuel rate (FLAME_FUEL) was fitted to Inner Flame 15 by L25 at the old pace (12 h). On the new curve 12 h of hunting is Level '
         + median(careers.map((c) => { const t = c.trace.find((x) => x.hours >= 12); return t ? t.levels[0] : null; })) + '.', target: 'Inner Flame about 0.6 x Level', gap: 'Minor',
         proposal: 'Re-fit in the skill layer (with 13.2).', decides: 'Designer' });

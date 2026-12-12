@@ -26,7 +26,6 @@
 //                  a built one holds, with no rule behind any of it (hunt-core/damage.mjs same-blow-at-any-level); a watched hunt and a closed browser die alike; a Level 1 behind high friends earns
 //                  next to nothing, and a party that pushes together is paid in full.
 //   armor-rungs    every armor rung on its upper tier's own grounds, exact: each weight's mean piece takes plate 5-8%, leather 3-8%, cloth 3-9.5% off what reaches HP (12-targets 8.4); only the cloth pieces named here stand still.
-//   vs-alone       the Party window's measured line against a full mix on two grounds, and on a harder tier of two (the line the leader's tier picks).
 //   weapon-rungs   the hammer's and the hatchets' tier 2 and tier 3 each pay at least +5% Level XP an hour over the tier behind, on the first ground the rung is worn for.
 //   glade-harder   Tyler's harder monsters (accuracy 0.80), both paths, on the hunt the server starts (Steady from the open step, 2026-12-11): felt at
 //                  the floor, no death or dip, pace, a hero at the band's top Level climbs to its top step, and pressing deeper pays more XP.
@@ -67,9 +66,8 @@ const G = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).hre
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href + V);
 const HL = await import(pathToFileURL(join(ROOT, 'src/shell/hunt-list.js')).href + V);
 const PCX = await import(pathToFileURL(join(ROOT, 'src/data/party-class-xp.js')).href + V);
-/* THE WINDOW'S LINES AND THE TIER ROWS as the played tree has them: this tree's, a mutant's own copy while a mutant plays (the vs-alone case reads a written line
-   against the settle, so a line or a pull planted in the copy must be read from the copy) */
-const linesAt = async (root) => ({ PCX: await import(pathToFileURL(join(root, 'src/data/party-class-xp.js')).href + V), DZ: await import(pathToFileURL(join(root, 'src/data/danger.js')).href + V) });
+/* THE DANGER ROWS as the played tree has them: this tree's, a mutant's own copy while a mutant plays (a row planted in the copy must be read from the copy) */
+const linesAt = async (root) => ({ DZ: await import(pathToFileURL(join(root, 'src/data/danger.js')).href + V) });
 let LINES = await linesAt(ROOT);
 const groundOf = (hunt) => Object.values(G.OPEN_GROUNDS).find((g) => g.hunt === hunt).id;
 const FIRST = [...new Set([...Array.from({ length: 15 }, (_, i) => recommendedHunt(Array(4).fill(i + 1))).filter(Boolean).map((r) => r.hunt),
@@ -239,7 +237,7 @@ cases['armor-rungs'] = (R) => {
 };
 
 /* "LEVEL XP BEFORE BONUSES" IS THE EVEN SHARE (blind party test 2026-11-01: it always equalled what was paid). A mixed party was paid above it, a one-class
-   Sewer party under it; alone the paid is the solo boost over it (Tyler 2026-11-08, party-class-xp.js SOLO_XP_PM). Both paths: the same totals in 30 s and 10 min cuts. */
+   Sewer party under it (a hero alone is no case: one kind of hunt, Tyler 2026-12-12). Both paths: the same totals in 30 s and 10 min cuts. */
 cases['before-bonuses'] = () => {
   const totals = (ground, roles, windowMs) => {
     const sum = { raw: 0, paid: 0 };
@@ -254,34 +252,10 @@ cases['before-bonuses'] = () => {
      over 1000 and under the mixed one), so "before bonuses" still differs from what was paid */
   const cut = totals('millrace_sewer', ['tank', 'tank'], 30000), oneCell = PCX.partyClassXp(['tank', 'tank']).permille;
   if (!(cut.raw > 0 && cut.paid !== cut.raw && cut.paid <= Math.ceil((cut.raw * oneCell) / 1000))) return 'a one-class Sewer party was paid ' + cut.paid + ' on a share of ' + cut.raw + ' (its cell ' + oneCell + ')';
-  /* alone: over the share by the boost, never past it, and at least half of it (each kill's share floors: a Wickstead kill of a few dozen XP keeps about 3.5 of the 5%) */
-  const lone = totals('wickstead', ['tank'], 30000), boost = PCX.SOLO_XP_PM / 1000;
-  if (!(lone.paid >= lone.raw * (1 + (boost - 1) / 2) && lone.paid <= Math.ceil(lone.raw * boost))) return 'a lone hero reads ' + lone.raw + ' before bonuses and ' + lone.paid + ' paid, the solo boost says up to ' + Math.round(lone.raw * boost);
-  const loneClosed = totals('wickstead', ['tank'], 600000);
-  if (loneClosed.raw !== lone.raw || loneClosed.paid !== lone.paid) return 'alone, browser closed reads ' + JSON.stringify(loneClosed) + ', viewed ' + JSON.stringify(lone);
   return null;
 };
 
-/* THE PARTY WINDOW'S LINE IS MEASURED (designer 2026-11-02): the full mix against the same heroes alone, within 10 points of what the window says. */
-cases['vs-alone'] = (R) => {
-  const lone = (g, s, L) => R.runCell({ id: 'va:' + g + ':' + s, ground: g, party: [s], level: L, hours: 0.5, seeds: 1, windowMs: 120000 }).heroes[0].levelXpPerH;
-  const MIX = ['tank', 'healer', 'bow', 'mage'];
-  /* at each ground's floor, where tests/party-class-xp-line.mjs --write measures the line: inside the Thicket's band iron is worn from Level 10
-     since 12-targets 8.3, so a Level 10 four there no longer wears the floor's kit the window's one number was measured in */
-  for (const [g, L, roles] of [['meadowbrook_thicket', floorOf('meadowbrook_thicket'), ['tank', 'healer', 'ranger', 'mage']], ['mosslight_glade', floorOf('mosslight_glade'), ['tank', 'healer', 'ranger', 'mage']]]) {
-    const hs = R.runCell({ id: 'va:' + g, ground: g, party: MIX, level: L, hours: 0.5, seeds: 2, windowMs: 120000 }).heroes;
-    const each = hs.reduce((s, h) => s + h.levelXpPerH, 0) / hs.length, alone = MIX.reduce((s, x) => s + lone(g, x, L), 0) / MIX.length;
-    const got = Math.round((each / alone - 1) * 100), said = LINES.PCX.partyVsAlone(g, roles);
-    if (Math.abs(got - said) > 10) return g + ': a full mix measures ' + got + '% against alone, and the Party window says ' + said + '%';
-  }
-  /* A THICKET FOUR OF ONE ROLE READS ITS OWN LINE (ONE_ROLE_VS_ALONE; CLAUDE.md §6), played on the two that sit furthest apart: a four of wands over solo, a four of shields under. */
-  for (const s of ['mage', 'tank']) {
-    const cell = (party) => R.runCell({ id: 'va1:' + party.length + ':' + s, ground: 'meadowbrook_thicket', party, level: floorOf('meadowbrook_thicket'), hours: HOURS, seeds: 2, windowMs: 120000 });
-    const got = Math.round((cell(Array(4).fill(s)).party.levelXpPerHeroPerH / cell([s]).heroes[0].levelXpPerH - 1) * 100), said = LINES.PCX.partyVsAlone('meadowbrook_thicket', Array(4).fill(s));
-    if (Math.abs(got - said) > 5) return 'a Thicket four of ' + s + ' measures ' + got + '% against alone, and the Party window says ' + said + '%';
-  }
-  return null;
-};
+/* (vs-alone, the Party window's measured line against the same heroes alone, RETIRED with the line's lone half: one kind of hunt, Tyler 2026-12-12) */
 
 /* THE WEAPON LADDER (balance ruling 10-25 §8: a meaningful upgrade is +5-8% measured hunting performance). One tier up, everything else equal, on the first ground the rung is worn for, as built: Level XP an hour
    at least +5%. Only where killing sets the pace: on the Thicket and Wickstead as built the walk does, and a 200/200 weapon moves XP only +1-4% there, so no row can answer and those grounds aren't asked. */
@@ -375,9 +349,6 @@ const mutants = [
   { name: 'the level share is gone: a Level 1 earns what its friends earn', case: 'risk-ladder', edits: [['src/core/hunt/xp-share.js', 'const seat = underFloorSharePm(ground, h.heroLv, top);', 'const seat = 1000;']] },
   { name: 'the level share cuts every seat under the floor: a party that pushes is punished', case: 'risk-ladder',
     edits: [['src/data/hunt-grounds.js', "level >= band[0] || level * 1000 >= top * HUNT_TUNING.partyShareRangePm) return 1000;", "level >= band[0]) return 1000;\n  if (level < band[0]) return 500;"]] },
-  /* (re-aimed, lane/d-flat-party-xp: ONE table for every ground, Tyler 2026-11-16, so each slip moves the one row; played on the Thicket) */
-  { name: 'a mixed four is paid x1.29 (1700 -> 2190), and the Thicket window still says what x1.00 measured', case: 'vs-alone',
-    edits: [['src/data/party-class-xp.js', 'row([880, 1500], [990, 1600, 1700], [970, 1580, 1670, 1700])', 'row([880, 1500], [990, 1600, 1700], [970, 1580, 1670, 2190])']] },
   /* RE-AIMED (lane/c-brook-bear): with the Brook Bear in Vine Hollow as built a Glade kill takes longer, so the rung pays more (the shipped 7/16 +10.2%, was
      +8.5%) and the old 7/12 reads +7.0%, a passing rung. 7/10 reads +3.9% (2 seeds x 1 h at 16), the nearest strength under the bar. */
   /* (at 7/10 the Iron rung paid over +5% once every cast became a share of the blow, lane/c-spell-rule: the weaker rung the guard must catch is 7/8, a point of
@@ -391,9 +362,6 @@ const mutants = [
      that is the tier below's numbers is the defect the case exists for) */
   { name: 'the Iron Hatchets are the Bronze ones again (4/4): their upgrade pays under +5%', case: 'weapon-rungs',
     edits: [['src/data/gear-stats.generated.js', '"iron_hatchets": f({', '"iron_hatchets": f({ atkB: 4, strB: 4 }), "iron_hatchets~shipped": f({']] },
-  /* x0.75, not x0.85: at a one-class four's -60 to -70 a x0.85 cell moves the reading about 4.5 points, inside the line's 5 */
-  { name: 'a four of one weapon is paid x0.75, and the Thicket window still says what its old cell measured', case: 'vs-alone',
-    edits: [['src/data/party-class-xp.js', 'row([880, 1500], [990, 1600, 1700], [970, 1580, 1670, 1700])', 'row([880, 1500], [990, 1600, 1700], [730, 1580, 1670, 1700])']] },
   { name: '"before bonuses" reads what was paid again', case: 'before-bonuses',
     edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'if (Number.isInteger(t.rawLevelXp) && t.rawLevelXp > 0) rawXp.level = t.rawLevelXp;', '']] },
   { name: 'a full box brings no more kills than the room as built, and the words still say bigger pulls pay', case: 'bigger-pulls-words',

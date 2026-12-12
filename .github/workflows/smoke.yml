@@ -2250,11 +2250,11 @@ jobs:
           node tests/hunt-restock-storage.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
       # tests/party-pay.mjs
-      - name: Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
+      - name: Party pay (C-6) - the coin under a ground's reference depth
         if: ${{ !cancelled() }}
         run: |
-          node tests/party-pay.mjs --keep-world
-          node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
+          node tests/party-pay.mjs
+          node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate
       # tests/party-storage-draw.mjs
       - name: Party storage draw - each hero draws its own even share of Storage and its town bar counts it, both paths
         if: ${{ !cancelled() }}

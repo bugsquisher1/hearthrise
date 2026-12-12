@@ -7,7 +7,7 @@
 // reasonably efficient hunting. LEVEL_CURVE (pace brackets) is fitted to it on the
 // real engine by the balance simulator, whose measurement is committed as
 // tools/balance-sim/level-pace.json (tools/balance-sim/pace.mjs --write): each
-// Level's Level XP an hour of a lone hero hunting where the game recommends, to the
+// Level's Level XP an hour of a company's first hero (a four from its recruits' Level) hunting where the game recommends, to the
 // top of the highest ground, and past it LEVEL_PACE.contract (what a new ground
 // must pay). Claims:
 //   C0  src/core/xp.js is the data's curve: its rows are levelCurveRowsOf(LEVEL_CURVE)
@@ -36,8 +36,9 @@
 //         b  Level 200 is a big deal: 120 to 240 days (1,200 to 2,400 hunted hours)
 //         c  it levels off: no Level takes LEVEL_HOURS.ceiling or more, and Level 2,000 takes under 1.25x Level 400's hours
 //         d  no wall: from Level 2 on, no Level takes more than twice the one before, and none takes less
-//   C9  THE PACE'S CAREERS PLAY (lane/refhero-recut, 2026-11-27): a one-hero career (tools/balance-sim/career.mjs, the one sim.mjs --plan pace
-//       runs) records a chunk, so C1's re-measure can run (retire-tier-chain left its trace reading a retired `tier`: every career threw)
+//   C9  THE PACE'S CAREERS PLAY (lane/refhero-recut, 2026-11-27): a company career (tools/balance-sim/career.mjs, the one sim.mjs --plan pace
+//       runs: the first hero alone, then its recruits' four, one kind of hunt 2026-12-12) records its chunks and the recruits join, so C1's
+//       re-measure can run (retire-tier-chain left its trace reading a retired `tier`: every career threw)
 // A red C1 is not a curve bug: the content moved. Re-measure (2-3 h on 4 workers:
 // eight careers of ~170 h) and re-pin (C6 reads the reference rate it measured):
 //   node tools/balance-sim/sim.mjs --plan pace --out tools/balance-sim/out/pace
@@ -222,7 +223,7 @@ function judge(w) {
     if (!(H(2000) < 1.25 * H(400))) out.push('C8c: Level 2,000 takes ' + H(2000).toFixed(2) + ' h, 1.25x or more Level 400\'s ' + H(400).toFixed(2) + ': it does not level off');
     for (let L = 2; L < 3000; L++) { const k = H(L + 1) / H(L); if (!(k >= 1 && k <= 2)) { out.push('C8d: Level ' + (L + 1) + ' takes ' + k.toFixed(2) + 'x Level ' + L + '\'s hours'); break; } }
   }
-  /* C9: the careers C1's re-measure plays can play (a one-hero career records its chunk) */
+  /* C9: the careers C1's re-measure plays can play (a company career records its chunks and its recruits join) */
   if (!w.career || !w.career.ok) out.push('C9: the pace plan\'s career cannot play, so C1 cannot be re-measured (tools/balance-sim/career.mjs: ' + ((w.career && w.career.why) || 'no probe') + ')');
   return { out, R };
 }
@@ -245,18 +246,24 @@ async function measureHeld({ start, cells: picked }) {
   return held;
 }
 
-/* C9's probe: a one-hero career from Level 1 to 2 in one short chunk, on the career the pace plan plays (tools/balance-sim/career.mjs, the
+/* C9's probe: a company career across the recruits' Level in short chunks, on the career the pace plan plays (tools/balance-sim/career.mjs, the
    game's own hunt advice). { ok, why } */
 async function careerProbe() {
   try {
     const { loadCellRunner } = await import('../tools/balance-sim/cell.mjs');
     const { runCareer } = await import('../tools/balance-sim/career.mjs');
     const { recommendedHunt } = await import('../src/shell/hunt-list.js');
+    const { companyOf } = await import('../tools/balance-sim/plans.mjs');
+    const { RECRUITS } = await import('../src/data/recruits.js');
     const R = await loadCellRunner(ROOT);
-    const out = runCareer(R, { id: 'C9', party: ['hammer'], startLevel: 1, targetLevel: 2, maxHours: 0.05, chunkH: 0.05, seed: 0, root: ROOT,
+    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt */
+    const at = RECRUITS.atLevel;
+    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: at - 1, targetLevel: at + 1, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
       recommend: (levels) => recommendedHunt(levels).hunt });
-    const ok = !!out && Array.isArray(out.trace) && out.trace.length >= 1 && out.hours > 0;
-    return { ok, why: ok ? '' : 'it recorded no chunk' };
+    const ok = !!out && Array.isArray(out.trace) && out.trace.length >= 2 && out.hours > 0;
+    if (!ok) return { ok, why: 'it recorded no chunk' };
+    const four = out.trace.some((t) => t.levels.length === companyOf('hammer').length);
+    return { ok: four, why: four ? '' : 'the recruits never joined the first hero' };
   } catch (e) { return { ok: false, why: String((e && e.message) || e) }; }
 }
 
@@ -271,7 +278,7 @@ async function world({ shard = null, held = null } = {}) {
 /* a new ground on the data: a copy of the Glade under a new id, at `band` (a ground pack's shape, src/data/grounds) */
 const withGround = (w, band) => {
   const g = w.D.OPEN_GROUNDS.mosslight_glade;
-  /* the window sends a lone hero there across its band, as recommendation() does for the highest floor that holds a Level */
+  /* the window sends a company there across its band, as recommendation() does for the highest floor that holds a Level */
   return paceFingerprint({ ...w.D, OPEN_GROUNDS: { ...w.D.OPEN_GROUNDS, probe_ground: { ...g, id: 'probe_ground', hunt: 'probe_hunt' } },
     HUNT_INDEX: { ...w.D.HUNT_INDEX, probe_hunt: { ...w.D.HUNT_INDEX[g.hunt], id: 'probe_hunt', band } },
     recommend: (L) => (L >= band[0] && L <= band[1] ? 'probe_hunt' : w.D.recommend(L)) }, w.snap.ceiling);
@@ -289,7 +296,7 @@ const MUTANTS = [
   ['C1', 'the curve was re-tuned without re-measuring', { curve: (w) => { const c = JSON.parse(JSON.stringify(w.curve)); c.brackets[2].bend += 1; return c; }, rowsFollow: true }],
   ['C1', 'a Glade monster pays double XP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'xp', 2) }],
   ['C1', 'a Glade monster has 20% more HP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'hp', 1.2) }],
-  ['C1', 'the Hunts window sends a lone hero to the Warrens from Level 41', { fingerprint: (w) => paceFingerprint({ ...w.D, recommend: (L) => (L >= 41 ? 'coppercap_warrens' : w.D.recommend(L)) }, w.snap.ceiling) }],
+  ['C1', 'the Hunts window sends a company to the Warrens from Level 41', { fingerprint: (w) => paceFingerprint({ ...w.D, recommend: (L) => (L >= 41 ? 'coppercap_warrens' : w.D.recommend(L)) }, w.snap.ceiling) }],
   ['C1', 'a new ground opens under the ceiling (Levels 25-40)', { fingerprint: (w) => withGround(w, [25, 40]) }],
   ['C1', 'a new ground opens one Level under the ceiling', { fingerprint: (w) => withGround(w, [w.snap.ceiling - 1, w.snap.ceiling + 15]) }],
   ['C4', 'a flat Level (the same XP as the one before)', { xpFor: (L) => (L <= 40 ? XP.charXpForLevel(L) : XP.charXpForLevel(L) - (XP.charXpForLevel(41) - XP.charXpForLevel(40)) + (XP.charXpForLevel(40) - XP.charXpForLevel(39))) }],

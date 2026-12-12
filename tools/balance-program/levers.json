@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "c58f2100fad4fb3a",
+ "authored": "0c685abde411529a",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 794,
-  "typed": 23635,
+  "typed": 23633,
   "files": 295,
   "lever": 305,
   "notLever": 489,
@@ -1714,10 +1714,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
-     "tests/wiki-window.mjs",
-     "tests/xp-frac-carry.mjs"
+     "tests/lone-ranged.mjs",
+     "tests/wiki-window.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6259,7 +6259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 122,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6645,7 +6645,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 121,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7131,13 +7131,13 @@
    "sites": [
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 436,
+     "line": 427,
      "text": "export const DENSITY_FULL_BOX = 8;",
      "binding": "DENSITY_FULL_BOX"
     },
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 440,
+     "line": 431,
      "text": "export const DENSITY_PICK = Object.freeze({ min: 0, max: 16 });",
      "binding": "DENSITY_PICK"
     }
@@ -7384,7 +7384,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7463,7 +7463,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7539,7 +7539,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7609,7 +7609,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7678,7 +7678,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9655,7 +9655,7 @@
     "asserts": [
      {
       "file": "tests/party-pay.mjs",
-      "what": "PP-1 gold alone / the four's head, PP-3 the rule",
+      "what": "PP-3 the rule",
       "reads": [
        "PAY"
       ]
@@ -9684,7 +9684,7 @@
    "perturb": {
     "kind": "not-playable",
     "gap": "not-in-runs",
-    "note": "played by tests/party-pay.mjs on the held-four reader",
+    "note": "a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt)",
     "existingPatches": []
    },
    "flags": [],
@@ -9795,13 +9795,6 @@
      {
       "file": "tests/hunt-core/danger.mjs",
       "what": "pay and level: a party of two paid its share x partyPay, in play on both paths",
-      "reads": [
-       "PAY"
-      ]
-     },
-     {
-      "file": "tests/party-pay.mjs",
-      "what": "PP-2 XP alone / the four's head",
       "reads": [
        "PAY"
       ]
@@ -10338,7 +10331,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 121,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10408,7 +10401,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 121,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10522,7 +10515,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 121,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10641,7 +10634,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 121,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14232,12 +14225,11 @@
     ],
     "mentions": [
      "tests/hunt-core/engine-parity.mjs",
-     "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/xp-share.mjs",
      "tests/start-kit-pace.mjs",
      "tests/xp-frac-carry.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15117,9 +15109,10 @@
     ],
     "mentions": [
      "tests/hall-work-buy.mjs",
-     "tests/hall-works-window.mjs"
+     "tests/hall-works-window.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15172,11 +15165,12 @@
     ],
     "mentions": [
      "tests/hall-works-window.mjs",
+     "tests/hunt-summary.mjs",
      "tests/weapon-glow-buy.mjs",
      "tests/weapon-glow-window.mjs",
      "tests/weapon-glow.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16575,14 +16569,15 @@
     ],
     "mentions": [
      "tests/alpha-windows-pure.mjs",
+     "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/sewer.mjs",
+     "tests/level-curve.mjs",
      "tests/needs-you.mjs",
      "tests/qa15-words.mjs",
      "tests/recruits-world.mjs",
-     "tests/recruits.mjs",
-     "tests/tutorial-once.mjs"
+     "tests/recruits.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16640,7 +16635,7 @@
      "tests/gold-intents.mjs",
      "tests/hero-slot-buy.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16711,12 +16706,12 @@
      "tests/buff-queue.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/craft-wages.mjs",
+     "tests/hunt-summary.mjs",
      "tests/perk-channel.mjs",
      "tests/qa11-words.mjs",
-     "tests/refusal-words.mjs",
-     "tests/room-identity-perks.mjs"
+     "tests/refusal-words.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18449,7 +18444,6 @@
     "enragePm",
     "evasion",
     "everyHours",
-    "forParty",
     "frost",
     "gp",
     "guardPm",
@@ -18533,7 +18527,6 @@
     "pullDist",
     "respawnMs",
     "route",
-    "soloFrom",
     "start"
    ],
    "bindings": 1

@@ -13,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { STYLES } from './gear.mjs';
+import { RECRUITS } from '../../src/data/recruits.js';
 /* the program's tier column (Normal alone since the tier rows retired, lane/retire-tier-chain): a constant of the program, read from its
    own home, never through a scratch tree's root */
 import * as TIER_AXIS from './tier-axis.mjs';
@@ -25,6 +26,18 @@ export const PARTIES = Object.freeze({
   four: Object.freeze(['tank', 'healer', 'bow', 'mage']),
   four_dps: Object.freeze(['tank', 'hammer', 'bow', 'mage']),
 });
+
+/* THE COMPANY AN ACCOUNT HUNTS WITH (one kind of hunt, Tyler 2026-12-12: every account hunts as a four). A new account makes one hero of
+   any way; at RECRUITS.atLevel one press adds three recruits, the first RECRUITS.jobs whose role the first hero does not play, then the
+   rest in order (src/data/recruits.js; the server reads the role from the worn weapon). JOB_STYLE is each recruit set's simulator style
+   (src/data/start-kit.js STARTER_SETS: ranger wears the bow first, the club is a two-hand hammer). */
+const JOB_STYLE = Object.freeze({ tank: 'tank', healer: 'healer', ranger: 'bow', club: 'hammer', dual_axes: 'axes', mage: 'mage' });
+export function companyOf(first) {
+  const role = (s) => STYLES[s].role;
+  const jobs = RECRUITS.jobs.map((j) => JOB_STYLE[j]);
+  const pick = [...jobs.filter((s) => role(s) !== role(first)), ...jobs.filter((s) => role(s) === role(first))].slice(0, RECRUITS.count);
+  return [first, ...pick];
+}
 
 export async function loadAxes(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
@@ -123,15 +136,17 @@ export function buildPlan(name, axes, scale = 1) {
          2829 x L^1.121 (the contract 65% off it at Level 1,000); without it the ladder reads 1590 x L^1.272, within 4% of the contract at 50 to 1,000. */
       if (g.band[1] < axes.paceFrom) continue;
       for (const s of SOLO_STYLES) for (const L of uniq([from, Math.round((from + g.band[1]) / 2), g.band[1]])) {
-        /* the pace of record's own trend: the plain hero (cellOf above) */
-        out.push(cellOf({ ground: g.id, party: [s], level: L, hours: H(2), seeds: 2, x: 'LAD', profile: 'plain' }));
+        /* the pace of record's own trend: each way's company of four, plain kit (cellOf above), read on its first hero */
+        out.push(cellOf({ ground: g.id, party: companyOf(s), level: L, hours: H(2), seeds: 2, x: 'LAD', profile: 'plain' }));
       }
     }
     return out;
   }
   if (name === 'pace' || name === 'pacebounds') {
-    /* THE LEVEL PACE (balance layer 1, tools/balance-sim/pace.mjs): every solo style's life from Level 1 to the last
-       ground's top, where the game recommends, as built (the reference: the median style); 15-minute chunks while
+    /* THE LEVEL PACE (balance layer 1, tools/balance-sim/pace.mjs): every way's company life from Level 1 to the last
+       ground's top (one kind of hunt, Tyler 2026-12-12: the first hero alone to RECRUITS.atLevel, then its recruits' four;
+       companyOf), where the game recommends, on the Steady stance as the server plays the Danger scale (career.mjs risk), as built
+       (the reference: the median company's first hero); 15-minute chunks while
        Levels come in minutes. 'pacebounds' adds the bounds the reference is not: the full box (density 8) and a party
        of four own heroes.
        EVERY STYLE TO THE TOP (lane/d-open-march-balance, 2026-11-15): with the March open (top 110) a 500 h cap stopped six of eight
@@ -139,7 +154,7 @@ export function buildPlan(name, axes, scale = 1) {
        career stops at the top; the cap only stops a career that is stuck (tests/level-curve.mjs C3 reds a career short of the top). */
     const top = Math.max(...G.map((g) => g.band[1]));
     const life = { kind: 'career', startLevel: 1, targetLevel: top, maxHours: 1500, chunkH: 1, chunkByLevel: [[1, 0.25], [10, 1]], seed: 0 };
-    if (name === 'pace') for (const s of SOLO_STYLES) out.push({ ...life, id: 'P:pace:' + s + ':s0', party: [s] });
+    if (name === 'pace') for (const s of SOLO_STYLES) out.push({ ...life, id: 'P:pace:' + s + ':s0', party: companyOf(s), recruits: RECRUITS, risk: 'steady' });
     if (name === 'pacebounds') {
       for (const s of ['tank', 'hammer', 'bow', 'mage']) out.push({ ...life, id: 'P:box:' + s + ':s0', party: [s], density: 8 });
       out.push({ ...life, id: 'P:four:s0', party: PARTIES.four });

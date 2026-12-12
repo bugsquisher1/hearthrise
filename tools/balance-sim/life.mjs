@@ -63,10 +63,14 @@ async function world(root) {
 /** One life: `party` (styles) on `policy` from Level 1 until every seat reaches `to` or `maxHours` pass. `xp` ({ charLevelFromXp,
     charXpForLevel }) reads Levels on another curve than the game's (a caller's planted curve; the engine keeps the game's).
     Returns { hours, reached, miles, trace, bank, contractXpPerH }: miles['seat:Level'] = { h, bank, ground, tier, skills }. */
-export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20, onChunk = null }) {
+export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20, onChunk = null, recruits = null }) {
   if (!Array.isArray(party) || !party.length || !POLICIES.includes(policy) || !(to > 1) || !(maxHours > 0)) throw new Error('playLife: bad arguments');
   const W = await world(root), { R, recommendedHunt, T, G, OPEN, floorOf, topOf, floorStepOf } = W, XP = xp || R.XP;
   const seats = party.map(() => ({ levelXp: 0, skills: {} }));
+  /* recruits { atLevel, levelsUnder, maxLevel } (src/data/recruits.js RECRUITS; career.mjs, one kind of hunt 2026-12-12): party[0] hunts alone
+     until it reaches atLevel, then the rest join at its Level (less levelsUnder, never past maxLevel) with no skill XP */
+  let on = recruits && party.length > 1 ? 1 : party.length;
+  const hunting = () => seats.slice(0, on);
   const bank = party.map(() => ({ coin: 0, loot: 0, store: 0, deaths: 0 }));
   const lv = (s) => XP.charLevelFromXp(s.levelXp);
   const trace = [], miles = {};
@@ -78,8 +82,8 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
      Level 10 than a Level 8 did) */
   const heldStep = {};
   let going = null;
-  while (hours < maxHours && Math.min(...seats.map(lv)) < to) {
-    const levels = seats.map(lv), L = Math.min(...levels);
+  while (hours < maxHours && Math.min(...hunting().map(lv)) < to) {
+    const levels = hunting().map(lv), L = Math.min(...levels);
     const chunkH = L < 8 ? 0.25 : L < 12 ? 0.5 : 1;
     let ground = recommendedHunt(levels).hunt, tier = 'normal', extra = {};
     /* the idle newcomer stays in the Cellar for its first 6 hours, or until the Cellar's hunt ends for it (hunt-grounds.js endsAtLevel: the
@@ -101,11 +105,11 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     }
     if (policy === 'push') { const ok = OPEN.filter((g) => floorOf(g) <= L + 10).sort((a, b) => floorOf(b) - floorOf(a)); if (ok.length) ground = ok[0]; }
     /* (the deadly and dangerous policies' harder tiers left with the tier rows, lane/retire-tier-chain: every chunk plays the ground as built) */
-    const cell = { id: 'life:' + chunk, ground, party, startBySeat: seats.map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })), hours: chunkH, seeds: 1,
+    const cell = { id: 'life:' + chunk, ground, party: party.slice(0, on), startBySeat: hunting().map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })), hours: chunkH, seeds: 1,
       seedBase: seedBase + chunk, segmentH: chunkH, windowMs: 600000, supply: 'store', ...(plain ? {} : { profile: 'played' }),
       ...extra, ...(risk ? { options: { risk, danger: going === ground ? heldStep[ground]
         : Number.isInteger(heldStep[ground]) ? Math.max(0, heldStep[ground] - startMargin) : floorStepOf(ground) } } : {}) };
-    const m = R.runCell(cell), h = m.party.hours, before = seats.map((s) => s.levelXp);
+    const m = R.runCell(cell), h = m.party.hours, before = hunting().map((s) => s.levelXp);
     m.heroes.forEach((x, i) => {
       const s = seats[i], b = bank[i];
       s.levelXp = Math.max(XP.charXpForLevel(lv(s)), s.levelXp + x.raw.levelXp - x.raw.xpLostLevel);
@@ -113,7 +117,7 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
       b.coin += x.raw.coin; b.loot += x.raw.income - x.raw.coin; b.store += x.raw.store; b.deaths += x.deaths;
     });
     /* a Level crossed inside the chunk is dated by linear interpolation of the chunk's XP (career.mjs) */
-    seats.forEach((s, i) => {
+    hunting().forEach((s, i) => {
       for (let q = XP.charLevelFromXp(before[i]) + 1; q <= lv(s); q++) {
         const need = XP.charXpForLevel(q), f = s.levelXp > before[i] ? (need - before[i]) / (s.levelXp - before[i]) : 1;
         if (miles[i + ':' + q] === undefined) miles[i + ':' + q] = { h: Math.round((hours + f * h) * 100) / 100, bank: { ...bank[i] }, ground, tier,
@@ -129,6 +133,11 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     trace.push({ chunk, h, hours: Math.round(hours * 100) / 100, ground, tier, levels, deaths: m.heroes.map((x) => x.deaths), xpPerH: m.heroes.map((x) => x.levelXpPerH),
       coinPerH: m.heroes.map((x) => x.coinPerH), incomePerH: m.heroes.map((x) => x.incomePerH), storePerH: m.heroes.map((x) => x.storePerH), lowHp: m.heroes.map((x) => x.encMinHpPct.p50) });
     chunk++;
+    if (on < party.length && lv(seats[0]) >= recruits.atLevel) {
+      const at = Math.max(1, Math.min(recruits.maxLevel ?? Infinity, lv(seats[0]) - (recruits.levelsUnder || 0)));
+      for (let i = 1; i < party.length; i++) seats[i] = { levelXp: XP.charXpForLevel(at), skills: {} };
+      on = party.length;
+    }
   }
   return { hours, reached: seats.map(lv), miles, trace, bank, contractXpPerH: W.contractXpPerH };
 }

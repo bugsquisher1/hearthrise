@@ -498,8 +498,8 @@ export const WORLD = [
     def: 'one-sided: under a ground\'s reference step a kill\'s coin ratio is (1 + coinBelow)(1 + powerStep) a step, floored at coinFloor of the reference hour (src/core/hunt/danger.js coinDepthRatio); at and over it the wage\'s one coin ratio (COIN_STEP)',
     range: 'coinBelow over the wage\'s payStepCoin (else it is the old rule) and coinFloor under PAY.floor. 12-targets C-6 and C-7: the same heroes alone earn 0.5 to 0.8 of a four\'s head in gold, kept 0.4 to 0.85; C-5: Careful 0.55 to 0.70 of Steady',
     touches: 'a lone hero\'s gold and a Careful company\'s gold (both hold under the reference); nothing at or over the reference, so the wage anchor and the server\'s coin ceiling a kill only fall', out: GOLD, f: ['E10', 'P22'],
-    tests: [['tests/party-pay.mjs', 'PP-1 gold alone / the four\'s head, PP-3 the rule'], ['tests/hunt-core/danger.mjs', 'floor: far under the reference coin pays coinFloor']], testReads: ['PAY'],
-    perturb: NP('not-in-runs', 'played by tests/party-pay.mjs on the held-four reader'),
+    tests: [['tests/party-pay.mjs', 'PP-3 the rule'], ['tests/hunt-core/danger.mjs', 'floor: far under the reference coin pays coinFloor']], testReads: ['PAY'],
+    perturb: NP('not-in-runs', 'a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt)'),
     ev: 'MEASURED (lane/a29-econ 2026-11-29, tests/party-pay.mjs, 16 scale grounds x 2 seeds x 1 h: alone / four gold 0.85-1.10 on the Thicket, the Sewer and Krell at the wage ratio; 0.46-0.81 on 15 of 16 at 1.2%; Careful / Steady gold 0.51-0.75)' }),
   L('danger.pay-level', 'monster-rewards', 'global', 'The pay gap reads the hero\'s Level', {
     at: [at(DZ, 'coinFloor: 0.4, levelSteps: 2, partyPay')],
@@ -514,7 +514,7 @@ export const WORLD = [
     def: 'on the scale a kill pays each of two or more living heroes its own Level share / the heroes x partyPay (src/core/hunt/danger.js partyPayOf, xp-share.js depthSplit); a hero alone x1; the Tower keeps its own split. Level XP only: coin keeps its depth edge (coinBelow)',
     range: '1 to under 2 (tools/gen-danger.mjs refuses others: the server\'s ceiling a kill is a hero alone\'s). STATED 1.15 (12-targets 31): a pair at least a hero alone a head on the ground built for it, a four 1.2 to 1.6 (C-6), the four on the hours table +-20% (C7)',
     touches: 'Level XP an hour of every party on the scale, so the pace of a company against the hours table and against its heroes alone; no fight, no drop, no coin; the server\'s XP bound holds by construction', out: PACE, f: ['P01', 'P02', 'P22', 'C-TIER'],
-    tests: [['tests/hunt-core/danger.mjs', 'pay and level: a party of two paid its share x partyPay, in play on both paths'], ['tests/party-pay.mjs', 'PP-2 XP alone / the four\'s head']], testReads: ['PAY'],
+    tests: [['tests/hunt-core/danger.mjs', 'pay and level: a party of two paid its share x partyPay, in play on both paths']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: a party cell\'s Level XP times it'),
     ev: 'MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.24 of a hero alone a head before, 1.03 to 1.43 after; the starter four 1.09 to 1.44 before, 1.26 to 1.66 after; tests/party-pay.mjs PP-2 0.41 to 0.75)' }),
   L('danger.open-gap', 'monster-rewards', 'global', 'A start ground pays from its opening step', {

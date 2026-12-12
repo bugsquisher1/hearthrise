@@ -674,6 +674,26 @@ const APPLY_OWNERS = [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql'
     public.<watched>(`), in the chain's order, as a retry of the staged tail lays it again over theirs. A hand-kept list went stale the day
     1152-talents-plan-cache.sql restated 1051's hr_hero_ground_of in PL/pgSQL (CO-APPLY red on main 7489b59756: the replay's 1051 put the
     SQL body back and nothing laid 1152's again). An owner the chain does not apply is a harness fault, never a shorter replay. */
+/* A LATER FILE A NEWER ONE SUPERSEDED: it cannot be laid on the chain end, because a newer file dropped what its own body or self-check reads,
+   so the replay lays only its watched bodies (layOf), the part of it no newer file restated. Named with its cause, never a shorter replay. */
+const SUPERSEDED = Object.freeze({
+  /* 1219-one-hunt-road-pick.sql (one kind of hunt, 2026-12-12) drops hr_road_grounds.party and solo_from and restates hr_road_pick and
+     hr_keep_going_ground without them; 1186's §4 reads g.party, and laid again it would put the old two-overload pick back */
+  '1186-keep-going.sql': '1219-one-hunt-road-pick.sql',
+});
+/** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
+    part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).
+    Throws when a superseded file names none. */
+export function layOf(f) {
+  const text = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
+  if (!Object.hasOwn(SUPERSEDED, f)) return text;
+  const body = new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.(?:${APPLY_WATCHED.join('|')})\\s*\\([\\s\\S]*?\\$fn\\$[\\s\\S]*?\\$fn\\$\\s*;`, 'gi');
+  /* ...and its client-surface rows (an `update`/`insert` on hr_client_rpc_baseline: 1186 appends its line's note), which CO-APPLY's snapshot reads */
+  const rows = /(?:update\s+public\.hr_client_rpc_baseline|insert\s+into\s+public\.hr_client_rpc_baseline)[\s\S]*?;$/gim;   // to the line-ending `;` (a note may hold one)
+  const parts = [...(text.match(body) || []), ...(text.match(rows) || [])];
+  if (!parts.length) throw new Error('CO-APPLY HARNESS: superseded ' + f + ' lays no watched body');
+  return parts.join('\n');
+}
 export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
@@ -692,7 +712,7 @@ async function applyArm(db) {
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    try { for (const f of files) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
+    try { for (const f of files) await db.exec(layOf(f)); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];

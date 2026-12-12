@@ -264,12 +264,13 @@ async function checks(overrides, shots, opts) {
     }
 
     if (runs('AW-99')) { // AW-99 THE FIRST RISK PICK (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
-      /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 8 hero home from the Sewer with no Risk picked, every other card read, meets the
+      /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 10 hero home from the Sewer with no Risk picked, every other card read, meets the
          one card in town; in Hunts its ring stands on the line of the first ground of the scale at its Level (the Thicket, band 5 to 15, from the
          recruits' Level 5), never on the page the window opened on (the advice's); pressed, that ground's page holds after the hunt (never the
-         advice's or the list's first) and the ring moves to its Enter. */
+         advice's or the list's first) and the ring moves to its Enter. (Level 10, was 8: Wickstead opens at 10 since 2026-12-12, so at 8 the advice
+         is the Thicket itself and the page and the ground would be one.) */
       const TUT = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL;
-      const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(8);
+      const L8 = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
       const dressed = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: L8, active_kind: 'idle', active_id: null });
         e.equipment = Object.assign({}, e.equipment, { helmet: 'bronze_helm', body: 'bronze_platebody' });

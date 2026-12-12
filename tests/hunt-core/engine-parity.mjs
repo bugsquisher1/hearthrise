@@ -345,6 +345,9 @@ const SEED = '-4611686018427387904';
    src/data/party-class-xp.js laid back (every pin held, exit 0): a hunt off the scale is paid PAY.partyPay (x1.15 for two or more,
    src/core/hunt/danger.js partyPayOf) in place of the class-mix table, and a lone hero no solo boost, so Levels and the rolls behind them move.
    The Wickstead rows this lane re-wrote (Level 10 floor) are on no pinned ground. */
+/* RE-PINNED 2026-12-12 (same lane, level-curve C6), THE TALLY ONLY: warrens-4's run totals moved (world and timeline held, kills 254 as pinned);
+   the other four held whole. Cause, proved on a copy of this tree with the previous src/data/core-model.js laid back (every pin held, exit 0):
+   LEVEL_CURVE steps 16-20 spread (thresholds from Level 17 fall), so the four's Level 40 heroes read their Level XP against lower thresholds. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

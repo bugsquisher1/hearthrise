@@ -2688,7 +2688,7 @@ const PURE_MUTANTS = [
   ['a press on what the server holds is sent again', 'src/shell/widgets/party-hold.js',
     "  if ((action === 'hold-one' && v.one) || seat === now || (seat !== null && !Number.isInteger(seat))) return true;\n", "  if (seat !== null && !Number.isInteger(seat)) return true;\n"],
   ['the pick note never names who takes over', 'src/shell/widgets/party-hold.js', "(others.length === 1 ? others[0] + ' takes over if ' + name + ' leaves' : 'the others take turns if ' + name + ' leaves')", "'another tank takes over'"],
-  ['a hold press re-reads nobody', 'src/session/party-intents.js', "{ p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), peers)", "{ p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), [])"],
+  ['a hold press re-reads nobody', 'src/session/party-intents.js', "rpc('hr_party_hold_set', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), peers)", "rpc('hr_party_hold_set', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), [])"],
   ['not_a_tank has no words of its own', 'src/data/refusal-words.js', "  not_a_tank: 'Requires a sword and shield',\n", ''],
   ['the switch goes with the hunt', 'src/shell/widgets/party-hold.js', '  const show = r.inParty && tanks.length > 1;', '  const show = r.inParty && tanks.length > 1 && r.anyHunting;'],
   ['a guarding tank reads as too weak (Tyler 2026-10-22)', 'src/hunt-view/live-engine.js', ": picked ? 'guard' : 'weak');", ": 'weak');"],

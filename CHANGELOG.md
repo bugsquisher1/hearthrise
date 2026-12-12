@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.8 — 2026-12-12 (Fair Shares)
+
+**Fair shares in a party.** Each hero in a party takes their own share of a kill task, so nobody's progress gets eaten by a partner. A hero's first win in a Hall now drops a piece for their own way of fighting.
+
+**A full bag stays home.** A hero whose bag has no free space won't head out to hunt. Clear some space first, so your loot has somewhere to go.
+
+**Defense training.** The Defense yard now trains Defense at its own pace, and the Great Hearth stays as it was.
+
+**Tower weapons.** A Tower weapon shows as the Rare it is, names the Trait it carries, and keeps its Trait in the upgrade tips and the Market. Tower bows carry File Breaker.
+
+**Phones.** On a phone, a party of four keeps every tab in reach. The Work sheet reaches every category and lists jobs while you're out hunting. The hunt keeps its monsters in view, and a climb's floor and time read in full.
+
+**Smaller fixes.** A pending friend request or party invite comes back after a reload. Monsters no longer get stuck trading one tile with a hero. A strike plays the swing it wound up for. Block counts and the away card read more clearly.
+
 ## v0.3.7 — 2026-12-11 (Solid Ground)
 
 **Solid ground.** Sheds, crates and barrels are solid now, so heroes and monsters walk around them. Many hunting grounds have new details to spot, and some tell a story. The camera stays on the map, so the Mill Cellar's edge no longer shows half a black screen.

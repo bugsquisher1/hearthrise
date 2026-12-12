@@ -10,9 +10,10 @@
 // supply cost). Seven ways to fight: sword + shield, dual axes, hammer, bow, crossbow + shield, wand + spellbook, staff.
 //
 //   four-<ground>  ONE KIND OF HUNT (Tyler 2026-12-12: every account hunts as its four, never measured on a lone hero): for each ground the
-//                  Hunts window sends a company to in the first day (recommendedHunt, Levels 1-15: the Mill Cellar, the Meadowbrook Thicket,
-//                  the Sewer and Wickstead), at its floor, three fours in the practice sets that seat every way to fight play an hour,
-//                  every hero holding every bar
+//                  Hunts window sends a company to in the first day (recommendedHunt, Levels 1-15, and every open ground whose floor is 15 or under: the Meadowbrook
+//                  Thicket, the Sewer and Wickstead), at its floor, three fours in the practice sets that seat every way to fight play an hour, every hero holding every bar
+//   first-hero-<ground>  a first-day ground under the recruits' Level (src/data/recruits.js: the Mill Cellar), the account's one hero before its four
+//                  joins: each way to fight plays an hour at its floor and holds every bar
 //   above-your-level-words  THE WORDS ON A GROUND ABOVE YOUR LEVEL ARE TRUE (panel 2026-11-01: "expect losses" sat on the best XP on the list):
 //                  hunt-list.js ABOVE_LEVEL_WORDS claims more XP, harder hits, and that weak armor can spend more on food than it earns or
 //                  die. Each claim is played here against the ground that fits: a balance change that makes one false turns this red.
@@ -71,7 +72,12 @@ const PCX = await import(pathToFileURL(join(ROOT, 'src/data/party-class-xp.js'))
 const linesAt = async (root) => ({ PCX: await import(pathToFileURL(join(root, 'src/data/party-class-xp.js')).href + V), DZ: await import(pathToFileURL(join(root, 'src/data/danger.js')).href + V) });
 let LINES = await linesAt(ROOT);
 const groundOf = (hunt) => Object.values(G.OPEN_GROUNDS).find((g) => g.hunt === hunt).id;
-const FIRST = [...new Set(Array.from({ length: 15 }, (_, i) => recommendedHunt(Array(4).fill(i + 1))).filter(Boolean).map((r) => r.hunt))].map(groundOf);
+const FIRST = [...new Set([...Array.from({ length: 15 }, (_, i) => recommendedHunt(Array(4).fill(i + 1))).filter(Boolean).map((r) => r.hunt),
+  /* ...and every open ground a first-day company may walk into at its floor (the Sewer: the road by Level opens on Wickstead past it) */
+  ...HL.huntRows().filter((r) => r.band[0] <= 15).map((r) => r.hunt)])].map(groundOf);
+/* ONE HERO FIRST (src/data/recruits.js, Tyler RD-Q6 a): an account's recruits join at RECRUITS.atLevel, so a ground whose floor is under it is the first hero's
+   own (each way to fight, alone: the account has no other hero yet); every ground from it is the company's four */
+const { RECRUITS } = await import(pathToFileURL(join(ROOT, 'src/data/recruits.js')).href + V);
 const floorOf = (g) => HUNT_INDEX[G.OPEN_GROUNDS[g].hunt].band[0];
 
 /** The bars, per hero of a played cell: null when every hero holds them, else the first one broken, in words. `bar` (optional): a cell's
@@ -90,7 +96,17 @@ export function judge(r, level, tag, own = null) {
 }
 
 const cases = {};
-for (const g of FIRST) {
+for (const g of FIRST.filter((x) => floorOf(x) < RECRUITS.atLevel)) {
+  cases['first-hero-' + g] = (R) => {
+    const L = floorOf(g);
+    for (const s of WAYS) {
+      const why = judge(R.runCell({ id: 'fw:' + g + ':' + s, ground: g, party: [s], level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS }), L, g + ' the first hero,');
+      if (why) return why;
+    }
+    return null;
+  };
+}
+for (const g of FIRST.filter((x) => floorOf(x) >= RECRUITS.atLevel)) {
   cases['four-' + g] = (R) => {
     const L = floorOf(g);
     for (const [k, party] of Object.entries(FOURS)) {
@@ -398,13 +414,14 @@ const mutants = [
     edits: [['src/data/supply-basics.js', "const heal = (id, n, partner, heals) => Object.freeze({ id, kind: 'heal', n, partner, heals, price: restorePrice(partner, heals, 'heals') });", "const heal = (id, n, partner, heals) => Object.freeze({ id, kind: 'heal', n, partner, heals, price: 1 });"]] },
   /* RE-AIMED (NO PROFIT MOLDS, Tyler 2026-11-13): def 60 was caught only by the retired +25% bar (the kills slowed, the bill stood); twenty times
      the health is a Cellar a fresh hero cannot clear at pace */
-  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health: a fresh hero cannot clear it', case: 'four-mill_cellar',
+  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health: a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
     edits: [['src/data/monsters.js', 'hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,', 'hp: 120, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,'],
       ['src/data/monsters.js', 'hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,', 'hp: 160, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,'],
       ['src/data/monsters.js', 'hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2],', 'hp: 160, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2],']] },
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
-  { name: 'Wickstead\'s Granary Rats bite four times as hard (atk 5 -> 20)', case: 'four-wickstead',
-    edits: [['src/data/monsters.js', 'hp: 17, atk: 5, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400', 'hp: 17, atk: 20, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400']] },
+  /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */
+  { name: 'Wickstead\'s Granary Rats bite nine times as hard and surer (atk 5 -> 45, aim 17 -> 40)', case: 'four-wickstead',
+    edits: [['src/data/monsters.js', 'hp: 17, atk: 5, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400', 'hp: 17, atk: 45, aim: 40, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400']] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,
      conditions and forest-cave all stay green, since their heroes wear the ladder kit's armour; only a fresh party in the
      practice sets dips (the tank: 3 in 2 h). level-curve C1 asks for a re-measure, not a fix. RE-AIMED on the formula's bat (atk 6 at
@@ -446,5 +463,5 @@ NAMED.forEach((mu, i) => {
   if (why && mu.expect) R.ok(String(why).startsWith(mu.expect), 'mutant "' + mu.name + '" was caught by the wrong line: ' + String(why).slice(0, 160));
   if (why && process.argv.includes('--verbose')) console.log('  caught: ' + mu.name + ' -> ' + why);
 });
-if (!R.fails.length) console.log('  ' + (ONLY ? ONLY.length : Object.keys(cases).length) + ' cases (fours on ' + FIRST.join(', ') + '), ' + PICKED.length + ' mutants caught');
+if (!R.fails.length) console.log('  ' + (ONLY ? ONLY.length : Object.keys(cases).length) + ' cases (the first day on ' + FIRST.join(', ') + '), ' + PICKED.length + ' mutants caught');
 R.finish();

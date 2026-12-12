@@ -4,7 +4,7 @@
 //                          world map, and every spawn is also listed in the map's `spawns`
 //   formation-rows         the six sewer rows pass the roster audit on the formation band,
 //                          walk at their own speed, and only the Rat King is a boss
-//   one-king               the Rat King's hall is built for a party of two and stands on every hero's route
+//   one-king               the Rat King's hall carries no party mark (one kind of hunt) and stands on every hero's route
 //   sewer-full-party-loop  a four-hero party plays the real core (stepSwing) on the real map:
 //                          every pocket is pulled in route order, the Rat King dies, nobody wipes
 //   tutorial-walk-through  each step is doable from the start kit plus the steps before it; one hero walks the whole
@@ -488,12 +488,13 @@ const cases = {
     }
     return M.MONSTERS.rat_king.drops.some((d) => d.id === 'crown_shard') ? null : 'the Rat King does not drop the Crown Shard';
   },
-  /* THE KING'S HALL IS BUILT FOR A PARTY, AND WALKED BY ANYONE (Tyler 2026-11-08: one difficulty for every group): his pocket carries forParty 2 (the
-     Hunts window's warning, the advice's party ground) and stands on the route every hero walks; he spawns at his row's HP for any party (conditions.mjs one-pack). */
+  /* THE KING'S HALL IS WALKED BY ANYONE (Tyler 2026-11-08: one difficulty for every group; 2026-12-12: one kind of hunt, the company's four): his pocket
+     carries no party mark (forParty, retired: no warning, no party ground) and stands on the route every hero walks; he spawns at his row's HP for any
+     party (conditions.mjs one-pack). */
   'one-king': (M) => {
     const sewer = M.grounds.HUNT_GROUNDS.millrace_sewer;
     const hall = sewer.pockets.findIndex((p) => p.spawns.some((s) => s.monster === 'rat_king'));
-    if (hall < 0 || sewer.pockets[hall].forParty !== 2) return 'the Rat King\'s hall is not marked built for a party of two';
+    if (hall < 0 || 'forParty' in sewer.pockets[hall]) return 'the Rat King\'s hall is still marked for a party';
     return sewer.route.includes(hall) ? null : 'the Rat King\'s hall is off the route';
   },
   'sewer-full-party-loop': (M) => {
@@ -2577,8 +2578,9 @@ const mutants = [
     edits: [['src/data/monsters.js', "family: 'Vermin', formation: true, boss: true,", "family: 'Vermin', formation: true,"]] },
   { name: 'the cellar pocket holds a monster a fresh hero cannot kill', case: 'cellar-solo-first-kill',
     edits: [['src/data/hunt-grounds.js', "pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),", "pocket([15, 5, 21, 10], ['rat_king', 18, 7]),"]] },
-  { name: 'the King\'s hall loses its party mark', case: 'one-king',
-    edits: [['src/data/hunt-grounds.js', "['drain_rat', 54, 21], ['drain_rat', 54, 25]), forParty: 2 }),", "['drain_rat', 54, 21], ['drain_rat', 54, 25]) }),"]] },
+  { name: 'the King\'s hall is kept for a party again', case: 'one-king',
+    edits: [['src/data/hunt-grounds.js', "      pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]),", "      { ...pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]), forParty: 2 },"],
+      ['src/data/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
   /* THE FIRST HOUR (lane/b-first-hour, 2026-10-28) */
   /* THE PANEL, ROUND 2 (2026-11-01): the coach's load before hunt 2, a return's stale cards, What next's goals */
   { name: 'Decide once is back before the second hunt', case: 'tutorial-town-chain',

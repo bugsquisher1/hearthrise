@@ -1044,8 +1044,9 @@ async function runTests(M) {
     const { HUNT_INDEX } = await import(pathToFileURL(join(M.ROOT, 'src/data/hunts.js')).href);
     const bandOf = (id) => 'Levels ' + HUNT_INDEX[id].band[0] + '–' + HUNT_INDEX[id].band[1];
     const at7 = await home('mill_cellar', 7);
-    eq(ground(at7), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Level 7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
-      'the Cellar at the server\'s Level 7: the Thicket, the Hunts list\'s Recommended ground, its Show opening it');
+    /* ONE KIND OF HUNT (Tyler 2026-12-12): the Sewer is no party ground, so a hero at 7 is sent where its hour pays most, the Sewer */
+    eq(ground(at7), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Level 7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
+      'the Cellar at the server\'s Level 7: the Sewer, the Hunts list\'s Recommended ground, its Show opening it');
     ok(at7.primary !== 'ground', 'it points, so it is never the gold press');
     const ids = at7.steps.map((s) => s.id), gi = ids.indexOf('ground');
     ok(ids.slice(0, gi).every((x) => ['equip', 'sell', 'deposit', 'bless'].includes(x)) && ids.slice(gi + 1).every((x) => x === 'buy'), 'after the chores, before the next buy: ' + ids.join());
@@ -1054,13 +1055,14 @@ async function runTests(M) {
     eq(ground(await home('mill_cellar', 9))[0], 'Next ground: Wickstead', 'at Level 9 the list recommends Wickstead, and so does the card');
     /* never a step down, and never a ground the list does not hold */
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
-    eq(ground(await home('meadowbrook_thicket', 7)), null, 'on the recommended ground already, nothing');
+    eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
     eq(ground(await home('the_burning_tower', 30)), null, 'the Tower is no ground of the list');
-    /* a party: every seat's Level, as the Hunts window reads them, and the party's tie goes to the party ground */
+    /* a party: every seat's Level, as the Hunts window reads them (one kind of hunt: no tie goes to a party ground; the Thicket and the Sewer pay a four
+       of 6 within TIE_PM on one floor, so the name decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, name: 'Tyler', level: 7, weapon: 'shield' }, { seat: 1, name: 'Mira', level: 6, weapon: 'bow' }, { seat: 2, name: 'Oren', level: 6, weapon: 'staff' }, { seat: 3, name: 'Sef', level: 7, weapon: 'sword' }] };
-    eq(ground(await home('mill_cellar', 7, party)), ['Next ground: The Sewer', bandOf('millrace_sewer') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'millrace_sewer' }],
-      'a party of four at 6 and 7: the Sewer, for the seats\' Levels');
+    eq(ground(await home('mill_cellar', 7, party)), ['Next ground: Meadowbrook Thicket', bandOf('meadowbrook_thicket') + ', recommended for Levels 6–7', 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
+      'a party of four at 6 and 7: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
     eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Ground outgrown at Level 5', 'an outgrown Cellar names its Level');

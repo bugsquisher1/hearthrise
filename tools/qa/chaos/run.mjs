@@ -63,7 +63,7 @@ function personaOf(rng) {
 
 // ── THE JOURNAL ──────────────────────────────────────────────────────────
 function newJournal() {
-  return { calls: 0, byKind: {}, findings: new Map(), refusals: new Map(), invariants: new Map(), days: [], progressDrops: [], browser: { pages: 0, actions: 0, errors: new Map(), deadEnds: 0 }, notes: [] };
+  return { calls: 0, byKind: {}, findings: new Map(), hostileOk: new Map(), refusals: new Map(), invariants: new Map(), days: [], progressDrops: [], browser: { pages: 0, actions: 0, errors: new Map(), deadEnds: 0 }, notes: [] };
 }
 function noteFinding(j, sig, f) {
   const had = j.findings.get(sig);
@@ -112,6 +112,12 @@ export async function run(o) {
     j.calls++;
     const c = classify({ name: e.name, status: e.status, body: e.body, hostile: !!e.hostile });
     j.byKind[c.kind] = (j.byKind[c.kind] || 0) + 1;
+    /* a hostile argument the server ACCEPTED: not an error, but a validation to read (a 5,000-character text, a negative count) */
+    if (c.kind === 'ok' && e.hostile && e.kind === 'rpc') {
+      const h = j.hostileOk.get(e.name) || { name: e.name, count: 0, examples: [] };
+      h.count++; if (h.examples.length < 3) h.examples.push(trim(e.args, 400));
+      j.hostileOk.set(e.name, h);
+    }
     if (c.kind === 'denied' && !e.hostile && !e.fuzz) { const k = e.name + ' :: DENIED ' + c.reason; j.refusals.set(k, (j.refusals.get(k) || 0) + 1); }
     if (c.kind === 'refused' && !e.hostile && !e.fuzz) {
       const k = e.name + ' :: ' + c.reason;
@@ -167,6 +173,26 @@ export async function run(o) {
     return a.acct.rpc(fn.name, args, { fuzz: true, hostile });
   }
 
+  /** THE SWEEP (--sweep N): every RPC in the catalogue, N calls each from a few accounts in whatever state they are in now, half of the
+      arguments hostile, every other call sent twice at once. Cheap (no game time passes) and systematic where the turns are random. */
+  async function sweep(n) {
+    const who = actors.filter((a) => !a.gone).slice(0, 6);
+    for (const a of who) await lookAll(a);
+    let calls = 0;
+    for (const fn of cat) {
+      if (FUZZ_SKIP.test(fn.name)) continue;
+      for (let k = 0; k < n; k++) {
+        const a = who[k % who.length];
+        const s = SLOTS.filter((x) => a.views[x])[k % 4] ?? 0;
+        const { args, hostile } = callFor(fn, ctxOf(a, s), rng, k % 2 ? 0.6 : 0.1);
+        if (k % 3 === 2) await Promise.all([a.acct.rpc(fn.name, args, { fuzz: true, hostile, double: true }), a.acct.rpc(fn.name, args, { fuzz: true, hostile, double: true })]);
+        else await a.acct.rpc(fn.name, args, { fuzz: true, hostile });
+        calls++;
+      }
+    }
+    log('sweep at', clockLabel(), calls, 'calls over', cat.length, 'RPCs;', j.findings.size, 'findings so far');
+  }
+
   /** A double press: the same call twice at once (one key), then twice at once with two keys. */
   async function doublePress(a, s) {
     const v = a.views[s];
@@ -179,7 +205,7 @@ export async function run(o) {
     choices.push((k) => a.acct.rpc('hr_recruit_company', { p_names: [null, null, null], p_idem: k, p_sets: null }, { double: true }));
     if (v.hunting) choices.push((k) => a.acct.rpc('hr_hunt_party_leave', { p_slot: s, p_idem: k }, { double: true }));
     else choices.push((k) => a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: pickGround(a) || 'meadowbrook_thicket', p_idem: k }, { double: true }));
-    choices.push((k) => a.acct.rpc('hr_time_buy', { p_kind: 'hunt', p_slot: s, p_price: 0, p_idem: k }, { double: true }));
+    if (quoteOf(a.envs[s], 'hunt')) choices.push((k) => a.acct.rpc('hr_time_buy', { p_kind: 'hunt', p_slot: s, p_price: quoteOf(a.envs[s], 'hunt'), p_idem: k }, { double: true }));
     const go = choices[Math.floor(rng() * choices.length)];
     const k = randomUUID();
     const before = await economyOf(a);
@@ -212,7 +238,8 @@ export async function run(o) {
       if (!seated) await a.acct.rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s, p_idem: idem(a) });
     }
     for (const s of SLOTS) if (rng() < 0.5) await a.acct.rpc('hr_hunt_risk_set', { p_slot: s, p_risk: risks[Math.floor(rng() * risks.length)], p_idem: idem(a) });
-    if (a.persona === 'grinder' && rng() < 0.3) for (const s of SLOTS) await a.acct.rpc('hr_time_buy', { p_kind: 'hunt', p_slot: s, p_price: quoteOf(a.envs[s], 'hunt'), p_idem: idem(a) });
+    /* a party's hunting block is the lead's one press for every seat (1090) */
+    if (a.persona === 'grinder' && rng() < 0.3 && quoteOf(a.envs[0], 'hunt')) await a.acct.rpc('hr_time_buy', { p_kind: 'hunt', p_slot: 0, p_price: quoteOf(a.envs[0], 'hunt'), p_idem: idem(a) });
     for (const s of SLOTS) await a.acct.rpc('hr_social_poll', { p_slot: s, p_slots: SLOTS });
     const hunt = pickGround(a, a.persona === 'casual' && rng() < 0.15);
     const r = await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: hunt, p_idem: idem(a) });
@@ -222,7 +249,8 @@ export async function run(o) {
       if (again !== hunt) await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: again, p_idem: idem(a) });
     }
   }
-  const quoteOf = (env, kind) => { const t = env && env.time_offer; const q = t && (t[kind] || t.offers && t.offers[kind]); return q && Number.isSafeInteger(q.price) ? q.price : 0; };
+  /* the price the Services window shows (src/session/item-sections.js huntBlockOf: the `time_blocks` section) */
+  const quoteOf = (env, kind) => { const q = env && env.time_blocks && env.time_blocks[kind]; return q && q.available && Number.isSafeInteger(q.price) ? q.price : 0; };
 
   /** A hero in town takes the brain's sensible steps (wear, sell, buy, plant, harvest, ...), up to `n`. */
   async function townSteps(a, s, n) {
@@ -289,15 +317,17 @@ export async function run(o) {
     else await a.acct.rpc('hr_trade_job_end', { p_slot: s, p_early: rng() < 0.3, p_idem: idem(a) });
   }
 
+  /* a hero's name, as the roster and the town show it (a read of the world's own row: the bot's lookup, not a game call) */
+  const heroName = async (b, slot) => ((await world.db.query('select name from public.character_names where user_id = $1 and slot = $2', [b.acct.uid, slot])).rows[0] || {}).name || null;
   /** Friends: another account's hero swaps into this four (the guest's own seat leaves its party first), or a leader swap, or a kick. */
   async function social(a) {
     const others = actors.filter((b) => b !== a && !b.gone && b.views[3]);
     if (!others.length || !a.views[0]) return;
     const b = others[Math.floor(rng() * others.length)];
     const pick = rng();
-    if (pick < 0.25) await a.acct.rpc('hr_friend_request', { p_target: b.envs[0] && b.envs[0].state && b.envs[0].state.name || 'x' });
+    if (pick < 0.25) await a.acct.rpc('hr_friend_request', { p_target: (await heroName(b, 0)) || 'x' });
     else if (pick < 0.55) {
-      const guest = b.envs[3] && b.envs[3].state && b.envs[3].state.name;
+      const guest = await heroName(b, 3);
       if (!guest) return;
       await a.acct.rpc('hr_hunt_party_leave', { p_slot: 3, p_idem: idem(a) });
       await b.acct.rpc('hr_hunt_party_leave', { p_slot: 3, p_idem: idem(b) });
@@ -402,7 +432,7 @@ export async function run(o) {
   async function snapshot() {
   return { seed, shard: o.shardTag || '1', accounts: count, heroes: (await world.db.query('select count(*)::int as n from public.player_state')).rows[0].n,
     personas: actors.reduce((m, a) => ((m[a.persona] = (m[a.persona] || 0) + 1), m), {}), gameDays: +(clock / 1440).toFixed(2), wallMin: +((performance.now() - t0) / 60000).toFixed(1), stopWhy,
-    calls: j.calls, byKind: j.byKind, findings: [...j.findings.values()].sort((x, y) => y.count - x.count), invariants: [...j.invariants.values()],
+    calls: j.calls, byKind: j.byKind, hostileOk: [...j.hostileOk.values()].sort((x, y) => y.count - x.count), findings: [...j.findings.values()].sort((x, y) => y.count - x.count), invariants: [...j.invariants.values()],
     refusals: [...j.refusals.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60), progressDrops: j.progressDrops.slice(0, 50), progressDropCount: j.progressDrops.length,
     days: j.days, browser: { ...j.browser, errors: [...j.browser.errors.values()] }, notes: j.notes.slice(0, 50),
     levels: (await world.db.query(`select (public.hr_level_of(user_id, slot))::int as lv, count(*)::int as n from public.player_state group by 1 order by 1`).catch(() => ({ rows: [] }))).rows };
@@ -441,9 +471,11 @@ export async function run(o) {
       await world.wait(step);
       if (o.verbose) log(clockLabel(), 'turns', due.length, 'wait', ((performance.now() - tw) / 1000).toFixed(1) + 's', 'calls', j.calls, 'findings', j.findings.size);
       clock += step;
+      if (Number(o.sweep) > 0 && (clock === 360 || clock === 1440 * Math.ceil(days / 2))) await sweep(Number(o.sweep));
       if (Math.floor(clock / 1440) > before) await dayCheck(before + 1);
       if (wallBudget && performance.now() - t0 > wallBudget) { stopWhy = 'wall budget (' + o.wallMin + ' min) at ' + clockLabel(); break; }
     }
+    if (Number(o.sweep) > 0) await sweep(Number(o.sweep));
     if (clock % 1440) await dayCheck(Math.ceil(clock / 1440));
   } finally {
     if (browsers) await Promise.race([browsers.close().catch(() => {}), new Promise((r) => setTimeout(r, 20000))]);
@@ -474,6 +506,9 @@ export function reportText(runs) {
     const e = f.examples[0];
     if (e) L.push('  - first at ' + (e.at || f.first) + ', ' + JSON.stringify(e).slice(0, 700));
   }
+  const H = new Map(); for (const r of runs) for (const h of (r.hostileOk || [])) { const x = H.get(h.name); if (x) x.count += h.count; else H.set(h.name, { ...h }); }
+  L.push('', '## Hostile arguments the server accepted (read each: a missing bound, or harmless)', '');
+  for (const h of [...H.values()].sort((a, b) => b.count - a.count).slice(0, 40)) L.push(`- \`${h.name}\` x${h.count}: ${JSON.stringify(h.examples[0]).slice(0, 300)}`);
   L.push('', '## Invariants', '');
   const I = new Map(); for (const r of runs) for (const i of r.invariants) { const h = I.get(i.id); if (h) { h.days.push(...i.days); } else I.set(i.id, { ...i, days: [...i.days] }); }
   if (!I.size) L.push('All green every game day.');
@@ -517,7 +552,7 @@ async function main() {
   const r = await run({ accounts: opt('--accounts', 40), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
     browsers: opt('--browsers', 0), wallMin: opt('--wall-min', 0), fuzz: opt('--fuzz', null), hostile: opt('--hostile', null), pool: opt('--pool', 6), quiet: has('--quiet'), verbose: has('--verbose'),
     onDay: async (snap) => writeFileSync(join(out, 'run-' + snap.shard + '.json'), JSON.stringify(snap, null, 1)),
-    persona: opt('--persona', null), pg: has('--pg'), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
+    persona: opt('--persona', null), pg: has('--pg'), sweep: opt('--sweep', 0), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
   const tag = r.shard;
   writeFileSync(join(out, 'run-' + tag + '.json'), JSON.stringify(r, null, 1));
   const text = reportText([r]);

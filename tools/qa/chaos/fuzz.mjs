@@ -36,6 +36,30 @@ const HOSTILE_BIG = [-1, 0, 9007199254740991, -9007199254740991, 1e15];
  * offers, risks, names, inviteIds, idems, uid, sessionIds }. Returns { value, hostile }.
  */
 export function argFor(a, ctx, rng, hostileRate = 0.2) {
+  const d = argFor0(a, ctx, rng, hostileRate);
+  /* a plausible value must fit its column's type (a name heuristic once sent an item id to an integer p_from): else draw by type */
+  if (!d.hostile && d.value !== null && !fits(a.type, d.value)) return { value: byType(a.type, ctx, rng), hostile: false };
+  return d;
+}
+const INT = /^(integer|bigint|smallint|numeric|real|double precision)$/;
+function fits(t, v) {
+  if (INT.test(t)) return typeof v === 'number';
+  if (t === 'uuid') return typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v);
+  if (t === 'boolean') return typeof v === 'boolean';
+  if (t.endsWith('[]')) return Array.isArray(v);
+  if (t === 'text') return typeof v === 'string';
+  return true;
+}
+function byType(t, ctx, rng) {
+  if (INT.test(t)) return Math.floor(rng() * 5);
+  if (t === 'uuid') return randomUUID();
+  if (t === 'boolean') return rng() < 0.5;
+  if (t === 'text[]') return [ctx.items && ctx.items[0] || 'bones'];
+  if (t.endsWith('[]')) return [];
+  if (t === 'jsonb' || t === 'json') return {};
+  return 'x';
+}
+function argFor0(a, ctx, rng, hostileRate) {
   const hostile = rng() < hostileRate;
   const n = a.name, t = a.type;
   const any = (xs) => (xs && xs.length ? pick(rng, xs) : null);
@@ -120,7 +144,7 @@ export function classify({ name, status, body, hostile }) {
 
 /** A finding's signature (dedupe): the call and the error's shape with numbers and ids blanked. */
 export function signatureOf(name, reason) {
-  return name + ' :: ' + String(reason).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>').replace(/\d+/g, 'N').slice(0, 200);
+  return name + ' :: ' + String(reason).replace(/"[^"]*"/g, '"…"').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>').replace(/\d+/g, 'N').slice(0, 200);
 }
 
 /** A seeded PRNG (mulberry32), so a run's choices repeat from its seed. */

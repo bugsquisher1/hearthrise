@@ -21,7 +21,7 @@
 // Output: DIR/run-<shard>.json (machine) and DIR/report-<shard>.md (plain), and the summary between ===== CHAOS JSON ===== markers on
 // stdout (a CI job's log is how a cloud thread reads it). Exit 0 always unless the harness itself failed (2).
 // ════════════════════════════════════════════════════════════════════════
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -91,6 +91,9 @@ export async function run(o) {
   const world = pg ? await openWorld({ boot: (await import('./pg-world.mjs')).bootPgWorld, port: o.port ? Number(o.port) : undefined })
     : await openWorld({ dayTurns: true, port: o.port ? Number(o.port) : undefined });
   const origin = new URL(world.url).origin;
+  /* THE MARKET IN THIS PRIVATE WORLD ONLY (the chain ships it off until the Security GO; 2027-02-14-market-on.sql's one update):
+     the traders trade, so its RPCs and the prices are tested before launch. --no-market keeps it shut */
+  if (!o.noMarket) await world.db.query('update public.hr_market_config set enabled = true where only_row');
   const map = coverageMap();
   const cat = (await catalogue(world.db)).filter((f) => !/^hr_(tick|world|cron|engine|settle|hunt_tick|party_tick)/.test(f.name));
   log('world', origin, '- RPCs a player may call:', cat.length);
@@ -109,6 +112,7 @@ export async function run(o) {
     j.calls++;
     const c = classify({ name: e.name, status: e.status, body: e.body, hostile: !!e.hostile });
     j.byKind[c.kind] = (j.byKind[c.kind] || 0) + 1;
+    if (c.kind === 'denied' && !e.hostile && !e.fuzz) { const k = e.name + ' :: DENIED ' + c.reason; j.refusals.set(k, (j.refusals.get(k) || 0) + 1); }
     if (c.kind === 'refused' && !e.hostile && !e.fuzz) {
       const k = e.name + ' :: ' + c.reason;
       j.refusals.set(k, (j.refusals.get(k) || 0) + 1);
@@ -395,6 +399,14 @@ export async function run(o) {
   const days = Number(o.days) || 3, step = Number(o.step) || 30, pool = Number(o.pool) || 6;
   const wallBudget = Number(o.wallMin) > 0 ? Number(o.wallMin) * 60000 : 0;
   let progress = await progressOf(world.db), dayStartIso = new Date().toISOString(), stopWhy = null;
+  async function snapshot() {
+  return { seed, shard: o.shardTag || '1', accounts: count, heroes: (await world.db.query('select count(*)::int as n from public.player_state')).rows[0].n,
+    personas: actors.reduce((m, a) => ((m[a.persona] = (m[a.persona] || 0) + 1), m), {}), gameDays: +(clock / 1440).toFixed(2), wallMin: +((performance.now() - t0) / 60000).toFixed(1), stopWhy,
+    calls: j.calls, byKind: j.byKind, findings: [...j.findings.values()].sort((x, y) => y.count - x.count), invariants: [...j.invariants.values()],
+    refusals: [...j.refusals.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60), progressDrops: j.progressDrops.slice(0, 50), progressDropCount: j.progressDrops.length,
+    days: j.days, browser: { ...j.browser, errors: [...j.browser.errors.values()] }, notes: j.notes.slice(0, 50),
+    levels: (await world.db.query(`select (public.hr_level_of(user_id, slot))::int as lv, count(*)::int as n from public.player_state group by 1 order by 1`).catch(() => ({ rows: [] }))).rows };
+  }
   const dayCheck = async (d) => {
     const inv = await checkAll(world.db);
     for (const c of inv) {
@@ -412,7 +424,8 @@ export async function run(o) {
     const levels = (await world.db.query('select level_xp from public.player_state')).rows.length;
     j.days.push({ day: d, wallMin: +((performance.now() - t0) / 60000).toFixed(1), active: actors.filter((a) => !a.gone).length, calls: j.calls, eco, levels, findings: j.findings.size,
       reds: inv.filter((c) => c.rows.length).map((c) => c.id) });
-    log('day', d, 'done:', j.calls, 'calls,', j.findings.size, 'findings,', 'reds', inv.filter((c) => c.rows.length).map((c) => c.id).join(',') || 'none',
+    if (o.onDay) await o.onDay(await snapshot()).catch(() => {});
+    console.log('[chaos ' + ((performance.now() - t0) / 60000).toFixed(1) + 'm] day', d, 'done:', j.calls, 'calls,', j.findings.size, 'findings,', 'reds', inv.filter((c) => c.rows.length).map((c) => c.id).join(',') || 'none',
       '| gold', eco.wallet.gold, 'hunts open', eco.hunts.open, 'db', Math.round(Number(eco.db.bytes || 0) / 1e6) + ' MB');
   };
   try {
@@ -424,6 +437,7 @@ export async function run(o) {
       if (browsers) await browsers.round(clockLabel()).catch((e) => noteFinding(j, signatureOf('harness', 'browser round: ' + String(e.message).split('\n')[0]), { kind: 'harness', name: 'browser', reason: String(e.message).slice(0, 200), at: clockLabel(), example: { stack: String(e.stack).slice(0, 600) } }));
       const before = Math.floor(clock / 1440);
       const tw = performance.now();
+      if (process.env.CHAOS_CALLLOG) appendFileSync(process.env.CHAOS_CALLLOG, new Date().toISOString() + ' WORLD WAIT ' + step + '\n');
       await world.wait(step);
       if (o.verbose) log(clockLabel(), 'turns', due.length, 'wait', ((performance.now() - tw) / 1000).toFixed(1) + 's', 'calls', j.calls, 'findings', j.findings.size);
       clock += step;
@@ -435,12 +449,7 @@ export async function run(o) {
     if (browsers) await Promise.race([browsers.close().catch(() => {}), new Promise((r) => setTimeout(r, 20000))]);
     console.error = realErr;
   }
-  const out = { seed, shard: o.shardTag || '1', accounts: count, heroes: (await world.db.query('select count(*)::int as n from public.player_state')).rows[0].n,
-    personas: actors.reduce((m, a) => ((m[a.persona] = (m[a.persona] || 0) + 1), m), {}), gameDays: +(clock / 1440).toFixed(2), wallMin: +((performance.now() - t0) / 60000).toFixed(1), stopWhy,
-    calls: j.calls, byKind: j.byKind, findings: [...j.findings.values()].sort((x, y) => y.count - x.count), invariants: [...j.invariants.values()],
-    refusals: [...j.refusals.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60), progressDrops: j.progressDrops.slice(0, 50), progressDropCount: j.progressDrops.length,
-    days: j.days, browser: { ...j.browser, errors: [...j.browser.errors.values()] }, notes: j.notes.slice(0, 50),
-    levels: (await world.db.query(`select (public.hr_level_of(user_id, slot))::int as lv, count(*)::int as n from public.player_state group by 1 order by 1`).catch(() => ({ rows: [] }))).rows };
+  const out = await snapshot();
   await world.close();
   return out;
 }
@@ -507,7 +516,8 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const r = await run({ accounts: opt('--accounts', 40), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
     browsers: opt('--browsers', 0), wallMin: opt('--wall-min', 0), fuzz: opt('--fuzz', null), hostile: opt('--hostile', null), pool: opt('--pool', 6), quiet: has('--quiet'), verbose: has('--verbose'),
-    persona: opt('--persona', null), pg: has('--pg'), port: opt('--port', null), shardTag: shard.split('/')[0] });
+    onDay: async (snap) => writeFileSync(join(out, 'run-' + snap.shard + '.json'), JSON.stringify(snap, null, 1)),
+    persona: opt('--persona', null), pg: has('--pg'), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
   const tag = r.shard;
   writeFileSync(join(out, 'run-' + tag + '.json'), JSON.stringify(r, null, 1));
   const text = reportText([r]);

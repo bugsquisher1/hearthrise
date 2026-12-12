@@ -8,11 +8,16 @@
 import { randomUUID } from 'node:crypto';
 import { edgeBody } from '../../../src/session/edge-intents.js';
 import { LOCAL_PASSWORD } from '../local-world.mjs';
+import { appendFileSync } from 'node:fs';
+/* CHAOS_CALLLOG=FILE: every call's start, written before it is sent (a call that hangs the server is the last line) */
+const CALLLOG = process.env.CHAOS_CALLLOG || null;
 
 export async function openChaosAccount(origin, name, onAnswer = () => {}) {
   const post = async (path, body, token, raw = false) => {
     const t0 = performance.now();
+    if (CALLLOG) appendFileSync(CALLLOG, new Date().toISOString() + ' ' + name + ' ' + path + ' ' + (typeof body === 'string' ? body : JSON.stringify(body)).slice(0, 2000) + '\n');
     const out = await post1(path, body, token, raw);
+    if (CALLLOG) appendFileSync(CALLLOG, '  done ' + out.status + ' ' + Math.round(performance.now() - t0) + ' ms\n');
     out.ms = Math.round(performance.now() - t0);
     return out;
   };
@@ -46,17 +51,24 @@ export async function openChaosAccount(origin, name, onAnswer = () => {}) {
     return entry;
   };
   const okOf = (e) => e.status >= 200 && e.status < 300 && !(e.body && typeof e.body === 'object' && e.body.ok === false);
-  const rpc = async (fn, args, extra) => { const e = done('rpc', fn, args, await post('/rest/v1/rpc/' + fn, args, await fresh()), extra); e.ok = okOf(e); return e; };
+  /* A day turn moves the server's clock a day on, so a token expires in no wall time at all: on a 401 the client signs in again
+     and sends once more (src/net/auth.js renewToken does the same) */
+  const authed = async (path, body, raw = false) => {
+    let r = await post(path, body, await fresh(), raw);
+    if (r.status === 401) { const l = await login(); if (l && l.access_token) { token = l.access_token; tokenAt = performance.now(); r = await post(path, body, token, raw); } }
+    return r;
+  };
+  const rpc = async (fn, args, extra) => { const e = done('rpc', fn, args, await authed('/rest/v1/rpc/' + fn, args), extra); e.ok = okOf(e); return e; };
   /* an engine intent as the client builds it (edgeBody refuses what the client may not send: then it is sent RAW, flagged hostile) */
   const edge = async (slot, verb, fields, { idem, extra } = {}) => {
     const body = edgeBody(slot, verb, fields, idem || randomUUID());
-    const e = done('edge', verb, fields, await post('/functions/v1/hr-accrue', body || { slot, verb, intentId: idem || randomUUID(), ...fields }, await fresh()),
+    const e = done('edge', verb, fields, await authed('/functions/v1/hr-accrue', body || { slot, verb, intentId: idem || randomUUID(), ...fields }),
       { ...(extra || {}), ...(body ? {} : { hostile: true }) });
     e.ok = okOf(e);
     return e;
   };
   /* a raw body to the engine: any shape at all (the abuser's) */
-  const edgeRaw = async (body, extra) => { const e = done('edge-raw', String(body && body.verb || 'raw'), body, await post('/functions/v1/hr-accrue', typeof body === 'string' ? body : body, await fresh(), typeof body === 'string'), { hostile: true, ...(extra || {}) }); e.ok = okOf(e); return e; };
+  const edgeRaw = async (body, extra) => { const e = done('edge-raw', String(body && body.verb || 'raw'), body, await authed('/functions/v1/hr-accrue', body, typeof body === 'string'), { hostile: true, ...(extra || {}) }); e.ok = okOf(e); return e; };
   /* a call with another account's token gone: no bearer at all */
   const anon = async (fn, args, extra) => { const e = done('rpc-anon', fn, args, await post('/rest/v1/rpc/' + fn, args, null), { hostile: true, ...(extra || {}) }); e.ok = okOf(e); return e; };
   return { name, email, uid, rpc, edge, edgeRaw, anon };

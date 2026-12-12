@@ -37,17 +37,21 @@ jobs:
     strategy:
       fail-fast: false
       # leaves room under the account's concurrent-job limit for the release and smoke runs
-      max-parallel: 12
+      max-parallel: 16
       matrix:
         include:
-          - { id: w1, accounts: 170, days: 60, browsers: 2 }
-          - { id: w2, accounts: 170, days: 60, browsers: 0 }
-          - { id: w3, accounts: 170, days: 60, browsers: 0 }
-          - { id: w4, accounts: 170, days: 60, browsers: 2 }
-          - { id: w5, accounts: 170, days: 60, browsers: 0 }
-          - { id: w6, accounts: 170, days: 60, browsers: 0 }
-          - { id: w7, accounts: 170, days: 60, browsers: 1 }
-          - { id: w8, accounts: 160, days: 60, browsers: 0 }
+          - { id: w1, accounts: 105, days: 60, browsers: 2 }
+          - { id: w2, accounts: 105, days: 60, browsers: 0 }
+          - { id: w3, accounts: 105, days: 60, browsers: 1 }
+          - { id: w4, accounts: 105, days: 60, browsers: 0 }
+          - { id: w5, accounts: 105, days: 60, browsers: 2 }
+          - { id: w6, accounts: 105, days: 60, browsers: 0 }
+          - { id: w7, accounts: 105, days: 60, browsers: 1 }
+          - { id: w8, accounts: 105, days: 60, browsers: 0 }
+          - { id: w9, accounts: 105, days: 60, browsers: 2 }
+          - { id: w10, accounts: 105, days: 60, browsers: 0 }
+          - { id: w11, accounts: 105, days: 60, browsers: 1 }
+          - { id: w12, accounts: 105, days: 60, browsers: 0 }
           - { id: l1, accounts: 4, days: 60, browsers: 0 }
           - { id: l2, accounts: 4, days: 60, browsers: 1 }
           - { id: l3, accounts: 4, days: 60, browsers: 0 }
@@ -64,7 +68,9 @@ jobs:
           npm ci --no-audit --no-fund
           for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
       - name: Chaos shard ${{ matrix.id }}
-        run: node tools/qa/chaos/run.mjs --shard ${{ matrix.id }}/12 --accounts ${{ matrix.accounts }} --days ${{ matrix.days }} --browsers ${{ matrix.browsers }} --step 60 --wall-min "$WALL" --quiet --out out
+        # a step limit under the job's, so the upload below still runs (the shard writes its report after every game day)
+        timeout-minutes: 335
+        run: node tools/qa/chaos/run.mjs --shard ${{ matrix.id }}/16 --accounts ${{ matrix.accounts }} --days ${{ matrix.days }} --browsers ${{ matrix.browsers }} --step 60 --wall-min "$WALL" --quiet --out out
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:

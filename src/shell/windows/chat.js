@@ -36,6 +36,7 @@ import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat
 import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
 import { showTip, hideTip } from './item-tip.js';
 import { standingOf } from '../item-standing.js';
+import { pieceName } from '../piece-words.js';
 import { glyphSvg } from '../launcher.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
@@ -84,10 +85,20 @@ function partsHtml(parts) {
     /* a townsperson's "take me there" (src/shell/goto.js: the shell's one click handler follows it) */
     if (p.goto) return linkHtml(p.text, p.goto);
     if (!p.item) return esc(p.text);
-    /* a Rare or Signature link in its frame's colour, the rest in stone (src/shell/item-standing.js) */
-    const std = standingOf(p.item);
-    return '<button type="button" class="hc-link' + (std ? ' is-' + std : '') + '" data-hs-act="link" data-item="' + esc(p.item) + '">' + esc(linkLabel(p.item)) + '</button>';
+    /* a Rare or Signature link in its frame's colour, the rest in stone (src/shell/item-standing.js). A dropped piece's notice
+       (1207-piece-drop-notice.sql) names the piece: its own name (a Signature's), its frame, and its card on a press (data-piece) */
+    const std = standingOf(p.piece || p.item);
+    return '<button type="button" class="hc-link' + (std ? ' is-' + std : '') + '" data-hs-act="link" data-item="' + esc(p.item) + '"'
+      + (p.piece ? ' data-piece="' + esc(JSON.stringify(p.piece)) + '"' : '') + '>' + esc(p.piece ? '[' + pieceName(p.piece) + ']' : linkLabel(p.item)) + '</button>';
   }).join('');
+}
+
+/* A piece link's card: the piece the notice named (its standing, Traits or Signature, as chat-lines.js partsOf read the line), so the
+   card reads as the piece and not its plain base; {} for any other link. */
+function linkPieceOf(el) {
+  const raw = el.getAttribute('data-piece');
+  if (!raw) return {};
+  try { const piece = JSON.parse(raw); return piece && typeof piece === 'object' ? { piece } : {}; } catch { return {}; }
 }
 
 /** One line's element, written once: time, name [level role], body. */
@@ -245,7 +256,7 @@ renderChat.act = function actChat(ctx, body, action, ev, t) {
   }
   if (action === 'link') {
     const id = t.getAttribute('data-item');
-    if (type === 'mouseover' || type === 'click') showTip(ctx.doc, t, id, {});
+    if (type === 'mouseover' || type === 'click') showTip(ctx.doc, t, id, linkPieceOf(t));
     else if (type === 'mouseout') hideTip(ctx.doc);
     return type === 'click';
   }

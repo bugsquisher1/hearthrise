@@ -21,7 +21,9 @@
 //        12-targets 8.6: the four wear a steel sword, plate and a shield, so they find a Mithril Sword, mithril plate and the Mithril-Faced
 //        Shield); one `trait` journal row a piece; more than one hero found (personal loot); the read hands each hero the
 //        pity the server holds; the viewer's answers name every piece its kills made (the drop moment); the `pieces` section lists them
-//        with their session (the return card's line).
+//        with their session (the return card's line). THE DROP IS NEWS (1207-piece-drop-notice.sql): every piece is ONE rare_drop event of
+//        its finder's session at its kill, each event one world notice (a hero's first three of the day posted, the rest capped), a posted
+//        piece's System line the server's words from its row; both doors write the same piece events.
 //   TP-3 THE WORN PIECE, BOTH PATHS: with trait_pieces and signatures lit, the leader wears a First Rank III piece on its steel body and
 //        the second hero two Signature pieces (the Cairn Belt put on first): the read and the plan hand each to its hero alone, only the
 //        first Signature plays, the viewer's live start point carries its own Traits and the peer's Signature on its frozen row, the
@@ -206,6 +208,41 @@ async function roll(boot, o = {}) {
     EVIDENCE.push('TP-2 bases by worn slot ' + JSON.stringify(Object.fromEntries(kinds)));
     const journal = (await closed.db.query(`select meta->>'piece' as piece from public.player_ledger where kind = 'trait' and intent = 'trait_piece'`)).rows.map((x) => x.piece).sort();
     if (JSON.stringify(journal) !== JSON.stringify(a.map((p) => p.id).sort())) problems.push('TP-2 the journal names ' + journal.length + ' pieces, the table holds ' + a.length);
+    /* THE DROP IS NEWS, BOTH PATHS (1207-piece-drop-notice.sql; fast-forward round 3: a piece was told nowhere outside the summary): every piece
+       landed is ONE rare_drop event of its finder's own session, at its kill, naming it (its base and rarity); each event has one world-notice
+       row, the first three of a hero's day posted, the rest capped (the rare_drop rule); a posted piece's System line is the server's words
+       from its row, "found a Rare: [[rare:<base>]] ([[trait:<id>:<rank>]])."; the two doors write the same piece events */
+    const said = {};
+    for (const [name, d, rows] of [['browser closed', closed.db, a], ['hunt viewed', viewed.db, b]]) {
+      const ev = (await d.query(`select s.seat, e.id::text as id, e.data->>'piece' as piece, e.data->>'item' as item, e.data->>'rarity' as rarity,
+          floor(extract(epoch from e.at) * 1000)::bigint::text as at_ms, (e.session_id = s.id and e.user_id = s.user_id and e.slot = s.slot) as own
+        from public.hunt_session_events e join public.hunt_sessions s on s.id = e.session_id
+        where e.type = 'rare_drop' and e.data ? 'piece' order by e.id`)).rows;
+      const byPiece = new Map(rows.map((p) => [p.id, p]));
+      const wrong = ev.filter((x) => { const p = byPiece.get(x.piece); return !p || !x.own || x.item !== p.base || x.rarity !== p.rarity || x.seat !== p.seat || x.at_ms !== p.at_ms; });
+      if (ev.length !== rows.length || new Set(ev.map((x) => x.piece)).size !== ev.length || wrong.length)
+        problems.push('TP-2 ' + name + ': ' + ev.length + ' piece event(s) for ' + rows.length + ' pieces' + (wrong.length ? ', one wrong: ' + JSON.stringify(wrong[0]) : ''));
+      said[name] = JSON.stringify(ev.map((x) => [x.seat, x.item, x.rarity, x.at_ms]));
+      const told = (await d.query(`select s.seat, w.status, w.event_id::text as event, m.body, (e.data ? 'piece') as piece, e.data->>'piece' as pid
+        from public.hunt_session_events e join public.hunt_sessions s on s.id = e.session_id
+        left join public.hr_world_notices w on w.event_id = e.id left join public.chat_messages m on m.id = w.message_id
+        where e.type = 'rare_drop' order by e.id`)).rows;
+      const perSeat = new Map();
+      for (const x of told) { const k = perSeat.get(x.seat) || []; k.push(x); perSeat.set(x.seat, k); }
+      for (const [seat, list] of perSeat) {
+        const want = list.map((x, i) => (i < 3 ? 'posted' : 'capped'));
+        if (JSON.stringify(list.map((x) => x.status)) !== JSON.stringify(want)) { problems.push('TP-2 ' + name + ': seat ' + seat + '\'s notices read ' + JSON.stringify(list.map((x) => x.status)) + ', want ' + JSON.stringify(want)); break; }
+      }
+      const lines = told.filter((x) => x.piece && x.status === 'posted');
+      if (!lines.length) problems.push('TP-2 ' + name + ' CONTROL: no piece was told (' + told.length + ' rare_drop events)');
+      for (const x of lines) {
+        const p = byPiece.get(x.pid);
+        const want = p && 'found a Rare: [[rare:' + p.base + ']] (' + p.traits.map((tr) => '[[trait:' + tr.id + ':' + tr.rank + ']]').join(' · ') + ').';
+        if (x.body !== want) { problems.push('TP-2 ' + name + ': a piece\'s System line reads ' + JSON.stringify(x.body) + ', want ' + JSON.stringify(want)); break; }
+      }
+      EVIDENCE.push('TP-2 ' + name + ': ' + ev.length + ' piece events, ' + lines.length + ' piece line(s) posted, ' + told.filter((x) => x.status === 'capped').length + ' capped');
+    }
+    if (said['browser closed'] !== said['hunt viewed']) problems.push('TP-2 the doors wrote different piece events:\n      closed ' + said['browser closed'].slice(0, 300) + '\n      viewed ' + said['hunt viewed'].slice(0, 300));
     /* the read hands each hero the pity the server holds */
     const read = await one(closed.db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [closed.users[0]]);
     const seatOf = new Map((await closed.db.query('select user_id, seat from public.hunt_sessions where hunt_id = $1', [MUSTER])).rows.map((x) => [x.user_id, x.seat]));
@@ -346,6 +383,11 @@ const MUTANTS = [
     find: 'and e.equip_slot = p.worn_equip_slot and e.item_id = p.base\n', repl: 'and e.equip_slot = p.worn_equip_slot\n', want: /^TP-3/, test: worn },
   { name: 'the dark switch is ignored', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: "if not public.hr_flag_on('trait_drops') then perform public.hr_reject('traits_dark'); end if;", repl: '', want: /^TP-1/, test: dark },
+  /* (1207-piece-drop-notice.sql) a landed piece is news: the land that writes no event, the line that trusts the event's words */
+  { name: 'the land tells no piece (notice)', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
+    find: '  if p_session is not null and jsonb_array_length(v_out) > 0 then', repl: '  if false then', want: /^TP-2/, test: roll },
+  { name: 'the line tells a piece as a stack rare (notice)', fn: 'public.hr_world_notice_rare()',
+    find: "  if new.data ? 'piece' then", repl: "  if false then", want: /^TP-2/, test: roll },
   /* (lane/traits-live) the switches as shipped, and Rares only: a chain that leaves the roll off, an edge that rolls Very Rares */
   { name: 'the chain leaves trait_drops off', sql: "update public.hr_flags set enabled = false where key = 'trait_drops'", want: /^TP-2/, test: roll },
   { name: 'the chain leaves trait_pieces off', sql: "update public.hr_flags set enabled = false where key = 'trait_pieces'", want: /^TP-2/, test: roll },
@@ -358,7 +400,11 @@ const MUTANTS = [
 async function main() {
   if (process.argv.includes('--mutate')) {
     let escaped = 0;
-    for (const m of MUTANTS) {
+    /* --only=<words>: the mutants whose name holds them (a lane re-proves its own in minutes; the release runs them all) */
+    const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
+    const picked = MUTANTS.filter((m) => !only || m.name.includes(only));
+    if (!picked.length) { console.log('  HARNESS: no mutant matches --only=' + only); process.exitCode = 2; return; }
+    for (const m of picked) {
       const boot = async () => {
         const b = await bootReplay();
         if (m.fn) {
@@ -377,7 +423,7 @@ async function main() {
       if (!hit) escaped++;
       console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + (got[0] || 'every check held').slice(0, 160));
     }
-    console.log(escaped ? 'trait-pieces-db --mutate: ' + escaped + ' ESCAPED' : 'trait-pieces-db --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
+    console.log(escaped ? 'trait-pieces-db --mutate: ' + escaped + ' ESCAPED' : 'trait-pieces-db --mutate: ' + picked.length + '/' + picked.length + ' caught' + (only ? ' (--only=' + only + ', of ' + MUTANTS.length + ')' : ''));
     process.exitCode = escaped ? 1 : 0;
     return;
   }

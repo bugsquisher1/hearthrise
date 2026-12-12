@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/shell/time-offer-card.js src/shell/widget-stack.js src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/styles/work.css src/shell/windows/work-jobs.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown sheetInHunt rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords huntBarClear towerBarWords workCatsReach seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs detailsTotals offerPrice wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOutHunting workOffPress placeholdersFit placeholdersInTown sheetInHunt rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -45,8 +45,8 @@
 //        back clear of the hunt bar; a pending leave ("Leaving in Ns") stands where Leave hunt was and keeps the
 //        hunt bar on one line, inside the screen and off the Party panel (on screen: a party of two, its Leave party and
 //        Disband up, ends above the action bar). At 1440x900 the analyzer shows by default and the same toggle works. Over the town (a training
-//        session, 667x375, 922x423 and 667x320, where its room over the action bar is under its floor) Details opens it
-//        wholly on screen, clear of both bars, its close in reach
+//        session, 667x375, 922x423, 667x320 and 667x230, where its room under the hunt bar is under its floor) Details opens it
+//        wholly on screen, its widget box too, clear of both bars, its close in reach
 //   PH-3 PORTRAIT: a touch phone held upright (390x844, 375x812) sees ONE full-screen "turn your phone
 //        sideways" card on top of everything, its words >= 12 px; a phone in landscape, a touch tablet either
 //        way up and a desktop (a narrow window included) never see it
@@ -183,6 +183,12 @@
 //   PH-49 A HUNT ON A SHORT PHONE HAS ROOM (667x375, 844x390, 750x342): open Details shows at least five whole rows of numbers and runs beside the
 //         action bar, never under it, the bar its slots alone; a sheet opened in the hunt (the Shop) runs to the screen's foot beside the bar
 //         (it ended over the bar); as either closes the fight panel is back
+//   PH-50 "EXTRA HUNTING TIME" SAYS ITS PRICE (fast-forward QA 2026-12-11 at 750x342: the price sat in the card's 46 px scroll box): the server's
+//         block price line whole on screen, cut by no box that clips it, and every answer pressable (750x342 in town and hunting, 667x375, 844x390 hunting)
+//   PH-51 DETAILS SHOWS THE TOTALS (fast-forward QA 2026-12-11 at 750x342: the Totals head over one row or none, the frame cutting the list's
+//         floor; lane/drop-notice-phone's rule, kept over PH-49's column): open, the Totals head and at least three whole Totals rows inside the
+//         list's box, the panel's frame and the screen; the panel under the hunt bar's foot, its Details, Summary and Leave pressable on one line,
+//         the bar off the Party panel, and the session clock shown (844x390, 667x375, 750x342; alone and in a party)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -211,6 +217,7 @@ const { CROPS } = await import(pathToFileURL(join(ROOT, 'src/data/gathering.js')
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
 const { HUNT_TUTORIAL } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href);
 /* the analyzer's floor (its height at the least, shell.js), which a phone's room under the hunt bar may undercut (PH-2 over the town) */
+const ANALYZER_FLOOR = (await import(pathToFileURL(join(ROOT, 'src/data/hud-widgets.js')).href)).HUD_WIDGETS.find((w) => w.id === 'analyzer').min[1];
 /* A long bag (the playtest's hero carried 42 stacks): thirty more stacks of plain materials. */
 const MATERIALS = Object.keys(ITEMS).filter((id) => !ITEMS[id].kind && !ITEMS[id].type && !(id in ALPHA.inventory)).slice(0, 30);
 /* The town prep: that long bag, and a tool and a piece of gear for sale (the Shop sells no supplies, AW-7). */
@@ -506,17 +513,24 @@ const atTheYard = (env) => {
     run: { skill: 'melee', where: 'yard', since: new Date(env.hunt_server_now_ms - 20 * 60000).toISOString(), fee_h: 170, paid: 340, boosted: false, boost_ms: 0 },
     last_stop: null, rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
 };
-async function analyzerOverTown(page, tag, fails) {
+async function analyzerOverTown(page, tag, fails, underFloor = false) {
   if (!(await wait(page, () => /^Training Melee/.test((document.querySelector('.ht-bar .ht-name') || {}).textContent || '')
     && document.querySelector('#panel-world[data-scene]') && document.querySelector('#panel-world').getAttribute('data-scene') !== 'hunt', null, 6000))) {
     fails.push('PH-2 [' + tag + '] CONTROL: no training session shown over the town'); return;
   }
   if (!(await page.click('.ht-bar [data-hs-act="details"]', { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-2 [' + tag + '] Details cannot be pressed'); return; }
   await page.waitForTimeout(400);
+  /* where the floor must yield, the room hud-room.js gives the analyzer is under its floor (HUD_WIDGETS min), or this size proves nothing of it */
+  if (underFloor) {
+    const room = await page.evaluate(() => parseFloat((document.querySelector('[data-hs-widget="analyzer"]') || { style: { getPropertyValue: () => '' } }).style.getPropertyValue('--hs-room')));
+    if (!(room < ANALYZER_FLOOR)) { fails.push('PH-2 [' + tag + '] CONTROL: the analyzer has ' + room + ' px under the hunt bar, not under its ' + ANALYZER_FLOOR + ' px floor'); return; }
+  }
   const a = await page.evaluate(() => { const c = document.querySelector('.ha-analyzer .ha-close');
     return { an: window.__r('.ha-analyzer'), hub: window.__r('.hb-bar'), bar: window.__r('.ht-bar'), close: !!c && window.__onScreen(window.__r(c)) && window.__hits(c),
-      on: window.__onScreen(window.__r('.ha-analyzer')), train: !!window.__r('.ha-analyzer .ha-train') }; });
-  if (!a.an || !a.on || !a.close) fails.push('PH-2 [' + tag + '] Details opened no analyzer wholly on screen with a close in reach: ' + JSON.stringify(a));
+      on: window.__onScreen(window.__r('.ha-analyzer')), train: !!window.__r('.ha-analyzer .ha-train'),
+      /* ...and its widget's box, what a stacked widget (the tally) sits under: its floor yields to the room too (shell.js), or it runs off the screen */
+      box: window.__onScreen(window.__r('[data-hs-widget="analyzer"]')) }; });
+  if (!a.an || !a.on || !a.close || !a.box) fails.push('PH-2 [' + tag + '] Details opened no analyzer wholly on screen (its panel and its widget box) with a close in reach: ' + JSON.stringify(a));
   else if (!a.train) fails.push('PH-2 [' + tag + '] CONTROL: the analyzer does not show the training session');
   else if (window_cross(a.an, a.hub)) fails.push('PH-2 [' + tag + '] the analyzer runs over the action bar: ' + JSON.stringify([a.an, a.hub]));
   else if (window_cross(a.an, a.bar)) fails.push('PH-2 [' + tag + '] the analyzer covers the hunt bar: ' + JSON.stringify([a.an, a.bar]));
@@ -1320,6 +1334,34 @@ async function sheetInHunt(page, tag, fails) {
   await page.waitForTimeout(400);
   if (!(await page.evaluate(() => !!window.__r('.hb-plaque')))) fails.push('PH-49 [' + tag + '] the fight panel did not come back as the Shop closed');
 }
+/* PH-51 (lane/drop-notice-phone's Details rule, kept over PH-49's column, 2026-12-11): the open Details as the page draws it. `rows`: the Totals
+   lines whole on screen, inside the list's box, the panel's frame and the screen at once (750x342 showed the head and none, the frame cutting the
+   list's floor; PH-49 counts any line inside the list's box alone). The hunt bar over it keeps its three presses and the session clock. */
+const DETAILS_TOTALS = 3;
+const TOTALS_NOW = () => {
+  const an = document.querySelector('.ha-analyzer'), bar = document.querySelector('.ht-bar');
+  const A = window.__r(an), cs = getComputedStyle(an), S = window.__r(an.querySelector('.ha-scroll'));
+  const top = Math.max(A.top + parseFloat(cs.borderTopWidth), S ? S.top : Infinity, 0), foot = Math.min(A.bottom - parseFloat(cs.borderBottomWidth), S ? S.bottom : -Infinity, innerHeight);
+  const whole = (q) => !!q && q.top >= top - 0.5 && q.bottom <= foot + 0.5;
+  const rows = Array.from(an.querySelectorAll('[data-sec="totals"] .ha-stats > dt')).filter((d) => whole(window.__r(d))).length;
+  const presses = ['details', 'summary', 'leave'].map((k) => { const b = bar.querySelector('[data-hs-act="' + k + '"]'), q = window.__r(b);
+    return { k, top: q && Math.round(q.top), on: window.__onScreen(q) && window.__hits(b) && !window.__cross(q, A) }; });
+  const party = window.__r('.hs-widget.is-party .hp-party') || window.__r('.hs-widget.is-party');
+  /* the session clock wherever the page shows it: the hunt bar's, or the panel's own row */
+  const clocks = [bar.querySelector('.ht-clock'), an.querySelector('[data-clock="session"]')].filter((e) => e && window.__onScreen(window.__r(e))).map((e) => e.textContent.trim());
+  return { an: A, bar: window.__r(bar), head: whole(window.__r(an.querySelector('[data-sec="totals"] .ha-sec-head'))), rows, presses, party, clocks };
+};
+async function detailsTotals(page, tag, fails) {
+  const s = await page.evaluate(TOTALS_NOW);
+  if (!s.head) fails.push('PH-51 [' + tag + '] the Totals head is cut or off the list');
+  if (s.rows < DETAILS_TOTALS) fails.push('PH-51 [' + tag + '] Details shows ' + s.rows + ' whole Totals row(s) inside its frame and the screen, under ' + DETAILS_TOTALS);
+  if (window_cross(s.an, s.bar) || s.an.top < s.bar.bottom - 0.5) fails.push('PH-51 [' + tag + '] Details left the hunt bar\'s foot: ' + JSON.stringify([s.an, s.bar]));
+  const off = s.presses.filter((p) => !p.on).map((p) => p.k), lines = new Set(s.presses.map((p) => p.top));
+  if (off.length) fails.push('PH-51 [' + tag + '] with Details open the hunt bar\'s ' + off.join(', ') + ' cannot be pressed');
+  if (lines.size > 1) fails.push('PH-51 [' + tag + '] with Details open the hunt bar\'s presses stand on ' + lines.size + ' lines');
+  if (window_cross(s.party, s.bar)) fails.push('PH-51 [' + tag + '] the hunt bar lies over the Party panel');
+  if (!s.clocks.some((c) => /\d+:\d\d/.test(c))) fails.push('PH-51 [' + tag + '] with Details open the session clock shows nowhere: ' + JSON.stringify(s.clocks));
+}
 /* Each row's words in the card as a host draws it, by the row's own title. Long cards scroll: `under` is the length each room must hold. */
 /* A wrapped title never leaves one word alone on its last line (1440x900, 2026-11-14: "Your hero fights on its / own"). The open card's
    title is the one launcher.js drew (keepLastWords: its last two words held by a no-break space); then every title of three words or more,
@@ -2117,6 +2159,41 @@ async function keylessScreen(page, tag, touch, fails) {
   await keys('a search of Settings (' + found + ' rows)');
 }
 
+/* ── PH-50 ── "Extra hunting time" says its price (fast-forward QA 2026-12-11, 750x342: the block's price stood in the card's 46 px scroll box,
+   under the offer's sentence). The server's offer and its block quote (src/session/time-sections.js timeOfferOf, item-sections.js huntBlockOf). */
+const OFFER_PRICE = 12345;
+const offerOn = (env) => { env.time_blocks = Object.assign({}, env.time_blocks, { offer: { kind: 'hunt', choices: [1, 2], threshold: 9000 },
+  hunt: { available: true, bought: 0, per_day: 2, block_ms: 7200000, price: OFFER_PRICE } }); };
+async function offerPrice(page, tag, fails) {
+  const price = OFFER_PRICE.toLocaleString('en-US') + ' gp';
+  if (!(await wait(page, (p) => Array.from(document.querySelectorAll('.hs-pointer.is-offer')).some((e) => e.getClientRects().length && e.textContent.includes(p)), price, 6000))) {
+    fails.push('PH-50 [' + tag + '] CONTROL: no "Extra hunting time" card with the server\'s price'); return;
+  }
+  await page.waitForTimeout(300);
+  const o = await page.evaluate((p) => {
+    const card = Array.from(document.querySelectorAll('.hs-pointer.is-offer')).find((e) => e.getClientRects().length && e.textContent.includes(p));
+    /* the innermost element that holds the price: its whole box shows, inside every box that clips it, at the scroll it opens with */
+    const line = Array.from(card.querySelectorAll('*')).filter((e) => e.textContent.includes(p)).pop();
+    const q = window.__r(line);
+    let cut = '';
+    for (let a = line.parentElement; a && a !== document.documentElement && !cut; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const r = a.getBoundingClientRect(), top = r.top + a.clientTop, left = r.left + a.clientLeft;
+      if (q.top < top - 0.5 || q.bottom > top + a.clientHeight + 0.5 || q.left < left - 0.5 || q.right > left + a.clientWidth + 0.5) cut = (a.className || a.tagName) + ' (' + Math.round(a.clientHeight) + ' px tall)';
+    }
+    const answers = Array.from(card.querySelectorAll('[data-hs-act="time-offer"]')).filter((b) => !(window.__onScreen(window.__r(b)) && window.__hits(b))).map((b) => b.textContent);
+    /* and nothing else of the card's lies on it: its words' box or an answer */
+    const over = (r) => r.width && r.height && r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5;
+    const lies = Array.from(card.querySelectorAll('.hs-coach-text, [data-hs-act="time-offer"]')).filter((e) => !e.contains(line) && over(e.getBoundingClientRect())).map((e) => e.className || e.tagName);
+    return { cut, on: window.__onScreen(q), answers, lies };
+  }, price);
+  if (!o.on) fails.push('PH-50 [' + tag + '] the block\'s price line is off the screen');
+  if (o.cut) fails.push('PH-50 [' + tag + '] the block\'s price line is cut by ' + o.cut);
+  if (o.answers.length) fails.push('PH-50 [' + tag + '] the card\'s answers cannot be pressed: ' + o.answers.join(', '));
+  if (o.lies.length) fails.push('PH-50 [' + tag + '] the block\'s price line lies under ' + o.lies.join(', '));
+}
+
 /* ── PH-44 ── The bag in a hunt: a picked piece's why in view beside its off Equip, on the line pinned to the sheet's foot. */
 async function huntBag(page, tag, fails) {
   if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-44 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
@@ -2467,12 +2544,14 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     /* 667x320: the 667 phone with a browser's bar over the page. Since the place's row went into the top bar (v0.2.141, run 44494376765) the
        hunt bar's foot over the town is 103 px, as in a hunt, and 667x375 leaves the analyzer 156 px over the action bar, above its 120 px floor:
        only a shorter screen still needs the floor to yield (hud-room.js, shell.js). Since the critic audit 2026-12-11 the analyzer is an overBar row
-       (hud-widgets.js): it runs to the World's foot and the action bar steps beside it, so 667x320 gives it 194 px and its floor never binds. */
-    for (const vp of run('hunt') ? [{ width: 667, height: 375 }, { width: 922, height: 423 }, { width: 667, height: 320 }] : []) { // PH-2 over the town (a training session)
+       (hud-widgets.js): it runs to the World's foot and the action bar steps beside it, so 667x320 gives it 194 px and its floor never binds.
+       667x230 (a landscape phone with its keyboard up) still gives it 104 px, under its 120 px floor: there the floor yields, and the CONTROL
+       (the room hud-room.js gives, under ANALYZER_FLOOR) proves the size still bites (lane/drop-notice-v039: 667x320 had stopped biting). */
+    for (const vp of run('hunt') ? [{ width: 667, height: 375 }, { width: 922, height: 423 }, { width: 667, height: 320 }, { width: 667, height: 230 }] : []) { // PH-2 over the town (a training session)
       const tag = tagOf(vp) + ' training';
       const o = await open(vp, HUNT, atTheYard);
       if (!o.up) { fails.push('PH-2 [' + tag + '] the training session did not mount'); await o.ctx.close(); continue; }
-      await analyzerOverTown(o.page, tag, fails);
+      await analyzerOverTown(o.page, tag, fails, vp.height === 230);
       await shot(o.page, 'training-analyzer-open-' + tagOf(vp));
       await done(o, tag);
     }
@@ -2742,6 +2821,14 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await placeholdersInTown(o.page, tag, fails);
       await done(o, tag);
     }
+    for (const [vp, where] of run('offer') ? [[{ width: 750, height: 342 }, ALPHA], [{ width: 750, height: 342 }, HUNT], [{ width: 667, height: 375 }, ALPHA], [{ width: 844, height: 390 }, HUNT]] : []) { // PH-50
+      const tag = tagOf(vp) + (where === HUNT ? ' hunt' : ' town');
+      const o = await open(vp, where, (env) => { offerOn(env); if (where === ALPHA) townOnly(env); });
+      if (!o.up) { fails.push('PH-50 [' + tag + '] the page did not mount'); await o.ctx.close(); continue; }
+      await offerPrice(o.page, tag, fails);
+      await shot(o.page, 'offer-' + tag.replace(' ', '-'));
+      await done(o, tag);
+    }
     for (const vp of run('huntbag') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-44
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, (env) => { env.inventory = Object.assign({}, ALPHA.inventory); for (const id of MATERIALS) env.inventory[id] = 3; });   // a long bag: the picked line pins
@@ -2900,15 +2987,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (o.up) { await groundBackHunting(o.page, tag, fails); await done(o, tag); } else fails.push('PH-25 [' + tag + '] the hunt did not mount');
     }
     /* 750x342 (newcomer audit 2026-12-05, a phone with its browser bar): the list's grid row was 0 px and snapRows held it there, so Details showed
-       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen */
+       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen. PH-49 and PH-51 (2026-12-11:
+       still the Totals head over one row or none): open, it runs to the World's foot beside the action bar, under the hunt bar */
     const SHORT_PHONE = { width: 750, height: 342 };
     const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
     for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, (env) => { aloneInHunt(env); foldsOpen(env); }, { crew: 1 });
-      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await detailsTotals(o.page, tag + ' alone', fails); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
       const two = await open(vp, HUNT, foldsOpen);
-      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await sheetInHunt(two.page, tag, fails); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await detailsTotals(two.page, tag + ' party', fails); await shot(two.page, 'details-party-' + tag); await sheetInHunt(two.page, tag, fails); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
@@ -3036,7 +3124,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'], 'PH-50': ['offer'], 'PH-51': ['details'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -3276,6 +3364,12 @@ const MUTANTS = [
   ['PH-49 the bar stays whole under open Details', 'src/styles/hunt.css', '  #panel-world:has(.hs-widget.is-analyzer:not(.is-folded)) :is(.hb-hub, .hb-plaque) { display: none; }\n', ''],
   ['PH-49 a sheet in a hunt ends over the bar', 'src/shell/shell.js', 'const bars = phoneMq.matches ? [] : shown', 'const bars = phoneMq.matches && !hunting ? [] : shown'],
   ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { min-height: var(--tap);', '.hw-tab {'],
+  ['PH-50 the price rides in the words\' scroll box', 'src/shell/time-offer-card.js', "+ '<span class=\"hs-coach-text\">' + esc(t(works ? 'coach.offer_works' : 'coach.offer'))", "+ '<span class=\"hs-coach-text\">' + esc(t(works ? 'coach.offer_works' : 'coach.offer')) + (block ? '<small class=\"hs-coach-sub\">' + esc(block) + '</small>' : '')"],
+  ['PH-50 the words stand their own height over the price', 'src/styles/shell.css', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; align-self: stretch; }', ':has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; }'],
+  ['PH-50 the price shares the words\' row', 'src/styles/shell.css', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 2 / 1 / 3 / -1;', '  .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 3 / 1 / 4 / -1;'],
+  /* PH-51, the lane's Details rule over the set's column: the bar over open Details keeps its clock and its three presses */
+  ['PH-51 the hunt bar gives its clock up while Details shows', 'src/styles/hunt.css', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock) { display: none; }', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock), .app:has(.hs-widget.is-analyzer:not(.is-folded)) .ht-bar > .ht-clock { display: none; }'],
+  ['PH-51 open Details rises over the hunt bar\'s foot', 'src/shell/widget-stack.js', '      const top = stackBelow(at, above, DOCK_EDGE);', '      const top = stackBelow(at, above, DOCK_EDGE) - 24;'],
 ];
 
 async function main() {

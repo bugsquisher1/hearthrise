@@ -144,8 +144,8 @@ const MUTANTS = [
   ['a press on an off Buy says nothing (BR3)', 'src/shell/windows/shop.js', '    if (why) { sc.msgAt = null; sayOff(sc, repaint, why); }', '    if (false) { sc.msgAt = null; sayOff(sc, repaint, why); }'],
   ['the Shop hears no press on a disabled button', 'src/shell/windows/shop.js', "renderShop.events = Object.freeze(['mouseover', 'mouseout', 'pointerdown']);", "renderShop.events = Object.freeze(['mouseover', 'mouseout']);"],
   ['the off press keeps the success line', 'src/shell/intent-words.js', '  if (sc.pending || !words) return false;\n  sc.msg = words;\n', '  if (sc.pending || !words) return false;\n'],
-  ['a press on a Buy that is on writes the line', 'src/shell/windows/shop.js', "const why = action === 'buy' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;",
-    "const why = action === 'buy' && !sc.pending ? el.getAttribute('data-off-why') || 'off' : null;"],
+  ['a press on a Buy that is on writes the line', 'src/shell/windows/shop.js', "const why = (action === 'buy' || action === 'sell-piece') && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;",
+    "const why = (action === 'buy' || action === 'sell-piece') && !sc.pending ? el.getAttribute('data-off-why') || 'off' : null;"],
   /* SH-5 */
   ['another row\'s Buy while one is out is dropped', 'src/shell/windows/shop.js', "el.getAttribute('data-offer') !== sc.buying) sc.nextBuy = el.getAttribute('data-offer');", "el.getAttribute('data-offer') !== sc.buying) sc.nextBuy = null;"],
   ['a held Buy is never sent', 'src/shell/windows/shop.js', '      if (next) buyOffer(cs, sc, repaint, next);', '      void next;'],

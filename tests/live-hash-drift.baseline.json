@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-11",
+  "generated": "2026-12-12",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 2794,
+  "replay_ms": 5866,
   "counts": {
     "tracked_names": 1309,
     "entries": 1106
@@ -25254,13 +25254,15 @@
       "sig": "hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot integer, p_session uuid, p_instance uuid, p_traits jsonb, p_meta jsonb, p_from timestamp with time zone, p_to timestamp with time zone)",
       "name": "hr_trait_pieces_land",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1071-trait-pieces.sql",
         "1157-signature-drops.sql",
-        "1173-signature-day-fuse.sql"
+        "1173-signature-day-fuse.sql",
+        "1207-piece-drop-notice.sql"
       ],
       "live": {
         "md5": "c19d557b98a0fce4dc56c8904fce1496",
@@ -25269,11 +25271,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c19d557b98a0fce4dc56c8904fce1496",
-        "norm_len": 18960,
+        "md5": "e5fe9976de693d15a12763292dcf1780",
+        "norm_len": 20306,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1071-trait-pieces.sql, 1157-signature-drops.sql, 1173-signature-day-fuse.sql, 1207-piece-drop-notice.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1207-piece-drop-notice.sql."
     },
     {
       "sig": "hr_trait_pieces_view(p_user uuid, p_slot integer)",
@@ -26299,9 +26302,11 @@
       "sig": "hr_world_notice_rare()",
       "name": "hr_world_notice_rare",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1207-piece-drop-notice.sql",
         "2026-11-24-rare-broadcast.sql"
       ],
       "live": {
@@ -26311,11 +26316,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0248081b37c3bcab11a4a5d73d649e10",
-        "norm_len": 2449,
+        "md5": "6936207c55c53896e6464ac8d21bb361",
+        "norm_len": 3978,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1207-piece-drop-notice.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1207-piece-drop-notice.sql."
     },
     {
       "sig": "hr_world_notices_immutable()",

@@ -14,17 +14,29 @@
 // 2026-11-24-rare-broadcast.sql): it reads as one sentence, the hero's name
 // first ("Mira found Crown Shard in The Millrace Sewer."), and only there does
 // a `[[hunt:<id>]]` marker become the hunt's name; in a player's line it is
-// left as typed.
+// left as typed. A DROPPED PIECE's notice (1207-piece-drop-notice.sql: "found a
+// Rare: [[rare:<base>]] ([[trait:<id>:<rank>]])." or "found a Signature:
+// [[signature:<id>]].") names it by markers the server read from the piece's own
+// row: the piece is a link part carrying `piece` { rarity, base, traits,
+// signature } (its name and frame are the catalogue's), each Trait its name and
+// rank. Those markers too are a notice's only.
 // Anything malformed is null: a line the client cannot read is not shown.
 // ════════════════════════════════════════════════════════════════════════
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { CHAT_LIMITS } from '../data/chat-channels.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { TRAITS } from '../data/gear-steps.js';
+import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
-const LINK = /\[\[(item|hunt):([a-z0-9_]{1,64})\]\]/g;
+const LINK = /\[\[(item|hunt|rare|very_rare|signature|trait):([a-z0-9_]{1,64})(?::([1-9]))?\]\]/g;
+/* the markers only a server notice carries (2026-11-24-rare-broadcast.sql, 1207-piece-drop-notice.sql); in a player's line each stays as typed */
+const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);
+const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
+const spelled = (id) => id.replace(/_/g, ' ');
+const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const TITLE = /^[A-Za-z][A-Za-z' -]{0,39}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
@@ -38,16 +50,37 @@ export function clockOf(ms, tz) {
   return tz === 'utc' ? pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) : pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
 
-/** A body as parts: [{ text }] and [{ item }] in order. `notice`: a server notice, whose hunt markers name the hunt. */
+/* A dropped piece's link part, or its words where this build's catalogue does not know it (a newer server than this client). */
+function pieceLink(kind, id) {
+  if (kind === 'signature') {
+    const base = own(SIGNATURES, id) && own(SIGNATURE_DROPS, id) ? SIGNATURE_DROPS[id].base : null;
+    return base && ITEMS[base] ? { item: base, piece: { rarity: 'signature', base, traits: [], signature: id } }
+      : { text: own(SIGNATURES, id) ? SIGNATURES[id].name : spelled(id) };
+  }
+  return ITEMS[id] ? { item: id, piece: { rarity: kind, base: id, traits: [], signature: null } } : { text: spelled(id) };
+}
+
+/** A body as parts: [{ text }] and [{ item, piece? }] in order. `notice`: a server notice, whose hunt and piece markers are read. */
 export function partsOf(body, notice) {
   const out = [];
-  let last = 0;
+  let last = 0, piece = null;
   for (const m of String(body).matchAll(LINK)) {
-    if (m[1] === 'hunt' && !notice) continue;
+    const [whole, kind, id, rank] = m;
+    if (NOTICE_ONLY.has(kind) ? !notice : rank !== undefined) continue;
     if (m.index > last) out.push({ text: body.slice(last, m.index) });
-    if (m[1] === 'hunt') out.push({ text: (HUNT_INDEX[m[2]] && HUNT_INDEX[m[2]].name) || 'a hunt' });
-    else out.push(ITEMS[m[2]] ? { item: m[2] } : { text: m[2].replace(/_/g, ' ') });
-    last = m.index + m[0].length;
+    last = m.index + whole.length;
+    if (kind === 'hunt') out.push({ text: (HUNT_INDEX[id] && HUNT_INDEX[id].name) || 'a hunt' });
+    else if (kind === 'trait') {
+      /* a Trait the piece before it carries: its name and rank as words, and onto that piece (its card lists it) */
+      const known = own(TRAITS, id);
+      out.push({ text: (known ? TRAITS[id].name : spelled(id)) + (rank ? ' ' + ROMAN[Number(rank)] : '') });
+      if (piece && known && rank) piece.piece.traits.push({ id, rank: Number(rank) });
+    } else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });
+    else {
+      const part = pieceLink(kind, id);
+      piece = part.piece ? part : null;
+      out.push(part);
+    }
   }
   if (last < body.length) out.push({ text: body.slice(last) });
   return out;

@@ -231,7 +231,8 @@ async function standingArm(db, M) {
     if (r.pre.level !== 5 || r.pre.build.spent !== 4) bad.push(`${tag} CONTROL: before the hunt the leader is Level ${r.pre.level} with ${r.pre.build.spent} spent (the rule spent Level 5's points?)`);
     if (!(r.level >= 6)) bad.push(`${tag} CONTROL: ${SPAN / 60000} minutes on the Sewer left the leader at Level ${r.level}`);
     else if (r.build.spent !== r.want) bad.push(`${tag} the leader reached Level ${r.level} with ${r.build.spent} of ${r.want} points spent`);
-    else if (!r.log.some((x) => Number(x.meta.from_level) === 5 && x.level === r.level)) bad.push(`${tag} the settle's spend is not journalled from Level 5: ${JSON.stringify(r.log)}`);
+    /* the settle that left Level 5 (the span may carry the leader on past it, each later Level its own row: lane/party-pay) */
+    else if (!r.log.some((x) => Number(x.meta.from_level) === 5 && x.level >= 6 && x.level <= r.level)) bad.push(`${tag} the settle's spend is not journalled from Level 5: ${JSON.stringify(r.log)}`);
   }
   if (got.closed && got.viewed && got.closed.level === got.viewed.level && !sameJson(got.closed.build.nodes, got.viewed.build.nodes)) {
     bad.push(`RCO-STANDING the two doors disagree at Level ${got.closed.level}: ${JSON.stringify(got.closed.build.nodes)} vs ${JSON.stringify(got.viewed.build.nodes)}`);
@@ -321,8 +322,10 @@ async function planArm(db, M) {
     if (sameJson(want.nodes, spendSuggested(r.own, r.disc, 'party', r.level))) bad.push(`${tag} CONTROL: the plan and the road leave one build at Level ${r.level}, so this arm proves nothing`);
     if (!sameJson(r.build.nodes, want.nodes)) bad.push(`${tag} the Level ${r.level} settle left ${JSON.stringify(r.build.nodes)}; the plan's order makes ${JSON.stringify(want.nodes)}`);
     if (r.planHunt !== SEWER) bad.push(`${tag} the section names plan_hunt ${JSON.stringify(r.planHunt)}, not the Sewer`);
-    if (!r.log.some((x) => x.meta.plan_hunt === SEWER && Number(x.meta.plan_n) === want.plan && x.n === pointsAt(r.level) - 4)) {
-      bad.push(`${tag} the settle's spend is not journalled as the plan's (${want.plan} of its stones): ${JSON.stringify(r.log)}`);
+    /* the row the settle that left Level 5 wrote, read at the Level it landed (the span may carry the leader on past it: lane/party-pay) */
+    const paid = (x) => twinPlan(r.own, r.draft, x.level, r.disc).plan;
+    if (!r.log.some((x) => x.meta.plan_hunt === SEWER && x.level >= 6 && x.level <= r.level && Number(x.meta.plan_n) === paid(x) && x.n === pointsAt(x.level) - 4)) {
+      bad.push(`${tag} the settle's spend is not journalled as the plan's: ${JSON.stringify(r.log)}`);
     }
   }
   if (got.closed && got.viewed && got.closed.level === got.viewed.level && !sameJson(got.closed.build.nodes, got.viewed.build.nodes)) {
@@ -412,6 +415,9 @@ const MUTANTS = [
     fn: 'public.hr_create_character__as(integer,text)', find: "   where l.kit = 'practice' and l.set_id = v_set and l.worn and l.loads is not null;", replace: '   where false;' },
   { name: 'the standing rule never spends', arm: 'standing', want: /^RCO-STANDING .*points spent/,
     fn: 'public.hr_talent_standing()', find: '  if v_to <= v_from then return null; end if;', replace: '  return null;' },
+  /* the journal reads the settle that left Level 5, however far the span carries the leader (lane/party-pay) */
+  { name: 'the standing rule journals the Level it reached, not the one it left', arm: 'standing', want: /^RCO-STANDING .*not journalled from Level 5/,
+    fn: 'public.hr_talent_standing()', find: "'standing', true, 'from_level', v_from)", replace: "'standing', true, 'from_level', v_to)" },
   { name: 'recruits arrive unspent (the rule skips a Level written whole)', arm: 'spent', want: /^RCO-SPENT hero [123]/,
     fn: 'public.hr_talent_standing()', find: '  if v_to <= v_from then return null; end if;', replace: '  if v_to <= v_from or v_to - v_from > 1 then return null; end if;' },
   { name: 'the rule walks the solo road', arm: 'spent', want: /^RCO-SPENT hero/,
@@ -423,6 +429,8 @@ const MUTANTS = [
   /* 1073-talents-plan-server.sql */
   { name: 'the standing rule skips the saved plan (the road only)', arm: 'plan', want: /^RCO-PLAN the (browser closed|hunt viewed): the Level \d+ settle left/,
     fn: 'public.hr_talent_standing()', find: '    select p.n_spent, p.hunt into v_pn, v_ph from public.hr_talent_plan_walk(new.user_id, new.slot, false) p;', replace: '    v_pn := 0;' },
+  { name: 'the standing rule journals one point more than it paid', arm: 'plan', want: /^RCO-PLAN the (browser closed|hunt viewed): the settle's spend is not journalled as the plan's/,
+    fn: 'public.hr_talent_standing()', find: "'suggested', v_pn + w.n_spent, w.lv,", replace: "'suggested', v_pn + w.n_spent + 1, w.lv," },
   { name: 'the standing rule takes the plan\'s vow', arm: 'press', want: /^RCO-PRESS the standing rule at Level 31/,
     fn: 'public.hr_talent_standing()', find: 'public.hr_talent_plan_walk(new.user_id, new.slot, false) p;', replace: 'public.hr_talent_plan_walk(new.user_id, new.slot, true) p;' },
   { name: 'the plan pays a choice with no pick (was the client\'s, roads-window)', arm: 'press', want: /^RCO-PRESS one press answered/,

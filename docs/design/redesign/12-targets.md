@@ -1906,7 +1906,7 @@ The starter four in its own tier on the neighbours: the Glade 0.81, 0.82, 0.79 a
 
 **How it plays:** two of your heroes hunting together each level faster than either would alone on the ground built for them, and a four faster still. On Bold the party pushes deeper and earns more while you watch; its tank no longer dies in the middle of a pull every two hours.
 
-**The claim read** (the Early Access fit bar's top fail): the coverage bot read a party's head at 54k Level XP an hour on the Glade against 89k alone, and the same on the Thicket and Wickstead; and Bold paid a party less than Steady. The bot's lone heroes were Levels 16 to 42 (29: a Level mix), so this read holds the Level: the same Level, kit and ground, from Depth 1.
+**The claim read** (the Early Access fit bar's top fail): the coverage bot read a party's head at 54k Level XP an hour on the Glade against 89k alone, and the same on the Thicket and Wickstead; and Bold paid a party less than Steady. The bot's lone heroes were Levels 16 to 42 (29: a Level mix), so this read holds the Level: the same Level, kit and ground, from Depth 1. Section 30 (b) reads most of the bot's gap as the four's gear step at Level 25; held equal, the gap that is left is the split's: the four's head 1.10 of a hero alone (C-6 asks 1.2), the pair's 0.91.
 
 **MEASURED on the real engine** (set/v0.3.9 82969ec, `held-four.mjs`, the given bar (start kit's bar, no talents), MID kit, Level held, 4 seeds x 2 h from Depth 1). Level XP a head an hour over the mean of the seven ways alone, before -> after:
 

@@ -542,6 +542,9 @@ export async function loadCellRunner(root) {
         if (cell.temperSteps) opts.temperSteps = cell.temperSteps;
         /* cell.holdLevel: the heroes stay at their starting Level and skills (play-ground.mjs opts.holdLevel; a Danger band's companies) */
         if (cell.holdLevel === true) opts.holdLevel = true;
+        /* cell.personalLoot: each hero that took part in a kill rolls its own drops, of its own way (play-ground.mjs opts.personalLoot, the instance's
+           frozen rule; src/core/hunt-rewards.js payPersonal, src/core/prize-fit.js lootFitOf): the hour a player is paid (12-targets 33, lane/pay-bands-v039) */
+        if (cell.personalLoot === true) opts.personalLoot = true;
         /* cell.talentsBySeat [{ force, footing, grit, reserve } | null]: each seat's Talents (tools/balance-program/talents.mjs), on m.perks.talents */
         if (Array.isArray(cell.talentsBySeat)) opts.talents = (role, i) => cell.talentsBySeat[i] || null;
         /* cell.roadsBySeat [{ nodeId: value } | null]: each seat's Roads build (src/core/talents.js; tools/balance-program/redesign/roads/

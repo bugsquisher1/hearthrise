@@ -63,6 +63,8 @@ export const HUD_TEXT = Object.freeze({
   stam_now: '{left} of {cap}',
   stam_now_over: '{left} · Day: {cap} + bought',
   stam_premium: 'Premium: +{hours} h stamina cap',
+  stam_premium_on: 'Premium: {day} h hunting day',
+  stam_premium_left: 'Premium: {day} h hunting day · {left}',
   stam_unpriced: 'No block price yet',
   stam_quote: 'One block: +{hours} for {price}',
   stam_day: 'Blocks today: {n} of {max} · Price rises per block',

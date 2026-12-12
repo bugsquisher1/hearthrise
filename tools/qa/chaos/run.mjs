@@ -63,7 +63,7 @@ function personaOf(rng) {
 
 // ── THE JOURNAL ──────────────────────────────────────────────────────────
 function newJournal() {
-  return { calls: 0, byKind: {}, findings: new Map(), hostileOk: new Map(), refusals: new Map(), invariants: new Map(), days: [], progressDrops: [], browser: { pages: 0, actions: 0, errors: new Map(), deadEnds: 0 }, notes: [] };
+  return { calls: 0, byKind: {}, findings: new Map(), hostileOk: new Map(), stuck: [], refusals: new Map(), invariants: new Map(), days: [], progressDrops: [], browser: { pages: 0, actions: 0, errors: new Map(), deadEnds: 0 }, notes: [] };
 }
 function noteFinding(j, sig, f) {
   const had = j.findings.get(sig);
@@ -242,12 +242,14 @@ export async function run(o) {
     if (a.persona === 'grinder' && rng() < 0.3 && quoteOf(a.envs[0], 'hunt')) await a.acct.rpc('hr_time_buy', { p_kind: 'hunt', p_slot: 0, p_price: quoteOf(a.envs[0], 'hunt'), p_idem: idem(a) });
     for (const s of SLOTS) await a.acct.rpc('hr_social_poll', { p_slot: s, p_slots: SLOTS });
     const hunt = pickGround(a, a.persona === 'casual' && rng() < 0.15);
-    const r = await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: hunt, p_idem: idem(a) });
+    let r = await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: hunt, p_idem: idem(a) });
     if (!r.ok && r.body && r.body.error === 'not_ready') {
       /* the honest second try a player makes: the ground the game recommends */
       const again = pickGround(a);
-      if (again !== hunt) await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: again, p_idem: idem(a) });
+      if (again !== hunt) r = await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: again, p_idem: idem(a) });
     }
+    if (r.ok) a.huntedDay = Math.floor(clock / 1440);
+    else a.lastNo = { at: clockLabel(), hunt, error: r.body && r.body.error, seats: r.body && r.body.seats ? trim(r.body.seats, 300) : undefined };
   }
   /* the price the Services window shows (src/session/item-sections.js huntBlockOf: the `time_blocks` section) */
   const quoteOf = (env, kind) => { const q = env && env.time_blocks && env.time_blocks[kind]; return q && q.available && Number.isSafeInteger(q.price) ? q.price : 0; };
@@ -432,6 +434,7 @@ export async function run(o) {
   async function snapshot() {
   return { seed, shard: o.shardTag || '1', accounts: count, heroes: (await world.db.query('select count(*)::int as n from public.player_state')).rows[0].n,
     personas: actors.reduce((m, a) => ((m[a.persona] = (m[a.persona] || 0) + 1), m), {}), gameDays: +(clock / 1440).toFixed(2), wallMin: +((performance.now() - t0) / 60000).toFixed(1), stopWhy,
+    stuck: j.stuck.slice(0, 40), stuckCount: j.stuck.length,
     calls: j.calls, byKind: j.byKind, hostileOk: [...j.hostileOk.values()].sort((x, y) => y.count - x.count), findings: [...j.findings.values()].sort((x, y) => y.count - x.count), invariants: [...j.invariants.values()],
     refusals: [...j.refusals.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60), progressDrops: j.progressDrops.slice(0, 50), progressDropCount: j.progressDrops.length,
     days: j.days, browser: { ...j.browser, errors: [...j.browser.errors.values()] }, notes: j.notes.slice(0, 50),
@@ -450,6 +453,12 @@ export async function run(o) {
     const now = await progressOf(world.db), deaths = await deathsSince(world.db, dayStartIso);
     for (const [k, xp] of now) { const was = progress.get(k); if (was !== undefined && xp < was) j.progressDrops.push({ day: d, hero: k, from: was, to: xp, deaths: deaths.get(k) || 0 }); }
     progress = now; dayStartIso = new Date().toISOString();
+    /* A FOUR THAT COULD NOT GO OUT: an active account with its four that started no hunt all day (and was not hunting) */
+    for (const a of actors) {
+      if (a.gone || a.persona === 'crafter' || SLOTS.some((x) => !a.views[x])) continue;
+      const hunting = SLOTS.some((x) => a.views[x] && a.views[x].hunting);
+      if (!hunting && a.huntedDay !== d - 1 && a.lastNo) j.stuck.push({ day: d, account: a.acct.name, persona: a.persona, levels: SLOTS.map((x) => a.views[x].level), last: a.lastNo });
+    }
     const eco = await economy(world.db);
     const levels = (await world.db.query('select level_xp from public.player_state')).rows.length;
     j.days.push({ day: d, wallMin: +((performance.now() - t0) / 60000).toFixed(1), active: actors.filter((a) => !a.gone).length, calls: j.calls, eco, levels, findings: j.findings.size,
@@ -516,6 +525,8 @@ export function reportText(runs) {
   const drops = runs.flatMap((r) => r.progressDrops);
   L.push('', `## Level XP that went down: ${sum((r) => r.progressDropCount)} hero-days (${drops.filter((d) => !d.deaths).length} of the first ${drops.length} with no death that day)`, '');
   for (const d of drops.filter((x) => !x.deaths).slice(0, 8)) L.push('- ' + JSON.stringify(d));
+  L.push('', `## Fours that could not go out for a whole game day: ${sum((r) => r.stuckCount || 0)}`, '');
+  for (const x of runs.flatMap((r) => r.stuck || []).slice(0, 12)) L.push('- ' + JSON.stringify(x).slice(0, 400));
   L.push('', '## Most common refusals of ordinary (non-fuzz) steps', '');
   const R = new Map(); for (const r of runs) for (const [k, v] of r.refusals) R.set(k, (R.get(k) || 0) + v);
   for (const [k, v] of [...R.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)) L.push(`- ${k}: ${v}`);

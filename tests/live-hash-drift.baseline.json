@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-12",
-  "replay_ms": 5349,
+  "replay_ms": 2699,
   "counts": {
     "tracked_names": 1310,
     "entries": 1107
@@ -8641,10 +8641,12 @@
       "sig": "hr_hall_missing(p_user uuid)",
       "name": "hr_hall_missing",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1099-hall-work-buy.sql"
+        "1099-hall-work-buy.sql",
+        "1228-works-open-with-the-house.sql"
       ],
       "live": {
         "md5": "b1952310ea890588ef8cecc0dcdd2b32",
@@ -8653,11 +8655,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b1952310ea890588ef8cecc0dcdd2b32",
-        "norm_len": 963,
+        "md5": "c78e50ab923f2e2febf40d56c57b5aa6",
+        "norm_len": 542,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.10 release by 1099-hall-work-buy.sql, 1228-works-open-with-the-house.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1228-works-open-with-the-house.sql."
     },
     {
       "sig": "hr_hall_work_buy(p_slot integer, p_work integer, p_price bigint, p_idem uuid)",

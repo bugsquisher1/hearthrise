@@ -6,7 +6,8 @@
 //   SND-2  hunt events: a blow by the viewed hero hits (heavy: crit), one on him hits, someone else's is silent, a status
 //          tick is silent; a monster falls (kill), a boss falls (boss), the viewed hero falls (death), another hero's fall
 //          is silent; the viewed hero's Level plays levelup, a skill level and another hero's Level do not; a rare drop plays
-//   SND-3  a hunt event sounds only while its scene is on screen and it is not a catch-up replay (a reload never bursts)
+//   SND-3  a hunt event sounds only while its scene is on screen and it is not a catch-up replay (a reload never bursts);
+//          the scene's cue is a page event (heavy read on the target) and its row is picked from that event's detail
 //   SND-4  asks: an accepted buy/sell/work plays its row, a refusal a press started plays refuse, a background refusal,
 //          a closed session and a bad local ask are silent
 //   SND-5  the level is the player's two switches, the newest pick any open hero holds; defaults on at 60%
@@ -14,7 +15,9 @@
 //          page, a row inside its gap and a full set of voices are silent; volume follows the slider
 //   SND-4b the watch on a page: an ask the press itself began and the server refused buzzes; a refused ask the game chains on
 //          after the press (a later task) is silent; an accepted buy plays buy
-//   SND-7  the wiring: the hunt scene hands every new event to huntCue, boot mounts the watch, Settings lists Sound
+//   SND-7  the wiring: the hunt scene hands every new event to huntCue, boot mounts the watch, Settings lists Sound;
+//          the watch, the rules and the player are never a static import of the boot path (SITE-10): the door asks for
+//          the watch by URL, the site build bundles it as a runtime entry, the cue reaches it as an event
 //
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
 // ci-run: node tests/sound.mjs
@@ -22,8 +25,13 @@
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUNDS, SOUND_DIR, SOUND_ON, SOUND_VOLUME } from '../src/data/sounds.js';
-import { huntSoundOf, cueDue, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/sound-cues.js';
+import { SOUNDS, SOUND_DIR, SOUND_ON } from '../src/data/sounds.js';
+import { SOUND_VOLUME } from '../src/data/sound-switches.js';
+import { huntSoundOf, cueDue, cueSoundOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
+import { huntCue } from '../src/hunt-view/sound-cues.js';
+import { weightOf } from '../src/hunt-view/combat-juice.js';
+import { SOUND_CUE } from '../src/data/sound-switches.js';
+import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
 import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
 import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
 import { SETTINGS } from '../src/data/settings.js';
@@ -65,7 +73,8 @@ const cases = [
   [{ type: 'rare_drop', item: 'x' }, 'rare'],
   [{ type: 'miss', u: 1, t: 10 }, null],
 ];
-for (const [ev, want] of cases) ok(huntSoundOf(ev, r) === want, `SND-2 ${JSON.stringify(ev)} -> ${huntSoundOf(ev, r)}, want ${want}`);
+const rOf = (ev) => Object.assign({}, r, { heavy: weightOf(ev.amount, r.hpMaxOf(ev.t)) });
+for (const [ev, want] of cases) ok(huntSoundOf(ev, rOf(ev)) === want, `SND-2 ${JSON.stringify(ev)} -> ${huntSoundOf(ev, rOf(ev))}, want ${want}`);
 ok(huntSoundOf({ type: 'dmg', u: 1, t: 10, amount: 5 }, Object.assign({}, r, { viewed: null })) === null, 'SND-2 no viewed hero: silent');
 
 /* SND-3 */
@@ -74,6 +83,19 @@ ok(cueDue(1500, 1000, 990), 'SND-3 an event ahead (it lands later): due');
 ok(!cueDue(1000, 1000, 1000 - ON_SCREEN_MS - 1), 'SND-3 a scene not drawn for a while (switched away): silent');
 ok(!cueDue(1000, 1000, null), 'SND-3 a scene never drawn: silent');
 ok(!cueDue(1000 - LATE_MS - 1, 1000, 990), 'SND-3 a catch-up replay of an old blow: silent');
+{
+  const raised = [];
+  class CE { constructor(type, o) { this.type = type; this.detail = o.detail; } }
+  const pg = { CustomEvent: CE, dispatchEvent: (e) => raised.push(e) };
+  const at = { start: 1000, now: 1000, drawnAt: 990, read: { viewed: 1, units }, isHero: r.isHero, isBoss: r.isBoss };
+  const d = huntCue({ type: 'dmg', u: 1, t: 10, amount: 60 }, at, pg);
+  ok(raised.length === 1 && raised[0].type === SOUND_CUE && raised[0].detail === d, 'SND-3 the scene raises one SOUND_CUE event per new event');
+  ok(d.heavy === true && cueSoundOf(d) === 'crit', 'SND-3 a heavy blow by the viewed hero (read on the target) cues crit: ' + cueSoundOf(d));
+  ok(cueSoundOf(huntCue({ type: 'dmg', u: 1, t: 10, amount: 5 }, at, pg)) === 'hit', 'SND-3 a light blow cues hit');
+  ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, Object.assign({}, at, { drawnAt: 1000 - ON_SCREEN_MS - 1 }), pg)) === null, 'SND-3 a cue from a scene off screen is silent');
+  ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, Object.assign({}, at, { start: 1000 - LATE_MS - 1 }), pg)) === null, 'SND-3 a catch-up cue is silent');
+  ok(cueSoundOf(huntCue({ type: 'kill', u: 1, t: 11 }, at, {})) === 'boss', 'SND-3 a page with no events: no throw');
+}
 
 /* SND-4 */
 ok(askSoundOf({ verb: 'shop_buy', result: { ok: true } }, true) === 'buy', 'SND-4 a buy');
@@ -109,7 +131,7 @@ function fakePage() {
     removeEventListener: (k, fn) => { listeners[k] = (listeners[k] || []).filter((f) => f !== fn); },
     fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }),
   };
-  return { win, made, fire: (k) => (listeners[k] || []).slice().forEach((fn) => fn({})), started: () => Ctx.prototype.started };
+  return { win, made, fire: (k, e = {}) => (listeners[k] || []).slice().forEach((fn) => fn(e)), started: () => Ctx.prototype.started };
 }
 const page = fakePage();
 let level = { on: true, volume: 60 };
@@ -171,7 +193,13 @@ ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === fal
   send('begin', { id: 3, verb: 'shop_buy' });
   send('end', { id: 3, verb: 'shop_buy', result: { ok: true } });
   ok(started() === n + 1, 'SND-4b an accepted buy plays buy');
+  const cueAt = { start: 1000, now: 1000, drawnAt: 990, read: { viewed: 1, units }, isHero: r.isHero, isBoss: r.isBoss };
+  page2.fire(SOUND_CUE, { detail: { ev: { type: 'level', u: 1, skill: 'level' }, at: cueAt, heavy: false } });
+  ok(started() === n + 2, 'SND-4b a hunt cue the scene raised plays through the watch (levelup)');
   w.destroy();
+  await new Promise((r) => setTimeout(r, 450));
+  page2.fire(SOUND_CUE, { detail: { ev: { type: 'rare_drop' }, at: cueAt, heavy: false } });
+  ok(started() === n + 2, 'SND-4b after destroy the watch hears no cue');
 }
 
 /* SND-7 */
@@ -179,7 +207,16 @@ const scene = readFileSync(join(ROOT, 'src/hunt-view/scene.js'), 'utf8');
 const onEvent = scene.slice(scene.indexOf('function onEvent('), scene.indexOf('switch (ev.type)', scene.indexOf('function onEvent(')));
 ok(/^ {4}huntCue\(ev, \{ start, now, drawnAt, read, isHero, isBoss \}\);/m.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
 ok(onEvent.indexOf('keys.has(ev.key)') < onEvent.indexOf('huntCue('), 'SND-7 huntCue runs after the once-per-key check');
-ok(/mountSoundWatch\(win, account\)/.test(readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8')), 'SND-7 boot mounts the sound watch');
+const bootSrc = readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8'), halfSrc = readFileSync(join(ROOT, 'src/app/game-half.js'), 'utf8');
+ok(/G\.mountSoundWatch\(win, account\)/.test(bootSrc), 'SND-7 boot mounts the sound watch (through the game half)');
+const importsOf = (src) => Array.from(src.matchAll(/^(?:import|export)[^;]*?from\s*'([^']+)'/gm), (m) => m[1]);
+ok(!importsOf(bootSrc).concat(importsOf(halfSrc)).some((f) => /sound-watch|render\/sound\.js|data\/sounds\.js/.test(f)), 'SND-7 neither boot nor the game half imports the watch, the player or the rows (SITE-10)');
+ok(importsOf(halfSrc).includes('../shell/sound-door.js'), 'SND-7 the game half hands boot the door');
+const doorSrc = readFileSync(join(ROOT, 'src/shell/sound-door.js'), 'utf8');
+ok(/new URL\('\.\/sound-watch\.js', import\.meta\.url\)/.test(doorSrc) && !importsOf(doorSrc).some((f) => /sound-watch/.test(f)), 'SND-7 the door asks for the watch by URL, never by an import');
+ok('src/shell/sound-watch.js' in RUNTIME_MODULES, 'SND-7 the site build bundles the watch as a runtime entry');
+const cueSrc = readFileSync(join(ROOT, 'src/hunt-view/sound-cues.js'), 'utf8');
+ok(!importsOf(cueSrc).some((f) => /render\/sound|sound-watch|hunt-sounds|data\/sounds\.js/.test(f)), 'SND-7 the scene\'s cue imports nothing that loads behind the door');
 ok(SETTINGS.some((s) => s.id === 'sound.on' && s.category === 'sound') && SETTINGS.some((s) => s.id === 'sound.volume' && s.type === 'slider'), 'SND-7 Settings lists Sound effects and Sound volume');
 ok(statSync(join(ROOT, 'tools/audio/make-sfx.mjs')).size > 0, 'SND-7 the recipe ships beside the files');
 

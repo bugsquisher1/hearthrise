@@ -49,7 +49,8 @@ import { REPLAY } from './privacy.js';
 import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
-import { SOUND_ON, SOUND_VOLUME } from './sounds.js';
+import { SOUND_ON } from './sounds.js';
+import { SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
 import { SHOW_EVERY_WINDOW } from './the-path.js';
 
@@ -151,12 +152,12 @@ const FX_ROWS = FX_ALPHA.map((f) => row({
 
 /* ── Sound (fit bar A4, owner 2026-12-12; src/data/sounds.js): the player's switch and volume, kept for every hero ── */
 const SOUND_ROWS = [row({
-  id: 'sound.on', category: 'sound', label: SOUND_ON.label,
+  id: 'sound.on', category: 'sound', label: 'Sound effects',
   help: 'Hits, loot, Level ups, buying and selling',
   type: 'toggle', default: SOUND_ON.defaultOn,
   bind: Object.freeze({ store: 'switch', field: SOUND_ON.field, sw: SOUND_ON }),
 }), row({
-  id: 'sound.volume', category: 'sound', label: SOUND_VOLUME.label,
+  id: 'sound.volume', category: 'sound', label: 'Sound volume',
   help: 'How loud the sound effects play',
   type: 'slider', default: SOUND_VOLUME.initial,
   options: Object.freeze({ min: SOUND_VOLUME.min, max: SOUND_VOLUME.max, step: SOUND_VOLUME.step, unit: '%' }),

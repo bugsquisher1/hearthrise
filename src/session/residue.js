@@ -15,7 +15,7 @@
 import { PANEL_ALPHA } from '../data/panel-alpha.js';
 import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
-import { SOUND_VOLUME } from '../data/sounds.js';
+import { SOUND_VOLUME } from '../data/sound-switches.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 

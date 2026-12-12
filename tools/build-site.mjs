@@ -125,7 +125,8 @@ export const PUBLISH = Object.freeze([
   'assets/icons-bundle/pixel/heads/*.png',                   // one 32 px head per creature
   'assets/icons-bundle/pixel/factions/*.png',                // each side's mark and each piece standing buys
   'assets/icons-bundle/pixel/titles/*.png',                  // one badge per title, on the Titles tab
-  'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',          // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
+  'assets/audio/sfx/*.mp3',                                  // the sound effects (src/data/sounds.js), fetched on the first gesture
+  'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',         // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
   'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md',    // read by the sign-in screens
 ]);
 

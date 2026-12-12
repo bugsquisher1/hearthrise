@@ -9,10 +9,10 @@
 //                     file   under assets/audio/sfx/
 //                     gapMs  the least time between two plays of it (a pack of eight hitting at once is one sound)
 //                     gain   0..1 on top of the player's volume (the files are already levelled by loudness)
-//   SOUND_ON        the player's switch (src/session/player-switch.js), one pick for every hero
-//   SOUND_VOLUME    the player's value switch: the volume in whole percents
 //   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
 //   REFUSE_QUIET    the refused answers that play nothing: not the server saying no (a closed session, a bad local ask)
+// The player's switch and volume and the cue event are src/data/sound-switches.js (read on the boot path; these rows load only
+// with the sound watch, behind src/shell/sound-door.js's import(), SITE-10).
 //
 // Display only: nothing reads these to gate or spend (CLAUDE.md §6). PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -37,8 +37,8 @@ export const SOUNDS = Object.freeze({
 
 export const SOUND_DIR = 'assets/audio/sfx/';
 
-export const SOUND_ON = Object.freeze({ field: 'sfxOn', defaultOn: true, label: 'Sound effects' });
-export const SOUND_VOLUME = Object.freeze({ field: 'sfxVol', min: 0, max: 100, step: 10, initial: 60, label: 'Sound volume' });
+/** The player's switch (src/session/player-switch.js), one pick for every hero. Here, not in ./sound-switches.js: only Settings and the watch read it, both behind an import(). */
+export const SOUND_ON = Object.freeze({ field: 'sfxOn', defaultOn: true });
 
 export const INTENT_SOUNDS = Object.freeze({
   shop_buy: 'buy', blessing_buy: 'buy', unlock_buy: 'buy', training_gear_buy: 'buy', market_buy: 'buy', time_buy: 'buy',

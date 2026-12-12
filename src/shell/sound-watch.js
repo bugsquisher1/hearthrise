@@ -8,12 +8,17 @@
 //     an ask the server refused     refuse, only for an ask the press itself started (begun while its event is handled, the
 //                                   way src/shell/press-ack.js binds a press to its ask): a background read or a follow-up the
 //                                   game chains on later is silent. A closed session or a bad local ask is quiet.
-//   soundLevelOf(heroes)            PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
+//     a hunt cue                    the SOUND_CUE event src/hunt-view/sound-cues.js raises: its row (src/hunt-view/hunt-sounds.js),
+//                                   on the blow's instant
+//                                   Loaded by an import() after sign-in (src/shell/sound-door.js), never on the boot path.
+//   soundLevelOf(heroes)           PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
 // Display only: nothing here gates, spends or writes a number (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { SOUND_ON, SOUND_VOLUME, INTENT_SOUNDS, REFUSE_QUIET } from '../data/sounds.js';
+import { SOUND_ON, INTENT_SOUNDS, REFUSE_QUIET } from '../data/sounds.js';
+import { SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
 import { switchOn, switchValue } from '../session/player-switch.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
+import { cueSoundOf } from '../hunt-view/hunt-sounds.js';
 
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
 
@@ -34,6 +39,8 @@ export function askSoundOf(entry, pressed) {
 /** @returns {{ destroy(): void }} */
 export function mountSoundWatch(win, account) {
   mountSoundPlayer(win, () => soundLevelOf(account && typeof account.characters === 'function' ? account.characters() : []));
+  const onCue = (e) => { const d = e && e.detail; const id = cueSoundOf(d); if (id) playSound(id, d.at.start - d.at.now); };   // a hunt cue (sound-cues.js raises it, SITE-10)
+  win.addEventListener(SOUND_CUE, onCue);
   const doc = win.document;
   let armed = false;   // a press's event is being handled: an ask begun now is that press's
   const arm = () => { armed = true; win.setTimeout(() => { armed = false; }, 0); };
@@ -55,6 +62,6 @@ export function mountSoundWatch(win, account) {
     })
     : () => {};
   return {
-    destroy() { off(); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
+    destroy() { off(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
   };
 }

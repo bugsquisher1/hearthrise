@@ -14,6 +14,7 @@ import { trainingOf } from '../data/training.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { t } from '../render/player-text.js';
 import { huntOfMap } from './hunt-maps.js';
+import { escapeHtml } from '../utils/dom.js';
 
 /** The hunt the World can show today — the first hunt map's — named from the data. */
 export const OPEN_HUNT = huntOfMap(WORLD_MAPS.find((m) => m.kind === 'hunt'));
@@ -34,7 +35,7 @@ export function bannerFoot(inset) {
   return Math.round(Math.max(0, b) + BANNER_GAP);
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
+const esc = escapeHtml;
 
 /**
  * The line's markup, or null when the scene speaks for itself. Its button carries `data-world-go`: "training" opens the Training

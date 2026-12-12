@@ -59,3 +59,26 @@ None in code. Landed on this branch, records only: the six EDGE-ORDER tokens; th
 `v10-probes.mjs --old=...` 0 (seven HELD, V10-3 INFO); `node tools/release-plan.mjs` 1 before the tokens, 0 after; every `tools/gen-*.mjs --check` 0; `node tests/schema-drift.mjs` 0; `node tests/apply-order-honesty.mjs` 0; `node tests/migration-names.mjs` 0; `node tests/keep-going.mjs` 0; `node tests/level-curve.mjs` 0; `node tests/level-costs.mjs` 0; `node tests/hunt-core/xp-share.mjs` 0; `node tests/party-pay.mjs` 0. The tests this branch's diff touches: `live-hash-drift`, `release-plan`, `selfcheck-no-global-dml`, `companion-codes-severity`, `one-town-work-cut` 0 each; `node tests/run-smoke.mjs` **1**: its edge payload guard reads the deployed v0.3.9 hr-accrue (8979bdb9) against this tree (29514293), which only the release's edge deploy clears. No guard was edited, so no mutation proof is owed.
 
 **Not checked:** production data (whether a hero of Level 63 or more exists); true concurrency (PGlite is one backend, so F-5 is argued, not raced); a live death played through the window (V10-3 compares the engine's price with the server's bound); the v0.3.9 client run in a browser against the new rows (its source was searched); the balance tools, tests and workflow edits in the diff; pace and balance, which are the designer's.
+
+## Addendum: S-43, the House (1228, the hall's works open with the House deed)
+
+security-engineer, 2026-12-12. Tip reviewed: `origin/set/v0.3.10` at `8c6c165283`. Scope: `1228-works-open-with-the-house.sql`, `src/data/hall-works.js` (a comment), `src/shell/windows/house-works.js` (a comment), the refusal's words. Probe V10-9: the chain through 1227, the presses as clients, 1228 applied twice over it.
+
+### Verdict: GO
+
+| Question | Answer (V10-9 unless named) |
+|---|---|
+| Bought without the House deed? | No: `hall_incomplete`, nothing moved, also while another account holds one. A client can write neither a deed row nor a work row |
+| At a wrong price? | No. Lower or 1 gp: `quote_changed`; 0, negative, null: `bad_quote`. The server's price is the same before and after the apply |
+| Twice? | No. The same key answers `replayed`; a second key, and the account's other hero, `work_out_of_order`; the sixth work of the day `work_daily_cap` |
+| By a non-owner? | No. The verb takes no account, only the caller's own; anon is denied. The deed is the account's, so either of its heroes may buy |
+| Does anything else open by accident? | No. `hr_hall_missing` is read by the quote (the press, the plan and the section use it), the works card and its answer, nothing else. No perk, deed, room or Hall check reads it. The "Save for the next work" card now shows earlier, as designed; the apply switches no account's rule on |
+| Still journalled and locked? | Yes. The purchase bodies are untouched: hero lock, account sink key, purse row last. Five works, five ledger rows, and gold paid = ledger = purse (4,245,003) |
+| The window | Before the apply a House account is refused, pays nothing, and the same key buys once after it. The House hides the works until the server says `open`, so either client is safe on either side |
+| EDGE-ORDER | `either`: no edge code reads the gate. Token landed in the sidecar |
+
+**Required changes:** none. Landed: the token; the row's two missing cells.
+
+**Info, accepted:** the price follows the top hero's Level, so a Level 10 company pays 184M for all 20 works where a Level 85 one pays 248M. The works give no power and the house rule prices by the hero's own hour, so this is the designer's.
+
+**Guards (exit codes seen):** `v10-probes.mjs --only=V10-9` 0 (threw once on a cast in the probe, fixed); `hall-work-buy` 0, `hall-works-plan` 0, `hall-works-window` 0, `release-plan` 0, `apply-order-honesty` 0, `migration-names` 0. **Not checked:** two presses racing on a real Postgres (PGlite is one backend; the locks are 1099's, unchanged); the chaos tools merged beside it.

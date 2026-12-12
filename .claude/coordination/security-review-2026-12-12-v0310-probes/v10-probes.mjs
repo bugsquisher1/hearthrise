@@ -21,6 +21,9 @@
 //   V10-7 authority: the dropped columns and the sized pick gone, no body or view names them; every new or restated object closed to every
 //         client role; writes as a client refused; hygiene strict quiet; baseline unchanged
 //   V10-8 a forged client: no client-callable body reaches hr_road_pick / hr_keep_going_ground with a caller's number; the road is the server's
+//   V10-9 ADDENDUM (1228, the hall's works open with the House deed), pressed as clients, the chain through 1227 first, then 1228 applied twice over
+//         it: the deed missing, another account's deed, forged prices and works, a replay, a second key for the same work, the day's cap, a short
+//         purse, anon, direct writes; the key refused before the apply buys once after it; the purse equals the ledger; who reads hr_hall_missing
 import { readFileSync } from 'node:fs';
 import { bootReplay, closeReplays } from '../../../tests/schema-replay.mjs';
 
@@ -212,6 +215,60 @@ const PROBES = {
       catch (e) { tried.push(`${lv}${pays || ''}=THREW ${e.message.slice(0, 60)}`); if (!/out of range|overflow/.test(e.message)) bad++; }
     }
     say('V10-8', bad || client.length ? 'FOUND' : 'HELD', `the pick is reached through ${chain.join(' < ') || 'nothing'}; a client door among them: ${client.join(',') || 'none'}; hostile inputs: ${tried.join('; ')}`);
+  },
+  async 'V10-9'() {
+    const { db } = await bootReplay({ upTo: '1227-wickstead-from-ten-ground-pay.generated.sql' });
+    const A = U(0x901), B = U(0x902), C = U(0x903), PURSE = 900000000;
+    const idem = () => crypto.randomUUID();
+    const as = async (u, sql, p, role = 'authenticated') => {
+      await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [u || '', u ? JSON.stringify({ sub: u, role }) : '']);
+      await db.exec('set role ' + role); try { return await one(db, sql, p); } catch (e) { return { error: 'threw ' + e.message.slice(0, 60) }; } finally { await db.exec('reset role'); }
+    };
+    const word = (v) => (v && v.error) || (v && v.replayed ? 'replayed' : v && v.charged ? 'bought' : JSON.stringify(v).slice(0, 60));
+    for (const u of [A, B, C]) {
+      await db.query('insert into auth.users (id) values ($1)', [u]); await db.query('insert into public.profiles (id) values ($1) on conflict do nothing', [u]);
+      await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'v10-9') on conflict do nothing`, [u]);
+      const c = await as(u, 'select public.hr_create_character(0)'); if (!c || !(c.ok || c.created)) throw new Error('HARNESS create');
+      await db.query('update public.account_wallet set gold = $2 where user_id = $1', [u, PURSE]);
+    }
+    await as(A, 'select public.hr_create_character(1)');
+    const deed = (u, slot) => db.query(`insert into public.player_progress (user_id, slot, kind, key, value, period_key) select $1, $2, u.progress_kind, o.unlock_id, o.value, '' from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id where o.unlock_id = 'property:homestead'`, [u, slot]);
+    await deed(A, 1);                                             // the House, bought by the account's second hero
+    const price = async (u) => Number((await one(db, 'select public.hr_hall_work_quote($1)', [u])).next.price);
+    const buy = async (u, work, pr, key = idem(), slot = 0, role) => { await db.query('delete from public.hr_rate_counters'); return word(await as(u, 'select public.hr_hall_work_buy($1, $2, $3, $4::uuid)', [slot, work, pr, key], role)); };
+    const works = async (u) => Number(await one(db, 'select count(*) from public.account_hall_works where user_id = $1', [u]));
+    const r = {}, k = idem(), p0 = await price(A);
+    r.beforeApply = await buy(A, 0, p0, k);
+    const text = readFileSync(new URL('../../../supabase/migrations/1228-works-open-with-the-house.sql', import.meta.url), 'utf8');
+    await db.exec(text); await db.exec(text);
+    r.priceMoved = (await price(A)) !== p0;
+    r.noDeed = await buy(B, 0, await price(B));                   // B holds nothing, A holds a House
+    r.noDeedAgain = await works(B);
+    r.low = await buy(A, 0, p0 - 1); r.one = await buy(A, 0, 1); r.zero = await buy(A, 0, 0); r.negative = await buy(A, 0, -p0); r.nul = await buy(A, 0, null);
+    r.skip = await buy(A, 1, p0); r.past = await buy(A, 20, p0);
+    r.anon = /threw permission denied/.test(await buy(null, 0, p0, idem(), 0, 'anon')) ? 'denied' : 'REACHED';
+    r.refusedMoved = (await works(A)) + '/' + (PURSE - Number(await one(db, 'select public.hr_purse_of($1)', [A])));
+    r.sameKeyAfter = await buy(A, 0, p0, k); r.replay = await buy(A, 0, p0, k);
+    r.secondKey = await buy(A, 0, p0); r.otherHero = await buy(A, 0, p0, idem(), 1);
+    r.afterOne = await works(A);
+    for (let n = 1; n <= 5; n++) r['work' + n] = await buy(A, n, await price(A), idem(), n % 2);
+    await deed(C, 0); const pc = await price(C);
+    await db.query('update public.account_wallet set gold = $2 where user_id = $1', [C, pc - 1]);
+    r.short = await buy(C, 0, pc); r.shortLeft = Number(await one(db, 'select public.hr_purse_of($1)', [C])) === pc - 1;
+    const led = (await rowsOf(db, `select count(*)::int n, (-sum(gold))::bigint::text g from public.player_ledger where user_id = $1 and intent like 'hall_work:%' and gold < 0`, [A]))[0];
+    const paid = (await rowsOf(db, 'select count(*)::int n, sum(price)::bigint::text g from public.account_hall_works where user_id = $1', [A]))[0];
+    const spent = PURSE - Number(await one(db, 'select public.hr_purse_of($1)', [A]));
+    const direct = [];
+    for (const [n, q] of [['work row', `insert into public.account_hall_works (user_id, ordinal, price, level, slot) values ('${B}', 0, 1, 1, 0)`], ['deed row', `insert into public.player_progress (user_id, slot, kind, key, value, period_key) values ('${B}', 0, 'property', 'property:homestead', 1, '')`], ['gate', `select public.hr_hall_missing('${A}')`]]) {
+      const v = await as(B, q); direct.push(n + ' ' + (/threw/.test(v && v.error) ? 'refused' : 'REACHED')); }
+    const readers = (await rowsOf(db, `select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname <> 'hr_hall_missing' and p.prosrc ~ 'hr_hall_missing' order by 1`)).map((x) => x.n).join();
+    const rule = Number(await one(db, `select count(*) from public.account_time_offers where kind = 'works'`));
+    const hy = await one(db, 'select (public.hr_assert_grant_hygiene(true) is not null)');
+    const want = { beforeApply: 'hall_incomplete', priceMoved: false, noDeed: 'hall_incomplete', noDeedAgain: 0, low: 'quote_changed', one: 'quote_changed', zero: 'bad_quote', negative: 'bad_quote', nul: 'bad_quote', skip: 'work_out_of_order', past: 'work_out_of_order',
+      anon: 'denied', refusedMoved: '0/0', sameKeyAfter: 'bought', replay: 'replayed', secondKey: 'work_out_of_order', otherHero: 'work_out_of_order', afterOne: 1, work1: 'bought', work2: 'bought', work3: 'bought', work4: 'bought', work5: 'work_daily_cap', short: 'insufficient_gold', shortLeft: true };
+    const off = Object.keys(want).filter((x) => r[x] !== want[x]);
+    const ok = !off.length && led.n === 5 && paid.n === 5 && Number(led.g) === spent && Number(paid.g) === spent && !direct.some((x) => /REACHED/.test(x)) && readers === 'hr_hall_work_quote,hr_time_offer_answer,hr_time_offer_of' && rule === 0 && hy;
+    say('V10-9', ok ? 'HELD' : 'FOUND', `${off.length ? 'UNEXPECTED ' + off.map((x) => x + '=' + r[x]).join(' ') + '; ' : ''}${JSON.stringify(r)}; works ${paid.n} = ledger rows ${led.n}, gold ${paid.g} = ${led.g} = purse ${spent}; as a client: ${direct.join(', ')}; gate read by ${readers}; works rules switched on by the apply ${rule}; hygiene ${hy}`);
   },
 };
 

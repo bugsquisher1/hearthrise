@@ -168,7 +168,7 @@ delete from public.hr_piece_depths;
 delete from public.hr_piece_grounds;
 insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_rare, pity_step_very_rare) values
   ('coppercap_warrens', 0, 40, 0, 0),
-  ('hasks_ford', 1, 40, 143925, 14393),
+  ('hasks_ford', 1, 40, 155652, 15566),
   ('krells_hold', 2, 80, 175109, 17511),
   ('meadowbrook_thicket', 0, 0, 0, 0),
   ('mill_cellar', 0, 0, 0, 0),

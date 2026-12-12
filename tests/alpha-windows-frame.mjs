@@ -46,7 +46,7 @@
 //         the bar's Setup, Target and stance): at 1280x720, 1024x768 and 922x423, in a hunt, with Inventory or Character open, the
 //         middle of Leave hunt, Hunt details, Setup, stance and Target is the control itself, never a window (in a hunt a
 //         docked window starts under the hunt bar and ends above the action bar; a phone's sheet is full height and the bar steps beside
-//         it, its fight panel back as the sheet closes)
+//         it, its fight panel back as the sheet closes), and the window opened ends above the action bar wherever its column crosses it
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
 //         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
@@ -587,8 +587,15 @@ async function checks(overrides, shots, opts) {
         for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {
           if (!(await openWin(page, key, id))) { fails.push('AW-95 the ' + key.toUpperCase() + ' key did not open ' + id + ' at ' + at); continue; }
           await page.waitForTimeout(400);
-          const covered = await page.evaluate(() => {
+          const covered = await page.evaluate((id) => {
             const out = [];
+            /* the rule itself, whatever the bar shows (window-fit.js fitDocked, shell.js capDock): in a hunt the window opened ends above the
+               action bar wherever its column crosses it (a phone's sheet runs full height beside the bar) */
+            const bar = document.querySelector('.hb-bar'), w = document.querySelector('[data-hs-win="' + id + '"]');
+            const r = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null, p = w ? w.getBoundingClientRect() : null;
+            if (r && p && p.height && p.left < r.right - 0.5 && r.left < p.right - 0.5 && p.bottom > r.top + 0.5) {
+              out.push('the window runs over the action bar (its foot at ' + Math.round(p.bottom) + ', the bar\'s top at ' + Math.round(r.top) + ')');
+            }
             const sels = ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]', '[data-hs-widget="hunt-topbar"] [data-hs-act="details"]', '.hb-plaque .hb-set', '.hb-plaque .hb-stance', '.hb-plaque [data-opt="target_mode"]'];
             for (const sel of sels) {
               const b = document.querySelector(sel);
@@ -600,7 +607,7 @@ async function checks(overrides, shots, opts) {
               if (win) out.push(sel + ' lies under the ' + win.getAttribute('data-hs-win') + ' window');
             }
             return out;
-          });
+          }, id);
           for (const c of covered) fails.push('AW-95 at ' + at + ' with ' + id + ' open, ' + c);
           if (shots) await shot(page, 'hunt-controls-' + at + '-' + id);
         }

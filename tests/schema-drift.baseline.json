@@ -6,8 +6,8 @@
   "schema change was intended — the diff of this file is the review surface.",
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
- "generated": "2026-12-11",
- "digest": "7b2c1f979ff44aab5c58af0e1cd53c992d19977d028e2baf69b2e4c8a22c94d2",
+ "generated": "2026-12-12",
+ "digest": "93911822e6b3771043dfe00091d5c5a39e3ea7cf9ad50936ccc16231c492a9fa",
  "counts": {
   "relations": 406,
   "functions": 1107,
@@ -1188,7 +1188,7 @@
    "hr_realtime_frame_prune(p_limit integer)",
    "hr_realtime_policies()",
    "hr_record_rejection(p_user uuid, p_slot integer, p_intent text, p_code text, p_detail jsonb, p_count bigint)",
-   "hr_recruit_company(p_names text[], p_idem uuid)",
+   "hr_recruit_company(p_names text[], p_idem uuid, p_sets text[])",
    "hr_recruit_offer(p_uid uuid)",
    "hr_recruits_view(p_user uuid, p_slot integer)",
    "hr_reject(p_code text, p_detail jsonb)",

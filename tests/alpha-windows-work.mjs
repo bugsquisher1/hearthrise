@@ -633,10 +633,12 @@ async function checks(overrides, shots, opts) {
         const art = await page.evaluate((w) => { const li = document.querySelector(w + ' .hw-trades .hw-skill[data-key="artificing"] .hw-skill-one'); return li ? li.textContent : null; }, W);
         if (!/^Make Fire Ward · Hunt .+ first$/.test(art || '')) fails.push('AW-J1n the Skills tab\'s Artificing line reads ' + JSON.stringify(art) + ', want the Jobs list\'s Make Fire Ward and its ground');
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
-        /* THE FIRST AMOUNT IS AN HOUR (audit 2026-12-07: one Start booked the whole day): the row asks the server's quote for an hour's tries */
+        /* THE FIRST AMOUNT IS THE WHOLE DAY (fit bar C5, critic 2026-12-11: Chop started 1 batch and the hero idled 23 h; 09-crafting 4.11): the row
+           offers the server's whole quote, 10 over 4 h, and asks no shorter one. A wait first, so an hour's pick that comes would be seen. */
         let row = await jobRow();
-        for (let i = 0; i < 20 && row && !/^Makes 3 /.test(row.quote); i++) { await page.waitForTimeout(150); row = await jobRow(); }
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 3 Cooked Shrimp · Time 1\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
+        for (let i = 0; i < 20 && row && !/^Makes /.test(row.quote); i++) { await page.waitForTimeout(150); row = await jobRow(); }
+        await page.waitForTimeout(600); row = await jobRow();
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp · Time 4\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row) + ', want the whole day (10 over 4 h)');
         /* the board opens on the category with a job to start (Cooking), the shut Fire Ward under Crafting */
         const order = await page.evaluate((w) => ({ cat: (document.querySelector(w + ' .hw-jobs-cat[aria-pressed="true"]') || {}).dataset?.cat,
           list: Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-jobs-line')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-locked') ? ':shut' : '')),
@@ -696,11 +698,11 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 2, W, 14000);
         await pickJob('meal_b0');
         await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
-        /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own */
+        /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own: the whole day's 10 (fit bar C5) */
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
         const go = sent(s, 'hr_trade_job_start');
-        if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 3 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
+        if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 10 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
           fails.push('AW-22 Start sent ' + JSON.stringify(go.map((c) => c.body)));
         /* THE ANSWER STANDS UNDER THE LIST, NEVER ON ITS ROWS (QA pass 10), and goes with the state it answered: the job over, "Job started" is gone */
         const answer = () => page.evaluate((w) => { const m = document.querySelector(w + ' .hw-trade .hh-intent-msg'), l = m.parentElement.firstElementChild, b = m.getBoundingClientRect(), q = l.getBoundingClientRect();

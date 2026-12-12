@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js src/shell/windows/hunt-detail.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -69,7 +69,7 @@
 //   UI-AWAY (QA pass 15 B, 1127-party-start-leaves-away.sql) a seat the server says is away is asked about first: "Mira is
 //         away", the button Go without Mira, Wait beside it; Wait sends nothing and takes the ask down; Go without Mira is ONE
 //         hr_hunt_party_start and its answer's `left` reads "Mira: away, seat kept"
-//   UI-5  the party note is the PICKED ground's, from its catalogue row, on its Hunts line
+//   UI-5  the PICKED ground's note on its Hunts line says no player count (one kind of hunt, Tyler 2026-12-12)
 //   UI-6  an invite reaches the player as an alert line with Join / Decline; Join is ONE
 //         hr_hunt_party_accept for that character, off until the server answered
 //   UI-7  a character tab's right-click: Invite to party for an own character in no party (ONE
@@ -112,18 +112,10 @@ import { pressAccount } from './_bar.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/party-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
-/* UI-5: each ground's party note, read off ITS catalogue row (the pocket with forParty and the boss in it): a warning, never a gate (Tyler 2026-11-08). */
+/* UI-5 ONE KIND OF HUNT (Tyler 2026-12-12): no ground's page says how many players it wants; the picked ground's note holds only what it is measured to
+   ask for (hunt-list.js healerNote), never a player count. The old per-ground label (a pocket's forParty: "Recommended: 4+ players") is retired with it. */
+const PLAYER_COUNT = /Recommended: \d+\+ players|players/i;
 const { HUNT_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).href);
-const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href);
-/* the note is a label, its size a digit (Tyler 2026-11-14: "Recommended: 4+ players" ... "Perfect") */
-const PARTY_NOTES = Object.fromEntries(Object.values(HUNT_GROUNDS).map((g) => {
-  const p = g.pockets.find((q) => q.forParty);
-  const boss = p && p.spawns.map((x) => x.monster).find((m) => MONSTERS[m] && MONSTERS[m].boss);
-  return [g.hunt, p && boss ? 'Recommended: ' + p.forParty + '+ players' : ''];
-}));
-if (!PARTY_NOTES.millrace_sewer || PARTY_NOTES.coppercap_warrens !== '') throw new Error('party-ui: UI-5 needs a party-gated ground and one without');
-/* Tyler 2026-11-14 rejected "Captain Hask is built for a group of four or more. Alone, you still fight him, and he can kill you." for this exact label. */
-if (PARTY_NOTES.muster_barrows !== 'Recommended: 4+ players') throw new Error('party-ui: UI-5 the Barrows\' note reads ' + JSON.stringify(PARTY_NOTES.muster_barrows));
 const PARTY_RPCS = ['hr_hunt_party_leave', 'hr_hunt_party_kick', 'hr_hunt_party_invite',
   'hr_hunt_party_accept', 'hr_hunt_party_decline', 'hr_hunt_party_start', 'hr_hunt_restart', 'hr_hunt_party_invite_own', 'hr_hunt_party_disband', 'hr_hunt_party_warn'];
 
@@ -2328,11 +2320,11 @@ async function pageRules(overrides, shots) {
       if (!(await openWin(page, 'h', 'hunts'))) fails.push('UI-3 [' + tag + '] H did not open the Hunts window');
       else {
         const W = '[data-hs-win="hunts"] ';
-        /* UI-5 (Tyler 10-19): the party note is the PICKED ground's, from its row. */
+        /* UI-5 (Tyler 10-19, 2026-12-12): the PICKED ground's note, never a player count. */
         for (const hunt of ['millrace_sewer', 'coppercap_warrens', 'millrace_sewer']) {
           await page.click(W + '.hw-hunt[data-hunt="' + hunt + '"] .hw-hunt-name');
           const got = await page.evaluate((q) => { const n = document.querySelector(q); return n && !n.hidden ? n.textContent : ''; }, W + '.hw-hunt-detail .hw-hunt-party');
-          if (got !== PARTY_NOTES[hunt]) fails.push('UI-5 [' + tag + '] with ' + hunt + ' picked the note reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(PARTY_NOTES[hunt]));
+          if (PLAYER_COUNT.test(got)) fails.push('UI-5 [' + tag + '] with ' + hunt + ' picked the note says a player count: ' + JSON.stringify(got));
         }
         const go = W + '.hw-hunt-detail [data-hs-act="enter"]';
         const label = await page.evaluate((q) => document.querySelector(q).textContent, go);
@@ -2568,6 +2560,7 @@ async function pageRules(overrides, shots) {
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
   /* PR-AWAY (QA pass 16 A) */
+  ['a ground\'s page says a player count again (UI-5, one kind of hunt)', 'src/shell/windows/hunt-detail.js', "  text(note, said);\n  prop(note, 'hidden', !said);", "  text(note, said || 'Recommended: 2+ players');\n  prop(note, 'hidden', false);"],
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],

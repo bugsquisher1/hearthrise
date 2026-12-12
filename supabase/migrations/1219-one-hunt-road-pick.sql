@@ -54,7 +54,7 @@ begin
   if v_max is not null then
     select g.hunt_id, g.band_hi into v_best, v_best_hi from public.hr_road_grounds g
      where g.hunt_id = any (v_on) and public.hr_keep_going_int(v_pays -> g.hunt_id) >= v_max - r.tie_pm
-     order by g.band_lo desc, g.name collate "C" limit 1;
+     order by g.band_lo desc, public.hr_keep_going_int(v_pays -> g.hunt_id) desc, g.name collate "C" limit 1;
     -- A GROUND OUTGROWN GIVES WAY (NEXT_BAND_PM): past the best's band, the next one up the road that pays enough of the best
     if v_lo > v_best_hi then
       select g.hunt_id into v_next from public.hr_road_grounds g

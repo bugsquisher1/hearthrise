@@ -686,8 +686,8 @@ async function checks(overrides, shots, opts) {
         const want = ['mill_cellar:picked:Levels 1–4:in:In range:Recommended:No record yet:Players: 1 to 4',
           'meadowbrook_thicket::Levels 5–15:above:Above level::No record yet:Players: 1 to 4',
           'millrace_sewer::Levels 5–19:above:Above level::No record yet:Players: 1 to 4',
-          /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63): the second solo door for 8-18 */
-          'wickstead::Levels 8–18:above:Above level::No record yet:Players: 1 to 4',
+          /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 10 since 2026-12-12 (level-curve C6) */
+          'wickstead::Levels 10–18:above:Above level::No record yet:Players: 1 to 4',
           'mosslight_glade::Levels 16–31:far:Far above level::No record yet:Players: 1 to 4',
           'coppercap_warrens::Levels 32–50:far:Far above level::No record yet:Players: 1 to 4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */

@@ -1052,7 +1052,8 @@ async function runTests(M) {
     ok(ids.slice(0, gi).every((x) => ['equip', 'sell', 'deposit', 'bless'].includes(x)) && ids.slice(gi + 1).every((x) => x === 'buy'), 'after the chores, before the next buy: ' + ids.join());
     /* the server's Level, never one worked out here: a block saying Level 3 over the fixture's level_xp (a Level 7's) keeps the Cellar the advice */
     eq(ground(await home('mill_cellar', 3)), null, 'at Level 3 the Cellar is still the advice: no line');
-    eq(ground(await home('mill_cellar', 9))[0], 'Next ground: Wickstead', 'at Level 9 the list recommends Wickstead, and so does the card');
+    /* (Wickstead opens at Level 10 since 2026-12-12, level-curve C6) */
+    eq(ground(await home('mill_cellar', 10))[0], 'Next ground: Wickstead', 'at Level 10 the list recommends Wickstead, and so does the card');
     /* never a step down, and never a ground the list does not hold */
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');

@@ -234,10 +234,11 @@ export const MOVE_ON_PM = 1100;
    further along the road pays this much of the best, permille. The next band's gear is the rest of the hour. */
 export const NEXT_BAND_PM = 750;
 /** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then
-    by name. Null where no row has a number. Pure. */
+    to the one that pays more, then by name (one kind of hunt 2026-12-12: the party tie-break left, and a tie on the floor went to the alphabet,
+    sending a Level 7 from the Cellar to the Thicket at 755 over the Sewer's 799). Null where no row has a number. Pure. */
 export function bestPaid(rows, pays) {
   const on = rows.filter((r) => pays && Object.hasOwn(pays, r.hunt)), top = Math.max(...on.map((r) => pays[r.hunt]));
-  return on.filter((r) => pays[r.hunt] >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
+  return on.filter((r) => pays[r.hunt] >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt] || (x.name < y.name ? -1 : 1))[0] || null;
 }
 
 /**

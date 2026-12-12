@@ -80,11 +80,9 @@
 // ground outgrown, Hunt again after stamina). No figure: nothing was earned. Once told, the stamp goes `idle` (IDLE_STAMP), which never
 // speaks, so it is said once a hunt, never on every return (audit 2026-11-18 A23's nine days of one old card).
 //
-// THE CARD STAYS UNTIL IT IS CLOSED (Steam EA fit bar C2, critic audit 2026-12-11 P2-5: one reload took the card, its Hunt again and its Equip
-// upgrades and go back in; a later load told one hero's +90k where the party's card had said +328k). The line's stamp is PINNED when its card
-// comes up (`o: 1`, the alert centre's pin): it is the stamp the line is judged from (judgedStampOf, the server's later watched mark set aside)
-// and no renewal moves it (stampAway, pinStands), so every load tells the same card, every hero's from the same moment, until the player
-// closes it or a new hunt takes it (alerts.js release, which un-pins and renews). Only the stamp is kept: every number is still two server answers.
+// THE CARD STAYS UNTIL IT IS CLOSED (fit bar C2, critic audit 2026-12-11 P2-5: a reload took the card; a later load told one hero's +90k for the
+// party's +328k). Its stamp is PINNED (`o: 1`) as the card comes up: judged from it (judgedStampOf) and never renewed (pinStands), so every load
+// tells the same card until it is closed or a new hunt takes it (alerts.js release). Every number is still two server answers.
 // ════════════════════════════════════════════════════════════════════════
 import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { huntOf, analyzerOf, serverClockOf as serverNowOf, staminaOf, watchedOf } from '../session/hunt-sections.js';
@@ -138,7 +136,7 @@ const stampOf = (cs) => {
    Only the judgment reads it; the page's own stamp keeps its own renewals (stampAway). */
 const judgedStampOf = (cs) => {
   const own = stampOf(cs), seen = watchedOf(cs);
-  /* a card still up is judged from its own pinned stamp (the header, THE CARD STAYS): the watched mark moved while it was read */
+  /* a card still up is judged from its pinned stamp (THE CARD STAYS) */
   if (own && own.o === 1) return own;
   if (!seen || (own && seen.at <= own.at)) return own;
   return own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen;
@@ -436,16 +434,13 @@ export function backWithNoStamp(cs) {
   return markBack(cs, h.sessionId);
 }
 
-/**
- * Is `was` the pinned stamp of a card still owed (the header, THE CARD STAYS)? A job's pin stands until the card goes (its line needs the
- * server's result to be told again); a hunt's while its line can still be told: another hunt open (a Hunt again, another device) ends it. Pure.
- */
+/** Is `was` the pinned stamp of a card still owed (THE CARD STAYS)? A job's until its card goes; a hunt's while its line can be told. Pure. */
 export function pinStands(cs, was) {
   if (!was || was.o !== 1) return false;
   return isWorkStamp(was) || awayRecapFrom(cs, was) !== null;
 }
 
-/** THE CARD CAME UP (alerts.js): pin the stamp its line `a` was told from, so no renewal moves it and every load tells the same card. */
+/** The card came up (alerts.js): pin the stamp its line `a` was told from. */
 export function pinAway(cs, a) {
   const was = a && a.stamp;
   if (!was || typeof cs.setResidue !== 'function') return false;
@@ -453,7 +448,7 @@ export function pinAway(cs, a) {
   return own && own.o === 1 && own.s === was.s && own.at === was.at ? false : cs.setResidue('awaySeen', Object.assign({}, was, { o: 1 }));
 }
 
-/** THE CARD WENT (closed, or a new hunt took it; alerts.js): un-pin the stamp of line `a`, so the next stampAway renews it as ever. */
+/** The card went (closed, or a new hunt took it): un-pin line `a`'s stamp. */
 export function unpinAway(cs, a) {
   const own = stampOf(cs), was = a && a.stamp;
   if (!own || own.o !== 1 || !was || own.s !== was.s || own.at !== was.at || typeof cs.setResidue !== 'function') return false;

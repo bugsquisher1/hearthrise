@@ -267,11 +267,10 @@ export function createAlertCenter(account, opts) {
   const heroAt = (party, seat) => account.characters().find((o) => { const m = partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
   const homeSeat = (party, seat) => { const o = heroAt(party, seat), h = o && huntOf(o); return !!o && (!h || h.ended || o.leaveAt?.() > 0); };
   const ownSeatOf = (cs) => (party, seat) => { const o = heroAt(party, seat); return !!o && o !== cs; };
-  /* A hero not judged yet has told nothing, so leaving keeps its absence for the next load (played 2026-11-04: a reload 0.6 s after Play ate the card).
-     A card up holds its stamp itself (away-recap.js pinStands, THE CARD STAYS: Steam EA fit bar C2); every other stamp is away-recap.js's own, and a
-     line read is retired there (`told`: shown and closed), so it never comes back (audit 2026-11-18 A23). */
+  /* A hero not judged yet keeps its absence for the next load (2026-11-04: a reload 0.6 s after Play ate the card). A card up holds its own stamp
+     (away-recap.js pinStands, fit bar C2); a line read is retired there (`told`), so it never comes back (audit 2026-11-18 A23). */
   const stampAway = (cs, leaving) => (leaving && returning.has(cs.slot) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
-  /* THE AWAY CARD WENT (closed, or a new hunt took it): its line is read, saved as told, and its stamp un-pinned and renewed at once */
+  /* the away card went (closed, or a new hunt took it): read, saved as told, its stamp un-pinned and renewed */
   function release(cs, a) {
     if (!cs || !cs.record) return;
     if (!wasSaved(cs, a.id)) keepSeen(cs, residueOf(cs).seen, [a.id]);
@@ -466,7 +465,7 @@ export function createAlertCenter(account, opts) {
     firing.add(cs.slot);
     try {
       for (const c of now) any = fire(cs, c) || any;
-      /* THE CARD STAYS UNTIL IT IS CLOSED (away-recap.js): its stamp is pinned while it stands, so a reload tells the same card */
+      /* the card stays until it is closed: its stamp is pinned (away-recap.js) */
       if (away && alerts.some((a) => a.kind === 'away' && a.slot === cs.slot && a.id === away.id)) pinAway(cs, away);
     } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */

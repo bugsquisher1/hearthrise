@@ -6037,6 +6037,12 @@ jobs:
         run: |
           node tests/hunt-event-names.mjs
           node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate
+      # tests/hunt-list-traits.mjs
+      - name: Hunt list Traits - every ground's line names the Traits the server rolls there
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-list-traits.mjs
+          node tools/mutant-gate.mjs node tests/hunt-list-traits.mjs --mutate
       # tests/hunt-report.mjs
       - name: The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
         if: ${{ !cancelled() }}
@@ -6125,6 +6131,12 @@ jobs:
         run: |
           node tests/portrait-frame.mjs
           node tools/mutant-gate.mjs node tests/portrait-frame.mjs --mutate
+      # tests/premium-words.mjs
+      - name: Premium words - the Services tab says Premium is on, when it ends and what it gives, from the server and the data
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/premium-words.mjs
+          node tools/mutant-gate.mjs node tests/premium-words.mjs --mutate
       # tests/qa11-words.mjs
       - name: QA pass 11 words - the death cost, a far ground's gold, store prices, out of gold and the home's signs read as they happen
         if: ${{ !cancelled() }}
@@ -6166,6 +6178,11 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/sound.mjs
+      - name: Sound - effects for the big moments, only when switched on, heard and asked for
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/sound.mjs
       # tests/stale-chunk-reload.mjs
       - name: Stale chunk - a window file lost to a release asks for the Reload banner
         if: ${{ !cancelled() }}
@@ -6205,7 +6222,7 @@ jobs:
         run: |
           node tests/weapon-glow.mjs
       # tests/work-job-ready.mjs
-      - name: Work job ready - a job's first amount is an hour, Collect only on the server's done, no "0 m" countdown
+      - name: Work job ready - Collect only on the server's done, no "0 m" countdown
         if: ${{ !cancelled() }}
         run: |
           node tests/work-job-ready.mjs

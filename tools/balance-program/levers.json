@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f5260124df0b433c",
+ "authored": "957e8fefb8b0b592",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 246,
+  "levers": 248,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -84,17 +84,17 @@
    "imbuements": 2,
    "economy": 50,
    "consumables": 10,
-   "party": 4
+   "party": 6
   },
   "byClass": {
    "global": 139,
-   "archetype": 29,
+   "archetype": 30,
    "content": 52,
-   "exception-intentional": 17,
+   "exception-intentional": 18,
    "exception-accidental": 9
   },
   "byPerturb": {
-   "knob": 25,
+   "knob": 27,
    "not-playable:dead": 8,
    "patch": 80,
    "not-playable:player-policy": 2,
@@ -106,22 +106,22 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 140,
+   "asserted": 142,
    "mentioned only": 87,
    "none": 19
   },
   "flags": {
-   "redundant": 36,
+   "redundant": 37,
    "ineffective": 30,
-   "contradictory": 32
+   "contradictory": 33
   }
  },
  "census": {
-  "bindings": 785,
-  "typed": 23162,
-  "files": 294,
-  "lever": 303,
-  "notLever": 482,
+  "bindings": 797,
+  "typed": 23650,
+  "files": 297,
+  "lever": 305,
+  "notLever": 492,
   "unclaimed": 0
  },
  "problems": [],
@@ -622,7 +622,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 317,
+     "line": 314,
      "text": "export const MAX_BANE_MULT = 1.40;",
      "binding": "MAX_BANE_MULT"
     }
@@ -840,7 +840,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 202,
+     "line": 199,
      "text": "export const SKILL_CURVE = Object.freeze({ pacePm: 1000, xpPerHealthHour: 120, top: 10000 });",
      "binding": "SKILL_CURVE"
     }
@@ -900,7 +900,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 223,
+     "line": 220,
      "text": "export const SUPPLY_GATES = Object.freeze({",
      "binding": "SUPPLY_GATES"
     }
@@ -1001,7 +1001,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 285,
+     "line": 282,
      "text": "hitXpPerDamage: 1.5,",
      "binding": "COMBAT_XP"
     }
@@ -1062,7 +1062,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 286,
+     "line": 283,
      "text": "defenseXpPerLevelPermille: 200,",
      "binding": "COMBAT_XP"
     }
@@ -1274,7 +1274,7 @@
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-restock-storage.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -1736,13 +1736,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 233,
+     "line": 230,
      "text": "hpBase: 150,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 234,
+     "line": 231,
      "text": "hpPerLevel: 10,",
      "binding": "VITALS"
     }
@@ -1818,13 +1818,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 235,
+     "line": 232,
      "text": "manaBase: 100,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 236,
+     "line": 233,
      "text": "manaPerLevel: 10,   // Tyler 2026-10-19: \"10 and 10\"",
      "binding": "VITALS"
     }
@@ -3975,19 +3975,19 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 267,
+     "line": 264,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 268,
+     "line": 265,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 269,
+     "line": 266,
      "text": "ward: Object.freeze({ perPointPm: 1500 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4051,13 +4051,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 267,
+     "line": 264,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 268,
+     "line": 265,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4121,7 +4121,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 270,
+     "line": 267,
      "text": "capPm: 600,",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4201,13 +4201,13 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 237,
+     "line": 234,
      "text": "heavyHpPermille: 280,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 238,
+     "line": 235,
      "text": "lightManaPermille: 350,",
      "binding": "VITALS"
     }
@@ -4965,7 +4965,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 242,
+     "line": 239,
      "text": "inFightRegenPermillePerS: 3,",
      "binding": "VITALS"
     },
@@ -6259,7 +6259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6305,7 +6305,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 292,
+     "line": 289,
      "text": "export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });",
      "binding": "MONSTER_LEVEL_BY_TIER"
     }
@@ -6645,7 +6645,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7001,7 +7001,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 61,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7089,7 +7089,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 62,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7131,13 +7131,13 @@
    "sites": [
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 427,
+     "line": 436,
      "text": "export const DENSITY_FULL_BOX = 8;",
      "binding": "DENSITY_FULL_BOX"
     },
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 431,
+     "line": 440,
      "text": "export const DENSITY_PICK = Object.freeze({ min: 0, max: 16 });",
      "binding": "DENSITY_PICK"
     }
@@ -7384,7 +7384,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7463,7 +7463,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7539,7 +7539,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7609,7 +7609,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7678,7 +7678,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7936,8 +7936,7 @@
     "P01",
     "P02",
     "C-TIER",
-    "P22",
-    "P21"
+    "P22"
    ],
    "reach": {
     "feeds": 16,
@@ -7998,8 +7997,7 @@
    ],
    "formulas": [
     "C-TIER",
-    "P22",
-    "P21"
+    "P22"
    ],
    "reach": {
     "feeds": 8,
@@ -8146,7 +8144,7 @@
     {
      "file": "src/data/danger.js",
      "line": 267,
-     "text": "wickstead: ground({ refStep: 80, floorStep: 0, topStep: 145, refKillsHead: 140, coinPm: 18300, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),",
+     "text": "wickstead: ground({ refStep: 80, floorStep: 0, topStep: 145, refKillsHead: 140, coinPm: 18300, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 8, refLevel: 13, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8459,8 +8457,7 @@
    "formulas": [
     "P01",
     "P02",
-    "P22",
-    "P21"
+    "P22"
    ],
    "reach": {
     "feeds": 10,
@@ -9585,8 +9582,7 @@
    ],
    "formulas": [
     "E10",
-    "P22",
-    "P21"
+    "P22"
    ],
    "reach": {
     "feeds": 3,
@@ -9647,8 +9643,7 @@
    ],
    "formulas": [
     "E10",
-    "P22",
-    "P21"
+    "P22"
    ],
    "reach": {
     "feeds": 3,
@@ -9660,7 +9655,7 @@
     "asserts": [
      {
       "file": "tests/party-pay.mjs",
-      "what": "PP-3 the rule",
+      "what": "PP-1 gold alone / the four's head, PP-3 the rule",
       "reads": [
        "PAY"
       ]
@@ -9689,7 +9684,7 @@
    "perturb": {
     "kind": "not-playable",
     "gap": "not-in-runs",
-    "note": "a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt)",
+    "note": "played by tests/party-pay.mjs on the held-four reader",
     "existingPatches": []
    },
    "flags": [],
@@ -9722,8 +9717,7 @@
     "P01",
     "P02",
     "P22",
-    "C-TIER",
-    "P21"
+    "C-TIER"
    ],
    "reach": {
     "feeds": 16,
@@ -9788,8 +9782,7 @@
     "P01",
     "P02",
     "P22",
-    "C-TIER",
-    "P21"
+    "C-TIER"
    ],
    "reach": {
     "feeds": 16,
@@ -9802,6 +9795,13 @@
      {
       "file": "tests/hunt-core/danger.mjs",
       "what": "pay and level: a party of two paid its share x partyPay, in play on both paths",
+      "reads": [
+       "PAY"
+      ]
+     },
+     {
+      "file": "tests/party-pay.mjs",
+      "what": "PP-2 XP alone / the four's head",
       "reads": [
        "PAY"
       ]
@@ -9855,8 +9855,7 @@
    "formulas": [
     "P01",
     "P02",
-    "P22",
-    "P21"
+    "P22"
    ],
    "reach": {
     "feeds": 10,
@@ -10339,7 +10338,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10358,7 +10357,7 @@
       "table": "src/data/monsters.js MONSTERS",
       "rows": 190,
       "carrying": 190,
-      "distinct": 164,
+      "distinct": 165,
       "low": 0,
       "high": 21720
      },
@@ -10409,7 +10408,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10523,7 +10522,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10642,7 +10641,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 121,
+    "mentionCount": 122,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10999,7 +10998,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 76,
+    "mentionCount": 77,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11609,7 +11608,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 130,
+    "mentionCount": 131,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11707,7 +11706,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 130,
+    "mentionCount": 131,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13396,7 +13395,7 @@
      "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13605,7 +13604,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 301,
+     "line": 298,
      "text": "export const FOOD_HEAL_SCALE = 12;",
      "binding": "FOOD_HEAL_SCALE"
     }
@@ -14031,7 +14030,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 130,
+    "mentionCount": 131,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14189,6 +14188,142 @@
     "existingPatches": []
    },
    "flags": [],
+   "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "party.solo-xp",
+   "category": "party",
+   "name": "A hero alone earns more",
+   "sites": [
+    {
+     "file": "src/data/party-class-xp.js",
+     "line": 60,
+     "text": "export const SOLO_XP_PM = 1150;",
+     "binding": "SOLO_XP_PM"
+    }
+   ],
+   "definition": "a hero alone earns +15% Level XP",
+   "range": "whole 1001..1200 (validate). RULED 2026-11-11",
+   "touches": "the lone hero's pace",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "P21"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 79
+   },
+   "class": "exception-intentional",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/xp-share.mjs",
+      "what": "the split",
+      "reads": [
+       "SOLO_XP_PM"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/first-week-bands.mjs",
+     "tests/hunt-core/xp-share.mjs",
+     "tests/start-kit-pace.mjs",
+     "tests/xp-frac-carry.mjs"
+    ],
+    "mentionCount": 5,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "knob",
+    "knob": "soloXp",
+    "note": "RULED: measure with it",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "party.class-xp",
+   "category": "party",
+   "name": "Party XP by size and classes",
+   "sites": [
+    {
+     "file": "src/data/party-class-xp.js",
+     "line": 85,
+     "text": "export const PARTY_CLASS_XP = row([880, 1500], [990, 1600, 1700], [970, 1580, 1670, 1700]);",
+     "binding": "PARTY_CLASS_XP"
+    }
+   ],
+   "definition": "permille of a kill shared by the living heroes, by party size and classes held: a pair 880 / 1500, a three 990 / 1600 / 1700, a four 970 / 1580 / 1670 / 1700",
+   "range": "permille; each cell hand-fitted",
+   "touches": "party pace by lineup",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "P21",
+    "P20"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "archetype",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/party-class-xp-line.mjs",
+      "what": "the measured lines",
+      "reads": [
+       "PARTY_CLASS_XP"
+      ]
+     },
+     {
+      "file": "tests/hunt-core/xp-share.mjs",
+      "what": "the split",
+      "reads": [
+       "PARTY_CLASS_XP"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/hunt-core/xp-share.mjs",
+     "tests/party-class-xp-line.mjs"
+    ],
+    "mentionCount": 2,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "knob",
+    "knob": "partyXp",
+    "existingPatches": [
+     "tools/balance-program/patches/social-1.json",
+     "tools/balance-program/patches/social-2.json"
+    ]
+   },
+   "flags": [
+    {
+     "kind": "contradictory",
+     "why": "Tyler S-10 c (2026-11-21): party XP by SIZE ALONE for the first build; the class table is live (patches/party-xp-by-size.json plays the ruling)",
+     "ev": "rulings-of-record S-10"
+    },
+    {
+     "kind": "redundant",
+     "why": "Nine cells hand-fitted, three re-cut for one measured case each",
+     "ev": "44 P-X08, CONFIRMED"
+    }
+   ],
    "evidence": "CONFIRMED (read)"
   },
   {
@@ -14448,7 +14583,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 76,
+    "mentionCount": 77,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16442,15 +16577,14 @@
     ],
     "mentions": [
      "tests/alpha-windows-pure.mjs",
-     "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/sewer.mjs",
-     "tests/level-curve.mjs",
      "tests/needs-you.mjs",
      "tests/qa15-words.mjs",
      "tests/recruits-world.mjs",
-     "tests/recruits.mjs"
+     "tests/recruits.mjs",
+     "tests/tutorial-once.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17405,6 +17539,18 @@
    "why": "the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player's steps): read by judges and tools, never by the engine (planned knob paceContract, R12)"
   },
   {
+   "at": "src/data/sound-switches.js#SOUND_VOLUME",
+   "why": "the sound volume slider (0-100 in steps of 10, starts at 60): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/sounds.js#row",
+   "why": "a sound row's default spacing (60 ms) between repeats of one sound: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#SOUNDS",
+   "why": "each sound's repeat spacing in ms and gain: audio mix only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/loot-bands.js#BAND_TARGETS",
    "why": "drop band TARGETS (hours a piece); the rows' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)"
   },
@@ -17413,12 +17559,32 @@
    "why": "the band target table's row builder (oddsMax 0.05)"
   },
   {
+   "at": "src/data/party-class-xp.js#BASE_VS_ALONE",
+   "why": "the MEASURED party lines the Hunts window prints, written by tests/party-class-xp-line.mjs --write; no fight or purse reads them"
+  },
+  {
+   "at": "src/data/party-class-xp.js#ONE_ROLE_VS_ALONE",
+   "why": "a measured line the Hunts window prints (one-role fours on the Thicket); display"
+  },
+  {
+   "at": "src/data/party-class-xp.js#said",
+   "why": "a builder of the printed lines"
+  },
+  {
+   "at": "src/data/party-class-xp.js#lines",
+   "why": "a builder of the printed lines"
+  },
+  {
    "at": "src/data/ground-pay.js#GROUND_PAY",
    "why": "the MEASURED hour each ground pays a company on the given bar (12-targets 22.5; tools/balance-program/redesign/ground-pay.mjs writes it, tests/ground-advice.mjs plays it again); no fight, purse or gate reads it"
   },
   {
    "at": "src/data/ground-pay.js#GROUND_PAY_OWN",
    "why": "the MEASURED difference a recorded player's bar makes to it; display, as GROUND_PAY"
+  },
+  {
+   "at": "src/data/party-class-xp.js#row",
+   "why": "the PARTY_CLASS_XP row builder: its numbers are the party sizes 3 and 4 as keys"
   },
   {
    "at": "src/core/inner-flame.js#MINUTE_MS",
@@ -18277,6 +18443,10 @@
   "src/data/grounds/*/pack.js#default": {
    "pin": "keys",
    "keys": [
+    "#key",
+    "2",
+    "3",
+    "4",
     "adds",
     "addsPm",
     "aim",
@@ -18293,6 +18463,7 @@
     "enragePm",
     "evasion",
     "everyHours",
+    "forParty",
     "frost",
     "gp",
     "guardPm",
@@ -18376,6 +18547,7 @@
     "pullDist",
     "respawnMs",
     "route",
+    "soloFrom",
     "start"
    ],
    "bindings": 1
@@ -20735,6 +20907,22 @@
     "max"
    ],
    "typed": 2,
+   "bindings": 1
+  },
+  "src/data/party-class-xp.js#SOLO_XP_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
+  "src/data/party-class-xp.js#PARTY_CLASS_XP": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 9,
    "bindings": 1
   },
   "src/data/hunt-roles.js#CHALLENGE": {

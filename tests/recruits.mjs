@@ -23,11 +23,14 @@
 //              Level 5, is offered on every hero's section the 3, 2 and 1 heroes it is short in its empty slots, one press makes them and
 //              the company is four with the section gone; an account of four is never offered; an account holding a fifth slot (a hero
 //              there before 1036) is filled to four, never past it
+//   RC-WAY     EACH RECRUIT FIGHTS THE WAY THE PLAYER PICKS (lane/recruit-traits, 1214-recruit-way-pick.sql; the newcomer audit: no Mage
+//              could be recruited): a Club hero's press picks a Mage and Hatchets and leaves one way empty (the offer's job); each wears
+//              its way's practice set; a way no set names, more ways than recruits, or a way past the offer is refused, nothing made
 //
 //   node tests/recruits.mjs            the guard
 //   node tests/recruits.mjs --mutate   every planted defect must turn its own arm red (the migration's self-check blinded)
 //
-// mutant-anchors: supabase/migrations/1136-recruit-any-count.sql supabase/migrations/1053-recruits.sql supabase/migrations/1038-start-kits.sql
+// mutant-anchors: supabase/migrations/1214-recruit-way-pick.sql supabase/migrations/1136-recruit-any-count.sql supabase/migrations/1053-recruits.sql supabase/migrations/1038-start-kits.sql
 // ci-step: in-page-7 | The recruit press, one hero first then three recruits in one press at Level 5, once an account (1053-recruits.sql)
 // ci-run: node tests/recruits.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/recruits.mjs --mutate
@@ -41,7 +44,8 @@ import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
 import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
 
-const FILE = '1136-recruit-any-count.sql';   // the press's bodies as they stand (1053's, restated for any company under four)
+const ANY = '1136-recruit-any-count.sql';   // the offer's body as it stands (1053's, restated for any company under four)
+const FILE = '1214-recruit-way-pick.sql';   // the press's body as it stands (1136's, with a way picked for each recruit)
 const KITS = '1038-start-kits.sql';
 const COLORS = '{"head":1,"body":2,"legs":3,"feet":0}';
 
@@ -59,6 +63,7 @@ const first = (db, uid, set, name) => as(db, uid, `select public.hr_create_hero(
 const atLevel = (db, uid, level, slot = 0) => db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($3) where user_id = $1 and slot = $2', [uid, slot, level]);
 const section = async (db, uid, slot = 0) => { const e = await as(db, uid, 'select public.hr_load($1)', [slot]); return e && e.ok === true ? e.recruits : { load: e }; };
 const press = (db, uid, names, key) => as(db, uid, 'select public.hr_recruit_company($1::text[], $2::uuid)', [names, key]);
+const pressWays = (db, uid, names, key, sets) => as(db, uid, 'select public.hr_recruit_company($1::text[], $2::uuid, $3::text[])', [names, key, sets]);
 const heroes = async (db, uid) => (await db.query(`select ps.slot, public.hr_level_of(ps.user_id, ps.slot) as level, n.name,
     (select pe.item_id from public.player_equipment pe where pe.user_id = ps.user_id and pe.slot = ps.slot and pe.equip_slot = 'weapon') as weapon
     from public.player_state ps left join public.character_names n on n.user_id = ps.user_id and n.slot = ps.slot where ps.user_id = $1 order by ps.slot`, [uid])).rows;
@@ -190,21 +195,62 @@ export async function rules(db) {
   const rv = await press(db, V, null, '00000000-0000-4000-8000-0000000ca050');
   arm('RC-ANY', ov && JSON.stringify(ov.slots) === '[1,2]' && rv && rv.ok === true && (await heroes(db, V)).map((h) => h.slot).join() === '0,1,2,4',
     'a five-slot account of two was offered ' + JSON.stringify(ov) + ' and made ' + JSON.stringify((await heroes(db, V)).map((h) => h.slot)));
+
+  /* RC-WAY: a Mage recruit, picked in the press (the newcomer audit: no Mage could be recruited); a way left empty is the offer's job; a way
+     no practice set names, or one past the offer, is refused before anything is made */
+  if (!(await one(db, "select to_regprocedure('public.hr_recruit_company(text[],uuid,text[])') is not null"))) {
+    arm('RC-WAY', false, 'the press takes no way for its recruits (no hr_recruit_company(text[], uuid, text[]))');
+    return fails;
+  }
+  const W = uidOf(16);
+  await account(db, W, 'recruits way');
+  await first(db, W, 'club', 'Wayguard Ana');
+  await atLevel(db, W, RECRUITS.atLevel);
+  const sw = await section(db, W);
+  const bad = await pressWays(db, W, null, '00000000-0000-4000-8000-0000000ca060', ['mage', 'wizard']);
+  arm('RC-WAY', bad && bad.error === 'bad_set' && bad.index === 1 && (await heroes(db, W)).length === 1, 'an unknown way answered ' + JSON.stringify(bad));
+  const many = await pressWays(db, W, null, '00000000-0000-4000-8000-0000000ca061', ['mage', 'mage', 'mage', 'mage']);
+  arm('RC-WAY', many && many.error === 'bad_set' && (await heroes(db, W)).length === 1, 'four ways for three recruits answered ' + JSON.stringify(many));
+  const rw = await pressWays(db, W, ['Wayguard Mage', null, null], '00000000-0000-4000-8000-0000000ca062', ['mage', null, 'dual_axes']);
+  const cw = await heroes(db, W);
+  arm('RC-WAY', rw && rw.ok === true && cw.length === 4 && sw && Array.isArray(sw.sets)
+    && cw.slice(1).map((h) => h.weapon).join() === [weaponOf('mage'), weaponOf(sw.sets[1]), weaponOf('dual_axes')].join()
+    && cw[1].name === 'Wayguard Mage' && rw.heroes[0].set === 'mage',
+    'the picked press answered ' + JSON.stringify(rw && { ok: rw.ok, error: rw.error, heroes: rw.heroes }) + ', the company holds ' + JSON.stringify(cw));
+  const mage = await one(db, "select item_id from public.player_equipment where user_id = $1 and slot = 1 and equip_slot = 'shield'", [W]);
+  arm('RC-WAY', mage === STARTER_SETS.mage[1], 'the Mage recruit wears ' + JSON.stringify(mage) + ' in its off hand, not the spellbook');
+  const P = uidOf(17);
+  await account(db, P, 'recruits way past');
+  for (const [slot, set] of [[0, 'club'], [1, 'healer'], [2, 'ranger']]) {
+    await as(db, P, `select public.hr_create_hero($1, $2, '${COLORS}'::jsonb, gen_random_uuid(), $3)`, [slot, 'Pastguard ' + 'abc'[slot], set]);
+  }
+  await atLevel(db, P, RECRUITS.atLevel);
+  const past = await pressWays(db, P, null, '00000000-0000-4000-8000-0000000ca070', ['mage', 'mage']);
+  arm('RC-WAY', past && past.error === 'bad_set' && past.count === 1 && (await heroes(db, P)).length === 3, 'a way past the one recruit answered ' + JSON.stringify(past));
   return fails;
 }
 
-/* The migration's own self-check would refuse a planted defect first: each mutant blinds it, so this guard's arm is the one that names it. */
+/* The migrations' own self-checks would refuse a planted defect first: each mutant blinds them, so this guard's arm is the one that names it.
+   A press mutant is planted in 1214 (the press's body), an offer mutant in 1136 (the offer's), each with both self-checks blinded. */
 const BLIND = ["    -- (a) ONE HERO: three recruits in slots 1-3, the jobs a Club hero lacks; the press fills the company to four.\n",
   "    return;\n    -- (a) ONE HERO: three recruits in slots 1-3, the jobs a Club hero lacks; the press fills the company to four.\n"];
+const BLIND_WAY = ["    -- (a) THE PICK: slots 1 and 3 Mages, slot 2 the offer's own (a healer for a Club hero); each wears its way's practice weapon.\n",
+  "    return;\n    -- (a) THE PICK: slots 1 and 3 Mages, slot 2 the offer's own (a healer for a Club hero); each wears its way's practice weapon.\n"];
+const PRESS = (...edits) => new Map([[ANY, [BLIND]], [FILE, [BLIND_WAY, ...edits]]]);
+const OFFER = (...edits) => new Map([[ANY, [BLIND, ...edits]], [FILE, [BLIND_WAY]]]);
 const MUTANTS = [
-  ['the recruits arrive at Level 1 (RC-PLAY)', [BLIND, ['      update public.player_state set level_xp = v_xp, version = version + 1 where user_id = v_uid and slot = v_slot;\n', '']], 'RC-PLAY'],
-  ['a typed name is dropped for the town\'s (RC-PLAY)', [BLIND, ['      v_name := v_names[v_i + 1]; v_canon := v_canons[v_i + 1];\n', '      v_name := null; v_canon := null;\n']], 'RC-PLAY'],
-  ['the answer carries no envelope (RC-PLAY)', [BLIND, ["  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, v_first));", '  return v_r;']], 'RC-PLAY'],
-  ['a retried key is not replayed (RC-RETRY)', [BLIND, ['  v_r := public.hr_intent_replay(v_uid, null, p_idem, c_verb);\n', '  v_r := null;\n']], 'RC-RETRY'],
-  ['the jobs ignore the first hero\'s weapon (RC-JOBS)', [BLIND, ["order by coalesce(x.role = any (coalesce(v_roles, '{}'::text[])), false), j.rank)", 'order by j.rank)']], 'RC-JOBS'],
-  ['a late press brings recruits at the first hero\'s Level (RC-JOBS)', [BLIND, ["    'level', greatest(1, least(r.max_level, v_lv - r.levels_under)),", "    'level', greatest(1, v_lv - r.levels_under),"]], 'RC-JOBS'],
-  ['only a one-hero account is offered the press, 1053\'s rule (RC-ANY)', [BLIND, ['  if v_n < 1 or v_rc is null or v_n > v_rc then return null; end if;', '  if v_n <> 1 or v_rc is null then return null; end if;']], 'RC-ANY'],
-  ['the press fills every empty owned slot, past four (RC-ANY)', [BLIND, ["    'slots', to_jsonb(v_free[1:v_need]),\n    'sets', to_jsonb(v_sets[1:v_need]));", "    'slots', to_jsonb(v_free),\n    'sets', to_jsonb(v_sets[1:cardinality(v_free)]));"]], 'RC-ANY'],
+  ['the recruits arrive at Level 1 (RC-PLAY)', PRESS(['      update public.player_state set level_xp = v_xp, version = version + 1 where user_id = v_uid and slot = v_slot;\n', '']), 'RC-PLAY'],
+  ['a typed name is dropped for the town\'s (RC-PLAY)', PRESS(['      v_name := v_names[v_i + 1]; v_canon := v_canons[v_i + 1];\n', '      v_name := null; v_canon := null;\n']), 'RC-PLAY'],
+  ['the answer carries no envelope (RC-PLAY)', PRESS(["  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, v_first));", '  return v_r;']), 'RC-PLAY'],
+  ['a retried key is not replayed (RC-RETRY)', PRESS(['  v_r := public.hr_intent_replay(v_uid, null, p_idem, c_verb);\n', '  v_r := null;\n']), 'RC-RETRY'],
+  ['the jobs ignore the first hero\'s weapon (RC-JOBS)', OFFER(["order by coalesce(x.role = any (coalesce(v_roles, '{}'::text[])), false), j.rank)", 'order by j.rank)']), 'RC-JOBS'],
+  ['a late press brings recruits at the first hero\'s Level (RC-JOBS)', OFFER(["    'level', greatest(1, least(r.max_level, v_lv - r.levels_under)),", "    'level', greatest(1, v_lv - r.levels_under),"]), 'RC-JOBS'],
+  ['only a one-hero account is offered the press, 1053\'s rule (RC-ANY)', OFFER(['  if v_n < 1 or v_rc is null or v_n > v_rc then return null; end if;', '  if v_n <> 1 or v_rc is null then return null; end if;']), 'RC-ANY'],
+  ['the press fills every empty owned slot, past four (RC-ANY)', OFFER(["    'slots', to_jsonb(v_free[1:v_need]),\n    'sets', to_jsonb(v_sets[1:v_need]));", "    'slots', to_jsonb(v_free),\n    'sets', to_jsonb(v_sets[1:cardinality(v_free)]));"]), 'RC-ANY'],
+  /* THE WAY (lane/recruit-traits): the player's pick dropped for the offer's job, a way no set names or past the offer let through */
+  ['a picked way is dropped for the offer\'s job (RC-WAY)', PRESS(["      v_set := coalesce(v_sets[v_i + 1], v_offer->'sets'->>v_i);", "      v_set := v_offer->'sets'->>v_i;"]), 'RC-WAY'],
+  ['a way no practice set names is let through (RC-WAY)', PRESS(["    if v_set is not null and not exists (select 1 from public.hr_start_kit_lines l where l.kit = 'practice' and l.set_id = v_set) then", '    if false then']), 'RC-WAY'],
+  ['a way past the offer is let through (RC-WAY)', PRESS(['  if exists (select 1 from generate_series(v_make + 1, r.recruit_count) g(i) where v_sets[g.i] is not null) then', '  if false then']), 'RC-WAY'],
   /* THE SHOT (lane/recruits-ammo-talents): the creation's load taken out of 1038, its own (b2) blinded (the hero it makes skipped) */
   ['the bow recruit arrives with nothing loaded (RC-SHOT)', new Map([[KITS, [
     ['    -- (b2) THE SHOT, LOADED:', '    if false then\n    -- (b2) THE SHOT, LOADED:'],
@@ -212,12 +258,12 @@ const MUTANTS = [
     ["   where l.kit = 'practice' and l.set_id = v_set and l.worn and l.loads is not null;", '   where false;']]]]), 'RC-SHOT'],
 ];
 
-/* `patch`: 1136's own [find, replace] list, or a Map of file -> list (a mutant planted in another file the press reads) */
-/* A mutant in another file (the Map) replays to 1053, its scope before 1136: 1038's shot body is the live one there (1097 restates it
-   later, with a self-check of its own), and the press it reads is the same 1053 press either way. */
+/* `patch`: a Map of file -> [find, replace] list. One planted in the press's file (with the offer's) replays the whole chain; one in another
+   file (1038's shot) replays to 1053, its scope before 1136: 1038's shot body is the live one there (1097 restates it later, with a
+   self-check of its own), and the press it reads is the same 1053 press either way (RC-WAY is red there: no way pick yet). */
 async function boot(patch) {
-  const last = patch instanceof Map ? '1053-recruits.sql' : FILE;
-  const r = await bootReplay(patch ? { patches: patch instanceof Map ? patch : new Map([[FILE, patch]]), upTo: last } : {});
+  const last = patch && !patch.has(FILE) ? '1053-recruits.sql' : FILE;
+  const r = await bootReplay(patch ? { patches: patch, upTo: last } : {});
   return r.db || r;
 }
 

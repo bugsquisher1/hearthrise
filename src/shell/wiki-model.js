@@ -92,11 +92,12 @@ function groundsInOrder() {
     .sort((a, b) => ((a.row.band || [0])[0] - (b.row.band || [0])[0]) || (a.g.hunt < b.g.hunt ? -1 : 1));
 }
 
-/** The Hunting grounds section: [{ id, name, theme, band, monsters: [{ id, name, level, boss }], drops: [{ id, name, from, chance }] }]. */
-export function groundPages() {
+/** The Hunting grounds section: [{ id, name, theme, band, monsters: [{ id, name, level, boss }], drops: [{ id, name, from, chance }] }].
+    `equipment` (the server's worn set): the drops this hero's way can land (hunt-ground-facts.js, prize-fit.js lootFitOf). */
+export function groundPages(equipment) {
   return groundsInOrder().map(({ g, row }) => {
-    const rares = raresOf(g.hunt).map((r) => ({ id: r.id, name: r.name, from: r.carrier.name, chance: r.chance }));
-    const mats = materialsOf(g.hunt).slice(0, MATERIALS_SHOWN).map((m) => ({ id: m.id, name: m.name, from: null, chance: m.chance }));
+    const rares = raresOf(g.hunt, equipment).map((r) => ({ id: r.id, name: r.name, from: r.carrier.name, chance: r.chance }));
+    const mats = materialsOf(g.hunt, equipment).slice(0, MATERIALS_SHOWN).map((m) => ({ id: m.id, name: m.name, from: null, chance: m.chance }));
     return { id: g.hunt, name: huntName(g.hunt), theme: row.theme || '', band: shownBand(g.hunt),
       monsters: residentsOf(g.hunt).map((m) => ({ id: m.id, name: m.name, level: m.level, boss: m.boss })),
       drops: rares.concat(mats) };

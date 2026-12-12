@@ -60,6 +60,7 @@ import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { createSpellMarks } from './spell-marks.js';
 import { ownerAlpha, ownerOf } from './fx-prefs.js';
+import { huntCue } from './sound-cues.js';
 import { createClipHook, struckBy, isSkill } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
@@ -238,6 +239,7 @@ export function createHuntScene(o) {
       if (kick) kicks.push({ at: land, amp: kick });
     };
     hook.played(ev, start);
+    huntCue(ev, { start, now, drawnAt, read, isHero, isBoss });   // its sound on the blow's instant, only while on screen (sound-cues.js)
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
       /* (a status_tick floats nothing: its own `dmg` or `heal` carries what landed and on whom, a Mending tick's never a damage number) */

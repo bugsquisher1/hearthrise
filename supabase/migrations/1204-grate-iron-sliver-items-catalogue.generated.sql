@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 07a4253f2d00036322450e6d18c6b1b2e9303e937247bd80e827a82b37bb9d02
+--   catalogue digest: 0814d440a4a2c8ae5733965dffd7f0f9d5361795ed0e7f185e60157ea85622f5
 --   rows: 686 items (27 untradeable) ·
 --         436 item-slot pairs · 14 equip slots ·
 --         4 skills · 9 crops · 165 activities ·
@@ -1792,7 +1792,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','bandit_lord',null,null,212,false,90),
   ('combat','bannerman',null,null,166,false,56),
   ('combat','bargeman',null,null,120,false,54),
-  ('combat','barn_spider',null,null,29,false,13),
+  ('combat','barn_spider',null,null,28,false,13),
   ('combat','barn_wasp',null,null,18,false,11),
   ('combat','barrow_king',null,null,205,false,60),
   ('combat','barrow_knight',null,null,148,false,60),
@@ -1897,7 +1897,7 @@ insert into public.hr_activities (kind, activity_id, req_skill, req_lv, max_hp, 
   ('combat','ogre',null,null,160,false,60),
   ('combat','old_tusker',null,null,30,false,5),
   ('combat','ooze',null,null,33,false,15),
-  ('combat','orchard_boar',null,null,27,false,12),
+  ('combat','orchard_boar',null,null,26,false,12),
   ('combat','panther',null,null,205,false,90),
   ('combat','plague_swarm',null,null,100,false,60),
   ('combat','provost',null,null,233,false,80),
@@ -1995,7 +1995,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('cooked_trout',168);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '07a4253f2d00036322450e6d18c6b1b2e9303e937247bd80e827a82b37bb9d02', now())
+  values (true, '0814d440a4a2c8ae5733965dffd7f0f9d5361795ed0e7f185e60157ea85622f5', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -2223,7 +2223,7 @@ begin
    where c.regrow_limit is distinct from v.lim;
   if v_bad > 0 then raise exception '% crop(s) land a regrow_limit the generator did not emit', v_bad; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 07a4253f2d00036322450e6d18c6b1b2e9303e937247bd80e827a82b37bb9d02',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 0814d440a4a2c8ae5733965dffd7f0f9d5361795ed0e7f185e60157ea85622f5',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

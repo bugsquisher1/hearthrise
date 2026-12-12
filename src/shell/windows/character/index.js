@@ -7,7 +7,7 @@
 //   outfit.js   Outfit: the preview, the outfit grid, the dyes, Save (one intent); loaded the first time it is shown
 //   glow.js     the Outfit tab's Weapon Glow row (a door: ./glow-body.js loads once the server sends the section)
 //   deaths.js   Deaths: the server's death log
-//   titles.js   Titles: what this hero has earned the right to be called
+//   titles.js   Titles: what this hero has earned the right to be called; loaded the first time it is shown
 //   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section; loaded the
 //               first time it is shown)
 //   talents.js  Talents: the points to spend, the next fork, Spend as suggested (only while the server sends its section)
@@ -36,7 +36,6 @@ import { scratchOf } from './state.js';
 import { sheetHtml, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
-import { titlesHtml, patchTitles, actTitles } from './titles.js';
 /* the Talents tab's card loads the first time it is shown (./talents-door.js) */
 import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents-door.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
@@ -44,9 +43,10 @@ import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
 import { t } from '../../../render/player-text.js';
 
-/* the two tabs loaded the first time they are shown (lane/boot-doors2, the town's boot path, SITE-10) */
+/* the tabs loaded the first time they are shown (lane/boot-doors2; Titles lane/sound-fit: the town's boot path, SITE-10) */
 const OUTFIT = paneDoor(new URL('./outfit.js', import.meta.url).href + new URL(import.meta.url).search);
 const FACTION = paneDoor(new URL('./faction.js', import.meta.url).href + new URL(import.meta.url).search);
+const TITLES = paneDoor(new URL('./titles.js', import.meta.url).href + new URL(import.meta.url).search);
 const paneOf = (body, id) => body.querySelector('.hw-cs-pane[data-pane="' + id + '"]');
 
 const TABS = Object.freeze([['sheet', 'Character'], ['outfit', 'Outfit'], ['titles', 'Titles'], ['faction', t('factions.tab')], ['talents', TALENTS_TAB], ['deaths', 'Deaths']]);
@@ -87,7 +87,7 @@ export function renderCharacter(ctx) {
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + '</button>').join('') + '</div>'
     + '<div class="hw-cs-pane" data-pane="sheet">' + sheetHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="outfit">' + OUTFIT.html() + '</div>'
-    + '<div class="hw-cs-pane" data-pane="titles">' + titlesHtml() + '</div>'
+    + '<div class="hw-cs-pane" data-pane="titles">' + TITLES.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="faction">' + FACTION.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="talents">' + talentsHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="deaths">' + deathsHtml() + '</div>'
@@ -139,7 +139,10 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     outfit.patchOutfit(body, ctx, sc, MASKS, (canvas, id) => paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE), () => renderCharacter.patch(body, ctx));
     paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], outfit.facingOf(sc), outfit.PREVIEW_SCALE, dyesFor(d.outfit));
     patchGlow(body, ctx, () => renderCharacter.patch(body, ctx));
-  } else if (sc.tab === 'titles') patchTitles(body, ctx, sc);
+  } else if (sc.tab === 'titles') {
+    const ti = TITLES.show(paneOf(body, 'titles'), (m) => m.titlesHtml(), () => ctx.refresh('character'));
+    if (ti) ti.patchTitles(body, ctx, sc);
+  }
   else if (sc.tab === 'faction') {
     const f = FACTION.show(paneOf(body, 'faction'), (m) => m.factionHtml(), () => ctx.refresh('character'));
     if (f) f.patchFaction(body, ctx, sc);
@@ -156,9 +159,9 @@ renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
   if (action === 'cs-tab' && ev.type === 'click') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
   if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, el, repaint)) return true;
-  const outfit = OUTFIT.shown(paneOf(body, 'outfit')), faction = FACTION.shown(paneOf(body, 'faction'));
+  const outfit = OUTFIT.shown(paneOf(body, 'outfit')), faction = FACTION.shown(paneOf(body, 'faction')), titles = TITLES.shown(paneOf(body, 'titles'));
   if (sc.tab === 'outfit' && outfit && outfit.actOutfit(ctx, sc, action, ev, el, repaint)) return true;
-  if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'titles' && titles && titles.actTitles(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'faction' && faction && faction.actFaction(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, el, repaint)) return true;
   if (sc.tab === 'deaths' && actDeaths(sc, action, ev, el, repaint)) return true;

@@ -49,6 +49,8 @@ import { REPLAY } from './privacy.js';
 import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
+import { SOUND_ON } from './sounds.js';
+import { SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
 import { SHOW_EVERY_WINDOW } from './the-path.js';
 
@@ -61,6 +63,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('interface', 'Interface', 'Which panels show and how windows behave.'),
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
   cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
+  cat('sound', 'Sound', 'Sound effects and their volume.'),
   cat('chat_social', 'Chat & Social', 'Chat filters, blocked players and friend requests.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Name, password and sign out'),
@@ -147,6 +150,20 @@ const FX_ROWS = FX_ALPHA.map((f) => row({
   bind: Object.freeze({ store: 'switch', field: f.field, sw: f }),
 }));
 
+/* ── Sound (fit bar A4, owner 2026-12-12; src/data/sounds.js): the player's switch and volume, kept for every hero ── */
+const SOUND_ROWS = [row({
+  id: 'sound.on', category: 'sound', label: 'Sound effects',
+  help: 'Hits, loot, Level ups, buying and selling',
+  type: 'toggle', default: SOUND_ON.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: SOUND_ON.field, sw: SOUND_ON }),
+}), row({
+  id: 'sound.volume', category: 'sound', label: 'Sound volume',
+  help: 'How loud the sound effects play',
+  type: 'slider', default: SOUND_VOLUME.initial,
+  options: Object.freeze({ min: SOUND_VOLUME.min, max: SOUND_VOLUME.max, step: SOUND_VOLUME.step, unit: '%' }),
+  bind: Object.freeze({ store: 'switch', field: SOUND_VOLUME.field, sw: SOUND_VOLUME }),
+})];
+
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */
 const LAYOUT_ROW = row({
   id: 'ui.hudWindow', category: 'interface', label: 'HUD layout',
@@ -196,7 +213,7 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
   bind: Object.freeze({ store: 'switch', field: REPLAY.field, sw: REPLAY }),
 })];
 
-export const SETTINGS = Object.freeze([...LOOK_ROWS, ...PANEL_ROWS, LAYOUT_ROW, ...FLOAT_ROWS, ...FX_ROWS, ...HOTKEY_ROWS, ...SOCIAL_SETTINGS.map(row), ...HELP_ROWS]);
+export const SETTINGS = Object.freeze([...LOOK_ROWS, ...PANEL_ROWS, LAYOUT_ROW, ...FLOAT_ROWS, ...FX_ROWS, ...SOUND_ROWS, ...HOTKEY_ROWS, ...SOCIAL_SETTINGS.map(row), ...HELP_ROWS]);
 
 /** Throws on the first broken row; the guard and the window both rely on it. */
 export function validateSettings(rows = SETTINGS, cats = SETTING_CATEGORIES) {

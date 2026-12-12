@@ -242,7 +242,7 @@ export function patchGround(det, ctx, r, o) {
   const residents = residentsOf(r.hunt);
   wantArt(ctx.doc, residents.map((m) => m.id), repaint);
   const size = Math.max(1, Number(o.size) || 1);
-  const rares = raresOf(r.hunt), carriers = new Set(rares.map((x) => x.carrier.id));
+  const rares = raresOf(r.hunt, o.equipment || null), carriers = new Set(rares.map((x) => x.carrier.id));
   const lineup = det.querySelector('.hw-hd-lineup');
   rows(lineup, residents, {
     key: (m) => r.hunt + ':' + m.id,
@@ -272,7 +272,7 @@ export function patchGround(det, ctx, r, o) {
   /* PER KILL, FOR THE WHOLE PARTY (blind party test 2026-11-01; played): each kill rolls the row's own odds for any party size, and each drop goes to one hero
      (hunt-rewards.js payKill). */
   text(det.querySelector('.hw-hd-per-size'), size > 1 ? t('hunts.per_kill_party', { n: size }) : t('hunts.per_kill_alone'));
-  rows(det.querySelector('.hw-hd-sets'), scarceSetOf(r.hunt, o.worn || null), {
+  rows(det.querySelector('.hw-hd-sets'), scarceSetOf(r.hunt, o.worn || null, o.equipment || null), {
     key: (e) => String(e.tier),
     build: () => element(ctx.doc, '<li class="hw-hd-set"><span><b class="hw-hd-set-lines"></b><span class="hw-hd-set-what"></span></span>'
       + '<span class="hw-hd-odds"></span></li>'),
@@ -288,7 +288,7 @@ export function patchGround(det, ctx, r, o) {
   });
   /* EVERY OTHER DROP (panel 2026-11-01: Drops listed gear only; QA audit 2026-11-18 N9: the sell loot was missing too), likeliest first: the
      first LOOT_SHOWN, then "+N more" opens the rest (`o.allLoot`, hunts.js's display scratch). The rows look like the Rare list's. */
-  const loot = lootOf(r.hunt), all = !!o.allLoot || loot.length <= LOOT_SHOWN + 1;
+  const loot = lootOf(r.hunt, o.equipment || null), all = !!o.allLoot || loot.length <= LOOT_SHOWN + 1;
   const shown = new Set(loot.slice(0, all ? loot.length : LOOT_SHOWN).map((x) => x.id));
   text(det.querySelector('.hw-hd-mats-per'), size > 1 ? t('hunts.per_kill_party', { n: size }) : t('hunts.per_kill_alone'));
   rows(det.querySelector('.hw-hd-mats'), loot, {

@@ -61,8 +61,11 @@ const { chance, whole } = await src('src/render/format.js');
 const { t, hasText } = await src('src/render/player-text.js');
 const { LOOT_BANDS } = await src('src/data/loot-bands.js');
 const { headPathFor } = await src('src/data/monster-art.js');
+/* the hero's own way: under personal loot the server pays it only the gear its worn set wears (src/core/prize-fit.js lootFitOf, the roller's filter) */
+const { lootFitOf } = await src('src/core/prize-fit.js');
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
+const WAY = lootFitOf(BASE_ENV.equipment) || (() => true);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const TOWN = { hunt: null, state: Object.assign(clone(BASE_ENV.state), { active_kind: 'idle', active_id: null }) };
 /* Generous ceilings: a green run never waits on them, and a loaded machine takes several seconds to load the page. */
@@ -92,7 +95,7 @@ function expected(id, hunt) {
     takes: els.length ? (els.length > 1 ? els.slice(0, -1).join(', ') + ' and ' + els.at(-1) : els[0]) : t('monster.takes_all'),
     xp: whole(row.xp),
     gold: gp[0] === gp[1] ? t('monster.gold_one', { lo: whole(gp[0]) }) : t('monster.gold_value', { lo: whole(gp[0]), hi: whole(gp[1]) }),
-    drops: row.drops.map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band), chance(d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1)))].join(' / ')),
+    drops: row.drops.filter((d) => WAY(d)).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band), chance(d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1)))].join(' / ')),
     home: HUNT_INDEX[hunt].name,
   };
 }

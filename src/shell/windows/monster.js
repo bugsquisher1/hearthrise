@@ -25,6 +25,7 @@ import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-s
 import { itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
+import { equipmentOf } from '../../session/item-sections.js';
 import { targetOf, placesParts, patchParts } from '../goto.js';
 
 const WIN = targetOf({ kind: 'monster', id: 'x' }).win;
@@ -36,7 +37,7 @@ const asked = new Set();
 
 const SCRATCH = new WeakMap();
 /* `id`: the monster on this character's page. `from`: the ground (hunt id) its page was opened from, or null. `facts`: its facts as last worked out. */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { id: null, from: null, facts: null, wornKey: null }; SCRATCH.set(cs, s); } return s; };
 
 /** The link that opens monster `id`'s page (src/shell/goto.js linkHtml, gotoAttr); `hunt`, the ground it was opened from, picks
     whose numbers the page states (a link's `find`, taken by this page as it opens, never a row to ring). */
@@ -112,7 +113,10 @@ renderMonster.patch = function patchMonster(body, ctx) {
     if (want !== sc.id) body.scrollTop = 0;
     sc.id = want; sc.from = from; sc.facts = null;
   }
-  if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from);
+  /* the drops are this hero's own (lootFitOf over the server's worn set): a change of worn set reads them again */
+  const worn = equipmentOf(cs) || null, wornKey = JSON.stringify(worn);
+  if (sc.wornKey !== wornKey) { sc.wornKey = wornKey; sc.facts = null; }
+  if (sc.id && !sc.facts) sc.facts = monsterFactsOf(sc.id, sc.from, worn);
   const f = sc.id ? sc.facts : null;
   const root = body.querySelector('.mf');
   prop(root.querySelector('.mf-none'), 'hidden', !!f);

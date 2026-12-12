@@ -178,7 +178,10 @@ function mutate(report) {
     /* 12-targets 26: the stage band reads the House, the dummy and the bag as the goals of Levels 10 to 40. Both are its own catches: EL-WEEK
        stays green on each (the block card is offered inside week one, so its purse counts as saving) */
     ['EL-STAGE', 'the House\'s rows at a tenth of their price (the four buys it out by Level 25 and sits on its pay)', () => ({ stage: stageReading({ rows: houseRows().map((r) => (/^dummy /.test(r.what) ? r : { ...r, gold: Math.round(r.gold / 10) })) }) })],
-    ['EL-STAGE', 'the house dummy off sale (the four\'s gold-alone goal from Level 30 gone)', () => ({ stage: stageReading({ rows: houseRows().filter((r) => !/^dummy /.test(r.what)) }) })],
+    /* the dummy alone off sale no longer reads red (set v0.3.9: party pay x1.15 and the newcomer pace carry the four to Level 30 by day 6,
+       where the House's Level 30 rows open; it holds 0.21 d idle on day 4). The dummy is still the goal that carries the four's middle
+       stage: with the House's Level 30+ rows not yet built, the dummy in place holds 0 d idle, the dummy gone holds 2.16 d */
+    ['EL-STAGE', 'the house dummy off sale while the House stops at its Level 25 rows (the four\'s gold-alone goal through the middle stage gone)', () => ({ stage: stageReading({ rows: houseRows().filter((r) => !/^dummy /.test(r.what) && r.step <= 25) }) })],
     ['EL-STANCE', 'Careful measured with no pay floor (0.32x)', () => ({ report: { ...report, cells: { ...report.cells, 'base:careful': { ...report.cells['base:careful'], payX: { mean: 0.32 } } } } })],
   ];
   let missed = 0;

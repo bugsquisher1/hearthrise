@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { jobListOf, askJobQuotes, pickCount, rowQuoteOf, defaultCountOf } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -459,14 +459,9 @@ export function patchJobsPane(root, ctx, sc) {
   let el = card.querySelector('.hw-job');
   if (!r) { if (el) el.remove(); return; }
   if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r))); card.appendChild(el); }
-  /* THE FIRST AMOUNT IS AN HOUR (audit 2026-12-07 part 2): a row the player has not typed into asks the server's quote for about an
-     hour's tries (defaultCountOf), so Start never books the whole day by default. Typed once, the player's number stands. */
-  const first = !v.job && !v.off && !v.why && !sc.pending && !(sc.typed && sc.typed[r.id]) ? defaultCountOf(r.quote) : null;
-  if (first !== null && first < r.quote.count && !rowQuoteOf(cs, r).picked) {
-    /* a Start pressed while this hour's quote is out was held (work-go): it goes when the answer lands, as a typed amount's does */
-    const repaint = () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); };
-    pickCount(ctx.account, cs, r.id, first, () => { if (sc.held === r.id) startRow(ctx, r.id, sc, repaint); else repaint(); });
-  }
+  /* THE FIRST AMOUNT IS THE WHOLE DAY (09-crafting 4.11: "the work day is planned whole"; fit bar C5, critic 2026-12-11: Chop Normal Logs
+     started 1 batch and the hero idled 23 h): a row the player has not typed into offers the server's whole quote, the hours the list says.
+     Stop gives back the fee of every set not yet tried, so a whole day costs nothing a shorter one would not. Typed, the player's number stands. */
   patchRow(cs, el, r, sc, v);
   /* WHY DO THIS? (work-why.js): open until this kind of job has finished three times */
   patchWhy(cs, el, r, list.rows, perTryOf(r.id) > 1 ? hourGoodsOf(r.face) : null);

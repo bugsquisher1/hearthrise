@@ -16,7 +16,7 @@
 //             row moves, and the question stands whole in the window, under its tabs, with its Sell in reach
 //   QR-ASK    the same for the stamina block's question (the Blessings under it) and the town work block's (the jobs under it) and stands in view, its answer whole and pressable
 //   QR-START  a job's Start and its Stop moved the list 35 to 68 px (the running line, the why and the quotes came and went): no row moves
-//             (QA pass 14 / lane inpage-timeouts: the bought hours over the jobs moved them 94 px at 844x390; they stand at the list's foot)
+//             (QA pass 14 / lane inpage-timeouts: the bought hours over the jobs moved them 94 px at 844x390; with work left they are not over the jobs)
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
@@ -115,6 +115,12 @@ async function checks(overrides, shots, opts = {}) {
         };
         const quote = () => page.evaluate((w) => { const q = [...document.querySelectorAll(w + '.hw-job-quote')].find((e) => e.textContent); return q ? getComputedStyle(q).visibility : null; }, W);
         if (await quote() !== 'visible') fails.push('QR-START [' + tag + '] CONTROL: no quote stands before a job: ' + await quote());
+        /* with work left the bought hours are not over the jobs (work.js is-spent: they show once the day is spent, QR-ASK's spent day below). Set
+           v0.3.9 (CI 48933289250): since the Work sheet's room rules (lane/phone-reads) a spent sheet hides the list, so a Start no longer moved the
+           rows under bought hours shown on a day with work left; the rule is read where it stands, before the Start */
+        const overWithWork = await page.evaluate((w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs-detail');
+          return !!b && !!j && !b.hidden && b.getClientRects().length > 0 && b.getBoundingClientRect().bottom <= j.getBoundingClientRect().top + 1; }, W);
+        if (overWithWork) fails.push('QR-START [' + tag + '] with work left the bought hours stand over the jobs (they show once the day is spent)');
         await holds(page, 'QR-START', '[' + tag + '] a job\'s Start', W + '.hw-job', () => tap(page, W + '[data-hs-act="work-go"]:not([disabled])'));
         if (sent(s, 'hr_trade_job_start').length !== 1) fails.push('QR-START [' + tag + '] CONTROL: Start sent ' + sent(s, 'hr_trade_job_start').length);
         await wait(page, (w) => document.querySelector(w + '.hw-jobs-now.is-on'), W, 3000);

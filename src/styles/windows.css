@@ -117,6 +117,8 @@
 /* Its head keeps the room every head of the tab has over it (qa-mid-1211 f: "Bless all" sat on TEMPER at 1440x900; the head is its host's first
    child, so hunt.css .hs-sub:first-child took its 12 px) */
 .hw-services > .hw-temper-host { margin-top: 12px; }
+/* PREMIUM (fit bar D7): what it gives, a plain list under its status line */
+.hw-premium-gives { margin: 4px 0 8px; padding-left: 18px; color: var(--ink-2); font-size: var(--t-micro); line-height: 1.5; }
 .hw-temper-row .hw-line-name small { white-space: normal; }
 .hw-temper-row .hw-temper-why { color: var(--red); }
 :is(.hw-temper-next, .hw-temper-cost, .hw-temper-why, .hw-temper-where):empty { display: none; }
@@ -955,7 +957,7 @@
   .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }
   .hw-hunt { min-height: 44px; padding: calc(4px + var(--hs-row-more, 0px) / 2) 8px calc(4px + var(--hs-row-more, 0px) / 2) 12px; scroll-snap-align: start; }
   .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }
-  .hw-hunt-name, .hw-hunt-tally, .hw-hunt-events { flex: 1 0 100%; }
+  .hw-hunt-name, .hw-hunt-tally, .hw-hunt-traits, .hw-hunt-events { flex: 1 0 100%; }
   .hw-hunt-detail { display: none; }
   /* A ground's page has the sheet to itself: the list's notes wait on the list. */
   .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now { display: none; }
@@ -1079,9 +1081,11 @@
 .hw-recruits[hidden], .hw-recruits-do[hidden] { display: none; }
 .hw-recruits-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
 .hw-recruit { display: flex; align-items: center; gap: 8px; }
-.hw-recruit-job { flex: 1; min-width: 0; color: var(--ink); }
+.hw-recruit-job { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink); }
 .hw-recruit-job small { font-size: var(--t-micro); color: var(--ink-2); }
-.hw-recruit .hw-recruit-name { flex: 0 1 11rem; min-width: 0; text-align: left; }
+.hw-recruit-job b:empty, .hw-recruit-way[hidden] { display: none; }
+.hw-recruit-way { width: 100%; max-width: 14rem; }
+.hw-recruit .hw-recruit-name { flex: 0 1 9.5rem; min-width: 0; text-align: left; }
 .hw-recruits-do { display: flex; justify-content: flex-end; }
 .hw-alert-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
 .hw-alert-kinds .hs-glyph { width: 16px; height: 16px; vertical-align: -3px; }
@@ -1431,6 +1435,8 @@
 .ht-slots .hh-seg small { font-weight: 700; font-size: var(--t-micro); color: var(--ink-3); }
 .hw-hunt-tally { font-size: var(--t-micro); color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
 .hw-hunt-tally:empty { display: none; }
+.hw-hunt-traits { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-hunt-traits:empty { display: none; }
 /* PHONE (the sheet): her line at the small size, the pay column narrows so a long piece name wraps, thumb-sized presses. */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .ht-voice { font-size: var(--t-micro); }

@@ -1936,3 +1936,56 @@ Bold's deaths in the two fours, a party-day: 4.0 -> 0.5 on the given bar, 1.4 ->
 - **LR-2 (`tests/lone-ranged.mjs`): the test's, not the game's.** Bisected over the set's merges: green on b06e324dba, red from d989991991 (`LEVEL_HOURS.firstS` 36 -> 20, section 30). The held Level 10 mage now grows inside a 10-minute settle, so its two cuts read 0.254 and 0.260 of pay; played carried, the two cuts agree digit for digit. The hold restarts each settle at the cell's Level and skills, so it is not a path (`tests/hunt-core/fixtures/play-ground.mjs`). LR-2 now reads carried cells and LR-1 stays held. No dial: no band left its range.
 - **GS-6 (`tests/gear-steps.mjs`): the drop notice's, not a band.** From fea2551b17 (lane/drop-notice-phone), `src/social/chat-lines.js` imported `gear-steps.js` and a Shop text comment named a Trait. The chat line now names a Trait through `src/render/source-names.js` `traitName`, the one door. The guard is unchanged.
 - **The bronze weapon gap (22.9): closed by the armory, not fixed here.** It moves neither red. Bronze weapons are item Level 0, no step over Practice, so the four's weapon step is the Shop's iron weapon of its way at Level 10 (21,000 gp, S-98, PRIORITY_BOARD 2026-12-11 "What gold buys"). The 22.9 spec, seven named weapons as Wickstead and Sewer drops, is retired: the armory replaces it, and those names are Tower weapons now. Still open, for the drop lane: Iron Hatchets and the Oak Wand are Rare reveals at the Glade, so a dual-axes or wand hero waits for the Glade. Whether the armory lifts the starter four's 0.73 of the table from Level 16 (section 30 (a)) is the next pace read, not measured here.
+
+## 33. Every kill's drops fit the hero who finds them (2026-12-11, backend-architect with the designer's ruling, lane/loot-way; S-104)
+
+**How it plays:** a mage finds cloth, wands and codices, a tank plate, swords and shields, a ranger leather and bows. A piece the hero cannot wear never lands in its bag. Each piece of its own way drops as often as it always did, so a new hero still fills its set in its first few hours. The plate and leather a mage used to sell are gone, and with them about a tenth of a first-week hour's gold.
+
+**The claim read** (Early Access fit bar): under personal loot every roller rolled every row of the kill, and each ground drops each armor slot in three weights, so two of every three armor pieces and most weapons a hero found were another way's. MEASURED on the base (`tests/personal-loot-play.mjs` PLP-7, red there on both doors): the starter four in their start kits on the Thicket at Level 5, one hour: the mage's six pieces were two Bronze Helms, two Bronze Boots, Leather Pants and Leather Boots, the tank's two a Leather Body and a club, the healer's three of four another way's. A lone mage on the Sewer: three of four.
+
+**Ruled.**
+- **LW-1 Filter, never re-weight.** A row of another way lands nothing for this hero. A piece is cut to land about once an hour for a hero (`BAND_TARGETS.scarce`, Tyler 2026-10-23) and a new hero's set within `GEAR_HOURS` 6. Moving the refused chance onto the hero's own rows would pay each of its pieces about three times as fast (three weights a slot) and fill its set in about two hours. Filtered, its pace on every piece of its way is exactly as cut.
+- **LW-2 A party member of another way** gets nothing of that row, and the row passes to no other seat. Each hero still rolls its own share (1 / the rollers) of every row its way wears, so its pace on its own pieces is the same in any party as alone. Handing the refused shares to the seat they fit would pay a mixed four's one plate wearer four times its lone pace, the flood personal loot exists to stop (21 section 4.1).
+- **LW-3 The way** is the sure prize's (S-97, `src/core/prize-fit.js`): the worn weapon's discipline, a shield worn, the armor weight worn most over helmet, body, legs and boots (the heavier on a tie, none worn its role's). Gloves and belts follow their weight, a codex its discipline. A cape, a ring, a material and any row that is not gear land for everyone. A hero with no weapon has no way and lands every row.
+- **LW-4 The Level never filters an everyday row.** Every piece a ground drops is worn inside that ground's band (`tests/hunt-core/drop-tables.mjs` loot-structure), so one above the hero's Level is the next piece it grows into on the ground it is hunting. The sure prize asks the Level because it is one piece, once.
+- **LW-5 One die a row.** A refused row draws its die like any other and lands nothing. Every roller's loot stream draws what it always drew, so what it finds on its own rows never depends on what else it wears, an armor change mid-hunt moves no later draw, and the watched and the closed hunt land the same pieces.
+- **LW-6 Unfiltered, and why:** the dealt guarantees (no gear row is one, PLP-6 holds the premise on the catalogue), the hall's everyday prize (its own ruling, `src/data/grounds/krells_hold/pack.js`: a boss piece is a trade good, and a slice table filtered would shrink the day's odds), and the party roll an instance frozen dark still rolls (retired by 1140). With the Trait piece's base (8.6.1, the worn kind) and the sure prize (S-97), every gear source a hunt pays now reads the hero's way.
+
+**What it costs, MEASURED** (each way in its own full set at the floor, personal loot on, 2 seeds x 3 h; coin plus every item at the vendor's bid, a head an hour, base -> this lane). Coin does not move. The gear a head sells falls to 22-45% of what it was:
+
+| Ground (floor) | Reference four | Tank alone | Ranger alone | Mage alone |
+|---|---|---|---|---|
+| the Thicket (5) | 1,451 -> 1,229 (-15%) | 2,720 -> 2,355 (-13%) | 3,918 -> 3,242 (-17%) | 2,920 -> 2,526 (-13%) |
+| the Sewer (5) | 2,845 -> 2,565 (-10%) | 3,284 -> 3,001 (-9%) | 4,432 -> 3,952 (-11%) | 3,234 -> 2,899 (-10%) |
+| Wickstead (8) | 1,503 -> 1,323 (-12%) | 3,112 -> 2,855 (-8%) | 3,983 -> 3,564 (-11%) | 3,213 -> 2,887 (-10%) |
+| the Glade (16) | 3,253 -> 2,909 (-11%) | 4,956 -> 4,480 (-10%) | 7,357 -> 6,515 (-11%) | 6,158 -> 5,305 (-14%) |
+
+**Bands.** gear-pace, rare-pace and trophy-pace hold by construction (the same die at the same chance for a hero of the piece's way). gear-faucet and total-value are ceilings and a hero's gear sale falls under them. No guard reads the gold this moves: every balance harness but `personal-loot-play` and `no-flood` plays the party roll, which is unfiltered. The dial is the coin re-cut 22.8 left owed (EL-PAY, each ground's `coinPm`): its reference four read the Thicket 1.12, the Sewer 1.10 and Wickstead 1.12 of the wage, over Steady's 0.95 to 1.05, and the Glade 0.91, under it. This lane's 10-15% off the four's hour moves the first three toward the band and the Glade further under it. The re-cut must read its hour on personal loot with the way, not the party roll. Not set here: it moves the first week's gold and the danger catalogue (a migration and a Security row).
+
+**Open, for the client lane:** the ground page's gear line (`src/shell/hunt-ground-facts.js` scarceSetOf) prints the chance a kill drops any piece of the tier, every way's rows counted. For the viewed hero it should count only its way's (it is handed the worn weight alone today), or a mage reads about three times the odds it rolls.
+
+## 34. The coin re-cut on the hour a player is paid (2026-12-12, designer, lane/pay-bands-v039; EL-PAY, owed by 22.8 and 33; S-105)
+
+**How it plays:** a four hunting its ground at that ground's reference Level earns about one hour of wage a head on every open ground, now that each hero's drops are its own way's. Muster Barrows, the Slake, Pyre Field and Krell's Hold paid a tenth to a fifth under it; they now pay it.
+
+**The read.** 22.8 left the coin rows owed (the Thicket 1.12 of the wage, the Glade 0.91) and 33 took 1 to 10% off a head's hour with the way. The re-cut reads the hour on personal loot with the way, never the party roll: `tools/balance-sim/cell.mjs` and `held-four.mjs` now pass a cell's `personalLoot` to the settle. The reference company (hammer, bow, mage, healer), MID kit (its own tier on a one-tier ground), Steady, from its held start, the Level held at the ground's reference Level, 4 seeds x 3 h; coin and loot at the store's price a head over wage(refLevel):
+
+| Ground (Level) | Party roll | Personal, the way | coinPm | After (personal, the way) |
+|---|---|---|---|---|
+| Muster Barrows (60) | 0.875 | 0.788 | 7,700 -> **9,900** | 0.998 |
+| Hask's Ford (45) | 1.081 | 1.015 | 7,137 | 1.015 |
+| the Thicket (10) | 0.955 | 0.945 | 38,800 -> **41,100** | 1.000 |
+| Wickstead (13) | 0.987 | 0.976 | 18,300 | 0.976 |
+| the Sewer (12) | 1.004 | 0.980 | 7,500 | 0.980 |
+| the Mill Cellar (3) | 0.943 | 0.941 | 113,000 -> **120,000** | 0.998 |
+| the Glade (23) | 1.033 | 1.013 | 7,900 | 1.013 |
+| the Warrens (41) | 1.009 | 0.947 | 3,900 -> **4,100** | 0.993 |
+| the Slake (57) | 0.905 | 0.881 | 4,900 -> **5,600** | 1.003 |
+| Pyre Field (80) | 0.946 | 0.906 | 2,900 -> **3,200** | 0.988 |
+| Krell's Hold (97) | 0.925 | 0.872 | 3,100 -> **3,600** | 1.004 |
+
+Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.015; the four already inside it were not moved. Muster's four holds 588 against its reference 610 (C7's cells read 590), so its coin pays the 1.2% a step under the reference (`coinBelow`); that, not the way, is most of its 0.79. The staged grounds (the Catacombs, the Morrow Hills) are cut when they open.
+
+**Bands it moved, set in the same pass.** The danger catalogue's coin ceiling a kill follows each coinPm (`1217-pay-bands-coin-danger-catalogue.generated.sql`). The printed advice (`src/data/ground-pay.js`): each re-cut ground's gold and net, both openings and both tables, x (1 + (new/old - 1) x its measured coin share of the party-roll hour), `1218-pay-bands-coin-ground-pay.generated.sql`; `tests/ground-advice.mjs` was red on Muster's new four (told 0.81 of the gold it played) and the Thicket's returning four (0.83), green after. `tests/econ-levers.mjs` green before and after (EL-PAY reads its kept Muster reading; EL-SINK, EL-WEEK, EL-FIRST and EL-STAGE read the advice's gold). Level XP is untouched, so `level-curve` C7 and its step-0 proof (Muster 0.76 and 0.79 against the 0.8 floor) do not move.
+
+**Not here.** PP-2's solo floor (alone 0.41 to 0.45 of the four's head on the Sewer, the Warrens and Muster): dropped by the owner's ruling that retires the lone-versus-party split (PP-1, PP-2 and GA-LONE go to another lane; PP-3 stays). No dial moved for it.

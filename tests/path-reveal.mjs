@@ -14,6 +14,8 @@
 //         and never the Levels (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has)
 //
 //   PR-8  a party invite waiting at Level 2 shows the Party window, where it is answered, and only while it waits (fit bar C7)
+//   PR-9  the Market opens where the server's gate does (hr_market_eligible): a hero under Level 10 whose company holds a MAKING trade at its
+//         bench level (30) sees the Weighhouse; one level short, or a gathering trade however high, does not (EA fit pass, lane/market-reach)
 //
 //   node tests/path-reveal.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -31,12 +33,12 @@ let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
 
 const LV = (level) => ({ xp: 100, level, into: 1, need: 100 });
-function hero({ level = 1, grounds = null, ended = null, party = false, job = false, invite = false, residue = {} } = {}) {
+function hero({ level = 1, grounds = null, ended = null, party = false, job = false, invite = false, trades = null, residue = {} } = {}) {
   const sec = {
     level: level ? LV(level) : undefined,
     hunt_bests: grounds ? { min_ms: 60000, grounds } : undefined,
     hunt: ended ? { session_id: 's1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: ended } } : undefined,
-    trade_jobs: job ? { trades: {}, job: { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: '2026-12-07T00:00:00Z', ends_at: '2026-12-07T01:00:00Z' } } : undefined,
+    trade_jobs: trades ? { trades, job: null } : job ? { trades: {}, job: { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: '2026-12-07T00:00:00Z', ends_at: '2026-12-07T01:00:00Z' } } : undefined,
     party_invites: invite ? [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }] : undefined,
     party: party ? { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'A', slot: 0 }, { seat: 1, name: 'B', slot: 1 }] } : undefined,
   };
@@ -108,6 +110,12 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
   const waits = shownSet([hero({ level: 2, invite: true })]), after = shownSet([hero({ level: 2 })]);
   check('PR-8', waits.has('hunt-party') && waits.has('friends') && !waits.has('clan'), 'an invite waiting at Level 2 shows Party (and Friends), not the Clan');
   check('PR-8', !after.has('hunt-party'), 'once answered, Party waits for its row again');
+}
+/* PR-9 */
+{
+  const at = (trades) => shownSet([hero({ level: 3, trades })]).has('market');
+  check('PR-9', at({ cooking: { xp: 1, level: 30 } }), 'a Level 3 hero with Cooking 30 (a making trade at the bench gate) sees the Market');
+  check('PR-9', !at({ cooking: { xp: 1, level: 29 } }) && !at({ mining: { xp: 1, level: 60 } }), 'Cooking 29, or Mining 60 (gathering), opens nothing');
 }
 
 if (fails) { console.log('path-reveal: ' + fails + ' red'); process.exit(1); }

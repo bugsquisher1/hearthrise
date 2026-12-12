@@ -126,6 +126,8 @@ export const HUNTS_TEXT = Object.freeze({
   per_kill_alone: 'chance per kill, hunting alone',
   per_kill_party: 'chance per kill, party of {n} (one hero gets each drop)',
   level_band: 'Levels {lo}–{hi}',
+  /* the Traits a Rare found on this ground may carry (src/render/source-names.js groundTraits, the server's own cells) */
+  traits_line: 'Traits: {names}',
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',

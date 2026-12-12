@@ -24,6 +24,7 @@ import { skillPages, groundPages, formulaPages, levelXpRows, wordPages } from '.
 import { wordOf, tipOf } from '../../render/gloss.js';
 import { chronicleOf } from '../chronicle-model.js';
 import { levelOf } from '../../session/character-sections.js';
+import { equipmentOf } from '../../session/item-sections.js';
 import { linkHtml, targetOf, gotoAttr } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { LINEUP_SPRITE } from './hunt-detail.js';
@@ -181,7 +182,7 @@ export function renderWiki(ctx) {
   const g = ctx.glyphs;
   const level = heroLevelOf(ctx);
   /* the Chronicle's pages are drawn by the patch (they follow the server) */
-  const secs = { chronicle: [], words: wordPages().map(wordHtml), skills: skillPages().map((s) => skillHtml(ctx, s)), grounds: groundPages().map((p) => groundHtml(g, p)),
+  const secs = { chronicle: [], words: wordPages().map(wordHtml), skills: skillPages().map((s) => skillHtml(ctx, s)), grounds: groundPages(equipmentOf(ctx.character) || null).map((p) => groundHtml(g, p)),
     formulas: formulaPages(level).map((f) => formulaHtml(f, level)) };
   return '<div class="wk">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="wk-search" placeholder="'

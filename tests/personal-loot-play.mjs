@@ -13,7 +13,7 @@
 // ci-run: node tests/personal-loot-play.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/personal-loot-play.mjs --mutate
 //
-// mutant-anchors: src/core/hunt/took-part.js src/core/hunt-rewards.js src/core/drops.js src/core/combat-sim.js src/core/hunt/world-state.js
+// mutant-anchors: src/core/hunt/took-part.js src/core/hunt-rewards.js src/core/drops.js src/core/combat-sim.js src/core/hunt/world-state.js src/core/prize-fit.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src and the edge (tests/_pure-guard.mjs planted)
 //
 //   PLP-1  WHO TOOK PART (took-part.js): a blow struck at a monster (landed or missed) or a heal or shield given a hero marks the hero; a
@@ -34,6 +34,16 @@
 //          seat (roller (monster unit + swing + j) mod n), a kill's two guarantees on two seats, every seat holds 20 to 30% of each, a
 //          dealt Trophy earns its moment, a roller's stream draws only for its rows under 1, a guarantee goes only to the kill's rollers,
 //          and a table of guarantees alone seeds no stream
+//   PLP-6  THE WAY (12-targets 33; lane/loot-way): a roller lands only the gear its own worn way wears (src/core/prize-fit.js lootFitOf:
+//          the worn weapon's discipline, the worn shield, the weight it wears most), never another way's piece, and nothing else is
+//          filtered (a material, a cape, a row the catalogue does not hold); a hero with no weapon (no way) lands every row. ONE DIE A ROW,
+//          FIT OR NOT: every roller draws exactly the dice it drew before the rule (one a row under 1 at 1 / the rollers), so what lands on
+//          the rows it fits is draw for draw what its stream says, and a refused piece passes to no other seat. No gear row is a guarantee
+//          (a dealt row is never filtered: the premise, on the catalogue)
+//   PLP-7  BOTH PATHS (the real settle, accrual.js accrueHunt): the starter four in their start kits (sword and shield in plate, bow in
+//          leather, wand and codex in cloth, staff in cloth) on the Thicket at Level 5 for an hour, and a lone mage on the Sewer, settled as the
+//          closed tick cuts it (ten-minute windows) and as a watched hunt does (thirty-second windows): the same bags and world on both
+//          doors, and no seat holds a piece of another way. CONTROL: the lone mage still finds its own way's pieces
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -42,6 +52,17 @@ import { runPureGuard } from './_pure-guard.mjs';
 const MUSTER = 'muster_barrows';
 const FOUR = ['tank', 'healer', 'ranger', 'mage'];
 const SPAN = 600000;
+/* THE STARTER FOUR'S WAYS (src/data/start-kit.js STARTER_SETS and START_BODY): what each wears, and the oracle PLP-6 and PLP-7 read it by,
+   typed here (never prize-fit.js's own rule): the armor weight it may land, the weapon disciplines (src/data/hunt-roles.js ROLE_KEYS), a
+   shield, and the codex's discipline */
+const KITS = Object.freeze({
+  tank: { weapon: 'practice_sword', shield: 'practice_shield', body: 'bronze_platebody' },
+  ranger: { weapon: 'practice_bow', body: 'leather_body' },
+  mage: { weapon: 'practice_wand', shield: 'practice_spellbook', body: 'apprentice_body' },
+  healer: { weapon: 'practice_staff', body: 'apprentice_body' },
+});
+const WAYS = Object.freeze({ tank: { weight: 'heavy', weapon: 'sword', shield: true }, ranger: { weight: 'medium', weapon: 'ranged', shield: false },
+  mage: { weight: 'light', weapon: 'destruction', shield: false }, healer: { weight: 'light', weapon: 'restoration', shield: false } });
 
 /* a seeded stream that records every chance asked of it (the rewards' dice: chance, int, next) */
 function spy(name, log, seed = 1) {
@@ -227,6 +248,93 @@ async function pure(base) {
     }
   }
 
+  /* THE ORACLE (typed here, never prize-fit.js's rule): may a hero of way `w` (WAYS) land item `it`? An armor piece of a weight on its own
+     weight, a weapon on its discipline, a shield on a hero that wears one, a codex on its discipline; anything else on everyone */
+  const [{ ITEMS }, { MONSTERS }, { ARMOUR_WEIGHT }, HR, { isShield }] = await Promise.all([imp('src/data/items.js'), imp('src/data/monsters.js'),
+    imp('src/data/core-model.js'), imp('src/data/hunt-roles.js'), imp('src/data/shields.js')]);
+  const gearOf = (it) => !!it && ['weapon', 'armor', 'offhand'].includes(it.type);
+  const mayLand = (w, id) => {
+    const it = ITEMS[id];
+    if (!gearOf(it)) return true;
+    if (it.type === 'weapon') return HR.disciplineOf(HR.roleKeyOf(it, null)) === w.weapon;
+    if (it.slot === 'shield') return isShield(it) ? w.shield : it.discipline === w.weapon;
+    return !ARMOUR_WEIGHT[it.armourClass] || ARMOUR_WEIGHT[it.armourClass] === w.weight;
+  };
+
+  /* PLP-6 */
+  {
+    /* one of each kind of row: a guarantee, two materials (one the catalogue does not hold), legs in three weights, three weapons, a shield,
+       a codex and a cape, every row under 1 at 0.45 so each lands often */
+    const rows = [{ id: 'bones', ch: 1, band: 'common' }, { id: 'slime_gel', ch: 0.45, band: 'common' }, { id: 'p_gel', ch: 0.45, band: 'common' },
+      ...['bronze_platelegs', 'leather_pants', 'apprentice_pants', 'bronze_sword', 'oak_wand', 'practice_bow', 'bronze_rimmed_shield', 'oak_spellbook']
+        .map((id) => ({ id, ch: 0.45, band: 'scarce' })), { id: 'shadowsilk_cape', ch: 0.45, band: 'rare' }];
+    const monsters = { mk: { gp: [0, 0], drops: rows } };
+    const mk = (worn) => { const bag = []; return { bag, worn, family: 'sword', armoured: false, shield: false, bonus: () => 0, weakness: () => ({ dropMult: 1 }),
+      fx: { addItem: (id, n) => { for (let k = 0; k < n; k++) bag.push(id); } }, state: { stats: {} }, hs: { tally: { kills: 0 }, _events: [] } }; };
+    /* seat 1 the mage, seat 2 the tank, seat 3 bare-handed in plate (no weapon: no way), seat 4 the ranger */
+    const seats = [['mage', KITS.mage], ['tank', KITS.tank], ['bare', { body: 'bronze_platebody', pants: 'bronze_platelegs' }], ['ranger', KITS.ranger]];
+    const party = seats.map(([, worn]) => mk(worn));
+    const held = seats.map(() => ({})), refused = seats.map(() => 0);
+    let drawsOff = 0, notStream = 0, wrong = 0;
+    const under = rows.filter((d) => d.ch < 1);
+    for (let k = 0; k < 400; k++) {
+      const log = [], before = party.map((m) => m.bag.length), monId = 500 + k;
+      const w = { swing: k, rareWon: null, units: [...[1, 2, 3, 4].map((id) => ({ id, side: 'hero', alive: true, took: true })), { id: monId, side: 'mon', kind: 'mk', alive: false, hp: 0 }] };
+      /* the killer turns round the seats, so a roller's way is never the killer's */
+      RW.rewardSwing(new Map(party.map((m, i) => [i + 1, m])), [{ type: 'kill', u: 1 + (k % 4), t: monId, atMs: k }], w,
+        { rng: spy('r', log), monsters, personal: true, lootRngOf: (u) => spy('l:' + u, log, 13 * k + u) });
+      party.forEach((m, i) => {
+        const id = i + 1, got = m.bag.slice(before[i]).filter((x) => x !== 'bones');
+        /* ONE DIE A ROW, FIT OR NOT: the roller's chances are every row under 1 at 1 / 4, in order, as before the rule */
+        const asked = log.filter((x) => x[0] === 'l:' + id && x[1] === 'chance').map((x) => x[2]);
+        if (JSON.stringify(asked) !== JSON.stringify(under.map((d) => D.effectiveDropChance(d, { dropMult: 1, share: 4 })))) drawsOff++;
+        /* what lands is the stream's verdict on the rows the roller's way wears, draw for draw */
+        const s = spy('x', [], 13 * k + id), way = WAYS[seats[i][0]], want = [];
+        for (const d of under) if (s.next() < D.effectiveDropChance(d, { dropMult: 1, share: 4 })) { if (!way || mayLand(way, d.id)) want.push(d.id); else refused[i]++; }
+        if (want.join() !== got.join()) notStream++;
+        for (const x of got) { held[i][x] = (held[i][x] || 0) + 1; if (way && !mayLand(way, x)) wrong++; }
+      });
+    }
+    if (wrong) out.push('PLP-6 ' + wrong + ' pieces of another way landed over 400 kills of a four: ' + seats.map(([n], i) => n + ' ' + Object.keys(held[i]).sort().join(' ')).join(' | '));
+    if (drawsOff) out.push('PLP-6 a roller\'s draws moved with its way in ' + drawsOff + ' of 1,600 rolls (want one die a row under 1, at 1 / 4, fit or not)');
+    if (notStream) out.push('PLP-6 a roller\'s finds were not its own stream\'s verdict on the rows its way wears in ' + notStream + ' of 1,600 rolls');
+    const own = { mage: ['apprentice_pants', 'oak_wand', 'oak_spellbook'], tank: ['bronze_platelegs', 'bronze_sword', 'bronze_rimmed_shield'], ranger: ['leather_pants', 'practice_bow'] };
+    seats.forEach(([n], i) => {
+      const lack = [...(own[n] || rows.filter((d) => d.ch < 1).map((d) => d.id)), 'slime_gel', 'p_gel', 'shadowsilk_cape'].filter((x) => !held[i][x]);
+      if (lack.length) out.push('PLP-6 CONTROL: the ' + n + ' never landed ' + lack.join(', ') + ' in 400 kills (its own way, a material or a cape is never refused' + (n === 'bare' ? '; no weapon is no way' : '') + ')');
+    });
+    if (!refused[0] || !refused[1] || !refused[3]) out.push('PLP-6 CONTROL: a seat\'s stream never hit a piece of another way (' + refused.join('/') + ' refused)');
+    /* THE PREMISE: no gear row in the catalogue is a guarantee (a dealt row is never filtered) */
+    const sure = Object.entries(MONSTERS).flatMap(([k, m]) => (m.drops || []).filter((d) => d.ch >= 1 && gearOf(ITEMS[d.id])).map((d) => k + ':' + d.id));
+    if (sure.length) out.push('PLP-6 a gear row is a guarantee (dealt, never filtered by the way): ' + sure.join(', '));
+  }
+
+  /* PLP-7 */
+  {
+    const { loadPlay } = await imp('tests/hunt-core/fixtures/play-ground.mjs');
+    const P = await loadPlay(base);
+    const go = (gid, roles, windowMs) => P.run(gid, 5, roles, { spanMs: 3600000, windowMs, personalLoot: true, equipment: (role) => ({ ...KITS[role] }),
+      plan: { risk: 'steady', danger: 0 } });
+    const bags = (r) => JSON.stringify(r.heroes.map((k) => [k, Object.entries(r.heroItems[k] || {}).sort()]));
+    const four = ['tank', 'ranger', 'mage', 'healer'];
+    const gear = {};
+    /* the four on the Thicket, the lone mage on the Sewer (the start flow's first real ground), both at Level 5 */
+    for (const [label, gid, roles, least] of [['the starter four', 'meadowbrook_thicket', four, 100], ['a lone mage', 'millrace_sewer', ['mage'], 30]]) {
+      const closed = go(gid, roles, 600000), viewed = go(gid, roles, 30000);
+      if (closed.totals.kills < least) out.push('PLP-7 CONTROL: ' + label + ' killed ' + closed.totals.kills + ' in an hour on ' + gid);
+      if (bags(closed) !== bags(viewed)) out.push('PLP-7 ' + label + ': the watched and the closed hunt stored other bags:\n      closed ' + bags(closed).slice(0, 400) + '\n      viewed ' + bags(viewed).slice(0, 400));
+      if (closed.world !== viewed.world) out.push('PLP-7 ' + label + ': the watched and the closed hunt stored other worlds');
+      for (const [door, r] of [['closed', closed], ['viewed', viewed]]) r.heroes.forEach((k, i) => {
+        const items = Object.keys(r.heroItems[k] || {});
+        const bad = items.filter((id) => !mayLand(WAYS[roles[i]], id));
+        if (bad.length) out.push('PLP-7 ' + label + ', ' + door + ': the ' + roles[i] + ' holds ' + bad.join(', ') + ', another way\'s');
+        if (door === 'closed') gear[label + ' ' + roles[i]] = items.filter((id) => gearOf(ITEMS[id])).sort().join(' ') || 'none';
+      });
+    }
+    if (gear['a lone mage mage'] === 'none') out.push('PLP-7 CONTROL: the lone mage found no piece of its own way in an hour on the Sewer');
+    out.way = 'PLP-7 an hour at Level 5, the gear each seat holds: ' + Object.entries(gear).map(([k, v]) => k + ': ' + v).join('; ');
+  }
+
   /* PLP-4 */
   {
     const { loadPlay } = await imp('tests/hunt-core/fixtures/play-ground.mjs');
@@ -260,6 +368,7 @@ async function pure(base) {
       + '; dealt ' + sure.map(([id, n, units]) => units + ' ' + id + ' for ' + n + ' kills carrying it').join(', ') + '; ' + out.dealt;
   }
   if (out.evidence && !out.length) console.log('  ' + out.evidence);
+  if (out.way && !out.length) console.log('  ' + out.way);
   return out;
 }
 
@@ -272,7 +381,7 @@ const MUTANTS = [
   ['each roller rolls the whole row', 'src/core/hunt-rewards.js', "dropBuff: m.bonus('dropRate'), share: by.length };", "dropBuff: m.bonus('dropRate'), share: 1 };"],
   ['a roller rolls on the killer\'s odds', 'src/core/hunt-rewards.js', 'const own = { depthPm, dropMult: m.weakness(row).dropMult,', 'const own = { depthPm, dropMult: present[0].weakness(row).dropMult,'],
   ['a roller\'s roll ignores the depth', 'src/core/hunt-rewards.js', 'const own = { depthPm, dropMult: m.weakness(row).dropMult,', 'const own = { dropMult: m.weakness(row).dropMult,'],
-  ['a roller draws on the swing\'s r', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id))', 'rollDropTable(rolled, own, ctx.rng)'],
+  ['a roller draws on the swing\'s r', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id), lootFitOf(m.worn))', 'rollDropTable(rolled, own, ctx.rng, lootFitOf(m.worn))'],
   ['the share ignores a guarantee', 'src/core/drops.js', 'return share === 1 ? wholeDropChance(row, m) : wholeDropChance(row, m) / share;', 'return share === 1 || row.ch >= 1 ? wholeDropChance(row, m) : wholeDropChance(row, m) / share;'],
   ['the share divides before the cap', 'src/core/drops.js', 'return share === 1 ? wholeDropChance(row, m) : wholeDropChance(row, m) / share;', 'return share === 1 ? wholeDropChance(row, m) : row.ch >= 1 ? wholeDropChance(row, m) / share : wholeDropChance({ ...row, ch: row.ch / share }, m);'],
   ['the mark is not persisted', 'src/core/hunt/world-state.js', 'bossPhases.PERSISTED, tookPart.PERSISTED, imbueLeech.PERSISTED];', 'bossPhases.PERSISTED, imbueLeech.PERSISTED];'],
@@ -283,10 +392,20 @@ const MUTANTS = [
   ['the turns never move with the kill', 'src/core/hunt-rewards.js', 'const start = (Number(monId) || 0) + (Number(world.swing) || 0);', 'const start = Number(world.swing) || 0;'],
   ['a guarantee dealt past the kill\'s rollers', 'src/core/hunt-rewards.js', 'const seat = by[itemOwner(j++, by.length, start)];', 'const seat = ids[itemOwner(j++, ids.length, start)];'],
   ['every roller handed every guarantee (a flood)', 'src/core/hunt-rewards.js', 'for (const d of dealt.get(id) || [])', 'for (const d of row.drops.filter((x) => x.ch >= 1))'],
-  ['a roller also rolls its dealt rows', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id))', 'rollDropTable(row.drops, own, ctx.lootRngOf(id))'],
+  ['a roller also rolls its dealt rows', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id), lootFitOf(m.worn))', 'rollDropTable(row.drops, own, ctx.lootRngOf(id), lootFitOf(m.worn))'],
   ['payKill never hands the monster down', 'src/core/hunt-rewards.js', '    payDrops(present, ids, lead, row, ctx, world, atMs, monId);', '    payDrops(present, ids, lead, row, ctx, world, atMs);'],
   ['a called win never hands the boss down', 'src/core/hunt-rewards.js', 'row, ctx, world, ev.atMs, ev.t); }', 'row, ctx, world, ev.atMs); }'],
   ['the sim never hands the rule to the rewards', 'src/core/combat-sim.js', "...(ctx.personalLoot === true ? { personal: true, lootRngOf: lootStreams(ctx, sw) } : {}),", ''],
+  /* THE WAY (PLP-6, PLP-7) */
+  ['the roll never reads the roller\'s way (the bug)', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id), lootFitOf(m.worn))', 'rollDropTable(rolled, own, ctx.lootRngOf(id))'],
+  ['every roller reads the first seat\'s way', 'src/core/hunt-rewards.js', 'ctx.lootRngOf(id), lootFitOf(m.worn))', 'ctx.lootRngOf(id), lootFitOf(present[0].worn))'],
+  ['a refused row draws no die (the stream moves with the gear)', 'src/core/drops.js', 'if (!rng.chance(effectiveDropChance(d, mods)) || (fit && fit(d) !== true)) continue;', 'if ((fit && fit(d) !== true) || !rng.chance(effectiveDropChance(d, mods))) continue;'],
+  ['armor of any weight fits', 'src/core/prize-fit.js', '  return w ? w === way.weight : true;\n}', '  return true;\n}'],
+  ['a weapon of any way fits', 'src/core/prize-fit.js', "if (it.type === 'weapon' || it.slot === 'weapon') return weaponDiscipline(it) === way.discipline;", "if (it.type === 'weapon' || it.slot === 'weapon') return true;"],
+  ['a shield fits a hero who wears none', 'src/core/prize-fit.js', 'return isShield(it) ? way.shield === true :', 'return isShield(it) ? true :'],
+  ['a material or a cape is refused', 'src/core/prize-fit.js', '  return w ? w === way.weight : true;\n}', '  return w ? w === way.weight : false;\n}'],
+  ['no weapon refuses every row', 'src/core/prize-fit.js', '  if (!way) return null;\n  return (d) =>', '  if (!way) return () => false;\n  return (d) =>'],
+  ['a row the catalogue does not hold is refused', 'src/core/prize-fit.js', 'return (d) => !(d && own(items, d.id)) || fitsWay(', 'return (d) => !!(d && own(items, d.id)) && fitsWay('],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/personal-loot-play.mjs', pure, mutants: MUTANTS,

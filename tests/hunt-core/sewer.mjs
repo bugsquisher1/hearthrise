@@ -1233,7 +1233,8 @@ const cases = {
     if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Brew more Turnip Juice before it runs out' || brewed.barSlot !== ownDrink) {
       return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
     const beat = say(R({ ...inThicket, supplies: own(3) }, 'first_eat'));
-    if (!beat || beat.id !== 'fight_settings' || beat.text !== 'Set the stance on your bar to Defensive') return 'the stance card reads ' + JSON.stringify(beat && beat.text);
+    /* the fight setting is "Fighting style", never "stance" (Steam EA fit bar B5: Risk is the other choice) */
+    if (!beat || beat.id !== 'fight_settings' || beat.text !== 'Set your bar\'s Fighting style to Defensive') return 'the stance card reads ' + JSON.stringify(beat && beat.text);
     if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
     /* A BEATING IS A RATE (panel 2026-11-01: "Your hero has eaten 35 times this hunt" over a full-health hero, 8.5 h in, about 4 an hour) */
     const H = 3600000;

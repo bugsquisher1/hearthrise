@@ -415,7 +415,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'drank' }] }),
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
   step('fight_settings', 'Taking a beating?',
-    'Set the stance on your bar to Defensive',
+    'Set your bar\'s Fighting style to Defensive',
     'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),

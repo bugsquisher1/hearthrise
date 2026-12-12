@@ -170,7 +170,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_runes_out: 'Out of runes',
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
-  end_no_kills: 'No kills: {min} min · Try an easier ground or stance',
+  end_no_kills: 'No kills: {min} min · Try an easier ground',
   end_gold_out: 'Gold reserve reached',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not

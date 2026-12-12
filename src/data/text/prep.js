@@ -56,7 +56,8 @@ export const PREP_TEXT = Object.freeze({
   fights_healer: 'Requires a staff',
 
   /* STANCE, TARGET, DISTANCE AND GOLD: the setup's own fight options. */
-  stance: 'Stance',
+  /* the fight setting's one word, never "stance" (Steam EA fit bar B5: Risk is the other choice, Careful / Steady / Bold) */
+  stance: 'Fighting style',
   stance_balanced: 'Normal damage dealt and taken',
   stance_more: '+{dealt}% damage dealt, +{taken}% damage taken',
   stance_less: '−{dealt}% damage dealt, −{taken}% damage taken',

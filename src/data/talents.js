@@ -380,7 +380,7 @@ const SWORD_NODES = [
       opt('calm_parry', 'Calm Parry', 'Parry: +3% mana', [mod('parry', { manaOnCastPm: 30 })])],
     way('Ready Blade', 'Parry −1 s cooldown', [mod('parry', { cdMs: -1000 })])),
   /* THE VOWS (17 section 7): Single Combat's "Brutes and bosses" and Flowing Cuts' last move have no seam. Single Combat is the lone
-     duelist now, and Parrying Stance takes Flowing Cuts' place */
+     duelist now, and Parrying Blade takes Flowing Cuts' place */
   node({ id: 'vow.single_combat', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Single Combat', tip: 'Alone: +6.5% damage · −3% damage dealt',
     effects: [step('offense', 18, 'single_combat', 'solo'), step('offense', -8, 'vow.single_combat')] }),
   node({ id: 'vow.duelists_guard', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Duelist\'s Guard', tip: 'After Power Strike: −6% damage taken for 4 s · +3% damage taken',
@@ -388,7 +388,7 @@ const SWORD_NODES = [
   node({ id: 'vow.pressing_attack', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Pressing Attack', tip: 'Power Strike and Flame Strike hit again for 15% 2 s later · +3% damage taken',
     effects: [react('press_power', 'hit', 'echo', { of: 'power_strike', pm: 150, ms: 2000 }), react('press_flame', 'hit', 'echo', { of: 'flame_strike', pm: 150, ms: 2000 }),
       step('defense', -8, 'vow.pressing_attack')] }),
-  node({ id: 'vow.parrying_stance', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Parrying Stance', tip: 'Hit in melee: attacker Weakened 4 s · −3% damage dealt',
+  node({ id: 'vow.parrying_stance', kind: 'vow', country: SW, after: ['power_strike.x1'], n: 'Parrying Blade', tip: 'Hit in melee: attacker Weakened 4 s · −3% damage dealt',
     effects: [react('parry_weaken', 'hit_taken', 'status', { status: 'weakened', ms: 4000, melee: true }), step('offense', -8, 'vow.parrying_stance')] }),
 ];
 

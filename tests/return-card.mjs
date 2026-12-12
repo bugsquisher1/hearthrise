@@ -31,6 +31,10 @@
 //         bar bought Salted Shrimp all night, 292 Raw Shrimp sat in the bag and nothing said so): the card stands a line "Bar buys Salted
 //         Shrimp · Cook 292 Raw Shrimp", its press Work on the job the catalogue names (src/shell/cook-next.js); Before you go's food line says
 //         the same; own food on the bar, own food idle beside it, raw short of one try or no store food on the bar: no line
+//   RC-14 SEVERAL LEVELS ADD UP IN ONE LINE (Steam EA fit bar B6, critic audit 2026-12-11 P2-7: Level 1 to 5 in the Mill Cellar left "1 Talent
+//         point spent as suggested" standing, each Level's line replacing the last in the same words): through the real alert centre, three
+//         Levels in view stand as ONE talent line saying every point since the first, naming the roads; once it is closed the next Level is
+//         told alone
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -238,6 +242,31 @@ const hero = (slot, o = {}) => {
     && html.indexOf('haway-cook') < html.indexOf('haway-each'), 'the card holds the Cook line and its press above Details');
   const food = supplyWords(settingsOf(out), out, [{ id: 'shrimp', qty: 292 }]).lines.find((l) => l.id === 'food');
   check('RC-13', !!food && food.cook === cook.id && /Salted Shrimp \(4 gp\)\. Cook 292 Raw Shrimp in Work$/.test(food.text), 'Before you go\'s food line says it too (' + (food && food.text) + ')');
+}
+
+/* RC-14 */
+{
+  const { createAlertCenter } = await import('../src/shell/alerts.js');
+  const sec = (level, nodes) => ({ live: true, level, auto: 'party', nodes });
+  const cs = { slot: 0, status: 'live', clock: 0, subs: new Set(), record: { version: 1, residue: {} }, now() { return this.clock; }, serverNow() { return this.clock; },
+    sections: { name: 'Hale', state: { active_kind: 'idle' }, inventory: {}, talents: sec(1, {}) }, read(k) { return this.sections[k]; },
+    setResidue(f, v) { this.record = { version: 1, residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; },
+    subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }, flushResidue: async () => {}, load: async () => {} };
+  const centre = createAlertCenter({ viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {}, server: { rpc: async () => ({ ok: false }) } },
+    { track: () => {}, clock: () => 0 });
+  const say = async () => { for (const fn of cs.subs) fn(cs, 'changed'); for (let k = 0; k < 6; k++) await new Promise((r) => setTimeout(r, 0)); };
+  const lines = () => centre.list().filter((a) => a.kind === 'talent').map((a) => a.text);
+  const road = { 'fireball.r1': true };
+  await say(); await say();
+  cs.sections = { ...cs.sections, talents: sec(2, road) }; await say();
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent as suggested (Fireball)"]', 'the first Level in view is told (' + JSON.stringify(lines()) + ')');
+  cs.sections = { ...cs.sections, talents: sec(3, { ...road, 'fireball.r2': true }) }; await say();
+  cs.sections = { ...cs.sections, talents: sec(4, { ...road, 'fireball.r2': true, 'fireball.r3': true }) }; await say();
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 3 Talent points spent as suggested (Fireball)"]', 'three Levels stand as one line counting all three (' + JSON.stringify(lines()) + ')');
+  for (const a of centre.list().filter((x) => x.kind === 'talent')) centre.dismiss(a.key);
+  cs.sections = { ...cs.sections, talents: sec(5, { ...road, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true }) }; await say();
+  check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent as suggested (Fireball)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
+  centre.destroy();
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

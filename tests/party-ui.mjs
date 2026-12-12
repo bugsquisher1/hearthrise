@@ -2596,6 +2596,9 @@ const PURE_MUTANTS = [
   ['a refusal the line already says is said twice (AL-TALLY-WEIGHT)', 'src/shell/intent-words.js', 'note && !String(words).includes(note) ?', 'note ?'],
   ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
+  ['the leader reads no Lead on a friend\'s seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;", 'return null;'],
+  ['a seat that does not lead hands the lead on (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ?", 'return m.seat !== r.selfSeat ?'],
+  ['the Lead press names no seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "() => giveLead(ctx.account, ctx.character, seat)", "() => giveLead(ctx.account, ctx.character, 0)"],
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */

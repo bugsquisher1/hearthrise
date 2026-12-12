@@ -30,7 +30,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1212-party-pay-ground-pay.generated.sql';
+/* 1212 (lane/party-pay) is staged history; lane/pay-bands-v039's coin re-cut (12-targets 34) is this forward file */
+export const OUT_NAME = '1216-pay-bands-coin-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

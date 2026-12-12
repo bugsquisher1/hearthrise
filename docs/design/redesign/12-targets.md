@@ -1963,3 +1963,29 @@ Bold's deaths in the two fours, a party-day: 4.0 -> 0.5 on the given bar, 1.4 ->
 **Bands.** gear-pace, rare-pace and trophy-pace hold by construction (the same die at the same chance for a hero of the piece's way). gear-faucet and total-value are ceilings and a hero's gear sale falls under them. No guard reads the gold this moves: every balance harness but `personal-loot-play` and `no-flood` plays the party roll, which is unfiltered. The dial is the coin re-cut 22.8 left owed (EL-PAY, each ground's `coinPm`): its reference four read the Thicket 1.12, the Sewer 1.10 and Wickstead 1.12 of the wage, over Steady's 0.95 to 1.05, and the Glade 0.91, under it. This lane's 10-15% off the four's hour moves the first three toward the band and the Glade further under it. The re-cut must read its hour on personal loot with the way, not the party roll. Not set here: it moves the first week's gold and the danger catalogue (a migration and a Security row).
 
 **Open, for the client lane:** the ground page's gear line (`src/shell/hunt-ground-facts.js` scarceSetOf) prints the chance a kill drops any piece of the tier, every way's rows counted. For the viewed hero it should count only its way's (it is handed the worn weight alone today), or a mage reads about three times the odds it rolls.
+
+## 34. The coin re-cut on the hour a player is paid (2026-12-12, designer, lane/pay-bands-v039; EL-PAY, owed by 22.8 and 33; S-105)
+
+**How it plays:** a four hunting its ground at that ground's reference Level earns about one hour of wage a head on every open ground, now that each hero's drops are its own way's. Muster Barrows, the Slake, Pyre Field and Krell's Hold paid a tenth to a fifth under it; they now pay it.
+
+**The read.** 22.8 left the coin rows owed (the Thicket 1.12 of the wage, the Glade 0.91) and 33 took 1 to 10% off a head's hour with the way. The re-cut reads the hour on personal loot with the way, never the party roll: `tools/balance-sim/cell.mjs` and `held-four.mjs` now pass a cell's `personalLoot` to the settle. The reference company (hammer, bow, mage, healer), MID kit (its own tier on a one-tier ground), Steady, from its held start, the Level held at the ground's reference Level, 4 seeds x 3 h; coin and loot at the store's price a head over wage(refLevel):
+
+| Ground (Level) | Party roll | Personal, the way | coinPm | After (personal, the way) |
+|---|---|---|---|---|
+| Muster Barrows (60) | 0.875 | 0.788 | 7,700 -> **9,900** | 0.998 |
+| Hask's Ford (45) | 1.081 | 1.015 | 7,137 | 1.015 |
+| the Thicket (10) | 0.955 | 0.945 | 38,800 -> **41,100** | 1.000 |
+| Wickstead (13) | 0.987 | 0.976 | 18,300 | 0.976 |
+| the Sewer (12) | 1.004 | 0.980 | 7,500 | 0.980 |
+| the Mill Cellar (3) | 0.943 | 0.941 | 113,000 -> **120,000** | 0.998 |
+| the Glade (23) | 1.033 | 1.013 | 7,900 | 1.013 |
+| the Warrens (41) | 1.009 | 0.947 | 3,900 -> **4,100** | 0.993 |
+| the Slake (57) | 0.905 | 0.881 | 4,900 -> **5,600** | 1.003 |
+| Pyre Field (80) | 0.946 | 0.906 | 2,900 -> **3,200** | 0.988 |
+| Krell's Hold (97) | 0.925 | 0.872 | 3,100 -> **3,600** | 1.004 |
+
+Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.015; the four already inside it were not moved. Muster's four holds 588 against its reference 610 (C7's cells read 590), so its coin pays the 1.2% a step under the reference (`coinBelow`); that, not the way, is most of its 0.79. The staged grounds (the Catacombs, the Morrow Hills) are cut when they open.
+
+**Bands it moved, set in the same pass.** The danger catalogue's coin ceiling a kill follows each coinPm (`1215-pay-bands-coin-danger-catalogue.generated.sql`). The printed advice (`src/data/ground-pay.js`): each re-cut ground's gold and net, both openings and both tables, x (1 + (new/old - 1) x its measured coin share of the party-roll hour), `1216-pay-bands-coin-ground-pay.generated.sql`; `tests/ground-advice.mjs` was red on Muster's new four (told 0.81 of the gold it played) and the Thicket's returning four (0.83), green after. `tests/econ-levers.mjs` green before and after (EL-PAY reads its kept Muster reading; EL-SINK, EL-WEEK, EL-FIRST and EL-STAGE read the advice's gold). Level XP is untouched, so `level-curve` C7 and its step-0 proof (Muster 0.76 and 0.79 against the 0.8 floor) do not move.
+
+**Not here.** PP-2's solo floor (alone 0.41 to 0.45 of the four's head on the Sewer, the Warrens and Muster): dropped by the owner's ruling that retires the lone-versus-party split (PP-1, PP-2 and GA-LONE go to another lane; PP-3 stays). No dial moved for it.

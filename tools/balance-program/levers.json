@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "ce3d5d06424ac6b6",
+ "authored": "b038a5af75d4ebea",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 794,
-  "typed": 23640,
+  "typed": 23636,
   "files": 295,
   "lever": 305,
   "notLever": 489,
@@ -7847,7 +7847,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 392,
+     "line": 393,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -9827,7 +9827,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.05 of a hero alone a head before, 1.03 to 1.21 after; the starter four 1.09 to 1.44 before, 1.25 to 1.66 after)"
+   "evidence": "MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.24 of a hero alone a head before, 1.03 to 1.43 after; the starter four 1.09 to 1.44 before, 1.26 to 1.66 after; tests/party-pay.mjs PP-2 0.41 to 0.75)"
   },
   {
    "id": "danger.open-gap",

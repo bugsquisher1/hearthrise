@@ -516,7 +516,7 @@ export const WORLD = [
     touches: 'Level XP an hour of every party on the scale, so the pace of a company against the hours table and against its heroes alone; no fight, no drop, no coin; the server\'s XP bound holds by construction', out: PACE, f: ['P01', 'P02', 'P22', 'C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'pay and level: a party of two paid its share x partyPay, in play on both paths'], ['tests/party-pay.mjs', 'PP-2 XP alone / the four\'s head']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: a party cell\'s Level XP times it'),
-    ev: 'MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.05 of a hero alone a head before, 1.03 to 1.21 after; the starter four 1.09 to 1.44 before, 1.25 to 1.66 after)' }),
+    ev: 'MEASURED (lane/party-pay 2026-12-11, held-four, given bar, MID kit, 4 seeds x 2 h from Depth 1 on six first-week grounds: a pair 0.90 to 1.24 of a hero alone a head before, 1.03 to 1.43 after; the starter four 1.09 to 1.44 before, 1.26 to 1.66 after; tests/party-pay.mjs PP-2 0.41 to 0.75)' }),
   L('danger.open-gap', 'monster-rewards', 'global', 'A start ground pays from its opening step', {
     at: [at(DZ, 'coinPm: 6100, openGap: 120,')],
     def: 'a ground that names openStep (the start ground) pays XP, coin and loot by the gap from openStep + openGap (src/data/danger.js payRefOf: the engine\'s gapOf and reference pull, the store\'s depth src/core/wage.js depthStep, the server\'s ref_step by tools/gen-danger.mjs), never from its band\'s refStep, so a band re-cut (tools/new-ground.mjs --write) cannot move the first hour; every other ground pays from its refStep',

@@ -347,6 +347,18 @@ const CASES = {
     const inst = instOf(M, w);
     M.danger.noteHurt(inst, lone, null);
     if (!M.danger.breaksOff(inst)) return 'a lone sword at 20% held the line the holding tank holds';
+    /* BOLD'S LAST LINE READS THE HOLDER'S OWN HP (lane/party-pay, 12-targets 30): the holding tank at its last line holds, one under breaks the pull off */
+    const bd = RISKS.bold, boldAt = (hp) => {
+      const tank = Object.assign(hero(M, 1, 3, 3, { role: 'tank', hp: 1000, maxHp: 1000 }), { seat: 0 }), dps = Object.assign(hero(M, 2, 4, 3, { role: 'melee_dps', hp: 1000, maxHp: 1000 }), { seat: 1 });
+      const bw = world(M, [tank, dps]);
+      M.danger.openDanger(bw, 'bold', 500);
+      const bi = instOf(M, bw);
+      tank.hp = hp; M.danger.noteHurt(bi, tank, null);
+      return M.danger.breaksOff(bi);
+    };
+    if (!(line(bd.lastPm) < bd.lastPm)) return 'fixture: the holder\'s line does not move Bold\'s last line';
+    if (boldAt(bd.lastPm)) return 'the holding tank at Bold\'s last line (' + bd.lastPm + ') broke the pull off';
+    if (!boldAt(bd.lastPm - 1)) return 'the holding tank under Bold\'s last line (' + (bd.lastPm - 1) + ') fought on: the holder\'s line read it';
     return null;
   },
   scale(M) {
@@ -1044,7 +1056,8 @@ const MUTANTS = [
   { name: 'the margin keeps the lowest HP, not the hero furthest under its line', case: 'holder', edits: [['src/core/hunt/danger.js', '  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;\n', '  if (pm >= w.low) return;\n']] },
   { name: 'a fall back names the margin, not the HP the hero reached', case: 'holder', edits: [['src/core/hunt/danger.js', "{ step: from, to: w.danger, low, why,", "{ step: from, to: w.danger, low: margin, why,"]] },
   { name: 'the holder climbs on the stance\'s own line', case: 'holder', edits: [['src/core/hunt/danger.js', '  } else if (margin >= st.cleanPm) {', '  } else if (low >= st.cleanPm) {']] },
-  { name: 'the break-off reads the HP, not the margin', case: 'holder', edits: [['src/core/hunt/danger.js', 'return inst.world.low < line && marginPm(inst) < line;', 'return inst.world.low < line;']] },
+  { name: 'the break-off reads the HP, not the margin', case: 'holder', edits: [['src/core/hunt/danger.js', 'return inst.world.low < line && (st.breakOff === false || marginPm(inst) < line);', 'return inst.world.low < line;']] },
+  { name: 'Bold\'s last line reads the holder\'s margin: a tank stands under it to the blow that kills', case: 'holder', edits: [['src/core/hunt/danger.js', '(st.breakOff === false || marginPm(inst) < line)', 'marginPm(inst) < line']] },
   { name: 'the step never climbs', case: 'rule', edits: [['src/core/hunt/danger.js', "why = 'climb'; to = from + w.climb;", "why = 'climb'; to = from;"]] },
   { name: 'the climb never doubles', case: 'rule', edits: [['src/core/hunt/danger.js', 'w.climb = Math.min(CLIMB.climbMax, w.climb * 2);', 'w.climb = 1;']] },
   { name: 'a fall back keeps the doubled climb', case: 'rule', edits: [['src/core/hunt/danger.js', 'w.climb = 1; w.clean = 0; w.cool = CLIMB.coolPulls;', 'w.clean = 0; w.cool = CLIMB.coolPulls;']] },

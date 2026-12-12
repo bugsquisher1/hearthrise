@@ -958,6 +958,8 @@
     "node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest": "client-guards",
     "node tests/portrait-frame.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/portrait-frame.mjs --mutate": "client-guards",
+    "node tests/premium-words.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/premium-words.mjs --mutate": "client-guards",
     "node tests/qa11-words.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate": "client-guards",
     "node tests/qa12-words.mjs": "client-guards",

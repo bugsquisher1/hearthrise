@@ -128,7 +128,7 @@ async function stub(page, s) {
       return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
     }
     if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
-    /* THE AMOUNT's read (hr_trade_job_count_quote): a row's first amount is about an hour's tries (work-jobs.js defaultCountOf), asked of the server */
+    /* THE AMOUNT's read (hr_trade_job_count_quote): a typed amount's quote, asked of the server (work-jobs.js pickCount) */
     if (name === 'hr_trade_job_count_quote' && s.env.trade_jobs) {
       const q = r.request().postDataJSON() || {};
       return json({ ok: true, at: s.env.now, quote: { ok: true, count: q.p_count, fee: 0, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });

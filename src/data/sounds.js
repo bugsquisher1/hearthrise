@@ -1,0 +1,50 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/sounds.js — THE SOUND EFFECTS: ONE ROW PER SOUND, AND WHAT PLAYS THEM (fit bar A4, owner 2026-12-12:
+// "sound effects on stuff like that better than music for now"; effects for the big moments, no music).
+//
+// Every sound is made from code by tools/audio/make-sfx.mjs (no samples, no third-party audio; released CC0 in
+// assets/audio/CREDITS.md), so a sound is changed there and rebuilt, never edited as a file.
+//
+//   SOUNDS          id -> { file, gapMs, gain }
+//                     file   under assets/audio/sfx/
+//                     gapMs  the least time between two plays of it (a pack of eight hitting at once is one sound)
+//                     gain   0..1 on top of the player's volume (the files are already levelled by loudness)
+//   SOUND_ON        the player's switch (src/session/player-switch.js), one pick for every hero
+//   SOUND_VOLUME    the player's value switch: the volume in whole percents
+//   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
+//   REFUSE_QUIET    the refused answers that play nothing: not the server saying no (a closed session, a bad local ask)
+//
+// Display only: nothing reads these to gate or spend (CLAUDE.md §6). PURE ESM. Data only.
+// ════════════════════════════════════════════════════════════════════════
+
+const row = (r) => Object.freeze(Object.assign({ gapMs: 60, gain: 1 }, r));
+
+export const SOUNDS = Object.freeze({
+  click: row({ file: 'click.mp3', gapMs: 50 }),
+  buy: row({ file: 'buy.mp3' }),
+  sell: row({ file: 'sell.mp3' }),
+  loot: row({ file: 'loot.mp3', gapMs: 250 }),
+  rare: row({ file: 'rare.mp3', gapMs: 400 }),
+  levelup: row({ file: 'levelup.mp3', gapMs: 800 }),
+  hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.8 }),
+  crit: row({ file: 'crit.mp3', gapMs: 120 }),
+  kill: row({ file: 'kill.mp3', gapMs: 150 }),
+  death: row({ file: 'death.mp3', gapMs: 1500 }),
+  boss: row({ file: 'boss.mp3', gapMs: 1500 }),
+  work: row({ file: 'work.mp3', gapMs: 300 }),
+  refuse: row({ file: 'refuse.mp3', gapMs: 300 }),
+});
+
+export const SOUND_DIR = 'assets/audio/sfx/';
+
+export const SOUND_ON = Object.freeze({ field: 'sfxOn', defaultOn: true, label: 'Sound effects' });
+export const SOUND_VOLUME = Object.freeze({ field: 'sfxVol', min: 0, max: 100, step: 10, initial: 60, label: 'Sound volume' });
+
+export const INTENT_SOUNDS = Object.freeze({
+  shop_buy: 'buy', blessing_buy: 'buy', unlock_buy: 'buy', training_gear_buy: 'buy', market_buy: 'buy', time_buy: 'buy',
+  vendor_sell_many: 'sell', market_list: 'sell',
+  trade_job: 'work', storage_chest_build: 'work',
+  tally_collect: 'loot',
+});
+
+export const REFUSE_QUIET = Object.freeze(['closed', 'bad_intent']);

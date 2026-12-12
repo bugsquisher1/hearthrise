@@ -1,0 +1,11 @@
+# Hearthrise audio: sources and licence
+
+Every sound in `assets/audio/` was made for Hearthrise from code, with no recorded samples and no third-party audio.
+
+| Files | Source | Licence |
+|---|---|---|
+| `sfx/*.mp3` (13 effects: click, buy, sell, loot, rare, levelup, hit, crit, kill, death, boss, work, refuse) | Synthesised by `tools/audio/make-sfx.mjs` (square, triangle, sine and noise voices, envelopes, a low-pass and an echo), encoded by ffmpeg (LAME) | CC0 1.0, public domain dedication. Free for any use, commercial included, no credit needed |
+
+To change a sound, edit its recipe in `tools/audio/make-sfx.mjs` and run `node tools/audio/make-sfx.mjs` (needs ffmpeg). The build is byte-stable: the same recipe makes the same file.
+
+A sound added later from another source gets its own row here: the file, the author, the source URL, the licence and the credit line it asks for. Only CC0 or CC-BY (credit added to the game's credits) is allowed, and nothing bought without the owner's approval.

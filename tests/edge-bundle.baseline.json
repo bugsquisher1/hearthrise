@@ -1058,6 +1058,11 @@
         "bytes": 3785328,
         "on": "2026-12-12",
         "why": "lane/loot-way: personal loot lands only the gear the roller's way wears (prize-fit.js lootFitOf, drops.js rollDropTable fits, hunt-rewards.js payPersonal), 12-targets 33, S-103; the code plus its ruling comments"
+      },
+      {
+        "bytes": 3785880,
+        "on": "2026-12-12",
+        "why": "pay-bands-v039: the coinPm re-cut rows in src/data/danger.js and ground-pay.js (data the engine reads to price a kill's coin), +552 B"
       }
     ]
   }

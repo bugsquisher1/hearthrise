@@ -341,7 +341,7 @@ let engineLoaded = null;
 async function loadEngine(db, env) {
   if (engineLoaded) throw new Error('local-world: one world per process (the engine is module state)');
   if (!/^(2[3-9]|[3-9]\d)\./.test(process.versions.node)) throw new Error('local-world: needs Node 23.6+ (type stripping), this is ' + process.versions.node);
-  globalThis.__hrLocalPostgres = postgresShim(db);
+  globalThis.__hrLocalPostgres = db.engineSql ? () => db.engineSql : postgresShim(db);
   if (typeof nodeModule.registerHooks !== 'function') throw new Error('local-world: needs module.registerHooks (Node 23.6+), this is ' + process.versions.node);
   nodeModule.registerHooks({
     resolve(specifier, context, next) {
@@ -610,7 +610,10 @@ export async function openWorld(o = {}) {
   refuseProduction();
   const offsite = [], reports = [], held = o.liveFiles ? null : new Map();
   const site = o.site ? resolvePath(o.site) : ROOT, asked = { served: new Set(), missed: [] };
-  const { db, tickSecret } = await bootDatabase({ liveCalendar: o.liveCalendar === true });
+  /* `boot`: another database for the same world (tools/qa/chaos/pg-world.mjs: PostgreSQL 17 behind a pool, for true concurrency);
+     its clock is the machine's, so a day skip or a day turn is refused there */
+  const { db, tickSecret } = o.boot ? await o.boot() : await bootDatabase({ liveCalendar: o.liveCalendar === true });
+  if (o.boot && o.dayTurns) throw new Error('local-world: a booted database keeps the machine clock; day turns need the PGlite world');
   let origin = '';
   const auth = { shim: null, issuer: null };
   let engine = null, rest = null, push = null, verifyJwtFn = null;
@@ -776,6 +779,7 @@ export async function openWorld(o = {}) {
         settle, journal row and day key lands on the server time it would live. No row is moved. */
     async days(n) {
       if (!(n > 0 && n <= 31)) throw new Error('local-world: days(n) wants 0 < n <= 31');
+      if (o.boot) throw new Error('local-world: a booted database keeps the machine clock; a day skip needs the PGlite world');
       serverClock.install();
       if (ticking) await ticking.catch(() => {});
       const total = Math.round(n * DAY_MS), from = Date.now();

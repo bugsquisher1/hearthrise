@@ -91,7 +91,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
-    hall_incomplete: 'Finish every deed and room first',
+    hall_incomplete: 'Buy the House first',
     works_complete: 'Every work built',
     work_daily_cap: 'Daily limit reached · Resets 00:00 UTC',
     work_out_of_order: 'Works are built in order',

@@ -19,7 +19,8 @@
 //   EL-STANCE   Careful's measured XP is 0.55 to 0.70 of Steady's (12-targets C-5, through the pay floor of 2.1)
 //   EL-SINK     gate 7's gold ledger (tools/balance-program/redesign/sinks/ledger.mjs, lane/sn-sinks, 12-targets section 9): the reference
 //               company burns 0.85 to 0.90 of what it mints by day 180 on this file's kept reading; every company that buys its hall
-//               (the full day, 6 h and 2 h a hero) 0.85 to 0.98 through the hall's works, the mean of days 151 to 180 (9.5, 23.1)
+//               (the full day, 6 h and 2 h a hero) 0.85 to 0.98 through the hall's works, the mean of days 151 to 180 (9.5, 23.1), and at
+//               least 0.80 by day 60, each hall row bought only once the company reaches the ground that drops its parts (9.5b)
 //   EL-WEEK     the first weeks (tools/balance-program/redesign/sinks/first-weeks.mjs, 12-targets 23.1): the four and a hero alone
 //               of every role, buying the House as it opens (a row's town goods from the first night's work), never hold over half a day of
 //               their net pay idle in their first 7 days (23.5: always a named row to save for), and the same company never buying the
@@ -54,7 +55,7 @@ import { DRINK_ITEMS } from '../src/data/drinks.js';
 import { KIT_RECIPES, faceOf, recipeLevel } from '../src/data/trades.js';
 import { RUNE_TIERS, isRune, runeTierOf, versionLevel } from '../src/data/runes.js';
 import { SHOP_BUYBACK_RATE } from '../supabase/functions/hr-accrue/catalogue.js';
-import { referenceReading, companyReading, SINK_BAND, COMPANY_BAND, KEPT_READING, PRICING } from '../tools/balance-program/redesign/sinks/ledger.mjs';
+import { referenceReading, companyReading, earlyReading, EARLY_DAY, EARLY_FLOOR, SINK_BAND, COMPANY_BAND, KEPT_READING, PRICING } from '../tools/balance-program/redesign/sinks/ledger.mjs';
 import { weekReading, PURSE_DAYS_MAX, NO_DUMMY_DAYS_MAX, WEEK_DAYS, firstBlockReading, FIRST_FROM, FIRST_TO, DAY_H } from '../tools/balance-program/redesign/sinks/first-weeks.mjs';
 import { TIME_BLOCKS } from '../src/data/time-blocks.js';
 import { stageReading, STAGE_IDLE_MAX, STAGE_FROM, STAGE_TO } from '../tools/balance-program/redesign/sinks/stages.mjs';
@@ -83,7 +84,7 @@ function expectedPrice(b, kit) {
 }
 
 /** Every arm's failures for the given rows, levers and report (the guard passes the shipped ones; --mutate passes planted copies). */
-export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, week = null, first = null, stage = null, ledgerReads = KEPT_READING } = {}) {
+export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, early = null, week = null, first = null, stage = null, ledgerReads = KEPT_READING } = {}) {
   const fails = [];
   const f = (arm, msg) => fails.push(arm + ' ' + msg);
   for (const b of basics) {
@@ -131,6 +132,11 @@ export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, 
   for (const [k, x] of Object.entries(companies || companyReading())) {
     if (!(x >= COMPANY_BAND[0] && x <= COMPANY_BAND[1])) f('EL-SINK', 'the ledger\'s ' + k + ' company burns ' + x.toFixed(3) + ' of what it mints over days 151 to 180, 9.5 says ' + COMPANY_BAND.join(' to '));
   }
+  /* 12-targets 9.5b (2026-12-12): days 6 to 60, every company that buys its hall has burned at least EARLY_FLOOR of what it minted by day
+     EARLY_DAY, its hall's parts bought only once its top hero reaches the ground that drops them */
+  for (const [k, x] of Object.entries(early || earlyReading())) {
+    if (!(x >= EARLY_FLOOR)) f('EL-SINK', 'the ledger\'s ' + k + ' company burns ' + x.toFixed(3) + ' of what it mints by day ' + EARLY_DAY + ', 9.5b says ' + EARLY_FLOOR + ' at least');
+  }
   /* 12-targets 23.1 and 23.5: a company buying its House as it opens never holds over PURSE_DAYS_MAX days of its net pay idle in its first week */
   for (const [k, x] of Object.entries(week || weekReading())) {
     const most = / no dummy$/.test(k) ? NO_DUMMY_DAYS_MAX : PURSE_DAYS_MAX;
@@ -166,6 +172,8 @@ function mutate(report) {
     /* the light companies' long goals gone (no works, no glows: 6 h reads 0.23). At four times the works' price the glows and the dearer first
        House (12-targets 23.1) still carry 6 h and 2 h in band on the 30-day mean (0.93, 0.92), so that price is no longer a defect */
     ['EL-SINK', 'the hall works and the gold glows unsold (the light companies long goals gone)', () => ({ companies: companyReading({ ...PRICING, workHoursPm: () => null, glowHoursPm: () => null }) })],
+    /* 12-targets 9.5b: the works back behind a whole hall, which asks Krell's Hold parts (6 h reads 0.24 and 2 h 0.28 by day 60) */
+    ['EL-SINK', 'the works waiting for a whole hall (the chaos run\'s 17M an account at day 60)', () => ({ early: earlyReading({ ...PRICING, worksGate: 'whole' }) })],
     ['EL-SINK', 'the company band read on one day, where the saving cycle stands (the 6 h company\'s lump on day 176)', () => ({ companies: { ...companyReading(), '6 h': 0.993 } })],
     ['EL-WEEK', 'the first House back at its 1/30-of-a-wage hours (QA pass 14: 587,000 gold on day 8 and nothing to buy)', () => ({ week: weekReading((r) => (r.step <= 10
       ? wageListPrice({ 'deed homestead': 31, 'deed farmstead': 1865, 'garden 1': 46, 'garden 2': 193, 'garden 3': 696, 'cellar 1': 90, 'cellar 2': 298, 'cellar 3': 895,

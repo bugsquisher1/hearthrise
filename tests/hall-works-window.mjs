@@ -12,7 +12,8 @@
 // src/shell/windows/house-works-body.js worksView and workName, src/data/refusal-words.js) and the real server (the replayed
 // chain, PGlite, hr_hall_work_buy called as PostgREST calls it). The character is a test double that holds the envelope it was given,
 // as CharacterSession does: load(env) replaces it, resync() re-reads hr_load.
-//   HK-HIDE   a hall one deed short: the section is hidden (the server's `open` false), whatever the purse
+//   HK-HIDE   no House deed (the Cottage): the section is hidden (the server's `open` false), whatever the purse (1219: the works open
+//             with the House, not a whole hall)
 //   HK-PLAY   the hall whole: the section shows the 20 works by name and the next one at the server's price, Buy on; the press sends ONE
 //             hr_hall_work_buy at that price, and the answer's envelope (rule 11) is what the section shows next: the work built, the
 //             next one priced, the purse down by exactly the price; a reload (hr_load) says the same
@@ -68,12 +69,11 @@ async function account(db, gold, but = null) {
                   select $1, 0, u.progress_kind, o.unlock_id, max(o.value), ''
                     from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
                    where o.refusal is null and u.namespace in ('room', 'property') and o.unlock_id is distinct from $2
+                     and not (coalesce($2, '') = 'no-deeds' and u.namespace = 'property')
                    group by u.progress_kind, o.unlock_id
                   on conflict (user_id, slot, kind, key, period_key) do update set value = greatest(player_progress.value, excluded.value)`, [UID, but]);
   await db.query('update public.account_wallet set gold = $2::bigint where user_id = $1', [UID, String(gold)]);
 }
-const topDeed = (db) => one(db, `select o.unlock_id from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
-                                  where o.refusal is null and u.namespace = 'property' order by o.value desc limit 1`);
 
 /* The character double: holds the envelope it was given (CharacterSession's load(held) / resync()), and the account whose server is the replay. */
 async function session(db) {
@@ -102,11 +102,11 @@ async function inTx(db, fn) { await db.exec('begin'); try { return await fn(); }
 const ARMS = {
   'HK-HIDE': (db) => inTx(db, async () => {
     const p = [];
-    await account(db, 9e15, await topDeed(db));
+    await account(db, 9e15, 'no-deeds');
     const { cs } = await session(db);
     const w = hallWorksOf(cs);
-    if (!w || w.open !== false || w.why !== 'hall_incomplete') p.push('HK-HIDE one deed short reads ' + JSON.stringify(w));
-    if (worksView(w, workNames(), purseIn(cs), false).shown) p.push('HK-HIDE the section shows for a hall one deed short');
+    if (!w || w.open !== false || w.why !== 'hall_incomplete') p.push('HK-HIDE no House reads ' + JSON.stringify(w));
+    if (worksView(w, workNames(), purseIn(cs), false).shown) p.push('HK-HIDE the section shows with no House');
     return p;
   }),
 

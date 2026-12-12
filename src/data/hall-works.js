@@ -4,7 +4,8 @@
 //
 // NOTHING HERE GIVES POWER. Both rows buy a look the town and the hunt can see. Neither is rolled, neither trades.
 //
-// HALL_WORKS. Once a company holds every deed and room rung, its hall keeps growing through works, in the order below. Work n (from 0)
+// HALL_WORKS. Once a company holds the House deed, its hall grows through works, in the order below (12-targets 9.5b: they opened on a whole
+//   hall until 2026-12-12, which asked Krell's Hold parts, so days 6 to 60 had no works; 1219-works-open-with-the-house.sql). Work n (from 0)
 //   costs firstPm x growth^n milli-hours of the wage at the company's top hero's Level (src/data/wage.js wagePrice), so the next work is
 //   always a few weeks of saving at any Level. Past the last row there is nothing left to buy. Each row: id, name (the House window and the
 //   return card: "Built the Gate Tower"), shows (what changes on the hall in town; the sprite brief for the art lane).

@@ -174,9 +174,10 @@ const ARMS = {
       p.push('WP-CARD a works answer while the block card stands answered ' + js(early && (early.error || early.ok))); }
     const odd = await answer(db, A, 1, 1, 'rest');
     if (!odd || odd.error !== 'bad_kind') p.push('WP-CARD a card no server offers answered ' + js(odd && (odd.error || odd.ok)));
-    /* the hall one deed short (the top deed's row gone: a FIXTURE), then the block card answered */
-    await db.query(`delete from public.player_progress where user_id = $1 and key = (select o.unlock_id from public.hr_unlock_offers o
-                      join public.hr_unlocks u on u.unlock_id = o.unlock_id where o.refusal is null and u.namespace = 'property' order by o.value desc limit 1)`, [A]);
+    /* no House (every deed's row gone, the rooms kept: a FIXTURE; the works open with the House, 1219-works-open-with-the-house.sql), then the
+       block card answered */
+    await db.query(`delete from public.player_progress where user_id = $1 and key in (select o.unlock_id from public.hr_unlock_offers o
+                      join public.hr_unlocks u on u.unlock_id = o.unlock_id where u.namespace = 'property')`, [A]);
     await blockAnswered(db, A);
     if (await offerOf(db, A)) p.push('WP-CARD a hall short of whole is offered ' + js(await offerOf(db, A)));
     const short = await answer(db, A, 1, 1, 'works');

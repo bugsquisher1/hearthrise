@@ -1,0 +1,107 @@
+# ============================================================
+# .github/workflows/chaos-bot.yml — THE CHAOS TEST, SHARDED (2026-12-12, the owner's "5k heroes, randomized decisions, two months").
+#
+# tools/qa/chaos/run.mjs: fresh accounts with random personas (grinder, casual, trader, crafter, social, quitter, abuser) play a
+# private local world (the replayed chain in PGlite, the real hr-accrue engine, nothing leaves the runner), always as fours after the
+# recruits, with fuzzed RPCs, double presses and hostile arguments on top, day turns on. Rules: tools/qa/chaos/run.mjs header.
+# Two kinds of shard: WIDE (many accounts, as many game days as the wall allows: the scale) and LONG (a few fours toward 60 game days:
+# the economy's drift). Each world is its own economy. --wall-min ends a shard with its report inside the job limit.
+# Not a gate. Runs on its thread branch (a change to this file) and by hand. Read the result in the merge job's log between the CHAOS REPORT lines.
+# ============================================================
+name: chaos-bot
+
+on:
+  push:
+    branches: ['claude/project-thread-legfbj']
+    paths: ['.github/workflows/chaos-bot.yml']
+  workflow_dispatch:
+    inputs:
+      wall:
+        description: wall minutes a shard plays
+        default: '320'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chaos-bot-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WALL: ${{ github.event.inputs.wall || '320' }}
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      # leaves room under the account's concurrent-job limit for the release and smoke runs
+      max-parallel: 16
+      matrix:
+        include:
+          - { id: w1, accounts: 105, days: 60, browsers: 2 }
+          - { id: w2, accounts: 105, days: 60, browsers: 0 }
+          - { id: w3, accounts: 105, days: 60, browsers: 1 }
+          - { id: w4, accounts: 105, days: 60, browsers: 0 }
+          - { id: w5, accounts: 105, days: 60, browsers: 2 }
+          - { id: w6, accounts: 105, days: 60, browsers: 0 }
+          - { id: w7, accounts: 105, days: 60, browsers: 1 }
+          - { id: w8, accounts: 105, days: 60, browsers: 0 }
+          - { id: w9, accounts: 105, days: 60, browsers: 2 }
+          - { id: w10, accounts: 105, days: 60, browsers: 0 }
+          - { id: w11, accounts: 105, days: 60, browsers: 1 }
+          - { id: w12, accounts: 105, days: 60, browsers: 0 }
+          - { id: l1, accounts: 4, days: 60, browsers: 0 }
+          - { id: l2, accounts: 4, days: 60, browsers: 1 }
+          - { id: l3, accounts: 4, days: 60, browsers: 0 }
+          - { id: l4, accounts: 4, days: 60, browsers: 0 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install node modules and the headless browser
+        run: |
+          npm ci --no-audit --no-fund
+          for i in 1 2 3; do npx playwright install --with-deps --only-shell chromium && break; [ "$i" = 3 ] && exit 1; sleep 60; done
+      - name: Chaos shard ${{ matrix.id }}
+        # a step limit under the job's, so the upload below still runs (the shard writes its report after every game day)
+        timeout-minutes: 335
+        run: node tools/qa/chaos/run.mjs --shard ${{ matrix.id }}/16 --accounts ${{ matrix.accounts }} --days ${{ matrix.days }} --browsers ${{ matrix.browsers }} --step 60 --wall-min "$WALL" --quiet --out out
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: chaos-shard-${{ matrix.id }}
+          path: out/
+          if-no-files-found: warn
+
+  merge:
+    needs: [shard]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chaos-shard-*
+          path: out
+          merge-multiple: true
+      - name: Merge the shards into one report
+        run: |
+          node tools/qa/chaos/run.mjs --merge out > out/chaos.md
+          cat out/chaos.md >> "$GITHUB_STEP_SUMMARY"
+          echo '===== CHAOS REPORT ====='; cat out/chaos.md; echo '===== END CHAOS REPORT ====='
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chaos-report
+          path: out/

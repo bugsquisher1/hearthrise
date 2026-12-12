@@ -18,7 +18,7 @@ import { t } from '../render/player-text.js';
 
 const HOUR_MS = 3600000, DAY_MS = 86400000;
 const hours = (ms) => Math.round(ms / HOUR_MS);
-const DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const DATE = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
 /** What Premium gives, one short line each, in the order a player feels them. Pure. */
 export function premiumGives() {

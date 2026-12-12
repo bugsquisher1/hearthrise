@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 15633,
+  "replay_ms": 3487,
   "counts": {
     "tracked_names": 1310,
     "entries": 1107
@@ -8394,7 +8394,8 @@
       "touched_by": [
         "1060-gold-estimate-catalogue.generated.sql",
         "1119-ground-pay.generated.sql",
-        "1190-ground-pay-levers.generated.sql"
+        "1190-ground-pay-levers.generated.sql",
+        "1212-party-pay-ground-pay.generated.sql"
       ],
       "live": {
         "md5": "34ec6c6ade83402a35767802a762a023",
@@ -8403,11 +8404,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "34ec6c6ade83402a35767802a762a023",
-        "norm_len": 3070,
+        "md5": "717d479ca579c4e949e2d3f9b1a3c3fd",
+        "norm_len": 3073,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1060-gold-estimate-catalogue.generated.sql, 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1212-party-pay-ground-pay.generated.sql."
     },
     {
       "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -8486,11 +8488,13 @@
       "sig": "hr_ground_pay(p_hunt text, p_size integer, p_role text, p_level integer, p_open integer, p_own integer)",
       "name": "hr_ground_pay",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1119-ground-pay.generated.sql",
-        "1190-ground-pay-levers.generated.sql"
+        "1190-ground-pay-levers.generated.sql",
+        "1212-party-pay-ground-pay.generated.sql"
       ],
       "live": {
         "md5": "42189d42fde67e14166021e7b0b2d29f",
@@ -8499,21 +8503,24 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "42189d42fde67e14166021e7b0b2d29f",
-        "norm_len": 2791,
+        "md5": "8debb415fd636fc27ae3770eda0d62e9",
+        "norm_len": 2794,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1212-party-pay-ground-pay.generated.sql."
     },
     {
       "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
       "name": "hr_ground_pay_rows",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1119-ground-pay.generated.sql",
-        "1190-ground-pay-levers.generated.sql"
+        "1190-ground-pay-levers.generated.sql",
+        "1212-party-pay-ground-pay.generated.sql"
       ],
       "live": {
         "md5": "9a4a06fb5fc08e3d9e91b2745bc94edb",
@@ -8522,11 +8529,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9a4a06fb5fc08e3d9e91b2745bc94edb",
-        "norm_len": 27381,
+        "md5": "f7c2716df68ea61b883fc7322a9d81ba",
+        "norm_len": 27404,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1212-party-pay-ground-pay.generated.sql."
     },
     {
       "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -17240,7 +17248,8 @@
         "1071-trait-pieces-catalogue.generated.sql",
         "1137-trait-pieces-catalogue.generated.sql",
         "1139-pity-margin-trait-pieces-catalogue.generated.sql",
-        "1198-tower-weapon-traits-catalogue.generated.sql"
+        "1198-tower-weapon-traits-catalogue.generated.sql",
+        "1213-party-pay-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "45f2345f54351d1939ce0da8fba13d05",
@@ -17249,12 +17258,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "dceeb446641affa6eb0dec2492322611",
-        "norm_len": 490,
+        "md5": "c4d63e32804c67ef229701ee35d6661a",
+        "norm_len": 493,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.8 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1198-tower-weapon-traits-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.9 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1213-party-pay-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
@@ -17312,7 +17321,8 @@
         "1071-trait-pieces-catalogue.generated.sql",
         "1137-trait-pieces-catalogue.generated.sql",
         "1139-pity-margin-trait-pieces-catalogue.generated.sql",
-        "1198-tower-weapon-traits-catalogue.generated.sql"
+        "1198-tower-weapon-traits-catalogue.generated.sql",
+        "1213-party-pay-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c611c9f390d3cf83f35bec9fadc21726",
@@ -17321,12 +17331,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f430b614aecd5979fb7807e31c83aac1",
-        "norm_len": 686,
+        "md5": "776bc4898427cdc077f0f5a05db55a57",
+        "norm_len": 689,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.8 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1198-tower-weapon-traits-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.9 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1213-party-pay-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
@@ -18688,11 +18698,13 @@
       "sig": "hr_round_about(p_n bigint)",
       "name": "hr_round_about",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1119-ground-pay.generated.sql",
-        "1190-ground-pay-levers.generated.sql"
+        "1190-ground-pay-levers.generated.sql",
+        "1212-party-pay-ground-pay.generated.sql"
       ],
       "live": {
         "md5": "37902f06d5ffeead6ce6840258d69eec",

@@ -13,12 +13,15 @@
 //         swings in medium armor and ate 253 to 325 heals an hour, 0.12 to 0.46 of its pay against the hammer's 0.04 to 0.17
 //         (MEASURED before CLOSE.slipsAlone, 2 seeds x 1 h). Slipping it, the bow eats 0.04 to 0.17 and the mage 0.05 to 0.18
 //   LR-2  ONE ENGINE (CLAUDE.md section 6): the watched and the closed hunt answer the same pay, store uses, eats and held step, digit for
-//         digit, on every row and style
+//         digit, on every row and style, read on CARRIED cells (the hero's Level and skills grow as the server carries them). The hold is not
+//         a path: it starts every settle again at the cell's Level and skills, and inside one settle the engine still grows them, so a held
+//         cell moves with the cut (tests/hunt-core/fixtures/play-ground.mjs: "Compare cuts with neither"). MEASURED on LEVEL_HOURS.firstS 20
+//         (lane/newcomer-pace): the held Level 10 mage's kit read 0.254 watched and 0.260 closed, its carried cuts alike digit for digit
 //   (printed) each lone style's whole kit by line. The bow's arrows (a shot a swing, a whole gold a shot at Levels 20 to 44: 0.31 to 0.32
 //   of its pay) are the store's price line, not the close's (.claude/coordination/HANDOFFS.md 2026-11-29 lane/lone-ranged); this guard
 //   holds the close's half and names the arrow line in its print.
 //
-//   node tests/lone-ranged.mjs                         the guard (4 rows x 3 styles x 2 seeds x 2 cuts x 1 h, about half a minute)
+//   node tests/lone-ranged.mjs                         the guard (4 rows x 3 styles x 2 seeds x 2 cuts x held and carried x 1 h)
 //   node tests/lone-ranged.mjs --keep-world            the guard, and its measured world written for the --mutate after it
 //   node tests/lone-ranged.mjs --mutate [--reuse-world]  planted readings must each turn their own arm red (the rule in the engine is
 //                                                      held by tests/hunt-core/monster-roles.mjs close and play, whose mutants plant it back)
@@ -47,13 +50,14 @@ const SEEDS = 2, HOURS = 1;
 const WORLD_FILE = join(tmpdir(), 'hr-lone-ranged-world.json');
 const KIND = Object.fromEntries(BASIC_SUPPLIES.map((b) => [b.id, b.kind]));
 
-const cellId = (L, style, cut) => L + ':' + style + ':' + cut;
+/* a held cell (LR-1: its Level's band) and a carried one (LR-2: the path, `carried` on the id) */
+const cellId = (L, style, cut, carried) => L + ':' + style + ':' + cut + (carried ? ':carried' : '');
 
-/** The measured world: { [cellId]: { ground, L, seeds: [{ held, pay, uses, eats }] } }, one cell a row, style and cut. */
+/** The measured world: { [cellId]: { ground, L, seeds: [{ held, pay, uses, eats }] } }, one cell a row, style, cut and path (held, carried). */
 export async function measure() {
   const cells = [];
-  for (const [L, ground] of ROWS) for (const s of STYLES) for (const [cut, ms] of Object.entries(CUTS)) {
-    cells.push({ id: cellId(L, s, cut), ground, L, styles: [s], risk: 'steady', hours: HOURS, seeds: SEEDS, holdLevel: true, windowMs: ms });
+  for (const [L, ground] of ROWS) for (const s of STYLES) for (const [cut, ms] of Object.entries(CUTS)) for (const carried of [false, true]) {
+    cells.push({ id: cellId(L, s, cut, carried), ground, L, styles: [s], risk: 'steady', hours: HOURS, seeds: SEEDS, ...(carried ? {} : { holdLevel: true }), windowMs: ms });
   }
   const r = await playCells(ROOT, cells);
   const w = {};
@@ -98,9 +102,9 @@ export function judge(w) {
   }
   const [first, ...rest] = Object.keys(CUTS);
   for (const [L] of ROWS) for (const s of STYLES) {
-    const a = w[cellId(L, s, first)];
+    const a = w[cellId(L, s, first, true)];
     for (const cut of rest) {
-      const b = w[cellId(L, s, cut)];
+      const b = w[cellId(L, s, cut, true)];
       if (!a || !b || JSON.stringify(a.seeds) !== JSON.stringify(b.seeds)) red.push(`LR-2 Level ${L} ${s}: the ${first} hunt and the ${cut} one differ (one engine, any cut)`);
     }
   }
@@ -124,7 +128,7 @@ function healTo(c, share) {
 }
 export function mutants(w) {
   const [L] = ROWS[ROWS.length - 1], ham = (cut) => billOf(w[cellId(L, 'hammer', cut)]).share('heal');
-  const closedOne = (f) => { const m = clone(w); f(m[cellId(L, 'bow', 'closed')].seeds[0]); return m; };
+  const closedOne = (f, carried = true) => { const m = clone(w); f(m[cellId(L, 'bow', 'closed', carried)].seeds[0]); return m; };
   return [
     ['LR-1 the close holds a lone bow again (its food the held reading, the hammer\'s + 0.29)', plantHeal(w, cellId(L, 'bow', 'watched'), ham('watched') + 0.29), 'LR-1'],
     ['LR-1 a lone bow just over the margin', plantHeal(w, cellId(L, 'bow', 'closed'), ham('closed') + SURVIVE_MARGIN + 0.002), 'LR-1'],
@@ -133,7 +137,11 @@ export function mutants(w) {
     ['LR-2 the closed hunt eats one more', closedOne((s) => { s.eats = { ...s.eats, store: s.eats.store + 1 }; }), 'LR-2'],
     ['LR-2 the closed hunt pays one gold more', closedOne((s) => { s.pay += 1; }), 'LR-2'],
     ['LR-2 the closed hunt buys one more arrow', closedOne((s) => { const k = Object.keys(s.uses)[0]; s.uses[k] += 1; }), 'LR-2'],
+    ['LR-2 the closed hunt holds one step deeper', closedOne((s) => { s.held += 1; }), 'LR-2'],
+    ['LR-2 a carried cut never measured', (() => { const m = clone(w); delete m[cellId(ROWS[0][0], 'mage', 'closed', true)]; return m; })(), 'LR-2'],
     ['control: a lone bow just under the margin', plantHeal(w, cellId(L, 'bow', 'watched'), ham('watched') + SURVIVE_MARGIN - 0.002), null],
+    /* the hold re-seats the hero every settle, so its two cuts may differ (the header); only the carried path is the engine's */
+    ['control: the held closed hunt eats one more (the hold is not a path)', closedOne((s) => { s.eats = { ...s.eats, store: s.eats.store + 1 }; }, false), null],
   ];
 }
 
@@ -162,7 +170,7 @@ async function main() {
   console.log(`lone-ranged: a lone style's store kit a head an hour, Steady, MID, held start, ${SEEDS} seeds x ${HOURS} h, watched (10 s settles) and closed (10 min)`);
   for (const l of v.lines) console.log(l);
   if (v.red.length) { console.error('FAIL lone-ranged:\n  ' + v.red.join('\n  ')); process.exit(1); }
-  console.log('PASS lone-ranged: LR-1 a lone bow and mage eat no more than a lone hammer + ' + SURVIVE_MARGIN + ' of pay, LR-2 watched and closed alike');
+  console.log('PASS lone-ranged: LR-1 a lone bow and mage eat no more than a lone hammer + ' + SURVIVE_MARGIN + ' of pay, LR-2 watched and closed alike on the carried path');
 }
 
 if (isMain(import.meta.url)) main().catch((e) => { console.error('lone-ranged: ' + (e && e.stack || e)); process.exit(2); });

@@ -253,6 +253,10 @@ const SEED = '-4611686018427387904';
    (src/data/items.js gold_ore loses `raw`): the run totals diffed field by field against set/v0.2.144 58d9d9acc4 move in totals.commons
    alone, 677 -> 713 (the run's 3 Gold Ore), items, XP, coin, rares, store and kills equal. The combat engine's diff against the set is
    empty (src/core/combat-sim.js, src/core/hunt/**): the cut moved the town half of the edge and src/core only. */
+/* RE-PINNED 2026-12-11 (lane/party-pay, 12-targets 31), muster-steps-4's WORLD, TIMELINE AND TALLY from settle 4; its kills (188) and
+   settles (12) held, the other four scenarios hold. Cause: a scale kill pays each of two or more living heroes PAY.partyPay 1.15 of its
+   even share (src/core/hunt/xp-share.js depthSplit), so this four's Level XP moves. Proof: PAY.partyPay laid back to 1 on the merged tree
+   (Bold's last line and the Hask's Ford / Flooded Wing dials left in): all five of the set's pins hold (exit 0, 14 mutants caught). */
 /* RE-PINNED 2026-12-11 (lane/newcomer-pace, 12-targets section 30), THE RUN TOTALS ONLY: all five scenarios' run-total tally moved, every
    per-settle world, timeline and tally hash and every kill count held. Cause: src/data/core-model.js LEVEL_HOURS firstS 36 -> 20, so combat
    skill levels 1-8 cost less (src/core/xp.js) and the run totals carry the levels and XP each member holds. Proof: the base's

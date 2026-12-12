@@ -33,20 +33,20 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 21 | 12 | 0 | 2 | 7 | 2 | 11 | 13 |
+| Monster XP and loot values | 22 | 13 | 0 | 2 | 7 | 2 | 12 | 14 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **247** | 138 | 30 | 52 | 27 | 27 | 135 | 141 |
+| **All** | **248** | 139 | 30 | 52 | 27 | 27 | 136 | 142 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 794 (in 295 files, 23637 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 794 (in 295 files, 23635 typed numbers) |
 | Claimed by a lever | 305 |
 | Claimed by a not-a-lever reason | 489 |
 | Unclaimed | 0 |
@@ -268,6 +268,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
 | not-in-runs | `danger.open-gap` A start ground pays from its opening step | Monster XP and loot values | played by tests/early-pace.mjs on the new player's life (tools/balance-sim/life.mjs) |
+| not-in-runs | `danger.party-pay` A party pays each head more Level XP than alone | Monster XP and loot values | no fight reads it: a party cell's Level XP times it |
 | not-in-runs | `danger.pay` Pay by depth | Monster XP and loot values | played by the V1 probe only. The server bounds it (hr_danger_level_xp_max, 1055) |
 | not-in-runs | `danger.pay-floor` Pay floor under the reference step | Monster XP and loot values | played by the V1 probe from a held start (lane/r9 tools/balance-program/redesign/r9). The server bounds only the most a kill pays (hr_danger_level_xp_max), which the floor never raises |
 | not-in-runs | `danger.pay-level` The pay gap reads the hero's Level | Monster XP and loot values | no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs |
@@ -370,6 +371,7 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `level.hero-hp` Hero HP a Level | 16 | 11 | 77 | knob `heroHp` | global |
 | `danger.pay` Pay by depth | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.pay-level` The pay gap reads the hero's Level | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
+| `danger.party-pay` A party pays each head more Level XP than alone | 16 | 4 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.power-step` Danger power step | 15 | 19 | 77 | NOT PLAYABLE (not-in-runs) | global |
 | `level.hours` Hours a Level takes | 15 | 2 | 77 | NOT PLAYABLE (not-in-runs) | global |
 | `mon.rows` A monster row's stats (formula rows and hand rows) | 13 | 19 | 77 | patch | content |
@@ -391,7 +393,6 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `mon.danger-ramp` The gentle-ground ramp | 11 | 11 | 78 | patch | exception-intentional |
 | `skill.reference-career` The reference hero monsters are written against | 11 | 9 | 77 | patch | content |
 | `mf.encounter-size` A formula monster size by encounter type | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
-| `mf.mend` A Warder's mend | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

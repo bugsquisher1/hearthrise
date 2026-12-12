@@ -118,8 +118,8 @@ export const SHOP_TEXT = Object.freeze({
   temper_done: '{slot} tempered to {rank}',
   temper_seat_done: '{slot} re-seated',
   /* THE SELL TAB'S RARES (src/shell/windows/shop.js pieceSales; 1072-piece-verbs.sql hr_piece_sell): the account's free pieces over the bag's
-     stacks, each at the server's price. {name} the piece's step, name and Traits ("Rare Mithril Sword · File Breaker I"), {n} the server's
-     sales left today */
+     stacks, each at the server's price. {name} the piece's step, name and Traits (src/shell/piece-words.js nameWithTraits, each Trait by
+     name and rank), {n} the server's sales left today */
   pieces_head: 'Rares',
   stacks_head: 'Bag',
   piece_sell_for: 'Sell for {gold}',

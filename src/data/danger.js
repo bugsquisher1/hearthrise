@@ -259,7 +259,11 @@ export const DANGER_GROUNDS = Object.freeze({
      coinPm 3300 (451.1, 481.5, 517.4). The reference hour pays 1.00 and 1.01 of wage(175) and 0.97x and 1.04x the hours. A whole kit one
      tier back at 175 moves 16.2 and 9.3 steps, 2 depths each (C-2) */
   muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 7700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),
-  hasks_ford: ground({ refStep: 590, floorStep: 535, topStep: 650, refKillsHead: 135, refHeld: 595, coinPm: 6600, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 45, refLevel: 52, monsters: 'formula' }),
+  /* refKillsHead 135 -> 146 and coinPm 6600 -> 7137 (the designer, lane/party-pay, 2026-12-11; 12-targets 30): PAY.partyPay 1.15 put the Steady mixed four at
+     1.28x and 1.23x the hours table at Levels 45 and 55 (tests/level-curve.mjs C7, 0.8 to 1.2; 1.11 and 1.07 before), holding 600 to 615 and killing 138
+     a head an hour. The table split over 146 pays each kill 0.92 of 135's; coinPm moves with it so rowsKeptOf leaves the coin hour (and the catalogue's
+     coin_pm_max) where it was. Its drops on the scale and its Trait pieces (killsHeadHour) come 7.5% less often an hour (1198 regenerated) */
+  hasks_ford: ground({ refStep: 590, floorStep: 535, topStep: 650, refKillsHead: 146, refHeld: 595, coinPm: 7137, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 45, refLevel: 52, monsters: 'formula' }),
   catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
@@ -294,7 +298,9 @@ export const DANGER_GROUNDS = Object.freeze({
   ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
   wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
-  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 121, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+  /* refKillsHead 121 -> 133 (the designer, lane/party-pay, 2026-12-11; 12-targets 30): with PAY.partyPay its Steady four read 1.29x the hours table at Level
+     160 and 0.97x at 170 (C7, 0.8 to 1.2), killing 146 a head an hour; staged, so no catalogue row moves */
+  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
 });
 
 /* The depths a ground's band is cut into (12-targets.md 3.1). */

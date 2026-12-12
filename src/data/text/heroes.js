@@ -133,6 +133,8 @@ export const HEROES_TEXT = Object.freeze({
   recruits_lead: { one: '{count} recruit ready (joins {name} at Level {level}) · Type a name or leave empty',
     other: '{count} recruits ready (join {name} at Level {level}) · Type names or leave empty' },
   recruits_name: 'Name (optional)',
+  /* each recruit's way, a pick of the six (1214-recruit-way-pick.sql) */
+  recruits_way: 'Fights with',
   recruits_go: { one: 'Recruit 1 hero', other: 'Recruit {count} heroes' },
   recruiting: 'Recruiting…',
   recruits_done: 'Joined: {names} · Ready in town',

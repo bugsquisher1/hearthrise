@@ -339,7 +339,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/carry-on-intents.js', 'carryOn', 'hr_carry_on', [0, null, []]],
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
   ['src/session/carry-on-intents.js', 'setCompanyLine', 'hr_company_line_set', ['wear_upgrades', 'off']],
-  ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de']],
+  ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
   ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],

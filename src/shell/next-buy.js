@@ -56,7 +56,7 @@ import { wornPiecesOf } from '../session/piece-sections.js';
 
 /* A BUY'S NAME AND PRICE, one string ({what}), so Next buy and the Shop's Saving for row name the same thing (designer 2026-12-11, lane/gold-economy). */
 const what = (name, price, level) => (Number.isInteger(level) ? t('summary.what_price_at', { name, price: gold(price), level }) : t('summary.what_price', { name, price: gold(price) }));
-const buyTitle = (w) => t('summary.buy_next', { what: w });
+const buyLine = (w) => t('summary.buy_next', { what: w });
 
 /* A room whose rungs do something (the House window offers no purchase for one that does nothing yet). */
 const roomDoes = (room) => (ROOM_PERKS[room] || []).some((m) => Object.values(m || {}).some((v) => v > 0));
@@ -108,7 +108,7 @@ function gearBuy(o) {
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
   const w = what(itemName(p.id), price.get(p.id));
-  return { kind: 'gear', what: w, title: buyTitle(w),
+  return { kind: 'gear', what: w, title: buyLine(w),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
       : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };
@@ -131,7 +131,7 @@ function weaponRows(o) {
   const it = ITEMS[p.id], now = meets(it, o.skills, level);
   const gains = p.gains.slice(0, 2).map((g) => g.text).join(', ');
   const w = what(itemName(p.id), price.get(p.id), now ? null : it.reqLv || 1);
-  return [{ kind: 'weapon', gold: price.get(p.id), what: w, title: buyTitle(w),
+  return [{ kind: 'weapon', gold: price.get(p.id), what: w, title: buyLine(w),
     words: gains && p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) }) : '', icon: p.id, place: { kind: 'shop', item: p.id } }];
 }
 
@@ -200,7 +200,7 @@ function findPiece(o) {
    never a candidate, so gold alone stands between the purse and every one. A new sink is one reader in SHELF. */
 
 /* { what, title } of a shelf rung: its name and price, and the Next buy line over them. */
-const named = (name, price) => { const w = what(name, price); return { what: w, title: buyTitle(w) }; };
+const named = (name, price) => { const w = what(name, price); return { what: w, title: buyLine(w) }; };
 
 /* The House's next room rungs the house is ready for, materials in hand (the bag, then Storage), cheapest first. */
 function roomRows(o) {

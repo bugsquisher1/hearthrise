@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/hunt-list-traits.mjs — EVERY HUNT LINE NAMES THE TRAITS ITS RARES MAY CARRY, AS THE SERVER ROLLS THEM.
+//   (lane/recruit-traits, 2026-12-11; the newcomer audit: Traits are a core chase, and no hunting ground line ever said which drop there.)
+//
+// The Hunts window's line for a ground (src/shell/windows/hunts.js lineHtml) carries "Traits: <names>" from
+// src/render/source-names.js groundTraits, never a typed list. Held here against the SERVER's own catalogue: the committed trait-piece SQL
+// (tools/gen-trait-pieces.mjs OUT_NAME): a Trait rolls on its home ground (hr_piece_traits.source) when that ground is served
+// (hr_piece_grounds, max_rank 1 or more) and holds a base in the Trait's slot (hr_piece_bases).
+//   HLT-1  for every hunting ground, groundTraits names exactly the server's cells there, by slot then name, and the line reads
+//          "Traits: a, b" (or nothing where none rolls)
+//   HLT-2  non-vacuity: at least three grounds of the Hunts list name Traits, and at least one names none (the first-hour Cellar)
+//   HLT-3  the line is in the list's markup and its style is the floor size, a token colour (src/styles/windows.css)
+//
+//   node tests/hunt-list-traits.mjs           the guard
+//   node tests/hunt-list-traits.mjs --mutate  planted readers (the slot the ground drops ignored, a staged ground served, a typed
+//                                             list) must each turn HLT-1 red
+//
+// mutant-anchors: none — every mutant is an in-memory reader handed to the same check, never a file
+// ci-step: client-guards | Hunt list Traits - every ground's line names the Traits the server rolls there
+// ci-run: node tests/hunt-list-traits.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-list-traits.mjs --mutate
+// Exit: 0 green · 1 red · 2 harness.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isMain } from './_is-main.mjs';
+import { OUT_NAME } from '../tools/gen-trait-pieces.mjs';
+import { groundTraits } from '../src/render/source-names.js';
+import { traitsWords } from '../src/shell/windows/hunts.js';
+import { huntRows } from '../src/shell/hunt-list.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
+import { TRAITS } from '../src/data/gear-steps.js';
+import { traitPool } from '../src/data/gear-steps.js';
+import { rollableCells } from '../src/core/trait-roll.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SQL = readFileSync(join(ROOT, 'supabase', 'migrations', OUT_NAME), 'utf8');
+
+/** The rows of one generated insert, as arrays of the quoted or bare values. */
+function rowsOf(table) {
+  const at = SQL.indexOf('insert into public.' + table + ' (');
+  if (at < 0) throw Object.assign(new Error('no insert into ' + table + ' in ' + OUT_NAME), { harness: true });
+  const body = SQL.slice(SQL.indexOf(' values', at) + 7, SQL.indexOf(';', at));
+  return [...body.matchAll(/\(([^()]*)\)/g)].map((m) => m[1].split(',').map((x) => x.trim().replace(/^'(.*)'$/, '$1')));
+}
+const served = new Map(rowsOf('hr_piece_grounds').map(([id, rank]) => [id, Number(rank)]));
+const bases = new Set(rowsOf('hr_piece_bases').map(([id, slot]) => id + ':' + slot));
+const traits = rowsOf('hr_piece_traits').map(([id, , slot, , source]) => ({ id, slot, source }));
+
+/** The server's cells on `ground`, as names by slot then name. */
+function serverNames(ground) {
+  if (!((served.get(ground) || 0) >= 1)) return [];
+  const on = traits.filter((t) => t.source === ground && bases.has(ground + ':' + t.slot));
+  const slots = [...new Set(on.map((t) => t.slot))].sort();
+  return slots.flatMap((s) => on.filter((t) => t.slot === s).map((t) => TRAITS[t.id].name).sort());
+}
+
+function check(read, words) {
+  const fails = [];
+  for (const id of Object.keys(HUNT_GROUNDS)) {
+    const want = serverNames(id), got = read(id);
+    if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('HLT-1 ' + id + ' names ' + JSON.stringify(got) + ', the server rolls ' + JSON.stringify(want));
+    const line = words(id), said = want.length ? 'Traits: ' + want.join(', ') : '';
+    if (line !== said) fails.push('HLT-1 ' + id + ' line reads ' + JSON.stringify(line) + ', want ' + JSON.stringify(said));
+  }
+  return fails;
+}
+
+function shape() {
+  const fails = [];
+  const list = huntRows();
+  const named = list.filter((r) => groundTraits(r.hunt).length);
+  if (named.length < 3) fails.push('HLT-2 only ' + named.length + ' Hunts lines name a Trait: ' + named.map((r) => r.hunt).join(', '));
+  if (!list.some((r) => !groundTraits(r.hunt).length)) fails.push('HLT-2 every Hunts line names a Trait (the Cellar rolls none)');
+  const src = readFileSync(join(ROOT, 'src', 'shell', 'windows', 'hunts.js'), 'utf8');
+  if (!/<small class="hw-hunt-traits">' \+ esc\(traitsWords\(r\.hunt\)\)/.test(src)) fails.push('HLT-3 the Hunts line carries no hw-hunt-traits line from traitsWords');
+  const css = readFileSync(join(ROOT, 'src', 'styles', 'windows.css'), 'utf8');
+  const rule = (css.match(/\n\.hw-hunt-traits \{([^}]*)\}/) || [])[1] || '';
+  if (!/font-size: var\(--t-micro\)/.test(rule) || !/color: var\(--[a-z0-9-]+\)/.test(rule)) fails.push('HLT-3 .hw-hunt-traits is not the floor size in a token colour: ' + JSON.stringify(rule));
+  return fails;
+}
+
+const MUTANTS = [
+  ['every home Trait, whatever the ground drops', (id) => [...traitPool(id)].map((t) => TRAITS[t].name).sort()],
+  ['a staged ground (not served yet) names its Traits', (id) => { const c = HUNT_GROUNDS[id] ? rollableCells(HUNT_GROUNDS[id]) : {}; return Object.keys(c).sort().flatMap((k) => c[k].map((t) => TRAITS[t].name).sort()); }],
+  ['a typed list on one ground', (id) => (id === 'muster_barrows' ? ['File Breaker'] : groundTraits(id))],
+];
+
+async function main() {
+  if (process.argv.includes('--mutate')) {
+    let missed = 0;
+    for (const [name, read] of MUTANTS) {
+      const fails = check(read, (id) => { const n = read(id); return n.length ? 'Traits: ' + n.join(', ') : ''; });
+      const caught = fails.some((f) => f.startsWith('HLT-1'));
+      console.log((caught ? '  ✓ ' : '  ✗ MISSED ') + name);
+      if (!caught) missed++;
+    }
+    console.log(missed ? 'hunt-list-traits --mutate: ' + missed + ' MISSED' : 'hunt-list-traits --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught by HLT-1');
+    process.exit(missed ? 1 : 0);
+  }
+  const fails = [...check(groundTraits, traitsWords), ...shape()];
+  for (const f of fails) console.log('  ✗ ' + f);
+  const n = huntRows().filter((r) => groundTraits(r.hunt).length).length;
+  console.log(fails.length ? 'hunt-list-traits: RED, ' + fails.length + ' finding(s)'
+    : 'hunt-list-traits: ' + n + ' Hunts lines name the Traits the server rolls there, the rest none');
+  process.exit(fails.length ? 1 : 0);
+}
+if (isMain(import.meta.url)) {
+  try { await main(); } catch (e) { console.error('hunt-list-traits: HARNESS ' + (e && e.stack || e)); process.exit(2); }
+}

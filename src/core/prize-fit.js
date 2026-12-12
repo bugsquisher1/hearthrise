@@ -13,8 +13,21 @@
 //   the Level  a row the hero's Level wears now (LEVEL_REQ reqLv at or under it)
 // THE ORDER (prizeFitOf): the rows that fit the way AND the Level when any `first` row does; else the rows that fit the way (a hall boss
 // above his ground's top Level, as Krell at 110 over the Hold's 85 to 110, pays a piece the hero grows into, never nothing); else none is
-// asked (every row, the plain sure roll). The everyday roll is never filtered: a piece that is someone else's way is still a piece to
+// asked (every row, the plain sure roll). The hall's everyday roll is never filtered: a piece that is someone else's way is still a piece to
 // trade (src/data/grounds/krells_hold/pack.js).
+//
+// EVERY KILL'S OWN DROPS FIT THE WAY TOO (lootFitOf; backend-architect with the designer's ruling, lane/loot-way, 2026-12-11; 12-targets
+// section 33; the Early Access fit bar: a mage's first hour paid plate helms and leather boots, and nothing it could wear). Under personal
+// loot (src/core/hunt-rewards.js payPersonal) each roller lands only the gear its own way wears, by the same way and the same fitsWay:
+//   FILTERED, NEVER RE-WEIGHTED  a row of another way lands nothing for this hero. Its chance is never moved onto a row that fits (that
+//              would pay a hero's own pieces as many times faster as there are ways, past the once-an-hour pace a piece is cut to), and
+//              never handed to a party member it fits (a mixed four would pay its one plate wearer four times its pace alone). Each hero's
+//              pace on every piece its way wears is exactly what it was
+//   THE LEVEL  never filters an everyday row: every piece a ground drops is worn inside that ground's band (tests/hunt-core/drop-tables.mjs
+//              loot-structure), so one above the hero's Level is the next piece it grows into there. The sure prize asks the Level because it
+//              is one piece, once
+//   NO WAY     (no weapon worn) narrows nothing, as the prize
+//   NOT GEAR   a material, a cape, a ring, a row the catalogue does not hold: every hero's
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
@@ -79,4 +92,15 @@ export function prizeFitOf(rows, hero, items = ITEMS) {
   const byBoth = (d) => byWay(d) && level !== null && fitsLevel(item(d), level);
   for (const fit of [byBoth, byWay]) if (rows.some((d) => d && d.first === true && fit(d))) return fit;
   return null;
+}
+
+/**
+ * THE FIT OF ONE HERO'S EVERYDAY DROPS (see the header): (row) => boolean over a kill's drop rows, or null when the hero wears no weapon
+ * (nothing narrows its roll). A row fits unless it is a piece the catalogue holds and the hero's way does not wear. `equipment` is the
+ * server's worn set (the settle's own read), never a client value. Pure.
+ */
+export function lootFitOf(equipment, items = ITEMS) {
+  const way = wayOf(equipment, items);
+  if (!way) return null;
+  return (d) => !(d && own(items, d.id)) || fitsWay(items[d.id], way);
 }

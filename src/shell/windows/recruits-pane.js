@@ -3,7 +3,8 @@
 //
 // A new account plays one hero. The server's `recruits` section (recruit-sections.js recruitsOf) says what ONE press will make: the
 // heroes, the Level they arrive at and the job each wears, in the slots they take. Before the first hero reaches the press's Level the
-// block says when they come and the press is off with that line above it. Once ready, each recruit is a row: its job (the weapon pick's
+// block says when they come and the press is off with that line above it. Once ready, each recruit is a row: its way, a pick of every way a
+// first hero may take with the server's suggested job chosen (1214-recruit-way-pick.sql: a Mage may be recruited; the weapon pick's
 // own words, src/data/how-to-play.js STARTER_PICKS) and a name field the player may leave empty (the server names that recruit). ONE press
 // sends ONE intent (recruit-intents.js recruitCompany) and stays off until the server answers; its key is kept until an answer comes, so
 // a press whose answer was lost is sent again with it and the server answers its first receipt. The block goes when the section does.
@@ -38,6 +39,19 @@ function offerOf(ctx) {
   return null;
 }
 
+/** The way pick's options: every first-hero way (STARTER_PICKS), `chosen` selected. */
+const wayOptions = (chosen) => STARTER_PICKS.map((p) => '<option value="' + esc(p.set) + '"' + (p.set === chosen ? ' selected' : '') + '>'
+  + esc(p.name) + '</option>').join('');
+
+/** A recruit row's line under its way: what that way does. */
+function sayWay(li, set) {
+  const p = PICK.get(set);
+  text(li.querySelector('small'), p ? p.does : '');
+}
+
+/** The ways the press sends, in slot order: each row's pick. */
+export const pickedWays = (body) => Array.from(body.querySelectorAll('.hw-recruits .hw-recruit-way')).map((s) => (s.hidden ? null : s.value || null));
+
 /** The block (built once). */
 export function recruitsHtml() {
   return '<section class="hw-recruits" hidden><h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
@@ -65,14 +79,28 @@ export function patchRecruits(root, ctx) {
   const count = o ? o.slots.length : 0;
   /* the line above the press says why it is off until the first hero reaches the Level (say-why) */
   text(el.querySelector('.hw-recruits-lead'), !o ? '' : o.ready ? t('heroes.recruits_lead', { count, name, level: o.level }) : t('heroes.recruits_wait', { count, name, at: o.at }));
+  /* EACH RECRUIT'S WAY (1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): every way a first hero may pick, the
+     server's suggestion (the job the company lacks) chosen until the player picks another. Before the press is ready the way is said, not picked. */
   rows(el.querySelector('.hw-recruits-list'), o ? o.slots.map((slot, i) => ({ slot, set: o.sets[i] })) : [], {
-    key: (r) => String(r.slot),
-    build: () => element(ctx.doc, '<li class="hw-recruit"><span class="hw-recruit-job"><b></b> <small></small></span>'
-      + '<input type="text" class="hh-num hw-recruit-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('heroes.recruits_name')) + '"></li>'),
+    key: (r) => r.slot + ':' + r.set,
+    build: (r) => {
+      const li = element(ctx.doc, '<li class="hw-recruit"><span class="hw-recruit-job"><b></b>'
+        + '<select class="hh-select hw-recruit-way">' + wayOptions(r.set) + '</select> <small></small></span>'
+        + '<input type="text" class="hh-num hw-recruit-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('heroes.recruits_name')) + '"></li>');
+      const way = li.querySelector('.hw-recruit-way');
+      way.addEventListener('change', () => sayWay(li, way.value));
+      return li;
+    },
     patch: (li, r) => {
-      const p = PICK.get(r.set);
-      text(li.querySelector('b'), p ? p.name : r.set);
-      text(li.querySelector('small'), p ? p.does : '');
+      const way = li.querySelector('.hw-recruit-way');
+      const pick = o.ready;
+      prop(way, 'hidden', !pick);
+      prop(way, 'disabled', sc.pending);
+      const set = pick ? way.value : r.set;
+      const p = PICK.get(set);
+      text(li.querySelector('b'), pick ? '' : (p ? p.name : r.set));
+      way.setAttribute('aria-label', t('heroes.recruits_way'));
+      sayWay(li, set);
       const input = li.querySelector('.hw-recruit-name');
       input.setAttribute('aria-label', t('heroes.recruits_name') + (p ? ', ' + p.name : ''));
       prop(input, 'disabled', sc.pending || !o.ready);
@@ -110,13 +138,14 @@ export function actRecruits(ctx, body, action, repaint) {
     return true;
   }
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
+  const ways = pickedWays(body);
   let ans = null, seated = null;
   /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
      server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
      A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. Only in a party the hero leads, or
      none (seatsRecruits): never into another account's party. */
   const send = async () => {
-    ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key);
+    ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key, ways);
     if (ans && ans.ok && ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
     return ans;
   };

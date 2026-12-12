@@ -64,15 +64,20 @@ function wholeDropChance(row, m) {
  * into combat-log lines and toasts, the server puts them in the intent
  * envelope's `events[]` (design §2). Core never notifies anything.
  *
+ * `fits` (optional; src/core/prize-fit.js lootFitOf, the roller's own way under personal loot): a row it refuses draws its die like any
+ * row and lands nothing, so the stream after it never depends on what the roller wears (12-targets section 33). Absent: every row lands.
+ *
  * @returns { dropped: {id:qty}, events: [{type:'drop', id, band, rare}] }
  */
-export function rollDropTable(drops, mods, rng) {
+export function rollDropTable(drops, mods, rng, fits) {
   const dropped = {};
   const events = [];
   if (!Array.isArray(drops)) return { dropped, events };
-  /* ONE ROLL A ROW A KILL: how deep the hunt is moves the chance (depthPm), never the number of rolls */
+  const fit = typeof fits === 'function' ? fits : null;
+  /* ONE ROLL A ROW A KILL: how deep the hunt is moves the chance (depthPm), never the number of rolls; a row the roller's way refuses
+     still draws its die (the draw first, then the fit) */
   for (const d of drops) {
-    if (!rng.chance(effectiveDropChance(d, mods))) continue;
+    if (!rng.chance(effectiveDropChance(d, mods)) || (fit && fit(d) !== true)) continue;
     dropped[d.id] = (dropped[d.id] || 0) + 1;
     events.push(dropEvent(d));
   }

@@ -17,7 +17,7 @@
 //
 // THE RARITY LADDER (02 package 2: Plain, Rare, Very Rare, Signature), each in hunted hours a hero at the reference:
 //   plain       a base piece of the ground's tier, no Trait: the Scarce band (loot-bands.js BAND_TARGETS.scarce), about one an hour a slot a weight
-//   rare        a piece with ONE Trait, ANY slot, rolled by the ground (not by a monster row): 09-crafting 5.6 and 13-market 3.2's one in 40
+//   rare        a piece with ONE Trait, ANY slot, rolled by the ground (not by a monster row): one in 15 (lane loot-choices; 13-market 3.2 had 40)
 //   very_rare   TWO Traits (the pair rule, 12-targets 8.1): 13-market 3.2's one in 400
 //   signature   ONE given Signature on its home, 15-signature-candidates: 30 to 60. Not built: the ladder holds its hours for the content lane
 //               (24 section 3.5) and nothing rolls one. The flame never reads it (21 D-5) and neither does depth
@@ -55,7 +55,10 @@ export const DROP_HOURS = Object.freeze({
   chDigits: 3,
   rarity: Object.freeze({
     plain: Object.freeze({ band: BAND_TARGETS.scarce.hours }),
-    rare: Object.freeze({ everyHours: 40, band: Object.freeze([30, 60]) }),
+    /* one in 15 hunted hours a hero (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md; was 40):
+       a four at its ground's reference finds one about every 4 hunted hours, one or two from an evening's hunt. Tyler 2026-12-12: "I want to
+       look forward to hopping on to see if I looted xyz item to either a sell or b use". The piece keeps its sale (piece-price.js sharePm) */
+    rare: Object.freeze({ everyHours: 15, band: Object.freeze([10, 24]) }),
     very_rare: Object.freeze({ everyHours: 400, band: Object.freeze([300, 600]) }),
     signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),
   }),

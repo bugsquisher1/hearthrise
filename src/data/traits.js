@@ -35,6 +35,13 @@
 //   startMin a floor on the stock the hero STARTED THE HUNT with, for a Trait whose `when` reads running low (#36): a Trait that pays
 //            for few arrows left counts only when the hunt began with at least twice that many, so packing 50 arrows never keeps it on
 //
+//            RE-HOMED FOR EARLY RARES (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md): every
+//            ground rolls a Rare from Level 1 (gear-steps.js rankFrom), so the six grounds under Level 45 take twelve homes, two each on
+//            two seats or more: seven from the shut grounds (each keeps two seats for when it opens) and five from the open deep grounds
+//            (Muster Barrows keeps six, Krell's Hold three, Pyre Field two). Mill Cellar Full Wick and Keeper's Carry (the miller's
+//            candle, the cellar keeper), Millrace Sewer Floodmark and Tarred Through (the flood line, the tarred sluice gates),
+//            Meadowbrook Thicket Ledge Footing and Scorched Grip, Wickstead Empty Wagon and First Rank (the hamlet's carts and its
+//            watch), Mosslight Glade Soft Scale and Behind the Bar, Coppercap Warrens Barred Door and Ram's Head (the mine's doors)
 // TRAITS ROLL IN v0.3.0 (lane/traits-live): the rows homed on an open ground roll as Rares (src/core/trait-roll.js); no drop table names
 // them. The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a
 // hero the server's read hands one (tests/hunt-core/trait-rules.mjs live); the Lab and the tests do too. tests/gear-steps.mjs GS-6 holds
@@ -61,9 +68,9 @@ export const TRAITS = Object.freeze({
       orchard_keepers_crossbow: 1, drovers_crossbow: 2, lychgate_crossbow: 3, flue_watch_crossbow: 3,
       fowling_bow: 1, ferrymans_bow: 2, vigil_bow: 3, steeplejacks_bow: 3,
       lamplighters_wand: 1, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
-  soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'wyvern_roost', seat: 'ranger',
+  soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'mosslight_glade', seat: 'ranger',
     when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),
-  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'krells_hold', seat: 'melee_dps',
+  rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'melee_dps',
     when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',
@@ -77,42 +84,42 @@ export const TRAITS = Object.freeze({
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
   bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
-  barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'carters_rest', seat: 'tank',
+  barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'coppercap_warrens', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '−{pct}% damage taken while 2+ party members are below 70% health' }),
   /* body */
-  tarred_through: T({ n: 9, name: 'Tarred Through', slot: 'body', raises: 'defense', key: 'casting', source: 'krells_hold', seat: 'tank',
+  tarred_through: T({ n: 9, name: 'Tarred Through', slot: 'body', raises: 'defense', key: 'casting', source: 'millrace_sewer', seat: 'tank',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting' }),
-  first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'muster_barrows', seat: 'tank',
+  first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'wickstead', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
     when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health' }),
   /* legs */
-  empty_wagon: T({ n: 12, name: 'Empty Wagon', slot: 'pants', raises: 'heal', key: 'dry_heal', source: 'ox_road', seat: 'healer',
+  empty_wagon: T({ n: 12, name: 'Empty Wagon', slot: 'pants', raises: 'heal', key: 'dry_heal', source: 'wickstead', seat: 'healer',
     when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
   slack_water: T({ n: 13, name: 'Slack Water', slot: 'pants', raises: 'offense', key: 'unhurt', source: 'the_slake', seat: 'ranger',
     when: W('party_hp_pct', 'gt', 95), tip: '+{pct}% damage while the party is above 95% health' }),
   goaded: T({ n: 14, name: 'Goaded', slot: 'pants', raises: 'offense', key: 'rally', source: 'hasks_ford', seat: 'melee_dps',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% damage while 2+ party members are below 70% health' }),
   /* helmet */
-  keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'catacomb_flooded_wing', seat: 'healer',
+  keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'mill_cellar', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 50, 'lowest'), tip: '+{pct}% healing on targets below 50% health' }),
-  full_wick: T({ n: 16, name: 'Full Wick', slot: 'helmet', raises: 'offense', move: 'spell', key: 'mana', source: 'catacomb_bone_wing', seat: 'mage',
+  full_wick: T({ n: 16, name: 'Full Wick', slot: 'helmet', raises: 'offense', move: 'spell', key: 'mana', source: 'mill_cellar', seat: 'mage',
     when: W('self_mana_pct', 'gt', 80), tip: '+{pct}% spell damage above 80% mana' }),
   paupers_share: T({ n: 17, name: 'Pauper\'s Share', slot: 'helmet', raises: 'defense', key: 'dry_healer', source: 'catacomb_bone_wing', seat: 'tank',
     when: W('ally_mana_pct', 'lt', 30, 'healer'), tip: '−{pct}% damage taken while your healer is below 30% mana' }),
   /* boots */
-  floodmark: T({ n: 18, name: 'Floodmark', slot: 'boots', raises: 'defense', key: 'casting', source: 'catacomb_flooded_wing', seat: 'ranger',
+  floodmark: T({ n: 18, name: 'Floodmark', slot: 'boots', raises: 'defense', key: 'casting', source: 'millrace_sewer', seat: 'ranger',
     when: W('enemy_casting', 'gte', 1, 'self'), tip: '−{pct}% damage taken while an enemy is casting on you' }),
-  ledge_footing: T({ n: 19, name: 'Ledge Footing', slot: 'boots', raises: 'offense', key: 'unhurt', source: 'wyvern_roost', seat: 'ranger',
+  ledge_footing: T({ n: 19, name: 'Ledge Footing', slot: 'boots', raises: 'offense', key: 'unhurt', source: 'meadowbrook_thicket', seat: 'ranger',
     when: W('allies_below', 'eq', 0, 'under_90'), tip: '+{pct}% damage while no party member is below 90% health' }),
   carters_flight: T({ n: 20, name: 'Carter\'s Flight', slot: 'boots', raises: 'defense', key: 'retreat', source: 'hasks_ford', seat: 'healer',
     when: W('party_hp_pct', 'lt', 75), tip: '−{pct}% damage taken while the party is below 75% health' }),
   /* gloves */
-  scorched_grip: T({ n: 21, name: 'Scorched Grip', slot: 'gloves', raises: 'offense', key: 'desperate', source: 'pyre_field', seat: 'melee_dps',
+  scorched_grip: T({ n: 21, name: 'Scorched Grip', slot: 'gloves', raises: 'offense', key: 'desperate', source: 'meadowbrook_thicket', seat: 'melee_dps',
     when: W('self_hp_pct', 'lt', 70), tip: '+{pct}% damage below 70% health' }),
   slate_hand: T({ n: 22, name: 'Slate Hand', slot: 'gloves', raises: 'offense', key: 'caster_hunt', source: 'carters_rest', seat: 'ranger',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting' }),
-  behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'carters_rest', seat: 'healer',
+  behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'mosslight_glade', seat: 'healer',
     when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% healing while you\'re below 50% health' }),
   /* belt */
   banked_coals: T({ n: 24, name: 'Banked Coals', slot: 'belt', raises: 'offense', move: 'spell', key: 'mana', source: 'ox_road', seat: 'mage',

@@ -16,9 +16,9 @@
 // WEAR AHEAD: a piece of item Level iL is worn from hero Level iL - wearAhead (never under 1), so a company at a ground's entry Level
 // wears that ground's base, and a kit can never run more than wearAhead steps past its hero (04 section 10). FIXED at every Level (Tyler
 // 2026-11-22, dropping lane L2's min(10, floor(L / 6)): "I don't want to punish people who are theory crafting or getting lucky with drops").
-// THE RANK A GROUND ROLLS (19 section 2, lane L3): rank r rolls on a ground only if traitSteps[r - 1] <= conditionalStepsMax x ramp(the
-// ground's entry Level) (src/data/power-ledger.js rampLevel; the gate is on what DROPS, never on what a hero wears): rank 1 from entry 40, rank 2 from 70, rank 3 from 100, so Muster Barrows (entry
-// 55) rolls rank 1 only (maxRankAt; src/data/danger.js DANGER_GROUNDS maxRank).
+// THE RANK A GROUND ROLLS (lane loot-choices, 2026-12-12, replacing 19 section 2's ramp gate on drops): rank r rolls on a ground once its
+// entry Level reaches GEAR_STEPS.rankFrom[r - 1]: rank 1 on every ground, rank 2 from entry 45, rank 3 from entry 85 (maxRankAt; src/data/
+// danger.js DANGER_GROUNDS maxRank). The gate is on what DROPS, never on what a hero wears; depth still opens ranks inside a ground (rankDepths).
 // CARRY-OVER (02 package 2, 19 section 5 L3): a crafter moves one Trait from an old piece onto a new base of the SAME slot whose tier is
 // the old one's or higher (carryOver below), so a Trait never travels down to an easier base. The bench is wave 4's; this is its rule.
 //
@@ -46,10 +46,9 @@
 // worn Trait (src/core/hunt/trait-rules.js) only on a hero the server's read hands one. tests/gear-steps.mjs holds the rows' shape and who
 // may import either file.
 //
-// PURE ESM. Data only. Imports only src/data/traits.js (re-exported below) and src/data/power-ledger.js (the ramp's Level).
+// PURE ESM. Data only. Imports only src/data/traits.js (re-exported below).
 // ════════════════════════════════════════════════════════════════════════
 
-import { POWER_LEDGER } from './power-ledger.js';
 import { TRAITS as TRAIT_ROWS } from './traits.js';
 
 export const GEAR_STEPS = Object.freeze({
@@ -95,6 +94,12 @@ export const GEAR_STEPS = Object.freeze({
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,
   rankDepths: Object.freeze([1, 8, 15]),
+  /* THE ENTRY LEVEL EACH RANK FIRST ROLLS AT (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md;
+     replaces 19 section 2 rule 2's ramp gate on drops): rank 1 on every ground from Level 1, rank 2 from entry 45 (Hask's Ford on), rank 3
+     from entry 85 (Krell's Hold on). Tyler 2026-12-12: "when I get back from a hunt I expect some upgrades and choices to make". Under the
+     ramp gate the first 45 Levels found no Rare at all. Rising whole Levels, one a rank, rank 1 at Level 1. The gear slice cap
+     (conditionalStepsMax) is untouched, so a whole kit a tier up still beats any kit a tier down */
+  rankFrom: Object.freeze([1, 45, 85]),
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),
   /* how many Traits a piece of each rarity carries (02 package 2: a Very Rare's second Trait waits until one Trait a piece has been
@@ -123,14 +128,11 @@ export const CARRY = Object.freeze({ hoursPerStepPm: 500, partsBase: 2, workPm: 
 /** The item Level of base tier `tier` (tier 0 is the starting kit). */
 export const tierLevel = (tier) => tier * GEAR_STEPS.tierSteps;
 
-/** The highest Trait rank (1-based; 0 = none rolls) on a ground whose entry Level is `entryLevel` (the header's THE RANK A GROUND ROLLS).
-    Whole numbers only: traitSteps x rampLevel <= conditionalStepsMax x min(entry, rampLevel), so the ramp's division is never taken. */
+/** The highest Trait rank (1-based; 0 = none rolls) on a ground whose entry Level is `entryLevel`: the ranks whose GEAR_STEPS.rankFrom
+    Level it has reached (the header's THE RANK A GROUND ROLLS, re-cut by lane loot-choices). 0 for anything but a whole Level of 1 or more. */
 export const maxRankAt = (entryLevel) => {
-  const R = POWER_LEDGER.rampLevel;
-  const L = Number.isInteger(entryLevel) && entryLevel > 0 ? Math.min(entryLevel, R) : 0;
-  let rank = 0;
-  GEAR_STEPS.traitSteps.forEach((s, i) => { if (s * R <= GEAR_STEPS.conditionalStepsMax * L) rank = i + 1; });
-  return rank;
+  if (!Number.isInteger(entryLevel) || entryLevel < 1) return 0;
+  return GEAR_STEPS.rankFrom.filter((from) => entryLevel >= from).length;
 };
 
 /* THE TRAITS live in src/data/traits.js (lane/traits-20: the 40 Tyler picked). Re-exported here so a scale ground row reads its pool

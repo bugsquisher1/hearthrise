@@ -46,7 +46,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    applied history too: lane/d-tower-chests (2026-12-10) moved it to 1198, hr_piece_fixed gaining the 28 Tower weapons' Traits (traits.js
    fixedOn, 28-named-pieces.md section 7). 1198 ships in v0.3.8 byte for byte: lane/party-pay (2026-12-11, 12-targets 31) moved it to 1213,
    Hask's Ford's piece chance following its refKillsHead 146. */
-export const OUT_NAME = '1213-party-pay-trait-pieces-catalogue.generated.sql';
+/* 1213 is staged history on set/v0.3.10: lane loot-choices (2026-12-12) moved it to 1229, every ground rolling a Rare from Level 1 (twelve
+   Traits re-homed, gear-steps.js rankFrom) and the Rare's hours 40 to 15, so the pity steps follow. */
+export const OUT_NAME = '1229-loot-choices-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

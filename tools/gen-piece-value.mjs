@@ -28,7 +28,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1072-piece-verbs-catalogue.generated.sql';
+/* 1072 is applied history: lane loot-choices (2026-12-12) moved it to 1230, the Rare's hours 40 to 15 and PIECE_VALUE.sharePm 100 to 267 */
+export const OUT_NAME = '1230-loot-choices-piece-value-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most pieces one account may sell the store in a UTC day. An honest company
    of four finds about two a day at the drop table's rates (a Rare every 40 hunted hours a hero); twenty lets a week away sell in one

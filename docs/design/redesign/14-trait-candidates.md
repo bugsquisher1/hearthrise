@@ -1,5 +1,7 @@
 # Trait candidates (40)
 
+> **Re-homed 2026-12-12 (lane loot-choices, /mnt/project-files/loot-choices/design-note.md).** Every ground rolls a Rare from Level 1 (`gear-steps.js` `rankFrom`), so twelve Traits moved to the six grounds under Level 45, two each on two seats or more. The ground after each name below is its home now.
+
 Pick the ones you like. 5 already exist in the data (marked ✓). Nothing is live yet.
 
 ## How Traits work
@@ -21,12 +23,12 @@ Pick the ones you like. 5 already exist in the data (marked ✓). Nothing is liv
 Best for: Mage
 Note: Useless vs bosses.
 
-**2. Soft Scale** · Wyvern Roost
+**2. Soft Scale** · Mosslight Glade
 +1.5 / 2.5 / 3.5% damage vs targets weak to your attack
 Best for: Ranger
 Note: Always on at a ground with one weakness. Similar to #3.
 
-**3. Ram's Head** · Krell's Hold
+**3. Ram's Head** · Coppercap Warrens
 +1.5 / 2.5 / 3.5% damage vs targets that resist your attack
 Best for: Melee
 Note: The opposite of #2.
@@ -53,18 +55,18 @@ Note: The tank holding the Challenge falls back at 15% on Steady, so it sits und
 Best for: Tank
 Note: Could become a must-have for boss tanks.
 
-**8. Barred Door** · Carter's Rest
+**8. Barred Door** · Coppercap Warrens
 −1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 70% health
 Best for: Tank
 
 ## Body
 
-**9. Tarred Through** · Krell's Hold
+**9. Tarred Through** · Millrace Sewer
 −1.5 / 2.5 / 3.5% damage taken while an enemy is casting at anyone in the party
 Best for: Any
 Note: Was "2+ enemies casting", which almost never happens. Works on Krell's Hold (Hot Pitch, Shield Slam, Mend the Dead). Does nothing on Muster Barrows or Hask's Ford until a Caster body exists there. Similar to #18.
 
-**10. First Rank** · Muster Barrows
+**10. First Rank** · Wickstead
 −1.5 / 2.5 / 3.5% damage taken above 90% health
 Best for: Tank
 Note: With a good healer this may be always on. Needs testing.
@@ -76,7 +78,7 @@ Note: Similar to #26.
 
 ## Legs
 
-**12. Empty Wagon** · Ox Road
+**12. Empty Wagon** · Wickstead
 +1.5 / 2.5 / 3.5% healing below 30% mana
 Best for: Healer
 
@@ -92,12 +94,12 @@ Note: Similar to #39.
 
 ## Helmet
 
-**15. Keeper's Carry ✓** · Flooded Wing
+**15. Keeper's Carry ✓** · Mill Cellar
 +1.5 / 2.5 / 3.5% healing on targets below 50% health
 Best for: Healer
 Note: Similar to #38.
 
-**16. Full Wick** · Bone Wing
+**16. Full Wick** · Mill Cellar
 +1.5 / 2.5 / 3.5% spell damage above 80% mana
 Best for: Mage
 Note: Could be always on. Needs testing. Doesn't stack with #24.
@@ -109,12 +111,12 @@ Note: Does nothing without a healer.
 
 ## Boots
 
-**18. Floodmark ✓** · Flooded Wing
+**18. Floodmark ✓** · Millrace Sewer
 −1.5 / 2.5 / 3.5% damage taken while an enemy is casting on you
 Best for: Ranger, Mage
 Note: Works on its home (Keeper Dunn's Snuff the Candles, the Bone Wall's Bone Slide). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
-**19. Ledge Footing** · Wyvern Roost
+**19. Ledge Footing** · Meadowbrook Thicket
 +1.5 / 2.5 / 3.5% damage while no party member is below 70% health
 Best for: Ranger
 Note: Similar to #13.
@@ -126,7 +128,7 @@ Note: Rarely triggers on Steady. Good on Bold.
 
 ## Gloves
 
-**21. Scorched Grip** · Pyre Field
+**21. Scorched Grip** · Meadowbrook Thicket
 +1.5 / 2.5 / 3.5% damage below 50% health
 Best for: Melee
 Note: Works better on Bold.
@@ -136,7 +138,7 @@ Note: Works better on Bold.
 Best for: Ranger
 Note: Good for killing casters first. Works on its home (the Troll Brewer's Boiling Mash, the Stable Troll's Trough Swing). Dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
-**23. Behind the Bar** · Carter's Rest
+**23. Behind the Bar** · Mosslight Glade
 +1.5 / 2.5 / 3.5% healing while you're below 50% health
 Best for: Healer
 

@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 3026,
+  "replay_ms": 15633,
   "counts": {
-    "tracked_names": 1309,
-    "entries": 1106
+    "tracked_names": 1310,
+    "entries": 1107
   },
   "functions": [
     {
@@ -16542,6 +16542,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_party_lead_give(p_slot integer, p_seat integer, p_idem uuid)",
+      "name": "hr_party_lead_give",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1207-party-lead-give.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "e550bbf36e691c13db4b5411446bd86b",
+        "norm_len": 3329,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1207-party-lead-give.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1207-party-lead-give.sql."
     },
     {
       "sig": "hr_party_lead_of(p_party uuid)",

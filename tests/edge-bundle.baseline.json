@@ -1043,6 +1043,11 @@
         "bytes": 3779525,
         "on": "2026-12-11",
         "why": "lane/gold-sink: the Shop's armory (supply-basics.js SHOP_ARMORY, armoryPrice and six gear rows) that shop_buy sells; 580 bytes of data, comments trimmed to two lines"
+      },
+      {
+        "bytes": 3780271,
+        "on": "2026-12-12",
+        "why": "v0.3.9 merge: newcomer-pace core-model/monsters rows + batch-2 talent/copy lines both reach the edge; each lane was under alone"
       }
     ]
   }

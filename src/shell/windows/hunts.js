@@ -236,7 +236,7 @@ function lineHtml(r, glyphs) {
     + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></span></li>';
 }
 
-/* The Traits a Rare found on a ground may carry, in one line ("Traits: File Breaker, Last File"); '' where none rolls. The server's cells
+/* The Traits a Rare found on a ground may carry, in one line ("Traits: " and their names); '' where none rolls. The server's cells
    (source-names.js groundTraits): the chase is said where it drops (the newcomer audit: no hunt line ever named a Trait). Pure. */
 export function traitsWords(hunt) {
   const names = groundTraits(hunt);

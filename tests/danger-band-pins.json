@@ -293,14 +293,14 @@
    "topStep": 135,
    "refHeld": 65,
    "coinPm": 7500,
-   "print": "674310ffaedb19f8",
+   "print": "5456b1bb0b07d69e",
    "verdict": "OPEN",
    "levels": {
     "entry": 5,
     "top": 19,
     "mid": 12
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-12",
    "evidence": [
     "tools/balance-program/redesign/grounds/millrace_sewer-ref.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-top.json",

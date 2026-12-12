@@ -25,7 +25,7 @@
 //   MF-3  the creature's name is a real button: focus and Enter open the page (Enter is not taken for Chat)
 //   MF-4  a drop says what it is for, and a use that a window does is a link that opens that window
 //   MF-5  the Slime's drops carry its own drop bonus, and the Sump Slime's Rares read the same chance as on the Hunts
-//         page; the Rat King reads his row's numbers and carries the Hunts list's own group warning, never a gate
+//         page; the Rat King reads his row's numbers and no player-count line (one kind of hunt, Tyler 2026-12-12), never a gate
 //   MF-6  the phone (922x423): the page is a sheet no wider than 400 px, nothing overflows sideways, no text is
 //         under 12 px, and a ground's link goes back to that ground's Hunts page
 //   MF-8  the page's title row (its own, as a page of Hunts) draws the creature's 32 px head at the page's x2 (64 px at 100%; UI audit
@@ -133,7 +133,7 @@ const readPage = (page) => page.evaluate((w) => {
     per: el.querySelector('.mf-per').textContent,
     drops: Array.from(el.querySelectorAll('.mf-drop')).map((li) => [li.dataset.item, li.querySelector('.mf-drop-name').textContent, li.querySelector('.mf-drop-band').textContent, li.querySelector('.mf-odds').textContent].join(' / ')),
     uses: Object.fromEntries(Array.from(el.querySelectorAll('.mf-drop')).map((li) => [li.dataset.item, li.querySelector('.mf-drop-use').textContent])),
-    homes: Array.from(el.querySelectorAll('.mf-home')).map((li) => ({ name: li.querySelector('.mf-home-go').textContent, how: li.querySelector('.mf-home-how').textContent, warn: li.querySelector('.mf-home-party').textContent })),
+    homes: Array.from(el.querySelectorAll('.mf-home')).map((li) => ({ name: li.querySelector('.mf-home-go').textContent, how: li.querySelector('.mf-home-how').textContent, warn: (li.querySelector('.mf-home-party') || {}).textContent || '' })),
     drawn: !!el.querySelector('.mf-stand.is-drawn'),
     face: (() => { const well = el.querySelector('.mf-head .mf-face'), img = well && well.querySelector('img');
       return { shown: !!well && !well.hidden && well.getClientRects().length > 0, src: img ? img.getAttribute('src') : null, w: img ? img.width : 0, inWindowHead: !!el.closest('.hs-win') && !!el.closest('.hs-win').querySelector(':scope > .hs-win-head .mf-face') }; })() };
@@ -285,7 +285,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const king = await readPage(page);
         compare(fails, 'MF-5', king, expected('rat_king', 'millrace_sewer'));
         const said = king ? king.homes.map((h) => h.warn).join('') : '';
-        if (king && (!/^Recommended: \d+\+ players$/.test(said) || /wants a party|party of \d/.test(JSON.stringify(king)))) fails.push('MF-5 the Rat King\'s page does not carry the group warning as a warning: ' + JSON.stringify(king.homes));
+        /* ONE KIND OF HUNT (Tyler 2026-12-12): no player-count line on any creature's page, the Rat King's either */
+        if (king && (said || /Recommended: \d+\+ players|wants a party|party of \d/.test(JSON.stringify(king)))) fails.push('MF-5 the Rat King\'s page says who should hunt him: ' + JSON.stringify(king.homes));
       }
       if (errors.length) fails.push('MF-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -337,7 +338,7 @@ const MUTANTS = [
   ['a kill\'s Level XP is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '    xp: Math.round(fights.xp || 0),', '    xp: Math.round((fights.xp || 0) * 0.55),'],
   ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, { dropMult: lone.dropMult }),', '      chance: effectiveDropChance(d, { dropMult: lone.dropMult }) * 0.55,'],
   ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/monster-facts.js', '{ dropMult: lone.dropMult }', '{}'],
-  ['a boss built for a group says nothing of it', 'src/shell/monster-facts.js', "warn: grouped ? partyNote(g.hunt) : '' });", "warn: '' });"],
+  ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],
   ['the page writes Health where the Level XP goes', 'src/shell/windows/monster.js', "  set('xp', whole(f.xp));", "  set('xp', whole(f.hp));"],
   ['a use is plain words, never a link', 'src/shell/windows/monster.js', "      patchParts(li.querySelector('.mf-drop-use'), placesParts(d.uses));", "      text(li.querySelector('.mf-drop-use'), d.uses.map((u) => u.words).join('. ') + '.');"],
   ['a creature on a hunt\'s page opens nothing', 'src/shell/windows/hunt-detail.js', "esc(m.id) + '\"' + gotoAttr(factsTarget(m.id, hunt)) + '><span", "esc(m.id) + '\"><span"],
@@ -354,7 +355,7 @@ async function main() {
     const fails = await checks(null, shots);
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'monster-facts: ' + fails.length + ' rule(s) RED'
-      : 'monster-facts: a creature opens its page beside Hunts; every number equals its data row; the name is a button; uses link to their windows; the drop bonus reads true and agrees with the Hunts page; a boss built for a group warns and never gates; a sheet on the phone with a way back; every met monster has a page');
+      : 'monster-facts: a creature opens its page beside Hunts; every number equals its data row; the name is a button; uses link to their windows; the drop bonus reads true and agrees with the Hunts page; a boss says no player count and never gates; a sheet on the phone with a way back; every met monster has a page');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(() => checks(null));

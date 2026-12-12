@@ -167,7 +167,8 @@
 //   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: the bought hours stood over every job): with work left the first
 //         job's Start is whole in the sheet with no scroll, and the Jobs list shows a whole job under its card (QA phone pass 2026-12-11: the
 //         day line and the why each took a row, and the list kept 20 px at 667x375 and 35 at 844x390); with the day spent the block's Buy is,
-//         above the first job; while a job runs a press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it)
+//         above the first job; while a job runs a press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it);
+//         out hunting (922x423, 812x375) the list has the sheet's room: as many whole jobs as it holds, the why over them
 //   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear
 //         the hunt's rules refuse (a bow for the worn sword, 1175-hunt-equip.sql) says why ("Only another sword while hunting") whole in the
 //         sheet, on the picked line pinned to its foot
@@ -2347,14 +2348,25 @@ async function workCatsReach(page, tag, fails) {
   if (m.more || !m.cats[m.cats.length - 1] || !m.lastHits) fails.push('PH-42 [' + tag + '] the more press never brought the last category whole into reach: ' + JSON.stringify(m));
 }
 /* ...and OUT HUNTING (QA phone pass 2026-12-11: at 922x423 the list kept a 17 px sliver under the card, at 812x375 none): nothing starts, so the
-   list has the sheet's room, whole jobs in view, and the why says it */
+   list has the sheet's room, whole jobs in view, and the why says it. Six Cooking jobs, more than the room holds, so the count is the room's
+   (one job filled any room: the sheet is full height in a hunt, set v0.3.9). The floor is the room's whole jobs (HUNT_JOBS_FLOOR, by size);
+   the card or the day line back over the list each cost one there (PH-42's two out-hunting mutants). */
+const HUNT_JOBS = [['drink_b0', 'Press Turnip Juice', 'drink', 0, 'turnip_juice', 1, { turnip: 146 }], ['meal_b1', 'Cook Trout', 'meal', 1, 'cooked_trout', 11, { trout: 83 }],
+  ['drink_b1', 'Press Carrot Juice', 'drink', 1, 'carrot_juice', 11, { carrot: 83 }], ['meal_b2', 'Cook Pikeperch', 'meal', 2, 'cooked_pikeperch', 21, { pikeperch: 73 }],
+  ['drink_b2', 'Press Tomato Juice', 'drink', 2, 'tomato_juice', 21, { tomato: 47 }]];
+/* whole 45 px job lines the list shows out hunting, by size: 4 at 922x423 and 3 at 812x375 (36 and 33 px to spare); the card over the list
+   left 3 and 2, the day line over the why 3 and 2 */
+const HUNT_JOBS_FLOOR = Object.freeze({ '922x423': 4, '812x375': 3 });
 const workHunting = (env) => {
   const kept = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'].map((k) => [k, env[k]]), kind = env.state && env.state.active_kind;
   workCase(false)(env);
+  const tj = env.trade_jobs, quote = tj.recipes[0].quote;
+  tj.trades.cooking = { xp: 0, level: 21 };
+  for (const [id, name, k, band, face, rLevel, inputs] of HUNT_JOBS) tj.recipes.push({ id, name, trade: 'cooking', kind: k, band, face, r_level: rLevel, inputs, quote });
   for (const [k, v] of kept) if (v !== undefined) env[k] = v;
   env.state = Object.assign({}, env.state, { active_kind: kind });
 };
-async function workOutHunting(page, tag, fails) {
+async function workOutHunting(page, tag, floor, fails) {
   await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
   const W = '[data-hs-win="skills-trade"]';
   if (!(await wait(page, (w) => document.querySelector(w + ' .hw-jobs-line'), W, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no job in the Work sheet out hunting'); return; }
@@ -2364,10 +2376,11 @@ async function workOutHunting(page, tag, fails) {
     const foot = Math.min(rr.top + rows.clientTop + rows.clientHeight, win.bottom, innerHeight);
     const lines = Array.from(rows.querySelectorAll('.hw-jobs-line')).filter((l) => { const q = l.getBoundingClientRect(); return q.height > 0 && q.top >= rr.top - 0.5 && q.bottom <= foot + 0.5; }).length;
     const why = document.querySelector(w + ' .hw-jobs-why');
-    return { lines, why: why.textContent, whyUp: why.getClientRects().length > 0 && why.getBoundingClientRect().bottom <= win.bottom, out: document.querySelector(w + ' .hw-jobs').classList.contains('is-out') };
+    return { jobs: rows.querySelectorAll('.hw-jobs-line').length, lines, why: why.textContent, whyUp: why.getClientRects().length > 0 && why.getBoundingClientRect().bottom <= win.bottom, out: document.querySelector(w + ' .hw-jobs').classList.contains('is-out') };
   }, W);
   if (!/hunt/i.test(m.why)) fails.push('PH-42 [' + tag + '] CONTROL: the hero is not out hunting for the sheet: ' + JSON.stringify(m));
-  if (m.lines < 1 || !m.whyUp) fails.push('PH-42 [' + tag + '] out hunting the Work sheet shows no whole job, or not why none starts: ' + JSON.stringify(m));
+  if (m.jobs <= floor) fails.push('PH-42 [' + tag + '] CONTROL: the list has ' + m.jobs + ' jobs, not more than the ' + floor + ' its room holds: ' + JSON.stringify(m));
+  if (m.lines < floor || !m.whyUp) fails.push('PH-42 [' + tag + '] out hunting the Work sheet shows under ' + floor + ' whole jobs, or not why none starts: ' + JSON.stringify(m));
 }
 /* ...and a press on a Start that is off (a job runs) puts its why on the window's line, never an older "Job started" (QA pass 14) */
 const workRunning = (env) => {
@@ -2806,7 +2819,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const tag = tagOf(vp) + ' hunting';
       const o = await open(vp, HUNT, workHunting, { touch: true, settle: 1500 });
       if (!o.up) { fails.push('PH-42 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
-      await workOutHunting(o.page, tag, fails);
+      await workOutHunting(o.page, tag, HUNT_JOBS_FLOOR[tagOf(vp)], fails);
       await shot(o.page, 'work-hunting-' + tagOf(vp));
       await done(o, tag);
     }

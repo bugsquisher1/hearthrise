@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/keep-going.mjs — KEEP GOING: THE CARRY ON PRESS GIVEN IN ADVANCE, OFF BY DEFAULT (lane/keep-going, backend-architect, 2026-12-08;
 // Tyler 2026-12-07 KEEP GOING SWITCH). supabase/migrations/1185-keep-going-catalogue.generated.sql, 1186-keep-going.sql,
-// 1214-one-hunt-road-pick.sql (the pick reads no party size: one kind of hunt, Tyler 2026-12-12), 1215-keep-going-one-hunt-catalogue.generated.sql,
+// 1219-one-hunt-road-pick.sql (the pick reads no party size: one kind of hunt, Tyler 2026-12-12), 1221-keep-going-one-hunt-catalogue.generated.sql,
 // src/data/keep-going.js, src/data/company-lines.js, src/session/company-sections.js, src/shell/windows/hunt-after-pane.js, src/shell/hunt-after.js.
 //
 //   node tests/keep-going.mjs              the guard (the replayed chain, the real engine, the real client modules)
@@ -13,7 +13,7 @@
 // ci-run: node tests/keep-going.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
 // ci-run: node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
-// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/1214-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
+// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
 //
 //   KG-DATA    the server's copy is the data's: tools/gen-keep-going.mjs --check (the ends, the floor, the road and the pick's constants from
 //              src/data/keep-going.js and src/shell/hunt-list.js), every refusal of the generator bites, the list never names an end it may not

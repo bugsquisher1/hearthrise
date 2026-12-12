@@ -431,7 +431,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    (abilities.js aloneHitPm) is the engine's alone and no column here. EDGE: the hr-accrue carrying the same src/core and src/data after 1150. */
 /* 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18): 1148 carried whole. Only
    hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1201-defense-yard-rate.sql reads it. */
-export const OUT_NAME = '1200-defense-yard-hunt-sessions-catalogue.generated.sql';
+/* 1222-wickstead-from-ten-hunt-sessions-catalogue (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12): 1200 is APPLIED history and this
+   forward file carries it whole. Wickstead opens at Level 10 and its five formula monster rows are re-written for that floor (atk, aim, XP, coin). */
+export const OUT_NAME = '1222-wickstead-from-ten-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

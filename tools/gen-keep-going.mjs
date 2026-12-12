@@ -10,7 +10,7 @@
 //   hr_keep_going_ends   src/data/keep-going.js KEEP_GOING.ends (follows false) and .follows (true)
 //   hr_keep_going_rule   KEEP_GOING.minHuntMin (as ms), and hunt-list.js TIE_PM, MOVE_ON_PM, NEXT_BAND_PM, NEAR_LEVEL_S
 //   hr_road_grounds      hunt-list.js huntRows(): hunt, its order, name, the band every screen shows (shownBand), endsAt. No party or
-//                        solo_from column: one kind of hunt, the company's four (Tyler 2026-12-12; 1214-one-hunt-road-pick.sql dropped
+//                        solo_from column: one kind of hunt, the company's four (Tyler 2026-12-12; 1219-one-hunt-road-pick.sql dropped
 //                        them and the pick's size). A staged hunt is not a row
 // tests/keep-going.mjs KG-PICK plays the SQL pick against hunt-list.js on the same inputs; this file's --check holds the rows.
 //
@@ -31,7 +31,7 @@ import { huntRows, TIE_PM, MOVE_ON_PM, NEXT_BAND_PM, NEAR_LEVEL_S } from '../src
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
-export const OUT_NAME = '1215-keep-going-one-hunt-catalogue.generated.sql';
+export const OUT_NAME = '1221-keep-going-one-hunt-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const HUNT = /^[a-z0-9_]{1,64}$/;
 
@@ -70,7 +70,7 @@ export function build(input) {
 -- NEXT_BAND_PM, NEAR_LEVEL_S). Any hand edit FAILS \`node tools/gen-keep-going.mjs --check\`.
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (STAGED until the Coordinator applies it).
 -- No function, no player row, no client grant. ORDER: the forward file after applied 1185, 1186-keep-going.sql (reads these rows; its §0
--- refuses without them) and 1214-one-hunt-road-pick.sql (dropped the road's party columns). Rows are UPSERTED and the rest deleted (nothing points at them): a second apply is byte-identical.
+-- refuses without them) and 1219-one-hunt-road-pick.sql (dropped the road's party columns). Rows are UPSERTED and the rest deleted (nothing points at them): a second apply is byte-identical.
 -- ════════════════════════════════════════════════════════════════════════
 create table if not exists public.hr_keep_going_ends (
   reason  text primary key check (reason ~ '^[a-z_]{1,32}$'),

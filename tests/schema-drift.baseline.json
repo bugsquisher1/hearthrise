@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-12",
- "digest": "93911822e6b3771043dfe00091d5c5a39e3ea7cf9ad50936ccc16231c492a9fa",
+ "digest": "61ed173adf50c0e74d7c59bce0ac3ae8fa6605e7cc6b3615d5fad82fc464f469",
  "counts": {
   "relations": 406,
   "functions": 1107,
@@ -15,7 +15,7 @@
   "indexes": 573,
   "triggers": 136,
   "constraints": 1878,
-  "columns": 2425,
+  "columns": 2423,
   "rls": 374,
   "event_triggers": 1
  },
@@ -1204,7 +1204,7 @@
    "hr_return_anchor_presence()",
    "hr_return_anchor_stamp()",
    "hr_road_next(p_hunt text, p_pick jsonb, p_levels integer[], p_pays jsonb)",
-   "hr_road_pick(p_levels integer[], p_size integer, p_pays jsonb)",
+   "hr_road_pick(p_levels integer[], p_pays jsonb)",
    "hr_role_rank(p_role text)",
    "hr_role_view(p_user uuid, p_slot integer)",
    "hr_room_risk_of(p_user uuid, p_slot integer, p_hunt text)",
@@ -5517,8 +5517,6 @@
    "hr_road_grounds.hunt_id text NOT NULL",
    "hr_road_grounds.name text NOT NULL",
    "hr_road_grounds.ord integer NOT NULL",
-   "hr_road_grounds.party boolean NOT NULL",
-   "hr_road_grounds.solo_from integer",
    "hr_role_weights.role text NOT NULL",
    "hr_role_weights.weight text NOT NULL",
    "hr_room_perks.level integer NOT NULL",

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1214-one-hunt-road-pick.sql — ONE KIND OF HUNT ON THE ROAD: the pick loses its party size, the road its party columns.
+-- supabase/migrations/1219-one-hunt-road-pick.sql — ONE KIND OF HUNT ON THE ROAD: the pick loses its party size, the road its party columns.
 -- (claude/project-thread-2wizpg, 2026-12-12; Tyler 2026-12-12: "Why the fuck are we still splitting up hunts and designing them around
 -- solo / group hunting". Every account hunts as a company of four, so no ground is advised or kept back by how many heroes go.)
 --
@@ -12,8 +12,8 @@
 --                          read the same rows as the second once there is no fit filter, so it is gone.
 --   hr_keep_going_ground   RESTATED (1186's body less v_size): calls the new pick.
 --
--- STATUS: supabase/migration-notes/1214-one-hunt-road-pick.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1185 and 1186-keep-going.sql; before 1215-keep-going-one-hunt-catalogue.generated.sql (writes the road with no party column).
+-- STATUS: supabase/migration-notes/1219-one-hunt-road-pick.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: after 1185 and 1186-keep-going.sql; before 1221-keep-going-one-hunt-catalogue.generated.sql (writes the road with no party column).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check. A second apply is byte-identical.
 -- No player row, no client grant, no engine change. EDGE: none.
 -- ════════════════════════════════════════════════════════════════════════
@@ -28,7 +28,7 @@ end $pre$;
 
 -- ── §1 THE ROAD: no party, no solo_from ──
 alter table public.hr_road_grounds drop column if exists party, drop column if exists solo_from;
-comment on table public.hr_road_grounds is '1214-one-hunt-road-pick.sql: the grounds the Hunts list recommends from, in its order (src/shell/hunt-list.js huntRows): the band every screen shows and the exit Level. One kind of hunt (the company''s four): no party or solo column.';
+comment on table public.hr_road_grounds is '1219-one-hunt-road-pick.sql: the grounds the Hunts list recommends from, in its order (src/shell/hunt-list.js huntRows): the band every screen shows and the exit Level. One kind of hunt (the company''s four): no party or solo column.';
 
 -- ── §2 THE PICK: recommendation(levels, huntRows(), pays) -> { hunt, said }, or null where the road has no row. Every step is the JS's, in order.
 drop function if exists public.hr_road_pick(integer[], integer, jsonb);

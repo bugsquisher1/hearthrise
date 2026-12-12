@@ -116,7 +116,15 @@ export const DANGER = Object.freeze({
 //               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
 //               2: 3 reads C7 0.77 to 0.80 on five grounds, 1 leaves a Level 55 four paid most in the Thicket
 //   openGap 120  a start ground pays from openStep + openGap (payRefOf), never its band's refStep (early-pace EP-6); 120 moved nothing
-export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2 });
+//   partyPay 1.15  A PARTY PAYS EACH HEAD MORE LEVEL XP THAN ITS HEROES ALONE (the designer, lane/party-pay, 2026-12-11; 12-targets 30; 04 section 7's
+//               reserve lever, "in case measurement says a four does not hold deep enough"). On the scale a kill pays each of two or more living
+//               heroes levelShareXp / heroes x this (src/core/hunt/danger.js partyPayOf, xp-share.js depthSplit); alone, x1. The Tower keeps its own
+//               split. MEASURED (given bar, MID kit, Steady, 4 seeds x 2 h from Depth 1, against the mean of seven ways alone): the first-week grounds'
+//               tops (130 to 170) hold every lone hero and a pair, so depth gave a party no edge there: the pair read 0.90 to 0.97 of a hero alone on
+//               the Glade and Wickstead, the starter four 1.09 to 1.10. At 1.15 the pair reads 1.03 to 1.21, the four 1.25 to 1.66. Coin keeps its
+//               depth edge (coinBelow). The server's ceiling a kill (hr_danger_level_xp_max, a hero alone at the gap ceiling) bounds any party's share
+//               while this stays under two (tools/gen-danger.mjs refuses one that does not)
+export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2, partyPay: 1.15 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's
@@ -347,7 +355,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
 export const RISKS = Object.freeze({
   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false }),
+  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),
 });
 /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
@@ -358,6 +366,13 @@ export const RISKS = Object.freeze({
 /* Bold's fall line 120 -> 80 (lane/tuning-pass, 2026-11-23; 29-tuning-pass.md, C-4: Bold dies 0.3 to 1.5 times a party-day and loses the day to
    Steady). On Muster Barrows' formula monsters Bold at 120 died 0 to 0.17 times a day, so it won every day; at 80 0.25 (Muster) and 1.0 (Hask's
    Ford), at 60 0.88 on Muster (8 seeds x 10 h each, tools/balance-program/redesign/tuning/r2). The thresholds move, not a pay factor (27 section 4) */
+/* BOLD'S LAST LINE, `lastPm` 70 (the designer, lane/party-pay, 2026-12-11; 12-targets 30): Bold fights a pull on past its fall line, and only a hero
+   under this one (the holder at HOLDER.linePm of it) breaks the pull off (src/core/hunt/danger.js breaksOff). With no last line the starter four on
+   the given bar lost its tank mid-pull 2.5 to 5 times a party-day on the first-week grounds (C-4: 0.3 to 1.5), at any depth, and earned under
+   Steady a head in 7 of 10 cells; moving the fall line (150 and 200) moved none of it. MEASURED (raw party cells, 5 grounds x 2 ways x 4 seeds x
+   2 h): deaths a party-day, given bar 3.1 -> 1.0, played bar 0.9 -> 0.4; Bold over Steady a head in 18 of 20 cells (the other two 0.96 and 0.98,
+   the starter four's tank still dying once in 4 h). 50 and 60 moved nothing, 80 left 0.5 a party-day on the given bar. Bold still kills
+   (break_off false: one blow past the last line), so boss rooms and the warning read it as before. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

@@ -18,7 +18,7 @@
 //   pay     (wave 1) PAY BY DEPTH FROM THE HOURS TABLE: hoursForLevel is each span of LEVEL_PACE.targets at its middle and straight between
 //           (continuous, never falling); one kill alone at the ground's reference step pays XP to the next Level / (its hours x
 //           refKillsHead); a step deeper pays (1 + payStepXp) more, held at PAY.gapMax; and in play every kill's xp event on the scale
-//           is that share at the kill's step over the heroes there (no row XP, no party table).
+//           is that share at the kill's step over the heroes there, x PAY.partyPay for two or more (12-targets 30: over one, under two; no row XP, no class table).
 //   down    (wave 1) KILLED STAYS DEAD: a pack row that falls on the scale counts its pack down; a pack broken off with one down is
 //           re-pulled as it stands (never re-formed whole), a whole one is re-formed at the step's size, and a respawn stands it up whole.
 //   falls   (R2) A FALL BACK NAMES ITS CAUSE: a Bold party far too deep falls back and dies; each fall and death names the seat of the
@@ -270,6 +270,11 @@ const CASES = {
     const bi = instOf(M, bold.w), bsc = subStep(0);
     M.danger.pullEnds(bi, bsc, true);
     if (bold.w.danger !== 200 - CLIMB.fallSteps) return 'Bold ending a pull under its line left the step at ' + bold.w.danger + ', not a fall back to ' + (200 - CLIMB.fallSteps);
+    /* BOLD'S LAST LINE (RISKS.bold.lastPm, lane/party-pay, 12-targets 30): under its fall line Bold fights on, under its last line even Bold breaks off */
+    if (!(Number.isInteger(bd.lastPm) && bd.lastPm > 0 && bd.lastPm < bd.fallPm)) return 'Bold has no last line under its fall line (lastPm ' + bd.lastPm + ', fallPm ' + bd.fallPm + ')';
+    const atLast = run('bold', bd.lastPm), last = run('bold', bd.lastPm - 1);
+    if (atLast.w.phase !== 'fight' || !atLast.w.packs[0].aggro) return 'Bold at its last line (' + bd.lastPm + ') broke the pull off (' + atLast.w.phase + ')';
+    if (last.w.phase !== 'regroup' || last.w.packs[0].aggro || last.w.danger !== 200 - CLIMB.fallSteps) return 'Bold under its last line (' + (bd.lastPm - 1) + ') fought on: ' + last.w.phase + ', step ' + last.w.danger;
     const dead = run('steady', 0);
     if (dead.w.phase !== 'regroup' || dead.w.danger !== Math.max(0, 200 - CLIMB.deathSteps)) return 'a death in the pull left phase ' + dead.w.phase + ' and step ' + dead.w.danger;
     /* no monster swings once a hero is under the line, even in the sub-step before the break-off */
@@ -484,6 +489,10 @@ const CASES = {
       if (Math.abs(hourR - wageR) > 1e-9) return 'an hour a step deeper (step ' + s + ') pays coin x' + hourR + ', not the wage ratio ' + wageR + ' (a pull x' + pullCoin(s + 1) / pullCoin(s) + ')';
     }
     if (!(pullCoin(ref) > 0)) return 'CONTROL: no coin at the reference';
+    /* A PARTY PAYS EACH HEAD MORE THAN ITS HEROES ALONE (lane/party-pay, 12-targets 30): PAY.partyPay over one, and under two so the server's ceiling a
+       kill (a hero alone at the gap ceiling, hr_danger_level_xp_max) bounds a party's share; alone x1, two or more x it */
+    if (!(PAY.partyPay > 1 && PAY.partyPay < 2)) return 'PAY.partyPay ' + PAY.partyPay + ': a party must pay each head more than alone, and under twice';
+    if (M.danger.partyPayOf(1) !== 1 || M.danger.partyPayOf(2) !== PAY.partyPay || M.danger.partyPayOf(4) !== PAY.partyPay) return 'partyPayOf reads ' + [1, 2, 4].map(M.danger.partyPayOf) + ', not 1 alone and PAY.partyPay for two and four';
     /* in play: every kill on the scale pays its share at a step the trace walked, over one or two heroes */
     const run = play(M, { risk: 'steady', danger: 0 }, 6 * 60000, []);
     const steps = new Set([0, ...run.danger.map((e) => e.step), ...run.danger.map((e) => e.to)]);
@@ -491,7 +500,7 @@ const CASES = {
     if (xps.length < 4) return 'CONTROL: ' + xps.length + ' xp events in six minutes on the scale';
     const ground = groundRow();
     for (const e of xps) {
-      const fits = [...steps].some((s) => [1, 2].some((n) => Math.floor(M.danger.levelShareXp(1, s, ground) / n + 1e-9) === e.amount));
+      const fits = [...steps].some((s) => [1, 2].some((n) => Math.floor((M.danger.levelShareXp(1, s, ground) / n) * (n > 1 ? PAY.partyPay : 1) + 1e-9) === e.amount));
       if (!fits) return 'a kill on the scale paid ' + e.amount + ', no share of the Level at any step walked (' + [...steps].slice(0, 6) + ')';
     }
     return null;
@@ -556,7 +565,7 @@ const CASES = {
     if (JSON.stringify([one.gold, one.xp]) !== JSON.stringify([cut.gold, cut.xp])) return 'the closed window paid the party of two another hour than ten-second windows';
     for (const k of ['a', 'b']) {
       const fits = (n, of) => [...one.steps].some((s) => Math.abs(of(s) - n) <= 1);
-      for (const n of one.xp[k]) if (!fits(n, (s) => Math.floor(D.levelShareXp(lv[k], s, mg) / 2 + 1e-9))) return 'a Level ' + lv[k] + ' in a party of two was paid ' + n + ', no share of its own Level at a step walked';
+      for (const n of one.xp[k]) if (!fits(n, (s) => Math.floor((D.levelShareXp(lv[k], s, mg) / 2) * PAY.partyPay + 1e-9))) return 'a Level ' + lv[k] + ' in a party of two was paid ' + n + ', not its own Level\'s share x PAY.partyPay at a step walked';
     }
     /* at one step, the two coin shares part by exactly their Levels' ratio */
     const ratio = [...one.steps].map((s) => D.coinLevelRatio(mg, s, lv.b));
@@ -1035,7 +1044,7 @@ const MUTANTS = [
   { name: 'the margin keeps the lowest HP, not the hero furthest under its line', case: 'holder', edits: [['src/core/hunt/danger.js', '  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;\n', '  if (pm >= w.low) return;\n']] },
   { name: 'a fall back names the margin, not the HP the hero reached', case: 'holder', edits: [['src/core/hunt/danger.js', "{ step: from, to: w.danger, low, why,", "{ step: from, to: w.danger, low: margin, why,"]] },
   { name: 'the holder climbs on the stance\'s own line', case: 'holder', edits: [['src/core/hunt/danger.js', '  } else if (margin >= st.cleanPm) {', '  } else if (low >= st.cleanPm) {']] },
-  { name: 'the break-off reads the HP, not the margin', case: 'holder', edits: [['src/core/hunt/danger.js', ' && marginPm(inst) < RISKS[inst.world.risk].fallPm;', ';']] },
+  { name: 'the break-off reads the HP, not the margin', case: 'holder', edits: [['src/core/hunt/danger.js', 'return inst.world.low < line && marginPm(inst) < line;', 'return inst.world.low < line;']] },
   { name: 'the step never climbs', case: 'rule', edits: [['src/core/hunt/danger.js', "why = 'climb'; to = from + w.climb;", "why = 'climb'; to = from;"]] },
   { name: 'the climb never doubles', case: 'rule', edits: [['src/core/hunt/danger.js', 'w.climb = Math.min(CLIMB.climbMax, w.climb * 2);', 'w.climb = 1;']] },
   { name: 'a fall back keeps the doubled climb', case: 'rule', edits: [['src/core/hunt/danger.js', 'w.climb = 1; w.clean = 0; w.cool = CLIMB.coolPulls;', 'w.clean = 0; w.cool = CLIMB.coolPulls;']] },
@@ -1055,8 +1064,10 @@ const MUTANTS = [
   { name: 'a pull is never broken off', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', '    } else if (breaksOff(inst)) breakOff(inst, sc);\n', '    }\n']] },
   { name: 'the broken-off pack stays on the party', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);\n  for (const h of heroes(inst)) h.target = null;\n', '  for (const h of heroes(inst)) h.target = null;\n']] },
   { name: 'a break-off moves on to the next pocket', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', 'w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = false;\n}', 'w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = true;\n}']] },
-  { name: 'Bold breaks off like Steady', case: 'breakoff', edits: [['src/core/hunt/danger.js', 'dangerOn(inst.world) && RISKS[inst.world.risk].breakOff !== false\n', 'dangerOn(inst.world)\n']] },
-  { name: 'the break-off waits for the climb threshold', case: 'breakoff', edits: [['src/core/hunt/danger.js', 'inst.world.low < RISKS[inst.world.risk].fallPm && marginPm(inst) < RISKS[inst.world.risk].fallPm;', 'inst.world.low < RISKS[inst.world.risk].cleanPm && marginPm(inst) < RISKS[inst.world.risk].cleanPm;']] },
+  { name: 'Bold breaks off like Steady', case: 'breakoff', edits: [['src/core/hunt/danger.js', 'export const breakLineOf = (st) => (st.breakOff !== false ? st.fallPm', 'export const breakLineOf = (st) => (true ? st.fallPm']] },
+  { name: 'Bold has no last line: it fights every pull to the end again', case: 'breakoff', edits: [['src/data/danger.js', "breakOff: false, lastPm: 70 })", 'breakOff: false })']] },
+  { name: 'the engine reads no last line: Bold never breaks off', case: 'breakoff', edits: [['src/core/hunt/danger.js', ': Number.isInteger(st.lastPm) ? st.lastPm : 0);', ': 0);']] },
+  { name: 'the break-off waits for the climb threshold', case: 'breakoff', edits: [['src/core/hunt/danger.js', '(st.breakOff !== false ? st.fallPm :', '(st.breakOff !== false ? st.cleanPm :']] },
   { name: 'a size change puts a jump in the curve', case: 'scale', edits: [['src/core/hunt/danger.js', 'const share = n0 / pull;', 'const share = 1;']] },
   { name: 'the step raises the aim too', case: 'scale', edits: [['src/core/hunt/danger.js', 'aimPm: 1000, lvPm: 1000,', 'lvPm: 1000,']] },
   { name: 'the scale pays the row XP again', case: 'pay', edits: [['src/core/hunt/xp-share.js', '  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger);\n', '']] },
@@ -1073,7 +1084,9 @@ const MUTANTS = [
   { name: 'a Level under the entry moves the gap (12-targets 11)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level >= row.entryLevel ?', 'Number.isInteger(level) ?']] },
   { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'PAY.levelSteps * (row.refLevel - level)', 'PAY.levelSteps * (level - row.refLevel)']] },
   { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref) + levelGap(row, level);']] },
-  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2 });', 'levelSteps: 1 });']] },
+  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay', 'levelSteps: 1, partyPay']] },
+  { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay: 1.15 });', 'levelSteps: 2, partyPay: 1 });']] },
+  { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'partyPayOf(heroes.length));', '1);']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: share * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */

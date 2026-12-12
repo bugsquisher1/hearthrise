@@ -1320,6 +1320,22 @@ async function panelLeftovers(base) {
       if (!member.includes('hr_recruit_company') || seats(member) !== 0) fails.push('AW-63t a member of a friend\'s party seats its recruits there: ' + JSON.stringify(member));
       if (seats(leads) !== 2 || seats(alone) !== 2) fails.push('AW-63t a leader, or a hero in no party, does not seat its recruits: ' + JSON.stringify([leads, alone]));
     }
+    /* AW-63w A MAGE RECRUIT (lane/recruit-traits, 1214-recruit-way-pick.sql; the newcomer audit: no Mage could be recruited): the way each
+       recruit row picks is what the one press sends, in slot order, beside the names */
+    {
+      const RP = await imp('src/shell/windows/recruits-pane.js');
+      let sent = null;
+      const cs = { slot: 0, status: 'open', load: async () => {},
+        read: (k) => (k === 'recruits' ? { ready: true, at: 5, level: 5, first: 0, slots: [1, 2], sets: ['healer', 'ranger'] } : k === 'name' ? 'Brannoc' : null) };
+      const account = { characters: () => [cs], character: (s) => (s === 0 ? cs : null),
+        server: { rpc: async (name, args) => { if (name === 'hr_recruit_company') sent = args; return { ok: true, body: name === 'hr_recruit_company' ? { ok: true, level: 5, heroes: [] } : { ok: true, seats: [] } }; } } };
+      const fields = [{ value: 'Morra' }, { value: '' }];
+      const ways = [{ value: 'mage', hidden: false }, { value: 'ranger', hidden: false }];
+      const body = { querySelectorAll: (q) => (q.includes('hw-recruit-way') ? ways : q.includes('hw-recruit-name') ? fields : []) };
+      RP.actRecruits({ character: cs, account, peers: () => [] }, body, 'recruit-go', () => {});
+      for (let i = 0; i < 50 && !sent; i++) await new Promise((r) => setTimeout(r, 5));
+      if (!sent || JSON.stringify(sent.p_sets) !== '["mage","ranger"]' || JSON.stringify(sent.p_names) !== '["Morra",null]') fails.push('AW-63w the press sent ' + JSON.stringify(sent));
+    }
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
        ended with nothing logged says the log is kept on screen only */
     const CC = await imp('src/shell/windows/chat-combat.js');

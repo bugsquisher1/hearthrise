@@ -3,10 +3,12 @@
 //
 // A new account makes one hero. When it reaches the server's Level (src/data/recruits.js RECRUITS.atLevel), ONE press makes the heroes the
 // company is short of four (three for one hero, fewer for a company of two or three: 1136-recruit-any-count.sql) at that Level, each in a job the company lacks (supabase/migrations/1053-recruits.sql hr_recruit_company). It is a grant: the
-// server decides the Level, the jobs, the slots, the kit and the colours (what it will make is the `recruits` section,
-// ./recruit-sections.js recruitsOf). The client sends a key and, for each recruit, a name the player typed or nothing (the server names it).
+// server decides the Level, the slots, the kit and the colours (what it will make is the `recruits` section,
+// ./recruit-sections.js recruitsOf). The client sends a key and, for each recruit, a name the player typed or nothing (the server names it)
+// and the way it fights, a STARTER_SETS id or nothing (the offer's suggested job; 1214-recruit-way-pick.sql: a Mage may be recruited).
 //
-//   recruitCompany(account, cs, names, key)  THE PRESS. `names`: one a recruit in slot order, '' or null where the server names it; `key`:
+//   recruitCompany(account, cs, names, key, sets)  THE PRESS. `names`: one a recruit in slot order, '' or null where the server names it;
+//                                            `sets`: one a recruit in slot order, a set id or null (the offer's job); `key`:
 //                                            the press's idempotency key, kept by the caller until the server answers (a retry with it
 //                                            answers the first receipt and makes nothing). On ok the lead (the offer's `first`) takes the
 //                                            envelope the answer carries (rule 11: its offer is gone), every other open hero re-reads, the roster is read again and the recruits open beside it,
@@ -37,8 +39,16 @@ function namesOf(names, count) {
   return out;
 }
 
+/** The ways a press sends: one a recruit, a set id or null (the offer's job), exactly `count`; null when none is picked. */
+function setsOf(sets, count) {
+  const list = Array.isArray(sets) ? sets : [];
+  const out = [];
+  for (let i = 0; i < count; i++) out.push(typeof list[i] === 'string' && SET.test(list[i]) ? list[i] : null);
+  return out.some((x) => x !== null) ? out : null;
+}
+
 /** THE PRESS. */
-export function recruitCompany(account, cs, names, key) {
+export function recruitCompany(account, cs, names, key, sets) {
   if (!account || !account.server || typeof account.server.rpc !== 'function' || !cs || cs.status === 'closed') {
     return Promise.resolve({ ok: false, error: 'bad_intent', verb: VERB });
   }
@@ -46,7 +56,7 @@ export function recruitCompany(account, cs, names, key) {
   const count = offer ? offer.slots.length : Array.isArray(names) ? Math.min(names.length, MAX_SLOT) : 0;
   return askVia(cs, VERB, async () => {
     const ans = await account.server.rpc('hr_recruit_company', { p_names: count ? namesOf(names, count) : null,
-      p_idem: typeof key === 'string' && key ? key : globalThis.crypto.randomUUID() });
+      p_idem: typeof key === 'string' && key ? key : globalThis.crypto.randomUUID(), p_sets: count ? setsOf(sets, count) : null });
     const b = ans && isObj(ans.body) ? ans.body : null;
     if (!(ans && ans.ok && b && b.ok === true)) {
       await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)

@@ -21,6 +21,9 @@
 //   traitName(id)    a Trait's name, or null for an id no Trait has (a dropped piece's notice, src/social/chat-lines.js)
 //   traitRule(id, rank)   what a Trait does at a rank, in a player's words: its row's `tip` with the rank's shown percent
 //                    (GEAR_STEPS.shownPct; lane/traits-live: a piece's card names its rule, not its name alone), or null
+//   groundTraits(hunt)  the names of the Traits a Rare found on that hunting ground may carry ([] for none): the cells the server rolls
+//                    there (src/core/trait-roll.js rollableCells on an open Danger ground with a rank to roll; the server's hr_piece_traits
+//                    source and hr_piece_bases slots, generated from the same rows; tests/hunt-list-traits.mjs holds the two equal)
 //   itemTraits(id)   the Traits a plain item always carries, [{ id, rank }] ([] for none): a named piece's (a Tower weapon, the
 //                    Barrow-King's Mantle; gear-steps.js fixedTraitsOf, the server's hr_piece_fixed), so a screen names them through
 //                    this one door (tests/gear-steps.mjs GS-6), as it names a piece's (lane/d-tower-chests)
@@ -32,6 +35,9 @@ import { STATUSES } from '../data/statuses.js';
 import { TALENT_NODES } from '../data/talents.js';
 import { TRAITS, GEAR_STEPS, fixedTraitsOf } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
+import { DANGER_GROUNDS } from '../data/danger.js';
+import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
+import { rollableCells } from '../core/trait-roll.js';
 import { t, hasText } from './player-text.js';
 
 /* reaction id -> the name of the node or option that grants it, read once (the first one that names it) */
@@ -81,6 +87,21 @@ export function traitRule(id, rank) {
 
 /** The Traits plain item `id` always carries (the header's itemTraits), [{ id, rank }]; [] for none. */
 export const itemTraits = (id) => fixedTraitsOf(id);
+
+/* hunt ground id -> the names of the Traits a Rare found there may carry, read once a ground */
+const ON_GROUND = new Map();
+/** The names of the Traits a Rare piece found on hunting ground `huntId` may carry (the header's groundTraits), by Trait slot then name;
+    [] for a ground that rolls none. */
+export function groundTraits(huntId) {
+  if (typeof huntId !== 'string') return [];
+  if (ON_GROUND.has(huntId)) return ON_GROUND.get(huntId);
+  const g = Object.hasOwn(OPEN_GROUNDS, huntId) ? OPEN_GROUNDS[huntId] : null;
+  const row = g && Object.hasOwn(DANGER_GROUNDS, g.id) ? DANGER_GROUNDS[g.id] : null;
+  const cells = row && row.maxRank >= 1 ? rollableCells(g) : {};
+  const names = Object.freeze(Object.keys(cells).sort().flatMap((s) => cells[s].map((id) => TRAITS[id].name).sort()));
+  ON_GROUND.set(huntId, names);
+  return names;
+}
 
 const spelled = (id) => { const s = String(id).replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 

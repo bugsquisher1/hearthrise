@@ -58,7 +58,7 @@ const qtyMap = (rows) => (Array.isArray(rows) ? Object.fromEntries(rows.map((r) 
    trade, and the best Level of the MAKING ones, which is what the Weighhouse's door reads (1079's hr_market_eligible: a gathering trade never
    opens it), each null while it has not said. */
 const tradesOf = (cs) => { const s = tradeJobsOf(cs); return s ? Object.entries(s.trades) : []; };
-const benchLevelOf = (cs) => { const lv = tradesOf(cs).filter(([id]) => Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make').map(([, r]) => r.level); return lv.length ? Math.max(...lv) : null; };
+export const benchLevelOf = (cs) => { const lv = tradesOf(cs).filter(([id]) => Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make').map(([, r]) => r.level); return lv.length ? Math.max(...lv) : null; };
 const tradeXpOf = (cs) => { const rows = tradesOf(cs); return rows.length ? Object.fromEntries(rows.map(([id, r]) => [id, r.xp])) : null; };
 
 /* A slot as the coach reads it: the server's action, conditions and struck state ({ type, id, store, conditions,

@@ -17,6 +17,8 @@ import { huntOf, huntBestsOf } from './hunt-sections.js';
 import { partyMembershipOf, invitesOf } from './party-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { switchOn } from './player-switch.js';
+import { benchLevelOf } from './tutorial-sections.js';
+import { marketOpenFor } from '../data/hunt-tutorial.js';
 
 /* The data a level row may read here. A row whose file is not listed has no Level (levelsOf answers []), so it counts as reached. */
 const MODS = Object.freeze({ 'src/data/hunts.js': Object.freeze({ HUNTS }) });
@@ -30,6 +32,12 @@ const EXTRA = Object.freeze({ friends: 'start', clan: 'party_ready' });
    hidden Party window's Invites tab): window id -> does this hero's projection hold one. */
 const WAITING = Object.freeze({ 'hunt-party': (cs) => (invitesOf(cs) || []).length > 0 });
 
+/* A WINDOW THE SERVER'S OWN GATE HAS OPENED is shown, whatever the Path's moment (EA fit pass, lane/market-reach): the Weighhouse trades for an
+   account the server finds eligible (hr_market_eligible, 2027-03-03-market-bench-gate.sql: the Level OR a making trade at its bench level), and
+   the coach's card says "The Weighhouse is open" on both routes (hunt-tutorial.js market_open). The Path read the Level route only, so a
+   crafter the server let trade had no door, and the card about it was passed by. Read from the projection, failing safe to shut. */
+const GATED = Object.freeze({ market: (cs, lv) => marketOpenFor(lv, benchLevelOf(cs)) });
+
 /** window id -> the ids of the Path rows that open it (any one reached shows it). Pure, built once. */
 export const OPENED_BY = (() => {
   const m = new Map();
@@ -41,11 +49,11 @@ export const OPENED_BY = (() => {
 /**
  * The account's facts as the server projects them for the open heroes, or null when no hero's Level is known yet.
  * { level: the highest Level, events: Set of the Path events the server shows happened, waiting: Set of the window ids holding an answer the
- * server waits for (WAITING) }. Pure.
+ * server waits for (WAITING), gates: Set of the window ids whose server gate the projection shows met (GATED) }. Pure.
  */
 export function pathFactsOf(heroes) {
   let level = 0;
-  const events = new Set(['start']), waiting = new Set();
+  const events = new Set(['start']), waiting = new Set(), gates = new Set();
   for (const cs of heroes || []) {
     const lv = levelOf(cs);
     if (!lv) continue;
@@ -58,8 +66,9 @@ export function pathFactsOf(heroes) {
     /* a hunting day that ended, or a job in town: the hero works, so Work and its places are useful now (the rest_plan row too) */
     if ((h && h.ended && h.endReason === 'stamina') || (jobs && jobs.job)) { events.add('first_stamina_end'); events.add('party_hunt_10min'); }
     for (const [w, holds] of Object.entries(WAITING)) if (holds(cs)) waiting.add(w);
+    for (const [w, open] of Object.entries(GATED)) if (open(cs, lv.level)) gates.add(w);
   }
-  return level > 0 ? { level, events, waiting } : null;
+  return level > 0 ? { level, events, waiting, gates } : null;
 }
 
 /** Has the account reached Path row `r`? An event row by its event or its expectLevel, a level row by its first Level. Pure. */
@@ -75,6 +84,7 @@ const ROW_BY_ID = new Map(THE_PATH.map((r) => [r.id, r]));
 export function windowShownFor(id, facts) {
   if (!facts) return true;
   if (facts.waiting && facts.waiting.has(id)) return true;
+  if (facts.gates && facts.gates.has(id)) return true;
   const by = OPENED_BY.get(id);
   if (!by) return true;
   return by.some((rid) => rowReached(ROW_BY_ID.get(rid), facts));

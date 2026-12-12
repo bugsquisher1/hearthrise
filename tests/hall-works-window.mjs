@@ -69,7 +69,7 @@ async function account(db, gold, but = null) {
                   select $1, 0, u.progress_kind, o.unlock_id, max(o.value), ''
                     from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
                    where o.refusal is null and u.namespace in ('room', 'property') and o.unlock_id is distinct from $2
-                     and not ($2 = 'no-deeds' and u.namespace = 'property')
+                     and not (coalesce($2, '') = 'no-deeds' and u.namespace = 'property')
                    group by u.progress_kind, o.unlock_id
                   on conflict (user_id, slot, kind, key, period_key) do update set value = greatest(player_progress.value, excluded.value)`, [UID, but]);
   await db.query('update public.account_wallet set gold = $2::bigint where user_id = $1', [UID, String(gold)]);

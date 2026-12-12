@@ -1507,7 +1507,7 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: "const top = b && b.tiers.length ? b.tiers[b.tiers.length - 1].permille : null;", to: 'const top = b && b.tiers.length ? b.tiers[0].permille : null;' },
   /* the full-game audit's A11 under designer ruling 2b: Next buy off the plan's weight rule (a better piece of a worn off weight sold), and nothing
      saying where the hero's own weight comes from */
-  { test: 'T5', file: NEXT, from: "prefer: o.prefer, chosen: o.chosen });", to: "prefer: o.prefer });" },
+  { test: 'T5', file: NEXT, from: "pieces: o.pieces || null,\n    prefer: o.prefer, chosen: o.chosen });", to: "pieces: o.pieces || null,\n    prefer: o.prefer });" },
   { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findOffhand(o))" },
   { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findPiece(o))" },
   { test: 'T5', file: NEXT, from: "(it.tier || 1) > (worn.tier || 1) && ", to: '' },

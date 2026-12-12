@@ -45,7 +45,8 @@
 //   AW-95 NO WINDOW LIES ON THE HUNT'S CONTROLS (play gate 2026-11-13, 1280x720: the bag docked in town covered Leave hunt and
 //         the bar's Setup, Target and stance): at 1280x720, 1024x768 and 922x423, in a hunt, with Inventory or Character open, the
 //         middle of Leave hunt, Hunt details, Setup, stance and Target is the control itself, never a window (in a hunt a
-//         docked window starts under the hunt bar and ends above the action bar; a phone's sheet ends above the bar)
+//         docked window starts under the hunt bar and ends above the action bar; a phone's sheet is full height and the bar steps beside
+//         it, its fight panel back as the sheet closes)
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
 //         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
@@ -729,7 +730,11 @@ const MUTANTS = [
   ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
   ['AW-100 the doll\'s wells never fit a short column', 'src/shell/windows/inventory/doll.js', "    doll.style.setProperty(FIT, dollWell(room, parseFloat(cs.rowGap) || 0, parseFloat(cs.paddingTop) || 0) + 'px');\n", ''],
   ['AW-95 a docked window lies over the hunt bar again', 'src/shell/window-fit.js', '    if (hunt) clearTops(w, hunt.tops, gap);', '    if (false) clearTops(w, hunt.tops, gap);'],
-  ['AW-95 the phone sheet lies over the action bar in a hunt again', 'src/shell/shell.js', 'const bars = phoneMq.matches && !hunting ? [] :', 'const bars = phoneMq.matches ? [] :'],
+  /* a phone's sheet is full height in a hunt too (set v0.3.9, critic audit 2026-12-11): the bar steps beside it only by hunt.css, so the
+     regression is that rule kept to town, the bar's Setup, stance and Target left under the sheet */
+  ['AW-95 the phone sheet lies over the action bar in a hunt again', 'src/styles/hunt.css',
+    '  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n',
+    '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n'],
   ['AW-93 a scroll region ends on a cut row again', 'src/shell/window-fit.js', "  if (!frame || frame.classList.contains('is-sized')) return;", '  return;'],
   ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],
   ['AW-94 a window shows two gold plates at once', 'src/shell/shell.js', "    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);\n", ''],

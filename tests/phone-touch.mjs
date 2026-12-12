@@ -1902,7 +1902,20 @@ async function fourInHunt(o, tag, fails, names, view) {
   const { page } = o;
   if (!(await wait(page, () => document.querySelectorAll('.char-unit.is-party .char-tab[data-slot]').length === 4, null, 10000))) {
     fails.push('PH-36 [' + tag + '] CONTROL: no party of four in the strip: ' + await page.evaluate(() => document.querySelector('.char-tabs').textContent)); return; }
-  await page.evaluate((k) => document.querySelector('.char-tab[data-slot="' + k + '"]').click(), view);
+  /* THE PRESS FITS THE STRIP ITSELF (lane/phone-strip: the fit keyed on the tabs' words and the room, never on which hero is on screen, so a
+     long name pressed on screen kept the fit of the short one, 7 px over at 667x375 once Friends joined the icon row, until a resize happened
+     to come): what the tabs need is read in the task the press lands in, before any resize could fit them again, and must be inside the
+     strip's box at rest (the box itself is not read there: the shell swaps its icon row between heroes in that task) */
+  const pressed = await page.evaluate((k) => new Promise((done) => {
+    const b = document.querySelector('.char-tab[data-slot="' + k + '"]'), list = document.querySelector('.char-tabs');
+    if (b.classList.contains('is-shown')) { b.click(); done(null); return; }
+    const mo = new MutationObserver(() => { if (!b.classList.contains('is-shown')) return; mo.disconnect();
+      const units = Array.from(list.children).filter((c) => c.getClientRects().length);
+      done({ need: units.reduce((n, c) => n + c.scrollWidth, 0) + 2 * Math.max(0, units.length - 1), mode: document.querySelector('.char-strip').className }); });
+    mo.observe(b, { attributes: true, attributeFilter: ['class'] });
+    b.click();
+    setTimeout(() => { mo.disconnect(); done(null); }, 4000);
+  }), view);
   if (!(await wait(page, (k) => document.querySelector('.char-tab.is-shown[data-slot="' + k + '"]') && document.querySelector('.ht-bar'), view))) { fails.push('PH-36 [' + tag + '] CONTROL: slot ' + view + ' did not come on screen'); return; }
   await page.waitForTimeout(700);
   const f = await page.evaluate(() => {
@@ -1915,6 +1928,7 @@ async function fourInHunt(o, tag, fails, names, view) {
   });
   if (f.tabs.map((t) => t.name).join() !== names.join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.tabs.map((t) => t.name)); return; }
   /* a party's frame takes its two 1 px lines from the strip's 40 (app.css .char-unit.is-party): a tab in it is 38 tall, the frame's line beside it */
+  if (pressed && pressed.need > f.box.width + 1) fails.push('PH-36 [' + tag + '] the press on slot ' + view + ' left tabs needing ' + pressed.need + ' px in a ' + Math.round(f.box.width) + ' px strip until a resize came (' + pressed.mode + ')');
   for (const t of f.tabs) if (!t.in || !t.hits || t.under || t.w < 44 || t.h < 38) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s tab is cut, under the icon row or no thumb\'s press: ' + JSON.stringify(t) + ' box ' + JSON.stringify(f.box) + ' (' + f.mode + ')');
   if (f.nameSeen ? !!f.now : f.now !== f.viewed) fails.push('PH-36 [' + tag + '] the hero on screen is not named once: tab ' + f.nameSeen + ', Heroes ' + JSON.stringify(f.now) + ' for ' + f.viewed + ' (' + f.mode + ')');
   await placeMarks(page, tag, fails, 'attack');
@@ -3151,6 +3165,7 @@ const MUTANTS = [
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],
   ['PH-36 a badge covers a long name\'s first letter', 'src/styles/app.css', '.is-names .char-tab > .char-badge { right: calc(100% - 29px); }\n', '', ['longfour']],
   /* a party of four in a hunt on a phone (QA phone pass 2026-12-11) */
+  ['PH-36 a hero pressed on screen keeps the strip\'s fit for the one before', 'src/app/character-strip.js', "(b.classList.contains('is-shown') ? '*' : '') + b.getAttribute('aria-label')", "b.getAttribute('aria-label')", ['four']],
   ['PH-36 a phone\'s party of four overruns its strip in a hunt', 'src/app/character-strip.js', '    if (phone && phone.matches) {', '    if (false) {', ['four']],
   ['PH-36 the viewed hero keeps its name where the tabs need its room', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tab.is-shown .char-tab-main { display: none; }\n', '', ['four']],
   ['PH-36 no word names the hero whose tab gave its name up', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tool-now { display: block;', '  .char-strip.is-glyphs .char-tool-now { display: none;', ['four']],

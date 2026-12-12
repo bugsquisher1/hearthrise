@@ -47,7 +47,7 @@ export function cueDue(start, now, drawnAt) {
     && now - drawnAt <= ON_SCREEN_MS && start >= now - LATE_MS;
 }
 
-/** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null}, isHero: Function, isBoss: Function}, heavy: boolean}} d */
+/** @param {{ev: object, at: {start: number, now: number, drawnAt: number|null, read?: {viewed?: number|null}, isHero: (u: number) => boolean, isBoss: (u: number) => boolean}, heavy: boolean}} d */
 export function cueSoundOf(d) {
   if (!d || !d.at || !cueDue(d.at.start, d.at.now, d.at.drawnAt)) return null;
   const read = d.at.read || {};

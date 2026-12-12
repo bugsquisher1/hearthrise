@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "c58f2100fad4fb3a",
+ "authored": "957e8fefb8b0b592",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 794,
-  "typed": 23635,
-  "files": 295,
+  "bindings": 797,
+  "typed": 23650,
+  "files": 297,
   "lever": 305,
-  "notLever": 489,
+  "notLever": 492,
   "unclaimed": 0
  },
  "problems": [],
@@ -1714,10 +1714,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
-     "tests/wiki-window.mjs",
-     "tests/xp-frac-carry.mjs"
+     "tests/lone-ranged.mjs",
+     "tests/wiki-window.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7001,7 +7001,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7089,7 +7089,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7964,7 +7964,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8032,7 +8032,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8492,7 +8492,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9610,7 +9610,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9678,7 +9678,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9745,7 +9745,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9817,7 +9817,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9883,7 +9883,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11608,7 +11608,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 130,
+    "mentionCount": 131,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11706,7 +11706,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 130,
+    "mentionCount": 131,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13395,7 +13395,7 @@
      "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14030,7 +14030,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 130,
+    "mentionCount": 131,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15117,9 +15117,10 @@
     ],
     "mentions": [
      "tests/hall-work-buy.mjs",
-     "tests/hall-works-window.mjs"
+     "tests/hall-works-window.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15172,11 +15173,12 @@
     ],
     "mentions": [
      "tests/hall-works-window.mjs",
+     "tests/hunt-summary.mjs",
      "tests/weapon-glow-buy.mjs",
      "tests/weapon-glow-window.mjs",
      "tests/weapon-glow.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16640,7 +16642,7 @@
      "tests/gold-intents.mjs",
      "tests/hero-slot-buy.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16711,12 +16713,12 @@
      "tests/buff-queue.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/craft-wages.mjs",
+     "tests/hunt-summary.mjs",
      "tests/perk-channel.mjs",
      "tests/qa11-words.mjs",
-     "tests/refusal-words.mjs",
-     "tests/room-identity-perks.mjs"
+     "tests/refusal-words.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17535,6 +17537,18 @@
   {
    "at": "src/data/core-model.js#LEVEL_PACE",
    "why": "the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player's steps): read by judges and tools, never by the engine (planned knob paceContract, R12)"
+  },
+  {
+   "at": "src/data/sound-switches.js#SOUND_VOLUME",
+   "why": "the sound volume slider (0-100 in steps of 10, starts at 60): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/sounds.js#row",
+   "why": "a sound row's default spacing (60 ms) between repeats of one sound: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/sounds.js#SOUNDS",
+   "why": "each sound's repeat spacing in ms and gain: audio mix only, display, never a gameplay number"
   },
   {
    "at": "src/data/loot-bands.js#BAND_TARGETS",

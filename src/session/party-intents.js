@@ -23,6 +23,8 @@
 //                                       carries (a name may be the "Adventurer" fallback)
 //   setHoldSeat(account, cs, seat)      the leader picks who holds the pack: a
 //                                       tank's seat, or null (take turns)
+//   giveLead(account, cs, seat)         the leader hands the lead to another seat of its
+//                                       party, a friend's included, in town (1207)
 //   setLeaveTogether(account, cs, on)   this hero's line "If one comes home", the
 //                                       party's one rule while it leads (1093)
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
@@ -198,6 +200,17 @@ export async function setHoldSeat(account, cs, seat) {
   if (!usable(account, cs) || !(seat === null || (Number.isInteger(seat) && seat >= 0 && seat <= 7))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
   return askVia(cs, 'party_hold_set', async () => settled(cs, await account.server.rpc('hr_party_hold_set', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), peers));
+}
+
+/**
+ * THE LEAD TO A FRIEND (1207-party-lead-give.sql; fit bar C7): the leader hands the lead to another seat of its party. The server
+ * checks the crown, the seat and that the party is in town (not_leader / bad_seat / party_hunting); its answer is the caller's
+ * envelope, the account's other seated heroes are re-read, and another account's are nudged by the server.
+ */
+export async function giveLead(account, cs, seat) {
+  if (!usable(account, cs) || !(Number.isInteger(seat) && seat >= 0 && seat <= 4)) return { ok: false, error: 'bad_intent', seats: [] };
+  const peers = partyPeersOf(account, cs);
+  return askVia(cs, 'party_lead_give', async () => settled(cs, await account.server.rpc('hr_party_lead_give', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), peers));
 }
 
 /**

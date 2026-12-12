@@ -31,6 +31,7 @@
 //   AL-RUN (qa-mid-1211 c) a run's end line (Tower, Catacombs: no session to restart) is that hero's Hunt summary, on, alone or in a party
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
+//   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
 //   PI-1  PARTY CONTROLS ARE INTENT-ONLY: each party verb is ONE rpc naming only the slot,
 //         ids, a seat or a name (never a user id, never a number of the server's); the record
 //         moves only from the re-read; a refusal re-reads at most once (A20); a malformed one sends nothing
@@ -1034,6 +1035,36 @@ async function pureRules(M, base) {
     if (entries(2).includes('party-invite') || entries(3).includes('party-invite')) return 'a seated player is offered Invite to party: ' + JSON.stringify([entries(2), entries(3)]);
     if (!entries(1).includes('party-leave') || entries(1).includes('party-invite')) return 'the own hero\'s seat offers ' + JSON.stringify(entries(1));
     return true;
+  });
+
+  /* UI-LEAD (fast-forward round 3 pass I; Steam EA fit bar C7: "no way to hand the lead to a friend"). Andy's party in town, four
+     accounts' heroes. Its leader Eddie (seat 0) reads "Lead" on every other seat, each the hand-over to THAT seat (hr_party_lead_give,
+     one rpc naming the slot, the seat and a key, then the re-read); a seat that does not lead reads none; a hunting party reads none. */
+  await t('UI-LEAD', async () => {
+    const shown = (party) => {
+      const cs = { slot: 0, read: (k) => (k === 'party' ? party : undefined) };
+      const win = fakeDom();
+      M.PRO.patchRoster(win.el, { character: cs, account: null, doc: win.doc, glyphs: {} }, { pending: false }, M.PS.partyMembershipOf(cs));
+      return win.el.querySelector('.hw-seats').kids.map((li) => { const b = li.querySelector('.hw-seat-leadpin'); return b.hidden ? '-' : b.getAttribute('data-hs-act') + ':' + b.getAttribute('data-seat'); }).join('|');
+    };
+    const lead = shown(andyParty({ hunting: false }));
+    if (lead !== '-|lead-give:1|lead-give:2|lead-give:3') return 'the leader in town reads ' + lead + ' (want Lead on seats 1, 2 and 3)';
+    const seat = shown(andyParty({ hunting: false, self: 2 }));
+    if (seat !== '-|-|-|-') return 'a seat that does not lead reads ' + seat;
+    const out = shown(andyParty({ hunting: true }));
+    if (out !== '-|-|-|-') return 'a hunting party reads ' + out;
+    /* the press: one rpc, then the re-read */
+    const calls = [];
+    const party = andyParty({ hunting: false });
+    const cs = { slot: 0, status: 'open', read: (k) => (k === 'party' ? party : undefined), load: async () => { calls.push(['load']); return true; } };
+    const account = { server: { rpc: async (n, a) => { calls.push([n, a]); return { ok: true, body: { ok: true, leader_seat: a.p_seat } }; } }, characters: () => [cs] };
+    const btn = { getAttribute: (k) => (k === 'data-seat' ? '2' : null) };
+    let painted = 0;
+    if (M.PRO.actRoster({ account, character: cs, wm: null }, 'lead-give', () => { painted++; }, { pending: false }, btn) !== true) return 'the press is not the roster\'s';
+    for (let i = 0; i < 20 && calls.length < 2; i++) await new Promise((r) => setTimeout(r, 5));
+    const [rpc, args] = calls[0] || [];
+    if (rpc !== 'hr_party_lead_give' || args.p_slot !== 0 || args.p_seat !== 2 || typeof args.p_idem !== 'string' || Object.keys(args).length !== 3) return 'the press sent ' + JSON.stringify(calls);
+    return (calls.length === 2 && calls[1][0] === 'load') || 'the answer was not re-read: ' + JSON.stringify(calls);
   });
 
   await t('PR-5', async () => {
@@ -2565,6 +2596,9 @@ const PURE_MUTANTS = [
   ['a refusal the line already says is said twice (AL-TALLY-WEIGHT)', 'src/shell/intent-words.js', 'note && !String(words).includes(note) ?', 'note ?'],
   ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
+  ['the leader reads no Lead on a friend\'s seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;", 'return null;'],
+  ['a seat that does not lead hands the lead on (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ?", 'return m.seat !== r.selfSeat ?'],
+  ['the Lead press names no seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "() => giveLead(ctx.account, ctx.character, seat)", "() => giveLead(ctx.account, ctx.character, 0)"],
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */

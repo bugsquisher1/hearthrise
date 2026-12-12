@@ -110,13 +110,19 @@ export const LEVEL_CURVE = Object.freeze({
    depth to it on the real engine. */
 /* THE FIRST LEVELS DOUBLE (lane/early-pace, 2026-11-29; LEVEL_PACE.early, 02 package 8). Levels 1-4 are played alone on the Mill Cellar,
    before the company arrives at Level 5; on the formula alone a new player met Level 5 after 0.8-1.3 hunted hours. Two levers:
-     firstS   36  the seconds Level 1 takes at the table's rate; each Level after takes twice the one before, until the formula is quicker
+     firstS   20  the seconds Level 1 takes at the table's rate; each Level after takes twice the one before, until the formula is quicker
      pauseAt  5   the company's Level (early.level, the Cellar's end) takes what the Level before it took, then the doubling goes on. It is
                   the first Level on the Thicket, which opens a fresh hero at step 0 under its reference: doubled, it played 3.2x Level 4
-   MEASURED (tests/early-pace.mjs): Level 5 at 0.31 h, no Level cheaper than the one before, from Level 6 none over twice. Level 10 moves
-   4.2 -> 2.3 table hours (C8a); from Level 9 on, the formula's. The combat skills follow it (SKILL_CURVE).
+   firstS 36 -> 20 (lane/newcomer-pace, 2026-12-11; 12-targets section 30). Levels 1-9 are played only by newcomers, and a newcomer four
+   (start kit, start bar, no tank kit yet) kills about 0.6 of the reference four's rate on the Sewer, the Thicket and Wickstead, below the
+   pay's floor of 120 kills a head (PAY.refKillsHead), so no ground row can pay it up: on firstS 36 it met Level 10 after 3.5-3.6 hunted
+   hours (coverage bot run 48822780971, the four-life sim) against the 2.3 h target. This lever owns that band: on 20 the same four meets
+   Level 5 at 0.17 h and Level 10 at 2.3 h. The TABLE now reads Level 10 at 1.46 h (the reference four's, never played that fast).
+   Level 10 on is the formula's, unchanged; a kill's coin never read this lever.
+   MEASURED (tests/early-pace.mjs): Level 5 at 0.17 h alone (band 0.15-0.35), no Level cheaper than the one before, from Level 6 none
+   over twice; the lone tank's tier path (tests/start-kit-pace.mjs, LEVEL_PACE.newPlayer) Level 10 at 6.07 h. The combat skills follow it.
    hours(L) = min(formula, firstS x 2^(L-1) / 3600), the power L-2 from pauseAt on; past Level 40 the ramp is never the smaller. */
-export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 36, pauseAt: 5 });
+export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 20, pauseAt: 5 });
 /** The ramp's reach: past it the ramp is far over any ceiling, so the formula alone answers (every runtime agrees). */
 export const RAMP_TOP = 40;
 /** The hunted hours Level `level` takes (to `level` + 1), on the levers `k` (no firstS: the formula alone). */

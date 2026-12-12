@@ -39,7 +39,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1063-level-costs-catalogue.generated.sql';
+/* 1063 was the first cut (applied history); lane/newcomer-pace's Levels 1-9 hours (core-model.js LEVEL_HOURS.firstS 36 -> 20: a death's
+   hours and the hour prices at those Levels) are this forward file */
+export const OUT_NAME = '1211-newcomer-pace-level-costs-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each twin is pinned at: the free line either side, the death's crossover (62 on the old hours table, 64 since the formula overhaul: 63 and 70 hold its two sides), the
    Danger scale's measured Levels, the 20-400 checkpoints, past them, and the last step */

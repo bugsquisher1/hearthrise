@@ -45,8 +45,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1055 made the tables (applied or staged, it is history now); lane/r10-more-grounds's grounds and bands were 1061
-   (applied history); lane/levers-1208's Mill Cellar kill rate and coin level are this forward file */
-export const OUT_NAME = '1189-levers-cellar-danger-catalogue.generated.sql';
+   (applied history); lane/levers-1208's Mill Cellar kill rate and coin level were 1189 (applied history); lane/newcomer-pace's
+   Levels 1-9 hours (core-model.js LEVEL_HOURS.firstS 36 -> 20: the XP a kill and its ceiling at Levels 1-9) are this forward file */
+export const OUT_NAME = '1209-newcomer-pace-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

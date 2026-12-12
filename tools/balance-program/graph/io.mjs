@@ -128,7 +128,7 @@ export const FORMULA_IO = Object.freeze({
   'P15': f(['src/core/combat.js#skillPlusOf,skillPlusWorn'], [['+gear.special', 'a +skill is an attribute a worn piece carries']], ['hero.skill']),
   'P19': f(['src/data/special-attributes.js#SPECIAL_TIERS,SPECIAL_ATTRIBUTES'], [['+gear.tier', 'an attribute\'s size is by gear tier']], ['gear.special'], { skip: { resistPm: 'a row names the field it adds to: C-RESIST-HERO sums it', critB: 'the same: C-JEWEL-PERKS sums it', def: 'the same', maxHp: 'the same', reqLv: 'a sample piece names the Level that may wear it' } }),
   'P20': f(['src/core/hunt/xp-share.js#splitKillXp,shareKillXp,multOf'], ['+kill.xp', '+xp.share', '+tier.xp', '+xp.event', ['-party.size', 'a kill is split among the living heroes']], ['hero.levelXp'], { as: { xp: ['kill.xp', 'hero.levelXp'] }, skip: { heroLv: 'a seat\'s Level is passed to the under-floor share (P23)' } }),
-  'P21': f(['src/data/party-class-xp.js#SOLO_XP_PM,PARTY_CLASS_XP,partyClassXp'], [], ['xp.share']),
+  'P21': f(['src/core/hunt/danger.js#partyPayOf'], [], ['xp.share']),
   'P22': f(['src/core/hunt/tower.js#towerShareXp'], ['+hero.level', ['+mon.level', 'the floor\'s Level sets the gap the kill pays at']], [['xp.share', 'the share is the answer, handed to the split (P20)']], { note: 'the Tower pays the Level share at the floor\'s gap (the one pay rule), x payPm and the room\'s share' }),
   'P23': f(['src/data/hunt-grounds.js#underFloorSharePm'], [['+hero.level', 'the seat\'s Level arrives as the argument']], ['xp.share']),
   'P25': f(['src/data/session-modes.js#SESSION_MODES'], [], ['xp.share', 'death.mode'], { as: { xpPm: 'xp.share' } }),

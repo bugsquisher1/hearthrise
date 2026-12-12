@@ -136,14 +136,6 @@ const STATIC = {
         to: "  const def = Math.floor(((Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)) * (1 + ((c.talents && c.talents.footing) || 0) / 1000));" },
     ],
   },
-  'patches/party-xp-by-size.json': {
-    name: 'S-10: party XP by party size alone for the first build (the sitting, RULED 2026-11-21, option C)',
-    why: 'Tyler 2026-11-21 (review/01-sitting.md S-10, C): "Size alone for the first build", the classes rule may return as one row after Deadly is sized on a fixed tool. Every party reads its size\'s cell whatever classes it holds; the cell is the one a mixed party reads today (880/1500 a pair, 1700 a three and a four), so the standard four is unchanged and a one-class party rises to it. The SIZE values are a HYPOTHESIS until the size table is written; the lineup cells stay a report of which fours win',
-    kind: 'derivation', targets: ['pace'],
-    edits: [
-      { file: 'src/data/party-class-xp.js', from: '  const cell = cells[Math.min(Math.max(classes.length, 1), cells.length) - 1];', to: '  const cell = cells[cells.length - 1];' },
-    ],
-  },
   'patches/level-xp-hook.json': {
     name: 'S-4: the seam a clan room\'s standing Level XP bonus drops into (the sitting, RULED 2026-11-21, option A; size not designed)',
     why: 'Tyler 2026-11-21 (review/01-sitting.md S-4, A): a clan room pays a standing Level XP bonus, size still to be designed. The engine has no Level XP buff on a hunt (the buff types pay skill and gather XP), so this plants one seam on the scratch copy: a kill\'s Level XP times 1 + perks.levelXpPm / 1000. A cell carries it as a buff row { type: \'level_xp\', magnitude: percent } (cell.mjs). No cell sets one until the size is designed, so today it moves nothing',
@@ -186,7 +178,7 @@ export async function referenceKillHealth(root, cells, V) {
   const { placeholderWhatIf, projectedFloor } = await imp('tools/balance-program/grid-project.mjs');
   const BS = V.BS, roleOf = {};
   for (const roster of Object.values(BS.GROUND_ROSTER)) for (const [id, r] of Object.entries(roster)) if (!roleOf[id]) roleOf[id] = r;
-  const solo = (await imp('src/data/party-class-xp.js')).SOLO_XP_PM / 1000;
+  const solo = 1;   /* a hero alone is paid the whole kill (the solo boost retired with party-class-xp.js, 2026-12-12) */
   const pts = [];
   for (const c of cells.filter((x) => x.m && x.party === 1 && x.styles[0] === 'hammer' && x.gear === 'mid' && x.tier === 'normal' && !x.step && x.block !== 'grounds')) {
     const rows = c.stretch === 'PROJECTED' ? { ...V.MONSTERS, ...placeholderWhatIf(V.projectD, projectedFloor(c.L)).monsters } : V.MONSTERS;

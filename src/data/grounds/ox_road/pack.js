@@ -161,10 +161,6 @@ export default definePack({
      Hold's proportions. */
   xpFit: { k: 0.91, why: 'Monsters here give a little less XP than the base formula, so a hero in the middle of the range levels at the usual speed' },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
-  /* (Its own party cells are retired: one party table for every ground, Tyler 2026-11-16, src/data/party-class-xp.js.) */
-  /* MEASURED (tests/party-class-xp-line.mjs --table --mixed, 3 seeds, the floor, the room as built, 2026-11-14): one class is the mean of its five one-class parties,
-     two of two the mean of three duos, three of three of two trios, four of four the one played, the cells between the size's mix times the cell ratio. Whole fives. */
-  partyVsAlone: { normal: { 2: [-45, 0], 3: [-55, -25, -20], 4: [-65, -45, -45, -45] }, dangerous: { 2: [-30, 20], 3: [-30, 15, 20], 4: [-40, 0, 5, 10] }, deadly: { 2: [-30, 20], 3: [-25, 20, 30], 4: [-35, 5, 10, 10] } },
   checks: { dropRef: { roles: ['tank'], full: true }, valueToday: 19318 },
   map,
 });

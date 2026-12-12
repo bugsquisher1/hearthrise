@@ -6,7 +6,6 @@
  "base": "tree",
  "variants": [
   { "slot": "armor", "family": "copy" },
-  { "slot": "party-xp", "family": "copy" },
   { "slot": "death-cost", "family": "copy" }
  ],
  "assumptions": []

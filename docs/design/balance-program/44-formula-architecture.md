@@ -73,15 +73,15 @@ Three lanes filed 131 formulas and 154 exceptions. The same thing was often file
 <!-- GENERATED:COUNTS (tools/balance-program/formulas/architecture-register.mjs --write) -->
 | | The three lanes | After dedupe |
 |---|---|---|
-| Formulas | 128 (combat 41, progression 36, economy 51) | **107** (21 were the same formula filed twice) |
-| Exceptions | 149 (combat 65, progression 47, economy 37) | **125** (27 merged away, 3 added from the design reviews) |
+| Formulas | 127 (combat 41, progression 36, economy 50) | **106** (21 were the same formula filed twice) |
+| Exceptions | 147 (combat 65, progression 45, economy 37) | **123** (27 merged away, 3 added from the design reviews) |
 | Class 1, foundational | | 12 |
-| Class 2, content number | | 24 |
-| Class 3, intentional special rule | | 33 (25 with a ruling on record, 8 with none) |
+| Class 2, content number | | 23 |
+| Class 3, intentional special rule | | 32 (24 with a ruling on record, 8 with none) |
 | Class 4, accidental | | 56 |
-| Confirmed, hypothesis | | 112, 13 |
+| Confirmed, hypothesis | | 110, 13 |
 | Rows where two lanes disagreed on the class | | 5 |
-| Edges between formulas | | 193 (64 cross a category) |
+| Edges between formulas | | 191 (64 cross a category) |
 | Formulas that sit on a circle | | 55 |
 <!-- END GENERATED:COUNTS -->
 
@@ -124,7 +124,7 @@ Full parameters, every implementation site and every consumer are in each lane's
 | C-MON-STATS | E02 | combat, hunting and economy | A monster row from its Level, role, ground floor and fit: HP = (4.95 + 1.76 x L) x role x fit, blow = a share (13.2% to 22%) of a same-Level hero's base HP, aim and evasion from the reference hero (lands 70%, is landed on 85%), def = 0.08… **Owner:** combat owns the HP line. XP and coin are priced per HP point on the same row, so a change to it is an XP and coin change the same day | src/data/balance-sheet.js:351-386 formulaStats | live |
 | C-REF-HERO | P36 | combat, progression | The reference hero a monster is written against: a measured career (the lone hammer) [Level, skill, Defense, worn accuracy] every 5 Levels to 100, sparser to 1,000, straight past it. aimFor and evasionFor invert the ratio **Owner:** progression computes the career. Combat reads it. Past Level 1,000 its straight line overstates skill (375 at 5,000 against about 248): quote the played numbers of 42 section 7.2 | src/data/to-hit.js:120-168 | live |
 | C-TIER | P24, E04 | combat, progression, hunting and economy | Normal, Dangerous, Deadly: a pull size and three dials. dmgPm multiplies atk, aim AND the monster's Level as armor reads it. hpPm its HP. xpPm its kill XP. On a gentle ground the tier first takes back the ground's kindness, so its dmgPm is… **Owner:** one table, three readers: combat the damage and Level half, progression the XP dial, economy the pull as kill rate | src/data/balance-sheet.js:426-485 TIER_DIALS, tierRowFor | live |
-| C-MON-SPELL |  | combat | A monster's spell: it rolls from half to all of floor(its largest blow x hitPm / 1000), then the hero's armor as any blow. A worn shield takes 30% off a marked spell. A mend puts the same roll back on a packmate. The first cast waits a ran… | src/data/monster-spells.js:57-102 | live |
+| C-MON-SPELL |  | combat | A monster's spell: it rolls from half to all of floor(its largest blow x hitPm / 1000), then the hero's armor as any blow. A worn shield takes 30% off a marked spell. A mend puts the same roll back on a packmate, and a pack's mends togethe… | src/data/monster-spells.js:57-102 | live |
 | C-BOSS-PHASE |  | combat | A boss's two lines on his HP: adds arrive at addsPm and he takes only guardPm of every blow while one stands. Under enragePm his atk and aim are x enrageAtkPm, and one named spell's cooldown is x cdPm | src/core/hunt/boss-phases.js:38-89 | live |
 | C-BOSS-ROOM |  | combat | A boss room: one fight, a time limit, his kill ends it, nothing resets. A called room pays nothing. A keyed hall pays as a ground. A boss is the formula's boss role: HP x5, blow x1.1 held to 33% of the FLOOR hero's HP | src/core/hunt/boss-room.js:21-32 | live |
 | C-RUN-ROOM | P33 | combat, progression | A Burning Tower floor or a Catacomb room F: 5 monsters, each the stat formula at Level F on a floor-F ground, a Keeper (boss role) every 10th. Past floor 100 every blow is x1.012 a floor, compounding. Floor 300 is the last row **Owner:** combat owns a floor's monsters. Progression owns what a floor pays | src/core/hunt/tower.js | live |
@@ -151,7 +151,7 @@ Full parameters, every implementation site and every consumer are in each lane's
 | P17 |  | progression | Temper on steps: a seated rank is +1 item Level on its gear slot inside the gear part, five ranks a slot, rank r opens at hero Level 40r, a whole kit at 5 is 5 steps; a rank is priced in hours of wage at the worn piece's item Level, half o… | src/core/temper-steps.js | live |
 | P19 |  | progression | Special attributes and chest gear: one attribute a piece at a size by gear tier, with a cap across everything worn | src/data/special-attributes.js:20-90 | live |
 | P20 | E03 | progression, hunting and economy | Kill XP split: hero Level XP = floor(kill XP x mode share / living heroes x party factor / 1000 x scaled-hunt party share x the hero's own multiplier x the under-floor share) **Owner:** progression owns the split | src/core/hunt/xp-share.js:66-85 | live |
-| P21 | E05 | progression, hunting and economy | Party class table: permille of a kill shared by the living heroes, by party size and classes held; a hero alone 1150 **Owner:** progression owns the party table | src/data/party-class-xp.js:54,79,141-152 | live |
+| P21 | E05 | progression, hunting and economy | Party pay: a kill shared by two or more living heroes pays each the even share x PAY.partyPay 1.15, whatever classes they hold; a hero alone the whole kill (one kind of hunt, 2026-12-12: the class table and its solo boost retired) **Owner:** progression owns the party pay | src/core/hunt/danger.js:292 | live |
 | P22 |  | progression | Run ground pay: a Tower kill pays each hero the hours table's share of its own Level over refKillsHead x the depth ratio at the floor's gap x payPm x the room's share, split evenly (lane/tower-boss-formula) | src/core/hunt/tower.js#towerShareXp | live |
 | P23 | E06 | progression, hunting and economy | Under-floor Level share: a seat under the ground's floor AND under 66.7% of the party's top Level keeps floor(1000 x (Level / (top x 0.667))^2) permille of its share **Owner:** progression owns the under-floor share | src/data/hunt-grounds.js:536-541 | live |
 | P25 | E08 | progression, hunting and economy | Session mode share: the Tower and the Catacombs pay 37.5% of a kill's Level XP and a death there costs nothing **Owner:** progression owns the mode share | src/data/session-modes.js:26-45 | live |
@@ -181,7 +181,6 @@ Full parameters, every implementation site and every consumer are in each lane's
 | E30 |  | hunting and economy | A shop offer's price: an authored row. The listed gear, tools and seeds sell at 2 x book | src/data/shops.js | live |
 | E31 |  | hunting and economy | An imbuement part's book value: 2 gold a monster Level. Its tier: 1, 2 or 3 at Levels 1, 30, 80 | src/data/imbuements.js:50-64 | live (the item only sells) |
 | E32 |  | hunting and economy | Listing fee = max(fee_min, ceil(qty x ask x 1%)). The house takes ceil(gross x 1.5%). Floor = the shop's bid. Ceiling = max(ceiling_min, book x 100) | supabase/migrations/2027-01-12-market-account.sql:302-336, 657, 1143 | live |
-| E33 |  | hunting and economy | A public bench takes 15% of what a job's output sells for, in milligold with a carry, free under half a gold | src/core/bench-tax.js:20-58 | live |
 | E34 |  | hunting and economy | round(3000 x 1.32^k), ten rungs | src/data/gold-ladders.js (bankRungPrice) | live |
 | E36 |  | hunting and economy | A town sink's price: the n-th of its price row today, or base + perLevel x Level | src/data/gold-sinks.js (SINK_RULES) | live |
 | E37 | P29 | hunting and economy, progression | 0 under Level 30, else base + perLevel x (Level - 30). Three tiers cut a death's XP loss 25, 50, 75% **Owner:** economy owns the price. Progression owns what a death costs | src/data/blessings.js (blessingPrice) | live |
@@ -284,7 +283,6 @@ Class 4 first, then 3, 2 and 1.
 | X-CALLED-ROOM | E-X31 | 3 | CONFIRMED | A called boss room pays nothing. A keyed hall pays | src/core/hunt/boss-room.js:23-26 | approved. Overlap: economy lane |
 | X-DUMMY | P-X29 | 3 | CONFIRMED | A dummy's blow cannot kill and it cannot die | src/core/hunt/training.js | approved |
 | X-CASTER-BASIC |  | 3 | CONFIRMED | A basic attack costs by weapon: a wand or staff 1 mana, a bow one arrow, a melee weapon nothing | src/data/hunt-roles.js:46-49, src/core/hunt/damage.js:342-356 | approved. Overlap: economy lane (E-SUPPLY-USE) |
-| P-X07 |  | 3 | CONFIRMED | A hero alone earns +15% Level XP | src/data/party-class-xp.js:54 |  |
 | P-X09 | E-X13 | 3 | CONFIRMED | The Tower and the Catacombs use a second party table by size only, with no class mix and no solo boost. Its pair and three rows are ASSUMED | src/data/tower.js:60; src/core/hunt/xp-share.js:72-74 | keep, documented: a session mode, not a hunting ground. Party math that differs by ground, on purpose |
 | P-X14 |  | 3 | CONFIRMED | The Tower pays 37.5% of a kill's Level XP and a death there costs nothing | src/data/session-modes.js:35-36 |  |
 | P-X15 |  | 3 | CONFIRMED | The Catacombs' mode row is a copy of the Tower's, marked ASSUMED, and so is its door Level | src/data/session-modes.js:37-45; src/data/tower.js:115-125 |  |
@@ -311,7 +309,6 @@ Class 4 first, then 3, 2 and 1.
 | X-ROLE-TARGET-NUMBERS |  | 2 | CONFIRMED | Healer peel 18%, Challenge radius 6, hold 8 s, the 90% weak-tank floor | src/data/hunt-roles.js:48,145 | data. Never measured |
 | P-X01 |  | 2 | CONFIRMED | The Level curve is a table of 16 brackets, 12 of them under Level 21, re-fitted or re-cut 8 times between 2026-10-27 and 2026-11-20 | src/data/core-model.js:15-88 |  |
 | P-X03 |  | 2 | CONFIRMED | The brackets at 110 and 300 are fitted by hand to the contract with no ground there. Hours a Level sit flat at 11.2 to 11.8 from Level 100 to 300, then reach 20.8 at Level 400 | src/data/core-model.js:85-86 |  |
-| P-X08 |  | 2 | CONFIRMED | The party table's nine cells are hand-fitted, three of them re-cut for one measured case (the one-class pair for a shield and hatchets on the Pauper Vaults, the two top four cells for Deadly's HP) | src/data/party-class-xp.js:72-79 |  |
 | P-X30 |  | 2 | CONFIRMED | The yard fee in the code (50 + 6 a level) is not the fee Tyler ruled (100 a level) | src/data/training.js:53-54 |  |
 | P-X31 |  | 2 | CONFIRMED | Gear stats are hand-typed arrays, and single cells were tuned to pass one guard on one ground (the warhammer's tiers 2 and 3, Steel Hatchets 14/16, Mithril Hatchets 19/21) | src/data/gear-tiers.js:66-150 |  |
 | P-X47 |  | 2 | CONFIRMED | The Luck bar is ruled and lives only in a simulator file | tools/balance-sim/staged/luck.js |  |
@@ -380,20 +377,20 @@ Class 4 first, then 3, 2 and 1.
 Ranked by how many formulas read each one directly. "Reaches in all" is nearly flat, and that is a finding in itself: three out of four formulas can reach the game's two play loops (a skill trains by fighting, a Level raises health), so a change almost anywhere comes back round.
 
 <!-- GENERATED:HUBS (tools/balance-program/formulas/architecture-register.mjs --write) -->
-| formula | what it is | category | read directly by | reaches in all | of 107 |
+| formula | what it is | category | read directly by | reaches in all | of 106 |
 |---|---|---|---|---|---|
-| C-MON-STATS | A monster row from its Level, role, ground floor and fit: HP = (4.95 + 1.76 x L) x role x… | combat | 11 | 79 | 75% |
-| P03 | Combat skill curve: XP from skill level s to s+1 = floor(15 x s^2 x 1.04^(s-1)), no cap | progression | 9 | 79 | 75% |
-| C-GEAR-WEAPON | Weapon accuracy and damage: the one gear formula, the family's profile x the slot's share… | combat | 8 | 79 | 75% |
-| C-TIER | Normal, Dangerous, Deadly: a pull size and three dials. dmgPm multiplies atk, aim AND the… | combat | 7 | 79 | 75% |
-| P01 | Level curve: total Level XP to reach a Level, and the Level a total makes | progression | 7 | 79 | 75% |
-| C-HERO-POWER | A hero's largest blow (maxHit): floor(0.35 x (weapon skill + worn +skill) + 0.6 x summed… | combat | 6 | 79 | 75% |
-| P11 | Max HP and max mana: HP = floor((150 + 10 x (L-1)) x (1000 + 280 x heavy slots / 6) / 100… | progression | 6 | 79 | 75% |
-| C-CAST-POWER | A cast's power in permille: the rune tier's step (1000 / 1100 / 1200 / 1300 / 1400 at eac… | combat | 4 | 79 | 75% |
-| C-GEAR-ARMOR | Armor points: the one gear formula (src/core/gear-stats.js gearStats): the weight's profi… | combat | 4 | 79 | 75% |
-| C-JEWEL-PERKS | Worn modifiers and how each stacks: jewel perks (Keen, Steady, Follow, Surge, Focus) coun… | combat | 4 | 79 | 75% |
-| C-STATUS | Statuses, one generic engine: a ticking one (Bleed: scale = max(tier share, floor(maxHit… | combat | 4 | 79 | 75% |
-| E14 | XP an hour, kills an hour and gold an hour. No formula computes these. The target is cont… | economy | 4 | 79 | 75% |
+| C-MON-STATS | A monster row from its Level, role, ground floor and fit: HP = (4.95 + 1.76 x L) x role x… | combat | 11 | 78 | 74% |
+| P03 | Combat skill curve: XP from skill level s to s+1 = floor(15 x s^2 x 1.04^(s-1)), no cap | progression | 9 | 78 | 74% |
+| C-GEAR-WEAPON | Weapon accuracy and damage: the one gear formula, the family's profile x the slot's share… | combat | 8 | 78 | 74% |
+| C-TIER | Normal, Dangerous, Deadly: a pull size and three dials. dmgPm multiplies atk, aim AND the… | combat | 7 | 78 | 74% |
+| P01 | Level curve: total Level XP to reach a Level, and the Level a total makes | progression | 7 | 78 | 74% |
+| C-HERO-POWER | A hero's largest blow (maxHit): floor(0.35 x (weapon skill + worn +skill) + 0.6 x summed… | combat | 6 | 78 | 74% |
+| P11 | Max HP and max mana: HP = floor((150 + 10 x (L-1)) x (1000 + 280 x heavy slots / 6) / 100… | progression | 6 | 78 | 74% |
+| C-CAST-POWER | A cast's power in permille: the rune tier's step (1000 / 1100 / 1200 / 1300 / 1400 at eac… | combat | 4 | 78 | 74% |
+| C-GEAR-ARMOR | Armor points: the one gear formula (src/core/gear-stats.js gearStats): the weight's profi… | combat | 4 | 78 | 74% |
+| C-JEWEL-PERKS | Worn modifiers and how each stacks: jewel perks (Keen, Steady, Follow, Surge, Focus) coun… | combat | 4 | 78 | 74% |
+| C-STATUS | Statuses, one generic engine: a ticking one (Bleed: scale = max(tier share, floor(maxHit… | combat | 4 | 78 | 74% |
+| E14 | XP an hour, kills an hour and gold an hour. No formula computes these. The target is cont… | economy | 4 | 78 | 74% |
 <!-- END GENERATED:HUBS -->
 
 Read as a design statement, seven numbers carry the game:
@@ -815,7 +812,6 @@ Ordered. Each step improves the system without breaking what works, and each is 
 | X-CALLED-ROOM (E-X31) | A called boss room pays nothing. A keyed hall pays | 2026-11-04 and 2026-11-05 | **Keep and document** | A called fight is practice and a keyed hall is the reward. Two rows of one room mechanic |
 | X-DUMMY (P-X29) | A dummy's blow cannot kill and it cannot die | 2026-11-08 | **Keep and document** | The training yard needs a target that cannot kill or die |
 | X-CASTER-BASIC | A basic attack costs by weapon: a wand or staff 1 mana, a bow one arrow, a melee weapon nothing | 2026-10-15 and 2026-10-23 | **Keep and document** | A basic attack costs by weapon. It is the supply identity of each way of fighting |
-| P-X07 | A hero alone earns +15% Level XP | 2026-11-11 | **Fold into a shared mechanic** | Fold the +15% into the base of the one party table as its first cell. The number stays. One constant less |
 | P-X09 (E-X13) | The Tower and the Catacombs use a second party table by size only, with no class mix and no solo boost. Its pair and three rows are ASSUMED | **none on record** | **Fold into a shared mechanic** | The Tower takes the one party table. Your 2026-11-16 words were one table and not a unique formula everywhere |
 | P-X14 | The Tower pays 37.5% of a kill's Level XP and a death there costs nothing | 2026-11-14 | **Keep and document** | The Tower trades XP for a free death. It is one row of the mode table |
 | P-X15 | The Catacombs' mode row is a copy of the Tower's, marked ASSUMED, and so is its door Level | 2026-11-16 (the mode, not the numbers) | **Keep and document** | Keep the Catacombs on the mode table. Its copied numbers stay marked ASSUMED until the matrix plays them |

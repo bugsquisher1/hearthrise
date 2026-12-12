@@ -81,8 +81,6 @@ Each cell is on the ground the game advises for its Level and party size. That i
 | xpPerKill | XP a kill | knob, Rewards | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
 | xpByLevel | XP a kill by Level | knob, Rewards | x0.8, x0.9, x0.95, x1.05, x1.1, x1.2 |
 | coinPerKill | Coin a kill | knob, Rewards | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
-| soloXp | Solo XP bonus | knob, Parties | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
-| partyXp | Party XP table | knob, Parties | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
 | levelCurve | Level XP curve | knob, Progression | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
 | deathLoss | Death cost | knob, Progression | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
 | necroticCut | Necrotic's heal cut | knob, Survival | x0.5, x0.75, x0.9, x1.1, x1.25, x1.5, x2 |
@@ -278,7 +276,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | xpPerKill | . | . | . | . | 0 | 1.00 | 1.03 | . | -0.01 | 95.97 (38.68 / 124.70) |
 | playerAttack | 0.50 | 0.51 | -0.60 | -8.74 | 0.14 | 0.52 | 0.86 | 0.52 | -0.67 | 24280.00 |
 | heroMana | . | . | . | . | 0 | . | . | . | -0.23 (-0.90 / -0.18) | 769.50 |
-| soloXp | . | . | . | . | 0 | 0.82 | 0.85 | . | -0.01 | 80.94 (37.29 / 121.60) |
 | monsterHp | 0.50 | -0.50 | 0.43 | 12.71 (7.59 / 10.16) | -0.12 | 0.50 | -0.15 (0.22 / 0.23) | 0.19 | 0.49 (0.58 / 0.88) | -8065.00 |
 | manaRegen | . | . | . | . | 0 | . | . | . | -0.22 (-0.82 / -0.18) | 723.10 |
 | spellCooldown | -0.20 | -0.20 | 0.21 | 14.24 (9.85 / 5.71) | -0.07 | -0.20 | -0.59 (-0.78 / -0.33) | -0.21 | -0.30 (-0.26 / -0.10) | -15070.00 (-10030.00 / -9924.00) |
@@ -294,7 +291,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | healPower | . | . | . | 0 (-1.24 / -7.01) | 0.01 | . | -0.01 (0.09 / 0.30) | . | -0.15 | 5484.00 (2921.00 / 5087.00) |
 | weaknessDamage | 0.04 | 0.04 | -0.05 | . | 0.01 | 0.04 | 0.29 (0.10 / 0.09) | 0.03 | -0.04 | 1990.00 |
 | armorValue | 0.03 | 0.02 | -0.17 | -16.62 (-10.81 / -1.14) | 0.03 | 0.02 | 0.14 | 0.03 | -0.16 | 2002.00 (6332.00 / 2676.00) |
-| partyXp | . | . | . | . | 0 | 0.18 | 0.18 | . | . | . |
 | spellRollLow | 0.09 | 0.09 | -0.07 | . | 0.02 | 0.09 | -0.01 (0.13 / 0.23) | 0.09 | -0.07 | 2753.00 (3979.00 / 6716.00) |
 | shieldPower | . | . | -0.17 | . | 0.02 | . | . | . | -0.04 | 684.70 |
 | regroup | -0.08 | -0.08 | -0.09 | . | 0.01 | -0.08 | -0.07 | -0.08 | -0.09 | . |
@@ -327,7 +323,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | monsterAccuracy | . | . | 1.10 | -0.13 | 0.01 | 0.10 | -260.00 (-337.00 / -741.50) |
 | monsterDamage | . | . | 1.05 | -0.17 | . | 0.12 (0.06 / 0.98) | -597.20 (-204.30 / -2157.00) |
 | xpPerKill | . | 1.01 | . | 0 | . | -0.01 | 13.18 (3.42 / 18.97) |
-| soloXp | . | 1.00 | . | 0 | . | -0.01 | 13.18 (3.42 / 17.17) |
 | spellCost | . | . | . | . | . | 0.68 (0.31 / 0.90) | -792.30 (-380.20 / -1402.00) |
 | mitigationCap | . | . | -0.81 (-0.71 / -0.29) | 0.15 | . | -0.08 (-0.41 / -0.03) | 447.70 (643.00 / 249.60) |
 | respawn | -0.05 (0 / -0.58) | -0.05 (0 / -0.58) | -0.05 (0 / -0.59) | . | -0.05 (0 / -0.59) | -0.10 (0 / -0.77) | -263.80 (-50.21 / -5077.00) |
@@ -362,7 +357,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | monsterDefenseCut | . | . | . | 0 | . | . | -192.50 (0 / -136.00) |
 | partyGroundHp | . | . | . | . | . | . | . |
 | partyGroundBlow | . | . | . | . | . | . | . |
-| partyXp | . | . | . | . | . | . | . |
 | deathLoss | . | . | . | . | . | . | . |
 | necroticCut | . | . | . | . | . | . | . |
 | stormDrain | . | . | . | . | . | . | . |
@@ -379,7 +373,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | xpByLevel | . | 1.47 | -0.02 | 0 | . | . | . |
 | monsterAccuracy | . | . | 1.24 | -0.10 | . | 0.11 | . |
 | heroHp | . | . | 1.15 | 0.01 | . | 0.02 | . |
-| partyXp | . | 1.01 | -0.01 | . | . | . | . |
 | xpPerKill | . | 1.00 | -0.01 | . | . | . | . |
 | respawn | -0.64 (-0.20 / -0.85) | -0.64 (-0.20 / -0.86) | -0.74 (-0.21 / -0.85) | . | -0.66 (-0.21 / -0.86) | -0.66 (-0.22 / -0.93) | -3321.00 (-1042.00 / -2979.00) |
 | playerAttack | 0.20 | 0.20 | -0.82 | 0.08 | 0.20 | -0.68 | 3911.00 |
@@ -415,7 +408,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | toHitBase | . | . | . | . | . | . | 412.90 (72.87 / -65.49) |
 | monsterDefense | . | . | . | . | . | . | . |
 | monsterDefenseCut | . | . | . | . | . | . | . |
-| soloXp | . | . | . | . | . | . | . |
 | levelCurve | . | . | . | 0 | . | . | . |
 | deathLoss | . | . | . | . | . | . | . |
 | necroticCut | . | . | . | . | . | . | . |
@@ -438,7 +430,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | monsterDamage | . | . | 1.29 | -0.21 | . | 0.10 | -704.40 (-671.70 / -1034.00) |
 | storeSupplyShare | 0.18 | 0.18 | -0.90 (-0.61 / -1.26) | 0.09 | 0.19 | -0.36 (-0.18 / -0.45) | 5643.00 |
 | xpPerKill | . | 1.00 | 0.02 | . | . | . | . |
-| partyXp | . | 0.99 | 0.01 | . | . | . | . |
 | monsterHp | -0.44 (-0.36 / -0.66) | 0.56 (0.64 / 0.34) | 0.91 | -0.08 | 0.21 | 0.48 (0.59 / 0.19) | . |
 | armorMitigation | . | . | -0.49 (-0.85 / -0.04) | 0.06 | . | -0.03 | 49.37 (583.40 / 30.80) |
 | spellPower | 0.28 | 0.28 | -0.71 | 0.06 | 0.30 | -0.43 (-0.13 / -0.53) | 8555.00 |
@@ -468,7 +459,6 @@ For the outcomes read as absolute changes the number is the change for one unit 
 | monsterDefense | 0 | 0 | 0.02 | . | . | . | . |
 | monsterDefenseCut | 0 | 0 | 0.02 | . | . | . | . |
 | regen | . | . | -0.01 | 0 | . | -0.01 | . |
-| soloXp | . | . | . | . | . | . | . |
 | levelCurve | . | . | . | . | . | . | . |
 | deathLoss | . | . | . | . | . | . | . |
 | necroticCut | . | . | . | . | . | . | . |
@@ -496,9 +486,9 @@ The strongest levers on each outcome, over every cell. The number is the largest
 | deathsPer1000h (deaths in 1,000 h a unit of ln) | monsterDamage +39, mitigationCap -29, heroHp +21, attackInterval -21, armorValue -17, armorMitigation -14, spellCooldown +14 |
 | lowHpP10 (absolute a unit of ln) | monsterDamage -0.29, mitigationCap +0.20, monsterAccuracy -0.19, playerAttack +0.18, monsterHp -0.15, armorMitigation +0.14, spellPower +0.09 |
 | huntedShare (absolute a unit of ln) | monsterDamage -0.29, monsterAccuracy -0.28, mitigationCap +0.28, attackInterval +0.20, heroHp -0.15, monsterHp -0.13, armorMitigation +0.12 |
-| levelXpPerH | xpByLevel +1.63, xpPerKill +1.00, soloXp +0.87, monsterHp +0.62, playerAttack +0.61, respawn -0.49, spellPower +0.30 |
-| netLevelXpPerH | xpByLevel +1.69, monsterDamage -1.42, mitigationCap +1.38, monsterAccuracy -1.20, xpPerKill +1.03, playerAttack +0.91, soloXp +0.90 |
-| hoursPerLevel | monsterHp +2.11, playerAttack -1.83, xpByLevel -1.70, armorValue -1.40, xpPerKill -1.08, levelCurve +0.90, soloXp -0.89 |
+| levelXpPerH | xpByLevel +1.63, xpPerKill +1.00, monsterHp +0.62, playerAttack +0.61, respawn -0.49, spellPower +0.30, attackInterval -0.24 |
+| netLevelXpPerH | xpByLevel +1.69, monsterDamage -1.42, mitigationCap +1.38, monsterAccuracy -1.20, xpPerKill +1.03, playerAttack +0.91, spellCooldown -0.78 |
+| hoursPerLevel | monsterHp +2.11, playerAttack -1.83, xpByLevel -1.70, armorValue -1.40, xpPerKill -1.08, levelCurve +0.90, spellPower -0.79 |
 | mainSkillXpPerH | monsterHp +0.55, respawn -0.49, spellCost +0.42, spellCooldown -0.27, playerAttack +0.20, attackInterval -0.18, regroup -0.16 |
 | incomePerH | coinPerKill +0.76, playerAttack +0.62, respawn -0.50, spellPower +0.31, attackInterval -0.24, monsterHp +0.23, heroAccuracy +0.21 |
 | storePerH | monsterDamage +2.74, spellCost +1.52, armorMitigation -1.34, mitigationCap -1.21, heroMana -0.90, monsterHp +0.88, manaRegen -0.82 |
@@ -694,7 +684,6 @@ Rule: two levers whose effect vectors (every cell, every core rate outcome, at t
 |---|---|---|---|
 | monsterDefense | monsterDefenseCut | 1 | 0.111 / 0.111 |
 | xpPerKill | xpByLevel | 0.95 | 0.484 / 0.763 |
-| xpPerKill | soloXp | 0.915 | 0.484 / 0.443 |
 <!-- /GEN -->
 
 The cosine rule finds only full twins. Three exist.

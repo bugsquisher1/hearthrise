@@ -426,7 +426,6 @@ async function loadEdge(root) {
     ROLES: await import(u('src/data/hunt-roles.js')),
     /* the role defaults' own rows (PARTY-ROSTER: a lone hero's target mode) */
     RS: await import(u('src/data/rule-subjects.js') + V),
-    PCX: await import(u('src/data/party-class-xp.js')),
     XS: await import(u('src/core/hunt/xp-share.js')),
     WS: await import(u('src/core/hunt/world-state.js')),
     GRID: await import(u('src/core/hunt/grid.js')),

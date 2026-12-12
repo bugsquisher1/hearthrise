@@ -16,13 +16,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/core-model.js#LEVEL_PACE', why: 'the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player\'s steps): read by judges and tools, never by the engine (planned knob paceContract, R12)' },
   { at: 'src/data/loot-bands.js#BAND_TARGETS', why: 'drop band TARGETS (hours a piece); the rows\' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)' },
   { at: 'src/data/loot-bands.js#hours', why: 'the band target table\'s row builder (oddsMax 0.05)' },
-  { at: 'src/data/party-class-xp.js#BASE_VS_ALONE', why: 'the MEASURED party lines the Hunts window prints, written by tests/party-class-xp-line.mjs --write; no fight or purse reads them' },
-  { at: 'src/data/party-class-xp.js#ONE_ROLE_VS_ALONE', why: 'a measured line the Hunts window prints (one-role fours on the Thicket); display' },
-  { at: 'src/data/party-class-xp.js#said', why: 'a builder of the printed lines' },
-  { at: 'src/data/party-class-xp.js#lines', why: 'a builder of the printed lines' },
   { at: 'src/data/ground-pay.js#GROUND_PAY', why: 'the MEASURED hour each ground pays a company on the given bar (12-targets 22.5; tools/balance-program/redesign/ground-pay.mjs writes it, tests/ground-advice.mjs plays it again); no fight, purse or gate reads it' },
   { at: 'src/data/ground-pay.js#GROUND_PAY_OWN', why: 'the MEASURED difference a recorded player\'s bar makes to it; display, as GROUND_PAY' },
-  { at: 'src/data/party-class-xp.js#row', why: 'the PARTY_CLASS_XP row builder: its numbers are the party sizes 3 and 4 as keys' },
   /* units of the Inner Flame, Temper, imbuement and loot arithmetic (lane/flame-temper-build): a scale, never a balance choice */
   { at: 'src/core/inner-flame.js#MINUTE_MS', why: 'a unit: the milliseconds in a minute (the flame decays a hunted hero-minute at a time)' },
   { at: 'src/core/inner-flame.js#roomMpts', why: 'units: milli-points over parts per million (coverPm is the lever, ledger flame.levers)' },

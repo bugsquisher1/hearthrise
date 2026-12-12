@@ -28,7 +28,7 @@
 //   report's pairs and chance count (tools/balance-program/variants.mjs) read planted series right.
 //
 // Exit: 0 green · 1 a check or a proof failed · 2 harness.
-// mutant-anchors: tools/balance-program/variants/armor/armor.hit-ratio.js tools/balance-program/variants/party-xp/party-xp.even-share.js tools/balance-program/variants/death-cost/death-cost.hours.js tools/balance-program/rule-slots.json
+// mutant-anchors: tools/balance-program/variants/armor/armor.hit-ratio.js tools/balance-program/variants/death-cost/death-cost.hours.js tools/balance-program/rule-slots.json
 // ci-step: economy-selftests | Rule slots - every family of every cut slot holds its contract, candidates compose, no variant in a bundle
 // ci-run: node tests/rule-slots.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rule-slots.mjs --selftest
@@ -204,11 +204,6 @@ const MUTANTS = [
   ['armor', 'static', "from '../data/core-model.js';", "from '../data/core-model.js" + '?' + "v=9.9.9';"],
   ['armor', 'inherited', 'const HIT_K = 0.5;', 'const HIT_K = 0.5;\nexport const steadyPmOf = () => 0;'],
   ['armor', 'surface', "export * from './mitigation.shipped.js';", "export { steadyPmOf, NO_MITIGATION } from './mitigation.shipped.js';"],
-  ['party-xp', 'orderFree', 'return { permille: PARTY_PAY,', "return { permille: PARTY_PAY + (roles[0] === 'tank' ? 1 : 0),"],
-  ['party-xp', 'classesShared', 'classes: shippedReading(roles).classes };', 'classes: shippedReading(roles).classes.slice(1) };'],
-  ['party-xp', 'payShape', 'return { permille: PARTY_PAY,', 'return { permille: roles.length > 50 ? 0 : PARTY_PAY,'],
-  ['party-xp', 'moreClassesNoLess', 'return { permille: PARTY_PAY,', 'return { permille: PARTY_PAY - 10 * shippedReading(roles).classes.length,'],
-  ['party-xp', 'deterministic', 'const PARTY_PAY = 1000;', 'let PARTY_PAY = 1000;', 'return { permille: PARTY_PAY,', 'return { permille: PARTY_PAY++,'],
   ['death-cost', 'neverUnderLevel1', 'return Math.max(0, Math.min(hours, x));', 'return Math.max(0, hours);'],
   ['death-cost', 'oneReader', 'if (lv > 0) out.level = lv;', 'if (lv > 0) out.level = lv + 1;'],
   ['death-cost', 'freeModeFree', 'if (!(f > 0)) return 0;', 'if (!(f > 0)) return Math.min(1, x);'],
@@ -273,15 +268,15 @@ async function selftest() {
       check('a file on the shelf that no family names is red (a variant no contract ran on)', got.some((p) => /armor\.stray\.js is on the shelf/.test(p)), got.join('; '));
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
-  const op = await offPathProblems(registryOf({ ...reg.doc, slots: reg.doc.slots.map((s) => (s.id === 'party-xp' ? { ...s, offPath: {} } : s.id === 'armor' ? { ...s, offPath: { steadyPmOf: 'planted' } } : s)) }));
-  check('a shipped caller of a rule export missing from offPath is red, and a stale offPath entry too', op.some((p) => /partyVsAlone/.test(p)) && op.some((p) => /steadyPmOf.*stale/.test(p)), op.join('; '));
+  const op = await offPathProblems(registryOf({ ...reg.doc, slots: reg.doc.slots.map((s) => (s.id === 'death-cost' ? { ...s, offPath: {} } : s.id === 'armor' ? { ...s, offPath: { steadyPmOf: 'planted' } } : s)) }));
+  check('a shipped caller of a rule export missing from offPath is red, and a stale offPath entry too', op.some((p) => /levelDeathShare/.test(p)) && op.some((p) => /steadyPmOf.*stale/.test(p)), op.join('; '));
 
   /* 3. THE REFUSALS */
   const C = (o) => ({ schema: CANDIDATE_SCHEMA, id: 'planted', base: 'tree', variants: [], ...o });
   const refused = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } };
   check('two variants on one slot in one candidate are refused', refused(() => checkCandidate(C({ variants: [{ slot: 'armor', family: 'hit-ratio' }, { slot: 'armor', family: 'copy' }] }), reg), /two variants on slot armor/));
   check('two candidates on one slot are refused when composed', refused(() => compose([readCandidate('armor-hit-ratio', reg), readCandidate('C0-copy', reg)], reg), /both lay a family on slot armor/));
-  check('three candidates on three slots compose into one patch of three overlays', candidatePatch(compose(['armor-hit-ratio', 'party-even-share', 'death-hours'].map((id) => readCandidate(id, reg)), reg), reg).overlays.length === 3);
+  check('two candidates on two slots compose into one patch of two overlays', candidatePatch(compose(['armor-hit-ratio', 'death-hours'].map((id) => readCandidate(id, reg)), reg), reg).overlays.length === 2);
   check('a git-ref slot\'s family is refused (its seam is not cut: a depth 4 ref)', refused(() => checkCandidate(C({ variants: [{ slot: 'level-curve', family: 'geometric' }] }), reg), /not cut/));
   check('an identity candidate naming a formula family is refused', refused(() => checkCandidate(C({ kind: 'identity', variants: [{ slot: 'armor', family: 'hit-ratio' }] }), reg), /identity candidate/));
   check('two overlays on one file are refused (a rows overlay on a slot\'s module)', refused(() => checkCandidate(C({ variants: [{ slot: 'armor', family: 'hit-ratio' }], rows: [{ file: 'src/core/mitigation.js', from: 'tools/balance-program/variants/armor/armor.copy.js' }] }), reg), /one file, one overlay/));
@@ -306,15 +301,20 @@ async function selftest() {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
   /* a patch combined with a base (balance-matrix.mjs combinePatches, the --diff on a proposal base) keeps both sides' overlays */
-  const both = combinePatches(candidatePatch(readCandidate('armor-hit-ratio', reg), reg), candidatePatch(readCandidate('party-even-share', reg), reg));
-  check('a candidate laid on a base keeps both overlays (balance-matrix combinePatches)', (both.overlays || []).map((o) => o.slot).join() === 'armor,party-xp', JSON.stringify(both.overlays));
+  const both = combinePatches(candidatePatch(readCandidate('armor-hit-ratio', reg), reg), candidatePatch(readCandidate('death-hours', reg), reg));
+  check('a candidate laid on a base keeps both overlays (balance-matrix combinePatches)', (both.overlays || []).map((o) => o.slot).join() === 'armor,death-cost', JSON.stringify(both.overlays));
 
   /* 4. NUMBERS ON AN OVERLAY: a knob whose line the overlay took away is refused by name; a line edit on the overlay's own text applies */
-  const even = readCandidate('party-even-share', reg);
+  /* (planted, since no registered knob sits on a cut slot's module once the party table left with soloXp, 2026-12-12): a knob on the shipped
+     mitigation.js's steadyPmOf line, which the hit-ratio overlay takes from the shipped module and does not carry */
+  const even = readCandidate('armor-hit-ratio', reg), KL = readKnobs();
+  const plantedKnob = { id: 'plantedSteady', label: 'planted', group: 'planted', what: 'planted', value: [1000], steps: [0.9, 1, 1.1],
+    sites: [{ file: 'src/core/mitigation.js', line: 'export const steadyPmOf = ', count: 1, nums: ['\\) \\* '] }] };
+  const knobs = { ...KL, knobs: [...KL.knobs, plantedKnob], byId: new Map([...KL.byId, [plantedKnob.id, plantedKnob]]) };
   check('a knob whose line an overlay replaced is not on that game (KnobGone), and the same knob plays on C0',
-    refused(() => patchEdits(ROOT, candidatePatch({ ...even, knobs: { soloXp: 1.1 } }, reg), readKnobs()), /not on this game/)
-    && patchEdits(ROOT, candidatePatch({ ...readCandidate('C0', reg), knobs: { soloXp: 1.1 } }, reg), readKnobs()).edits.length === 1);
-  try { patchEdits(ROOT, candidatePatch({ ...even, knobs: { soloXp: 1.1 } }, reg), readKnobs()); } catch (e) { check('  ... and it is the KnobGone class', e instanceof KnobGone, e.constructor.name); }
+    refused(() => patchEdits(ROOT, candidatePatch({ ...even, knobs: { plantedSteady: 1.1 } }, reg), knobs), /not on this game/)
+    && patchEdits(ROOT, candidatePatch({ ...readCandidate('C0', reg), knobs: { plantedSteady: 1.1 } }, reg), knobs).edits.length === 1);
+  try { patchEdits(ROOT, candidatePatch({ ...even, knobs: { plantedSteady: 1.1 } }, reg), knobs); } catch (e) { check('  ... and it is the KnobGone class', e instanceof KnobGone, e.constructor.name); }
   const hk = { file: 'src/core/mitigation.js', from: 'const HIT_K = 0.5;', to: 'const HIT_K = 0.25;' };
   const edited = await treeOf({ ...readCandidate('armor-hit-ratio', reg), edits: [hk] }, reg);
   try { check('a line edit on the overlay\'s own text applies on the copy', readFileSync(join(edited.root, 'src/core/mitigation.js'), 'utf8').includes('const HIT_K = 0.25;') && existsSync(join(edited.root, 'src/core/mitigation.shipped.js'))); } finally { edited.done(); }

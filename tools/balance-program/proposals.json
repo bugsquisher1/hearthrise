@@ -310,23 +310,6 @@
    "note": "RULED that a clan room pays a standing Level XP bonus; its size is not designed, so no cell sets one and the seam moves nothing. A cell carries it as a buff row { type: \"level_xp\", magnitude } (cell.mjs), so the bonus drops in as data"
   },
   {
-   "id": "S-10",
-   "doc": [
-    "review/01-sitting.md S-10"
-   ],
-   "title": "Party XP by party size alone (the first build)",
-   "modelled": true,
-   "recommended": true,
-   "label": "HYPOTHESIS",
-   "layer": "content row (the size table)",
-   "patch": "patches/party-xp-by-size.json",
-   "shipsWith": [],
-   "after": [],
-   "before": [],
-   "ruling": "RULED 2026-11-21, option C",
-   "note": "RULED: size alone for the first build; the classes rule may return as one row once Deadly is sized on the fixed tool. The size values are the mixed party's cells (HYPOTHESIS until the size table is written). The lineups block keeps printing which fours win, as a report"
-  },
-  {
    "id": "GR-6-seat",
    "doc": [
     "12-balance-pass.md 3.5, 7 item 1"
@@ -383,38 +366,6 @@
    "after": [],
    "before": [],
    "note": "One ground's signature at double dose: a sample of G-31, not the program"
-  },
-  {
-   "id": "social-1",
-   "doc": [
-    "57"
-   ],
-   "title": "The party size ladder, pair and three lowered",
-   "modelled": true,
-   "recommended": false,
-   "label": "MEASURED",
-   "layer": "coefficient",
-   "patch": "patches/social-1.json",
-   "shipsWith": [],
-   "after": [],
-   "before": [],
-   "note": "Moot since 2026-11-21: party-size balancing is dropped (frame row RULE-2026-11-21-party), so the ladder it tunes has no target. Kept as a toggle only"
-  },
-  {
-   "id": "social-2",
-   "doc": [
-    "57"
-   ],
-   "title": "The party size ladder, three and four raised",
-   "modelled": true,
-   "recommended": false,
-   "label": "MEASURED",
-   "layer": "coefficient",
-   "patch": "patches/social-2.json",
-   "shipsWith": [],
-   "after": [],
-   "before": [],
-   "note": "Moot since 2026-11-21: party-size balancing is dropped (frame row RULE-2026-11-21-party), so the ladder it tunes has no target. Kept as a toggle only"
   },
   {
    "id": "combat-2",

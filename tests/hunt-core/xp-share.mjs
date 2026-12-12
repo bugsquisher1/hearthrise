@@ -47,22 +47,21 @@ function away(M, fx, xpMultOf, awayFlag) {
   runSpan(M, f, []);
 }
 
-/* THE ONE TABLE (Tyler 2026-11-16: "just balance the hunting grounds xp vs having a unique formula everywhere"; lane/d-flat-party-xp; party-class-xp.js
-   PARTY_CLASS_XP): heroes alive -> permille by distinct classes (1, 2, ...), the same on every ground and tier. It replaces the designer's per-ground rows
-   (2026-11-01 to 2026-11-13). Typed here on purpose: a retune is the data row AND this pin, moved together. */
-const PARTY_TABLE = { 2: [880, 1500], 3: [990, 1600, 1700], 4: [970, 1580, 1670, 1700] };
-/* A HERO HUNTING ALONE (Tyler 2026-11-08: "a solo person gets a small exp boost"), typed here like the table: a retune moves both. */
-const SOLO = 1150; /* party-class-xp.js SOLO_XP_PM, pinned: +15% (Tyler 2026-11-11), was 1050 */
-/* A kill big enough that every cell lands whole (no floor hides a cell), divisible by 2, 3, 4 and 5. */
+/* ONE KIND OF HUNT (Tyler 2026-12-12; the class table, party-class-xp.js, and its solo boost retired): a kill pays two or more living heroes the
+   even share x the one party pay (src/data/danger.js PAY.partyPay, core/hunt/danger.js partyPayOf), whatever classes they hold, on every ground and
+   path; a hero alone earns the even share, the whole kill. Typed here on purpose: a retune is the data row AND this pin, moved together. */
+const PARTY_PAY = 1150;
+const SOLO = 1000;
+/* A kill big enough that every share lands whole (no floor hides one), divisible by 2, 3, 4 and 5. */
 const BIG = 600000;
 const CLASS_ROLES = ['tank', 'ranger', 'mage', 'healer'];
-/* `n` heroes holding exactly `k` classes: one of each, the rest Melee (a tank and a sword alone in turn, one class). */
+/* `n` heroes holding exactly `k` classes: one of each, the rest Melee. */
 const rolesFor = (n, k) => Array.from({ length: n }, (_, i) => (i < k ? CLASS_ROLES[i] : i % 2 ? 'melee_dps' : 'tank'));
-/* A party's pay on a kill of `xp` for `n` heroes of ONE class (these fixtures' heroes carry no role, so one class is read): every ground pays the
-   table since 2026-11-16, so no party splits a kill bare. `mult` is the hero's own multiplier (XP-07). */
-const oneClass = (xp, n, mult = 1) => Math.floor((xp / n) * PARTY_TABLE[n][0] * mult / 1000 + 1e-9);
+/* What `n` living heroes are each paid on a kill of `xp`: the even share x the party pay (alone, x1). `mult` is the hero's own multiplier (XP-07). */
+const payPm = (n) => (n > 1 ? PARTY_PAY : SOLO);
+const oneClass = (xp, n, mult = 1) => Math.floor((xp / n) * payPm(n) * mult / 1000 + 1e-9);
+const each = (n) => Math.floor((BIG / n) * payPm(n) / 1000 + 1e-9);
 const rootUrl = (M) => 'file:///' + M.root.replace(/\\/g, '/') + '/';
-const pc = (M) => import(new URL('src/data/party-class-xp.js', rootUrl(M)).href + M.V);
 /* One kill of `xp` on ground `id` by living heroes of `roles` (unit ids 1, 2, ...): { [unit id]: XP }. */
 function killOn(M, id, roles, xp) {
   const w = worldOf(M, [...roles.map((role, i) => unit(M, i + 1, 'hero', { role })), unit(M, 99, 'mon')]);
@@ -102,93 +101,49 @@ const cases = {
     }
     return null;
   },
-  /* THE PARTY FACTOR (Tyler 2026-10-31; designer's table): every cell, on every row, heroes alive by distinct classes.
-     The table is typed here on purpose: a retune is a data row AND this pin, moved together. */
-  'party-class-every-cell': async (M) => {
+  /* THE PARTY PAY: every ground (and one the data never named), every size from 1 to 5, every mix of classes: the one pay, and the pin is the data's. */
+  'party-pay-every-size': async (M) => {
     const { HUNT_GROUNDS } = await import(new URL('src/data/hunt-grounds.js', rootUrl(M)).href + M.V);
-    /* ONE TABLE (Tyler 2026-11-16): every ground pays every cell alike, and a ground the data never named too */
-    for (const ground of [...Object.keys(HUNT_GROUNDS), 'a_ground_with_no_row']) {
-      for (const [n, cells] of Object.entries(PARTY_TABLE)) {
-        for (let k = 1; k <= cells.length; k++) {
-          const roles = rolesFor(Number(n), k);
-          const paid = killOn(M, ground, roles, BIG);
-          const want = Math.floor(BIG / Number(n) * cells[k - 1] / 1000 + 1e-9);
-          if (Object.values(paid).length !== Number(n) || Object.values(paid).some((v) => v !== want)) {
-            return ground + ', ' + n + ' heroes of ' + k + ' classes (' + roles + ') paid ' + JSON.stringify(paid) + ', want ' + want + ' each (one table for every ground)';
-          }
-        }
+    const { PAY } = await import(new URL('src/data/danger.js', rootUrl(M)).href + M.V);
+    if (Math.round(PAY.partyPay * 1000) !== PARTY_PAY) return 'the party pay reads ' + PAY.partyPay + ', the pin ' + PARTY_PAY / 1000;
+    for (const ground of [...Object.keys(HUNT_GROUNDS), 'a_ground_with_no_row']) for (let n = 1; n <= 5; n++) for (let k = 1; k <= Math.min(n, 4); k++) {
+      const roles = rolesFor(n, k), paid = killOn(M, ground, roles, BIG);
+      if (Object.values(paid).length !== n || Object.values(paid).some((v) => v !== each(n))) {
+        return ground + ', ' + n + ' heroes of ' + k + ' classes (' + roles + ') paid ' + JSON.stringify(paid) + ', want ' + each(n) + ' each (one pay, no class mix)';
       }
     }
-    const { PARTY_CLASS_XP, validate } = await pc(M);
-    if (JSON.stringify(PARTY_CLASS_XP) !== JSON.stringify(PARTY_TABLE)) return 'the table reads ' + JSON.stringify(PARTY_CLASS_XP) + ', the pin ' + JSON.stringify(PARTY_TABLE);
-    const bad = validate(Object.values(HUNT_GROUNDS).map((g) => g.id));
-    return bad.length ? bad.join('; ') : null;
+    return null;
   },
-  /* A shield Melee and a Melee are ONE class, whichever shares the party; a Melee beside a Ranger is two. */
-  'party-class-melee-is-one': (M) => {
-    const one = killOn(M, 'meadowbrook_thicket', ['tank', 'melee_dps'], BIG);
-    const cell = PARTY_TABLE[2][0];   // the one-class duo cell (one table for every ground, 2026-11-16)
-    if (Object.values(one).some((v) => v !== Math.round((BIG / 2) * cell / 1000))) return 'tank + melee_dps paid ' + JSON.stringify(one) + ', the one-class cell is ' + cell;
-    const four = killOn(M, 'mosslight_glade', ['tank', 'tank', 'melee_dps', 'melee_dps'], BIG);
-    if (Object.values(four).some((v) => v !== (BIG / 4) * PARTY_TABLE[4][0] / 1000)) return 'four Melee paid ' + JSON.stringify(four);
-    const sewer = killOn(M, 'millrace_sewer', ['tank', 'melee_dps'], BIG);
-    if (Object.values(sewer).some((v) => v !== Math.round((BIG / 2) * PARTY_TABLE[2][0] / 1000))) return 'tank + melee_dps in the Sewer paid ' + JSON.stringify(sewer);
-    const two = killOn(M, 'meadowbrook_thicket', ['tank', 'ranger'], BIG);
-    return Object.values(two).every((v) => v === Math.round((BIG / 2) * PARTY_TABLE[2][1] / 1000)) ? null : 'CONTROL: a Melee and a Ranger paid ' + JSON.stringify(two);
-  },
-  /* READ AT EACH KILL, NO LATCH: a death changes the mix on the NEXT kill, a leave too, and the last hero standing hunts alone (the solo boost). */
-  'party-class-death-changes-next-kill': (M) => {
+  /* READ AT EACH KILL, NO LATCH: a death changes the share on the NEXT kill, a leave too, and the last hero standing is paid the whole kill. */
+  'party-pay-death-changes-next-kill': (M) => {
     const heroes = ['tank', 'ranger', 'mage', 'healer'].map((role, i) => unit(M, i + 1, 'hero', { role }));
     const w = worldOf(M, [...heroes, unit(M, 9, 'mon')]);
     const at = { world: w, ground: { id: 'mill_cellar' }, grid: null, occ: null };
-    const kill = () => M.xpshare.shareKillXp(at, { t: 9, u: 1, xp: BIG }, ctx35(M, 7));
-    const each = (o) => [...new Set(Object.values(o))];
-    let got = each(kill());
-    if (got.join() !== String(Math.round((BIG / 4) * PARTY_TABLE[4][3] / 1000))) return 'four classes alive paid ' + got;
-    heroes[1].alive = false;   // the Ranger dies: three heroes of three classes
-    got = each(kill());
-    if (got.join() !== String(Math.round((BIG / 3) * PARTY_TABLE[3][2] / 1000))) return 'after the Ranger died three classes paid ' + got;
-    heroes[0].alive = false;   // the Melee dies: two heroes of two classes
-    got = each(kill());
-    if (got.join() !== String(Math.round((BIG / 2) * PARTY_TABLE[2][1] / 1000))) return 'after the Melee died two classes paid ' + got;
-    w.units = w.units.filter((u) => u !== heroes[2]);   // the Mage leaves: a hero alone
-    got = each(kill());
-    if (got.join() !== String((BIG * SOLO) / 1000)) return 'the last hero standing paid ' + got + ', a hero alone earns ' + (BIG * SOLO) / 1000;
-    /* A death that loses no class still moves the cell: tank + tank + ranger (3 of 2) down to tank + ranger (2 of 2). */
-    const t = [unit(M, 1, 'hero', { role: 'tank' }), unit(M, 2, 'hero', { role: 'tank' }), unit(M, 3, 'hero', { role: 'ranger' })];
-    const w2 = worldOf(M, [...t, unit(M, 9, 'mon')]);
-    const at2 = { world: w2, ground: { id: 'wickstead' }, grid: null, occ: null };
-    got = each(M.xpshare.shareKillXp(at2, { t: 9, u: 1, xp: BIG }, ctx35(M, 7)));
-    if (got.join() !== String(Math.round((BIG / 3) * PARTY_TABLE[3][1] / 1000))) return 'three heroes of two classes paid ' + got;
-    t[1].alive = false;
-    got = each(M.xpshare.shareKillXp(at2, { t: 9, u: 1, xp: BIG }, ctx35(M, 7)));
-    return got.join() === String(Math.round((BIG / 2) * PARTY_TABLE[2][1] / 1000)) ? null : 'two heroes of two classes paid ' + got;
+    const kill = () => [...new Set(Object.values(M.xpshare.shareKillXp(at, { t: 9, u: 1, xp: BIG }, ctx35(M, 7))))];
+    let got = kill();
+    if (got.join() !== String(each(4))) return 'four alive paid ' + got;
+    heroes[1].alive = false;
+    got = kill();
+    if (got.join() !== String(each(3))) return 'after one died three paid ' + got;
+    heroes[0].alive = false;
+    got = kill();
+    if (got.join() !== String(each(2))) return 'after two died two paid ' + got;
+    w.units = w.units.filter((u) => u !== heroes[2]);
+    got = kill();
+    return got.join() === String(BIG) ? null : 'the last hero standing paid ' + got + ', a hero alone earns the whole kill ' + BIG;
   },
-  /* ONE TABLE (Tyler 2026-11-16): a ground the data never named pays a party the table's cell, mixed or not; a hero alone earns the solo boost everywhere. */
-  'party-class-no-row-is-even': (M) => {
-    const mixed = killOn(M, 'a_ground_with_no_row', ['tank', 'ranger', 'mage', 'healer'], BIG);
-    if (Object.values(mixed).some((v) => v !== Math.floor((BIG / 4) * PARTY_TABLE[4][3] / 1000 + 1e-9))) return 'a ground with no row paid ' + JSON.stringify(mixed) + ', the table ' + PARTY_TABLE[4][3];
-    for (const g of ['mill_cellar', 'meadowbrook_thicket', 'mosslight_glade', 'a_ground_with_no_row']) for (const role of ['tank', 'ranger', 'mage', 'healer']) {
-      const solo = killOn(M, g, [role], BIG);
-      if (solo[1] !== (BIG * SOLO) / 1000) return g + ': a ' + role + ' alone paid ' + solo[1] + ', the solo boost says ' + (BIG * SOLO) / 1000;
-    }
-    /* A party past the table's largest size keeps its cut and its top cell (the party cap is a config value). */
-    const five = killOn(M, 'millrace_sewer', ['tank', 'tank', 'tank', 'tank', 'tank'], BIG);
-    return Object.values(five).every((v) => v === Math.round((BIG / 5) * PARTY_TABLE[4][0] / 1000)) ? null : 'five Melee in the Sewer paid ' + JSON.stringify(five);
-  },
-  /* `raw` is the even share (spec §3.6 #3): the gap to `amount` is the party factor, and the hook still multiplies on top. */
-  'party-class-raw-is-the-even-share': (M) => {
+  /* `raw` is the even share (spec §3.6 #3): the gap to `amount` is the party pay, and the hook still multiplies on top. Alone, raw is the amount. */
+  'party-pay-raw-is-the-even-share': (M) => {
     const w = worldOf(M, [unit(M, 1, 'hero', { role: 'tank' }), unit(M, 2, 'hero', { role: 'mage' }), unit(M, 9, 'mon')]);
     const sc = ctx35(M, 8, { xpMultOf: (h) => (h.id === 1 ? 2 : 1) });
     const paid = M.xpshare.shareKillXp({ world: w, ground: { id: 'mill_cellar' }, grid: null, occ: null }, { t: 9, u: 1, xp: BIG }, sc);
-    if (paid[1] !== Math.round(BIG * PARTY_TABLE[2][1] / 1000) || paid[2] !== Math.round((BIG / 2) * PARTY_TABLE[2][1] / 1000)) return 'the factor and the hook paid ' + JSON.stringify(paid);
+    if (paid[1] !== 2 * each(2) || paid[2] !== each(2)) return 'the pay and the hook paid ' + JSON.stringify(paid);
     const xp = ofType(sc, 'xp');
     if (!(xp.length === 2 && xp.every((e) => e.raw === BIG / 2))) return 'raw must stay the even share: ' + JSON.stringify(xp);
-    /* alone, raw is the whole kill and the gap to the amount is the solo boost (the analyzer's raw XP line reads it) */
     const lone = worldOf(M, [unit(M, 1, 'hero', { role: 'mage' }), unit(M, 9, 'mon')]), sl = ctx35(M, 8);
     M.xpshare.shareKillXp({ world: lone, ground: { id: 'mill_cellar' }, grid: null, occ: null }, { t: 9, u: 1, xp: BIG }, sl);
     const one = ofType(sl, 'xp');
-    return one.length === 1 && one[0].raw === BIG && one[0].amount === (BIG * SOLO) / 1000 ? null : 'a hero alone: raw must be the kill and the amount the solo boost: ' + JSON.stringify(one);
+    return one.length === 1 && one[0].raw === BIG && one[0].amount === BIG ? null : 'a hero alone: raw and amount must both be the kill: ' + JSON.stringify(one);
   },
   /* LEVEL XP ONLY (designer 10-31): the party factor is a factor on a kill's `amount`, and only Level XP reads `amount`. Since one table for every ground
      (Tyler 2026-11-16) no ground pays a party another cell, so the contrast is the other factor on `amount`, the per-hero multiplier (XP-07): a mixed pair
@@ -372,14 +327,14 @@ const cases = {
     const f = M.xpshare.magicXpFor;
     return f(10) === 15 && f(10, 2) === 30 && f(0) === 0 && f(3) === 4 ? null : 'magic XP ' + [f(10), f(10, 2), f(0), f(3)];
   },
-  /* ATTENDED: the 2 s cadence's kill XP is the one rule's (the multiplier reaches it, solo = a party of one, and alone earns the solo boost:
-     at x2 a kill pays floor(2 x 1.15 x its XP), at x1 floor(1.15 x its XP), so the rise is the kills' worth x1.15 to within a point a kill). */
+  /* ATTENDED: the 2 s cadence's kill XP is the one rule's (the multiplier reaches it, solo = a party of one, paid the whole kill: at x2 a kill
+     pays twice its XP, at x1 its XP, so the rise is exactly the kills' worth). */
   'attended-kill-xp-through-the-rule': (M) => {
     const r = creditedKillXp(M, (fx, mult) => attended(M, fx, mult));
     if (r.kills < 3) return 'the attended fixture killed ' + r.kills;
     return r.killXp === r.boosted ? null : 'attended kill XP at x2 rose by ' + r.killXp + ', the kills were worth ' + r.monsterXp + ' alone x' + SOLO / 1000 + ' (' + r.boosted + ' floored)';
   },
-  /* AWAY (browser closed): the same rule on the span, the same solo boost, and away equals attended (AWAY-1). */
+  /* AWAY (browser closed): the same rule on the span, the same whole kill alone, and away equals attended (AWAY-1). */
   'away-kill-xp-through-the-rule': (M) => {
     const r = creditedKillXp(M, (fx, mult) => away(M, fx, mult));
     if (r.kills < 2) return 'the away fixture killed ' + r.kills;
@@ -401,37 +356,26 @@ const mutants = [
     edits: [['src/core/hunt/xp-share.js', "units.filter((u) => isHero(u) && u.alive === true && (!dead || isEnemy(dead, u)))", "units.filter((u) => isHero(u) && (!dead || isEnemy(dead, u)))"]] },
   { name: 'the multiplier is ignored', case: 'each-hero-own-multiplier',
     edits: [['src/core/hunt/xp-share.js', 'const paid = (raw * party * multOf(sc, h)) / 1000;', 'const paid = (raw * party * (multOf(sc, h) ? 1 : 1)) / 1000;']] },
-  /* THE PARTY FACTOR (Tyler 2026-10-31, src/data/party-class-xp.js) */
-  { name: 'the party factor is not paid', case: 'party-class-every-cell',
+  /* THE PARTY PAY (one kind of hunt, 2026-12-12; the class table's mutants retired with it: classes, the solo boost, a per-ground cell, by Tyler's card) */
+  { name: 'the party pay is not paid', case: 'party-pay-every-size',
     edits: [['src/core/hunt/xp-share.js', '(raw * party * multOf(sc, h))', '(raw * 1000 * multOf(sc, h))']] },
-  { name: 'a shield Melee and a Melee count as two classes', case: 'party-class-melee-is-one',
-    edits: [['src/data/party-class-xp.js', "melee: Object.freeze({ label: 'Melee', roles: Object.freeze(['tank', 'melee_dps']) }),",
-      "melee: Object.freeze({ label: 'Melee', roles: Object.freeze(['melee_dps']) }), tanks: Object.freeze({ label: 'Tank', roles: Object.freeze(['tank']) }),"]] },
-  { name: 'the table is read once, at the first kill, and latched', case: 'party-class-death-changes-next-kill',
-    edits: [['src/core/hunt/xp-share.js', 'const party = partyClassXp(heroes.map((h) => h.role)).permille;',
-      'const party = (globalThis.__partyLatch = globalThis.__partyLatch || partyClassXp(heroes.map((h) => h.role)).permille);']] },
-  /* ONE TABLE (Tyler 2026-11-16): the per-ground mutants retire with the per-ground rows ('the ground is ignored' is now the rule); a ground's own
-     cell, typed in the engine or the table, is the slip that matters. */
-  { name: 'one ground pays its own cell (the Glade x0.55, the stopgap\'s shape)', case: 'party-class-every-cell',
-    edits: [['src/core/hunt/xp-share.js', 'const party = partyClassXp(heroes.map((h) => h.role)).permille;', "const party = Math.round(partyClassXp(heroes.map((h) => h.role)).permille * (ground && ground.id === 'mosslight_glade' ? 0.55 : 1));"]] },
-  { name: 'one cell drifts (a same-class duo back to the even share)', case: 'party-class-every-cell',
-    edits: [['src/data/party-class-xp.js', 'export const PARTY_CLASS_XP = row([880,', 'export const PARTY_CLASS_XP = row([1000,']] },
-  { name: 'a ground the data never named pays the even share', case: 'party-class-no-row-is-even',
-    edits: [['src/core/hunt/xp-share.js', 'const party = partyClassXp(heroes.map((h) => h.role)).permille;', "const party = ground && ground.id === 'a_ground_with_no_row' && heroes.length > 1 ? 1000 : partyClassXp(heroes.map((h) => h.role)).permille;"]] },
-  { name: 'a hero alone reads a party cell', case: 'party-class-no-row-is-even',
-    edits: [['src/data/party-class-xp.js', "if (n === 1) return { permille: SOLO_XP_PM, classes };", "if (n === 1) return { permille: PARTY_CLASS_XP[2][1], classes };"]] },
-  /* THE SOLO BOOST (Tyler 2026-11-08), on both paths: gone, a hero alone earns the even share again */
-  { name: 'a hero alone earns no boost', case: 'party-class-no-row-is-even',
-    edits: [['src/data/party-class-xp.js', "if (n === 1) return { permille: SOLO_XP_PM, classes };", '']] },
-  { name: 'a hero alone earns no boost with the browser closed', case: 'away-kill-xp-through-the-rule',
-    edits: [['src/data/party-class-xp.js', "if (n === 1) return { permille: SOLO_XP_PM, classes };", '']] },
-  { name: 'a hero alone earns no boost while viewed', case: 'attended-kill-xp-through-the-rule',
-    edits: [['src/data/party-class-xp.js', "if (n === 1) return { permille: SOLO_XP_PM, classes };", '']] },
-  { name: 'the boost reaches raw XP: the analyzer no longer shows it', case: 'party-class-raw-is-the-even-share',
-    edits: [['src/core/hunt/xp-share.js', 'raw: Math.floor(raw + 1e-9)', 'raw: Math.floor((raw * (heroes.length === 1 ? party : 1000)) / 1000 + 1e-9)']] },
-  { name: 'the last hero standing keeps the party\'s cell', case: 'party-class-death-changes-next-kill',
-    edits: [['src/data/party-class-xp.js', "if (n === 1) return { permille: SOLO_XP_PM, classes };", "if (n === 1) return { permille: 1000, classes };"]] },
-  { name: 'raw XP carries the party factor', case: 'party-class-raw-is-the-even-share',
+  { name: 'the pay is read once, at the first kill, and latched', case: 'party-pay-death-changes-next-kill',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = (globalThis.__partyLatch = globalThis.__partyLatch || Math.round(1000 * partyPayOf(heroes.length)));']] },
+  { name: 'one ground pays its own cut (the Glade x0.55)', case: 'party-pay-every-size',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', "const party = Math.round(1000 * partyPayOf(heroes.length) * (ground && ground.id === 'mosslight_glade' ? 0.55 : 1));"]] },
+  { name: 'a mix of classes moves the pay again', case: 'party-pay-every-size',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = Math.round(1000 * partyPayOf(heroes.length)) + 10 * new Set(heroes.map((h) => h.role)).size;']] },
+  { name: 'the party pay drifts in the data', case: 'party-pay-every-size',
+    edits: [['src/data/danger.js', 'levelSteps: 2, partyPay: 1.15 });', 'levelSteps: 2, partyPay: 1.2 });']] },
+  { name: 'a ground the data never named pays the even share', case: 'party-pay-every-size',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', "const party = ground && ground.id === 'a_ground_with_no_row' ? 1000 : Math.round(1000 * partyPayOf(heroes.length));"]] },
+  { name: 'the last hero standing keeps the party pay', case: 'party-pay-death-changes-next-kill',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = Math.round(1000 * partyPayOf(Math.max(2, heroes.length)));']] },
+  { name: 'a hero alone is paid a solo boost with the browser closed', case: 'away-kill-xp-through-the-rule',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = heroes.length === 1 ? 1150 : Math.round(1000 * partyPayOf(heroes.length));']] },
+  { name: 'a hero alone is paid a solo boost while viewed', case: 'attended-kill-xp-through-the-rule',
+    edits: [['src/core/hunt/xp-share.js', 'const party = Math.round(1000 * partyPayOf(heroes.length));', 'const party = heroes.length === 1 ? 1150 : Math.round(1000 * partyPayOf(heroes.length));']] },
+  { name: 'raw XP carries the party pay', case: 'party-pay-raw-is-the-even-share',
     edits: [['src/core/hunt/xp-share.js', 'raw: Math.floor(raw + 1e-9)', 'raw: Math.floor((raw * party) / 1000 + 1e-9)']] },
   { name: 'skill XP follows the party factor', case: 'party-class-level-xp-only',
     edits: [['src/core/hunt-rewards.js', "if (m && ev.amount > 0) call(m.fx, 'addLevelXp', ev.amount, ev.raw, ev.ev);", "if (m && ev.amount > 0) { call(m.fx, 'addLevelXp', ev.amount, ev.raw, ev.ev); call(m.fx, 'addXp', 'melee', ev.amount); }"]] },

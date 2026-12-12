@@ -366,24 +366,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
 
   /* ── 18. PARTY BONUSES AND INTERACTIONS ────────────────────────────────────────────────────────────────────────────────────── */
-  L('party.solo-xp', 'party', 'exception-intentional', 'A hero alone earns more', {
-    at: [at('src/data/party-class-xp.js', 'export const SOLO_XP_PM = 1150')],
-    def: 'a hero alone earns +15% Level XP',
-    range: 'whole 1001..1200 (validate). RULED 2026-11-11',
-    touches: 'the lone hero\'s pace', out: PACE, f: ['P21'],
-    tests: [['tests/hunt-core/xp-share.mjs', 'the split']], testReads: ['SOLO_XP_PM'],
-    perturb: K('soloXp', 'RULED: measure with it'),
-    ev: 'CONFIRMED (read)' }),
-  L('party.class-xp', 'party', 'archetype', 'Party XP by size and classes', {
-    at: [at('src/data/party-class-xp.js', 'export const PARTY_CLASS_XP = row(')],
-    def: 'permille of a kill shared by the living heroes, by party size and classes held: a pair 880 / 1500, a three 990 / 1600 / 1700, a four 970 / 1580 / 1670 / 1700',
-    range: 'permille; each cell hand-fitted',
-    touches: 'party pace by lineup', out: PACE, f: ['P21', 'P20'],
-    tests: [['tests/party-class-xp-line.mjs', 'the measured lines'], ['tests/hunt-core/xp-share.mjs', 'the split']], testReads: ['PARTY_CLASS_XP'],
-    perturb: K('partyXp'),
-    flags: [flag('contradictory', 'Tyler S-10 c (2026-11-21): party XP by SIZE ALONE for the first build; the class table is live (patches/party-xp-by-size.json plays the ruling)', 'rulings-of-record S-10'),
-      flag('redundant', 'Nine cells hand-fitted, three re-cut for one measured case each', '44 P-X08, CONFIRMED')],
-    ev: 'CONFIRMED (read)' }),
+  /* (party.solo-xp and party.class-xp RETIRED 2026-12-12 with src/data/party-class-xp.js: one kind of hunt; the party's pay is danger.party-pay) */
   L('party.under-floor', 'party', 'exception-intentional', 'Under-floor Level share', {
     at: [at('src/data/hunt-tuning.js', 'partyShareRangePm: 667')],
     def: 'a seat under the ground\'s floor AND under 66.7% of the party\'s top Level keeps (Level / (top x 0.667))^2 of its share',

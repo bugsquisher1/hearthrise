@@ -229,17 +229,6 @@ export default definePack({
      sends a lone hero to (ONE DIFFICULTY, Tyler 2026-11-08: "Either they are strong enough to do the harder content or they aren't"). */
   xpFit: { k: 0.81, why: 'Monsters here give less XP than the base formula, so a hero in the middle of the range levels at the usual speed' },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
-  /* WHAT THE PARTY WINDOW SAYS (party-class-xp.js PARTY_VS_ALONE's shape): Level XP a head against the same heroes alone, whole fives,
-     measured at the floor on the default pull (tests/party-class-xp-line.mjs --table --mixed, 3 seeds, 2026-11-10, with Hask's lines and
-     the cells above). One class is the mean of its five one-class parties: pairs 0.88-0.94 (0.91), threes 0.80-0.89 (0.84), fours
-     0.71-0.85 (0.77); no one-class party beats its heroes alone (the worst cell 0.943 as built and 0.936 at 8 each). Two of two is the
-     mean of three mixes (1.32-1.37), three of three of two (1.36 and 1.27), four of four the one played (1.28). The cells between are the
-     size's mix times the cell ratio. A tank and a Healer are the slowest heroes alone, so a mixed party reads more against them than
-     against the median lone way (the cells above). */
-  /* RE-MEASURED 2026-11-12 (lane/d-packs-retune; tests/party-class-xp-line.mjs --table --mixed, 3 seeds, the floor, the room as built, every pack
-     under this one open on the ladder). One class is the mean of its five one-class parties (pairs 0.80-0.86, threes 0.73-0.81, fours 0.65-0.77), two of two the mean of three mixes, three of three of two,
-     four of four the one played (pairs 1.02-1.06, threes 1.01-1.08, the four 1.07); the cells between are the size's mix times the cell ratio. Whole fives. */
-  partyVsAlone: { normal: { 2: [-30, 20], 3: [-30, 25, 30], 4: [-35, 15, 25, 25] }, dangerous: { 2: [-30, 25], 3: [-25, 25, 35], 4: [-25, 20, 25, 25] }, deadly: { 2: [-30, 20], 3: [-25, 25, 35], 4: [-30, 15, 25, 25] } },
   /* THE PACK'S TEST FACTS. Hask holds his barrow (no spawn weight). dropRef: the four the ground is built for, at the floor in the
      harness's own-tier set (tests/hunt-core/drop-tables.mjs, as the Warrens'). valueToday is COMPUTED, not a pre-conversion pin: that
      four's measured coin a head (7,178 g/h) and commons (499) plus the gear-faucet's half of the coin (3,589), the most the hour's

@@ -67,7 +67,7 @@ import { isMain } from '../tests/_is-main.mjs';
 export const NEVER_SCHEDULED = Object.freeze(['tests/run-ci-local.mjs']);
 /* NOT A CI TEST (2026-11-23, lane/ci-reds-orphans): a file tests/guards-unregistered.json names under `guards` is one no workflow
    runs (guard-hygiene RULE 3 keeps that true), by hand only: the *-world.mjs walks (minutes each, a browser and the replayed chain)
-   and the retired T-03 party-class-xp-line. Lanes read their reds as the set's; they are named, never run, here. A
+   and the retired T-03 party-class-xp-line (deleted 2026-12-12). Lanes read their reds as the set's; they are named, never run, here. A
    `being-registered` entry is on its way into CI and still runs. */
 export function byHandTools(root = process.cwd()) {
   try {
@@ -368,7 +368,7 @@ async function selftest() {
   const isModule = (f) => /\.(m?js|ts)$/.test(f);
   for (const [c, m] of checks(real)) ok(c, m);
   const by = byHandTools();
-  ok(by.has('tests/party-class-xp-line.mjs') && by.has('tests/char-wipe-world.mjs') && !by.has('tests/ci-shape.mjs'), 'the by-hand list is tests/guards-unregistered.json\'s (the retired T-03 and the world walks), no CI guard');
+  ok(by.has('tests/char-wipe-world.mjs') && !by.has('tests/ci-shape.mjs'), 'the by-hand list is tests/guards-unregistered.json\'s (the world walks), no CI guard');
   /* the basename rules this replaced: a stem anywhere at the end of a name, any directory */
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const stemOf = (p) => basename(p).replace(/\.(generated\.)?(js|mjs|ts|sql|css|html|json|sh)$/, '');

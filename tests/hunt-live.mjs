@@ -218,7 +218,7 @@ async function load(base) {
     XP: await u('src/core/xp.js'),
     MB: await u('src/core/member.js'),
     HR: await u('src/data/hunt-roles.js'),
-    PCX: await u('src/data/party-class-xp.js'),
+    DZ: await u('src/core/hunt/danger.js'),
     TUNE: (await u('src/data/hunt-tuning.js')).HUNT_TUNING,
     CB: (await u('src/core/combat.js')).COMBAT_BALANCE,
     WS: await u('src/core/hunt/world-state.js'),
@@ -1982,8 +1982,9 @@ function rules(M) {
       ok('LV-YARD', verdicts.length > 40 && off.length === 0, `${skill}: viewed: ${off.length} of ${verdicts.length} commits did not match the prediction`);
     }
   }
-  { /* LV-CLASS PARTY LEVEL XP (Tyler 2026-10-31), both paths: a Melee and a Ranger in the Cellar earn the table's cell over
-       the even share (src/data/party-class-xp.js, read here: lane/b-party-xp moved it 1070 -> 1210); a Melee and a Melee earn the even share. The same swings pay the same XP viewed and browser closed. */
+  { /* LV-CLASS PARTY LEVEL XP, both paths: ONE KIND OF HUNT (Tyler 2026-12-12; the class table, party-class-xp.js, retired): a Melee and a Ranger,
+       and a Melee and a Melee, in the Cellar both earn the one party pay over the even share (danger.js partyPayOf). The same swings pay the same XP
+       viewed and browser closed. */
     const SPAN = 240000;
     const cast = { mixed: ['tank', 'ranger'], same: ['tank', 'melee_dps'] };
     for (const [name, roles] of Object.entries(cast)) {
@@ -2020,14 +2021,13 @@ function rules(M) {
       ok('LV-CLASS', shownXp.join() === closedXp.join(), name + ': the prediction shows ' + shownXp + ', the server pays ' + closedXp);
       ok('LV-CLASS', !!next && aheadXp.join() === nextXp.join(), name + ': the prediction past the last commit shows ' + aheadXp + ', the next commit pays ' + nextXp);
       ok('LV-CLASS', off === 0, name + ': ' + off + ' of ' + r.verdicts.length + ' commits did not match the prediction');
-      /* Whole shares floor: the cell moves each share before its floor, and the event's raw is the even share floored too (xp-share.js), so a kill of odd XP
-         split two ways hides a half: the paid sum sits between the cell on the floored shares and the cell on those shares plus the hidden (n-1)/n. One class
-         reads its own cell (read from the data, never typed: lane/d-solo-fifteen scaled every cell x1150/1050 with the +15% solo boost, Tyler 2026-11-11) and
-         always sits under the mixed one (since the lane/b-one-difficulty re-tune a one-class cell is over the even share). */
-      const cell = M.PCX.partyClassXp(roles).permille, mixedCell = M.PCX.partyClassXp(cast.mixed).permille;
+      /* Whole shares floor: the party pay moves each share before its floor, and the event's raw is the even share floored too (xp-share.js), so a
+         kill of odd XP split two ways hides a half: the paid sum sits between the pay on the floored shares and the pay on those shares plus the
+         hidden (n-1)/n. Both casts read the same pay (read from the engine's own rule, never typed): classes no longer move it. */
+      const cell = Math.round(1000 * M.DZ.partyPayOf(roles.length));
       const want = evs.reduce((s, e) => s + Math.floor((e.raw * cell) / 1000 + 1e-9), 0);
       const most = evs.reduce((s, e) => s + Math.floor(((e.raw + (roles.length - 1) / roles.length) * cell) / 1000 + 1e-9), 0);
-      ok('LV-CLASS', name === 'same' ? paid >= want && paid <= most && cell < mixedCell : paid >= want && paid > raw, name + ': ' + paid + ' Level XP on ' + raw + ' even shares (the cell ' + cell + ', ' + want + '-' + most + ' on the whole shares)');
+      ok('LV-CLASS', paid >= want && paid <= most && paid > raw, name + ': ' + paid + ' Level XP on ' + raw + ' even shares (the cell ' + cell + ', ' + want + '-' + most + ' on the whole shares)');
     }
     /* A PARTY'S DEFAULT PULL (designer 2026-11-01), both paths: a Thicket pair with no pick stands at 3 each in the server's world
        and in the browser's, every commit matching; the same XP viewed and with the browser closed. */
@@ -2334,9 +2334,8 @@ const MUTANTS = [
   ["the browser's prediction draws a bigger pack than the server (LV-CLASS, viewed)", 'src/hunt-view/live-engine.js',
     '    const where = huntGroundOf(String(live.instance.hunt));\n',
     '    const real = huntGroundOf(String(live.instance.hunt));\n    const where = real && { grid: real.grid, ground: Object.assign({}, real.ground, { pockets: real.ground.pockets.map((p) => Object.assign({}, p, { spawns: (p.pack || p.spawns).slice(0, 4) })) }) };\n', /^LV-CLASS: pull: \d+ of/],
-  ['a shield Melee and a Melee count as two classes (LV-CLASS)', 'src/data/party-class-xp.js',
-    "melee: Object.freeze({ label: 'Melee', roles: Object.freeze(['tank', 'melee_dps']) }),",
-    "melee: Object.freeze({ label: 'Melee', roles: Object.freeze(['melee_dps']) }), tanks: Object.freeze({ label: 'Tank', roles: Object.freeze(['tank']) }),", /^LV-CLASS: same/],
+  /* ('a shield Melee and a Melee count as two classes (LV-CLASS)' RETIRED 2026-12-12 with the class table it planted into, Tyler's decision card:
+     one kind of hunt, no class mix moves a party's pay.) */
   /* A real per-frame slowdown: every 100th frame step does 60 ms of work, in every play (LV-E budget). */
   ['a frame step stalls 60 ms every 100 frames (LV-E budget)', 'src/session/live-link.js', '  advance(clientNow) {\n',
     '  advance(clientNow) {\n    this.__n = (this.__n || 0) + 1;\n    if (this.__n % 100 === 0) { const t = performance.now(); while (performance.now() - t < 60); }\n', /^LV-E: a frame step took/],

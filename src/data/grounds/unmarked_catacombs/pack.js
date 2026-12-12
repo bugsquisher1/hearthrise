@@ -196,17 +196,6 @@ export default definePack({
     melee: { heal: { id: 'cooked_lobster', qty: 300 } },
     ranged: { heal: { id: 'cooked_lobster', qty: 70 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 10 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
-  /* PARTY LEVEL XP (the Hold's method, as Carter's Rest: quick grade, 1 seed x 1 h, the Morrow's three packs open on the ladder, lane/d-catacombs
-     2026-11-15). With no row a four of four classes read 0.48 / 0.46 of the pace contract at the floor and middle and a tank and Healer 0.66 / 0.63, so
-     the pair 1000 x 1.10 / 0.645 = 1705 and a first four of 2555. At 2555 the four read 1.31 / 1.26 of the median lone way (the sheet's four-xp asks
-     1.15-1.25), so the four is 2555 x 0.935 = 2390 (1.22 / 1.18), the cells between at Carter's Rest's proportions. The median lone way read
-     0.945 / 0.93 of the contract (the Mage 1.46, as on Carter's Rest), inside the sheet's 0.90-1.10, so no XP fit. */
-  /* (Its own party cells are retired: one party table for every ground, Tyler 2026-11-16, src/data/party-class-xp.js.) */
-  /* MEASURED (tests/party-class-xp-line.mjs --table --mixed on this ground alone, 3 seeds, the floor, the room as built, 2026-11-15), Carter's Rest's
-     way: one class is the mean of its five one-class parties (0.69 / 0.63 / 0.52), two of two the mean of three duos (1.16), three of three of two
-     trios (1.10), four of four the one played (1.08), the cells between the size's mix times the cell ratio. Whole fives. Every same-class party is
-     under solo (worst 0.75, two bows). */
-  partyVsAlone: { normal: { 2: [-45, -10], 3: [-55, -20, -15], 4: [-65, -40, -35, -35] }, dangerous: { 2: [-35, 15], 3: [-35, 5, 10], 4: [-45, -10, -5, -5] }, deadly: { 2: [-20, 40], 3: [-25, 20, 30], 4: [-40, 0, 5, 10] } },
   /* THE BRIDGE (tests/hunt-core/forest-cave.mjs one-choke): the plank bridge over the deep water from the Flooded Vault to the Keepers' Room.
      THE DROP PACE'S REFERENCE (tests/hunt-core/drop-tables.mjs floor-hour): a tank and Healer in the full set. A lone tank on that guard's bar died
      in its fifth minute at the floor (the grade's lone tank on Salted Lobster lives, 0 deaths), so the pair, which holds the floor hour clean. The value

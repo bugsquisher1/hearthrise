@@ -135,10 +135,6 @@ export default definePack({
      tank and Healer 0.79 / 0.74, so the four 1000 x 1.20 / 0.523 = 2295, the pair 1000 x 1.10 / 0.764 = 1440, the cells between at the Hold's proportions. */
   xpFit: { k: 0.96, why: 'Monsters here give a little less XP than the base formula, so a hero in the middle of the range levels at the usual speed' },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
-  /* (Its own party cells are retired: one party table for every ground, Tyler 2026-11-16, src/data/party-class-xp.js.) */
-  /* MEASURED (tests/party-class-xp-line.mjs --table --mixed, 3 seeds, the floor, the room as built, 2026-11-14): one class is the mean of its five one-class parties,
-     two of two the mean of three duos, three of three of two trios, four of four the one played, the cells between the size's mix times the cell ratio. Whole fives. */
-  partyVsAlone: { normal: { 2: [-45, -10], 3: [-55, -25, -20], 4: [-65, -40, -35, -35] }, dangerous: { 2: [-35, 10], 3: [-35, 5, 10], 4: [-50, -15, -10, -10] }, deadly: { 2: [-30, 20], 3: [-30, 15, 20], 4: [-45, -10, -5, -5] } },
   checks: { dropRef: { roles: ['tank'], full: true }, valueToday: 22472 },
   map,
 });

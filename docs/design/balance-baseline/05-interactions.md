@@ -343,31 +343,7 @@ damage-hp, takenPerH, the four on deadly (ratio to the base)
 The grid is party XP at x0.8, x1, x1.2 against tier XP at x0.8, x1, x1.2. MEASURED, run 44969087150, 8 points, 4 seeds.
 
 <!-- GEN: exp id=party-tier groups=four:normal,four:deadly outcomes=netLevelXpPerH -->
-party-tier, netLevelXpPerH, the four on normal (ratio to the base)
-
-| partyXp | tierXp | measured | singles predict | gap |
-|---|---|---|---|---|
-| x0.8 | x0.8 | x0.800 | x0.800 | within noise |
-| x0.8 | x1 | x0.800 | single |  |
-| x0.8 | x1.2 | x0.800 | x0.800 | within noise |
-| x1 | x0.8 | x1.000~ | single |  |
-| x1 | x1.2 | x1.000~ | single |  |
-| x1.2 | x0.8 | x1.201 | x1.201 | within noise |
-| x1.2 | x1 | x1.201 | single |  |
-| x1.2 | x1.2 | x1.201 | x1.201 | within noise |
-
-party-tier, netLevelXpPerH, the four on deadly (ratio to the base)
-
-| partyXp | tierXp | measured | singles predict | gap |
-|---|---|---|---|---|
-| x0.8 | x0.8 | x0.640 | x0.638 | within noise |
-| x0.8 | x1 | x0.799 | single |  |
-| x0.8 | x1.2 | x0.961 | x0.960 | within noise |
-| x1 | x0.8 | x0.799 | single |  |
-| x1 | x1.2 | x1.202 | single |  |
-| x1.2 | x0.8 | x0.960 | x0.959 | within noise |
-| x1.2 | x1 | x1.201 | single |  |
-| x1.2 | x1.2 | x1.444 | x1.443 | within noise |
+no experiment party-tier
 <!-- /GEN -->
 
 - **Inside the engine these two do not interact at all.** Every joint point is the product of its two single readings, within noise. Each has an elasticity of exactly 1 on the cells it touches and exactly 0 on the rest: party XP does nothing for a lone hero, and tier XP does nothing on Normal. They are the two cleanest levers in the pass.

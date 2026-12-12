@@ -9,9 +9,9 @@
 // ON THE DANGER SCALE (src/core/hunt/danger.js levelShareXp, wave 1) a kill pays each hero a share of its OWN Level from the hours
 //   table, x the depth ratio, / the heroes at the kill, x PAY.partyPay when two or more stand (12-targets 31), x its multiplier: no class
 //   table, no under-floor share (04 section 7)
-// THE PARTY FACTOR (Tyler 2026-10-31: better only with different classes) is
-// src/data/party-class-xp.js, ONE table for every ground and tier (Tyler 2026-11-16), read from the
-// living heroes at each kill, never latched: a death or a leave changes the next kill.
+// THE PARTY FACTOR is the Danger scale's party pay on every path (danger.js partyPayOf: PAY.partyPay when two or more stand), read from the
+// living heroes at each kill, never latched: a death or a leave changes the next kill. ONE KIND OF HUNT (Tyler 2026-12-12): the class table
+// (party-class-xp.js, its solo boost and its party-vs-alone lines) is retired; a ground off the scale pays the plain share, a party its party pay.
 // THE LEVEL SHARE (hunt-grounds.js underFloorSharePm) is read the same way: a seat
 // far under both the ground's floor and its party's top Level keeps less of its
 // share, and the rest is nobody's (nothing is passed to the others).
@@ -35,7 +35,6 @@
 // ============================================================
 
 import { HUNT_XP } from '../../data/hunt-xp.js';
-import { partyClassXp } from '../../data/party-class-xp.js';
 import { runRulesOf } from '../../data/tower.js';
 import { towerShareXp } from './tower.js';
 import { underFloorSharePm } from '../../data/hunt-grounds.js';
@@ -76,7 +75,7 @@ function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null) {
   if (run && world && Number.isInteger(world.towerFloor)) return towerSplit(heroes, sc, run, world.towerFloor);
   /* THE MODE'S SHARE of the kill, first (never multiplied at 1000: a hunt's split is the same arithmetic it always was) */
   const raw = (xpPm === 1000 ? xp : (xp * xpPm) / 1000) / heroes.length;
-  const party = partyClassXp(heroes.map((h) => h.role)).permille;
+  const party = Math.round(1000 * partyPayOf(heroes.length));
   const top = heroes.reduce((m, h) => (Number.isInteger(h.heroLv) && h.heroLv > m ? h.heroLv : m), 0);
   for (const h of heroes) {
     const paid = (raw * party * multOf(sc, h)) / 1000;

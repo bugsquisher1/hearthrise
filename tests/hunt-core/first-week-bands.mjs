@@ -65,7 +65,7 @@ const { recommendedHunt } = await import(pathToFileURL(join(ROOT, 'src/shell/hun
 const G = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).href + V);
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href + V);
 const HL = await import(pathToFileURL(join(ROOT, 'src/shell/hunt-list.js')).href + V);
-const PCX = await import(pathToFileURL(join(ROOT, 'src/data/party-class-xp.js')).href + V);
+const DZ = await import(pathToFileURL(join(ROOT, 'src/core/hunt/danger.js')).href + V);
 /* THE DANGER ROWS as the played tree has them: this tree's, a mutant's own copy while a mutant plays (a row planted in the copy must be read from the copy) */
 const linesAt = async (root) => ({ DZ: await import(pathToFileURL(join(root, 'src/data/danger.js')).href + V) });
 let LINES = await linesAt(ROOT);
@@ -248,10 +248,10 @@ cases['before-bonuses'] = () => {
   if (!(mixed.raw > 0 && mixed.paid > mixed.raw)) return 'a mixed party was paid ' + mixed.paid + ' on a share of ' + mixed.raw;
   const again = totals('wickstead', ['tank', 'healer'], 600000);
   if (again.raw !== mixed.raw || again.paid !== mixed.paid) return 'browser closed reads ' + JSON.stringify(again) + ', viewed ' + JSON.stringify(mixed);
-  /* one class: paid its own cell over the even share, never the even share itself (since the lane/b-one-difficulty re-tune a one-class cell sits
-     over 1000 and under the mixed one), so "before bonuses" still differs from what was paid */
-  const cut = totals('millrace_sewer', ['tank', 'tank'], 30000), oneCell = PCX.partyClassXp(['tank', 'tank']).permille;
-  if (!(cut.raw > 0 && cut.paid !== cut.raw && cut.paid <= Math.ceil((cut.raw * oneCell) / 1000))) return 'a one-class Sewer party was paid ' + cut.paid + ' on a share of ' + cut.raw + ' (its cell ' + oneCell + ')';
+  /* one class: the same one party pay over the even share (the class table retired 2026-12-12, one kind of hunt), never the even share itself, so
+     "before bonuses" still differs from what was paid */
+  const cut = totals('millrace_sewer', ['tank', 'tank'], 30000), onePay = Math.round(1000 * DZ.partyPayOf(2));
+  if (!(cut.raw > 0 && cut.paid !== cut.raw && cut.paid <= Math.ceil((cut.raw * onePay) / 1000))) return 'a one-class Sewer party was paid ' + cut.paid + ' on a share of ' + cut.raw + ' (the party pay ' + onePay + ')';
   return null;
 };
 

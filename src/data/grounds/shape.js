@@ -50,8 +50,8 @@ export const addRows = (...rows) => Object.freeze(rows.map(([monster, x, y]) => 
      items     { id: row }: the pack's NEW items, src/data/items.js rows; itemText { id: 'its line' } (item-descriptions.js)
      xpFit     (optional) its GROUND_XP_FIT number (balance-sheet.js), with its reason
      gpFit                 (optional) its GROUND_GP_FIT number (balance-sheet.js): the ground's income dial on coin and on what its loot sells for
-     partyVsAlone   (optional) the measured lines the party window says { normal: { 2: [...], 3: [...], 4: [...] }, dangerous, deadly } (the labels of the retired tiers they were measured on; party-class-xp.js PARTY_VS_ALONE's shape,
-               tests/party-class-xp-line.mjs --write). A pack carries NO party pay cell: one party table for every ground (Tyler 2026-11-16)
+     (partyVsAlone, the party window's lines against heroes alone, RETIRED 2026-12-12: one kind of hunt, the company's four; a pack that
+      names it is refused as an unknown key)
      bagGuide  the hunt's suggested bag { tier, melee, ranged, magic } (src/data/supplies.js BAG_GUIDE_BY_HUNT's row shape)
      checks    (optional) the pack's own test facts, read only by the guards that loop over every ground: bridge [[x, y], ...]
                (its one-tile choke, tests/hunt-core/forest-cave.mjs), holders [monster, ...] (its room holders, no spawn weight), dropRef { roles, full } and valueToday (its measured value pin,
@@ -81,7 +81,7 @@ export const REGIONS = Object.freeze(['greenhaven', 'barrow_march', 'morrow_hill
 export const STANDING_SIDES = Object.freeze(['first_flame', 'last_ember']);
 const ID = /^[a-z0-9_]{1,40}$/;
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
-const KEYS = Object.freeze(['id', 'status', 'sql', 'hunt', 'ground', 'map', 'monsters', 'roster', 'items', 'itemText', 'xpFit', 'gpFit', 'partyVsAlone', 'checks', 'bagGuide', 'hall', 'fuel', 'spells']);
+const KEYS = Object.freeze(['id', 'status', 'sql', 'hunt', 'ground', 'map', 'monsters', 'roster', 'items', 'itemText', 'xpFit', 'gpFit', 'checks', 'bagGuide', 'hall', 'fuel', 'spells']);
 const FUEL_KEYS = Object.freeze(['item', 'xp', 'req', 'flame', 'secs', 'chunk']);
 const SPELL_ROW_KEYS = Object.freeze(['n', 'shape', 'r', 'len', 'range', 'windupMs', 'cdMs', 'hitPm', 'element']);
 const posInt = (n) => Number.isInteger(n) && n > 0;
@@ -165,9 +165,6 @@ export function definePack(p) {
   if (p.gpFit !== undefined && !(isObj(p.gpFit) && Number.isFinite(p.gpFit.k) && p.gpFit.k > 0 && typeof p.gpFit.why === 'string' && p.gpFit.why)) no('gpFit is not { k (above 0), why }');
   if (p.checks !== undefined && !isObj(p.checks)) no('checks is not an object');
   if (p.bagGuide !== undefined && !(isObj(p.bagGuide) && Number.isInteger(p.bagGuide.tier))) no('bagGuide is not { tier, melee, ranged, magic }');
-  /* the measured lines (lane/d-party-pace): { normal: { 2: [2], 3: [3], 4: [4] }, dangerous: .., deadly: .. } (party-class-xp.js LINE_KEYS) */
-  const lineOk = (l) => isObj(l) && [2, 3, 4].every((n) => Array.isArray(l[n]) && l[n].length === n);
-  if (p.partyVsAlone !== undefined && !(isObj(p.partyVsAlone) && lineOk(p.partyVsAlone.normal) && Object.entries(p.partyVsAlone).every(([tier, l]) => ['normal', 'dangerous', 'deadly'].includes(tier) && lineOk(l)))) no('partyVsAlone is not { normal: { 2: [2], 3: [3], 4: [4] }, dangerous?, deadly? }');
   if (p.hall !== undefined) { const why = hallWhy(p); if (why) no(why); }
   if (p.fuel !== undefined) { const why = fuelWhy(p); if (why) no(why); }
   if (p.spells !== undefined) { const why = spellsWhy(p); if (why) no(why); }

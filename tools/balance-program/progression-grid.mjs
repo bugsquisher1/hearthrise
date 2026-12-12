@@ -84,9 +84,9 @@ export const ownShareAt = (L) => (L >= STD.SUPPLY.ownFromLevel ? STD.SUPPLY.ownS
 export async function loadGridData(root = ROOT) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href);
   const TI = TIER_AXIS;
-  const [G, H, BS, MON, XP, HS, BL, SB, HL, PCX, SL, LB, AR, WG] = await Promise.all(['src/data/hunt-grounds.js', 'src/data/hunts.js',
+  const [G, H, BS, MON, XP, HS, BL, SB, HL, SL, LB, AR, WG] = await Promise.all(['src/data/hunt-grounds.js', 'src/data/hunts.js',
     'src/data/balance-sheet.js', 'src/data/monsters.js', 'src/core/xp.js', 'src/data/hunt-sessions.js', 'src/data/blessings.js', 'src/data/supply-basics.js',
-    'src/shell/hunt-list.js', 'src/data/party-class-xp.js', 'tools/balance-sim/skill-lines.mjs', 'src/data/loot-bands.js', 'src/core/action-rules.js', 'src/core/wage.js'].map(imp));
+    'src/shell/hunt-list.js', 'tools/balance-sim/skill-lines.mjs', 'src/data/loot-bands.js', 'src/core/action-rules.js', 'src/core/wage.js'].map(imp));
   const S = await imp('tools/gen-ground-stats.mjs');
   const floorOf = (g) => H.HUNT_INDEX[G.HUNT_GROUNDS[g].hunt].band[0];
   const bandOfGround = (g) => H.HUNT_INDEX[G.HUNT_GROUNDS[g].hunt].band;

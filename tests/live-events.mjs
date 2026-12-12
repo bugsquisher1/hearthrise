@@ -87,7 +87,7 @@ function leKill(M) {
   const bad = [];
   const sides = [{ mi: { key: 'a' }, member: { unitId: 1 } }, { mi: { key: 'b' }, member: { unitId: 2 } }];
   const hook = xpMultFor(sides, (s) => (s.mi.key === 'a' ? [[1000, 2000, 1250]] : null));
-  const pp = M.PCX.partyClassXp(['tank', 'tank']).permille;
+  const pp = Math.round(1000 * M.DZ.partyPayOf(2));   /* the one party pay (the class table retired 2026-12-12, one kind of hunt) */
   const kill = (atMs, withHook) => {
     const events = [];
     const inst = { world: { units: [{ id: 1, side: 'hero', alive: true, role: 'tank', heroLv: 10 }, { id: 2, side: 'hero', alive: true, role: 'tank', heroLv: 10 }] }, ground: null };
@@ -494,7 +494,7 @@ async function main() {
   await (await import('./_off-scale.mjs')).offScale(db, [GROUND]);
   const at = (root, f) => import(pathToFileURL(join(root, f)).href + V);
   const load = async (root) => ({ ...(await H.loadEdge(root)), root, LE: await at(root, 'src/core/live-events.js'), XS: await at(root, 'src/core/hunt/xp-share.js'),
-    PCX: await at(root, 'src/data/party-class-xp.js') });
+    DZ: await at(root, 'src/core/hunt/danger.js') });
   if (MUTATE) {
     let bad = 0;
     const M = await load(ROOT);

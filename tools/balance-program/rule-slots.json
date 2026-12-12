@@ -32,29 +32,6 @@
    ]
   },
   {
-   "id": "party-xp",
-   "label": "How a kill's Level XP is shared by a party",
-   "status": "cut",
-   "module": "src/data/party-class-xp.js",
-   "formula": "P21",
-   "rule": ["partyClassXp"],
-   "offPath": {
-    "partyVsAlone": "the Party window's measured line (src/shell): read by the page, never by the engine"
-   },
-   "contract": [
-    { "id": "payShape", "says": "partyClassXp answers a whole permille above 0 and a list of classes, for parties of 0 to 100 heroes and roles it does not know" },
-    { "id": "classesShared", "says": "the classes a party holds are the shipped reading's: a family changes the pay, never the classes" },
-    { "id": "orderFree", "says": "the order of the heroes never changes the pay" },
-    { "id": "moreClassesNoLess", "says": "at one size, a party holding more classes is never paid less" },
-    { "id": "deterministic", "says": "the same heroes give the same answer" }
-   ],
-   "families": [
-    { "id": "shipped", "kind": "shipped", "what": "The class table: a factor on the even share by party size and classes held, +15% for a hero alone", "source": "today's P21 (Tyler 2026-10-31 and 2026-11-16)" },
-    { "id": "copy", "kind": "identity", "what": "the shipped module through the overlay, unchanged" },
-    { "id": "even-share", "kind": "formula", "what": "No party table: an even share at partyPay 1.0 for every party, no boost alone", "source": "04-math-strategy.md section 7 'No party table'", "added": "2026-11-21", "expires": "2027-02-21" }
-   ]
-  },
-  {
    "id": "death-cost",
    "label": "What a death takes",
    "status": "cut",

@@ -15,8 +15,8 @@
  },
  "counts": {
   "raw": {
-   "formulas": 128,
-   "exceptions": 149,
+   "formulas": 127,
+   "exceptions": 147,
    "byLane": {
     "combat": [
      41,
@@ -24,38 +24,38 @@
     ],
     "progression": [
      36,
-     47
+     45
     ],
     "economy": [
-     51,
+     50,
      37
     ]
    }
   },
-  "formulas": 107,
+  "formulas": 106,
   "formulasMerged": 21,
-  "exceptions": 125,
+  "exceptions": 123,
   "exceptionsMerged": 27,
   "exceptionsAdded": 3,
   "byClass": {
    "1": 12,
-   "2": 24,
-   "3": 33,
+   "2": 23,
+   "3": 32,
    "4": 56
   },
-  "confirmed": 112,
+  "confirmed": 110,
   "hypothesis": 13,
-  "class3Approved": 25,
+  "class3Approved": 24,
   "class3NoApproval": 8,
   "classDecided": 5,
   "class4Removed": 55,
   "class4Left": [
    "E-X36"
   ],
-  "edges": 193,
+  "edges": 191,
   "crossEdges": 64,
   "inCycle": 55,
-  "knobs": 31,
+  "knobs": 29,
   "knobsPlanned": 20
  },
  "formulas": [
@@ -397,7 +397,7 @@
     "combat"
    ],
    "owner": null,
-   "what": "A monster's spell: it rolls from half to all of floor(its largest blow x hitPm / 1000), then the hero's armor as any blow. A worn shield takes 30% off a marked spell. A mend puts the same roll back on a packmate. The first cast waits a random share of the cooldown",
+   "what": "A monster's spell: it rolls from half to all of floor(its largest blow x hitPm / 1000), then the hero's armor as any blow. A worn shield takes 30% off a marked spell. A mend puts the same roll back on a packmate, and a pack's mends together put back at most floor(its summed max HP as the pull began x MEND_CAP.pullPm / 1000) a pull. The first cast waits a random share of the cooldown",
    "where": "src/data/monster-spells.js:57-102",
    "state": "live"
   },
@@ -714,9 +714,9 @@
     "progression",
     "economy"
    ],
-   "owner": "progression owns the party table",
-   "what": "Party class table: permille of a kill shared by the living heroes, by party size and classes held; a hero alone 1150",
-   "where": "src/data/party-class-xp.js:54,79,141-152",
+   "owner": "progression owns the party pay",
+   "what": "Party pay: a kill shared by two or more living heroes pays each the even share x PAY.partyPay 1.15, whatever classes they hold; a hero alone the whole kill (one kind of hunt, 2026-12-12: the class table and its solo boost retired)",
+   "where": "src/core/hunt/danger.js:292",
    "state": "live"
   },
   {
@@ -2202,32 +2202,6 @@
    "decided": null
   },
   {
-   "id": "P-X07",
-   "also": [],
-   "categories": [
-    "progression"
-   ],
-   "class": 3,
-   "status": "CONFIRMED",
-   "what": "A hero alone earns +15% Level XP",
-   "where": "src/data/party-class-xp.js:54",
-   "fix": "",
-   "decided": null
-  },
-  {
-   "id": "P-X08",
-   "also": [],
-   "categories": [
-    "progression"
-   ],
-   "class": 2,
-   "status": "CONFIRMED",
-   "what": "The party table's nine cells are hand-fitted, three of them re-cut for one measured case (the one-class pair for a shield and hatchets on the Pauper Vaults, the two top four cells for Deadly's HP)",
-   "where": "src/data/party-class-xp.js:72-79",
-   "fix": "",
-   "decided": null
-  },
-  {
    "id": "P-X09",
    "also": [
     "E-X13"
@@ -3085,12 +3059,6 @@
    "recommendation": "keep",
    "approved": "2026-10-15 and 2026-10-23",
    "why": "A basic attack costs by weapon. It is the supply identity of each way of fighting"
-  },
-  {
-   "id": "P-X07",
-   "recommendation": "fold",
-   "approved": "2026-11-11",
-   "why": "Fold the +15% into the base of the one party table as its first cell. The number stays. One constant less"
   },
   {
    "id": "P-X09",
@@ -3960,84 +3928,84 @@
    "id": "C-MON-STATS",
    "category": "combat",
    "feeds": 11,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "P03",
    "category": "progression",
    "feeds": 9,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-GEAR-WEAPON",
    "category": "combat",
    "feeds": 8,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-TIER",
    "category": "combat",
    "feeds": 7,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "P01",
    "category": "progression",
    "feeds": 7,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-HERO-POWER",
    "category": "combat",
    "feeds": 6,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "P11",
    "category": "progression",
    "feeds": 6,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-CAST-POWER",
    "category": "combat",
    "feeds": 4,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-GEAR-ARMOR",
    "category": "combat",
    "feeds": 4,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-JEWEL-PERKS",
    "category": "combat",
    "feeds": 4,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "C-STATUS",
    "category": "combat",
    "feeds": 4,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   },
   {
    "id": "E14",
    "category": "economy",
    "feeds": 4,
-   "reaches": 79,
+   "reaches": 78,
    "categoriesReached": 3
   }
  ],

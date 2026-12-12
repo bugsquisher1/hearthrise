@@ -40,8 +40,6 @@ export const KNOB_MOVES = Object.freeze({
   xpPerKill: ['+kill.xp'],
   xpByLevel: ['+kill.xp'],
   coinPerKill: ['+kill.coin'],
-  soloXp: ['+xp.share'],
-  partyXp: ['+xp.share'],
   levelCurve: ['+level.cost'],
   deathLoss: ['+death.xpLoss'],
   necroticCut: ['+heal.cut'],

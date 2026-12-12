@@ -103,7 +103,7 @@ export const QUANTITIES = Object.freeze([
   q('fight.share', E, 'The share of hunted time spent in a fight'),
   // ── rewards ──
   q('kill.xp', S, 'Level XP one kill pays', ['xp', 'groundXp', 'GROUND_XP_FIT', 'floorFit', 'xpFitAt']),
-  q('xp.share', S, 'A hero\'s share of a kill\'s Level XP (party table, mode, under-floor)', ['partyPm', 'partyClassXp', 'PARTY_CLASS_XP', 'SOLO_XP_PM', 'TOWER_PARTY_XP', 'underFloorSharePm', 'SESSION_MODES']),
+  q('xp.share', S, 'A hero\'s share of a kill\'s Level XP (party pay, mode, under-floor)', ['partyPm', 'partyPayOf', 'TOWER_PARTY_XP', 'underFloorSharePm', 'SESSION_MODES']),
   q('xp.event', S, 'A hero\'s own Level XP multiplier (an XP weekend, a live row)', ['multOf', 'LIVE_EVENTS', 'LIVE_EVENT_TYPES']),
   q('pace.contract', S, 'The Level XP an hour a ground must pay at its Level', ['contractXpPerH']),
   q('kill.coin', S, 'Coin one kill pays', ['gp', 'groundGp', 'GROUND_GP_FIT', 'coinPm', 'perHp', 'gpFitAt']),

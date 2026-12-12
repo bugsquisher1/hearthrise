@@ -218,10 +218,6 @@
    "kind": "writers",
    "key": "E42|E54"
   },
-  "GF-2870c02f": {
-   "kind": "undeclared-move",
-   "key": "soloXp|netPerH"
-  },
   "GF-28ded27e": {
    "kind": "feeds",
    "key": "E31>E32"
@@ -634,10 +630,6 @@
    "kind": "carrier",
    "key": "C-RUN-ROOM>E49"
   },
-  "GF-6c6e78ac": {
-   "kind": "undeclared-move",
-   "key": "soloXp|lowHpP10"
-  },
   "GF-6d9769e6": {
    "kind": "writers",
    "key": "E15|E48"
@@ -801,10 +793,6 @@
   "GF-8bdca139": {
    "kind": "feeds",
    "key": "E18>O-STORE"
-  },
-  "GF-8c97b464": {
-   "kind": "undeclared-move",
-   "key": "soloXp|storePerH"
   },
   "GF-8d0aedaf": {
    "kind": "writers",
@@ -1089,10 +1077,6 @@
   "GF-c0e8fbd9": {
    "kind": "sign",
    "key": "heroHp|netLevelXpPerH"
-  },
-  "GF-c1c345af": {
-   "kind": "undeclared-move",
-   "key": "partyXp|lowHpP10"
   },
   "GF-c1f82713": {
    "kind": "carrier",

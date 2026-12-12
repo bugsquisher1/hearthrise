@@ -34,7 +34,7 @@ const KNOB_PLAN = Object.freeze({
   partyGroundBlow: [WIDE, ['takenPerH']], heroHp: [WIDE, ['deathsPer1000h', 'lowHpP10']], heroMana: [WIDE, ['castsPerH', 'manaPotionsPerH']],
   armorMitigation: [WIDE, ['takenPerH']], armorCurve: [[0.5, 0.75, 0.9, 1.1, 1.25, 1.5, 2, 2.4], ['takenPerH']], mitigationCap: [[0.5, 0.75, 0.9, 1.1, 1.25, 1.5], ['takenPerH']],
   regen: [WIDE, ['regenPerH', 'foodPerH']], xpPerKill: [WIDE, ['levelXpPerH']], xpByLevel: [NARROW, ['levelXpPerH']], coinPerKill: [WIDE, ['coinPerH', 'netPerH']],
-  soloXp: [WIDE, ['levelXpPerH']], partyXp: [WIDE, ['levelXpPerH']], levelCurve: [WIDE, ['hoursPerLevel']], deathLoss: [WIDE, ['deathTax', 'netLevelXpPerH']],
+  levelCurve: [WIDE, ['hoursPerLevel']], deathLoss: [WIDE, ['deathTax', 'netLevelXpPerH']],
   necroticCut: [WIDE, ['healInPerH']], stormDrain: [WIDE, ['manaSpentPerH', 'manaPotionsPerH']],
 });
 

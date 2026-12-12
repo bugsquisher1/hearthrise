@@ -295,7 +295,7 @@ export const SYSTEMS = Object.freeze([
 
   // ── SOCIAL ───────────────────────────────────────────────────────────────
   S('parties', 'Parties of four (finder, invites, holder, leave together, the party XP table, the split)', 'social', 'live',
-    /^(data:src\/data\/(party|party-class-xp|party-words)\.js|data:src\/data\/text\/party\.js|core:src\/core\/party-split\.js|session:src\/session\/(party-intents|party-sections)\.js|window:src\/shell\/windows\/(party|party-finder|party-roster)\.js|table:(hunt_part|party|hunt_instances)|(fn|rpc):hr_(hunt_party_|party_|partied|hunt_share|hunt_instance|hunt_apply_instance|hunt_apply_member|hunt_member|social_party_view)|section:party|cron:hr-(party-reap|hunt-party-sweep))/,
+    /^(data:src\/data\/(party|party-words)\.js|data:src\/data\/text\/party\.js|core:src\/core\/party-split\.js|session:src\/session\/(party-intents|party-sections)\.js|window:src\/shell\/windows\/(party|party-finder|party-roster)\.js|table:(hunt_part|party|hunt_instances)|(fn|rpc):hr_(hunt_party_|party_|partied|hunt_share|hunt_instance|hunt_apply_instance|hunt_apply_member|hunt_member|social_party_view)|section:party|cron:hr-(party-reap|hunt-party-sweep))/,
     /\bpart(y|ies)\b|\bfours?\b|solo \+15|solo boost|solo-fifteen|xp split|xp-split|cost sharing|mode b\b|friends lose|group (size|advice)/,
     'three other heroes (yours or friends\')', 'XP x1.7 to x2.3 a head on Deadly, the rare roll shared', 'Party cost sharing (Mode B) is ruled and unbuilt; casters go broke first without it.'),
   S('chat', 'Chat, whispers, blocks and mutes', 'social', 'live',

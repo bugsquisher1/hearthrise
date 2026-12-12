@@ -195,15 +195,6 @@ export default definePack({
     ledger_leaf: 'A page from a Ledger Wight\'s account book. It lists the pay Hask\'s soldiers never got',
     toll_token: 'Hask\'s men handed out these lead tokens to anyone who paid to cross the river. Bannermen still carry a bag of them',
   },
-  /* WHAT THE PARTY WINDOW SAYS (party-class-xp.js PARTY_VS_ALONE's shape): Level XP a head against the same heroes alone, whole fives.
-     Measured at the floor on the default pull, as it ships (tests/party-class-xp-line.mjs --table --mixed, 3 seeds, 2026-11-10
-     late, the four's cells at 1565 and 1570). One class is the mean of its five one-class parties (pairs 0.80-0.89, threes
-     0.76-0.88, fours 0.77-0.89). Two of two is the mean of three mixes (1.01-1.09), three of three of two (1.08 and 1.05), four of
-     four the one played (1.13). The cells between are the size's mix times the cell ratio. */
-  /* RE-MEASURED 2026-11-12 (lane/d-packs-retune; tests/party-class-xp-line.mjs --table --mixed, 3 seeds, the floor, the room as built, every pack
-     under this one open on the ladder). One class is the mean of its five one-class parties (pairs 0.59-0.70, threes 0.55-0.65, fours 0.44-0.58), two of two the mean of three mixes, three of three of two,
-     four of four the one played (pairs 1.06-1.17, threes 1.06-1.14, the four 1.17); the cells between are the size's mix times the cell ratio. Whole fives. */
-  partyVsAlone: { normal: { 2: [-40, -5], 3: [-45, -20, -15], 4: [-60, -35, -35, -30] }, dangerous: { 2: [-35, 15], 3: [-35, 10, 15], 4: [-40, -5, 5, 5] }, deadly: { 2: [-20, 40], 3: [-25, 20, 30], 4: [-35, 5, 10, 15] } },
   /* THE BAG (supplies.js BAG_GUIDE_BY_HUNT's shape): the Slake's bag. Salted Lobster is the cheapest heal an HP at this Level
      (0.83 g an HP). The melee line holds about three hours of a lone tank's bill at the floor (5.8k g an hour, drop-tables). */
   bagGuide: { tier: 4,

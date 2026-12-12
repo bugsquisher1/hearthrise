@@ -158,7 +158,6 @@ async function load(base, gen = 0) {
     WA: await import(u('src/shell/widgets/alerts.js')),
     TA: await import(u('src/shell/tally-asks.js')),
     PRO: await import(u('src/shell/windows/party-roster.js')),
-    PCX: await import(u('src/data/party-class-xp.js')),
     IW: await import(u('src/shell/intent-words.js')),
     BURY: await import(u('src/shell/windows/inventory/bury.js')),
     SC: await import(u('src/shell/share-card.js')),

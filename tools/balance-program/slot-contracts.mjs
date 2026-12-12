@@ -155,26 +155,6 @@ export const PROPERTIES = Object.freeze({
     })),
   }),
 
-  'party-xp': Object.freeze({
-    payShape: ({ M }) => first(roleSets(), (roles) => {
-      const r = M.partyClassXp(roles);
-      return r && whole(r.permille) && r.permille > 0 && Array.isArray(r.classes) ? null : 'partyClassXp(' + show(roles) + ') = ' + show(r);
-    }),
-    classesShared: ({ M, S }) => first(roleSets(), (roles) => (show(M.partyClassXp(roles).classes) === show(S.partyClassXp(roles).classes) ? null
-      : 'classes for ' + show(roles) + ' are ' + show(M.partyClassXp(roles).classes) + ', the shipped reading says ' + show(S.partyClassXp(roles).classes))),
-    orderFree: ({ M }) => first(roleSets(), (roles) => {
-      const a = M.partyClassXp(roles).permille, b = M.partyClassXp([...roles].reverse()).permille, c = M.partyClassXp([...roles.slice(1), ...roles.slice(0, 1)]).permille;
-      return a === b && a === c ? null : 'the order of ' + show(roles) + ' changes the pay (' + [a, b, c].join(', ') + ')';
-    }),
-    moreClassesNoLess: ({ M }) => first([2, 3, 4, 6], (n) => {
-      const ladder = [['tank'], ['tank', 'ranger'], ['tank', 'ranger', 'mage'], ['tank', 'ranger', 'mage', 'healer']].map((held) => Array.from({ length: n }, (_, i) => held[i % held.length]))
-        .filter((roles) => new Set(roles).size <= n);
-      for (let i = 1; i < ladder.length; i++) if (M.partyClassXp(ladder[i]).permille < M.partyClassXp(ladder[i - 1]).permille) return 'a party of ' + n + ' with more classes (' + show(ladder[i]) + ') pays less than ' + show(ladder[i - 1]);
-      return null;
-    }),
-    deterministic: ({ M }) => first(roleSets(), (roles) => (show(M.partyClassXp(roles)) === show(M.partyClassXp([...roles])) ? null : 'partyClassXp(' + show(roles) + ') answered twice differently')),
-  }),
-
   'death-cost': Object.freeze({
     lossShape: async ({ M, imp }) => {
       const { COMBAT_SKILLS } = await imp('src/data/skills.js');
@@ -217,13 +197,6 @@ export const PROPERTIES = Object.freeze({
   }),
 });
 
-/* every party of 0 to 6 heroes over the five roles, sampled, plus a large one and an unknown role */
-function roleSets() {
-  const R = ['tank', 'melee_dps', 'ranger', 'mage', 'healer'];
-  const out = [[], ['tank'], ['healer'], Array.from({ length: 100 }, (_, i) => R[i % 5]), ['tank', 'not_a_role']];
-  for (let n = 2; n <= 6; n++) for (let s = 0; s < 12; s++) out.push(Array.from({ length: n }, (_, i) => R[(s * 7 + i * (s % 3 + 1)) % 5]));
-  return out;
-}
 /* heroes at Levels 1 to 100,000, at a Level's start and half way, with combat skills at a few heights */
 async function deathStates(imp) {
   const XP = await imp('src/core/xp.js');

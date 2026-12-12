@@ -45,8 +45,6 @@ export const LEVER_CARRIERS = Object.freeze([
     read: (m) => rowsOf(m.MONSTERS).filter(([, r]) => Number(r.dropBonus) > 0 && Number(r.dropBonus) !== 1).map(([id]) => ['monster:dropBonus', id]) },
   { file: 'companions.js', what: 'a companion\'s bonus or proc (COMPANIONS.*.bonus, .proc)', claims: [],
     read: (m) => rowsOf(m.COMPANIONS).flatMap(([id, r]) => [...Object.keys(r.bonus || {}).map((k) => ['companion:bonus', id + '.' + k]), ...(r.proc ? [['companion:proc', id + '.' + r.proc.effect]] : [])]) },
-  { file: 'party-class-xp.js', what: 'the party class XP and the solo boost (PARTY_CLASS_XP, SOLO_XP_PM)', claims: [],
-    read: (m) => [['party:class-xp', 'PARTY_CLASS_XP'], ...(m.SOLO_XP_PM !== 1000 ? [['party:solo', 'SOLO_XP_PM']] : [])] },
   { file: 'session-modes.js', what: 'a session mode\'s Level XP share (SESSION_MODES.*.xpPm)', claims: [pat('SESSION_MODES.*.xpPm')],
     read: (m) => rowsOf(m.SESSION_MODES).filter(([, r]) => r.xpPm !== 1000).map(([id]) => ['session-mode:' + id, id]) },
   /* a type with a dial moves a number and answers event:<type>; a type with none (`dial: null`, the world boss's window) only opens

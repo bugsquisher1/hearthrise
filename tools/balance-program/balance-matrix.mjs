@@ -984,18 +984,14 @@ async function selftest() {
     const ladderJob = await playJobs([{ id: 'ladder', cell: { ...dying, blessings: 3, blessedShare: 0.125, id: 'SELF:ladder', seeds: 1 } }], ROOT, 1);
     const lw = ladderJob.results.ladder.heroes[0];
     check('S-5: a cell plays the ladder\'s share (' + lw.raw.xpLostLevel + ' -> ' + Math.round(lw.raw.xpLostLevelBlessed) + ')', lw.deaths >= 1 && lw.raw.xpLostLevel > 0 && Math.abs(lw.raw.xpLostLevelBlessed - 0.125 * lw.raw.xpLostLevel) < 1);
-    const size = await plantScratch(P.composePatch(ROOT, ['S-10'])), lvx = await plantScratch(P.composePatch(ROOT, ['S-4']));
+    const lvx = await plantScratch(P.composePatch(ROOT, ['S-4']));   /* (S-10, party XP by size alone, retired 2026-12-12 with the class table) */
     try {
-      const pcx = async (root) => (await import(pathToFileURL(join(root, 'src/data/party-class-xp.js')).href)).partyClassXp;
-      const [onTree, onSize] = [await pcx(ROOT), await pcx(size.root)];
-      const four = ['mage', 'mage', 'mage', 'mage'], mixed = ['melee_dps', 'ranger', 'mage', 'healer'];
-      check('S-10: by size alone a one-class four reads the mixed four\'s cell (' + onSize(four).permille + ' = ' + onSize(mixed).permille + '; the tree ' + onTree(four).permille + ')', onSize(four).permille === onSize(mixed).permille && onTree(four).permille < onTree(mixed).permille);
       const xpCell = { ...ham, buffs: [{ type: 'level_xp', magnitude: 10 }], hours: 0.5, seeds: 1 };
       const lx = (await playJobs([{ id: 'hook', cell: { ...xpCell, id: 'SELF:lx-hook' } }, { id: 'plain', cell: { ...ham, hours: 0.5, seeds: 1, id: 'SELF:lx-plain' } }], lvx.root, 2)).results;
       const lt = (await playJobs([{ id: 'tree', cell: { ...xpCell, id: 'SELF:lx-tree' } }], ROOT, 1)).results;
       const ratioX = lx.hook.heroes[0].levelXpPerH / lx.plain.heroes[0].levelXpPerH;
       check('S-4: a Level XP row of 10% pays about 10% more Level XP through the seam (' + ratioX.toFixed(3) + ') and nothing on a tree without it', ratioX > 1.08 && ratioX < 1.12 && Math.abs(lt.tree.heroes[0].levelXpPerH - lx.plain.heroes[0].levelXpPerH) < 1);
-    } finally { size.done(); lvx.done(); }
+    } finally { lvx.done(); }
     /* 9m. A DEATH IS PRICED BY THE GAME (the Lab's death-cost slot, CONFLICTS 2026-11-21; lane/bl-baseline): a data view whose
        src/core/action-rules.js doubles a death's loss moves every reader (a cell's deathXp, the grid judge's S10 row); a view without the
        tree's rules is refused, never priced by standards.mjs's typed 6% */

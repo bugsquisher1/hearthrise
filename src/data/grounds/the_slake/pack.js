@@ -188,15 +188,6 @@ export default definePack({
     mudlark_hook: 'A Mudlark used this iron hook to rob the dead in the river. The copper turned the point green',
     color_cord: 'The cord a Color Sergeant used to tie Hask\'s flag to its pole',
   },
-  /* WHAT THE PARTY WINDOW SAYS (party-class-xp.js PARTY_VS_ALONE's shape): Level XP a head against the same heroes alone, whole fives.
-     Measured at the floor on the default pull (tests/party-class-xp-line.mjs --table --mixed, 3 seeds, 2026-11-10). One class is the
-     mean of its five one-class parties (pairs 0.83-0.89, threes 0.81-0.92, fours 0.81-0.93). Two of two is the mean of three mixes
-     (1.04-1.10), three of three of two (1.09 each), four of four the one played (1.12 at the 1555 cell, 1.13 at 1570). The cells
-     between are the size's mix times the cell ratio. */
-  /* RE-MEASURED 2026-11-12 (lane/d-packs-retune; tests/party-class-xp-line.mjs --table --mixed, 3 seeds, the floor, the room as built, every pack
-     under this one open on the ladder). One class is the mean of its five one-class parties (pairs 0.59-0.68, threes 0.46-0.64, fours 0.18-0.51), two of two the mean of three mixes, three of three of two,
-     four of four the one played (pairs 1.06-1.15, threes 1.00-1.09, the four 1.09); the cells between are the size's mix times the cell ratio. Whole fives. */
-  partyVsAlone: { normal: { 2: [-45, -5], 3: [-55, -25, -20], 4: [-65, -40, -40, -35] }, dangerous: { 2: [-35, 15], 3: [-35, 10, 15], 4: [-40, -5, 0, 5] }, deadly: { 2: [-30, 15], 3: [-30, 10, 20], 4: [-40, 0, 5, 5] } },
   /* THE BAG (supplies.js BAG_GUIDE_BY_HUNT's shape): the Warrens' tier-3 store food, the cheapest heal an HP (Salted Lobster, 0.83 g
      an HP. The tier-4 Swordfish is 1.50). The melee line holds about three hours of a lone tank's bill at the floor (6.3k g an
      hour, drop-tables). */

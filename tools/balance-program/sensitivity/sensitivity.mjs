@@ -88,8 +88,6 @@ export const EXPERIMENTS = Object.freeze([
     factors: { armorCurve: [1, 1.5, 2.4], tierDanger: [0.9, 1, 1.25], coinPerKill: [0.75, 1, 1.25] } },
   { id: 'level-death', what: 'The Level XP curve with the death price and monster damage: the seat the Level law is timed on moves with the death rate',
     factors: { levelCurve: [0.75, 1, 1.5], deathLoss: [0.5, 1, 2], monsterDamage: [1, 1.25, 1.5] } },
-  { id: 'party-tier', what: 'Party XP with tier XP: which tier a four should choose, and what a four is worth against a lone hero',
-    factors: { partyXp: [0.8, 1, 1.2], tierXp: [0.8, 1, 1.2] } },
   { id: 'damage-hp', what: 'Hero damage with monster health: are they one lever (kill time is their ratio) or two',
     factors: { playerAttack: [0.5, 1, 2], monsterHp: [0.5, 1, 2] } },
   { id: 'danger-hp', what: 'Monster damage with hero health: monster blows are written as a share of hero HP, so do the two cancel',

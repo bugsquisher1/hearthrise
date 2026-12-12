@@ -16,7 +16,7 @@ const AR = await imp('src/core/action-rules.js');
 const WG = await imp('src/core/wage.js');
 const TR = await imp('src/data/training.js');
 const TP = await imp('src/data/temper.js');
-const PX = await imp('src/data/party-class-xp.js');
+const DZP = (await imp('src/data/danger.js')).PAY;
 const CB = await imp('src/core/combat.js');
 const GT = await imp('src/data/gear-tiers.js');
 const GS = await imp('src/data/gear-steps.js');
@@ -78,7 +78,7 @@ out.vitals = LEVELS.map((L) => {
   const hitFormula = Math.max(1, Math.floor(skill * 0.35 + strFormula * 0.6 + 2) - CB.defenceReduction(m));
   const swingsFrozen = m.hp / (hitFrozen / 2 * BS.STAT_FORMULA.heroHit), swingsFormula = m.hp / (hitFormula / 2 * BS.STAT_FORMULA.heroHit);
   /* the kills an hour the contract needs at this Level, and the seconds a kill may take (a hero alone, +15%) */
-  const xpKill = m.xp * PX.SOLO_XP_PM / 1000, needKillsH = contract(L) / xpKill;
+  const xpKill = m.xp, needKillsH = contract(L) / xpKill;
   return { L, hp, hpPlate, mana, monHp: m.hp, monXp: m.xp, monDef: m.def, monBlow: blow, blowShareOfHp: r2(blow / hp), skill, strFormula, hitFrozen, hitFormula, basicSecAKillFrozen: Math.round(swingsFrozen * 2), basicSecAKillFormula: Math.round(swingsFormula * 2),
     contractSecAKill: Math.round(3600 / needKillsH), frozenVsContract: r2(swingsFrozen * 2 / (3600 / needKillsH)), formulaVsContract: r2(swingsFormula * 2 / (3600 / needKillsH)) };
 });
@@ -106,8 +106,8 @@ out.death = LEVELS.filter((L) => L >= 10).map((L) => {
 out.temper = Array.from({ length: TP.TEMPER_STEPS.ranks }, (_, i) => ({ rank: i + 1, opensAt: (i + 1) * TP.TEMPER_STEPS.rankEvery, ilPerRank: TP.TEMPER_STEPS.ilPerRank }));
 out.gearLadder = GT.MATERIAL_TIERS.map((t, i) => ({ tier: t.tier, level: t.level, hammerStr: hammerStr(i), hammerStepPct: i ? r1((hammerStr(i) / hammerStr(i - 1) - 1) * 100) : null, plateBodyDef: plateBodyDef(i), bodyStepPct: i ? r1((plateBodyDef(i) / plateBodyDef(i - 1) - 1) * 100) : null }));
 
-/* 6. PARTY: the Level XP a head, permille of a monster's kill, by size and classes (a hero alone 1150) */
-out.party = { solo: PX.SOLO_XP_PM, perHead: Object.fromEntries([2, 3, 4].map((n) => [n, PX.PARTY_CLASS_XP[n].map((c) => Math.round(c / n))])) };
+/* 6. PARTY: the Level XP a head, permille of a monster's kill, by size (one kind of hunt, 2026-12-12: the party pay, no class table, a hero alone 1000) */
+out.party = { solo: 1000, perHead: Object.fromEntries([2, 3, 4].map((n) => [n, Math.round((1000 * DZP.partyPay) / n)])) };
 
 if (JSON_OUT) { console.log(JSON.stringify(out, null, 1)); process.exit(0); }
 const table = (title, rows) => { console.log('\n' + title); console.table(rows); };

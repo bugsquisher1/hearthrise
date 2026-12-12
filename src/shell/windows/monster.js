@@ -62,7 +62,7 @@ export function renderMonster() {
     + '</div></article>';
 }
 
-const homeHtml = () => '<li class="mf-home"><span class="mf-home-go"></span><small class="mf-home-how"></small><small class="mf-home-party"></small></li>';
+const homeHtml = () => '<li class="mf-home"><span class="mf-home-go"></span><small class="mf-home-how"></small></li>';
 const dropHtml = (ctx, d) => '<li class="mf-drop" data-item="' + esc(d.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, d.id) + '</span>'
   + '<span class="mf-drop-what"><b class="mf-drop-name"></b><small class="mf-drop-band"></small></span><span class="hw-hd-odds mf-odds"></span><p class="mf-drop-use"></p></li>';
 
@@ -133,7 +133,6 @@ renderMonster.patch = function patchMonster(body, ctx) {
     patch: (li, h) => {
       patchParts(li.querySelector('.mf-home-go'), [{ words: h.name, target: targetOf({ kind: 'hunt', hunt: h.hunt }) }]);
       text(li.querySelector('.mf-home-how'), h.band ? t('monster.home', { lo: h.band[0], hi: h.band[1], how: howWord(h.how) }) : howWord(h.how));
-      text(li.querySelector('.mf-home-party'), h.warn);
     },
   });
   const set = (key, words) => text(root.querySelector('[data-fact="' + key + '"]'), words);

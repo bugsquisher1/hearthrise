@@ -142,8 +142,6 @@ export const BOSS_HALL_WORDS = Object.freeze({
   tipsLabel: 'What wins',
   /* the boss row's phases.hasten: the spell that speeds up under his enrage line */
   warnHaste: ', {spell} comes faster',
-  /* the ground's own "Recommended: N+ players" (hunt-list.js partyNote) speaks first; this row only where the ground names no size */
-  warnAlone: 'Recommended: party',
   confirm: 'Use the {key}',
   cancel: 'Not yet',
   opening: 'Opening {hall}…',

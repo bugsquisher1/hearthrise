@@ -64,7 +64,7 @@ async function gold() {
   const R = await loadCellRunner(ROOT);
   const { BUILD } = await import(pathToFileURL(join(ROOT, 'src/build-info.js')).href);
   const { recommendedHunt } = await import(pathToFileURL(join(ROOT, 'src/shell/hunt-list.js')).href + sourceQuery(ROOT));
-  const recommend = (levels, n) => recommendedHunt(levels, n).hunt;
+  const recommend = (levels) => recommendedHunt(levels).hunt;
   const to = Number(arg('to', 50)), style = arg('style', 'tank');
   const c = runCareer(R, { id: 'F12:' + style, party: [style], startLevel: 1, targetLevel: to, maxHours: Number(arg('max', 400)), chunkH: 1,
     chunkByLevel: [[1, 0.25], [8, 0.5], [12, 1]], seed: 0, recommend });

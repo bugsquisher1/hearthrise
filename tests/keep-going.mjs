@@ -212,7 +212,7 @@ async function pickArm(db) {
   let off = 0;
   for (const g of got) {
     const c = cases[g.i];
-    const rec = L.recommendation(c.levels, c.size, rows, c.pays);
+    const rec = L.recommendation(c.levels, rows, c.pays);
     const lv = c.levels.filter(Number.isInteger);
     const next = L.nextGroundFrom(c.hunt, { ...rec, levels: lv, pays: c.pays }, rows);
     const want = { hunt: rec.row ? rec.row.hunt : null, said: rec.said, next: next ? next.hunt : null };

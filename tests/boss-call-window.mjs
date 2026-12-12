@@ -20,8 +20,8 @@
 // mutant-anchors: src/shell/windows/boss-call-pane.js src/session/boss-quote.js src/hunt-view/summary-model.js src/hunt-view/boss-loss.js src/shell/widgets/boss-bar.js src/shell/windows/hunts.js src/data/boss-calls.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs).
-//   BW-1  THE SERVER'S WORDS: alone, the press is on, the line says what a fight costs (the quote's stamina and gold) and the warning carries one more line (a
-//         warning, never a lock: the designer's ruling 2, 2026-11-10); one confirm calls ONE fight and the answer names no party; a member reads the leader's
+//   BW-1  THE SERVER'S WORDS: alone, the press is on, the line says what a fight costs (the quote's stamina and gold) and the warning carries no
+//         player-count line (one kind of hunt, Tyler 2026-12-12); one confirm calls ONE fight and the answer names no party; a member reads the leader's
 //         line; a seat that can't pay is named; a ground with no boss to call shows nothing
 //   BW-2  THE SLIDER, THEN ONE PRESS (Tyler 2026-11-14): the press only opens the warning (nothing sent); the slider runs 1 to the SERVER'S top and answers as
 //         it moves; every number beside it is the quote's (one fight's stamina, gold and limit, what the room covers), and the total is the quote's own entry
@@ -152,8 +152,9 @@ async function checks(overrides) {
         return { top: Math.round(g.top), bottom: Math.round(g.bottom), box: [Math.round(box.top), Math.round(box.bottom)], hit: document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) === go }; });
       if (!(seen.top >= seen.box[0] && seen.bottom <= seen.box[1] && seen.hit)) fails.push('BW-10 the confirm opened out of view: ' + JSON.stringify(seen));
       if (sent(s, 'hr_boss_call').length) fails.push('BW-1 the first press charged');
+      /* ONE KIND OF HUNT (Tyler 2026-12-12: every account hunts as its four): no player-count line, alone or not */
       const lone = await txt(page, '.hw-call-note-alone') || '';
-      if (lone !== 'Recommended: 2+ players' || !await shown(page, '.hw-call-note-alone')) fails.push('BW-1 alone, the warning\'s own line reads ' + JSON.stringify(lone));
+      if (lone || await shown(page, '.hw-call-note-alone') || /Recommended: \d+\+ players/.test(await txt(page, '.hw-call-warn') || '')) fails.push('BW-1 alone, the warning reads a player-count line: ' + JSON.stringify(lone));
       const warned = await txt(page, '.hw-call-warn') || '';
       if (!/Cost: 50 gp a fight, win or lose/.test(warned) || !/50% HP: summons adds that target non-tanks/.test(warned)) fails.push('BW-1 alone, the warning reads ' + JSON.stringify(warned));
       if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call him out once') fails.push('BW-1 one fight\'s confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
@@ -572,9 +573,8 @@ const MUTANTS = [
   { name: 'the bar stands on every hunt', file: 'src/shell/widgets/boss-bar.js', from: "cls(el, 'is-quiet', !ph);", to: "cls(el, 'is-quiet', false);", want: /BW-7/ },
   { name: 'a ground boss has no bar', file: 'src/shell/widgets/boss-bar.js', from: 'return groundBossOf(cs, h);', to: 'return null;', want: /BW-7/ },
   { name: 'a ground boss has his bar before he is hurt', file: 'src/shell/widgets/boss-bar.js', from: 'if (pm === null || pm <= 0 || pm >= 1000) continue;', to: 'if (pm === null || pm <= 0) continue;', want: /BW-7/ },
-  /* ALONE, A WARNING (the designer's ruling 2, 2026-11-10): the lone line shows for a hero alone, only for one, and the answer names no party. */
-  { name: 'a hero alone reads no lone line', file: 'src/shell/windows/boss-call-pane.js', from: "prop(alone, 'hidden', !q.alone);", to: "prop(alone, 'hidden', true);", want: /BW-1/ },
-  { name: 'a party reads the lone line', file: 'src/shell/windows/boss-call-pane.js', from: "text(alone, q.alone ? partyNote(call.from) || BOSS_CALL_WORDS.warnAlone : '');", to: "text(alone, partyNote(call.from) || BOSS_CALL_WORDS.warnAlone);", want: /BW-2/ },
+  /* ONE KIND OF HUNT (Tyler 2026-12-12): no player-count line in the warning, alone or in a party; the answer to a hero alone names no party. */
+  { name: 'the player-count line is back', file: 'src/shell/windows/boss-call-pane.js', from: '<p class="hw-confirm-note hw-call-note-a"></p>', to: '<p class="hw-confirm-note hw-call-note-alone">Recommended: 2+ players</p><p class="hw-confirm-note hw-call-note-a"></p>', want: /BW-1/ },
   { name: 'a hero alone is told the party is on its way', file: 'src/shell/windows/boss-call-pane.js', from: 'const answered = quote.alone ? BOSS_CALL_WORDS.answered.alone : BOSS_CALL_WORDS.answered.party;', to: 'const answered = BOSS_CALL_WORDS.answered.party;', want: /BW-1/ },
   { name: 'a free way back from the room', file: 'src/hunt-view/summary-model.js', from: ' || roomOfHunt(summary.hunt)) return null;', to: ') return null;', want: /BW-5/ },
 ];

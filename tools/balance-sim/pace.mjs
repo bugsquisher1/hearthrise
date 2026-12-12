@@ -60,7 +60,7 @@ export function paceFingerprint(D, ceiling = null) {
   const g = grounds.map((x) => {
     for (const p of x.pockets) for (const s of [...(p.pack || []), ...(p.spawns || [])]) ids.add(s.monster);
     return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, soloFrom: x.soloFrom || null, respawnMs: x.respawnMs,
-      pockets: x.pockets.map((p) => ({ forParty: p.forParty || null, pack: (p.pack || []).map((s) => [s.monster, s.n]), spawns: (p.spawns || []).map((s) => [s.monster, s.n]) })) };
+      pockets: x.pockets.map((p) => ({ pack: (p.pack || []).map((s) => [s.monster, s.n]), spawns: (p.spawns || []).map((s) => [s.monster, s.n]) })) };
   });
   const m = [...ids].sort().map((id) => { const r = D.MONSTERS[id] || {}; return [id, r.xp, r.hp, r.level, r.atk, r.def]; });
   const pick = Array.from({ length: cap - 1 }, (_, i) => D.recommend(i + 1));
@@ -73,7 +73,7 @@ export async function loadPaceData(root = ROOT) {
   const { MONSTERS } = await import(v('src/data/monsters.js'));
   const { BUILD } = await import(v('src/build-info.js'));
   const { recommendedHunt } = await import(v('src/shell/hunt-list.js') + sourceQuery(root));
-  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, recommend: (L) => { const r = recommendedHunt([L], 1); return r ? r.hunt : null; } };
+  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, recommend: (L) => { const r = recommendedHunt([L]); return r ? r.hunt : null; } };
 }
 
 /** The targets the CAREERS are held to: LEVEL_PACE.targets less the one LEVEL_PACE.newPlayer holds on the start-kit hero

@@ -96,7 +96,7 @@ export async function loadGridData(root = ROOT) {
   const staged = Object.keys(G.HUNT_GROUNDS).filter((g) => !Object.prototype.hasOwnProperty.call(G.OPEN_GROUNDS, g));
   const rowsStaged = rowsOpen.concat(staged.map((g) => {
     const row = G.HUNT_GROUNDS[g], h = H.HUNT_INDEX[row.hunt];
-    return { hunt: row.hunt, name: h.name, theme: h.theme || '', band: [...h.band], endsAt: null, groupFit: row.pockets.some((p) => p.forParty) ? 'party' : row.groupFit,
+    return { hunt: row.hunt, name: h.name, theme: h.theme || '', band: [...h.band], endsAt: null, groupFit: row.groupFit,
       soloFrom: Number.isInteger(row.soloFrom) ? row.soloFrom : null, heroes: 4 };
   }));
   const lines = SL.loadLines(join(root, 'tools', 'balance-sim', 'skill-lines.json')) || SL.loadLines();
@@ -109,7 +109,7 @@ export async function loadGridData(root = ROOT) {
     groundAt(L, n) {
       const st = STD.stretchOf(L).state;
       if (st === 'PROJECTED') return PROJECTED.template;
-      const row = HL.recommendedHunt(Array(n).fill(L), n, st === 'STAGED' ? rowsStaged : rowsOpen);
+      const row = HL.recommendedHunt(Array(n).fill(L), st === 'STAGED' ? rowsStaged : rowsOpen);
       if (!row) throw new Error('grid: the advice has no ground at Level ' + L + ' for ' + n);
       return G.groundOfHunt(row.hunt).id || row.hunt;
     },

@@ -3,13 +3,13 @@
 // tools/qa/coverage/run.mjs — THE CONTENT COVERAGE BOT: PLAY EVERY SKILL AND EVERY PIECE OF CONTENT, AND SAY
 // WHERE A PLAYER GETS STUCK (Tyler 2026-11-07).
 //
-//   node tools/qa/coverage/run.mjs                   every way to fight (src/data/start-kit.js STARTER_SETS), a crafter and a
-//                                                    party of four, 20 in-game hours, one world (a long local run)
-//   node tools/qa/coverage/run.mjs --shard 2/4       the nightly form: the 2nd quarter of that crew (a party never splits);
+//   node tools/qa/coverage/run.mjs                   every way to fight (src/data/start-kit.js STARTER_SETS) in companies of four,
+//                                                    and a crafter, 20 in-game hours, one world (a long local run)
+//   node tools/qa/coverage/run.mjs --shard 2/4       the nightly form: the 2nd quarter of that crew (a four never splits);
 //                                                    run 1/4..4/4 in parallel, then --merge reads every run-*.json in --out
 //   node tools/qa/coverage/run.mjs --merge [--out DIR]
-//   node tools/qa/coverage/run.mjs --quick           the tank and the crafter, 2 in-game hours (a look before a long run)
-//     options: --hours N  --ways tank,mage|all|none  --no-crafter  --party / --no-party  --no-page  --out DIR (default out/)
+//   node tools/qa/coverage/run.mjs --quick           the tank's four and the crafter, 2 in-game hours (a look before a long run)
+//     options: --hours N  --ways tank,mage|all|none  --no-crafter  --no-page  --out DIR (default out/)
 //              --wall-min N   end the play after N wall minutes with its report (a CI job's budget; journal.mjs stopWhy)
 //   A run also ends itself, with its report, when the world cannot settle an open hunt (exit 2) or when the server forfeits a hunt on the
 //   store's day cap: a wait never moves the server's day, so a long run piles every buy on one day key (exit 0; journal.mjs stopWhy).
@@ -321,7 +321,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
       const levels = members.map((m) => m.level);
       const someoneHome = [];
       for (const m of members.slice(1)) if (!(await look(m)).hunting) someoneHome.push(m.name);
-      if (someoneHome.length || !keepHunting({ v, map, levels, size: members.length }, c.doing)) for (const m of members) m.busyUntil = clock;
+      if (someoneHome.length || !keepHunting({ v, map, levels }, c.doing)) for (const m of members) m.busyUntil = clock;
       return;
     }
     if (!keepHunting({ v, map }, c.doing)) c.busyUntil = clock;
@@ -421,24 +421,25 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
 function slotOfStarter(id) { return ITEMS[id] && ITEMS[id].slot === 'shield' ? 'shield' : 'weapon'; }
 
 /**
- * THE CREW, from data: one hero per way to fight (STARTER_SETS), plus a crafter (the tank's kit, never hunts: a
- * player's second hero at the benches). `--shard i/n` takes every n-th hero from the i-th, so n processes share it.
+ * THE CREW, from data: every account hunts as a company of four (Tyler 2026-12-12: one kind of hunt, never a lone hero). Each way to fight
+ * (STARTER_SETS) sits in a four with a tank to lead and a healer; two ways fill the other seats, so the six ways make two fours. Plus a
+ * crafter (the tank's kit, never hunts: a player's second hero at the benches). A four is ONE unit (it shares a world, so it never splits);
+ * `--shard i/n` takes every n-th unit from the i-th, so n processes share it.
  */
-export function crewFromData({ ways = 'all', crafter = true, party = true, shard = null } = {}) {
+export function crewFromData({ ways = 'all', crafter = true, shard = null } = {}) {
   const all = waysFromData();
   const picked = ways === 'all' ? all : all.filter((w) => String(ways).split(',').includes(w.id));
   const hero = (w, focus, prefix = 'Cov') => ({ name: prefix + (focus === 'crafter' ? 'craft' : w.id.replace(/[^a-z]/g, '').slice(0, 10)), focus,
     way: { ...w, role: roleOfSet(w.set), keepsWeapon: (id) => w.set.includes(id) || sameFamily(w.set, id) } });
-  /* units: each solo hero, the crafter, and the party as ONE unit (a party shares a world, so it never splits across shards) */
-  const units = picked.map((w) => [hero(w, 'combat')]);
+  const first = (role) => all.find((w) => roleOfSet(w.set) === role);
+  const tank = first('tank'), healer = first('healer');
+  const others = all.filter((w) => w !== tank && w !== healer);
+  /* the fours: tank and healer in each, the other ways two at a time; a pick of only the core still plays a whole four */
+  const fill = others.filter((w) => picked.includes(w));
+  const seats = fill.length ? [] : [others.slice(0, 2)];
+  for (let k = 0; k < fill.length; k += 2) seats.push(fill.slice(k, k + 2).concat(fill.length - k === 1 ? others.filter((w) => !fill.includes(w)).slice(0, 1) : []));
+  const units = picked.length ? seats.map((pair, n) => [tank, healer, ...pair].filter(Boolean).map((w, k) => ({ ...hero(w, 'combat', 'Co' + 'abcdefgh'[n]), party: 'p' + (n + 1), lead: k === 0 }))) : [];
   if (crafter) units.push([hero(all[0], 'crafter')]);
-  if (party) {
-    /* one four of every role the data's starter sets play, leader first (the tank holds the pull) */
-    const byRole = new Map();
-    for (const w of all) { const r = roleOfSet(w.set); if (!byRole.has(r)) byRole.set(r, w); }
-    const four = ['tank', 'healer', 'ranger', 'mage'].filter((r) => byRole.has(r)).map((r, k) => ({ ...hero(byRole.get(r), 'combat', 'Pty'), party: 'p1', lead: k === 0 }));
-    if (four.length >= 2) units.push(four);
-  }
   const mine = shard ? units.filter((_, k) => k % shard[1] === shard[0] - 1) : units;
   return mine.flat();
 }
@@ -491,7 +492,7 @@ if (isMain(import.meta.url)) {
   const shardArg = opt('--shard', null);
   const shard = shardArg ? shardArg.split('/').map(Number) : null;
   const ways = opt('--ways', quick ? 'tank' : 'all');
-  const heroes = crewFromData({ ways, crafter: !has('--no-crafter'), party: !has('--no-party') && (has('--party') || ways === 'all'), shard });
+  const heroes = crewFromData({ ways: ways === 'none' ? '' : ways, crafter: !has('--no-crafter'), shard });
   if (!heroes.length) { console.error('coverage: no hero in this pick (ways from data: ' + waysFromData().map((w) => w.id).join(', ') + ')'); process.exit(2); }
   const t0 = performance.now(); /* the real clock: day turns move Date.now() */
   /* the map is read BEFORE any plant (it keeps the paper doors a plant closes), the data plant before the engine loads */

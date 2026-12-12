@@ -75,7 +75,7 @@ async function dataArm(db) {
   if (!r || r.resumes !== true) bad.push('CO-DATA END_ORDER\'s outgrown is not an automatic end in hr_hunt_end_reasons: ' + JSON.stringify(r));
   const HL = await import(pathToFileURL(join(ROOT, 'src/shell/hunt-list.js')).href);
   const row = HL.huntRows().find((x) => x.hunt === CELLAR);
-  if (!row || row.band[1] !== EXIT - 1 || HL.fitWords(row, EXIT).words !== 'Outgrown' || HL.recommendedHunt(EXIT, 1).hunt === CELLAR) bad.push('CO-DATA the Hunts list reads the Cellar ' + JSON.stringify(row && row.band) + ', at ' + EXIT + ' ' + JSON.stringify(row && HL.fitWords(row, EXIT)));
+  if (!row || row.band[1] !== EXIT - 1 || HL.fitWords(row, EXIT).words !== 'Outgrown' || HL.recommendedHunt(EXIT).hunt === CELLAR) bad.push('CO-DATA the Hunts list reads the Cellar ' + JSON.stringify(row && row.band) + ', at ' + EXIT + ' ' + JSON.stringify(row && HL.fitWords(row, EXIT)));
   return bad;
 }
 

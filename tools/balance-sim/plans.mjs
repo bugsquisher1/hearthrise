@@ -36,7 +36,7 @@ export async function loadAxes(root) {
      played to the Level under it. The ladder played the Cellar at 5 and 8, where its hunt ends on the first boundary, and read 3,411 Level XP an
      hour against its 9,884 (level-curve C5 went red on the steeper fit; lane/d-142-rulings, 2026-11-19). */
   const playable = (g) => { const b = HUNT_INDEX[g.hunt].band.slice(); return Number.isInteger(g.endsAtLevel) ? [b[0], Math.min(b[1], g.endsAtLevel - 1)] : b; };
-  const grounds = Object.values(G.OPEN_GROUNDS).map((g) => ({ id: g.id, band: playable(g), groupFit: g.pockets.some((p) => p.forParty) ? 'party' : g.groupFit,
+  const grounds = Object.values(G.OPEN_GROUNDS).map((g) => ({ id: g.id, band: playable(g), groupFit: g.groupFit,
     soloFrom: g.soloFrom || null, densityMax: g.densityMax ? g.densityMax[0] : 8 })).sort((a, b) => a.band[0] - b.band[0]);
   const { ITEMS } = await import(u('src/data/items.js'));
   /* Every cape and jewelry slot's best row a Level can wear. */

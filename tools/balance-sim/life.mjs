@@ -81,7 +81,7 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
   while (hours < maxHours && Math.min(...seats.map(lv)) < to) {
     const levels = seats.map(lv), L = Math.min(...levels);
     const chunkH = L < 8 ? 0.25 : L < 12 ? 0.5 : 1;
-    let ground = recommendedHunt(levels, party.length).hunt, tier = 'normal', extra = {};
+    let ground = recommendedHunt(levels).hunt, tier = 'normal', extra = {};
     /* the idle newcomer stays in the Cellar for its first 6 hours, or until the Cellar's hunt ends for it (hunt-grounds.js endsAtLevel: the
        end card then names the advised ground, which it takes) */
     if (policy === 'idle') {

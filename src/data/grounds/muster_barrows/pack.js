@@ -19,8 +19,7 @@
 // ONE DIFFICULTY FOR EVERY GROUP (Tyler 2026-11-08; lane/b-one-difficulty, which this lane sits on). There is no party-size row
 // here: no partyPull, no per-size tier pull, no party pay cells, no soloFrom. A monster has its row's HP and pays its whole kill
 // whoever fights it. `groupFit: 'party'` only picks the formula's party-built stats (2.5x the HP, a softer blow, 0.8 of the XP a
-// point: four heroes' damage on one tank) and orders the Hunts window's advice. `forParty: 4` on the Captain's Barrow is the warning
-// the Hunts window shows before Enter. Neither gates anything: a lone hero walks every pocket, Hask's included.
+// point: four heroes' damage on one tank), nothing else (one kind of hunt, Tyler 2026-12-12). Nothing gates a pocket.
 //
 // THE BODIES ARE THE ONES WITH ART (origin/lane/b-muster-barrows-art aac5732b1): the Muster's own Barrow Knight and Captain Hask
 // (art/world/muster) and the March's pikeman and wight (art/world/march, drawn for the Ford and named for this ground by the art
@@ -113,10 +112,9 @@ export default definePack({
       /* P5 the Sergeants' Row, its east barrows. One Knight as built and a second at four: as built with two, a Knight killed a lone bow
          at the floor on Normal (quick grade), and Normal in range is safe (11-04) */
       box([46, 3, 58, 15], [51, 12], [BK, PK, PK], [BK, CW, BK, PK, PK]),
-      /* P6 the Captain's Barrow: Captain Hask in the forecourt of the great mound, two of his sergeants with him. BUILT FOR FOUR
-         (`forParty`, a warning before Enter and never a gate, Tyler 2026-11-08). HIS WAVE (`adds`, his `phases` line at half
+      /* P6 the Captain's Barrow: Captain Hask in the forecourt of the great mound, two of his sergeants with him. HIS WAVE (`adds`, his `phases` line at half
          health): two Barrow Pikemen of his file out of the barrows on the pocket's north edge, the walk down to him (the header). */
-      { ...box([37, 21, 57, 38], [48, 26], [HASK, BK, BK], [PK, BK, CW, PK, PK]), forParty: 4, adds: addRows([PK, 44, 24], [PK, 52, 24]) },
+      { ...box([37, 21, 57, 38], [48, 26], [HASK, BK, BK], [PK, BK, CW, PK, PK]), adds: addRows([PK, 44, 24], [PK, 52, 24]) },
     ],
     route: [0, 1, 2, 3, 4, 5, 6],
     respawnMs: 90000, pullDist: 1.5, groupFit: 'party',

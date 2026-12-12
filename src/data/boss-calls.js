@@ -161,9 +161,6 @@ export const BOSS_CALL_WORDS = Object.freeze({
   /* NO PER-BOSS CHALLENGE ADVICE (Tyler 2026-11-14: "the player should decide whether or not challenge should be on"; lane/d-march-balance re-fit
      the Chief and Krell so Challenge on and off are both fair, measured in their rows). The label says what the adds do, nothing to turn off. */
   warnGuard: ' and shield him until killed',
-  /* The warning's one more line when the room will hold the caller alone (the server's quote says `alone`): the ground's own
-     "Recommended: N+ players" (hunt-list.js partyNote), this row only where the ground names no size. */
-  warnAlone: 'Recommended: party',
   cancel: 'Not yet',
   /* The status line while the call is out, and once he answers (alone: no party walks in with you). */
   calling: 'Calling {boss} out…',

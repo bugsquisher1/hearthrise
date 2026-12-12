@@ -188,7 +188,7 @@ async function main() {
   const ctx = await setup({ quick, beam: 1 });
   for (const p of quick ? [1, 4] : [1, 2, 3, 4]) {
     const r = runs.find((x) => x.sc.id === 'level-' + p);
-    if (r) r.screen = ctx.S.screenPath(r.sc, (levels, n) => recommendedHunt(levels, n));
+    if (r) r.screen = ctx.S.screenPath(r.sc, (levels) => recommendedHunt(levels));
   }
   const bands = pathBands(runs, ctx);
   const tg = townGold(ctx);

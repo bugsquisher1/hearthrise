@@ -54,10 +54,9 @@ export function proposeGround(gid, D, opts = {}) {
   });
 }
 
-/** Who a ground is built for, as the formula reads it: a pocket built for a party (`forParty`) makes it a party ground, else its
-    groupFit (tools/balance-sim plans.mjs reads it the same way). ONE reader: tools/pack.mjs uses it too, after it read a retired
-    `minParty` key and judged the Sewer's party rows against the lone formula. */
-export const groundFit = (g) => ((g.pockets || []).some((p) => p.forParty) ? 'party' : g.groupFit || 'both');
+/** Which monster profile the stat sheet uses for a ground: its groupFit (stats only; every hunt is the company's four, Tyler 2026-12-12).
+    ONE reader: tools/pack.mjs uses it too. */
+export const groundFit = (g) => g.groupFit || 'both';
 
 async function load() {
   const u = (p) => pathToFileURL(join(ROOT, p)).href;

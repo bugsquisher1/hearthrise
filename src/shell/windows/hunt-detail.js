@@ -29,7 +29,7 @@ import { rowNeed, withNeed } from '../gear-gate.js';
 import { factionOf } from '../../session/faction-sections.js';
 import { sideName } from '../faction-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
-import { bandWords, fitWords, heroWords, partyNote, healerNote, bestWords, huntRows } from '../hunt-list.js';
+import { bandWords, fitWords, heroWords, healerNote, bestWords } from '../hunt-list.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { residentsOf, scarceSetOf, raresOf, bigPullParts, lootOf } from '../hunt-ground-facts.js';
@@ -72,7 +72,7 @@ export function detailHtml() {
     + '<h4 class="hw-hd-h">' + t('hunts.head_rares') + ' <small class="hw-hd-per">' + t('hunts.rares_per') + '</small></h4><ul class="hw-hd-rares" aria-label="' + t('hunts.head_rares') + '"></ul>'
     + '<p class="hw-hunt-party" hidden></p>'
     + '<section class="hw-hd-bests" aria-label="' + t('hunts.head_best') + '"><h4 class="hw-hd-h">' + t('hunts.head_best') + '</h4>'
-    + '<p class="hw-hd-best hw-hunt-best-solo"></p><p class="hw-hd-best hw-hunt-best-party"></p><p class="hw-hd-best hw-hunt-best-none"></p></section>';
+    + '<p class="hw-hd-best hw-hunt-best-top"></p><p class="hw-hd-best hw-hunt-best-none"></p></section>';
 }
 
 /* A creature opens its facts (windows/monster.js) on this ground: the whole figure is the link, and its name is the button a key presses. */
@@ -211,13 +211,13 @@ function wantArt(doc, ids, repaint) {
 /** Write the ground's facts for row `r` into the page `det` (patched in place: only what changed is written). */
 export function patchGround(det, ctx, r, o) {
   const { level, bests, repaint } = o;
-  const fit = fitWords(r, level, (o.size || 1) < 2, huntRows());
+  const fit = fitWords(r, level);
   text(det.querySelector('.hw-hd-name'), r.name);
   /* Under the floor the warning line under it speaks (hunts.js rangeWords); in or over the band, its words close the line. */
   const band = det.querySelector('.hw-hd-band');
   text(band.querySelector('.hw-hd-levels'), bandWords(r, level));
   const fitEl = band.querySelector('.hw-hunt-fit');
-  const fitWordsShown = fit && (fit.tone === 'in' || fit.tone === 'below' || fit.alone) ? fit.words : '';
+  const fitWordsShown = fit && (fit.tone === 'in' || fit.tone === 'below') ? fit.words : '';
   text(fitEl, fitWordsShown);
   /* the dot is text, so a reader gets "Level 1–8 · In range", not "1–8In range" */
   prop(band.querySelector('.hw-hunt-sep'), 'hidden', !fitWordsShown);
@@ -316,20 +316,20 @@ export function patchGround(det, ctx, r, o) {
       cls(li, 'is-trophy', x.trophy);
     },
   });
-  /* The picked ground's party rule, from ITS row (Tyler 10-19: the Rat King's note). */
+  /* What the picked ground is measured to ask for. */
   const note = det.querySelector('.hw-hunt-party');
   /* ...and what the ground is measured to ask for (designer 2026-11-15, the audit's F14: the Barrows said nothing of a healer). The
      server's Level, the worn weapon's discipline and the party's roles; a Healer, or a party with one, is told nothing. */
   const cs = ctx.character, set = settingsOf(cs), crew = partyOf(cs);
   const healed = (!!set && set.role === 'healer') || (!!crew && crew.members.some((m) => m.role === 'healer'));
-  const said = [partyNote(r.hunt), healerNote(r.hunt, heroVitalsOf(cs).level, (set && set.discipline) || null, healed)].filter(Boolean).join(' ');
+  const said = healerNote(r.hunt, heroVitalsOf(cs).level, (set && set.discipline) || null, healed);
   text(note, said);
   prop(note, 'hidden', !said);
-  /* This hero's bests here (the server's hunt_bests): a line per mode it has, else one "No best here yet". */
+  /* This hero's best here (the server's hunt_bests): one line, else one "No best here yet". */
   const best = bestWords(bests, r.hunt);
   /* No hunt_bests section from the server: no heading over nothing. */
   prop(det.querySelector('.hw-hd-bests'), 'hidden', !best);
-  for (const [q, v] of [['.hw-hunt-best-solo', best && best.solo], ['.hw-hunt-best-party', best && best.party], ['.hw-hunt-best-none', best && best.none]]) {
+  for (const [q, v] of [['.hw-hunt-best-top', best && best.best], ['.hw-hunt-best-none', best && best.none]]) {
     text(det.querySelector(q), v || '');
     prop(det.querySelector(q), 'hidden', !v);
   }

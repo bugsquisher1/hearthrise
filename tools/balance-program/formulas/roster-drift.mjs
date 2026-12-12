@@ -16,7 +16,7 @@ for (const [id, { g, role }] of onRoster) {
   const m = MONSTERS[id], ground = HUNT_GROUNDS[g];
   if (!m || !ground || !HUNT_INDEX[ground.hunt]) { drift.push(id + ' (no row or no ground ' + g + ')'); continue; }
   const floor = HUNT_INDEX[ground.hunt].band[0];
-  const fit = (ground.pockets || []).some((p) => p.forParty) ? 'party' : ground.groupFit || 'both';
+  const fit = ground.groupFit || 'both';
   const s = formulaStats({ level: m.level, role, tier: m.tier, floor, fit, ground: g });
   const off = ['hp', 'atk', 'aim', 'evasion', 'def'].filter((k) => m[k] !== s[k]);
   if (!off.length) same++;

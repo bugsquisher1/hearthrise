@@ -44,7 +44,7 @@ async function careers() {
   const R0 = await loadCellRunner(ROOT);
   const { BUILD } = await import(u('src/build-info.js'));
   const { recommendedHunt } = await import(u('src/shell/hunt-list.js') + sourceQuery(ROOT));
-  const recommend = (levels, n) => recommendedHunt(levels, n).hunt;
+  const recommend = (levels) => recommendedHunt(levels).hunt;
   const to = Number(arg('to', 74));
   for (const style of arg('styles', 'tank,mage').split(',')) {
     const heroes = [];

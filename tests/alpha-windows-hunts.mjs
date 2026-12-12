@@ -50,9 +50,9 @@
 //   AW-27 BEFORE YOU GO: one line per supply kind in slot order from the server's bar,
 //         bag, stamina and gold (the designer's walk-through starter bar word for word);
 //         the next envelope replaces every number; a line that stops the hunt is marked
-//   AW-28 THE PARTY PATH: a party ground's page offers Invite a player (the Party window, its
+//   AW-28 THE PARTY PATH: every ground's page offers a hero alone Invite a player (the Party window, its
 //         name box; no read: there is no party finder) and Bring
-//         your heroes (open heroes in no party); a solo ground's page offers neither
+//         your heroes (open heroes in no party) (one kind of hunt, Tyler 2026-12-12)
 //   AW-29 the round trip: pick a ground, Enter, hunting, back in town: Hunts still holds
 //         that ground, after a close and reopen too (the scaled hunt's pane it once read left with the scaled hunts)
 //   AW-35 WHEN THE HUNT ENDS (Tyler 2026-11-15, the itinerary; src/shell/windows/hunt-after-pane.js): the Hunts page's one
@@ -217,7 +217,7 @@ async function huntsPure(imp) {
   const lines = [bestLine(null, 'mill_cellar'), bestLine(bests, 'mill_cellar'), bestLine(bests, 'millrace_sewer')].join('|');
   if (lines !== '|Best 9,000 Level XP/h|No record yet') fails.push('AW-25 the list bests read ' + lines);
   const none = bestWords({ minMs: 600000, grounds: {} }, 'mill_cellar');
-  if (none.solo || none.party || none.none !== 'No record yet (hunt 10+ min)') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
+  if (none.best || none.none !== 'No record yet (hunt 10+ min)') fails.push('AW-25 a ground with no best reads ' + JSON.stringify(none));
   /* A session over plain sections, the way the envelope projects them. */
   const slot = (type, id, count) => ({ action: { type, id }, conditions: [], join: 'and', usable: true, count });
   const START = [slot('ability', 'power_strike'), slot('consume', 'cooked_shrimp', 20), slot('consume', 'salted_shrimp', null), slot('consume', 'thin_turnip_juice', null)];
@@ -743,7 +743,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         const best = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-bestline').textContent, W);
         const p2 = await page1();
-        if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best alone: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
+        if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, balance 1,859 gp/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero to the Thicket). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
@@ -924,9 +924,10 @@ async function checks(overrides, shots, opts) {
         const said = await page.evaluate((w) => document.querySelector(w + '.hh-intent-msg').textContent, W);
         if (enters() !== e0 || said !== 'Setup gear missing, nothing equipped') fails.push('AW-26 a refused apply entered or said ' + JSON.stringify([enters() - e0, said]));
         s.reply = { ok: true };
-        /* AW-28 THE PARTY PATH: a party ground's page leads to a party; a solo ground's does not. */
+        /* AW-28 THE PARTY PATH: every ground's page leads a hero alone to a four (one kind of hunt, Tyler 2026-12-12), the Cellar's as the Sewer's. */
         const party = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-party'); return b && !b.hidden ? [b.querySelector('.hw-hd-party-why').textContent, b.querySelector('.hw-invite-here').textContent, b.querySelector('.hw-bring-none').textContent] : null; }, W);
-        if (await party()) fails.push('AW-28 the Mill Cellar page offers a party path');
+        const cp = await party();
+        if (!cp || cp[0] !== 'Players: 1 to 4' || cp[1] !== 'Invite a player') fails.push('AW-28 the Mill Cellar page\'s party path reads ' + JSON.stringify(cp));
         await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"]');
         await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 6, W, 4000);
         const sewer = await page1();
@@ -1188,7 +1189,7 @@ const MUTANTS = [
   ['AW-27 low stamina is not said', 'src/shell/hunt-go.js', '  else if (st) {', '  else if (false) {'],
   ['AW-27 a line that stops the hunt is not marked', 'src/shell/windows/hunt-detail.js', "cls(li, 'is-short', l.short);", "cls(li, 'is-short', false);"],
   ['AW-28 Invite a player opens nothing', 'src/shell/windows/hunts.js', "  if (action === 'party-invite') { ctx.show('hunt-party'); return true; }", "  if (action === 'party-invite') return true;"],
-  ['AW-28 the party path shows on every ground', 'src/shell/windows/hunts.js', "    partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, free)) ? {", '    partyBlock: !follower ? {'],
+  ['AW-28 a hero alone is offered no party path', 'src/shell/windows/hunts.js', '    partyBlock: !follower && (!party || party.isLeader) ? {', '    partyBlock: !follower && !!party && party.isLeader ? {'],
   ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && inTown(o))'],
   ['hunts: AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && !partyMembershipOf(o))'],
   ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if ((!sc.pick || sc.auto) && list.length) {', '  if (!sc.pick && list.length) {'],

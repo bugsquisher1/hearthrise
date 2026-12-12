@@ -115,7 +115,7 @@ export function partyOutgrew(hunt, members) {
 export function classLineOf(p, r, cs = null) {
   if (r.anyHunting || r.members.length < 2) return '';
   /* a last ground the party has outgrown is not where it goes next (QA pass 15 B: the line named the Mill Cellar to a party past Level 5) */
-  const hunt = (p.hunt && !partyOutgrew(p.hunt, r.members) ? p.hunt : null) || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;
+  const hunt = (p.hunt && !partyOutgrew(p.hunt, r.members) ? p.hunt : null) || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level)).row || {}).hunt;
   return hunt ? classXpLine(r.members.map((m) => m.role), hunt) : '';
 }
 

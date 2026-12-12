@@ -687,7 +687,7 @@ const cases = {
   /* EVERY HERO WALKS EVERY POCKET (Tyler 2026-11-08): a lone hero's route is the ground's, the Rat King's hall included (a warning, never a gate). */
   'every-route': (M) => {
     const sewer = M.grounds.HUNT_GROUNDS.millrace_sewer;
-    const king = sewer.pockets.findIndex((p) => p.forParty);
+    const king = sewer.pockets.findIndex((p) => p.spawns.some((x) => x.monster === 'rat_king'));
     if (king < 0 || !sewer.route.includes(king)) return 'the King\'s hall is not on the Sewer\'s route';
     /* A lone hero that cannot fall walks the real sewer until its route loops twice: it pulls the King's hall. */
     const { ground, grid } = M.hg.huntGroundOf('millrace_sewer');
@@ -1352,7 +1352,7 @@ const mutants = [
   /* ONE PACK FOR EVERY GROUP (Tyler 2026-11-08): the old party scale, the yield share and the party-only hall, each planted back */
   { name: 'a lone hero\'s kill pays 55% of its row\'s XP', case: 'whole-kill', edits: [['src/core/hunt/damage.js', 'xp: Math.round(atTier(row, inst.tier).xp) }', "xp: Math.round(atTier(row, inst.tier).xp * (inst.world.units.filter((x) => x.side === 'hero').length === 1 ? 0.55 : 1)) }"]] },
   { name: 'a sure drop thinned by a yield share', case: 'whole-kill', edits: [['src/core/drops.js', '  if (row.ch >= 1) return Math.min(1, row.ch);', '  if (row.ch >= 1) return Math.min(1, row.ch * 0.55);']] },
-  { name: 'a lone hero skips the King\'s hall', case: 'every-route', edits: [['src/core/hunt/pull-cycle.js', 'const routeOf = (inst) => inst.ground.route;', "const routeOf = (inst) => (inst.world.units.filter((u) => u.side === 'hero').length > 1 ? inst.ground.route : inst.ground.route.filter((i) => !inst.ground.pockets[i].forParty));"]] },
+  { name: 'a lone hero skips the King\'s hall', case: 'every-route', edits: [['src/core/hunt/pull-cycle.js', 'const routeOf = (inst) => inst.ground.route;', "const routeOf = (inst) => (inst.world.units.filter((u) => u.side === 'hero').length > 1 ? inst.ground.route : inst.ground.route.filter((i) => !inst.ground.pockets[i].spawns.some((x) => x.monster === 'rat_king')));"]] },
   { name: 'a wait is reported every sub-step', case: 'rule-wait', edits: [['src/core/hunt/conditions.js', '  if (cur[lane] === key) return;\n', '']] },
   /* QA pass 6: a passed-over rule's reason */
   { name: 'a rule waiting behind the lane\'s reported wait never says why', case: 'rule-passed', edits: [['src/core/hunt/conditions.js', '  if (passed) for (const p of passed) notePassed(u, p, sc);\n', '']] },

@@ -251,7 +251,7 @@ if (outFile && existsSync(outFile)) {
 while (hours < maxHours) {
   const levels = seats.map(lv), L = Math.min(...levels);
   const chunkH = L < 8 ? 0.25 : L < 12 ? 0.5 : 1;
-  const ground = recommendedHunt(levels, party.length).hunt;
+  const ground = recommendedHunt(levels).hunt;
   let tier = 'normal';
   if (policy === 'deadly') { const ts = T.tiersOf(ground); tier = ts[ts.length - 1]; }
   if (policy === 'dangerous' && T.tiersOf(ground).includes('dangerous') && L >= floorOf(ground)) tier = 'dangerous';

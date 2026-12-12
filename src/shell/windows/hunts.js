@@ -26,8 +26,7 @@
 // hr_hunt_party_start naming the picked hunt; everyone walks in together, each
 // with their own saved setup, or nobody, and the answer names who was not
 // ready. A member's Enter stays off ("the leader starts the hunt"). The party
-// size is the server's seat count; the picked ground's party rule (its row's
-// forParty pocket and boss) shows on its page.
+// size is the server's seat count.
 //
 // THE RISK is chosen with the hunt, before Enter (company-pane.js: Careful, Steady or Bold on the picked ground's page, ONE
 // hr_hunt_risk_set each, the page changing only from the envelope the answer carries). IN A PARTY THE LEADER CHOOSES (Tyler
@@ -48,7 +47,7 @@ import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
-import { enterAskOf, aloneWords, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf } from '../go-ask.js';
+import { enterAskOf, planAskOf, askedPressWords, partyWentWords, goingOwn, fullBagsOf } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
@@ -263,7 +262,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
   /* This hero's personal bests, the server's (hunt_bests); null = the server sent none, the lines stay empty. */
   const bests = huntBestsOf(cs);
   /* THE ONE RECOMMENDATION (hunt-list.js): the server's levels, and the pay it sends for this company on every ground */
-  const rec = adviceOf(cs, list) || { ...recommendation([], size, list), levels: [] };
+  const rec = adviceOf(cs, list) || { ...recommendation([], list), levels: [] };
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
@@ -298,7 +297,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
       /* the list is ONE Tab stop, the picked line, and H puts the focus there (window-focus.js data-hs-first; keys-2: 15 Tabs to Enter) */
       attr(li, 'tabindex', on ? '0' : '-1');
       attr(li, 'data-hs-first', on);
-      const fit = fitWords(r, level, size < 2, list);
+      const fit = fitWords(r, level);
       const band = li.querySelector('.hw-hunt-fit');
       text(band, fit ? fit.words : '');
       attr(band, 'data-tone', fit ? fit.tone : null);
@@ -355,7 +354,8 @@ function patchPage(det, ctx, sc, v) {
     setups, chosen, off: sc.pending || !!now || follower,
     /* Withdraw is this hero's own bag, never the party's plan: a member's is on as the leader's is (QA pass 9 F3) */
     before, pending: sc.pending,
-    partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, free)) ? {
+    /* ONE KIND OF HUNT (Tyler 2026-12-12): every ground's page offers the way to a four, to a hero alone or its party's leader */
+    partyBlock: !follower && (!party || party.isLeader) ? {
       why: party ? t('hunts.party_lead', { count: party.seats.length }) : heroWords(r),
       invite: t('hunts.party_invite'),
       bring: free, away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,

@@ -267,7 +267,7 @@ async function selftest() {
   const loneSewer = driftOf('millrace_sewer', () => 'both').length;
   console.log('  ' + (loneSewer ? 'ok ' : 'RED') + ' the Sewer read without its party pocket is off-formula (the fit is read)');
   if (!loneSewer) bad.push('the Sewer reads on-formula as a lone ground: the fit is not read');
-  if (S.groundFit(D.G.HUNT_GROUNDS.millrace_sewer) !== 'party') bad.push('groundFit does not read the Sewer\'s forParty pocket as a party ground');
+  if (S.groundFit(D.G.HUNT_GROUNDS.millrace_sewer) !== 'party') bad.push('groundFit does not read the Sewer\'s groupFit as its party stat profile');
   /* NO PROFIT MOLDS (Tyler 2026-11-13): `check` grades a ground by the sheet the grader loads, so that sheet carries no gold rule, and a sheet
      that adds one (the retired +25% floor) is refused by the grader rather than graded */
   const GR = await import(u('tools/balance-sim/grade.mjs'));

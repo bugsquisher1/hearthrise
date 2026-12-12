@@ -15,8 +15,8 @@
 //             than PICK_OFF: a new four at 15 and at 20, and a four at 20 home from Wickstead (QA pass 12); from a ground it has outgrown (12-targets 22.9) to one
 //             further along the road that pays ROAD_OFF of it, as played
 //   GA-ROAD   no company is kept on a ground past its band's top while one further along pays NEXT_BAND_PM of the best (QA pass 13: 80 hours of bronze drops)
-//   GA-LONE   a hero alone is recommended a ground that reads to it as its own (hunt-list.js fitWords on the lone road: "In range" or "In range alone"), and
-//             no ground built for a party reads In range to it before its soloFrom (QA pass 14 B, 12-targets 23.2)
+//   GA-LONE   a hero alone is recommended a ground that reads to it as its own (hunt-list.js fitWords: "In range"; QA pass 14 B, 12-targets 23.2); no ground
+//             keeps a Level from it (one kind of hunt, Tyler 2026-12-12)
 //   GA-OUT    an outgrown ground fades (27 F-1b, PAY.levelSteps; tests/hunt-core/danger.mjs `level` is the rule): every shape, back at its own hold a gear tier past a
 //             ground's band, is paid under the hours table there and no more than at its top, and from Level 5 to 110 the ground it is sent to is its own band's or at most a
 //             tier past it (before, the Thicket paid a Level 110 four most)
@@ -40,7 +40,7 @@ import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { GROUND_PAY } from '../src/data/ground-pay.js';
 import { payPm, estimate } from '../src/core/gold-estimate.js';
-import { recommendation, huntRows, bestPaid, NEXT_BAND_PM, fitWords, fitsGroup } from '../src/shell/hunt-list.js';
+import { recommendation, huntRows, bestPaid, NEXT_BAND_PM, fitWords } from '../src/shell/hunt-list.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.mjs';
 
@@ -115,17 +115,15 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
     for (let L = 5; L <= 110; L += 3) {
       const pays = {};
       for (const g of Object.keys(GROUND_PAY)) { const o = at(g, L, floorOf(g)), h = at(g, L); if (o && h) pays[g] = Math.trunc((o.xp + o.net + h.xp + h.net) / 4); }
-      const rec = pick(Array(size).fill(L), size, huntRows(), pays), fit = huntRows().filter((r) => r.hunt in pays && (size > 1 || r.groupFit !== 'party'));
+      const rec = pick(Array(size).fill(L), huntRows(), pays), fit = huntRows().filter((r) => r.hunt in pays);
       told.best++;
       const later = rec.said && L > rec.row.band[1] ? fit.find((r) => r.band[1] > rec.row.band[1] && pays[r.hunt] * 1000 >= NEXT_BAND_PM * Math.max(...fit.map((x) => pays[x.hunt]))) : null;
       if (later) red.push(`GA-ROAD ${shape} at ${L} is kept in ${rec.row.hunt}, past its band, where ${later.hunt} pays ${pays[later.hunt]}`);
-      /* GA-LONE (12-targets 23.2, QA pass 14 B): a hero alone is never recommended a ground that reads to it as past its Level, and no ground
-         further along reads In range to it where the road would not send it (the Warrens to a lone 34 beside "Recommended: Mosslight Glade") */
+      /* GA-LONE (12-targets 23.2, QA pass 14 B): a hero alone is never recommended a ground that reads to it as past its Level. ONE KIND OF HUNT
+         (Tyler 2026-12-12): no ground keeps a Level from a hero alone, so the list reads it the band and nothing else */
       if (size === 1 && rec.said) {
-        const rows = huntRows(), mine = fitOf(rec.row, L, true, rows);
+        const mine = fitOf(rec.row, L);
         if (!mine || mine.tone !== 'in') red.push(`GA-LONE ${shape} at ${L} is recommended ${rec.row.hunt}, which reads ${JSON.stringify(mine && mine.words)}`);
-        const other = rows.find((r) => r.band[0] > rec.row.band[0] && r.hunt in pays && (fitOf(r, L, true, rows) || {}).tone === 'in' && Number.isInteger(r.soloFrom) && !fitsGroup(r, 1, L));
-        if (other) red.push(`GA-LONE ${shape} at ${L} reads ${other.hunt} In range, a ground the road does not send a hero alone to`);
       }
       if (!rec.said) red.push(`GA-OUT ${shape} at ${L} is sent nowhere`);
       else if (L > rec.row.band[1] + T) red.push(`GA-OUT ${shape} at ${L} is sent to ${rec.row.hunt}, ${L - rec.row.band[1]} Levels past its band`);
@@ -154,7 +152,7 @@ function sourceFiles(dir = 'src', out = {}) {
 const adviseBy = (est) => (L, held) => {
   const pays = {};
   for (const h of Object.keys(GROUND_PAY)) { const e = est(h, { level: L, size: 4, role: null, own: 0, open: h in held ? held[h] - DANGER.startMargin : floorOf(h) }); if (e) pays[h] = e.pay; }
-  const rec = recommendation(Array(4).fill(L), 4, huntRows(), pays);
+  const rec = recommendation(Array(4).fill(L), huntRows(), pays);
   return rec.said ? rec.row.hunt : null;
 };
 const advise = adviseBy(estimate);
@@ -176,9 +174,9 @@ export function mutants(w, files) {
     ['a company past a band is paid its hold for good (27 F-1)', 'GA-OUT', [moved((h, c, p) => (c.level > HUNT_INDEX[h].band[1] ? { ...p, xp: p.xp + 8 * (c.level - HUNT_INDEX[h].band[1]), net: p.net + 8 * (c.level - HUNT_INDEX[h].band[1]) } : p)), advise, w, files]],
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
     ['a Level 20 is sent back to the Cellar (every played ground now pays a Level 20 four within PICK_OFF, 582-632, so a played one is no plant)', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mill_cellar' : advise(L, held)), w, files]],
-    ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, n, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
+    ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],
-    ['the list reads a hero alone the band and nothing else (QA pass 14: a lone 34 Recommended Mosslight Glade, Below level)', 'GA-LONE', [payPm, advise, w, files, recommendation, (r, L) => fitWords(r, L)]],
+    ['the list reads a hero alone past its band (QA pass 14: a lone 34 Recommended Mosslight Glade, Below level)', 'GA-LONE', [payPm, advise, w, files, recommendation, (r, L) => fitWords(r, L + 30)]],
     ['the client loads the table again', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/hunt-list.js': files['src/shell/hunt-list.js'] + "\nimport { GROUND_PAY } from '../data/ground-pay.js';" }]],
     ['the coach reads another answer', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/launcher-coach.js': files['src/shell/launcher-coach.js'].replace('advised: advisedHunt(cs)', "advised: 'wickstead'") }]],
   ];

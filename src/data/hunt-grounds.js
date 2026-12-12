@@ -16,14 +16,10 @@
 //     route       pocket indexes in walking order (each pocket at most once)
 //     respawnMs   a cleared pack is back this long after it was cleared
 //     pullDist    tiles from the pack centre at which the leader pulls
-//     groupFit    'party' | 'both': 'party' is a ground BUILT for a party (the formula's party rows,
-//                 balance-sheet.js STAT_FORMULA.fit), which the Hunts window never advises to a hero
-//                 alone; it stays enterable alone. Every other ground is 'both' (Tyler 2026-11-16: no
-//                 ground is solo; the workbook's 'solo' was retired by lane/a-party-coach-card). A
-//                 PARTY's advice never reads this: it reads the measured party lines (hunt-list.js fitsGroup).
-//     soloFrom    (optional, a 'party' ground only) the Level from which a LONE hero breaks even
-//                 here, measured on the real settle; the Hunts window's advice sends a hero alone
-//                 here from it (src/shell/hunt-list.js fitsGroup). Advice, like groupFit.
+//     groupFit    'party' | 'both': the stat sheet's monster profile for the ground's rows (balance-sheet.js STAT_FORMULA.fit:
+//                 'party' rows stand more health and pay their coin on the danger ramp) and nothing else. ONE KIND OF HUNT
+//                 (Tyler 2026-12-12: "Why ... are we still splitting up hunts and designing them around solo / group hunting"):
+//                 no advice, label, warning or gate reads it, and every ground is built for the company's four.
 //     endsAtLevel (optional) the Level a hero outgrows the ground at: its hunt ends `outgrown` there
 //                 (action-rules.js END_ORDER) unless scaled, and the server's door refuses it
 //                 (2027-05-28-cellar-outgrown.sql). Above the band's floor, at most one over its top.
@@ -177,11 +173,11 @@ const BASE_GROUNDS = Object.freeze({
       pocket([26, 24, 37, 34], ['culvert_bat', 30, 27], ['culvert_bat', 31, 29]),
       pocket([38, 2, 48, 12], ['cistern_spider', 41, 5], ['cistern_spider', 43, 5], ['culvert_bat', 42, 4], ['culvert_bat', 44, 6]),
       pocket([40, 30, 50, 37], ['kobold_tosher', 43, 35], ['kobold_tosher', 44, 34], ['kobold_tosher', 45, 35]),
-      /* THE KING IS BUILT FOR A PARTY (designer 10-18; since 2026-11-08 a warning, never a gate: see PARTY_HALL_NOTE): forParty 2. */
-      Object.freeze({ ...pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]), forParty: 2 }),
+      pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]),
     ]),
     route: Object.freeze([0, 1, 2, 3, 4, 5]),
-    respawnMs: 90000, pullDist: 1.5, groupFit: 'both',
+    /* 'party': the stat profile its rows were measured on (the Rat King's hall carried it as forParty 2 until 2026-12-12) */
+    respawnMs: 90000, pullDist: 1.5, groupFit: 'party',
     densityMax: Object.freeze([8, 8, 10, 12]),
   }),
   meadowbrook_thicket: Object.freeze({
@@ -229,9 +225,6 @@ const BASE_GROUNDS = Object.freeze({
     ]),
     route: Object.freeze([0, 1, 2, 3, 4, 5]),
     respawnMs: 90000, pullDist: 1.5, groupFit: 'party',
-    /* ALONE FROM 45 (designer ruling 2026-11-19, the board's "2026-11-19 Two rulings for v0.2.142"): from 36 the lone road to Level 50 took 123 h
-       against Tyler's 168. At 45 Hask's Ford is the advice. Advice only. */
-    soloFrom: 45,
     densityMax: Object.freeze([8, 8, 8, 8]),
   }),
   mosslight_glade: Object.freeze({
@@ -407,10 +400,8 @@ export function reachableOf(grounds, hunts) {
 /* The most heroes one hunt holds (party.js PARTY.maxSize): a ground's per-size row (densityMax) carries one entry a size. */
 export const MAX_HEROES = PARTY.maxSize;
 
-/* A HALL BUILT FOR A PARTY (designer 10-18; Tyler 2026-11-08 makes it a warning, never a gate): a pocket may carry `forParty`,
-   the party size its boss is built for. Every hero walks it, a lone one too, and dies there if it isn't strong enough. The
-   Hunts window says so before Enter (hunt-list.js partyNote), and a ground with such a hall is a party ground to the advice
-   and to the formula's fit. */
+/* ONE KIND OF HUNT (Tyler 2026-12-12): no ground, room or Level is kept for a party or for a hero alone. A pocket's `forParty` (a hall's
+   "Recommended: N+ players") and a ground's `soloFrom` (the Level a hero alone was first advised it) are retired: validate refuses both. */
 
 /** Every monster id a hunt can meet on `ground`: the rows of each pocket on its route, as built and at any density (pullRows
     only repeats a pocket's own rows). The same for every party size: every hero walks the whole route. */
@@ -435,7 +426,7 @@ export function monstersOn(ground) {
    field, so no ground or pack can bring it back. */
 export const DENSITY_FULL_BOX = 8;
 
-/* Who a ground is built for (the workbook's "Group fit"): see the row shape's groupFit. */
+/* The stat sheet's monster profile: see the row shape's groupFit. */
 export const GROUP_FITS = Object.freeze(['party', 'both']);
 export const DENSITY_PICK = Object.freeze({ min: 0, max: 16 });
 
@@ -537,11 +528,7 @@ export function validateGround(row, refs) {
   }
   if (!(typeof row.pullDist === 'number' && row.pullDist > 0 && row.pullDist <= 8)) bad('pullDist must be in (0, 8]');
   if (!GROUP_FITS.includes(row.groupFit)) bad('groupFit must be one of ' + GROUP_FITS.join(' / '));
-  if (row.soloFrom !== undefined) {
-    const band = (hunts[row.hunt] || {}).band || [];
-    if (row.groupFit !== 'party') bad('soloFrom is for a party ground only');
-    if (!(Number.isInteger(row.soloFrom) && row.soloFrom > band[0] && row.soloFrom <= band[1])) bad('soloFrom must be a Level inside the band, above its floor');
-  }
+  if (row.soloFrom !== undefined) bad('soloFrom is retired: one kind of hunt (Tyler 2026-12-12)');
   if (row.endsAtLevel !== undefined) {
     const band = (hunts[row.hunt] || {}).band || [];
     if (!(Number.isInteger(row.endsAtLevel) && row.endsAtLevel > band[0] && row.endsAtLevel <= band[1] + 1)) bad('endsAtLevel must be a Level above the band\'s floor, at most one over its top');
@@ -561,7 +548,7 @@ export function validateGround(row, refs) {
     }
   });
   (row.pockets || []).forEach((p, i) => {
-    if (p && p.forParty !== undefined && !(Number.isInteger(p.forParty) && p.forParty >= 2 && p.forParty <= MAX_HEROES)) bad('pocket ' + i + ' forParty must be 2..' + MAX_HEROES);
+    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');
   });
   if (row.densityMax !== undefined && !(Array.isArray(row.densityMax) && row.densityMax.length === MAX_HEROES
     && row.densityMax.every((v, i) => Number.isInteger(v) && v >= DENSITY_FULL_BOX && v <= DENSITY_PICK.max && (i === 0 || v >= row.densityMax[i - 1])))) {

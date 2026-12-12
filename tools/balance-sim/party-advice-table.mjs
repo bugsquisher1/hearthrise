@@ -79,7 +79,7 @@ function report(played) {
         lines.push({ hunt: r.hunt, g, tier, head, deaths, profit, band: r.band });
       }
     }
-    const rec = recommendation(PARTY.map(() => L), PARTY.length, ROWS);
+    const rec = recommendation(PARTY.map(() => L), ROWS);
     const safe = lines.filter((x) => x.deaths === 0);
     const top = (l) => (l.length ? l.reduce((m, x) => (x.head > m.head ? x : m)) : null);
     const best = top(safe.length ? safe : lines);

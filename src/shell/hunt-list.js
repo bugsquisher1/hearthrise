@@ -9,15 +9,12 @@
 //   packWords(row, n)   "6 packs of 7 · respawns every 60 seconds": `n` a pull size, the room as built at 0 or none
 //   bandWords(row, lv)  "Level 1 to 8" (+ ", you are 3" when known)
 //   adviceOf(cs)         THE ONE RECOMMENDATION for this hero or its party, off the server's own numbers
-//   recommendation(levels, size, rows, pays)  the same, from what it is handed
+//   recommendation(levels, rows, pays)  the same, from what it is handed
 //   nextGroundFrom(hunt, advice)  the advice's ground when it is a step up from `hunt` (the summary's Next ground)
-//   partyNote(hunt)     the ground's party rule in words, from ITS row (the
-//                        pocket carrying forParty and the boss standing in it),
-//                        or '' for a ground with no party-only pocket
 //   packFor(bag)        what the hunt carries: the bag's own hunt supplies,
 //                        every stack, at most the server's line cap
-//   bestWords(b, hunt)  this hero's personal bests on the ground, alone and
-//                        in a party, from the server's `hunt_bests` section
+//   bestWords(b, hunt)  this hero's personal best on the ground (the better of the
+//                        server's two `hunt_bests` rows), from that section
 //                        (one "No best here yet" line when it has none)
 //   bestLine(b, hunt)   the list line's best Level XP an hour, or "No best yet"
 //   fitWords(row, lv)   the list line's band against the Level, and its tone
@@ -40,14 +37,6 @@ import { t } from '../render/player-text.js';
 const PACK_QTY_MAX = 100000;
 /* A line of several labels: each on its own line (the warning keeps line breaks, windows.css). */
 const LINES = '\n';
-
-/** "Recommended: 2+ players" for this hunt's ground (Tyler 2026-11-14: a label, not a sentence), or ''. */
-export function partyNote(hunt) {
-  const g = Object.values(HUNT_GROUNDS).find((r) => r.hunt === hunt);
-  const p = g && g.pockets.find((q) => q.forParty);
-  /* A warning, never a gate (Tyler 2026-11-08: "Either they are strong enough to do the harder content or they aren't"): a lone hero walks the hall. */
-  return p ? t('hunts.party_size', { n: p.forParty }) : '';
-}
 
 /**
  * "The Barrow Knights here hit harder than food can keep up with. Bring a Healer. …" for a ground whose bag guide says a hero fighting
@@ -81,16 +70,11 @@ export function huntRows() {
     if (!h || h.staged === true) continue;
     const sizes = g.pockets.map((p) => p.spawns.length);
     out.push({
-      /* A ground with a hall built for a party (a forParty pocket: the Rat King) is a PARTY ground to the advice,
-         whatever its workbook column says (Tyler 2026-10-21: "The Sewer is a party hunt"): its fight is
-         built for a party, so a lone hero is never pointed at it and is told it is best with one. */
       /* A GROUND WITH AN EXIT (hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): its band's top reads the Level under the
          exit, so the list, the advice and the summary's next ground never hold a Level the server would refuse it at. */
       hunt: g.hunt, name: h.name, theme: h.theme || '',
       band: shownBand(g.hunt),
       endsAt: Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null,
-      groupFit: g.pockets.some((p) => p.forParty) ? 'party' : g.groupFit,
-      soloFrom: Number.isInteger(g.soloFrom) ? g.soloFrom : null,
       /* WHO MAY COME is the server's party size on every ground, never the ground's start tiles: two tiles read "up to 1 more"
          on the Thicket while the server walked in four (panel 2026-11-01; heroes past the tiles stand beside them). */
       heroes: PARTY.maxSize,
@@ -242,12 +226,6 @@ export function shareWords(r, party, myLevel) {
     : t('hunts.share_seat', { name: s.name, pct: Math.max(1, Math.round(s.pm / 10)), top }))).join(LINES);
 }
 
-/** Does the road send a group of `partySize` (1 = alone) here? A party: any ground. A hero alone: any ground not built for a party (groupFit 'party', or a hall
-    that needs one: Tyler 2026-10-21, "a fresh solo melee should be starting in the thicket"), and one from its soloFrom (hunt-grounds.js). Without a Level, never. */
-export function fitsGroup(r, partySize, level = null) {
-  return (Number(partySize) || 1) >= 2 || r.groupFit !== 'party' || (Number.isInteger(r.soloFrom) && Number.isInteger(level) && level >= r.soloFrom);
-}
-
 /* TWO GROUNDS THIS CLOSE PAY THE SAME, permille of a reference hour (the noise of an hour): the higher floor is the pick. */
 export const TIE_PM = 50;
 /* MOVING ON IS NEVER A PAY CUT (12-targets C-11): a company is sent off a ground that still takes it only where the next pays this much of it, permille. */
@@ -255,37 +233,37 @@ export const MOVE_ON_PM = 1100;
 /* A GROUND OUTGROWN GIVES WAY (12-targets 22.9; QA pass 13: 80 hours of bronze drops): past its band's top it is recommended only where no ground
    further along the road pays this much of the best, permille. The next band's gear is the rest of the hour. */
 export const NEXT_BAND_PM = 750;
-/** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then to the
-    ground built for a party, then by name. Null where no row has a number. Pure. */
+/** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then
+    by name. Null where no row has a number. Pure. */
 export function bestPaid(rows, pays) {
   const on = rows.filter((r) => pays && Object.hasOwn(pays, r.hunt)), top = Math.max(...on.map((r) => pays[r.hunt]));
-  return on.filter((r) => pays[r.hunt] >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || Number(y.groupFit === 'party') - Number(x.groupFit === 'party') || (x.name < y.name ? -1 : 1))[0] || null;
+  return on.filter((r) => pays[r.hunt] >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
 }
 
 /**
  * THE ONE RECOMMENDATION (12-targets 22.5): WHICH GROUND PAYS THIS COMPANY MOST IN ITS NEXT HOURS, its Level XP and its gold, on its own bar, from the depth
  * it opens at. `pays` is the server's answer ({ hunt: permille }, every ground its lowest Level may enter, not only the bands that hold it: QA pass 12 read
- * a Level 20 four sent to 34,957 XP an hour past 56,395), and for a hero alone no hall built for a party (fitsGroup: its
- * own page says 2+ players). A ground it has outgrown gives way to the next (NEXT_BAND_PM) and pays it less by itself (PAY.levelSteps, 27 F-1b). The list, its tag, Next ground, Needs you and the coach all read this one pick.
+ * a Level 20 four sent to 34,957 XP an hour past 56,395). ONE KIND OF HUNT (Tyler 2026-12-12): the company's, whatever its size, so no ground is
+ * advised or kept back by how many heroes go. A ground it has outgrown gives way to the next (NEXT_BAND_PM) and pays it less by itself (PAY.levelSteps, 27 F-1b). The list, its tag, Next ground, Needs you and the coach all read this one pick.
  * A ground any of them has outgrown (its endsAt: the door refuses it) is never named. WITH NO NUMBER (no section yet, a Level nobody measured) nothing is
- * recommended (`said` false, no tag): the row is only where the window opens, the road by Level (the highest floor whose band holds the lowest Level, a
- * party's tie to the ground built for one, else the nearest below). Advice only: every ground stays enterable, the server decides.
+ * recommended (`said` false, no tag): the row is only where the window opens, the road by Level (the highest floor whose band holds the lowest Level,
+ * else the nearest below). Advice only: every ground stays enterable, the server decides.
  * @returns {{ row: object|null, said: boolean }}
  */
-export function recommendation(levels, partySize = 1, rows = huntRows(), pays = null) {
+export function recommendation(levels, rows = huntRows(), pays = null) {
   const lv = [].concat(levels).filter(Number.isInteger);
   if (!lv.length) return { row: rows[0] || null, said: false };
-  const lo = Math.min(...lv), top = Math.max(...lv), group = (Number(partySize) || 1) >= 2;
+  const lo = Math.min(...lv), top = Math.max(...lv);
   const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt)), on = open.length ? open : rows;
-  const fit = on.filter((r) => fitsGroup(r, partySize, lo)), can = fit.filter((r) => pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
+  const can = on.filter((r) => pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
   if (best) {
     const enough = Math.max(...can.map((r) => pays[r.hunt])) * NEXT_BAND_PM;
     const next = lo > best.band[1] ? can.filter((r) => r.band[1] > best.band[1] && pays[r.hunt] * 1000 >= enough).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt])[0] : null;
     return { row: next || best, said: true };
   }
-  const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (group ? Number(y.groupFit === 'party') - Number(x.groupFit === 'party') : 0) || (x.name < y.name ? -1 : 1))[0];
+  const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0];
   const holds = (from, to) => (r) => r.band[0] <= from && to <= r.band[1];
-  return { row: high(fit.filter(holds(lo, top)), 0) || high(fit.filter(holds(lo, lo)), 0) || high(fit.filter((r) => r.band[1] < lo), 1) || high(on.filter(holds(lo, lo)), 0) || on[0] || null, said: false };
+  return { row: high(on.filter(holds(lo, top)), 0) || high(on.filter(holds(lo, lo)), 0) || high(on.filter((r) => r.band[1] < lo), 1) || on[0] || null, said: false };
 }
 
 /* A LEVEL ABOUT TO COME (newcomer audit 2026-12-05: a hero 97% of the way to Level 5 was sent into the Mill Cellar, which ends its hunt at 5, for
@@ -303,7 +281,7 @@ export function adviceLevel(lv, est) {
 export function adviceOf(cs, rows = huntRows()) {
   const lv = levelOf(cs), p = partyMembershipOf(cs);
   if (!lv) return null;
-  const pays = paysOf(cs), at = (level) => { const levels = [].concat(adviceLevels(level, p)).filter(Number.isInteger); return { ...recommendation(levels, p ? p.seats.length : 1, rows, pays), levels, pays }; };
+  const pays = paysOf(cs), at = (level) => { const levels = [].concat(adviceLevels(level, p)).filter(Number.isInteger); return { ...recommendation(levels, rows, pays), levels, pays }; };
   const now = at(lv.level), soon = now.said ? adviceLevel(lv, estimateOf(cs, now.row.hunt)) : lv.level;
   return soon === lv.level ? now : at(soon);
 }
@@ -319,8 +297,8 @@ export function advisedHunt(cs) {
 }
 
 /** The road's ground by Level alone (no measured pay read): the row of recommendation above. */
-export function recommendedHunt(levels, partySize = 1, rows = huntRows()) {
-  return recommendation(levels, partySize, rows).row;
+export function recommendedHunt(levels, rows = huntRows()) {
+  return recommendation(levels, rows).row;
 }
 
 /** The Levels the advice reads: this hero's `level`, or every seat's in its `party` (partyMembershipOf), this hero's own at `level`. All the server's. */
@@ -359,24 +337,25 @@ export function adviceTag(r, rec, step) {
   return step && step.hunt === r.hunt ? t('hunts.tag_next_step') : '';
 }
 
+/** THIS hero's best hour on a ground (the higher Level XP of the server's two `hunt_bests` rows), or null. Pure. */
+const bestOf = (g) => [g.solo, g.party].filter(Boolean).sort((a, b) => b.xpH - a.xpH)[0] || null;
+
 /**
- * THIS hero's personal bests on a ground, in words, from the server's `hunt_bests` section
- * (hunt-sections.js huntBestsOf), for the picked ground's page: a line for each mode the hero has a
- * best in ("Best alone: 12,400 Level XP per hour · balance 3,100 gp per hour", "Best in a party: …"),
- * else ONE `none` line that says so and names the server's qualifying length (designer 2026-10-22:
+ * THIS hero's personal best on a ground, in words, from the server's `hunt_bests` section (hunt-sections.js huntBestsOf), for the picked
+ * ground's page: ONE line however many heroes went ("Best: 12,400 Level XP per hour · balance 3,100 gp per hour"; one kind of hunt,
+ * Tyler 2026-12-12), else ONE `none` line that says so and names the server's qualifying length (designer 2026-10-22:
  * eight "No hunt of 10 min yet" lines said nothing). Null when the server sent no section.
  */
 export function bestWords(bests, hunt) {
   if (!bests) return null;
   const g = bests.grounds[hunt] || {};
   const rate = (b) => t('hunts.best_rate', { xp: whole(b.xpH), gold: gold(b.balanceH) });
-  const solo = g.solo ? t('hunts.best_alone', { rate: rate(g.solo) }) : null;
-  const party = g.party ? t('hunts.best_party', { rate: rate(g.party) }) : null;
-  return { solo, party, none: solo || party ? null : t('hunts.best_none', { min: Math.round(bests.minMs / 60000) }) };
+  const b = bestOf(g), best = b ? t('hunts.best', { rate: rate(b) }) : null;
+  return { best, none: best ? null : t('hunts.best_none', { min: Math.round(bests.minMs / 60000) }) };
 }
 
 /**
- * The list line's best: this hero's higher Level XP an hour on the ground, alone or in a party
+ * The list line's best: this hero's best Level XP an hour on the ground
  * ("Best 12,400 Level XP/h"), or "No best yet" when it has none there (never "New" or "Not hunted yet": a hunt
  * under 10 minutes sets no best, and Pellow's twice-hunted Mill Cellar read "New", core-loop play 2026-10-30).
  * Null when the server sent no section.
@@ -384,39 +363,25 @@ export function bestWords(bests, hunt) {
 export function bestLine(bests, hunt) {
   if (!bests) return null;
   const g = bests.grounds[hunt] || {};
-  const xp = Math.max(g.solo ? g.solo.xpH : -Infinity, g.party ? g.party.xpH : -Infinity);
-  return Number.isFinite(xp) ? t('hunts.best_line', { xp: whole(xp) }) : t('hunts.best_line_none');
+  const b = bestOf(g);
+  return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : t('hunts.best_line_none');
 }
 
 /**
  * Where the character's Level stands against a ground's band, for the list line: `words` and the
  * `tone` its token colour reads from. 'in' inside the band; 'above' under the floor; 'far' FAR_UNDER_LEVELS or more under;
- * 'below' over the band's top (little XP). Null when the Level is not known. Display only.
- * A HERO ALONE (`alone`, with the list `rows`) reads the lone road (12-targets 23.2, QA pass 14 B: a lone Level 34 was recommended Mosslight
- * Glade "Below level" beside Coppercap Warrens "In range"): a ground built for a party reads "Alone from Level 45" until its soloFrom
- * (`alone: true` on the answer, so the page shows it too), and a ground stays "In range alone" past its band's top until the next ground the
- * road sends a hero alone to opens (loneTop). The advice, Next ground, the coach and the party line read the same road (recommendation).
+ * 'below' over the band's top (little XP). Null when the Level is not known. Display only. The same words for any company size: one
+ * kind of hunt (Tyler 2026-12-12).
  */
-export function fitWords(r, level, alone = false, rows = null) {
+export function fitWords(r, level) {
   if (!Number.isInteger(level)) return null;
   /* A GROUND THIS HERO HAS OUTGROWN (its endsAt: the server refuses it, 2027-05-28-cellar-outgrown.sql) */
   if (Number.isInteger(r.endsAt) && level >= r.endsAt) return { words: t('hunts.fit_outgrown'), tone: 'below' };
   if (rangeWords(r, level)) return r.band[0] - level < FAR_UNDER_LEVELS ? { words: t('hunts.fit_above'), tone: 'above' } : { words: t('hunts.fit_far'), tone: 'far' };
-  if (alone && Number.isInteger(r.soloFrom) && !fitsGroup(r, 1, level)) return { words: t('hunts.fit_alone_from', { level: r.soloFrom }), tone: 'above', alone: true };
-  if (alone && rows && level > r.band[1] && level <= loneTop(r, rows)) return { words: t('hunts.fit_alone_in'), tone: 'in', alone: true };
   return level > r.band[1] ? { words: t('hunts.fit_below'), tone: 'below' } : { words: t('hunts.fit_in'), tone: 'in' };
 }
 
-/** THE LONE ROAD'S TOP of ground `r` among `rows`: the Level under the next ground a hero alone is sent to (its floor, or its soloFrom where it
-    is built for a party; one built for a party with no soloFrom never takes a hero alone), never under the band's own top. Pure. */
-export function loneTop(r, rows) {
-  const next = rows.filter((q) => q.band[0] > r.band[0] && (q.groupFit !== 'party' || Number.isInteger(q.soloFrom)))
-    .map((q) => Math.max(q.band[0], q.groupFit === 'party' ? q.soloFrom : 0) - 1);
-  return Math.max(r.band[1], next.length ? Math.min(...next) : r.band[1]);
-}
-
-/** Who may come: "Alone or with up to 3 more" on every ground, or "One hero". No ground is solo or party (Tyler 2026-11-08): a boss built
-    for a group says so in its own warning (partyNote), and no rule holds a lone hero out. */
+/** Who may come: "Players: 1 to 4" on every ground, or "Players: 1". No ground is solo or party (Tyler 2026-11-08, 2026-12-12). */
 export function heroWords(r) {
   return r.heroes > 1 ? t('hunts.heroes_up_to', { max: r.heroes }) : t('hunts.heroes_one');
 }

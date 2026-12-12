@@ -721,7 +721,7 @@ async function loop1(S, M, tag, rows) {
     /* THE CELLAR ENDS AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel): a fresh hero
        outgrows it on its first hunt (step 6, under two hours), the door refuses it there again, and the second hunt is where the Hunts window sends it now,
        which with the new kit pays more combat XP for each hunted minute than the Cellar did. */
-    const next = recommendedHunt(combatOf(p.env), 1).hunt;
+    const next = recommendedHunt(combatOf(p.env)).hunt;
     t.ok(hunt1.ended === 'outgrown' && next !== HUNT, `the first hunt ended ${hunt1.ended} at Level ${combatOf(p.env)} (${num(p.env.state.level_xp)} Level XP), and the advice is ${next}`);
     await p.enter(t, next, { cooked_shrimp: inv(p.env, 'cooked_shrimp') });
     const h2 = await p.hunt(t, HUNT_MIN);
@@ -830,7 +830,7 @@ async function loop2(S, M, tag, rows) {
     const fit = HUNTS.filter((h) => GROUNDED.has(h.id) && h.band[0] <= cl && cl <= h.band[1]);
     t.ok(fit.length > 0, `no named hunt's band holds combat ${cl} (${HUNTS.map((h) => `${h.id}[${h.band}]`).join(' ')})`);
     /* the player's move: the hunt the Hunts window recommends a lone hero of this level (the one chooser) */
-    const rec = recommendedHunt(cl, 1, huntRows());
+    const rec = recommendedHunt(cl, huntRows());
     hunt = rec && HUNTS.find((h) => h.id === rec.hunt);
     t.ok(!!hunt && fit.includes(hunt), `the Hunts window recommends ${rec && rec.hunt}, which is not a ground in band for combat ${cl}`);
     if (!hunt) return;
@@ -1015,7 +1015,7 @@ async function loop4(S, M, tag, rows) {
 
   await step(5, 'back on the hunt', async (t) => {
     /* where the Hunts window sends the hero now: the night ended the Cellar at Level 5 (src/data/hunt-grounds.js endsAtLevel), whose door refuses it */
-    const back = recommendedHunt(combatOf(p.env), 1).hunt;
+    const back = recommendedHunt(combatOf(p.env)).hunt;
     await p.enter(t, back, { cooked_shrimp: inv(p.env, 'cooked_shrimp') });
     const h = await p.hunt(t, 10);
     t.ok(h.kills > 0, `ten minutes back on ${back} killed ${h.kills}`);

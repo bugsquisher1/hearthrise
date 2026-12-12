@@ -18,7 +18,7 @@
 //                 it, each a place a link opens, then its other uses in the item tip's words)
 //   where         the open grounds it stands on, or that a bigger pull brings it to (hunt-ground-facts.js)
 // ONE DIFFICULTY FOR EVERY GROUP SIZE (Tyler 2026-11-08): the numbers are Normal's, the same alone or in a party.
-// A boss whose hall is built for a group says so in the Hunts list's own words (hunt-list.js partyNote). How deep a ground is hunted moves
+// How deep a ground is hunted moves
 // these numbers (the Danger scale's step: the Hunts page says the depth). A server-revealed surprise row (`lucky`, `salvage`) stays unlisted,
 // as on the ground's page.
 // ════════════════════════════════════════════════════════════════════════
@@ -28,7 +28,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { huntName } from '../session/party-sections.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { atTier } from '../core/hunt/dial.js';
-import { partyNote, shownBand } from './hunt-list.js';
+import { shownBand } from './hunt-list.js';
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { elementPermille } from '../core/elements.js';
 import { COMBAT_BALANCE, WEAKNESS_BONUS, monsterMaxHit, weaknessInfo } from '../core/combat.js';
@@ -41,9 +41,9 @@ import { t } from '../render/player-text.js';
 const pctOf = (mult) => Math.round((mult - 1) * 100);
 
 /**
- * The open grounds monster `id` lives on, lowest floor first: [{ hunt, name, band: [lo, hi], how, warn, ground }].
+ * The open grounds monster `id` lives on, lowest floor first: [{ hunt, name, band: [lo, hi], how, ground }].
  * `how` is its share of the spawn points in words ('common' | 'uncommon' | 'rare'), 'boss', or 'pull' for a creature
- * only a harder hunt summons (Normal is the room as built for every group, Tyler 2026-11-11). `warn`: for a boss whose hall is built for a group, the Hunts list's warning; else ''.
+ * only a harder hunt summons (Normal is the room as built for every group, Tyler 2026-11-11).
  */
 export function homesOf(id) {
   const out = [];
@@ -51,9 +51,8 @@ export function homesOf(id) {
     const here = residentsOf(g.hunt).find((r) => r.id === id);
     if (!here && !bigPullOf(g.hunt).some((r) => r.id === id)) continue;
     const row = HUNT_INDEX[g.hunt] || {};
-    const grouped = !!here && here.boss && g.pockets.some((p) => p.forParty && p.spawns.some((s) => s.monster === id));
     out.push({ hunt: g.hunt, name: huntName(g.hunt), band: shownBand(g.hunt), ground: g,
-      how: !here ? 'pull' : here.boss ? 'boss' : here.band, warn: grouped ? partyNote(g.hunt) : '' });
+      how: !here ? 'pull' : here.boss ? 'boss' : here.band });
   }
   return out.sort((a, b) => ((a.band || [0])[0] - (b.band || [0])[0]) || (a.name < b.name ? -1 : 1));
 }

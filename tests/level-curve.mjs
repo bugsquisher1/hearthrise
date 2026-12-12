@@ -254,7 +254,7 @@ async function careerProbe() {
     const { recommendedHunt } = await import('../src/shell/hunt-list.js');
     const R = await loadCellRunner(ROOT);
     const out = runCareer(R, { id: 'C9', party: ['hammer'], startLevel: 1, targetLevel: 2, maxHours: 0.05, chunkH: 0.05, seed: 0, root: ROOT,
-      recommend: (levels, n) => recommendedHunt(levels, n).hunt });
+      recommend: (levels) => recommendedHunt(levels).hunt });
     const ok = !!out && Array.isArray(out.trace) && out.trace.length >= 1 && out.hours > 0;
     return { ok, why: ok ? '' : 'it recorded no chunk' };
   } catch (e) { return { ok: false, why: String((e && e.message) || e) }; }

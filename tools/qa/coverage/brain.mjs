@@ -73,13 +73,13 @@ export function roleOf(worn) {
 
 /**
  * Where a group of `size` at `levels` hunts next: a ground in band it has not hunted yet first (coverage), else the game's
- * own advice (src/shell/hunt-list.js recommendedHunt, the party's when size > 1). A lone hero is never sent to a party ground.
+ * own advice (src/shell/hunt-list.js recommendedHunt, read off every seat's Level). One kind of hunt: the company's four (Tyler 2026-12-12).
  * A harder tier once Normal held twice there with no death (Tyler 2026-11-04: pushing is a warned choice).
  */
 function pickGround({ levels, size, map, mem, staminaMin }) {
   const lo = Math.min(...levels), hi = Math.max(...levels);
-  const advised = recommendedHunt(size > 1 ? levels : lo, size);
-  const inBand = map.grounds.filter((g) => g.band[0] <= lo && hi <= g.band[1] && (size > 1 || !g.party));
+  const advised = recommendedHunt(levels);
+  const inBand = map.grounds.filter((g) => g.band[0] <= lo && hi <= g.band[1]);
   const fresh = inBand.find((g) => !mem.visited.has(g.id + ':normal') && !tried(mem, 'hunt:' + g.id + ':normal'));
   const ground = fresh || (advised && map.grounds.find((g) => g.hunt === advised.hunt)) || inBand[0] || null;
   if (!ground) return null;
@@ -271,8 +271,8 @@ export function nextAction(ctx) {
  * Is a running hunt still what the player wants? False once the game's advice for this Level moved to a ground
  * with a higher floor (a sensible player walks on: "Right for your level" changed), so the stretch ends early.
  */
-export function keepHunting({ v, map, levels = null, size = 1 }, action) {
-  const advised = recommendedHunt(levels || v.level, size);
+export function keepHunting({ v, map, levels = null }, action) {
+  const advised = recommendedHunt(levels || v.level);
   const here = map.grounds.find((g) => g.id === action.ground);
   const there = advised && map.grounds.find((g) => g.hunt === advised.hunt);
   return !(here && there && there.band[0] > here.band[0]);

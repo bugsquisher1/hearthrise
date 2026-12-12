@@ -27,7 +27,7 @@ const ENG = {
 };
 /* THE GAME'S OWN HUNT ADVICE (the Hunts window's default pick): a career hunts where the game tells it to */
 const { recommendedHunt } = await import(pathToFileURL(join(root, 'src/shell/hunt-list.js')).href + v);
-const recommend = (levels, n) => recommendedHunt(levels, n).hunt;
+const recommend = (levels) => recommendedHunt(levels).hunt;
 
 /* A WHAT-IF: { monsters: { id | '*': { field: value | '*x' multiplier } }, items: { id: { field: value } }, combat: { field: value } } on every engine
    instance; answers the undo list. Scratch only: never written to disk. */

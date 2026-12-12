@@ -28,10 +28,13 @@ const cases = {
   },
   'party-defaults': (M) => {
     const g = M.grounds, all = Object.values(g.HUNT_GROUNDS);
-    /* ONE PACK FOR EVERY GROUP (Tyler 2026-11-08): no ground carries the old party scale, and the King's hall is built for a party but walked by anyone */
+    /* ONE PACK FOR EVERY GROUP (Tyler 2026-11-08): no ground carries the old party scale; ONE KIND OF HUNT (Tyler 2026-12-12): no pocket is kept for a party
+       (forParty), and the King's hall is on the Sewer's route like any other */
     if (all.some((r) => 'partyScale' in r)) return 'a shipped ground still carries a party scale';
     const sewer = g.HUNT_GROUNDS.millrace_sewer;
-    if (!(sewer.pockets[5] && sewer.pockets[5].forParty === 2 && sewer.route.includes(5))) return 'the Rat King\'s hall is not built for a party, or not on the route';
+    if (all.some((r) => r.pockets.some((p) => 'forParty' in p))) return 'a shipped pocket is still kept for a party';
+    const king = sewer.pockets.findIndex((p) => p.spawns.some((x) => x.monster === 'rat_king'));
+    if (!(king >= 0 && sewer.route.includes(king))) return 'the Rat King\'s hall is not on the route';
     if (g.HUNT_GROUNDS.mill_cellar.route.length !== 2) return 'the cellar lost a pocket';
     return null;
   },
@@ -124,7 +127,7 @@ const cases = {
       || refused({ pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'no_such_monster', x: 12, y: 2 }] }], route: [0] }, 'an unknown monster passed')
       || refused({ route: [0, 0] }, 'a repeated route pocket passed')
       || refused({ respawnMs: 90050 }, 'a respawn off the sub-step grid passed')
-      || refused({ pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'rat', x: 12, y: 2 }], forParty: 9 }], route: [0] }, 'a hall built for more heroes than a party holds passed')
+      || refused({ pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'rat', x: 12, y: 2 }], forParty: 2 }], route: [0] }, 'a hall kept for a party passed (one kind of hunt)')
       || refused({ start: [] }, 'a ground with no entrance passed');
   },
 };
@@ -150,7 +153,7 @@ const mutants = [
     edits: [['src/data/monsters.js', 'hp: 1206, atk: 30, aim:', 'hp: 1206, atk: 69, aim:'],
       ['src/data/danger.js', "entryLevel: 32, refLevel: 41, monsters: 'formula' })", 'entryLevel: 32, refLevel: 41 })']] },
   { name: 'the King\'s hall is left off the monsters a hunt meets', case: 'blow-share',
-    edits: [['src/data/hunt-grounds.js', '  for (const i of ground.route) {\n    const pk', '  for (const i of ground.route.filter((j) => !ground.pockets[j].forParty)) {\n    const pk']] },
+    edits: [['src/data/hunt-grounds.js', '  for (const i of ground.route) {\n    const pk', '  for (const i of ground.route.filter((j) => !ground.pockets[j].spawns.some((s) => s.monster === \'rat_king\'))) {\n    const pk']] },
   /* the hall's written cap (designer 2026-11-14): held to it, never skipped, never past 60 */
   { name: 'Krell\'s Rake the Coals grows past his hall\'s written 55%', case: 'blow-share',
     edits: [['src/data/grounds/krells_hold/pack.js', "shape: 'cone', len: 4, range: 1, windupMs: 1800, cdMs: 14000, hitPm: 960,", "shape: 'cone', len: 4, range: 1, windupMs: 1800, cdMs: 14000, hitPm: 1100,"]] },

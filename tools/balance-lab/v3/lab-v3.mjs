@@ -30,7 +30,7 @@ export { knobValue } from '../../balance-program/knob-rules.mjs';
 
 /* the fields the stat formula owns on a row (tools/gen-ground-stats.mjs FORMULA_FIELDS; parity.mjs holds the two lists and the rows equal) */
 export const FORMULA_FIELDS = Object.freeze(['hp', 'atk', 'aim', 'evasion', 'def', 'xp', 'gp']);
-const groundFit = (g) => ((g.pockets || []).some((p) => p.forParty) ? 'party' : g.groupFit || 'both');
+const groundFit = (g) => g.groupFit || 'both';
 
 /** THE ROWS FROM THE FORMULA (tools/balance-program/matrix-regen.mjs: gen-ground-stats proposeGround, named exceptions kept), in place. */
 export function regenFormulaRows() {

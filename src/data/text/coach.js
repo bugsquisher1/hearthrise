@@ -135,12 +135,9 @@ export const COACH_TEXT = Object.freeze({
   goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',
-  goal_party_how: 'Invite a friend or create a second hero',
-  goal_party_how_own: 'Right-click your other hero\'s tab → Invite to party',
   goal_gear: 'Next gear at Level {level}: {gear}',
   goal_gear_at: 'Next gear at Level {level}: {gear} · {ground}',
   goal_ground: 'Next ground: {ground}, Level {level}+',
-  goal_ground_party: 'Next ground: {ground}, Level {level}+ with a party',
   goal_plant: 'Plant a seed on the Farm (J)',
   goal_skill: 'Next at {skill} {level}: {unlock}',
   /* THE BLOCK RULE'S ONE OFFER (src/shell/time-offer-card.js, 12-targets 9.3): the purse first holds 3 days of pay. {n} a choice the

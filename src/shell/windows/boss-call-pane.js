@@ -25,7 +25,6 @@ import { MONSTERS } from '../../data/monsters.js';
 import { callOut } from '../../session/boss-intents.js';
 import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
-import { partyNote } from '../hunt-list.js';
 import { holdAsks } from '../armed-ask.js';
 import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { t } from '../../render/player-text.js';
@@ -128,7 +127,7 @@ export function callHtml() {
     + '<p class="hw-call-drops-h" hidden></p><ul class="hw-call-drops"></ul>'
     + '<ul class="hw-before hw-call-danger" aria-label="' + BOSS_CALL_WORDS.danger.label + '"></ul>'
     + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>', t('hunts.call_risk'))
-    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-alone" hidden></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p>'
+    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p>'
     /* THE SLIDER: how many fights in a row, 1 to the server's top. It answers as it moves (hunts.js names `input` in its events) and sends nothing until the confirm. */
     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'
     + '<input type="range" class="hw-call-n" min="1" max="1" step="1" value="1" data-hs-act="call-fights">'
@@ -200,10 +199,6 @@ export function patchCall(det, ctx, at) {
     /* the picked count's bill: the server's own entry for it */
     const bill = { ...one, n, stamina: q.totals.staminaMs[n - 1], gold: q.totals.fee[n - 1], covers: q.covers };
     text(warn.querySelector('.hw-confirm-q'), callWords(BOSS_CALL_WORDS.warnTitle, call));
-    /* ALONE, A WARNING, NEVER A REFUSAL (designer's ruling 2, 2026-11-10): one more line, first, when the server says the room holds this hero only. */
-    const alone = warn.querySelector('.hw-call-note-alone');
-    prop(alone, 'hidden', !q.alone);
-    text(alone, q.alone ? partyNote(call.from) || BOSS_CALL_WORDS.warnAlone : '');
     text(warn.querySelector('.hw-call-note-a'), callWords(BOSS_CALL_WORDS.warn[0], call).replace('{ends}', r.safe ? BOSS_CALL_WORDS.warnEnds.falls : BOSS_CALL_WORDS.warnEnds.dies));
     text(warn.querySelector('.hw-room-note-die'), r.lines.join('\n'));
     cls(warn.querySelector('.hw-room-note-die'), 'is-short', !r.safe);

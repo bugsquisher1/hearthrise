@@ -1199,14 +1199,14 @@ const SAY = Object.freeze({
     const g = riskGround(f);
     return g ? { text: t('coach.risk_pick', { ground: g.name }), textIn: t('coach.risk_pick_in'), ring: { hunt: g.id } } : null;
   },
-  /* BRING THEM IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): the ground page's Bring all, on the ground a party is advised
-     (the Hunts list's own pick when it is a party ground, else the Sewer while the hero's Level is in its band), so the card, the list and
-     the press name one ground. One hero left out reads its own Bring. */
+  /* BRING THEM IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): the ground page's Bring all, on the ground the Hunts list
+     advises (else the Sewer while the hero's Level is in its band), so the card, the list and the press name one ground. One hero left
+     out reads its own Bring. */
   party_own: (f) => {
     const out = (outsideParty(f) || []).filter((x) => x.name);
     if (!out.length) return null;
     const lv = f.charLevel, sewer = HUNT_INDEX[SEWER];
-    const g = typeof f.advised === 'string' && Object.hasOwn(HUNT_INDEX, f.advised) && partyGround(f.advised) ? f.advised
+    const g = typeof f.advised === 'string' && Object.hasOwn(HUNT_INDEX, f.advised) ? f.advised
       : sewer && lv >= sewer.band[0] && lv <= sewer.band[1] ? SEWER : null;
     const bring = out.length > 1 ? t('hunts.party_bring_all') : t('hunts.party_bring', { name: out[0].name });
     return { text: g ? t('coach.party_own_at', { ground: HUNT_INDEX[g].name, bring }) : t('coach.party_own', { bring }), other: out[0].slot,
@@ -1413,13 +1413,6 @@ function topUpLine(f) {
   return t('coach.goal_top_up', { hours: Math.round(q.blockMs / 3600000), gold: gp(q.price) });
 }
 
-/* How a hero who hunts alone makes a party (the go_below card's lesson, said on the What next line instead). */
-const PARTY_HOW = t('coach.goal_party_how');
-/* A hero with another hero of its own already needs only the press. */
-const PARTY_HOW_OWN = t('coach.goal_party_how_own');
-const partyHow = (f) => (Array.isArray(f.roster) && f.roster.length > 1 ? PARTY_HOW_OWN : PARTY_HOW);
-/* A ground built for a party: a pocket of it is built for one (hunt-grounds.js forParty). */
-const partyGround = (hunt) => Object.values(HUNT_GROUNDS).some((g) => g.hunt === hunt && g.pockets.some((p) => (p.forParty || 1) > 1));
 
 /* BETTER GEAR: THE GROUND WHOSE GEAR BEATS WHAT DROPS WHERE THE ADVICE SENDS THEM (12-targets 22.6; the list's tag and the coach's line are this one answer). The
    advice says where a company earns most NOW, and that can be a ground it has outgrown, so the pull up the road is the gear: of the open grounds whose gear is
@@ -1540,11 +1533,9 @@ export function nextGoal(facts) {
   /* The ground ahead, nearer than the better gear and not walked yet (QA pass 12: the list said the Glade, the coach Coppercap Warrens two floors past it). */
   const next = groundHunts().find((h) => HUNT_INDEX[h].band[0] > facts.charLevel && !visited(h) && (!better || HUNT_INDEX[h].band[0] < step.band[0]));
   if (next) {
-    const party = partyGround(next);
     /* The floor is a warning, not a lock (Tyler 2026-10-18), so the line names the Level it is built for. */
-    lines.push(t(party ? 'coach.goal_ground_party' : 'coach.goal_ground', { ground: HUNT_INDEX[next].name, level: HUNT_INDEX[next].band[0] }));
-    if (party && solo && !fits) lines.push(partyHow(facts));
-    ids.push(next, String(HUNT_INDEX[next].band[0]), ...(party && solo && !fits ? ['solo'] : []));
+    lines.push(t('coach.goal_ground', { ground: HUNT_INDEX[next].name, level: HUNT_INDEX[next].band[0] }));
+    ids.push(next, String(HUNT_INDEX[next].band[0]));
   }
   if (land && land.ready && windowShown(facts, 'farm')) {
     const ready = readyWords(land.ready);

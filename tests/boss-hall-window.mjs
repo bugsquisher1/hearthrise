@@ -12,7 +12,7 @@
 // no hall yet, so the pane is handed the fixture hall, tests/boss-hall-fixture.mjs, and the bar is read on the Rat King's called room with
 // the page's own rows given a hasted spell and a named add).
 //   BH-1  THE PRESS: off with no key, on with one, off for a party's member and while hunting, each with its line; a ground with no hall shows nothing
-//   BH-2  THE WARNING, THEN ONE PRESS: the press only opens the warning (nothing sent), alone it carries the lone line; confirming sends ONE
+//   BH-2  THE WARNING, THEN ONE PRESS: the press only opens the warning (nothing sent), no player-count line, alone or not (one kind of hunt, Tyler 2026-12-12); confirming sends ONE
 //         hr_boss_hall_enter with the slot, the hall and a key, and nothing that names a price, a count or an item
 //   BH-3  THE COUNTDOWN (piece 7): the hasted spell's wait from the live prediction, moved back to the instant shown; under his line it counts
 //         against the hastened wait; a windup reads "is coming"; with no prediction, or a boss with no hasten, there is no line
@@ -112,7 +112,7 @@ async function checks(overrides) {
           const q = (s) => det.querySelector(s);
           const read = () => ({ hidden: q('.hw-hd-hall').hidden, line: q('.hw-call-line').textContent, press: q('.hw-call-press').textContent,
             off: q('.hw-call-press').disabled, warn: q('.hw-call-warn').classList.contains('is-on'), title: q('.hw-confirm-q').textContent,
-            alone: q('.hw-hall-note-alone').hidden ? null : q('.hw-hall-note-alone').textContent, a: q('.hw-hall-note-a').textContent, b: q('.hw-hall-note-b').textContent,
+            alone: q('.hw-hall-note-alone') && !q('.hw-hall-note-alone').hidden ? q('.hw-hall-note-alone').textContent : null, a: q('.hw-hall-note-a').textContent, b: q('.hw-hall-note-b').textContent,
             go: q('[data-hs-act="hall-go"]').textContent, loot: Array.from(det.querySelectorAll('.hw-hall-loot li'), (li) => li.textContent).join('|'),
             lootNote: q('.hw-hall-note-loot').hidden ? null : q('.hw-hall-note-loot').textContent,
             tableHead: q('.hw-hall-table').hidden ? null : q('.hw-hall-table summary').textContent, table: Array.from(det.querySelectorAll('.hw-hall-drops li'), (li) => li.textContent),
@@ -271,7 +271,7 @@ async function checks(overrides) {
     if (pn.otherSetup.food !== null) fails.push('BH-1 the hall judges the bar on now while another setup is picked to go: ' + JSON.stringify(pn.otherSetup));
     for (const [k, x] of Object.entries(pn)) if (/[{}]/.test(Object.values(x).join(' '))) fails.push('BH-1 ' + k + ' left a slot unfilled: ' + JSON.stringify(x));
     /* BH-2 */
-    if (r.sentAfterWarn !== 0 || !r.warned.warn || r.warned.title !== 'Fight the Hall Boss?' || !r.warned.alone || !/^Uses your Goblin Totem, win or lose\nTime limit: 10 min$/.test(r.warned.b) || r.warned.go !== 'Use the Goblin Totem') fails.push('BH-2 the first press: ' + r.sentAfterWarn + ' sent, the warning reads ' + JSON.stringify(r.warned));
+    if (r.sentAfterWarn !== 0 || !r.warned.warn || r.warned.title !== 'Fight the Hall Boss?' || r.warned.alone !== null || !/^Uses your Goblin Totem, win or lose\nTime limit: 10 min$/.test(r.warned.b) || r.warned.go !== 'Use the Goblin Totem') fails.push('BH-2 the first press: ' + r.sentAfterWarn + ' sent, the warning reads ' + JSON.stringify(r.warned));
     if (/[{}]/.test(Object.values(r.warned).join(' '))) fails.push('BH-2 the warning left a slot unfilled: ' + JSON.stringify(r.warned));
     if (!r.partyWarn.warn || r.partyWarn.alone !== null) fails.push('BH-2 a party\'s leader reads the warning ' + JSON.stringify(r.partyWarn));
     if (r.calls.length !== 1 || r.calls[0].name !== 'hr_boss_hall_enter' || Object.keys(r.calls[0].args).sort().join() !== 'p_hall,p_idem,p_slot'
@@ -370,7 +370,7 @@ const MUTANTS = [
   { name: 'the hall\'s Risk pick reads as the ground\'s (pass H)', file: 'src/shell/windows/boss-hall-pane.js', from: 'data-hs-act="hall-warn"></button>\', t(\'hunts.hall_risk\'))', to: 'data-hs-act="hall-warn"></button>\')', want: /BH-9/ },
   { name: 'the page hands the table no hero', file: 'src/shell/windows/boss-hall-pane.js', from: 'const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });', to: 'const table = prizeLines(hall, !!st && st.first);', want: /BH-8|BH-7/ },
   { name: 'nobody is told the key is still used with no loot to take', file: 'src/shell/windows/boss-hall-pane.js', from: 'const none = !!st && st.left === 0;', to: 'const none = false;', want: /BH-6/ },
-  { name: 'a party is told it walks in alone', file: 'src/shell/windows/boss-hall-pane.js', from: "prop(a, 'hidden', !alone);", to: "prop(a, 'hidden', false);", want: /BH-2|BH-1/ },
+  { name: 'the player-count line is back', file: 'src/shell/windows/boss-hall-pane.js', from: '<p class="hw-confirm-note hw-hall-note-a"></p>', to: '<p class="hw-confirm-note hw-hall-note-alone">Recommended: 4 players</p><p class="hw-confirm-note hw-hall-note-a"></p>', want: /BH-2/ },
 ];
 
 async function main() {

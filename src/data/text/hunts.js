@@ -13,8 +13,6 @@ export const HUNTS_TEXT = Object.freeze({
   tally_done: 'Done',
   /* Who lives here: one note under the line names each area caster's spells (src/shell/windows/hunt-detail.js), so no card grows a line. */
   casts: '{name} casts: {spells}',
-  /* A hall built for a group: a warning, never a gate (Tyler 2026-11-08). {n} is the pocket's forParty, a digit (Tyler 2026-11-14). */
-  party_size: 'Recommended: {n}+ players',
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Your party: {roles}',
   hall_recommended: 'Recommended: {who}',
@@ -87,8 +85,7 @@ export const HUNTS_TEXT = Object.freeze({
 
   /* This hero's bests. */
   best_rate: '{xp} Level XP/h, balance {gold}/h',
-  best_alone: 'Best alone: {rate}',
-  best_party: 'Best in a party: {rate}',
+  best: 'Best: {rate}',
   best_none: 'No record yet (hunt {min}+ min)',
   best_line: 'Best {xp} Level XP/h',
   best_line_none: 'No record yet',
@@ -98,9 +95,6 @@ export const HUNTS_TEXT = Object.freeze({
   fit_far: 'Far above level',
   fit_below: 'Below level',
   fit_in: 'In range',
-  /* a hero alone (hunt-list.js fitWords, 12-targets 23.2): a ground built for a party before its soloFrom, and the lone road's ground past its band */
-  fit_alone_from: 'Alone from Level {level}',
-  fit_alone_in: 'In range alone',
   /* a ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the server refuses it */
   fit_outgrown: 'Outgrown',
   heroes_up_to: 'Players: 1 to {max}',

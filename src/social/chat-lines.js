@@ -19,14 +19,14 @@
 // [[signature:<id>]].") names it by markers the server read from the piece's own
 // row: the piece is a link part carrying `piece` { rarity, base, traits,
 // signature } (its name and frame are the catalogue's), each Trait its name and
-// rank. Those markers too are a notice's only.
+// rank (named through src/render/source-names.js, the one door, tests/gear-steps.mjs GS-6). Those markers too are a notice's only.
 // Anything malformed is null: a line the client cannot read is not shown.
 // ════════════════════════════════════════════════════════════════════════
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { CHAT_LIMITS } from '../data/chat-channels.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { TRAITS } from '../data/gear-steps.js';
+import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -72,8 +72,8 @@ export function partsOf(body, notice) {
     if (kind === 'hunt') out.push({ text: (HUNT_INDEX[id] && HUNT_INDEX[id].name) || 'a hunt' });
     else if (kind === 'trait') {
       /* a Trait the piece before it carries: its name and rank as words, and onto that piece (its card lists it) */
-      const known = own(TRAITS, id);
-      out.push({ text: (known ? TRAITS[id].name : spelled(id)) + (rank ? ' ' + ROMAN[Number(rank)] : '') });
+      const known = traitName(id);
+      out.push({ text: (known || spelled(id)) + (rank ? ' ' + ROMAN[Number(rank)] : '') });
       if (piece && known && rank) piece.piece.traits.push({ id, rank: Number(rank) });
     } else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });
     else {

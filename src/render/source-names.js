@@ -18,6 +18,7 @@
 //   nameOf(id)       the name, or null when nothing names `id` (tests/hunt-event-names.mjs holds every id the engine emits named)
 //   sourceName(id)   the name, else the id spelled out: a source this build does not know still reads as words, never as a code
 //   traitNames(ev)   the names of the Traits an event's `tr` lists, in its order ([] for none)
+//   traitName(id)    a Trait's name, or null for an id no Trait has (a dropped piece's notice, src/social/chat-lines.js)
 //   traitRule(id, rank)   what a Trait does at a rank, in a player's words: its row's `tip` with the rank's shown percent
 //                    (GEAR_STEPS.shownPct; lane/traits-live: a piece's card names its rule, not its name alone), or null
 //   itemTraits(id)   the Traits a plain item always carries, [{ id, rank }] ([] for none): a named piece's (a Tower weapon, the
@@ -67,6 +68,9 @@ export function traitNames(ev) {
   const tr = ev && typeof ev.tr === 'string' && ev.tr ? ev.tr.split(',') : [];
   return tr.map((id) => sourceName(id));
 }
+
+/** Trait `id`'s name (the header's traitName), or null for an id no Trait has. */
+export const traitName = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? TRAITS[id].name : null);
 
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {

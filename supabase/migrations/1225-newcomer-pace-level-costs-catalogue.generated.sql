@@ -151,38 +151,38 @@ begin
     (5, 500, 2978::bigint, 543460::bigint, 89::bigint, 89::bigint),
     (10, 1000, 105734::bigint, 422414::bigint, 6344::bigint, 6344::bigint),
     (10, 500, 105734::bigint, 211207::bigint, 3172::bigint, 3172::bigint),
-    (20, 1000, 1110700::bigint, 458453::bigint, 66642::bigint, 66642::bigint),
-    (20, 500, 1110700::bigint, 229227::bigint, 33321::bigint, 33321::bigint),
-    (29, 1000, 3067904::bigint, 645546::bigint, 184074::bigint, 184074::bigint),
-    (29, 500, 3067904::bigint, 322773::bigint, 92037::bigint, 92037::bigint),
-    (30, 1000, 3388556::bigint, 675237::bigint, 203313::bigint, 203313::bigint),
-    (30, 500, 3388556::bigint, 337619::bigint, 101656::bigint, 101656::bigint),
-    (31, 1000, 3734831::bigint, 705890::bigint, 224089::bigint, 224089::bigint),
-    (31, 500, 3734831::bigint, 352945::bigint, 112044::bigint, 112044::bigint),
-    (50, 1000, 16930046::bigint, 1429691::bigint, 1015802::bigint, 1015802::bigint),
-    (50, 500, 16930046::bigint, 714846::bigint, 507901::bigint, 507901::bigint),
-    (60, 1000, 31863971::bigint, 2131542::bigint, 1911838::bigint, 1911838::bigint),
-    (60, 500, 31863971::bigint, 1065771::bigint, 955919::bigint, 955919::bigint),
-    (61, 1000, 33801736::bigint, 2195800::bigint, 2028104::bigint, 2028104::bigint),
-    (61, 500, 33801736::bigint, 1097900::bigint, 1014052::bigint, 1014052::bigint),
-    (62, 1000, 35821592::bigint, 2259231::bigint, 2149295::bigint, 2149295::bigint),
-    (62, 500, 35821592::bigint, 1129616::bigint, 1074647::bigint, 1074647::bigint),
-    (63, 1000, 37923863::bigint, 2321883::bigint, 2275431::bigint, 2275431::bigint),
-    (63, 500, 37923863::bigint, 1160942::bigint, 1137715::bigint, 1137715::bigint),
-    (70, 1000, 54974596::bigint, 2742127::bigint, 2742126::bigint, 2742127::bigint),
-    (70, 500, 54974596::bigint, 1371064::bigint, 1371063::bigint, 1371064::bigint),
-    (100, 1000, 176606671::bigint, 4351930::bigint, 4351929::bigint, 4351930::bigint),
-    (100, 500, 176606671::bigint, 2175965::bigint, 2175964::bigint, 2175965::bigint),
-    (200, 1000, 1119439946::bigint, 7850077::bigint, 7850076::bigint, 7850077::bigint),
-    (200, 500, 1119439946::bigint, 3925039::bigint, 3925038::bigint, 3925039::bigint),
-    (400, 1000, 7043052946::bigint, 28237244::bigint, 28237243::bigint, 28237244::bigint),
-    (400, 500, 7043052946::bigint, 14118622::bigint, 14118621::bigint, 14118622::bigint),
-    (1000, 1000, 116323591946::bigint, 131691991::bigint, 131691990::bigint, 131691991::bigint),
-    (1000, 500, 116323591946::bigint, 65845996::bigint, 65845995::bigint, 65845996::bigint),
-    (2000, 1000, 711711156946::bigint, 358340560::bigint, 358340559::bigint, 358340560::bigint),
-    (2000, 500, 711711156946::bigint, 179170280::bigint, 179170279::bigint, 179170280::bigint),
-    (4000, 1000, 4172186286946::bigint, 1034499280::bigint, 1034499279::bigint, 1034499280::bigint),
-    (4000, 500, 4172186286946::bigint, 517249640::bigint, 517249639::bigint, 517249640::bigint)) p(l, pm, x, hours, engine, bound) loop
+    (20, 1000, 1029500::bigint, 441488::bigint, 61770::bigint, 61770::bigint),
+    (20, 500, 1029500::bigint, 220744::bigint, 30885::bigint, 30885::bigint),
+    (29, 1000, 2980904::bigint, 645546::bigint, 178854::bigint, 178854::bigint),
+    (29, 500, 2980904::bigint, 322773::bigint, 89427::bigint, 89427::bigint),
+    (30, 1000, 3301556::bigint, 675237::bigint, 198093::bigint, 198093::bigint),
+    (30, 500, 3301556::bigint, 337619::bigint, 99046::bigint, 99046::bigint),
+    (31, 1000, 3647831::bigint, 705890::bigint, 218869::bigint, 218869::bigint),
+    (31, 500, 3647831::bigint, 352945::bigint, 109434::bigint, 109434::bigint),
+    (50, 1000, 16843046::bigint, 1429691::bigint, 1010582::bigint, 1010582::bigint),
+    (50, 500, 16843046::bigint, 714846::bigint, 505291::bigint, 505291::bigint),
+    (60, 1000, 31776971::bigint, 2131542::bigint, 1906618::bigint, 1906618::bigint),
+    (60, 500, 31776971::bigint, 1065771::bigint, 953309::bigint, 953309::bigint),
+    (61, 1000, 33714736::bigint, 2195800::bigint, 2022884::bigint, 2022884::bigint),
+    (61, 500, 33714736::bigint, 1097900::bigint, 1011442::bigint, 1011442::bigint),
+    (62, 1000, 35734592::bigint, 2259231::bigint, 2144075::bigint, 2144075::bigint),
+    (62, 500, 35734592::bigint, 1129616::bigint, 1072037::bigint, 1072037::bigint),
+    (63, 1000, 37836863::bigint, 2321883::bigint, 2270211::bigint, 2270211::bigint),
+    (63, 500, 37836863::bigint, 1160942::bigint, 1135105::bigint, 1135105::bigint),
+    (70, 1000, 54887596::bigint, 2742127::bigint, 2742126::bigint, 2742127::bigint),
+    (70, 500, 54887596::bigint, 1371064::bigint, 1371063::bigint, 1371064::bigint),
+    (100, 1000, 176519671::bigint, 4351930::bigint, 4351929::bigint, 4351930::bigint),
+    (100, 500, 176519671::bigint, 2175965::bigint, 2175964::bigint, 2175965::bigint),
+    (200, 1000, 1119352946::bigint, 7850077::bigint, 7850076::bigint, 7850077::bigint),
+    (200, 500, 1119352946::bigint, 3925039::bigint, 3925038::bigint, 3925039::bigint),
+    (400, 1000, 7042965946::bigint, 28237244::bigint, 28237243::bigint, 28237244::bigint),
+    (400, 500, 7042965946::bigint, 14118622::bigint, 14118621::bigint, 14118622::bigint),
+    (1000, 1000, 116323504946::bigint, 131691991::bigint, 131691990::bigint, 131691991::bigint),
+    (1000, 500, 116323504946::bigint, 65845996::bigint, 65845995::bigint, 65845996::bigint),
+    (2000, 1000, 711711069946::bigint, 358340560::bigint, 358340559::bigint, 358340560::bigint),
+    (2000, 500, 711711069946::bigint, 179170280::bigint, 179170279::bigint, 179170280::bigint),
+    (4000, 1000, 4172186199946::bigint, 1034499280::bigint, 1034499279::bigint, 1034499280::bigint),
+    (4000, 500, 4172186199946::bigint, 517249640::bigint, 517249639::bigint, 517249640::bigint)) p(l, pm, x, hours, engine, bound) loop
     v_p := public.hr_death_hours_xp(v_r.l, v_r.pm);
     if v_p is null or abs(v_p - v_r.hours) > 1 then
       raise exception 'VERIFY(c): a death''s hours at Level % (strength %) are % in SQL, % in src/core/action-rules.js', v_r.l, v_r.pm, v_p, v_r.hours; end if;
@@ -190,13 +190,13 @@ begin
     if v_p is null or v_p < v_r.engine or v_p > v_r.engine + 1 or abs(v_p - v_r.bound) > 1 then
       raise exception 'VERIFY(c): the bound on a Level % death (strength %) is % in SQL; the engine prices %, its bound %', v_r.l, v_r.pm, v_p, v_r.engine, v_r.bound; end if;
   end loop;
-  if public.hr_death_xp_mode_max('level', 4172186286946, 0) <> 0 then
+  if public.hr_death_xp_mode_max('level', 4172186199946, 0) <> 0 then
     raise exception 'VERIFY(c): a mode that prices nothing bounds a death above 0'; end if;
   -- FAIL CLOSED: with no row the hours cannot be priced, and the bound is 0 (every death XP refused), never null (never refused).
   begin
     delete from public.hr_level_costs;
-    if public.hr_death_xp_mode_max('level', 4172186286946, 1000) is distinct from 0 then
-      raise exception 'VERIFY(c): with no hr_level_costs row the bound on a death is %, not 0', public.hr_death_xp_mode_max('level', 4172186286946, 1000); end if;
+    if public.hr_death_xp_mode_max('level', 4172186199946, 1000) is distinct from 0 then
+      raise exception 'VERIFY(c): with no hr_level_costs row the bound on a death is %, not 0', public.hr_death_xp_mode_max('level', 4172186199946, 1000); end if;
     raise exception using errcode = 'HR864', message = 'gen-level-costs: the fail-closed probe rolls back';
   exception when sqlstate 'HR864' then null;
   end;

@@ -93,12 +93,20 @@ export function judge(r, level, tag, own = null) {
   return null;
 }
 
+/* THE HUNT THE PACE WAS MEASURED ON (level-pace.json: the company on the Steady stance, careers open a ground at its open step, Tyler 2026-12-12
+   one kind of hunt): a first-day cell plays the same start, or it reads a stance-less hunt against a stanced pace */
+const PACE_START = (g) => ({ options: { risk: LINES.DZ.DEFAULT_RISK, danger: LINES.DZ.openStepOf(LINES.DZ.DANGER_GROUNDS[g]) } });
+/* ...and so its bars are the scale's (glade-harder's SCALE_BAR, the designer's re-aim of 2026-12-11): no death, the typical pull at or over Steady's clean
+   line. Steady climbs a step while pulls end over that line and falls back one at a dip under 25%, so a dip is the climb finding its ceiling, not a
+   near death: the first hero alone allows none, a four up to two an hour. MEASURED (set v0.3.9 + Wickstead from 10, start kit, step 0, seeds 0-3,
+   the three fours): Thicket, Wickstead and Sewer fronts 0-2 an hour, typical low 46-62%, no death in 36 cell-hours */
+const FIRST_BAR = (party) => Object.freeze({ minHpP50: SCALE_BAR.minHpP50, dips: party ? 2 : 0 });
 const cases = {};
 for (const g of FIRST.filter((x) => floorOf(x) < RECRUITS.atLevel)) {
   cases['first-hero-' + g] = (R) => {
     const L = floorOf(g);
     for (const s of WAYS) {
-      const why = judge(R.runCell({ id: 'fw:' + g + ':' + s, ground: g, party: [s], level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS }), L, g + ' the first hero,');
+      const why = judge(R.runCell({ id: 'fw:' + g + ':' + s + ':start', ground: g, party: [s], level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS, ...PACE_START(g) }), L, g + ' the first hero,', FIRST_BAR(false));
       if (why) return why;
     }
     return null;
@@ -108,7 +116,7 @@ for (const g of FIRST.filter((x) => floorOf(x) >= RECRUITS.atLevel)) {
   cases['four-' + g] = (R) => {
     const L = floorOf(g);
     for (const [k, party] of Object.entries(FOURS)) {
-      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k, ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS }), L, g + ' ' + k + ' four,');
+      const why = judge(R.runCell({ id: 'fw:' + g + ':' + k + ':start', ground: g, party, level: L, gear: STARTER, hours: HOURS, seeds: FOUR_SEEDS, ...PACE_START(g) }), L, g + ' ' + k + ' four,', FIRST_BAR(true));
       if (why) return why;
     }
     return null;
@@ -382,14 +390,17 @@ const mutants = [
     edits: [['src/data/supply-basics.js', "const heal = (id, n, partner, heals) => Object.freeze({ id, kind: 'heal', n, partner, heals, price: restorePrice(partner, heals, 'heals') });", "const heal = (id, n, partner, heals) => Object.freeze({ id, kind: 'heal', n, partner, heals, price: 1 });"]] },
   /* RE-AIMED (NO PROFIT MOLDS, Tyler 2026-11-13): def 60 was caught only by the retired +25% bar (the kills slowed, the bill stood); twenty times
      the health is a Cellar a fresh hero cannot clear at pace */
-  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health: a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
-    edits: [['src/data/monsters.js', 'hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,', 'hp: 120, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,'],
-      ['src/data/monsters.js', 'hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,', 'hp: 160, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,'],
-      ['src/data/monsters.js', 'hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2],', 'hp: 160, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2],']] },
+  /* RE-AIMED onto the scale (one kind of hunt, 2026-12-12): the first hero plays the Steady start, where the Cellar's rows are the formula's at every
+     step, so its hand rows' health moved nothing. Its own health dial is the ground row's hpPm: MEASURED at twenty times (400 -> 8000) the tank, the
+     mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180 */
+  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
+    edits: [['src/data/danger.js', 'rowsKillsHead: 135, hpPm: 400, openStep: 0,', 'rowsKillsHead: 135, hpPm: 8000, openStep: 0,']] },
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
   /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */
-  { name: 'Wickstead\'s Granary Rats bite nine times as hard and surer (atk 5 -> 45, aim 17 -> 40)', case: 'four-wickstead',
-    edits: [['src/data/monsters.js', 'hp: 17, atk: 5, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400', 'hp: 17, atk: 45, aim: 40, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400']] },
+  /* RE-AIMED onto the scale (2026-12-12, as the Sewer's below): the Granary Rat's hand row moved nothing a four on Steady meets. MEASURED written for
+     Level 60 (refLevel 13 -> 60): the starter four's tank dipped 14 times in its hour, the melee four's 6 */
+  { name: 'Wickstead\'s monsters are written for a Level 60 hero (refLevel 13 -> 60): a fresh four\'s tank keeps dipping under 25%', case: 'four-wickstead',
+    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 10, refLevel: 60,"]] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,
      conditions and forest-cave all stay green, since their heroes wear the ladder kit's armour; only a fresh party in the
      practice sets dips (the tank: 3 in 2 h). level-curve C1 asks for a re-measure, not a fix. RE-AIMED on the formula's bat (atk 6 at
@@ -400,9 +411,12 @@ const mutants = [
   { name: 'Defense turns no blow aside: a swing at the pushed hero is worth no more than at the floor', case: 'risk-ladder',
     edits: [['src/core/combat.js', 'return heldToHit(toHitRatio(monsterAim(monster), TO_HIT.base + (Number(playerDefense) || 0)));', 'return heldToHit(toHitRatio(monsterAim(monster), TO_HIT.base));']] },
   /* (the aim doubles with the blow: on the to-hit ratio an attack alone no longer lands surer) */
-  /* (RE-AIMED again, lane/nk1-fallback-wounds: the fresh party wears its body pieces since NK-1, and at 14 / 30 its tank held the bars) */
-  { name: 'the Sewer\'s Culvert Bats bite more than twice as hard (atk 7 -> 18, aim 15 -> 36): a fresh party\'s tank keeps dipping under 25%', case: 'four-millrace_sewer',
-    edits: [['src/data/monsters.js', 'hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400', 'hp: 59, atk: 18, aim: 36, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400']] },
+  /* RE-AIMED onto the scale (one kind of hunt, 2026-12-12): the cell now plays the Steady start a player gets, and the Sewer's rows are the formula's
+     at every step (DANGER_GROUNDS monsters 'formula'), so the Culvert Bat's hand atk 7 -> 18 (and 30) moved nothing a four meets. What a fresh four
+     can meet is the ground written too hard at its floor: MEASURED written for Level 60, the starter and melee fours' tank dipped 9-21 times an hour
+     (Level 20 and 30: 3, inside the climb's noise) */
+  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 12 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
+    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
 ];
 
 const R = makeReport('hunt-core/first-week-bands');

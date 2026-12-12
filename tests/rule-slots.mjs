@@ -312,9 +312,9 @@ async function selftest() {
     sites: [{ file: 'src/core/mitigation.js', line: 'export const steadyPmOf = ', count: 1, nums: ['\\) \\* '] }] };
   const knobs = { ...KL, knobs: [...KL.knobs, plantedKnob], byId: new Map([...KL.byId, [plantedKnob.id, plantedKnob]]) };
   check('a knob whose line an overlay replaced is not on that game (KnobGone), and the same knob plays on C0',
-    refused(() => patchEdits(ROOT, candidatePatch({ ...even, knobs: { plantedSteady: 1.1 } }, reg), knobs), /not on this game/)
-    && patchEdits(ROOT, candidatePatch({ ...readCandidate('C0', reg), knobs: { plantedSteady: 1.1 } }, reg), knobs).edits.length === 1);
-  try { patchEdits(ROOT, candidatePatch({ ...even, knobs: { plantedSteady: 1.1 } }, reg), knobs); } catch (e) { check('  ... and it is the KnobGone class', e instanceof KnobGone, e.constructor.name); }
+    refused(() => patchEdits(ROOT, { ...candidatePatch(even, reg), knobs: { plantedSteady: 1.1 } }, knobs), /not on this game/)
+    && patchEdits(ROOT, { ...candidatePatch(readCandidate('C0', reg), reg), knobs: { plantedSteady: 1.1 } }, knobs).edits.length === 1);
+  try { patchEdits(ROOT, { ...candidatePatch(even, reg), knobs: { plantedSteady: 1.1 } }, knobs); } catch (e) { check('  ... and it is the KnobGone class', e instanceof KnobGone, e.constructor.name); }
   const hk = { file: 'src/core/mitigation.js', from: 'const HIT_K = 0.5;', to: 'const HIT_K = 0.25;' };
   const edited = await treeOf({ ...readCandidate('armor-hit-ratio', reg), edits: [hk] }, reg);
   try { check('a line edit on the overlay\'s own text applies on the copy', readFileSync(join(edited.root, 'src/core/mitigation.js'), 'utf8').includes('const HIT_K = 0.25;') && existsSync(join(edited.root, 'src/core/mitigation.shipped.js'))); } finally { edited.done(); }

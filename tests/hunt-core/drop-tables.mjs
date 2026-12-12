@@ -78,8 +78,10 @@ const TOTAL_RISE_MAX = 0.25;    // Tyler 2026-10-23: total value up to +25% over
    so the same rule measures 6214 (-2%). The cause is that one row; the rest of the Glade is unchanged. */
 const TOTAL_TODAY = Object.freeze({ mill_cellar: 1869, millrace_sewer: 3822, meadowbrook_thicket: 2285, coppercap_warrens: 7424, mosslight_glade: 6214,
   /* a NEW ground has no pre-conversion value: its pin is its neighbours' by floor, the Thicket (L5) to the Glade (L16)
-     interpolated at Wickstead's L8 (lane b-greenhaven-6, designer 2026-10-28): 2285 + (3834 - 2285) x 3/11 */
-  wickstead: 2707 });
+     interpolated at Wickstead's L8 (lane b-greenhaven-6, designer 2026-10-28): 2285 + (3834 - 2285) x 3/11.
+     RE-PINNED 2026-12-12 (was 2707): Wickstead's floor moved to Level 10 (the level curve's L8 -> 9 step, C6), so the same rule reads at L10:
+     2285 + (3834 - 2285) x 5/11 = 2989. Its formula rows re-written for a Level 10 floor pay 3565 g a hero-hour, +19% on it */
+  wickstead: 2989 });
 const BUILD_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);
 const WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
 const SLOT_WORD = Object.freeze({ helmet: 'helmet', body: 'body', pants: 'legs', boots: 'boots' });

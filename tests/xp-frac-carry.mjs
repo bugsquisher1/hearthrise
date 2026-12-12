@@ -151,7 +151,12 @@ const OWN_SQL = '2026-10-09-xp-frac-carry.sql';
    at the start-kit hero holds (n 4498, 885aab90, 692 kills). Proof it is ONLY the curve: --measure-draws on a copy of this tree with the base's
    src/core/xp.js and src/data/core-model.js laid back reads 2427 / 9473b4b0 again (and the ramp at firstS 30 unpaused, whose skill 5 -> 6 was
    480 s, read 2427 too: the hero did not reach skill 6). */
-const PRE_CHANGE_DRAWS = { n: 4498, hash: '885aab90', kills: 692,
+/* RE-MEASURED one kind of hunt (2026-12-12, the person approved retiring the party/solo XP table): a lone hero off the Danger scale is paid
+   without the old solo +15% (src/core/hunt/xp-share.js: PAY.partyPay for two or more, 1 alone), so the XP each kill writes moved while every draw,
+   kill and item held: n 4498, 885aab90 -> aa228c9e, kills 692; the levelling run n 2492, 87c07eb2 -> 12cf552f, kills 177. Proof it is ONLY that
+   line: --measure-draws on a copy of this tree with the old src/core/hunt/xp-share.js and src/data/party-class-xp.js laid back reads 885aab90 and
+   87c07eb2 again. */
+const PRE_CHANGE_DRAWS = { n: 4498, hash: 'aa228c9e', kills: 692,
   items: '{"lamp_jelly":182,"slime_gel":390,"sticky_core":76}' };   // re-measured lane S1 (instance engine; n = events)
 /* RE-MEASURED lane/newcomer-pace (2026-12-11, 12-targets section 30): core-model.js LEVEL_HOURS firstS 36 -> 20, so combat skills 5 to 9
    cost less and the levelling hero (every combat skill at 5) levels more inside its 30 minutes: n 2432 -> 2492, a070112b -> 87c07eb2, kills
@@ -163,7 +168,7 @@ const PRE_CHANGE_DRAWS = { n: 4498, hash: '885aab90', kills: 692,
    floor used to eat, a level arrives at a different swing, and the same number
    rolled against a different accuracy is a different hit. That is XP moving a
    level, never XP moving a draw. */
-const PRE_CHANGE_DRAWS_L5 = { n: 2492, hash: '87c07eb2' };   // re-measured the newcomer's ramp 2026-12-11 (was 2432, a070112b; above)   // re-measured the first Levels' ramp 2026-11-29 (was 2427, 9473b4b0; above)   // re-measured the clock's REF_HERO 2026-11-27 (was 2410, 189fbb92), the skill clock 2026-11-23 (was 2518, 49dbd79c; above)   // re-measured the hunt report's blow readings 2026-11-22 (was fa2c33c2; above)   // re-measured the to-hit ratio 2026-11-20 (was 2374, a848df5e; above)   // re-measured XP a kill x0.88 2026-11-19 (was e8f2bfca; above)   // re-measured monsters a little harder 2026-11-19 (was 2108297a; above)   // re-measured solo +15% 2026-11-12 (was 935dd946; above)   // re-measured one difficulty 2026-11-10 (was a20e1e5f; above)   // re-measured the formula's Slime row 2026-11-07 (was 9aabde49; above)   // re-measured loot bands phase C (no rare_drop events from the Slime)   // re-measured v0.2.29 loot loop (+4 rare_drop events; minus them the old 2374 / 9aabde49)   // re-measured option B 2026-10-19 (anchor steps; draws unchanged)   // re-measured core rebuild 2026-10-19 (Melee/Defense at 5 on the uncapped curve)   // re-measured lane S1 on the instance engine (was 2840 / 7a2d23c4 on the single-foe span)
+const PRE_CHANGE_DRAWS_L5 = { n: 2492, hash: '12cf552f' };   // re-measured one kind of hunt 2026-12-12 (was 87c07eb2; above)   // re-measured the newcomer's ramp 2026-12-11 (was 2432, a070112b; above)   // re-measured the first Levels' ramp 2026-11-29 (was 2427, 9473b4b0; above)   // re-measured the clock's REF_HERO 2026-11-27 (was 2410, 189fbb92), the skill clock 2026-11-23 (was 2518, 49dbd79c; above)   // re-measured the hunt report's blow readings 2026-11-22 (was fa2c33c2; above)   // re-measured the to-hit ratio 2026-11-20 (was 2374, a848df5e; above)   // re-measured XP a kill x0.88 2026-11-19 (was e8f2bfca; above)   // re-measured monsters a little harder 2026-11-19 (was 2108297a; above)   // re-measured solo +15% 2026-11-12 (was 935dd946; above)   // re-measured one difficulty 2026-11-10 (was a20e1e5f; above)   // re-measured the formula's Slime row 2026-11-07 (was 9aabde49; above)   // re-measured loot bands phase C (no rare_drop events from the Slime)   // re-measured v0.2.29 loot loop (+4 rare_drop events; minus them the old 2374 / 9aabde49)   // re-measured option B 2026-10-19 (anchor steps; draws unchanged)   // re-measured core rebuild 2026-10-19 (Melee/Defense at 5 on the uncapped curve)   // re-measured lane S1 on the instance engine (was 2840 / 7a2d23c4 on the single-foe span)
 
 const JS_MUTANTS = [
   { name: 'floor before multiplier', arm: 'X1', file: 'src/core/progression.js',

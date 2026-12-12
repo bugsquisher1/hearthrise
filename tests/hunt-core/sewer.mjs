@@ -417,7 +417,7 @@ const cases = {
     /* ...and at 5 the next ground is said, never a gear ground past five Levels up (12-targets 22.9), in no line of the card */
     const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
     const sixUp = at(10, { gold: 15000, visited: new Set([THICKET, WICK]) });
-    if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 8+') || [five, sixUp].some((g) => [g.text, ...g.also].some((t) => /^Better gear/.test(t)))) return 'at 5 and 10 it reads ' + JSON.stringify([five, sixUp]);
+    if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 10+') || [five, sixUp].some((g) => [g.text, ...g.also].some((t) => /^Better gear/.test(t)))) return 'at 5 and 10 it reads ' + JSON.stringify([five, sixUp]);
     /* a hero in its first Levels, before its recruits, hears no pitch (lane/a-party-coach-card) */
     const cellar = at(3, { visited: new Set(['mill_cellar']) });
     if ([cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);

@@ -335,6 +335,12 @@ const SEED = '-4611686018427387904';
    way). Cause, in src/core/hunt/pull-cycle.js travel: a melee leader's way in is planned round the monsters standing when that is no more
    than six steps longer (movement.js wayRound: no walk into one, blocked wait and side-step; the walled pull reads the plain way's first
    step only). Nothing else in the lane reaches the engine (its other files are the view's: src/hunt-view/scene.js, src/data/hunt-vfx.js). */
+/* RE-PINNED 2026-12-12 (one kind of hunt, the owner's ruling; the person approved retiring the party/solo XP table), A RULE MEANT TO MOVE THEM:
+   every scenario off the Danger scale moved (warrens-4 first, at settle 8, kills 254 as pinned; glade-4's world, glade-1-kite's and sewer-2's
+   timeline and tally); muster-steps-4, on the scale, held whole. Cause, proved on a copy of this tree with the old src/core/hunt/xp-share.js and
+   src/data/party-class-xp.js laid back (every pin held, exit 0): a hunt off the scale is paid PAY.partyPay (x1.15 for two or more,
+   src/core/hunt/danger.js partyPayOf) in place of the class-mix table, and a lone hero no solo boost, so Levels and the rolls behind them move.
+   The Wickstead rows this lane re-wrote (Level 10 floor) are on no pinned ground. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 5866,
+  "replay_ms": 3026,
   "counts": {
     "tracked_names": 1309,
     "entries": 1106
@@ -2020,6 +2020,7 @@
       ],
       "touched_by": [
         "1063-level-costs-catalogue.generated.sql",
+        "1211-newcomer-pace-level-costs-catalogue.generated.sql",
         "2026-10-25-blessings.sql",
         "2027-02-10-settle-plan-cache.generated.sql"
       ],
@@ -2030,11 +2031,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "05a7cf45fb2268743f5d97859c841676",
-        "norm_len": 804,
+        "md5": "45cf54c225d1f865e3b256061688b113",
+        "norm_len": 818,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1063-level-costs-catalogue.generated.sql, 1211-newcomer-pace-level-costs-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1211-newcomer-pace-level-costs-catalogue.generated.sql."
     },
     {
       "sig": "hr_blessing_take(p_user uuid, p_slot integer, p_session uuid, p_dx jsonb, p_from timestamp with time zone)",
@@ -5400,7 +5402,8 @@
       "touched_by": [
         "1055-danger-scale-danger-catalogue.generated.sql",
         "1061-danger-grounds-danger-catalogue.generated.sql",
-        "1189-levers-cellar-danger-catalogue.generated.sql"
+        "1189-levers-cellar-danger-catalogue.generated.sql",
+        "1209-newcomer-pace-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c191b8071b85409fe75a935cba49b5ca",
@@ -5409,11 +5412,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c191b8071b85409fe75a935cba49b5ca",
+        "md5": "d9de386270e22f16193a4af7ed49cdb7",
         "norm_len": 1053,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1209-newcomer-pace-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -5426,7 +5430,8 @@
       "touched_by": [
         "1055-danger-scale-danger-catalogue.generated.sql",
         "1061-danger-grounds-danger-catalogue.generated.sql",
-        "1189-levers-cellar-danger-catalogue.generated.sql"
+        "1189-levers-cellar-danger-catalogue.generated.sql",
+        "1209-newcomer-pace-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d03903a08dae79e9844c514dae077974",
@@ -5435,11 +5440,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d03903a08dae79e9844c514dae077974",
+        "md5": "2740402ecaa631c62ebbcc14de053271",
         "norm_len": 757,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1209-newcomer-pace-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -5640,7 +5646,8 @@
         "restate"
       ],
       "touched_by": [
-        "1063-level-costs-catalogue.generated.sql"
+        "1063-level-costs-catalogue.generated.sql",
+        "1211-newcomer-pace-level-costs-catalogue.generated.sql"
       ],
       "live": {
         "md5": "577f8baa214256b672c8a1f78d3beee6",
@@ -5649,11 +5656,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "577f8baa214256b672c8a1f78d3beee6",
-        "norm_len": 931,
+        "md5": "cff36c9a9a4ddc8c15ac85ba6009093a",
+        "norm_len": 945,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1063-level-costs-catalogue.generated.sql, 1211-newcomer-pace-level-costs-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1211-newcomer-pace-level-costs-catalogue.generated.sql."
     },
     {
       "sig": "hr_death_log_view(p_user uuid, p_slot integer)",
@@ -5711,11 +5719,13 @@
       "sig": "hr_death_xp_mode_max(p_skill text, p_xp bigint, p_mode_pm integer)",
       "name": "hr_death_xp_mode_max",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1063-level-costs-catalogue.generated.sql",
+        "1211-newcomer-pace-level-costs-catalogue.generated.sql",
         "2027-04-23-session-modes.sql"
       ],
       "live": {
@@ -5725,11 +5735,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f70cf8f7c396ed885095400e11669183",
-        "norm_len": 1515,
+        "md5": "8686c7c80bde649a2abccb016a416bf5",
+        "norm_len": 1529,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1063-level-costs-catalogue.generated.sql, 1211-newcomer-pace-level-costs-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1211-newcomer-pace-level-costs-catalogue.generated.sql."
     },
     {
       "sig": "hr_depot_cap(p_user uuid)",
@@ -20438,7 +20449,8 @@
         "restate"
       ],
       "touched_by": [
-        "1063-level-costs-catalogue.generated.sql"
+        "1063-level-costs-catalogue.generated.sql",
+        "1211-newcomer-pace-level-costs-catalogue.generated.sql"
       ],
       "live": {
         "md5": "562a52b236e921682fbe67970fddd687",
@@ -20447,11 +20459,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "562a52b236e921682fbe67970fddd687",
-        "norm_len": 924,
+        "md5": "d4564dd0ad09fa47dc62fc8e5cd44f18",
+        "norm_len": 938,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1063-level-costs-catalogue.generated.sql, 1211-newcomer-pace-level-costs-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1211-newcomer-pace-level-costs-catalogue.generated.sql."
     },
     {
       "sig": "hr_talent_reset_quote(p_user uuid, p_slot integer)",

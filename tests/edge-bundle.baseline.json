@@ -1063,6 +1063,11 @@
         "bytes": 3785880,
         "on": "2026-12-12",
         "why": "pay-bands-v039: the coinPm re-cut rows in src/data/danger.js and ground-pay.js (data the engine reads to price a kill's coin), +552 B"
+      },
+      {
+        "bytes": 3751994,
+        "on": "2026-12-12",
+        "why": "cut locked in (33886 bytes)"
       }
     ]
   }

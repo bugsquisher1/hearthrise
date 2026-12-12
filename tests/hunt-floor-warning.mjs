@@ -138,7 +138,9 @@ async function run(base) {
   const wickHeld = { wickstead: DANGER_GROUNDS.wickstead.topStep }, four15 = await advice(15, 4), four20 = await advice(20, 4, { held: wickHeld }), three19 = await advice(19, 3, { held: wickHeld });
   ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'mosslight_glade' && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
-  ok('G8', (await advice(8, 4)).row.hunt === 'wickstead' && (await advice(5, 4)).row.hunt === 'meadowbrook_thicket', 'a four at 8 and a fresh four at 5 are sent to ' + (await advice(8, 4)).row.hunt + ' and ' + (await advice(5, 4)).row.hunt);
+  /* (Wickstead opens at Level 10, level-curve C6 2026-12-12: the four keeps to the Thicket through Level 9) */
+  ok('G8', (await advice(10, 4)).row.hunt === 'wickstead' && (await advice(9, 4)).row.hunt === 'meadowbrook_thicket' && (await advice(5, 4)).row.hunt === 'meadowbrook_thicket',
+    'a four at 10, at 9 and a fresh four at 5 are sent to ' + [10, 9, 5].map((l) => l).join('/') + ': ' + JSON.stringify(await Promise.all([10, 9, 5].map(async (l) => (await advice(l, 4)).row.hunt))));
   /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
   const mute = { ...HL.recommendation([20, 20], rows, null), levels: [20, 20], pays: null };
   ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)

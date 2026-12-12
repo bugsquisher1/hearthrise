@@ -42,6 +42,7 @@ import { LEVEL_PACE, LEVEL_HOURS } from '../src/data/core-model.js';
 import { DEFAULT_RISK, DANGER_GROUNDS, openStepOf } from '../src/data/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { playLife, LIFE_TREES } from '../tools/balance-sim/life.mjs';
+import { RECRUITS } from '../src/data/recruits.js';
 
 const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer, SMOOTH = LEVEL_PACE.smooth;
 /* EP-2c's most (lane/early-pace, MEASURED 2026-11-29): the hours table pauses at the company's Level (it takes what Level 4 took), and the
@@ -60,7 +61,9 @@ const scaledTo = (f) => (L) => (L <= E.level ? Math.round(real(L) * f) : real(L)
 const stepScaled = (s, f) => (L) => (L <= s ? real(L) : real(L) + Math.round((real(s + 1) - real(s)) * (f - 1)));
 
 const TO = NP.level, MAX_H = 2 * NP.hours[1];
-const lifeOf = (xp = null, root = undefined, to = TO) => playLife({ party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root });
+/* the company as the new player has it (LEVEL_PACE.newPlayer, one kind of hunt 2026-12-12): its first hero alone to the recruits' Level, then the four */
+const lifeOf = (xp = null, root = undefined, to = TO) => playLife({ party: [...NP.party], policy: NP.policy, to, maxHours: MAX_H, risk: DEFAULT_RISK, xp, root,
+  ...(NP.recruits ? { recruits: RECRUITS } : {}) });
 const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + L].h : null);
 
 /** EP-0's verdicts for the levers `k`, the early target `e` and the Cellar's end `end`. Pure. */

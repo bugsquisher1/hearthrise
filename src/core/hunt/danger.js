@@ -287,6 +287,9 @@ const coinLevelOf = (ground) => {
 export function levelShareXp(level, step, ground) {
   return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);
 }
+/** THE PARTY'S PAY (src/data/danger.js PAY.partyPay; 12-targets 31): what each of `heroes` living heroes at a kill is paid of its even
+    share (xp-share.js depthSplit): two or more PAY.partyPay, a hero alone 1. */
+export const partyPayOf = (heroes) => (heroes > 1 ? PAY.partyPay : 1);
 /** The hours table's share of Level `level` one kill pays at the reference, over `refKills` kills a head an hour: (XP to the next Level /
     the hours that Level takes) / refKills. The reference half of every Level-share kill (levelShareXp, the Tower's towerShareXp). */
 export function levelShareAt(level, refKills) {
@@ -356,9 +359,16 @@ export function noteHurt(inst, u, source) {
 
 /** THE FALL BACK INSIDE A PULL (pull-cycle.js runPhase, breakOff): on the scale, a hero under the stance's trigger (the holder under its
     own line), or dead, breaks the pull off at once, so the fall back comes before the blow that would kill (RD-Q3 a). Never off the
-    scale, and never on a stance whose row says `breakOff: false` (Bold: it fights the pull to the end and reads its line at pullEnds). Read on every swing: an HP at or over the line is never under it, whoever holds (a margin is never under its HP). */
-export const breaksOff = (inst) => dangerOn(inst.world) && RISKS[inst.world.risk].breakOff !== false
-  && inst.world.low < RISKS[inst.world.risk].fallPm && marginPm(inst) < RISKS[inst.world.risk].fallPm;
+    scale. A stance whose row says `breakOff: false` (Bold) fights the pull on past its fall line, reads that line at pullEnds, and breaks
+    off only under its last line (`lastPm`; none: never), read on the HP itself, the holder's too. Read on every swing: an HP at or over the
+    line is never under it, whoever holds (a margin is never under its HP). */
+export const breaksOff = (inst) => {
+  if (!dangerOn(inst.world)) return false;
+  const st = RISKS[inst.world.risk], line = breakLineOf(st);
+  return inst.world.low < line && (st.breakOff === false || marginPm(inst) < line);
+};
+/** The line a stance breaks a pull off under, permille: its fall line, or a `breakOff: false` stance's last line (0 with none: never). */
+export const breakLineOf = (st) => (st.breakOff !== false ? st.fallPm : Number.isInteger(st.lastPm) ? st.lastPm : 0);
 
 /** A pack monster falls on the scale (pull-cycle.js fallen): its pack counts it down until it stands up whole again (spawnPack). */
 export function packDown(world, pocket) {

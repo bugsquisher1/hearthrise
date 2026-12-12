@@ -25,7 +25,7 @@
 //   node tools/gen-danger.mjs --selftest every refusal bites
 //
 // REFUSES (throws, nothing written): a stance list not ordered safest first with each death settling to the same or a safer stance and
-// fall_pm < clean_pm; a default stance that is no stance; a ground row that is no open hunting ground (its hunt id = its ground id; not the Tower, a yard, a hall or a call);
+// fall_pm < clean_pm; a last line (lastPm) anywhere but under the fall line of a stance that fights past it; a party pay (PAY.partyPay) outside 1 to under 2; a default stance that is no stance; a ground row that is no open hunting ground (its hunt id = its ground id; not the Tower, a yard, a hall or a call);
 // a reference step outside 0..stepMax; a non-whole pay step in ppm; an hours lever that is not a positive whole number; a rowsKillsHead
 // (the kill rate a ground's coin and drop rows were written at, src/core/hunt/danger.js rowsKeptOf) that is no whole kill rate; a formulaStep (where a
 // formula ground's reference monsters stand, danger.js formulaStepOf) off the scale.
@@ -72,6 +72,9 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     if (!ID.test(id)) throw new Error('gen-danger: stance ' + id + ' is not [a-z0-9_]');
     if (!(Number.isInteger(st.fallPm) && Number.isInteger(st.cleanPm) && st.fallPm > 0 && st.fallPm < st.cleanPm && st.cleanPm <= 1000)) throw new Error('gen-danger: stance ' + id + ' thresholds ' + st.fallPm + ' / ' + st.cleanPm);
     if (!own(RISKS, st.afterDeath) || ids.indexOf(st.afterDeath) > rank) throw new Error('gen-danger: a death on ' + id + ' settles to ' + st.afterDeath + ', not the same or a safer stance');
+    /* A LAST LINE (lane/party-pay, 12-targets 31; src/core/hunt/danger.js breakLineOf): only a stance that fights past its fall line has one, and it sits
+       under that line, so a break-off there is a fall the server's report check accepts (a fall's margin under the stances' highest fall_pm) */
+    if (st.lastPm !== undefined && !(st.breakOff === false && Number.isInteger(st.lastPm) && st.lastPm > 0 && st.lastPm < st.fallPm)) throw new Error('gen-danger: stance ' + id + ' last line ' + st.lastPm + ' is not a whole permille under its fall line ' + st.fallPm + ' on a stance that fights past it');
     /* safest first: each stance holds on longer (a lower trigger) than the one before */
     if (rank > 0 && !(st.fallPm < RISKS[ids[rank - 1]].fallPm)) throw new Error('gen-danger: stance ' + id + ' is not bolder than ' + ids[rank - 1]);
   });
@@ -93,6 +96,9 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
   };
   /* (the Level's steps move a gap inside its ceilings, gap_max and the band's top, so the two bounds below hold it: a whole number of steps, never against the hero under its reference) */
   if (!Number.isInteger(PAY.levelSteps) || PAY.levelSteps < 0) throw new Error('gen-danger: PAY.levelSteps ' + PAY.levelSteps + ' is no whole number of steps');
+  /* THE PARTY'S PAY (lane/party-pay, 12-targets 31): two or more heroes are each paid partyPay / heroes of a kill's lone share, so hr_danger_level_xp_max
+     (one hero alone at the gap ceiling) bounds every party's share only while it stays under two; and a party never pays a head less than alone */
+  if (!(typeof PAY.partyPay === 'number' && PAY.partyPay >= 1 && PAY.partyPay < 2)) throw new Error('gen-danger: PAY.partyPay ' + PAY.partyPay + ' is not from 1 to under 2 (the server\'s ceiling a kill is a hero alone\'s)');
   for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top']) {
     if (!Number.isInteger(rules[k]) || rules[k] < 0) throw new Error('gen-danger: ' + k + ' ' + rules[k] + ' is not a whole number');
   }
@@ -374,6 +380,10 @@ async function selftest() {
   tryRows('a death settles to a bolder stance', (d) => ({ RISKS: { ...d.RISKS, careful: { ...d.RISKS.careful, afterDeath: 'bold' } } }));
   tryRows('stances out of order', (d) => ({ RISKS: { bold: d.RISKS.bold, steady: d.RISKS.steady, careful: d.RISKS.careful } }));
   tryRows('a trigger over its climb line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, fallPm: 500, cleanPm: 450 } } }));
+  tryRows('a last line over its fall line', (d) => ({ RISKS: { ...d.RISKS, bold: { ...d.RISKS.bold, lastPm: d.RISKS.bold.fallPm } } }));
+  tryRows('a last line on a stance that breaks off at its fall line', (d) => ({ RISKS: { ...d.RISKS, steady: { ...d.RISKS.steady, lastPm: 100 } } }));
+  tryRows('a party paid twice a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 2 } }));
+  tryRows('a party paid less a head than a hero alone', (d) => ({ PAY: { ...d.PAY, partyPay: 0.9 } }));
   tryRows('a ground that is no hunting ground', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, the_burning_tower: { refStep: 10 } } }));
   tryRows('a ground unknown', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, nowhere: { refStep: 10 } } }));
   tryRows('a reference step past the scale', (d) => ({ DANGER_GROUNDS: { muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, refStep: d.DANGER.stepMax + 1 } } }));

@@ -79,6 +79,10 @@
 // hero waited in town, how long ago the hunt ended and why, the stamina now; the card's press is that end's own (the next ground after a
 // ground outgrown, Hunt again after stamina). No figure: nothing was earned. Once told, the stamp goes `idle` (IDLE_STAMP), which never
 // speaks, so it is said once a hunt, never on every return (audit 2026-11-18 A23's nine days of one old card).
+//
+// THE CARD STAYS UNTIL IT IS CLOSED (fit bar C2, critic audit 2026-12-11 P2-5: a reload took the card; a later load told one hero's +90k for the
+// party's +328k). Its stamp is PINNED (`o: 1`) as the card comes up: judged from it (judgedStampOf) and never renewed (pinStands), so every load
+// tells the same card until it is closed or a new hunt takes it (alerts.js release). Every number is still two server answers.
 // ════════════════════════════════════════════════════════════════════════
 import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { huntOf, analyzerOf, serverClockOf as serverNowOf, staminaOf, watchedOf } from '../session/hunt-sections.js';
@@ -132,6 +136,8 @@ const stampOf = (cs) => {
    Only the judgment reads it; the page's own stamp keeps its own renewals (stampAway). */
 const judgedStampOf = (cs) => {
   const own = stampOf(cs), seen = watchedOf(cs);
+  /* a card still up is judged from its pinned stamp (THE CARD STAYS) */
+  if (own && own.o === 1) return own;
   if (!seen || (own && seen.at <= own.at)) return own;
   return own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen;
 };
@@ -428,6 +434,29 @@ export function backWithNoStamp(cs) {
   return markBack(cs, h.sessionId);
 }
 
+/** Is `was` the pinned stamp of a card still owed (THE CARD STAYS)? A job's until its card goes; a hunt's while its line can be told. Pure. */
+export function pinStands(cs, was) {
+  if (!was || was.o !== 1) return false;
+  return isWorkStamp(was) || awayRecapFrom(cs, was) !== null;
+}
+
+/** The card came up (alerts.js): pin the stamp its line `a` was told from. */
+export function pinAway(cs, a) {
+  const was = a && a.stamp;
+  if (!was || typeof cs.setResidue !== 'function') return false;
+  const own = stampOf(cs);
+  return own && own.o === 1 && own.s === was.s && own.at === was.at ? false : cs.setResidue('awaySeen', Object.assign({}, was, { o: 1 }));
+}
+
+/** The card went (closed, or a new hunt took it): un-pin line `a`'s stamp. */
+export function unpinAway(cs, a) {
+  const own = stampOf(cs), was = a && a.stamp;
+  if (!own || own.o !== 1 || !was || own.s !== was.s || own.at !== was.at || typeof cs.setResidue !== 'function') return false;
+  const out = Object.assign({}, own);
+  delete out.o;
+  return cs.setResidue('awaySeen', out);
+}
+
 /**
  * Renew the stamp when it is due: a hunt not stamped yet, one last stamp for a hunt seen ended, else by age (see the header).
  * ONCE SEEN, IT'S SEEN (full-game audit 2026-11-18 A23: another hero's card, "Away 216 h ... Bryony hunted Wickstead", came back on every
@@ -442,6 +471,7 @@ export function backWithNoStamp(cs) {
 export function stampAway(cs, leaving = false, told = null, force = false) {
   if (typeof cs.setResidue !== 'function') return false;
   const was = stampOf(cs);
+  if (pinStands(cs, was)) return false;
   const work = workStampOf(cs);
   if (work) {
     const young = leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS;

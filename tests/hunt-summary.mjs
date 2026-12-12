@@ -634,10 +634,14 @@ async function runTests(M) {
     const cs2 = await reload(cs);
     ok(M.REC.summariesOf(cs2).some((x) => x.id === 'sess-9'), 'the reload holds the card');
     ok(!M.REC.summaryDone(cs2, 'sess-9'), 'after a reload the unclosed summary still has its way back');
+    /* fit bar C2 (critic audit 2026-12-11, phone: the second reload left an empty Summary bar): an unclosed summary opens again on every load */
+    ok(M.REC.takeFresh(cs2), 'the unclosed summary opens again after a reload');
+    ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
     M.REC.summaryClosedBy(cs2);
     ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
     const cs3 = await reload(cs2);
     ok(M.REC.summaryDone(cs3, 'sess-9') && M.REC.summaryClosedFor(cs3, 'sess-9'), 'and stays closed after the next reload');
+    ok(!M.REC.takeFresh(cs3), 'a closed summary never opens by itself');
   });
 
   await t('A3 a re-read before the residue put lands keeps the stored card (it never blinks out)', async () => {
@@ -1445,6 +1449,9 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
   { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyTown([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyTown([cs' },
   { test: 'T10', file: CHORES, from: ' && !(huntOf(o) && !huntOf(o).ended)', to: '' },

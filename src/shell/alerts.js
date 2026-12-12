@@ -68,8 +68,7 @@ import { noShotWords } from './hunt-go.js';
 import { lowItems } from './low-supply.js';
 import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
-import { AWAY_MIN_MS, awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
-import { workStampOf } from './away-work.js';
+import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp, pinAway, unpinAway } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
 import { jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
@@ -97,11 +96,6 @@ const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
    then runs low once more). The full-game audit's F7, 2026-11-15: "Corwen has 1 min of stamina left. Their hunt ends then, and Ilsa
    comes home too." stood on screen after the server had stopped saying it, for a hero it held eleven hours for. */
 const LIVE = /^(?:low|lowstam):/;
-/* How long the away card must have been up to count as read when the page is left, while its hero has something running. Over a hero AT REST it is read
-   when it is closed (QA pass 10: a reload took the card, its Needs you and its Carry on, OK never pressed): nothing it says moves, so leaving keeps it
-   for the next load, up to the shortest absence it speaks of, so one left up is never every return's card (audit 2026-11-18 A23: nine days of one). */
-const AWAY_READ_MS = 8000, AWAY_KEPT_MS = AWAY_MIN_MS;
-const atRest = (cs) => { const h = huntOf(cs); return (!h || h.ended) && !workStampOf(cs); };
 /* THE HOOK, COUNTED (designer 2026-11-10: "Your hero keeps hunting after you close the game"). Three funnel steps this centre is the one to see,
    sent as the coach's are (observability.js trackOnce: once per scope in a page load, a no-op where nothing sends). Numbers and ids only: a slot,
    a ground id, an item id, a Level, minutes. Never a name. Nothing reads them back.
@@ -265,19 +259,7 @@ export function createAlertCenter(account, opts) {
   /* a line of a kind that fades, older than its fade (sinceLoad: the page's clock) */
   const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
-  /* A RELOAD DURING A SLOW FIRST LOAD ATE THE AWAY CARD (played 2026-11-04: reloaded 0.6 s and 2 s after Play, the next load said nothing). The card isn't read
-     until it has been up AWAY_READ_MS, and a hero not judged yet has told nothing: leaving then keeps the absence for the next load. Display state only. */
-  const youngAway = new Map();
-  let hiding = false, idle = false;   // idle: the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
-  const cardUp = (cs) => alerts.some((a) => a.kind === 'away' && a.slot === cs.slot);
-  const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < (atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS); };
-  function cardUnread(cs) {
-    if (returning.has(cs.slot)) return true;
-    if (!cardYoung(cs) || (hiding && !atRest(cs))) return false;   // hidden, a running hunt is stamped as ever; one at rest has no number to stamp
-    /* only the card goes back to unread: a line closed or said since it came up stays saved (QA pass 9: the snapshot this put back lost them) */
-    cs.setResidue('alerts', { off: residueOf(cs).off || [], seen: (residueOf(cs).seen || []).filter((id) => id !== youngAway.get(cs.slot).id) });
-    return true;
-  }
+  let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
   const wasSaved = (cs, id) => { const stored = residueOf(cs).seen; return Array.isArray(stored) && stored.includes(id); };
@@ -285,9 +267,16 @@ export function createAlertCenter(account, opts) {
   const heroAt = (party, seat) => account.characters().find((o) => { const m = partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
   const homeSeat = (party, seat) => { const o = heroAt(party, seat), h = o && huntOf(o); return !!o && (!h || h.ended || o.leaveAt?.() > 0); };
   const ownSeatOf = (cs) => (party, seat) => { const o = heroAt(party, seat); return !!o && o !== cs; };
-  /* No stamp over a card still being read, on screen or on the way out (a page only hidden may flicker back, so it stamps as ever); every other stamp is
-     away-recap.js's own, and a line read is retired there (`told`: shown, and past the read), so it never comes back (audit 2026-11-18 A23). */
-  const stampAway = (cs, leaving) => ((leaving ? cardUnread(cs) : cardYoung(cs)) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
+  /* A hero not judged yet keeps its absence for the next load (2026-11-04: a reload 0.6 s after Play ate the card). A card up holds its own stamp
+     (away-recap.js pinStands, fit bar C2); a line read is retired there (`told`), so it never comes back (audit 2026-11-18 A23). */
+  const stampAway = (cs, leaving) => (leaving && returning.has(cs.slot) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
+  /* the away card went (closed, or a new hunt took it): read, saved as told, its stamp un-pinned and renewed */
+  function release(cs, a) {
+    if (!cs || !cs.record) return;
+    if (!wasSaved(cs, a.id)) keepSeen(cs, residueOf(cs).seen, [a.id]);
+    seenOf(cs.slot).add(a.id);
+    if (unpinAway(cs, a) && !idle) stampNow(cs, false, (id) => wasSeen(cs, id));
+  }
   /* ONE WINDOW FOR EVERY HERO (QA pass 8: "Away 27 min" over 339 kills for Tibb and 51 for Rhea in one hunt): a hero's renewed stamp renews
      every other open hero's with it, so the next return judges them all from one moment, the card's header */
   let aligning = false;
@@ -296,7 +285,7 @@ export function createAlertCenter(account, opts) {
     aligning = true;
     try {
       for (const o of account.characters()) {
-        if (o === from || !watching.has(o.slot) || returning.has(o.slot) || cardYoung(o)) continue;
+        if (o === from || !watching.has(o.slot) || returning.has(o.slot)) continue;
         stampNow(o, false, (id) => wasSeen(o, id), true);
       }
     } finally { aligning = false; }
@@ -345,8 +334,9 @@ export function createAlertCenter(account, opts) {
       /* a fade never holds a process open (Node's tests; a browser's timer has no unref) */
       if (fade && typeof fade.unref === 'function') fade.unref();
     }
-    /* `transient`: live news a reload never raises again, so it takes no place in the saved list; nor does a line that waits (WAITS) */
-    if (!c.transient && !WAITS.has(c.kind)) keepSeenByAll(cs, stored, ids);
+    /* `transient`: live news a reload never raises again, so it takes no place in the saved list; nor does a line that waits (WAITS), nor the
+       away card's, which is told until it is closed (release) */
+    if (!c.transient && !WAITS.has(c.kind) && c.kind !== 'away') keepSeenByAll(cs, stored, ids);
     return true;
   }
   /* the ids a line stood for, added to this character's saved `alerts.seen` */
@@ -472,10 +462,12 @@ export function createAlertCenter(account, opts) {
     /* points "Spend as suggested" placed at a level-up (talent-news.js), never on a load, nor beside the welcome back card that says them (away-party.js) */
     const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs), !!away, alerts.find((a) => a.kind === 'talent' && a.slot === cs.slot) || null);
     if (tal) now.push(tal);
-    /* Before it fires (its writes re-enter no scan of this hero): the card's id, so a young leave un-sees only it (cardUnread) */
-    if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     firing.add(cs.slot);
-    try { for (const c of now) any = fire(cs, c) || any; } finally { firing.delete(cs.slot); }
+    try {
+      for (const c of now) any = fire(cs, c) || any;
+      /* the card stays until it is closed: its stamp is pinned (away-recap.js) */
+      if (away && alerts.some((a) => a.kind === 'away' && a.slot === cs.slot && a.id === away.id)) pinAway(cs, away);
+    } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
     if (!returning.has(cs.slot) && !idle && stampAway(cs) === true) stampAll(cs);
@@ -487,6 +479,7 @@ export function createAlertCenter(account, opts) {
     const said = new Map(now.filter((c) => LIVE.test(c.id)).map((c) => [c.id, c.text]));
     const unsaid = (id) => !!open && LIVE.test(id) && id.split(':')[1] === open && !said.has(id);
     forget(cs, unsaid);
+    const gone = [];   // away lines a new hunt took: released after the walk (its writes re-enter a scan)
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
       /* A FADING LINE PAST ITS TIME GOES ON THE NEXT READ TOO (2026-12-11): a timer a hidden tab held back never keeps it up */
@@ -514,8 +507,9 @@ export function createAlertCenter(account, opts) {
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
       if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;
-      if (line === null) { alerts.splice(i, 1); any = true; } else if (line !== a.text) { a.text = line; any = true; }
+      if (line === null) { alerts.splice(i, 1); any = true; if (a.kind === 'away') gone.push(a); } else if (line !== a.text) { a.text = line; any = true; }
     }
+    for (const a of gone) release(cs, a);
     if (any) changed();
   }
 
@@ -564,9 +558,8 @@ export function createAlertCenter(account, opts) {
       if (i < 0) return false;
       /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5), and saved for each of them, so a reload never raises it again (QA pass 8) */
       const [gone] = alerts.splice(i, 1);
-      /* the away card closed is the card read: not kept for the next load (an id taken off the saved list as the page hid goes back on) */
-      const o = gone.kind === 'away' && youngAway.delete(gone.slot) ? account.character(gone.slot) : null;
-      if (o && o.record && !wasSaved(o, gone.id)) keepSeen(o, residueOf(o).seen, [gone.id]);
+      /* the away card closed is the card read: saved as told, its stamp un-pinned (release) */
+      if (gone.kind === 'away') release(account.character(gone.slot), gone);
       if (DEDUPE.has(gone.kind)) {
         for (const slot of watching.keys()) seenOf(slot).add(gone.id);
         for (const o of account.characters()) { const st = residueOf(o).seen; if (!(Array.isArray(st) && st.includes(gone.id))) keepSeen(o, st, [gone.id]); }
@@ -583,7 +576,6 @@ export function createAlertCenter(account, opts) {
     /** The page is being left (src/app/boot.js): every open hero's last-seen stamp and whatever residue still sits in the debounce (a Got it, a
         closed summary, a moved window) go now, every hero stamped first, in ONE put that outlives the page (residue-put.js). `hidden`: only hidden. */
     leaving({ hidden = false } = {}) {
-      hiding = hidden;
       noteLeft(hidden ? 'hidden' : 'closed');
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
       if (!idle) for (const cs of account.characters()) stampAway(cs, true);   // looked away first: the absence began then

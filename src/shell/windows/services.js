@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/services.js — THE SHOP'S SERVICES TAB: STAMINA, BLESSINGS AND TEMPER (lane S2; Temper: ./temper-pane.js).
+// src/shell/windows/services.js — THE SHOP'S SERVICES TAB: PREMIUM, STAMINA, BLESSINGS AND TEMPER (lane S2; Temper: ./temper-pane.js).
 //
 // Tyler 2026-10-25 ("Lets move services to the 'shop' menu"): no window of its own any more; the Shop
 // (shop.js) shows this pane as its third tab, and R opens the Shop on it (src/data/shell-windows.js tabKeys).
@@ -20,7 +20,8 @@
 // screen until the re-read envelope says so.
 // ════════════════════════════════════════════════════════════════════════
 import { huntBlockOf, blessingsOf, goldOf } from '../../session/item-sections.js';
-import { staminaOf } from '../../session/hunt-sections.js';
+import { staminaOf, premiumOf, serverNowOf } from '../../session/hunt-sections.js';
+import { premiumStatus, premiumGives } from '../premium-words.js';
 import { staminaAskWords, staminaWhoWords } from '../widgets/stamina-buy.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
 import { whole, gold, hoursWords as hoursText } from '../../render/format.js';
@@ -43,7 +44,11 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('sho
 
 /** The tab's skeleton (built once per opening of the Shop, inside its pane). */
 export function servicesPaneHtml() {
+  /* PREMIUM FIRST (fit bar D7): on or off, when it ends, and what it gives, each line from the data that grants it (../premium-words.js) */
   return '<div class="hw-services">'
+    + '<h3 class="hs-sub">' + esc(t('shop.premium_head')) + '</h3>'
+    + '<p class="hs-note hw-premium-now"></p>'
+    + '<ul class="hw-premium-gives">' + premiumGives().map((g) => '<li>' + esc(g) + '</li>').join('') + '</ul>'
     + '<h3 class="hs-sub">Stamina</h3>'
     + '<p class="hs-note hw-stam-now"></p><p class="hw-stam-quote"></p>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="stam-ask"></button></div>'
@@ -94,6 +99,8 @@ export function patchServicesPane(body, ctx) {
   const sc = scratchOf(cs);
   const root = body.querySelector('.hw-services');
   const purse = goldOf(cs);
+  /* PREMIUM: the server's on/off and end, said */
+  text(root.querySelector('.hw-premium-now'), premiumStatus(premiumOf(cs), serverNowOf(cs)) || t('shop.premium_loading'));
   /* STAMINA */
   const st = staminaOf(cs);
   const q = huntBlockOf(cs);

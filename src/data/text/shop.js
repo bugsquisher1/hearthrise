@@ -20,6 +20,20 @@ export const SHOP_TEXT = Object.freeze({
   def_light: 'Ward',
   /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off.
      The player is told it is coming and that their listings are safe, never the team's review (newcomer audit 2026-12-05, CLAUDE.md §10). */
+  /* PREMIUM, SAID (fit bar D7; src/shell/premium-words.js): the Services tab's block and its status, every figure from the data that grants it */
+  premium_head: 'Premium',
+  premium_loading: 'Reading Premium…',
+  premium_on_open: 'On · Beta: every hero, no end date',
+  premium_on_until: 'On · {left} · Ends {when}',
+  premium_left_days: { one: '1 day left', other: '{count} days left' },
+  premium_left_hours: '{hours} h left',
+  premium_ended: 'Ended {when} · Hunting day {free} h',
+  premium_off: 'Off · Hunting day {free} h',
+  premium_hunt_day: 'Hunting day: {on} h (free: {off} h)',
+  premium_work_day: 'Town work: {on} h a day (free: {off} h)',
+  premium_reset: 'First Talent reset each day: free',
+  premium_analyzer: 'Hunt report: every figure',
+  premium_outfits: 'Outfits: {names}',
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */
   bless_confirm_label: 'Confirm the Blessing',

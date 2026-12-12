@@ -16,8 +16,8 @@
 // only with the re-read envelope (CLAUDE.md §6). When it cannot be bought (a full
 // day banked, today's blocks bought, not enough gold) Buy is off and the panel says why in the
 // server's refusal words; the "+" itself always shows.
-// A hero without premium (the server's `premium` section) also reads "Premium: +2 h
-// stamina cap" (the 2 is STAMINA_MAX_MS's premium cap less the free one). Nothing here
+// The panel says Premium either way (fit bar D7, ../premium-words.js): a Premium hero reads
+// its day and the time left, a free one "Premium: +2 h stamina cap". Nothing here
 // prices or adds stamina.
 // THE PARTY'S BLOCK (audit R-06, 1090-party-hunting-blocks.sql): a hero seated with others of its
 // account buys for every one of them that can take one. The panel says exactly that: who it is
@@ -25,8 +25,8 @@
 // hero, a hero with its two bought, a full bank), and how many hours of ITS OWN hunting pay the
 // price is (12-targets 22.5: the server's estimate for the ground the Hunts window recommends it).
 // ════════════════════════════════════════════════════════════════════════
-import { STAMINA_MAX_MS } from '../../data/hunt-sessions.js';
-import { staminaOf, isPremium } from '../../session/hunt-sections.js';
+import { staminaOf, premiumOf, serverNowOf } from '../../session/hunt-sections.js';
+import { premiumStaminaLine } from '../premium-words.js';
 import { huntBlockOf, goldOf } from '../../session/item-sections.js';
 import { text, cls, attr, prop } from '../../render/paint.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
@@ -38,7 +38,6 @@ import { holdAsks } from '../armed-ask.js';
 import { t } from '../../render/player-text.js';
 import { tabRound } from '../window-focus.js';
 
-const PREMIUM_HOURS = Math.round((STAMINA_MAX_MS.premium - STAMINA_MAX_MS.free) / 3600000);
 const STATE = new WeakMap();   // the bar element -> { open, pending, msg, off }
 const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = holdAsks('stamina', { open: false, pending: false, msg: '', off: null, asking: null }, { asking: null }); STATE.set(el, s); } return s; };
 
@@ -95,7 +94,7 @@ export function staminaBuyHtml() {
     + '<div class="hb-buy-head"><b>' + t('hud.stam_head') + '</b><span class="hb-buy-now"></span><button type="button" class="hh-tool" data-hs-act="stam-close" aria-label="' + t('controls.close') + '">×</button></div>'
     + '<p class="hb-buy-quote"></p><p class="hb-buy-for"></p><p class="hb-buy-cost"></p><p class="hb-buy-day"></p><p class="hb-buy-why"></p>'
     + '<p class="hb-buy-why hb-buy-skip"></p>'
-    + '<p class="hb-buy-premium">' + t('hud.stam_premium', { hours: PREMIUM_HOURS }) + '</p>'
+    + '<p class="hb-buy-premium"></p>'
     + '<div class="hb-buy-do"><button type="button" class="hh-tool is-primary hb-buy-go" data-hs-act="stam-go"></button>'
     + '<button type="button" class="hh-tool hb-buy-no" data-hs-act="stam-no" hidden>' + t('controls.cancel') + '</button></div>'
     + '<p class="hh-intent-msg hb-buy-msg" role="status" aria-live="polite"></p></div>';
@@ -141,7 +140,10 @@ export function patchStaminaBuy(el, ctx) {
   text(box.querySelector('.hb-buy-day'), q ? t('hud.stam_day', { n: whole(q.boughtToday), max: whole(q.perDay) }) : '');
   text(box.querySelector('.hb-buy-why'), why || '');
   text(box.querySelector('.hb-buy-skip'), skipWords(q));
-  cls(box.querySelector('.hb-buy-premium'), 'is-on', !isPremium(cs));
+  /* PREMIUM SAID EITHER WAY (fit bar D7): on, its day and the time left; off, the hours it adds (../premium-words.js) */
+  const prem = premiumStaminaLine(premiumOf(cs), serverNowOf(cs));
+  text(box.querySelector('.hb-buy-premium'), prem);
+  cls(box.querySelector('.hb-buy-premium'), 'is-on', !!prem);
   const go = box.querySelector('.hb-buy-go');
   text(go, !(q && q.available) ? t('hud.stam_go') : s.asking ? t('hud.stam_go_for', { price: gold(q.price) })
     : t(each ? 'hud.stam_go_each' : 'hud.stam_go_plus', { hours: hoursWords(q.blockMs), price: gold(q.price) }));

@@ -317,6 +317,20 @@ export function isPremium(cs) {
   return !!p && p.active === true;
 }
 
+/** `premium` (hr_premium_view { active, until }) as a screen says it: { active, untilMs } where untilMs is the server's end instant, or null
+    when it has none (the beta switch makes every hero Premium with no end, and its `until` is the hero's own column, usually null or past).
+    null with no section. Display only: every gate reads the server (CLAUDE.md section 6). */
+export function premiumOf(cs) {
+  const p = section(cs, 'premium');
+  if (!p || typeof p !== 'object') return null;
+  const at = typeof p.until === 'string' ? Date.parse(p.until) : NaN;
+  const active = p.active === true;
+  const now = serverNowOf(cs);
+  /* active with an end already past (the beta switch over a lapsed column) has no end the player can read */
+  const untilMs = !Number.isFinite(at) || (active && Number.isFinite(now) && at <= now) ? null : at;
+  return { active, untilMs };
+}
+
 /**
  * `stamina` (hr_stamina_view { ms, at, max_ms, hunting }): the pool at `at` and the cap, ms. A HERO IN TOWN RESTS, read or not (QA pass 10:
  * All characters held 5:15h while the server said 6:06h): no answer comes while it stands there, so `shownMs` is the same read at the

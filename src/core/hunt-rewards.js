@@ -51,7 +51,7 @@ import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
 import { BOSS_CALL_RULES } from '../data/boss-calls.js';
 import { levelAtTier } from './hunt/dial.js';
 import { rollDropTable, rollPrize, dropEvent } from './drops.js';
-import { prizeFitOf } from './prize-fit.js';
+import { prizeFitOf, lootFitOf } from './prize-fit.js';
 import { charLevelFromXp } from './xp.js';
 import { applyGoldFind } from './pacing.js';
 import { COMBAT_XP } from '../data/core-model.js';
@@ -233,7 +233,10 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
    A GUARANTEE IS DEALT, NOT ROLLED (12-targets 8.11 item 2): a row at ch >= 1 draws no die. Exactly one unit of it a kill goes to one
    roller, row j of the kill's guaranteed rows (in table order) to by[(start + j) mod by.length], `start` the dead monster's unit + the
    swing (payKill's coin remainder starts there), so the turns move kill by kill, two guarantees land on two seats, and any cut of the
-   windows deals the same. Each roller takes its dealt units first, then rolls its other rows; its stream draws only for those. */
+   windows deals the same. Each roller takes its dealt units first, then rolls its other rows; its stream draws only for those.
+   ITS OWN WAY (prize-fit.js lootFitOf; 12-targets 33): a roller lands only the gear its worn weapon, shield and armor weight wear. A piece of
+   another way draws its die like any row and lands nothing, for this hero and no other, so every roller draws what it always drew and its
+   pace on each piece of its way is unchanged. No gear row is a guarantee (tests/personal-loot-play.mjs PLP-6), so a dealt row is never filtered. */
 function payPersonal(present, ids, row, ctx, world, atMs, monId) {
   /* a table with no row (an add, a mode that pays no drops) rolls nothing, and so seeds no roller's stream */
   if (!Array.isArray(row.drops) || !row.drops.length) return;
@@ -252,9 +255,10 @@ function payPersonal(present, ids, row, ctx, world, atMs, monId) {
     const m = present[ids.indexOf(id)];
     for (const d of dealt.get(id) || []) giveDrop(m, id, dropEvent(d), ctx, atMs);
     if (!rolled.length) continue;
-    /* the roller's own odds: the depth's share of the table, its weakness and its drop buff, at 1 / (the rollers) */
+    /* the roller's own odds: the depth's share of the table, its weakness and its drop buff, at 1 / (the rollers); and its own way (prize-fit.js
+       lootFitOf, the server's worn set): a piece of another way draws its die and lands nothing, passed to no other seat (12-targets 33) */
     const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), share: by.length };
-    for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id)).events) giveDrop(m, id, ev, ctx, atMs);
+    for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id), lootFitOf(m.worn)).events) giveDrop(m, id, ev, ctx, atMs);
   }
 }
 

@@ -22,6 +22,12 @@
 //   V9-6  S-103 the recruit way pick, as a client: a set no catalogue row names, a 2-D array, four sets refused with no hero made; the
 //         2-argument door gone; picked sets wear only practice kit, once a slot
 //   V9-7  authority: hygiene quiet; the new and restated bodies in the right hands; service_role on hr_recruit_company (INFO)
+//   ADDENDUM (S-106, 1217 + 1218, the coin re-cut; tip dda702fedc):
+//   V9-8  each raised coin_pm_max is the engine's own most a kill pays (rerun from the shipped data), only widens, and sits under the OLD
+//         ceiling x value_headroom (the edge-first window, the chain up to 1215)
+//   V9-9  coin_pm_max read only by hr_danger_bound, its coin_pm only by hr_hunt_apply_member's value bound; the 1218 advice called by no
+//         writer and run by no client role
+//   V9-10 a second apply of 1217 then 1218 leaves every ledger row, purse, hero and account byte-identical
 import { bootReplay, closeReplays } from '../../../tests/schema-replay.mjs';
 
 const ONLY = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
@@ -251,6 +257,70 @@ const PROBES = {
       where to_regclass('public.' || t) is not null and (has_table_privilege('anon', 'public.' || t, 'select') or has_table_privilege('authenticated', 'public.' || t, 'select'))`)).rows;
     const sr = g.filter((x) => x.s).map((x) => x.sig);
     say('V9-7', clientOk && !tables.length ? 'HELD' : 'FOUND', `hygiene ${h.length < 400 ? 'quiet' : h.slice(0, 200)}; client grants as designed ${clientOk}; catalogues readable ${JSON.stringify(tables)}; service_role executes ${sr.join(', ') || 'none'}`);
+  },
+
+  /* V9-8 (S-106, addendum): the coin re-cut. The ceiling 1217 writes is the engine's own most a kill pays (the generator's formula over
+     every step, rerun here from the shipped data), so it rises with the pay and no further; and in the edge-first window (the new edge, the
+     chain before 1217) the value bound hr_hunt_apply_member holds a window's gold to (kills x the ground's largest gold row x coin_pm_max /
+     1000 x value_headroom): the new pay a kill against the OLD ceiling x headroom on every ground */
+  async 'V9-8'() {
+    const { DANGER_GROUNDS, DANGER } = await import('../../../src/data/danger.js');
+    const core = await import('../../../src/core/hunt/danger.js');
+    const { HUNT_GROUNDS } = await import('../../../src/data/hunt-grounds.js');
+    const { db: pre } = await bootReplay({ upTo: '1215-sec-recs-recruit-grant-party-drop-lock.sql' });
+    const d = await db();
+    const h = Number(await one(pre, `select public.hr_hunt_limit('value_headroom')`));
+    const rows = async (x) => Object.fromEntries((await x.query('select hunt_id, coin_pm_max from public.hr_danger_grounds')).rows.map((r) => [r.hunt_id, Number(r.coin_pm_max)]));
+    const oldC = await rows(pre), newC = await rows(d);
+    const lines = []; let bad = 0, rose = 0;
+    for (const id of Object.keys(newC).sort()) {
+      const g = HUNT_GROUNDS[id], el = DANGER_GROUNDS[id].entryLevel;   // the generator's own reading (tools/gen-danger.mjs rowsOf)
+      const eng = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el))));
+      const ceilEng = Math.ceil(eng + 1e-6);
+      if (ceilEng !== newC[id]) bad++;                 // the ceiling is the engine's most a kill, not a number typed beside it
+      if (!(oldC[id] <= newC[id])) bad++;              // it only widens
+      if (newC[id] > oldC[id] * h) bad++;              // the window: the new pay under the old bound x headroom
+      if (newC[id] > oldC[id]) rose++;
+      if (newC[id] !== oldC[id]) lines.push(`${id} ${oldC[id]}->${newC[id]} (x${(newC[id] / oldC[id]).toFixed(3)})`);
+    }
+    say('V9-8', bad || rose !== 7 ? 'FOUND' : 'HELD', `${rose} ceilings rose, each = the engine's most a kill pays, each <= old x headroom ${h}: ${lines.join('; ')}`);
+  },
+
+  /* V9-9 (S-106): who reads the rows. coin_pm_max: only hr_danger_bound, whose `coin_pm` only widens hr_hunt_apply_member's value bound; the
+     1218 advice (hr_ground_pay, hr_ground_pay_rows, hr_gold_estimate_view, hr_round_about) is read by no body that writes the ledger or a purse,
+     and no client role runs it */
+  async 'V9-9'() {
+    const d = await db();
+    const readers = (await d.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc ilike '%coin_pm_max%' order by 1`)).rows.map((r) => r.proname);
+    const coinPm = (await d.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname <> 'hr_danger_bound'
+      and p.prosrc ~ $$'coin_pm'$$ order by 1`)).rows.map((r) => r.proname);
+    const advice = (await d.query(`select p.proname, (p.prosrc ~* 'player_ledger|hr_purse_move|account_wallet|insert into|update public\\.|delete from') writes from pg_proc p
+      where p.pronamespace = 'public'::regnamespace and p.proname not in ('hr_ground_pay', 'hr_ground_pay_rows', 'hr_gold_estimate_view', 'hr_round_about')
+      and p.prosrc ~ '(hr_ground_pay|hr_gold_estimate_view)\\(' order by 1`)).rows;
+    const client = (await d.query(`select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('hr_ground_pay', 'hr_ground_pay_rows', 'hr_gold_estimate_view', 'hr_round_about', 'hr_danger_bound')
+      and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))`)).rows.map((r) => r.proname);
+    const ok = readers.join() === 'hr_danger_bound' && coinPm.join() === 'hr_hunt_apply_member' && !client.length && advice.every((r) => !/ground_pay\(/.test(r.proname) || !r.writes);
+    say('V9-9', ok ? 'HELD' : 'FOUND', `coin_pm_max read by ${readers.join(',')}; its coin_pm by ${coinPm.join(',')}; advice callers ${advice.map((r) => r.proname + (r.writes ? '(writes elsewhere)' : '')).join(',') || 'none'}; client runs ${client.join(',') || 'none'}`);
+  },
+
+  /* V9-10 (S-106): ledger rows intact. A second apply of 1217 then 1218 over a chain holding a hero's ledger rows and purse leaves every
+     ledger row, purse and hero byte-identical, and 1218's in-file probe leaves no account behind */
+  async 'V9-10'() {
+    const d = await db();
+    const fs = await import('node:fs');
+    const uid = U(0x5106);
+    await account(d, uid);
+    await d.query(`insert into public.player_ledger (user_id, slot, kind, intent, gold, qty, meta) values ($1, 0, 'hunt', 'v9-10', 123, 0, '{"reason":"v9-10"}')`, [uid]);
+    const snap = async () => one(d, `select md5(coalesce((select string_agg(l::text, '|' order by l.id) from public.player_ledger l), '')
+      || coalesce((select string_agg(a::text, '|' order by a.user_id) from public.account_wallet a), '')
+      || coalesce((select string_agg(ps.user_id::text || ps.slot || ps.level_xp || ps.version, '|' order by ps.user_id, ps.slot) from public.player_state ps), '')
+      || (select count(*) from auth.users)::text)`);
+    const before = await snap();
+    for (const f of ['1217-pay-bands-coin-danger-catalogue.generated.sql', '1218-pay-bands-coin-ground-pay.generated.sql'])
+      await d.exec(fs.readFileSync(new URL('../../../supabase/migrations/' + f, import.meta.url), 'utf8'));
+    const after = await snap();
+    say('V9-10', before === after ? 'HELD' : 'FOUND', `ledger, purses, heroes and accounts before ${before} after ${after}`);
   },
 };
 

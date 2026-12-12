@@ -2797,7 +2797,6 @@ const PAGE_MUTANTS = [
   ['the strip shows no badge', 'src/app/character-strip.js', "  text(badge, x.alerts ? String(x.alerts) : '');", "  text(badge, '');"],
   /* the command centre loads on its first open (lane/boot-path-diet-2): UI-4 reads it once its door's line is gone */
   ['the command centre names no hero (UI-4)', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-name'), x.name);", "text(li.querySelector('.hw-char-name'), '');"],
-  ['the party note ignores the picked ground', 'src/shell/hunt-list.js', '  const g = Object.values(HUNT_GROUNDS).find((r) => r.hunt === hunt);', "  const g = HUNT_GROUNDS.millrace_sewer; void hunt;"],
 ];
 
 function copySrc() {

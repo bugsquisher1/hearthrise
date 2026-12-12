@@ -22,7 +22,7 @@
 //               the wage's last step; nothing is priced past the last row
 //   HW-SURFACE  anon may not buy; the signed-in player may; the section `hall_works` rides every envelope
 //   HW-HALL     an account with no House deed is hall_incomplete, and the press moves nothing (no gold, no row, no journal, no key); the
-//               works open with the House alone (1219-works-open-with-the-house.sql, 12-targets 9.5b), not a whole hall
+//               works open with the House alone (1228-works-open-with-the-house.sql, 12-targets 9.5b), not a whole hall
 //   HW-FORGE    a forged price (one gold under, 1 gold, none) and a forged work (the second, the last) move nothing: quote_changed carrying
 //               the server's price, work_out_of_order, bad_quote
 //   HW-BUY      the right press debits exactly the server's price at the top hero's Level, writes one work row and one journal row (shop,

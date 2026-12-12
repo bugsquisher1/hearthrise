@@ -1072,7 +1072,7 @@
       {
         "bytes": 3752637,
         "on": "2026-12-12",
-        "why": "one-hunt-road: src/data/core-model.js bestPaid/road tie rule (two grounds on one floor that pay the same go to the better-paying one, the twin of hr_road_pick); net -33 KB on v0.3.9 for the retired solo table"
+        "why": "one-hunt-road: the Level curve step-16 spread in src/data/core-model.js (two bracket rows and the comment that records why), +643 B; net -33 KB on v0.3.9 for the retired solo table"
       }
     ]
   }

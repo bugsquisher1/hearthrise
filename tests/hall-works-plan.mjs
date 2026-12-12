@@ -174,7 +174,7 @@ const ARMS = {
       p.push('WP-CARD a works answer while the block card stands answered ' + js(early && (early.error || early.ok))); }
     const odd = await answer(db, A, 1, 1, 'rest');
     if (!odd || odd.error !== 'bad_kind') p.push('WP-CARD a card no server offers answered ' + js(odd && (odd.error || odd.ok)));
-    /* no House (every deed's row gone, the rooms kept: a FIXTURE; the works open with the House, 1219-works-open-with-the-house.sql), then the
+    /* no House (every deed's row gone, the rooms kept: a FIXTURE; the works open with the House, 1228-works-open-with-the-house.sql), then the
        block card answered */
     await db.query(`delete from public.player_progress where user_id = $1 and key in (select o.unlock_id from public.hr_unlock_offers o
                       join public.hr_unlocks u on u.unlock_id = o.unlock_id where u.namespace = 'property')`, [A]);

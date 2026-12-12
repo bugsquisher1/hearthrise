@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1219-works-open-with-the-house.sql — THE HALL'S WORKS OPEN WITH THE HOUSE: the works (12-targets 9.5) no longer wait for
+-- supabase/migrations/1228-works-open-with-the-house.sql — THE HALL'S WORKS OPEN WITH THE HOUSE: the works (12-targets 9.5) no longer wait for
 --   every deed and room rung, which ask Pyre Field and Krell's Hold parts (Level 70 to 110); they open once the account holds the House deed
 --   (thread "Fix late-game gold piling up", game designer, 2026-12-12; 12-targets 9.5b).
 --
--- STATUS: supabase/migration-notes/1219-works-open-with-the-house.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1228-works-open-with-the-house.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, after 1099-hall-work-buy.sql (whose
 --   hr_hall_missing it restates: PINNED in §0) and its callers 1102-hall-works-plan.sql, 1103-works-rule-switch.sql and 1174-block-card-again.sql
 --   (each calls hr_hall_missing by name, so none is restated).
@@ -49,7 +49,7 @@ begin
      or to_regprocedure('public.hr_time_offer_of(uuid)') is null or to_regclass('public.account_hall_works') is null then
     raise exception 'PRECONDITION: apply 1099-hall-work-buy.sql, 1102-hall-works-plan.sql and 1174-block-card-again.sql first'; end if;
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc where oid = 'public.hr_hall_missing(uuid)'::regprocedure;
-  if v_md5 <> '05ba828f49da99de73f803756a10cdf0' and strpos(v_src, 'WORKS-OPEN (1219-works-open-with-the-house.sql') = 0 then
+  if v_md5 <> '05ba828f49da99de73f803756a10cdf0' and strpos(v_src, 'WORKS-OPEN (1228-works-open-with-the-house.sql') = 0 then
     raise exception 'PIN: hr_hall_missing is neither 1099''s image nor this file''s (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
@@ -57,7 +57,7 @@ end $mig$;
 create or replace function public.hr_hall_missing(p_user uuid)
 returns int language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- WORKS-OPEN (1219-works-open-with-the-house.sql; 12-targets 9.5b): what stands before the hall's works. 1 while the account holds no
+  -- WORKS-OPEN (1228-works-open-with-the-house.sql; 12-targets 9.5b): what stands before the hall's works. 1 while the account holds no
   -- House deed (property tier 1), 0 once it does. The deeds and rungs above it are their own chase and no longer close the works.
   return case when public.hr_account_property_tier(p_user) >= 1 then 0 else 1 end;
 end $fn$;
@@ -75,31 +75,31 @@ declare
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, 'public.hr_hall_missing(uuid)', 'execute') then
-      raise exception '1219 §4(a): % can execute hr_hall_missing', v_role; end if;
+      raise exception '1228 §4(a): % can execute hr_hall_missing', v_role; end if;
   end loop;
   select o.unlock_id into v_house from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
    where u.namespace = 'property' and o.value = 1 limit 1;
   if v_house is null or (select count(*) from public.hr_hall_works) < 1 then
-    raise exception '1219 §4: the catalogue holds no House deed or no work to probe with'; end if;
+    raise exception '1228 §4: the catalogue holds no House deed or no work to probe with'; end if;
 
   begin
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1219 works-open probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1228 works-open probe') on conflict (user_id) do nothing;
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1219 §4: hr_create_character(0) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1228 §4: hr_create_character(0) refused: %', v; end if;
     update public.account_wallet set gold = 5000000000 where user_id = c_u;
 
     -- (b) THE COTTAGE
     v_q := public.hr_hall_work_quote(c_u);
     if public.hr_hall_missing(c_u) <> 1 or (v_q->>'open')::boolean or (v_q->>'why') is distinct from 'hall_incomplete' then
-      raise exception '1219 §4(b): a new account reads missing % and quote %', public.hr_hall_missing(c_u), v_q; end if;
+      raise exception '1228 §4(b): a new account reads missing % and quote %', public.hr_hall_missing(c_u), v_q; end if;
     v_price := (v_q #>> '{next,price}')::bigint;
     v := public.hr_hall_work_buy(0, 0, v_price, (k || '0001')::uuid);
     if v->>'error' is distinct from 'hall_incomplete' or exists (select 1 from public.account_hall_works where user_id = c_u)
        or public.hr_purse_of(c_u) <> 5000000000 then
-      raise exception '1219 §4(b): a buy with no House answered % and moved something', v - 'state'; end if;
+      raise exception '1228 §4(b): a buy with no House answered % and moved something', v - 'state'; end if;
 
     -- (c) THE HOUSE, nothing else
     insert into public.player_progress (user_id, slot, kind, key, value, period_key)
@@ -110,19 +110,19 @@ begin
     v_price := (v_q #>> '{next,price}')::bigint;
     if public.hr_hall_missing(c_u) <> 0 or not (v_q->>'open')::boolean or not (v_q->>'available')::boolean
        or v_price is distinct from public.hr_hall_work_price(0, public.hr_faction_top_level(c_u)) then
-      raise exception '1219 §4(c): the House alone reads missing % and quote %', public.hr_hall_missing(c_u), v_q; end if;
+      raise exception '1228 §4(c): the House alone reads missing % and quote %', public.hr_hall_missing(c_u), v_q; end if;
     v := public.hr_hall_work_buy(0, 0, v_price, (k || '0002')::uuid);
     if v->>'ok' <> 'true' or public.hr_purse_of(c_u) <> 5000000000 - v_price
        or (select count(*) from public.account_hall_works where user_id = c_u and ordinal = 0 and price = v_price) <> 1
        or (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'hall_work:0:' || v_price and l.gold = -v_price) <> 1 then
-      raise exception '1219 §4(c): the buy with the House answered %', v - 'state'; end if;
+      raise exception '1228 §4(c): the buy with the House answered %', v - 'state'; end if;
 
-    raise exception using errcode = 'HRW19', message = '1219 §4: probe rolled back';
+    raise exception using errcode = 'HRW19', message = '1228 §4: probe rolled back';
   exception when sqlstate 'HRW19' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
   if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.player_state where user_id = c_u)
      or exists (select 1 from public.account_hall_works where user_id = c_u) or exists (select 1 from public.player_ledger where user_id = c_u) then
-    raise exception '1219 §4: LEAKED a probe row'; end if;
+    raise exception '1228 §4: LEAKED a probe row'; end if;
 end $chk$;

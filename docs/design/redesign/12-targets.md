@@ -893,7 +893,7 @@ All in 0.85 to 0.97. The full-day company reads 96 to 99% at every price tried, 
 
 The reference company (full day, no hall, blocks at 2) is unchanged at 85.5%.
 
-**The rule.** `1219-works-open-with-the-house.sql` restates `hr_hall_missing`: 1 while the account holds no House deed, 0 once it does. Every price, cap, reserve, card and ledger row stays 1099/1102/1174's. The refusal reads "Buy the House first".
+**The rule.** `1228-works-open-with-the-house.sql` restates `hr_hall_missing`: 1 while the account holds no House deed, 0 once it does. Every price, cap, reserve, card and ledger row stays 1099/1102/1174's. The refusal reads "Buy the House first".
 
 **Guard.** `tests/econ-levers.mjs` EL-SINK adds a day-60 floor: every company that buys its hall has burned at least 0.80 of what it minted by day 60. Its new proof puts the works back behind a whole hall and goes red (6 h 0.24, 2 h 0.28).
 

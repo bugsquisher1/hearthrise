@@ -154,7 +154,7 @@ const HALL = (() => {
   });
   return out;
 })();
-/* THE WORKS' GATE (12-targets 9.5b): `house` (ruled 2026-12-12, 1219-works-open-with-the-house.sql) opens the works and the glows once the House deed
+/* THE WORKS' GATE (12-targets 9.5b): `house` (ruled 2026-12-12, 1228-works-open-with-the-house.sql) opens the works and the glows once the House deed
    is held; `whole` is 9.5's first rule, every deed and rung (each bought only once the top hero reaches its parts), kept to read the change */
 export const WORKS_GATE = arg('works-gate', 'house');
 if (!['house', 'whole'].includes(WORKS_GATE)) { console.error('ledger: --works-gate is house or whole'); process.exit(2); }

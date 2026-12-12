@@ -11,6 +11,12 @@ import { LOCAL_PASSWORD } from '../local-world.mjs';
 
 export async function openChaosAccount(origin, name, onAnswer = () => {}) {
   const post = async (path, body, token, raw = false) => {
+    const t0 = performance.now();
+    const out = await post1(path, body, token, raw);
+    out.ms = Math.round(performance.now() - t0);
+    return out;
+  };
+  const post1 = async (path, body, token, raw = false) => {
     for (let i = 0; ; i++) {
       try {
         const res = await fetch(origin + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) },
@@ -35,7 +41,7 @@ export async function openChaosAccount(origin, name, onAnswer = () => {}) {
   const fresh = async () => { if (performance.now() - tokenAt > 40 * 60000) { const l = await login(); if (l && l.access_token) { token = l.access_token; tokenAt = performance.now(); } } return token; };
 
   const done = (kind, fn, args, r, extra = {}) => {
-    const entry = { kind, name: fn, args, status: r.status, body: r.body, ...extra };
+    const entry = { kind, name: fn, args, status: r.status, body: r.body, ms: r.ms, ...extra };
     onAnswer(entry);
     return entry;
   };

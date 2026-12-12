@@ -24,6 +24,7 @@ export async function startBrowsers({ world, n, rng, journal, clockLabel, seed, 
       p.page.setDefaultTimeout(10000);
       /* a native dialog blocks the page for every later press: note it (a game screen should not need one) and dismiss it */
       p.page.on('dialog', (d) => { err('native ' + d.type() + ' dialog: ' + d.message().slice(0, 120)); d.dismiss().catch(() => {}); });
+      p.page.on('crash', () => err('page crashed (renderer gone)'));
       p.page.on('response', (r) => { if (r.status() >= 500) err('HTTP ' + r.status() + ' ' + new URL(r.url()).pathname); });
       const name = 'Brw' + 'abcdefghij'[i % 10] + Math.floor(rng() * 1e6).toString(36).replace(/\d/g, (d) => 'klmnopqrst'[d]);
       try { await p.createHero(name, 0, ['club', 'healer', 'ranger'][i % 3], { hunt: true }); }
@@ -74,15 +75,19 @@ export async function startBrowsers({ world, n, rng, journal, clockLabel, seed, 
   return {
     async round() {
       for (const b of pages) {
+        if (b.p.page.isClosed()) {
+          if (!b.reported) { err('page closed under the bot (crash or the game closed its own tab)'); b.reported = true; }
+          continue;
+        }
         for (let k = 0; k < 6; k++) {
           const tp = performance.now();
           try { await Promise.race([press(b), new Promise((_, no) => setTimeout(() => no(new Error('press took over 20 s')), 20000))]); } catch (e) { err('press failed: ' + String(e.message).split('\n')[0]); }
           if (process.env.CHAOS_DEBUG) console.log('[browser] press', ((performance.now() - tp) / 1000).toFixed(1) + 's', b.p.page.url());
-          await b.p.page.waitForTimeout(150);
+          await b.p.page.waitForTimeout(150).catch(() => {});
         }
         for (; b.seen < b.p.errors.length; b.seen++) err(b.p.errors[b.seen]);
       }
     },
-    async close() { for (const b of pages) await b.p.close().catch(() => {}); },
+    async close() { for (const b of pages) await Promise.race([b.p.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]); },
   };
 }

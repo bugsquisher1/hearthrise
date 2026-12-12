@@ -6,7 +6,7 @@
 # recruits, with fuzzed RPCs, double presses and hostile arguments on top, day turns on. Rules: tools/qa/chaos/run.mjs header.
 # Two kinds of shard: WIDE (many accounts, as many game days as the wall allows: the scale) and LONG (a few fours toward 60 game days:
 # the economy's drift). Each world is its own economy. --wall-min ends a shard with its report inside the job limit.
-# Not a gate. Runs on its thread branch and by hand. Read the result in the merge job's log between the CHAOS REPORT lines.
+# Not a gate. Runs on its thread branch (a change to this file) and by hand. Read the result in the merge job's log between the CHAOS REPORT lines.
 # ============================================================
 name: chaos-bot
 

@@ -77,6 +77,7 @@ export async function run(o) {
   const seed = Number(o.seed) || 1;
   const rng = rngOf(seed);
   const j = newJournal();
+  let clock = 0;   // game minutes since the start
   const log = o.quiet ? () => {} : (...a) => console.log('[chaos ' + ((performance.now() - t0) / 60000).toFixed(1) + 'm]', ...a);
   /* the engine's own errors (an exception inside hr-accrue, a local-world 500) are findings too */
   const realErr = console.error;
@@ -86,7 +87,9 @@ export async function run(o) {
     if (!o.quiet) realErr(...a);
   };
 
-  const world = await openWorld({ dayTurns: true, port: o.port ? Number(o.port) : undefined });
+  const pg = !!o.pg;
+  const world = pg ? await openWorld({ boot: (await import('./pg-world.mjs')).bootPgWorld, port: o.port ? Number(o.port) : undefined })
+    : await openWorld({ dayTurns: true, port: o.port ? Number(o.port) : undefined });
   const origin = new URL(world.url).origin;
   const map = coverageMap();
   const cat = (await catalogue(world.db)).filter((f) => !/^hr_(tick|world|cron|engine|settle|hunt_tick|party_tick)/.test(f.name));
@@ -97,7 +100,6 @@ export async function run(o) {
   const recipes = map.jobs.map((x) => x.id);
   const risks = Object.keys(RISKS);
   const sets = Object.keys(STARTER_SETS);
-  let clock = 0;   // game minutes since the start
   function clockLabel() { return 'day ' + (1 + Math.floor(clock / 1440)) + ' ' + String(Math.floor((clock % 1440) / 60)).padStart(2, '0') + ':' + String(clock % 60).padStart(2, '0'); }
 
   // ── accounts ──
@@ -111,6 +113,10 @@ export async function run(o) {
       const k = e.name + ' :: ' + c.reason;
       j.refusals.set(k, (j.refusals.get(k) || 0) + 1);
     }
+    /* a call that holds the server for seconds is a finding too (one backend: everyone waits behind it) */
+    if (e.ms > 5000) noteFinding(j, signatureOf(e.name, 'slow call'), { kind: 'slow', name: e.name, reason: 'answered in ' + e.ms + ' ms', at: clockLabel(),
+      example: { at: clockLabel(), ms: e.ms, persona: actor.persona, hostile: !!e.hostile, fuzz: !!e.fuzz, args: trim(e.args, 600), status: e.status } });
+    if (o.verbose && e.ms > 5000) log('slow call', e.name, e.ms + ' ms', JSON.stringify(trim(e.args, 300)));
     if (c.kind === 'error' || c.kind === 'gm-leak' || (e.status >= 500)) {
       noteFinding(j, signatureOf(e.name, c.reason), { kind: c.kind, name: e.name, reason: c.reason, at: clockLabel(),
         example: { at: clockLabel(), account: actor.acct ? actor.acct.name : '?', persona: actor.persona, via: e.kind, hostile: !!e.hostile, fuzz: !!e.fuzz, double: !!e.double,
@@ -415,7 +421,7 @@ export async function run(o) {
       for (let k = 0; k < due.length; k += pool) {
         await Promise.all(due.slice(k, k + pool).map((a) => turn(a).catch((e) => noteFinding(j, signatureOf('harness', String(e.message)), { kind: 'harness', name: 'harness', reason: String(e.message).slice(0, 200), at: clockLabel(), example: { stack: String(e.stack).slice(0, 800), persona: a.persona } }))));
       }
-      if (browsers) await browsers.round(clockLabel());
+      if (browsers) await browsers.round(clockLabel()).catch((e) => noteFinding(j, signatureOf('harness', 'browser round: ' + String(e.message).split('\n')[0]), { kind: 'harness', name: 'browser', reason: String(e.message).slice(0, 200), at: clockLabel(), example: { stack: String(e.stack).slice(0, 600) } }));
       const before = Math.floor(clock / 1440);
       const tw = performance.now();
       await world.wait(step);
@@ -426,7 +432,7 @@ export async function run(o) {
     }
     if (clock % 1440) await dayCheck(Math.ceil(clock / 1440));
   } finally {
-    if (browsers) await browsers.close().catch(() => {});
+    if (browsers) await Promise.race([browsers.close().catch(() => {}), new Promise((r) => setTimeout(r, 20000))]);
     console.error = realErr;
   }
   const out = { seed, shard: o.shardTag || '1', accounts: count, heroes: (await world.db.query('select count(*)::int as n from public.player_state')).rows[0].n,
@@ -501,7 +507,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const r = await run({ accounts: opt('--accounts', 40), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
     browsers: opt('--browsers', 0), wallMin: opt('--wall-min', 0), fuzz: opt('--fuzz', null), hostile: opt('--hostile', null), pool: opt('--pool', 6), quiet: has('--quiet'), verbose: has('--verbose'),
-    persona: opt('--persona', null), port: opt('--port', null), shardTag: shard.split('/')[0] });
+    persona: opt('--persona', null), pg: has('--pg'), port: opt('--port', null), shardTag: shard.split('/')[0] });
   const tag = r.shard;
   writeFileSync(join(out, 'run-' + tag + '.json'), JSON.stringify(r, null, 1));
   const text = reportText([r]);

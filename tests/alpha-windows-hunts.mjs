@@ -182,6 +182,45 @@ async function huntsPure(imp) {
       if (hadKing === undefined) delete MV[KING].dropBonus; else MV[KING].dropBonus = hadKing;
     }
   }
+  /* AW-25 THE HERO'S OWN WAY (lane/scarce-set-way, CLAUDE.md §6): under personal loot the server lands only the gear the roller's worn way wears
+     (src/core/prize-fit.js lootFitOf, handed to the roller by hunt-rewards.js payPersonal), so every list that names or prices a drop for this
+     hero reads through it: the gear lines (scarceSetOf, its chance the roller's own over the fitting rows alone), the Rares, the other loot,
+     the Book's ground pages and the bestiary's drops. Before the fix the gear line counted every way's rows: a mage was shown plate odds. */
+  {
+    const { lootOf: lootFor, materialsOf } = await imp('src/shell/hunt-ground-facts.js');
+    const { lootFitOf } = await imp('src/core/prize-fit.js');
+    const { rollDropTable } = await imp('src/core/drops.js');
+    const { weaknessInfo } = await imp('src/core/combat.js');
+    const { monsterFactsOf } = await imp('src/shell/monster-facts.js');
+    const { groundPages } = await imp('src/shell/wiki-model.js');
+    const said = (id, keep) => { const seen = []; rollDropTable(MONSTERS[id].drops, { dropMult: weaknessInfo(MONSTERS[id], null).dropMult }, { chance: (x) => { seen.push(x); return false; } }); return MONSTERS[id].drops.map((d, i) => ({ d, c: seen[i] })).filter(keep); };
+    const near = (a, b) => Math.abs(a - b) < 1e-12;
+    let narrowed = 0;
+    for (const eq of [{ weapon: 'oak_staff' }, { weapon: 'longbow' }, { weapon: 'iron_sword', boots: 'leather_boots' }]) {
+      const fit = lootFitOf(eq), who = eq.weapon;
+      const pages = new Map(groundPages(eq).map((g) => [g.id, g]));
+      for (const r of huntRows()) {
+        const g = Object.values(HUNT_GROUNDS).find((x) => x.hunt === r.hunt);
+        const pts = {};
+        for (const i of g.route) for (const s of g.pockets[i].spawns) pts[s.monster] = (pts[s.monster] || 0) + 1;
+        const all = Object.values(pts).reduce((t, k) => t + k, 0);
+        const tierOdds = (tier) => Object.entries(pts).reduce((t, [id, k]) => t + (k / all) * (1 - said(id, (x) => x.d.band === 'scarce' && fit(x.d) && (Number(ITEMS[x.d.id].tier) || 1) === tier).reduce((p, x) => p * (1 - x.c), 1)), 0);
+        const want = [...new Set(Object.keys(pts).flatMap((id) => MONSTERS[id].drops.filter((d) => d.band === 'scarce' && fit(d) && ITEMS[d.id]).map((d) => Number(ITEMS[d.id].tier) || 1)))].sort((a, b) => a - b);
+        const gear = scarceSetOf(r.hunt, wornWeightOf(eq), eq);
+        if (gear.map((e) => e.tier).join() !== want.join() || gear.some((e) => !near(e.chance, tierOdds(e.tier)))) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown gear ' + gear.map((e) => e.tier + ':' + e.chance).join('|') + ', the server can pay ' + want.map((t) => t + ':' + tierOdds(t)).join('|'));
+        if (gear.some((e) => e.lines.length > 1 || e.weapons.some((n) => !Object.values(ITEMS).some((it) => it.n === n && fit({ id: it.id }))))) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown another way\'s gear: ' + gear.map((e) => e.lines.join(',') + ':' + e.weapons.join(',')).join('|'));
+        if (scarceSetOf(r.hunt, wornWeightOf(eq)).map((e) => e.chance).join() !== gear.map((e) => e.chance).join()) narrowed += 1;
+        const named = [...raresOf(r.hunt, eq), ...lootFor(r.hunt, eq), ...materialsOf(r.hunt, eq), ...((pages.get(r.hunt) || {}).drops || [])].map((x) => x.id);
+        const odd = named.filter((id) => !fit({ id }));
+        if (odd.length) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown drops the server never pays it: ' + [...new Set(odd)].join(','));
+        for (const id of Object.keys(pts)) {
+          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.filter((d) => !fit(d)).map((d) => d.id) : [];
+          if (bad.length) fails.push('AW-25 the ' + id + ' page shows ' + who + ' drops the server never pays it: ' + bad.join(','));
+        }
+      }
+    }
+    if (!narrowed) fails.push('AW-25 CONTROL: no way narrows any ground\'s gear, so the way check reads nothing');
+  }
   const fmt =[0.0035, 0.021, 0.12, 0.00009, 0.0001].map(chance).join('|');
   if (fmt !== '0.35%|2.1%|12%|under 0.01%|0.01%') fails.push('AW-25 the odds read ' + fmt + ' (two significant figures, "under 0.01%" below it)');
   /* THE LINEUP FACES THE PLAYER (Tyler 2026-10-24): the page's sprite options draw each creature's idle frame facing

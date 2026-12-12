@@ -32,6 +32,10 @@
 //   into it), and each row's chance on one kill is the roller's (drops.js effectiveDropChance) at the monster's own drop bonus
 //   (combat.js weaknessInfo, what the settle hands the roller: hunt-rewards.js payKill), the same for every party size (Tyler 2026-11-08:
 //   one difficulty for every group), before any hero's bonus. Never a number typed here (ART_DIRECTION §8).
+//   THE HERO'S OWN WAY (lane/scarce-set-way, 2026-12-12; CLAUDE.md §6): under personal loot a roller lands only the gear its worn way
+//   wears (src/core/prize-fit.js lootFitOf, the filter hunt-rewards.js payPersonal hands the roller). Every list here that names or prices
+//   a drop (scarceSetOf, raresOf, materialsOf, lootOf) takes the hero's worn set `equipment` and reads through that same filter, so a piece
+//   the server will never pay this hero is never shown with a chance; no `equipment` (or no weapon worn) narrows nothing, as the server.
 // ════════════════════════════════════════════════════════════════════════
 import { wornWeightOf } from '../core/upgrade-pick.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, OPEN_HALL_GROUNDS, DENSITY_PICK, pullRows } from '../data/hunt-grounds.js';
@@ -41,6 +45,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { castsOf, spellRow } from '../data/monster-spells.js';
 import { ITEMS } from '../data/items.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
+import { lootFitOf } from '../core/prize-fit.js';
 import { weaknessInfo } from '../core/combat.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { armourLineWord } from '../data/gear-tiers.js';
@@ -184,6 +189,8 @@ export { wornWeightOf };
 
 /* One row's chance on ONE kill of `monster` (its id): the roller's own, at the monster's own drop bonus and before any hero's (2026-11-10: the page left
    the bonus out, so the Cellar's Slime read its Slime Gel 13% under what the server rolls). */
+/* The rows of a drop table this hero can land (lootFitOf over its worn set; every row with no way known). */
+const fitRows = (equipment) => { const fit = lootFitOf(equipment); return fit ? (d) => fit(d) === true : () => true; };
 const rowChance = (monster, d) => effectiveDropChance(d, { dropMult: weaknessInfo(MONSTERS[monster], null).dropMult });
 /* That one kill of `monster` drops ANY of `rows` (every row rolls on its own: drops.js rollDropTable). */
 const anyOf = (monster, rows) => 1 - rows.reduce((p, d) => p * (1 - rowChance(monster, d)), 1);
@@ -199,16 +206,17 @@ function killMixOf(g) {
 /**
  * The ground's Scarce gear, one entry a tier (lowest first): { tier, lines: ['Iron', 'Studded', 'Adept'] (the worn
  * weight's first), slots: ['helmets', 'boots'], weapons: ['Iron Sword'], what: 'helmets, boots and Iron Sword' (the page's words), chance } where `chance` is that one kill here,
- * drops any piece of the tier, for any party size. [] for a ground with none.
+ * drops any piece of the tier, for any party size. [] for a ground with none. `equipment` (the server's worn set): only the pieces its way
+ * wears (lootFitOf); a tier with none of them is left out.
  */
-export function scarceSetOf(hunt, worn) {
-  const g = groundOf(hunt);
+export function scarceSetOf(hunt, worn, equipment) {
+  const g = groundOf(hunt), fits = fitRows(equipment);
   const order = worn && WEIGHTS.includes(worn) ? [worn, ...WEIGHTS.filter((w) => w !== worn)] : WEIGHTS;
   const tiers = new Map();
   const at = (t) => { if (!tiers.has(t)) tiers.set(t, { tier: t, weights: new Set(), slots: new Set(), weapons: [], rows: new Map() }); return tiers.get(t); };
   for (const r of residentsOf(hunt)) {
     for (const d of (MONSTERS[r.id] || {}).drops || []) {
-      const it = d && d.band === 'scarce' && ITEMS[d.id];
+      const it = d && d.band === 'scarce' && fits(d) && ITEMS[d.id];
       if (!it) continue;
       const e = at(Number(it.tier) || 1), w = ARMOUR_WEIGHT[it.armourClass];
       if (!e.rows.has(r.id)) e.rows.set(r.id, []);
@@ -235,14 +243,14 @@ export function scarceSetOf(hunt, worn) {
  * Silk Thread had no page to be found on): [{ id, name, carriers: [names], chance }], likeliest first, `chance` that one kill here,
  * drops it, for any party size (the same mix and roller as the gear's). A Rare row stays on the Rare list. [] for a ground with none.
  */
-export function materialsOf(hunt) { return dropTally(hunt, (d) => isSpentMaterial(d.id)); }
+export function materialsOf(hunt, equipment) { const fits = fitRows(equipment); return dropTally(hunt, (d) => fits(d) && isSpentMaterial(d.id)); }
 
 /**
  * EVERY OTHER DROP TOO (QA audit 2026-11-18 N9: the Mill Cellar's card left out Rat Tail, Venom Sac, Stinger, Hide and Sticky Core, most of what
  * ten minutes there dropped): every row a kill here can roll that is not gear (the Drops list) or a Rare, materials and sell loot alike, in
  * materialsOf's shape and order. The engine's own rows and roller, never a list typed here.
  */
-export function lootOf(hunt) { return dropTally(hunt, () => true); }
+export function lootOf(hunt, equipment) { return dropTally(hunt, fitRows(equipment)); }
 
 /* A ground's kill-mix drop rows that `keep` takes, past gear and Rares (their own lists), tallied per item, likeliest first. */
 function dropTally(hunt, keep) {
@@ -263,13 +271,13 @@ function dropTally(hunt, keep) {
 
 /**
  * Every Rare and Trophy item here and its carrier, Rares first: [{ id, name, trophy, carrier: { id, name }, chance }],
- * `chance` per kill of the carrier, for any party size.
+ * `chance` per kill of the carrier, for any party size. `equipment`: only the ones its way wears (lootFitOf).
  */
-export function raresOf(hunt) {
-  const out = [];
+export function raresOf(hunt, equipment) {
+  const out = [], fits = fitRows(equipment);
   /* A creature only a bigger pull brings carries its Rares too (the Brook Bear's Claw). */
   for (const r of [...residentsOf(hunt), ...bigPullOf(hunt)]) {
-    for (const d of ((MONSTERS[r.id] || {}).drops || []).filter(isRare)) {
+    for (const d of ((MONSTERS[r.id] || {}).drops || []).filter((d) => isRare(d) && fits(d))) {
       if (!out.some((x) => x.id === d.id && x.carrier.id === r.id)) {
         out.push({ id: d.id, name: nameOf(d.id), trophy: bandOf(d) === 'trophy', carrier: { id: r.id, name: r.name }, chance: rowChance(r.id, d) });
       }

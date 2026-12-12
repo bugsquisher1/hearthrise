@@ -342,10 +342,17 @@ async function main(argv) {
       console.log(`  ${quiet ? 'ok  ' : 'MISS'} control: a new ground from Level ${w.snap.ceiling} up needs no re-measure`);
       if (!quiet) miss++;
     }
-    /* C7 ON THE ENGINE: the same four started at step 0 (the opening climb counted, as V2's 0.72x was read) must read short, on this run's cells */
+    /* C7 ON THE ENGINE: the same four started at step 0 (the opening climb counted, as V2's 0.72x was read) must read short, on this run's cells
+       and on the scale's reference ground in every shard. PAY.partyPay 1.15 (lane/party-pay, 12-targets 31) lifted every held cell to 0.88-1.18,
+       so a climb from step 0 now reads short only where the held depth is deepest: Muster Barrows (refStep 590), 0.76 and 0.79 at Levels 60
+       and 70, every other cell 0.84 to 1.06 (set v0.3.9; CI 48933289250: shard 3 holds no Muster cell and read 0 of 10 short). Each shard
+       plays Muster's cells from step 0 beside its own, so the proof bites on every shard */
     {
-      const red = judge({ ...w, held: await measureHeld({ start: 0, cells }) }).out.filter((s) => s.startsWith('C7'));
-      console.log(`  ${red.length ? 'ok  ' : 'MISS'} C7 the four starts at step 0, not at its held depth (the real engine${shard ? `: ${red.length} of ${cells.length} cells read short` : ''})`);
+      const REF = 'muster_barrows';
+      const deep = cellsOf([REF]).filter((c) => !cells.some((x) => x.ground === c.ground && x.L === c.L));
+      const H0 = await measureHeld({ start: 0, cells: [...cells, ...deep] });
+      const red = [...new Set([...judge({ ...w, held: H0 }).out, ...judge({ ...w, scaleGrounds: [REF], shard: null, held: H0 }).out])].filter((s) => s.startsWith('C7'));
+      console.log(`  ${red.length ? 'ok  ' : 'MISS'} C7 the four starts at step 0, not at its held depth (the real engine${shard ? `: ${red.length} of ${cells.length + deep.length} cells read short, ${REF}'s read in every shard` : ''})`);
       if (!red.length) miss++;
     }
     for (const [claim, name, over] of MUTANTS) {

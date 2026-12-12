@@ -153,9 +153,12 @@ const MUTANTS = [
     from: "     where m.at < now() - interval '1 hour'", to: '     where true' },
   { id: 'rebase_anon', expect: 's0a', why: 'a signed-out caller can reach the rebase',
     from: 'grant execute on function public.hr_frame_rebase(integer) to authenticated;', to: 'grant execute on function public.hr_frame_rebase(integer) to authenticated, anon;' },
-  /* past §6 (its probe sections are short): a sum over a section's first 200 characters misses a change deep in a big one */
+  /* past §6 (its probe sections are short): a sum over a section's first 60 characters misses a change deep in a big one. Re-aimed from 200
+     (set v0.3.9, CI 48933289250): the viewed four's every moving section (the hunt's hero HP and mana, party, progress) now moves inside its
+     first 140 characters each frame, so a 200-character sum missed nothing viewed (only the tick's food count, deep in hunt_settings, FD-2).
+     Measured: 40, 60 and 100 turn FD-1 red (9 frames), 140 and 200 do not, 20 fails 1076's own s2b on replay */
   { id: 'short_sum', expect: 'FD-1', kind: 'case', why: 'a section is hashed on its head only, so a change deep in the hunt section is never sent',
-    from: 'left(md5(e.value::text), 16) as h', to: 'left(md5(left(e.value::text, 200)), 16) as h' },
+    from: 'left(md5(e.value::text), 16) as h', to: 'left(md5(left(e.value::text, 60)), 16) as h' },
 ];
 
 async function main() {

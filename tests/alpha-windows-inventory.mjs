@@ -71,7 +71,8 @@
 //   AW-100 EVERY WORN SLOT IN VIEW (Tyler 2026-11-17: "why am i scrolling to see my belt/ammo slots?"): with the Inventory open,
 //         in town at 1280x720, 1518x845, 1920x1080 and 922x423 and in a hunt at 1280x720, 1366x768 and 922x423, all 14 doll
 //         slots (Ammo and Belt last) show whole inside every box that clips them, with nothing scrolled; the doll keeps its own
-//         52 px wells where the desktop window has the room (town) and never goes under 36; the bag's spaces and gold stay in the window
+//         52 px wells where the desktop window has the room (town) and never goes under 36; the bag's spaces and gold stay in the window;
+//         on a phone the doll stands BESIDE the toolbar (its top over the tabs' bottom, its right edge left of them), never under it
 //   AW-32 DISPATCH LOOT (Tyler 2026-10-25, 2027-01-23-loot-dispatch.sql): mid-hunt the Bag's Dispatch loot is off with
 //         "out hunting" in view; in town the item menu offers the loot plan (Keep pressed, Deposit,
 //         Sell) and the pickup filter (Don't pick up); Deposit is ONE hr_loot_rule_set {slot, item, rule, key}; the
@@ -907,12 +908,18 @@ async function checks(overrides, shots, opts) {
           const slots = Array.from(win.querySelectorAll('.hw-doll .hw-slot'));
           const scrolled = [];
           for (let a = slots[0] && slots[0].parentElement; a; a = a.parentElement) { if (a.scrollTop) scrolled.push(a.className.split(' ')[0] + ' ' + a.scrollTop); if (a === win) break; }
-          return { n: slots.length, lost: slots.filter((s) => !shown(s)).map((s) => s.getAttribute('data-slot')), scrolled,
+          /* the phone's doll beside the toolbar (set v0.3.9, CI 48933289250: the phone sheet now shows all 14 slots even with the doll under
+             the toolbar, so "in view" alone no longer read the layout the phone rule draws) */
+          const box = (sel) => { const e = win.querySelector(sel); if (!e) return null; const q = e.getBoundingClientRect(); return { top: Math.round(q.top), bottom: Math.round(q.bottom), left: Math.round(q.left), right: Math.round(q.right) }; };
+          const doll = box('.hw-doll'), tabs = box('.hw-tabs');
+          return { n: slots.length, lost: slots.filter((s) => !shown(s)).map((s) => s.getAttribute('data-slot')), scrolled, doll, tabs,
+            beside: !!(doll && tabs && doll.top < tabs.bottom && doll.right <= tabs.left + 1),
             well: slots.length ? Math.round(slots[0].getBoundingClientRect().width) : 0, foot: shown(win.querySelector('.hw-inv-foot')), phone: matchMedia('(max-height: 540px) and (max-width: 1024px)').matches };
         });
         if (m.n !== 14 || m.lost.length || m.scrolled.length) fails.push('AW-100 at ' + at + ' a worn slot is out of view at rest: ' + JSON.stringify(m));
         if (m.well < least) fails.push('AW-100 at ' + at + ' the doll\'s wells are ' + m.well + ' px, want ' + least + ' or more');
         if (!m.phone && !m.foot) fails.push('AW-100 at ' + at + ' the bag\'s spaces and gold left the window: ' + JSON.stringify(m));
+        if (m.phone && !m.beside) fails.push('AW-100 at ' + at + ' the phone\'s doll stands under the toolbar, not beside it: doll ' + JSON.stringify(m.doll) + ', tabs ' + JSON.stringify(m.tabs));
         if (shots) await shot(page, 'worn-in-view-' + w + 'x' + h + '-' + scene);
         await ctx.close();
       }

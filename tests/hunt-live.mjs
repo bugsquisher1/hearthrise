@@ -44,7 +44,8 @@
 //         picked) pulls the designer's ring of 8 from its edge and kills it; every commit matches.
 //   LV-OPEN THE OPEN GROUND (Tyler + Andy 10-25: "the tank doesn't stand next to the wall"): a lone tank pulls the
 //         cellar's first pack of 8 from the pack area's edge; browser closed, every server commit from 32 s has all 8
-//         of his tiles held by his pack (7 before); viewed, every commit matches the prediction (same tiles, same seed).
+//         of his tiles held by his pack (7 before) and he stands on open ground (roles.js roomAt: all 8 tiles fed, ROOM_MAX);
+//         viewed, every commit matches the prediction (same tiles, same seed).
 //   LV-RING THE RING'S ROOMY SIDE (Andy #64, "tank would have wanted to stand 1 sqm above"): at the Warrens' second
 //         pocket a full ring (density 8) closes round its centre and the west edge, where the party walks in, feeds 7
 //         box slots; the holder walks on to an edge that feeds 8 and pulls there. Browser closed: every server commit with
@@ -211,6 +212,8 @@ async function load(base) {
     TL: await u('src/hunt-view/timeline.js'),
     HT: await u('src/core/hunt-track.js'),
     HG: await u('src/core/hunt-ground.js'),
+    /* the box's room (roles.js roomAt: terrain and leash only), LV-OPEN reads the holder's tile with it */
+    RO: await u('src/core/hunt/roles.js'),
     GR: await u('src/core/hunt/grid.js'),
     LS: await u('src/core/hunt/leash.js'),
     SPAWN: await u('src/core/hunt-spawn.js'),
@@ -751,7 +754,11 @@ function rules(M) {
     // one seed puts every unit on the same tile in both runtimes.
     const mis = [memberOf(M, 'a', 0, 'tank', 40)];
     mis[0].hero = Object.assign({}, mis[0].hero, { density: 8, lead: true });
-    const boxes = [];
+    const boxes = [], rooms = [];
+    /* set v0.3.9 (lane/ring-dance, one claim a tile): the pull of 8 now fills the walled tile of his edge box from inside, so the box alone
+       read 8 with plantOpen gone (CI 48933289250: the mutant ESCAPED, the tank planted on 17,5, room 119). The rule is the ground he holds:
+       at every commit from 32 s the holder stands where all 8 of his tiles are fed (ROOM_MAX), the open ground plantOpen walks him to */
+    const where = M.HG.huntGroundOf('mill_cellar');
     const was = M.ENGINE_MONSTERS.rat.hp;
     let r;
     try {
@@ -762,10 +769,12 @@ function rules(M) {
         const pk = w.packs.find((p) => p.aggro && Number.isInteger(p.holder));
         const k = pk && w.units.find((u) => u.id === pk.holder);
         boxes.push(k ? w.units.filter((u) => u.side === 'mon' && u.alive && u.target === k.id && Math.max(Math.abs(u.x - k.x), Math.abs(u.y - k.y)) <= 1).length : -1);
+        rooms.push(k ? M.RO.roomAt({ ground: where.ground, grid: where.grid }, w.packs.indexOf(pk), k.x, k.y) : -1);
       } });
     } finally { M.ENGINE_MONSTERS.rat.hp = was; }
-    console.log(`  LV-OPEN cellar pull of 8: the server's commits from 32 s held ${JSON.stringify(boxes)} beside the tank; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
+    console.log(`  LV-OPEN cellar pull of 8: the server's commits from 32 s held ${JSON.stringify(boxes)} beside the tank on ground of room ${JSON.stringify(rooms)}; ${r.verdicts.filter((x) => x.v === 'match').length} of ${r.verdicts.length} commits matched the prediction`);
     ok('LV-OPEN', boxes.length >= 3 && boxes.every((n) => n === 8), `browser closed: the server's commits from 32 s held ${JSON.stringify(boxes)} of the pack beside the tank, want 8 at each (a full box)`);
+    ok('LV-OPEN', rooms.length >= 3 && rooms.every((n) => n === M.RO.ROOM_MAX), `browser closed: the server's commits from 32 s stood the tank on ground of room ${JSON.stringify(rooms)}, want ${M.RO.ROOM_MAX} at each (open ground: all 8 tiles fed)`);
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-OPEN', r.verdicts.length >= 5 && bad.length === 0, `viewed: the browser's prediction of the open-ground pull diverged at ${bad.length} of ${r.verdicts.length} commits`);
   }

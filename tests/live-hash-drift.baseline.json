@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 6593,
+  "replay_ms": 7282,
   "counts": {
     "tracked_names": 1310,
     "entries": 1107
@@ -16232,9 +16232,11 @@
       "sig": "hr_party_drop(p_party uuid, p_user uuid, p_slot integer)",
       "name": "hr_party_drop",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1215-sec-recs-recruit-grant-party-drop-lock.sql",
         "2026-10-28-party-flow.sql"
       ],
       "live": {
@@ -16244,11 +16246,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d0109b3f8acd39636c7f645ab7555bbd",
-        "norm_len": 941,
+        "md5": "05853a37c5ae3449dfb591243a41c605",
+        "norm_len": 1079,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1215-sec-recs-recruit-grant-party-drop-lock.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1215-sec-recs-recruit-grant-party-drop-lock.sql."
     },
     {
       "sig": "hr_party_follow_set(p_slot integer, p_on boolean, p_idem uuid)",
@@ -18233,7 +18236,8 @@
       "touched_by": [
         "1053-recruits.sql",
         "1136-recruit-any-count.sql",
-        "1214-recruit-way-pick.sql"
+        "1214-recruit-way-pick.sql",
+        "1215-sec-recs-recruit-grant-party-drop-lock.sql"
       ],
       "live": null,
       "replay": {

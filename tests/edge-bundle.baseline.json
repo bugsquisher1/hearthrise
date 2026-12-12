@@ -1043,6 +1043,11 @@
         "bytes": 3779525,
         "on": "2026-12-11",
         "why": "lane/gold-sink: the Shop's armory (supply-basics.js SHOP_ARMORY, armoryPrice and six gear rows) that shop_buy sells; 580 bytes of data, comments trimmed to two lines"
+      },
+      {
+        "bytes": 3781534,
+        "on": "2026-12-12",
+        "why": "lane/party-pay (12-targets 30): the engine pays a party PAY.partyPay of its share (core/hunt/danger.js partyPayOf, xp-share.js shareSplit's party arg) and Bold breaks off under its last line (breaksOff, breakLineOf, RISKS.bold.lastPm); about 2 KB of code and terse notes, the measurements kept in 12-targets 30"
       }
     ]
   }

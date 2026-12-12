@@ -360,9 +360,8 @@ export function noteHurt(inst, u, source) {
 /** THE FALL BACK INSIDE A PULL (pull-cycle.js runPhase, breakOff): on the scale, a hero under the stance's trigger (the holder under its
     own line), or dead, breaks the pull off at once, so the fall back comes before the blow that would kill (RD-Q3 a). Never off the
     scale. A stance whose row says `breakOff: false` (Bold) fights the pull on past its fall line, reads that line at pullEnds, and breaks
-    off only under its last line (`lastPm`, src/data/danger.js: 12-targets 30); with none it fights every pull to the end. A last line reads
-    the HP itself, the holder's too: the holder's own line lets a tank sit low and be healed, never stand at the blow that kills it. Read on
-    every swing: an HP at or over the line is never under it, whoever holds (a margin is never under its HP). */
+    off only under its last line (`lastPm`; none: never), read on the HP itself, the holder's too. Read on every swing: an HP at or over the
+    line is never under it, whoever holds (a margin is never under its HP). */
 export const breaksOff = (inst) => {
   if (!dangerOn(inst.world)) return false;
   const st = RISKS[inst.world.risk], line = breakLineOf(st);

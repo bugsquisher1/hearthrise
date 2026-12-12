@@ -116,14 +116,9 @@ export const DANGER = Object.freeze({
 //               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
 //               2: 3 reads C7 0.77 to 0.80 on five grounds, 1 leaves a Level 55 four paid most in the Thicket
 //   openGap 120  a start ground pays from openStep + openGap (payRefOf), never its band's refStep (early-pace EP-6); 120 moved nothing
-//   partyPay 1.15  A PARTY PAYS EACH HEAD MORE LEVEL XP THAN ITS HEROES ALONE (the designer, lane/party-pay, 2026-12-11; 12-targets 30; 04 section 7's
-//               reserve lever, "in case measurement says a four does not hold deep enough"). On the scale a kill pays each of two or more living
-//               heroes levelShareXp / heroes x this (src/core/hunt/danger.js partyPayOf, xp-share.js depthSplit); alone, x1. The Tower keeps its own
-//               split. MEASURED (given bar, MID kit, Steady, 4 seeds x 2 h from Depth 1, against the mean of seven ways alone): the first-week grounds'
-//               tops (130 to 170) hold every lone hero and a pair, so depth gave a party no edge there: the pair read 0.90 to 0.97 of a hero alone on
-//               the Glade and Wickstead, the starter four 1.09 to 1.10. At 1.15 (six grounds) the pair reads 1.03 to 1.43, the four 1.26 to 1.66. Coin keeps its
-//               depth edge (coinBelow). The server's ceiling a kill (hr_danger_level_xp_max, a hero alone at the gap ceiling) bounds any party's share
-//               while this stays under two (tools/gen-danger.mjs refuses one that does not)
+//   partyPay 1.15  A PARTY PAYS EACH HEAD MORE THAN ALONE (lane/party-pay, 2026-12-11; 12-targets 30, measured there): a scale kill pays each of
+//               two or more living heroes levelShareXp / heroes x this (core/hunt/danger.js partyPayOf); alone x1; the Tower keeps its split.
+//               Under 2, so hr_danger_level_xp_max still bounds every share (gen-danger refuses otherwise)
 export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2, partyPay: 1.15 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
@@ -259,10 +254,7 @@ export const DANGER_GROUNDS = Object.freeze({
      coinPm 3300 (451.1, 481.5, 517.4). The reference hour pays 1.00 and 1.01 of wage(175) and 0.97x and 1.04x the hours. A whole kit one
      tier back at 175 moves 16.2 and 9.3 steps, 2 depths each (C-2) */
   muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 7700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),
-  /* refKillsHead 135 -> 146 and coinPm 6600 -> 7137 (the designer, lane/party-pay, 2026-12-11; 12-targets 30): PAY.partyPay 1.15 put the Steady mixed four at
-     1.28x and 1.23x the hours table at Levels 45 and 55 (tests/level-curve.mjs C7, 0.8 to 1.2; 1.11 and 1.07 before), holding 600 to 615 and killing 138
-     a head an hour. The table split over 146 pays each kill 0.92 of 135's; coinPm moves with it so rowsKeptOf leaves the coin hour (and the catalogue's
-     coin_pm_max) where it was. Its drops on the scale and its Trait pieces (killsHeadHour) come 7.5% less often an hour (1198 regenerated) */
+  /* refKillsHead 146, coinPm 7137 (lane/party-pay; 12-targets 30): C7 under PAY.partyPay; coinPm keeps the coin hour (rowsKeptOf) */
   hasks_ford: ground({ refStep: 590, floorStep: 535, topStep: 650, refKillsHead: 146, refHeld: 595, coinPm: 7137, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 45, refLevel: 52, monsters: 'formula' }),
   catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
@@ -298,8 +290,7 @@ export const DANGER_GROUNDS = Object.freeze({
   ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
   wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
-  /* refKillsHead 121 -> 133 (the designer, lane/party-pay, 2026-12-11; 12-targets 30): with PAY.partyPay its Steady four read 1.29x the hours table at Level
-     160 and 0.97x at 170 (C7, 0.8 to 1.2), killing 146 a head an hour; staged, so no catalogue row moves */
+  /* refKillsHead 133 (lane/party-pay; 12-targets 30): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
 });
 
@@ -372,14 +363,8 @@ export const RISKS = Object.freeze({
 /* Bold's fall line 120 -> 80 (lane/tuning-pass, 2026-11-23; 29-tuning-pass.md, C-4: Bold dies 0.3 to 1.5 times a party-day and loses the day to
    Steady). On Muster Barrows' formula monsters Bold at 120 died 0 to 0.17 times a day, so it won every day; at 80 0.25 (Muster) and 1.0 (Hask's
    Ford), at 60 0.88 on Muster (8 seeds x 10 h each, tools/balance-program/redesign/tuning/r2). The thresholds move, not a pay factor (27 section 4) */
-/* BOLD'S LAST LINE, `lastPm` 70 (the designer, lane/party-pay, 2026-12-11; 12-targets 30): Bold fights a pull on past its fall line, and only a hero
-   under this one breaks the pull off, read on the HP itself, the holder's too (src/core/hunt/danger.js breaksOff). With no last line the front of a
-   four (the tank, the hammer) died mid-pull 4.0 times a party-day on the given bar and 1.4 on the played bar on the first-week grounds (C-4: 0.3 to
-   1.5), at any depth, and Bold earned under Steady a head in 5 of 10 given-bar cells; moving the fall line (150 and 200) moved none of it.
-   MEASURED (the starter four and the mixed four, the Glade at 20 and 26, the Sewer 8, Wickstead 12, the Warrens 36, 4 seeds x 2 h from Depth 1,
-   MID kit): deaths a party-day 4.0 -> 0.5 given, 1.4 -> 0.25 played; Bold over Steady a head 1.02 to 1.43 in every given-bar cell. 50 and 60
-   moved nothing; 70 with the holder on its own line (4.9%) still lost the starter four's tank, 0.96 and 0.98 of Steady. Bold still kills (break_off
-   false: one blow past the last line), so boss rooms and the warning read it as before. */
+/* Bold's last line `lastPm` 70 (lane/party-pay, 2026-12-11; 12-targets 30, measured there): Bold fights past its fall line and breaks a pull off
+   only when a hero's HP, the holder's too, is under this (core/hunt/danger.js breaksOff). Bold still kills: one blow past it. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+// .claude/coordination/security-review-2026-12-12-v0310-probes/v10-probes.mjs
+// SECURITY REVIEW 2026-12-12, v0.3.10 (origin/set/v0.3.10 61663a6cc3): the reviewer's probes. Pure probes run the shipped core and data; DB probes
+// run on the replayed chain (PGlite, tests/schema-replay.mjs): `pre` is production today (the chain through 1218), `post` the whole chain.
+//
+//   node .claude/coordination/security-review-2026-12-12-v0310-probes/v10-probes.mjs [--only=V10-n] [--old=<a v0.3.9 tree>]
+//
+// --old: src/ and supabase/functions/ of origin/release/v0.3.9 (git archive), for V10-4's old-edge arm; without it that arm is skipped.
+// Verdicts: HELD, FOUND, INFO. Exit 1 on FOUND or THREW.
+//   V10-1 the ceilings: every ground x step x Level 1-400, the engine's coin ratio a kill <= coin_pm_max, and its Level XP a kill (alone, and a party
+//         share with the party pay) <= hr_danger_level_xp_max; coin_pm_max is no more than the engine's own most (+1)
+//   V10-2 the edge-first window, priced: the new engine's most a kill at Levels 1-400 (Level XP read on the new curve at any XP, coin on the new
+//         Wickstead rows) under the OLD value bound x headroom; the per-kill item table identical before and after
+//   V10-3 a death on two curves: the engine's price (new curve) against the server's bound (old curve) and the other way about, over XP from 0
+//         to Level 300: where either order refuses death_xp_over, at which Levels
+//   V10-4 the window, played: the real edge on Wickstead and the Glade, fours at Level 10, at 16 in the curve's gap and at 19 in the two-Level gap:
+//         new edge on `pre`, new edge on `post`, old edge on `post`: no refusal, what each paid
+//   V10-5 the curve on stored heroes: a hero in each gap keeps its XP, purse, ledger and talents byte-identical through 1219-1227 (applied over
+//         it, twice); its Level only rises; its talent points are the rule's at the new Level; the level board's order is unchanged
+//   V10-6 prices: Blessing, Talent reset (every paid count), wage identical before and after at Levels 1-400: 1225 moves no price
+//   V10-7 authority: the dropped columns and the sized pick gone, no body or view names them; every new or restated object closed to every
+//         client role; writes as a client refused; hygiene strict quiet; baseline unchanged
+//   V10-8 a forged client: no client-callable body reaches hr_road_pick / hr_keep_going_ground with a caller's number; the road is the server's
+import { readFileSync } from 'node:fs';
+import { bootReplay, closeReplays } from '../../../tests/schema-replay.mjs';
+
+const arg = (k) => (process.argv.find((x) => x.startsWith('--' + k + '=')) || '').slice(k.length + 3);
+const ONLY = arg('only'), OLD = arg('old');
+const LAST_APPLIED = '1218-pay-bands-coin-ground-pay.generated.sql';
+const FILES = ['1219-one-hunt-road-pick.sql', '1220-wickstead-from-ten-hunts-catalogue.generated.sql', '1221-keep-going-one-hunt-catalogue.generated.sql',
+  '1222-wickstead-from-ten-hunt-sessions-catalogue.generated.sql', '1223-wickstead-from-ten-items-catalogue.generated.sql',
+  '1224-level-curve-four-from-ten.generated.sql', '1225-level-costs-four-from-ten.generated.sql',
+  '1226-wickstead-from-ten-danger-catalogue.generated.sql', '1227-wickstead-from-ten-ground-pay.generated.sql'];
+const U = (n) => '000000ca-0000-4000-a000-' + n.toString(16).padStart(12, '0');
+const results = [];
+const say = (id, verdict, line) => { results.push(verdict); console.log(`${id.padEnd(6)} ${verdict.padEnd(6)} ${line}`); };
+const rowsOf = async (db, sql, p) => (await db.query(sql, p)).rows;
+const one = async (db, sql, p) => { const r = (await db.query(sql, p)).rows[0]; return r ? Object.values(r)[0] : null; };
+const memo = (f) => { let v; return () => (v ||= f()); };
+const pre = memo(async () => (await bootReplay({ upTo: LAST_APPLIED })).db);
+const post = memo(async () => (await bootReplay({})).db);
+const mod = (p) => import('../../../' + p);
+
+const PROBES = {
+  async 'V10-1'() {
+    const { DANGER_GROUNDS, DANGER } = await mod('src/data/danger.js');
+    const { HUNT_GROUNDS } = await mod('src/data/hunt-grounds.js');
+    const C = await mod('src/core/hunt/danger.js');
+    const db = await post();
+    const ceil = Object.fromEntries((await rowsOf(db, 'select hunt_id, coin_pm_max c from public.hr_danger_grounds')).map((r) => [r.hunt_id, Number(r.c)]));
+    const xpMax = Object.fromEntries((await rowsOf(db, 'select l, public.hr_danger_level_xp_max(l) x from generate_series(1, 400) l')).map((r) => [r.l, Number(r.x)]));
+    const levels = [...Array(130).keys()].map((i) => i + 1).concat([150, 175, 200, 300, 400]);
+    let bad = 0, cells = 0; const tight = [];
+    for (const id of Object.keys(ceil)) {
+      const g = HUNT_GROUNDS[id]; let most = 0;
+      for (let s = 0; s <= DANGER.stepMax; s += (s < 900 ? 1 : 100)) {
+        const dial = C.dangerDial(g, s).coinPm;
+        for (const L of levels) {
+          cells++;
+          const coin = dial * C.coinLevelRatio(g, s, L); if (coin > most) most = coin;
+          const x = C.levelShareXp(L, s, g);
+          if (Math.ceil(coin - 1e-6) > ceil[id]) bad++;
+          for (const n of [1, 2, 3, 4]) if (Math.floor((x / n) * C.partyPayOf(n) + 1e-9) > xpMax[L]) bad++;
+        }
+      }
+      tight.push(`${id} ${Math.ceil(most - 1e-6)}/${ceil[id]}`);
+      if (ceil[id] - most > 2 && id === 'wickstead') bad++;
+    }
+    say('V10-1', bad ? 'FOUND' : 'HELD', `${cells} cells, ${bad} over; the most a kill / ceiling: ${tight.join(', ')}`);
+  },
+
+  async 'V10-2'() {
+    const a = await pre(), b = await post();
+    const h = Number(await one(a, `select public.hr_hunt_limit('value_headroom')`));
+    const nu = Object.fromEntries((await rowsOf(b, 'select l, public.hr_danger_level_xp_max(l) x from generate_series(1, 402) l')).map((r) => [r.l, Number(r.x)]));
+    const od = Object.fromEntries((await rowsOf(a, 'select l, public.hr_danger_level_xp_max(l) x from generate_series(1, 402) l')).map((r) => [r.l, Number(r.x)]));
+    const starts = (await rowsOf(b, 'select l, public.hr_char_xp_for_level(l)::text x from generate_series(1, 400) l'));
+    /* the engine reads `l` on the new curve at that Level's first XP; the old server reads what it reads there */
+    let bad = 0, worst = 0, at = 0, most = 0;
+    for (const { l, x } of starts) {
+      const old = Number(await one(a, 'select public.hr_char_level($1::bigint)', [x]));
+      const bound = h * Math.max(od[old], od[Math.max(1, old - 1)], od[Math.max(1, old - 2)]);
+      most = Math.max(most, l - old);
+      const r = nu[l] / bound; if (r > worst) { worst = r; at = l; }
+      if (r > 1) bad++;
+    }
+    const gold = async (db) => (await rowsOf(db, `select b.monster_id m, b.gold_max::int g, b.xp_max::int x, b.drops::text d from public.hr_hunt_kill_bounds b where b.monster_id in
+      (select monster_id from public.hr_hunt_ground_spawns where hunt_id = 'wickstead') order by 1`));
+    const ga = await gold(a), gb = await gold(b);
+    const coin = async (db) => Number(await one(db, `select coin_pm_max from public.hr_danger_grounds where hunt_id = 'wickstead'`));
+    const oldBound = Math.max(...ga.map((r) => r.g)) * (await coin(a)) / 1000 * h, newMost = Math.max(...gb.map((r) => r.g)) * (await coin(b)) / 1000;
+    const items = JSON.stringify(ga.map((r) => [r.m, r.d])) === JSON.stringify(gb.map((r) => [r.m, r.d]));
+    const all = async (db) => one(db, `select md5(string_agg(b.monster_id || b.drops::text, '|' order by b.monster_id)) from public.hr_hunt_kill_bounds b`);
+    const same = (await all(a)) === (await all(b));
+    say('V10-2', bad || newMost > oldBound || !items || !same ? 'FOUND' : 'HELD',
+      `Level XP a kill on the new curve at most ${(worst * 100).toFixed(1)}% of the old bound x${h} (Level ${at}; the curves read at most ${most} Levels apart); Wickstead coin a kill at most ${newMost.toFixed(0)} under ${oldBound.toFixed(0)}; item tables of every monster identical ${same}`);
+  },
+
+  async 'V10-3'() {
+    const a = await pre(), b = await post();
+    const AR = await mod('src/core/action-rules.js');
+    const starts = (await rowsOf(b, 'select l, public.hr_char_xp_for_level(l)::text n from generate_series(1, 300) l')).map((r) => Number(r.n));
+    const olds = (await rowsOf(a, 'select l, public.hr_char_xp_for_level(l)::text n from generate_series(1, 300) l')).map((r) => Number(r.n));
+    const xs = [...new Set([...starts, ...olds].flatMap((x) => [x - 1, x, x + 1, x + 777, Math.floor(x * 1.004)]).concat(starts.map((x, i) => Math.floor((x + (starts[i + 1] || x)) / 2))))].filter((x) => x >= 0).sort((p, q) => p - q);
+    const bound = async (db) => (await rowsOf(db, `select x::text x, public.hr_death_xp_mode_max('level', x, 1000)::text m, public.hr_char_level(x) l from unnest($1::bigint[]) with ordinality u(x, o) order by o`, [xs]));
+    const A = await bound(a), B = await bound(b);
+    const refA = [], refB = [], own = [];
+    let overMost = 0;
+    xs.forEach((x, i) => {
+      const eng = AR.levelDeathLoss(x);                             // the new edge
+      if (eng > Number(A[i].m)) { refA.push(B[i].l); overMost = Math.max(overMost, eng - Number(A[i].m)); }
+      if (eng > Number(B[i].m)) own.push(x);                         // new edge on the new rows: never
+      if (Number(A[i].m) - 1 > Number(B[i].m)) refB.push(A[i].l);    // the old edge's price (the old bound less its rounding up) on the new rows
+    });
+    let gap = 0, span = 0;
+    for (let l = 60; l < 100; l++) { gap += olds[l - 1] - starts[l - 1]; span += starts[l] - starts[l - 1]; }
+    say('V10-3', own.length ? 'FOUND' : refA.length ? 'INFO' : 'HELD',
+      `${xs.length} XP totals. Edge first (new engine, old rows): ${refA.length} death_xp_over, lowest Level ${refA.length ? Math.min(...refA) : 'none'}, by at most ${overMost} XP, only between a Level's new and old start (${(100 * gap / span).toFixed(1)}% of the XP from 60 to 100). `
+      + `Rows first (old engine, new rows): ${refB.length}, lowest Level ${refB.length ? Math.min(...refB) : 'none'}. Both new: ${own.length}`);
+  },
+
+  async 'V10-4'() {
+    const { prepare } = await mod('tools/settle-cost.mjs');
+    const GEAR = { helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', weapon: 'bronze_sword' };
+    const play = async (label, upTo, edgeRoot, hunt, xp) => {
+      const { db } = await bootReplay(upTo ? { upTo } : {});
+      const run = await prepare({ heroes: 4, windows: 5, hunt, door: 'fire', db, level: 10, anchorMs: Date.parse('2026-12-12T12:00:00Z'), gear: GEAR, ...(edgeRoot ? { edgeRoot } : {}),
+        beforeEnter: async ({ uids }) => { for (const u of uids) await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [u, xp]); } });
+      await run.warm(); for (const w of [2, 3, 4, 5, 6]) await run.step(w);
+      const r = (await rowsOf(db, `select max(i.refusals)::int ri, max(s.refusals)::int rs, count(*) filter (where s.ended_at is not null)::int ended, sum(ps.level_xp - $2::bigint)::int paid, min(public.hr_char_level($2::bigint))::int lv
+          from public.hunt_instances i join public.hunt_sessions s on s.instance_id = i.id join public.player_state ps on ps.user_id = s.user_id and ps.slot = s.slot where i.hunt_id = $1`, [hunt, xp]))[0];
+      const kills = Number(await one(db, `select coalesce(sum((l.meta->>'kills')::numeric), 0) from public.player_ledger l join public.hunt_sessions s on s.id = l.session_id where s.hunt_id = $1 and jsonb_typeof(l.meta->'kills') = 'number'`, [hunt]));
+      const rej = JSON.stringify(await rowsOf(db, `select to_jsonb(r) ->> 'reason' reason, count(*)::int n from public.hr_rejections r group by 1`));
+      return { label, hunt, xp, ...r, kills, rej };
+    };
+    const arms = [];
+    for (const [hunt, xp] of [['wickstead', 105800], ['mosslight_glade', 660000], ['mosslight_glade', 1185000]]) {
+      arms.push(await play('new edge/old rows', LAST_APPLIED, null, hunt, xp));
+      arms.push(await play('new edge/new rows', null, null, hunt, xp));
+      if (OLD) arms.push(await play('old edge/new rows', null, OLD, hunt, xp));
+    }
+    const bad = arms.filter((x) => x.ri || x.rs || !(x.paid > 0) || !(x.kills > 0) || /over|bad_/.test(x.rej));
+    say('V10-4', bad.length ? 'FOUND' : 'HELD', arms.map((x) => `\n         ${x.label.padEnd(18)} ${x.hunt} at ${x.xp} XP (server Level ${x.lv}): refusals ${x.ri}/${x.rs}, ended ${x.ended}, ${x.kills} kills, ${x.paid} Level XP paid to the four, rejections ${x.rej}`).join(''));
+  },
+
+  async 'V10-5'() {
+    const { db } = await bootReplay({ upTo: LAST_APPLIED });
+    const gaps = [546114, 546115, 648906, 648907, 700000, 1185000, 1343500, 16900000, 60000, 105733];
+    for (const [i, xp] of gaps.entries()) {
+      const u = U(0x500 + i);
+      await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [u]);
+      await db.query('insert into public.profiles (id) values ($1) on conflict do nothing', [u]);
+      await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'v10') on conflict do nothing`, [u]);
+      await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [u, JSON.stringify({ sub: u, role: 'authenticated' })]);
+      await db.exec('set role authenticated'); const c = await one(db, 'select public.hr_create_character(0)'); await db.exec('reset role');
+      if (!c || !(c.ok || c.created)) throw new Error('HARNESS create ' + JSON.stringify(c).slice(0, 120));
+      await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [u, xp]);
+      await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, gold, qty, meta) values ($1, 0, 'hunt', 'v10-5', 5, 0, '{"reason":"v10-5"}')`, [u]);
+    }
+    const snap = () => one(db, `select md5(coalesce((select string_agg(l::text, '|' order by l.id) from public.player_ledger l), '') || coalesce((select string_agg(w::text, '|' order by w.user_id) from public.account_wallet w), '')
+      || coalesce((select string_agg(ps::text, '|' order by ps.user_id, ps.slot) from public.player_state ps), '') || coalesce((select string_agg(t::text, '|' order by t.user_id, t.slot) from public.hero_talents t), '')
+      || coalesce((select string_agg(t::text, '|' order by t.user_id, t.slot) from public.hero_talent_log t), '') || (select count(*) from auth.users)::text)`);
+    const lv = () => rowsOf(db, `select ps.level_xp::int xp, public.hr_char_level(ps.level_xp) l, coalesce(t.spent, 0)::int spent, public.hr_talent_points(public.hr_char_level(ps.level_xp))::int pts
+      from public.player_state ps left join public.hero_talents t on t.user_id = ps.user_id and t.slot = ps.slot where ps.user_id::text like '000000ca%' order by ps.level_xp`);
+    const s0 = await snap(), l0 = await lv();
+    for (let k = 0; k < 2; k++) for (const f of FILES) await db.exec(readFileSync(new URL('../../../supabase/migrations/' + f, import.meta.url), 'utf8'));
+    const s1 = await snap(), l1 = await lv();
+    const drops = l0.filter((r, i) => l1[i].l < r.l).length, over = l1.filter((r) => r.spent > r.pts).length;
+    const refresh = await one(db, 'select public.hr_leaderboard_refresh(true)').catch((e) => ({ ok: false, e: e.message }));
+    const board = await rowsOf(db, `select score::bigint::text s, level from public.leaderboard_ranked where board = 'level' order by rank`);
+    const ordered = board.every((r, i) => !i || Number(board[i - 1].s) >= Number(r.s));
+    say('V10-5', s0 === s1 && !drops && !over && ordered ? 'HELD' : 'FOUND', `stored rows byte-identical after two applies ${s0 === s1}; Levels ${l0.map((r, i) => `${r.xp}:${r.l}->${l1[i].l}`).join(' ')}; points under the rule ${!over}; the level board by raw Level XP, in order ${ordered} (refresh ${JSON.stringify(refresh).slice(0, 60)})`);
+  },
+
+  async 'V10-6'() {
+    const q = `select md5(string_agg(l || ':' || coalesce(public.hr_blessing_price(1, l)::text, '-') || ':' || public.hr_wage(l) || ':' ||
+      (select string_agg(coalesce(public.hr_talent_reset_price(l, p)::text, '-'), ',' order by p) from generate_series(0, 16) p), '|' order by l)) from generate_series(1, 400) l`;
+    const x = await one(await pre(), q), y = await one(await post(), q);
+    say('V10-6', x === y ? 'HELD' : 'FOUND', `Blessing, reset at 0-16 paid and wage at Levels 1-400: before ${x} after ${y}`);
+  },
+
+  async 'V10-7'() {
+    const a = await pre(), b = await post();
+    const cols = (await rowsOf(b, `select column_name c from information_schema.columns where table_name = 'hr_road_grounds' order by ordinal_position`)).map((r) => r.c);
+    const sized = await one(b, `select to_regprocedure('public.hr_road_pick(integer[],integer,jsonb)')::text`);
+    const readers = (await rowsOf(b, `select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc ~ 'hr_road_grounds' and p.prosrc ~ 'solo_from|\\.party\\M'`)).map((r) => r.proname);
+    const callers = (await rowsOf(b, `select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc ~ 'hr_road_pick\\([^)]*,[^)]*,'`)).map((r) => r.proname);
+    const fn = `select coalesce(string_agg(p.oid::regprocedure::text || ' ' || r, ', '), '') from pg_proc p cross join unnest(array['anon', 'authenticated', 'service_role']) r
+      where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_road_pick', 'hr_road_next', 'hr_keep_going_ground', 'hr_keep_going_press', 'hr_char_level', 'hr_char_xp_for_level', 'hr_death_hours_xp', 'hr_death_xp_mode_max',
+      'hr_blessing_price', 'hr_talent_reset_price', 'hr_danger_level_xp_max', 'hr_danger_hours_for', 'hr_ground_pay', 'hr_ground_pay_rows', 'hr_gold_estimate_view') and has_function_privilege(r, p.oid, 'execute')`;
+    const open = await one(b, fn), openPre = await one(a, fn);
+    const tb = await one(b, `select coalesce(string_agg(t || ' ' || r || ' ' || pr, ', '), '') from unnest(array['hr_road_grounds', 'hr_keep_going_rule', 'hr_keep_going_ends', 'hr_level_curve', 'hr_level_costs', 'hr_danger_grounds',
+      'hr_danger_rules', 'hr_danger_stances', 'hr_hunts', 'hr_hunt_kill_bounds', 'hr_hunt_grounds', 'hr_items', 'hr_activities']) t cross join unnest(array['anon', 'authenticated']) r cross join unnest(array['insert', 'update', 'delete']) pr where has_table_privilege(r, 'public.' || t, pr)`);
+    const hy = async (db) => JSON.stringify(await one(db, 'select public.hr_assert_grant_hygiene(true)')), base = (db) => one(db, `select md5(coalesce(string_agg(x::text, '|' order by x::text), '')) from public.hr_client_rpc_baseline x`);
+    const h = await hy(b), bl = (await base(a)) === (await base(b));
+    const acl = (db) => one(db, `select md5(string_agg(p.oid::regprocedure::text, '|' order by p.oid::regprocedure::text)) from pg_proc p where p.pronamespace = 'public'::regnamespace and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))`);
+    const same = (await acl(a)) === (await acl(b));
+    const ok = !cols.includes('party') && !cols.includes('solo_from') && !sized && !readers.length && !callers.length && !open && !tb && bl && same;
+    say('V10-7', ok ? 'HELD' : 'FOUND', `road columns ${cols.join(',')}; sized pick ${sized}; bodies reading a dropped column ${readers.join(',') || 'none'}; stale callers ${callers.join(',') || 'none'}; open to a client or service_role "${open}" (before "${openPre}"); client writes "${tb}"; the client door set identical before and after ${same}; baseline unchanged ${bl}; hygiene ${h.slice(0, 120)}`);
+  },
+
+  async 'V10-8'() {
+    const b = await post();
+    const up = async (names) => (await rowsOf(b, `select p.proname n, has_function_privilege('authenticated', p.oid, 'execute') c from pg_proc p where p.pronamespace = 'public'::regnamespace and exists (select 1 from unnest($1::text[]) t where p.prosrc ~ (t || '\\(') and p.proname <> t)`, [names]));
+    let set = ['hr_road_pick', 'hr_road_next'], chain = [], client = [];
+    for (let i = 0; i < 6 && set.length; i++) { const r = (await up(set)).filter((x) => !chain.includes(x.n)); chain.push(...r.map((x) => x.n)); client.push(...r.filter((x) => x.c).map((x) => x.n)); set = r.filter((x) => !x.c).map((x) => x.n); }
+    /* hostile shapes into the pick, as the owner: never a row off the road, never a throw */
+    const road = (await rowsOf(b, 'select hunt_id h from public.hr_road_grounds')).map((r) => r.h);
+    let bad = 0; const tried = [];
+    for (const [lv, pays] of [['{}', null], ['{NULL}', null], ['{-5}', '{}'], ['{2147483647}', null], ['{10,NULL,9}', '{"wickstead":"1000"}'], ['{10}', '{"nowhere":99999999}'], ['{10}', '[]'], ['{10}', '{"wickstead":1e400}'], ['{9}', '{"wickstead":-5}'], ['{5}', '{"mill_cellar":999999}']]) {
+      try { const r = await one(b, 'select public.hr_road_pick($1::int[], $2::jsonb)', [lv, pays]); tried.push(`${lv}${pays || ''}=${r && r.hunt}/${r && r.said}`); if (!r || !road.includes(r.hunt)) bad++; }
+      catch (e) { tried.push(`${lv}${pays || ''}=THREW ${e.message.slice(0, 60)}`); if (!/out of range|overflow/.test(e.message)) bad++; }
+    }
+    say('V10-8', bad || client.length ? 'FOUND' : 'HELD', `the pick is reached through ${chain.join(' < ') || 'nothing'}; a client door among them: ${client.join(',') || 'none'}; hostile inputs: ${tried.join('; ')}`);
+  },
+};
+
+for (const [id, fn] of Object.entries(PROBES)) {
+  if (ONLY && ONLY !== id) continue;
+  try { await fn(); } catch (e) { say(id, 'THREW', String((e && e.stack) || e).slice(0, 900)); }
+}
+await closeReplays();
+process.exit(results.some((v) => v === 'FOUND' || v === 'THREW') ? 1 : 0);

@@ -29,6 +29,7 @@
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_PACE } from '../src/data/core-model.js';
+import { RECRUITS } from '../src/data/recruits.js';
 import { playLife } from '../tools/balance-sim/life.mjs';
 import { scaleMonsters } from '../tools/balance-sim/calibrate.mjs';
 
@@ -62,7 +63,8 @@ export function judge(life, np = NP) {
 }
 
 /** One life of the start-kit hero, on the game's curve or a planted one. */
-const lifeOf = (np, xp = null) => playLife({ party: [...np.party], policy: np.policy, to: topOf(np), maxHours: budgetOf(np), xp });
+const lifeOf = (np, xp = null) => playLife({ party: [...np.party], policy: np.policy, to: topOf(np), maxHours: budgetOf(np), xp,
+  ...(np.recruits ? { recruits: RECRUITS } : {}), ...(np.risk ? { risk: np.risk } : {}) });
 
 const real = (L) => XP.charXpForLevel(L);
 /* v0.2.142's curve to Level 16 (steps 7-9 at 25,072 / 68,087 / 83,477 XP, then 83,478 + 657 m^2), the same total from 16 on */

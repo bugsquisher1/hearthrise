@@ -160,8 +160,8 @@ export function paceTargetsOf(k = LEVEL_HOURS) {
               tools/balance-sim/level-pace.json `ladder`). It is what a NEW ground must
               pay for the curve to hold; once grounds past Level 50 exist, the simulator
               measures them and the contract only covers what lies beyond.
-   newPlayer  Tyler 2026-11-20 (27-2): `level` is held on the hero a new player is (life.mjs `party`
-              on `policy`, no event) inside `hours`, each step L -> L+1 in a `steps` band in `h`
+   newPlayer  Tyler 2026-11-20 (27-2), on the four 2026-12-12: `level` is held on the company a new player has (life.mjs `party`,
+              its recruits from RECRUITS.atLevel, on `risk`, `policy`, no event) inside `hours`, each step L -> L+1 in a `steps` band in `h`
               hours (tests/start-kit-pace.mjs); C2/C3 judge the careers on the rest. */
 export const LEVEL_PACE = Object.freeze({
   targets: paceTargetsOf(),
@@ -174,8 +174,11 @@ export const LEVEL_PACE = Object.freeze({
      the Glade at 23.5 89,098, the Warrens at 47.5 242,111): 1049 x L^1.383 read -13.4% against it at Level 300 (C5). */
   contract: Object.freeze({ a: 1385, b: 1.274 }), /* re-pinned to the measured ladder 2026-11-19 (XP a kill x0.88; was 1378 x L^1.298) and 2026-11-11 (the Warrens x0.76; was 975 x L^1.421) */
   smooth: Object.freeze({ from: 1, ratio: 2 }),
-  newPlayer: Object.freeze({ party: Object.freeze(['tank']), policy: 'new', level: 10, aim: 6, hours: Object.freeze([5, 7]),
-    steps: Object.freeze([Object.freeze({ from: 1, to: 9, aim: 2, h: 2.5 }), Object.freeze({ from: 10, to: 15, aim: 4, h: 4.5 })]) }),
+  /* ONE KIND OF HUNT (Tyler 2026-12-12, re-pinned on the card the same day): the new player is a company, a tank first hero alone to the recruits'
+     Level and then its recruits (tools/balance-sim/plans.mjs companyOf('tank'); src/data/recruits.js), on Steady as the server plays the Danger
+     scale. Measured 2026-12-12: Level 10 at 2.29 h, every step to 9 under 0.8 h, 10 to 15 under 2.3 h (was a lone tank with no stance, 6.07 h) */
+  newPlayer: Object.freeze({ party: Object.freeze(['tank', 'healer', 'bow', 'hammer']), recruits: true, risk: 'steady', policy: 'new', level: 10, aim: 2, hours: Object.freeze([1.5, 3]),
+    steps: Object.freeze([Object.freeze({ from: 1, to: 9, aim: 0.5, h: 1 }), Object.freeze({ from: 10, to: 15, aim: 2, h: 3 })]) }),
 });
 
 /* THE COMBAT SKILLS ON THE LEVEL CLOCK (stage 7, lane/skills-time-parity 2026-11-23; docs/design/redesign/04-math-strategy.md section 4,

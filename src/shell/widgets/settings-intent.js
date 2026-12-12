@@ -33,9 +33,11 @@ export function targetOptionsHtml() {
   return Object.entries(TARGET_MODES).map(([id, m]) => '<option value="' + esc(id) + '">' + esc(m.label) + '</option>').join('');
 }
 
-/** The stance buttons. */
-export function stanceButtonsHtml() {
-  return Object.entries(HUNT_STANCES).map(([id, s]) => '<button type="button" class="hh-seg" data-opt="stance" data-val="' + esc(id) + '" data-hs-act="opt" aria-pressed="false" title="' + esc(s.label) + '">' + esc(s.label) + '</button>').join('');
+/** The fight setting's buttons; with `group` (a class), inside their group named "Fighting style" (prep.stance: never "stance" to a
+    player, Steam EA fit bar B5, Risk being the other choice). */
+export function stanceButtonsHtml(group = '') {
+  const buttons = Object.entries(HUNT_STANCES).map(([id, s]) => '<button type="button" class="hh-seg" data-opt="stance" data-val="' + esc(id) + '" data-hs-act="opt" aria-pressed="false" title="' + esc(s.label) + '">' + esc(s.label) + '</button>').join('');
+  return group ? '<span class="hh-segs ' + esc(group) + '" role="group" aria-label="' + esc(t('prep.stance')) + '" data-coach-hook="stance">' + buttons + '</span>' : buttons;
 }
 
 /** The distance stepper: minus, the server's value, plus. */

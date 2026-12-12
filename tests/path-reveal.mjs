@@ -2,9 +2,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/path-reveal.mjs — THE PATH DECIDES WHICH WINDOWS THE TOP BAR SHOWS (lane/ux-reveal; 02-architecture.md 8b.2 item 2, 8b.6 lane 3).
 //
-//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book and the Town menu's Shop and Tamsin's tally,
-//         and not Work, Storage, Market, Farm, House, Party, Friends, Clan or Leaderboards
-//   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, a party gives Party, Friends and Clan,
+//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Town menu's Shop and Tamsin's
+//         tally, and not Work, Storage, Market, Farm, House, Party, Clan or Leaderboards (Friends from the start: fit bar C7)
+//   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, a party gives Party and Clan,
 //         Level 6 gives Work, Farm and House, Level 10 gives the Market, Level 16 Leaderboards
 //   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
@@ -12,6 +12,8 @@
 //   PR-6  a hidden window's key does nothing (the window manager's keyable)
 //   PR-7  the welcome back totals: the party's row under the table for two or more heroes that hunted, none for one; it sums the gold
 //         and never the Levels (qa-mid-1211: "Party +20" stood in the Level column, a figure no hero has)
+//
+//   PR-8  a party invite waiting at Level 2 shows the Party window, where it is answered, and only while it waits (fit bar C7)
 //
 //   node tests/path-reveal.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -29,12 +31,13 @@ let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
 
 const LV = (level) => ({ xp: 100, level, into: 1, need: 100 });
-function hero({ level = 1, grounds = null, ended = null, party = false, job = false, residue = {} } = {}) {
+function hero({ level = 1, grounds = null, ended = null, party = false, job = false, invite = false, residue = {} } = {}) {
   const sec = {
     level: level ? LV(level) : undefined,
     hunt_bests: grounds ? { min_ms: 60000, grounds } : undefined,
     hunt: ended ? { session_id: 's1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: ended } } : undefined,
     trade_jobs: job ? { trades: {}, job: { id: 'j', recipe: 'cook_shrimp', count: 1, started_at: '2026-12-07T00:00:00Z', ends_at: '2026-12-07T01:00:00Z' } } : undefined,
+    party_invites: invite ? [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }] : undefined,
     party: party ? { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'A', slot: 0 }, { seat: 1, name: 'B', slot: 1 }] } : undefined,
   };
   return { read: (k) => sec[k], record: { residue } };
@@ -45,8 +48,8 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 /* PR-1 */
 {
   const s = shownSet([hero({ level: 1 })]);
-  const want = ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally'];
-  const hidden = ['skills-trade', 'storage', 'market', 'farm', 'house', 'hunt-party', 'friends', 'clan', 'honor'];
+  const want = ['hunts', 'inventory', 'character', 'wiki', 'shop', 'tally', 'friends'];
+  const hidden = ['skills-trade', 'storage', 'market', 'farm', 'house', 'hunt-party', 'clan', 'honor'];
   check('PR-1', want.every((w) => s.has(w)) && hidden.every((w) => !s.has(w)), 'Level 1 shows ' + want.join(', ') + ' and hides ' + hidden.join(', ') + ' (shown: ' + [...s].join(', ') + ')');
 }
 /* PR-2 */
@@ -57,12 +60,12 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
     const gained = [...s].filter((w) => !base.has(w)).sort();
     check('PR-2', JSON.stringify(gained) === JSON.stringify([...adds].sort()), name + ' adds exactly ' + adds.join(', ') + ' (got ' + gained.join(', ') + ')');
   };
-  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'friends', 'clan']);
-  step('a party seat at Level 2', hero({ level: 2, party: true }), ['hunt-party', 'friends', 'clan']);
-  step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'friends', 'clan', 'skills-trade', 'farm', 'house']);
+  step('Level 5', hero({ level: 5 }), ['storage', 'hunt-party', 'clan']);
+  step('a party seat at Level 2', hero({ level: 2, party: true }), ['hunt-party', 'clan']);
+  step('Level 6', hero({ level: 6 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house']);
   step('a trade job at Level 3', hero({ level: 3, job: true }), ['skills-trade', 'farm', 'house', 'market']);
-  step('Level 10', hero({ level: 10 }), ['storage', 'hunt-party', 'friends', 'clan', 'skills-trade', 'farm', 'house', 'market']);
-  step('Level 16', hero({ level: 16 }), ['storage', 'hunt-party', 'friends', 'clan', 'skills-trade', 'farm', 'house', 'market', 'honor']);
+  step('Level 10', hero({ level: 10 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market']);
+  step('Level 16', hero({ level: 16 }), ['storage', 'hunt-party', 'clan', 'skills-trade', 'farm', 'house', 'market', 'honor']);
   /* the account's Level is its highest hero's: a Level 1 hero beside a Level 10 one is not hidden from Work */
   check('PR-2', shownSet([hero({ level: 1 }), hero({ level: 10 })]).has('skills-trade'), 'a new hero beside a Level 10 one keeps Work');
 }
@@ -99,6 +102,12 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
   check('PR-7', JSON.stringify(two.total) === '{"gold":15000}' && two.rows.length === 2, 'two heroes give the party row, its gold and no Levels (' + JSON.stringify(two.total) + ')');
   check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400)]).total === null, 'one hero gives none (its row is the total)');
   check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400), { slot: 1, work: true, facts: { kills: 9 } }]).total === null, 'a work line is no hunt');
+}
+/* PR-8 */
+{
+  const waits = shownSet([hero({ level: 2, invite: true })]), after = shownSet([hero({ level: 2 })]);
+  check('PR-8', waits.has('hunt-party') && waits.has('friends') && !waits.has('clan'), 'an invite waiting at Level 2 shows Party (and Friends), not the Clan');
+  check('PR-8', !after.has('hunt-party'), 'once answered, Party waits for its row again');
 }
 
 if (fails) { console.log('path-reveal: ' + fails + ' red'); process.exit(1); }

@@ -634,10 +634,14 @@ async function runTests(M) {
     const cs2 = await reload(cs);
     ok(M.REC.summariesOf(cs2).some((x) => x.id === 'sess-9'), 'the reload holds the card');
     ok(!M.REC.summaryDone(cs2, 'sess-9'), 'after a reload the unclosed summary still has its way back');
+    /* fit bar C2 (critic audit 2026-12-11, phone: the second reload left an empty Summary bar): an unclosed summary opens again on every load */
+    ok(M.REC.takeFresh(cs2), 'the unclosed summary opens again after a reload');
+    ok(M.REC.takeFresh(await reload(cs)), 'and after the next one');
     M.REC.summaryClosedBy(cs2);
     ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
     const cs3 = await reload(cs2);
     ok(M.REC.summaryDone(cs3, 'sess-9') && M.REC.summaryClosedFor(cs3, 'sess-9'), 'and stays closed after the next reload');
+    ok(!M.REC.takeFresh(cs3), 'a closed summary never opens by itself');
   });
 
   await t('A3 a re-read before the residue put lands keeps the stored card (it never blinks out)', async () => {
@@ -821,6 +825,90 @@ async function runTests(M) {
     const d = SBUY.buyDelta(r.offer, 1);
     eq([d.gold, d.items, 21590 + d.gold >= 0], [-21000, { iron_warhammer: 1 }, true], 'one hammer for 21,000 gold, out of 21,590');
   });
+  await t('T13 GOLD WALKS THE BANDS: the Shop names a buy worth the purse and what it saves for next, hour, day two and week two, at the data\'s prices', async () => {
+    const { NB } = M;
+    /* designer 2026-12-11, lane/gold-economy (fit bar C3; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023; bot run 4: 9 of 109 sinks bought).
+       Every price below is the data's own (the catalogue the server is generated from), so the bands read what a player will read. */
+    const { targetOf } = await import(pathToFileURL(join(M.ROOT, 'src/shell/goto.js')).href);
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const SH = await import(pathToFileURL(join(ROOT, 'src/data/shops.js')).href);
+    const HT = await import(pathToFileURL(join(ROOT, 'src/data/homestead-tiers.js')).href);
+    const W = await import(pathToFileURL(join(ROOT, 'src/data/wage.js')).href);
+    const HW = await import(pathToFileURL(join(ROOT, 'src/data/hall-works.js')).href);
+    const GL = await import(pathToFileURL(join(ROOT, 'src/data/gold-ladders.js')).href);
+    const deed = (id) => SH.SHOP_OFFERS.find((o) => o.id === 'property.' + id).cost[0].amount;
+    const rung = (room, i) => HT.ROOM_RUNGS[room][i].cost.gold;
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const shop = { offers, bids: new Map() };
+    const club = { weapon: 'practice_club', helmet: 'leather_helmet', gloves: 'leather_gloves', belt: 'bronze_belt', cape: 'traveler_cape', necklace: 'hunter_necklace',
+      earrings: 'copper_studs', ring1: 'copper_ring', ring2: 'copper_ring' };
+    const see = (g) => g.map((x) => [x.kind, x.title, x.short === undefined ? null : x.short]);
+    const goals = (over) => NB.shopGoals(Object.assign({ equipment: club, prefer: 'medium', chosen: null, shop, dummy: null, home: null, bag: [], bank: [], chests: null,
+      bagGrow: null, block: null, glow: null, works: null, ring: null }, over));
+    const tiers = (owned) => ['homestead', 'farmstead', 'manor'].map((id, i) => ({ offer: 'property.' + id, name: HT.PROPERTY_TIERS[i + 1].name, tier: i + 1, need: i, owned: i < owned, gold: deed(id), items: [] }));
+    const room = (r, i, opens) => ({ room: r, name: r === 'cellar' ? 'Cellar' : 'Garden', level: i, rungs: 5, opens, rungName: null,
+      next: { offer: 'room.' + r + '.' + (i + 1), name: HT.ROOM_RUNGS[r][i].name, rung: i + 1, need: opens, item: null, gold: rung(r, i), items: [] } });
+
+    /* THE HOUR: Level 7, the critic's 21,590. The armory weapon now, and the House it saves for next (the deed is the only rung past the purse) */
+    const hour = goals({ purse: 21590, skills: { melee: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } }, level: 7, home: { tier: 0, tiers: tiers(0), rooms: [] } });
+    eq(see(hour), [['weapon', 'Next buy: Iron Warhammer (21,000 gp, Level 10)', null], ['save', 'Saving for: House (' + deed('homestead').toLocaleString('en-US') + ' gp)', deed('homestead') - 21590]],
+      'the hour: the weapon, then the House');
+    ok(deed('homestead') - 21590 < 30000 / 2, 'the House is under half an hour of a four\'s pay past the weapon: ' + (deed('homestead') - 21590));
+
+    /* DAY TWO: Level 15, the critic's 341,023, the House owned and the hero geared. Never small change: a dearer rung the purse covers holds the line */
+    const geared = { ...club, weapon: 'iron_warhammer', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet', necklace: 'wolfbone_torc' };
+    const sk15 = { melee: { level: 15, xp: 0 }, defense: { level: 12, xp: 0 } };
+    const glow15 = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 15) } };
+    const day2 = { purse: 341023, equipment: geared, skills: sk15, level: 15, home: { tier: 1, tiers: tiers(1), rooms: [room('garden', 0, 1), room('cellar', 0, 1)] },
+      bagGrow: { next: { offer: 'bag.r2', gold: 4000, adds: 20 } }, dummy: { hasHome: true, nextPrice: 150000, busy: null }, glow: glow15 };
+    const two = goals(day2);
+    eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
+    eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
+    eq(two[1].title, 'Saving for: Weapon glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
+    eq(targetOf(two[1].place), { win: 'character', tab: 'outfit', find: null }, 'Show opens the Outfit tab, where the glow is bought');
+    /* with half the purse, the Farmstead it cannot reach yet is the goal, and how much more it needs */
+    const half = goals({ ...day2, purse: 170000 });
+    eq(see(half).map((r) => r.slice(0, 2)), [['room', 'Next buy: Garden upgrade (' + rung('garden', 0).toLocaleString('en-US') + ' gp)'], ['save', 'Saving for: Farmstead (' + deed('farmstead').toLocaleString('en-US') + ' gp)']],
+      'a day-one purse: the Garden (worth a twentieth of it) now, the Farmstead next');
+    eq(half[1].short, deed('farmstead') - 170000, 'with what it still needs');
+    ok(half[1].short / 30000 <= 6, 'the Farmstead is at most six hours of a four\'s pay away: ' + (half[1].short / 30000).toFixed(1) + ' h');
+
+    /* WEEK TWO: Level 40, 900,000, the hall complete: the hall's next work now, the glow saved for */
+    const sk40 = { melee: { level: 40, xp: 0 }, defense: { level: 40, xp: 0 } };
+    const works = { owned: 0, count: HW.HALL_WORKS.rows.length, open: true, missing: 0, level: 40, perDay: 1, boughtToday: 0, available: true, why: null,
+      next: { work: 0, price: W.wagePrice(HW.HALL_WORKS.firstPm, 40) }, last: null, rule: null };
+    const glow40 = { ...glow15, level: 40, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 40) } };
+    const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band' };
+    const wk = goals({ purse: 900000, equipment: geared40, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
+    eq(see(wk), [['work', 'Next buy: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
+      'week two: a work now, the glow next');
+    eq(goals({ purse: 900000, equipment: geared40, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works: { ...works, open: false } }).map((g) => g.kind),
+      ['glow'], 'a hall not yet complete offers no work: the glow alone, the nearest with what it needs (no second row)');
+
+    /* THE KEY RING: only while a chest key sits in the bag */
+    const ring = { unlocked: false, offer: { offer: 'key_ring', gold: GL.KEY_RING_GOLD }, keys: [] };
+    eq(goals({ purse: 30000, equipment: geared, skills: sk15, level: 15, ring }).map((g) => g.kind), [], 'no key in the bag: no ring');
+    const rg = goals({ purse: 30000, equipment: geared, skills: sk15, level: 15, ring, bag: [{ id: 'tower_key_bronze', qty: 1 }] })[0];
+    eq(rg && [rg.kind, rg.title, targetOf(rg.place)], ['ring', 'Next buy: Key Ring (' + GL.KEY_RING_GOLD.toLocaleString('en-US') + ' gp)', { win: 'inventory', tab: null, find: null }], 'a key in the bag: the ring');
+    /* (a room's words carry the server's rung name, "Cellar — Root Cellar", the House catalogue's own: not this line's words) */
+    const said = [hour, two, wk].flat().flatMap((g) => [g.title, g.kind === 'room' ? '' : g.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
+    eq(said, [], 'every line a label, no full stop, semicolon or dash');
+
+    /* FROM A SESSION: the server's glow quote reaches the Shop's line */
+    const env = () => {
+      const e = endedEnv(30);
+      e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 60000 });
+      e.inventory = {};
+      e.equipment = geared;
+      e.weapon_glow = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: glow15.next.price } };
+      return e;
+    };
+    const c = sessionOn([], env);
+    ok(await c.load(), 'the envelope applied');
+    const fromCs = NB.shopGoalsOf(c, null);
+    ok(fromCs.some((g) => /Weapon glow \(2,051,100 gp\)/.test(g.title)), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
+  });
+
 
   await t('T5 with gold to spend the card names ONE next buy the purse covers, from the server\'s sections, last and never the gold press', async () => {
     const { NB } = M;
@@ -895,7 +983,9 @@ async function runTests(M) {
     /* the order (the designer's, board 2026-11-15 F8/F12): gear, then a room rung, then the dummy; no purse read, nothing. (The smith's old
        Tempering shelf left with its rungs, lane/tp-im-steps: Temper on steps' shelf comes with its tab, HANDOFFS 2026-11-26 TP and IM) */
     eq(buy({ dummy, home, purse: 300000, bag: [{ id: 'oak_log', qty: 20 }] }).kind, 'gear', 'gear first');
-    eq(buy({ shop: null, dummy, home, purse: 300000, bag: [{ id: 'oak_log', qty: 20 }] }).kind, 'room', 'then a room rung, ahead of the dummy');
+    eq(buy({ shop: null, dummy, home, purse: 100000, bag: [{ id: 'oak_log', qty: 20 }] }).kind, 'room', 'then a room rung, ahead of the dummy');
+    /* SMALL CHANGE (designer 2026-12-11, lane/gold-economy): at 300,000 a 6,000 rung is under a twentieth of the purse, so the dummy it covers holds the line */
+    eq(buy({ shop: null, dummy, home, purse: 300000, bag: [{ id: 'oak_log', qty: 20 }] }).kind, 'dummy', 'a big purse: the dummy over the small change');
     eq(buy({ shop: null, dummy, home, purse: 300000, bag: [] }).kind, 'dummy', 'then the dummy');
     /* label words, never a sentence (Tyler 2026-11-14): no full stop on any line the card can name */
     const said = [shield, bare, dm, rm].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w));
@@ -1359,6 +1449,9 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
+  { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }', to: '{ a.fresh = s.id; return; }' },
   /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
   { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyTown([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyTown([cs' },
   { test: 'T10', file: CHORES, from: ' && !(huntOf(o) && !huntOf(o).ended)', to: '' },
@@ -1478,15 +1571,23 @@ const MUTANTS = [
   /* a shelf none of whose rungs the purse covers still offers its first (the nearest, with what it needs). (Its other half, "the first the purse
      covers, not the first at all", is an equivalent mutant since lane/tp-im-steps retired the Tempering shelf, the one that answered weapon
      then armor: every shelf now answers one row or cheapest first, so both picks are the same row. A shelf in its own order brings it back.) */
-  { test: 'T9', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse) || c[0];", to: 'const front = c.find((x) => x.gold <= o.purse);' },
+  { test: 'T9', file: NEXT, from: "|| c.find((x) => x.gold <= o.purse) || c[0];", to: '|| c.find((x) => x.gold <= o.purse);' },
   /* none covered: nothing named (the nearest and its shortfall gone) */
   { test: 'T5', file: NEXT, from: "  if (!fronts.length) return null;\n  const near = fronts[0].row", to: "  if (fronts.length) return null;\n  const near = fronts[0].row" },
   /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates;
      the hero slot from the account section; a refill only after a hunt out of stamina */
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
-  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([weaponRows, roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
+  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([weaponRows, roomRows, deedRows, chestRows,", to: "const SHELF = Object.freeze([weaponRows, roomRows, chestRows," },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
-  { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null };", to: 'refill: huntBlockOf(cs) };' },
+  { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null,", to: 'refill: huntBlockOf(cs),' },
+  /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */
+  { test: 'T13', file: NEXT, from: "const covered = big.concat(all.filter((r) => !big.includes(r)));", to: 'const covered = all;' },
+  { test: 'T13', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse && worthIt(o.purse)(x)) || ", to: 'const front = ' },
+  { test: 'T13', file: NEXT, from: "  return [buy, save, block].filter(Boolean);", to: '  return [buy, block].filter(Boolean);' },
+  { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
+  { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
+  { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },
+  { test: 'T13', file: NEXT, from: "ringRows, glowRows, workRows, refillRows]", to: 'refillRows]' },
   { test: 'T9', file: NEXT, from: "opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "''," },
   { test: 'T9', file: 'src/shell/goto.js', from: "  if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };\n", to: '' },
   /* T7 the end card's junk sale: none of it, the House's needs swept, a planned Deposit sold too, a mixed sale called junk, a key swept, nothing fresh */
@@ -1507,7 +1608,7 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: "const top = b && b.tiers.length ? b.tiers[b.tiers.length - 1].permille : null;", to: 'const top = b && b.tiers.length ? b.tiers[0].permille : null;' },
   /* the full-game audit's A11 under designer ruling 2b: Next buy off the plan's weight rule (a better piece of a worn off weight sold), and nothing
      saying where the hero's own weight comes from */
-  { test: 'T5', file: NEXT, from: "prefer: o.prefer, chosen: o.chosen });", to: "prefer: o.prefer });" },
+  { test: 'T5', file: NEXT, from: "pieces: o.pieces || null,\n    prefer: o.prefer, chosen: o.chosen });", to: "pieces: o.pieces || null,\n    prefer: o.prefer });" },
   { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findOffhand(o))" },
   { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findPiece(o))" },
   { test: 'T5', file: NEXT, from: "(it.tier || 1) > (worn.tier || 1) && ", to: '' },
@@ -1533,7 +1634,7 @@ const MUTANTS = [
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
   { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
   { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
-  { test: 'T11', file: NEXT, from: '  return [buy, block].filter(Boolean);', to: '  return [buy].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '  return [buy, save, block].filter(Boolean);', to: '  return [buy, save].filter(Boolean);' },
   { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 

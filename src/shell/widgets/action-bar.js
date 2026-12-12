@@ -150,7 +150,7 @@ export function renderActionBar(ctx) {
     + firstTargetHtml()
     + goldReserveHtml()
     + effectsDoorHtml() + '</div></div>'
-    + '<div class="hb-pl-row is-stance"><span class="hh-segs hb-stance" role="group" aria-label="Stance" data-coach-hook="stance">' + stanceButtonsHtml() + '</span></div>'
+    + '<div class="hb-pl-row is-stance">' + stanceButtonsHtml('hb-stance') + '</div>'
     + '<div class="hb-pl-row is-move"><button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" aria-pressed="false" data-coach-hook="chase" title="With chase off, the hero keeps its distance">Chase</button>'
     + '<span class="hb-dist" data-coach-hook="distance"><span class="hb-label">Distance</span>' + distanceHtml() + '</span></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'

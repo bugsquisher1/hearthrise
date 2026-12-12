@@ -14,15 +14,21 @@ import { THE_PATH, levelsOf, SHOW_EVERY_WINDOW } from '../data/the-path.js';
 import { HUNTS } from '../data/hunts.js';
 import { levelOf } from './character-sections.js';
 import { huntOf, huntBestsOf } from './hunt-sections.js';
-import { partyMembershipOf } from './party-sections.js';
+import { partyMembershipOf, invitesOf } from './party-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { switchOn } from './player-switch.js';
 
 /* The data a level row may read here. A row whose file is not listed has no Level (levelsOf answers []), so it counts as reached. */
 const MODS = Object.freeze({ 'src/data/hunts.js': Object.freeze({ HUNTS }) });
 
-/* Windows no Path row opens that still wait for a moment (8b.4: Friends and Clan arrive with the first party). */
-const EXTRA = Object.freeze({ friends: 'party_ready', clan: 'party_ready' });
+/* Windows no Path row opens that still wait for a moment (8b.4: the Clan arrives with the first party). FRIENDS FROM THE START (fast-forward
+   round 3, pass I; Steam EA fit bar C7): a friend's request made at Level 2 had nowhere to be answered until Level 5, so Friends opens
+   with the first row. */
+const EXTRA = Object.freeze({ friends: 'start', clan: 'party_ready' });
+
+/* A WINDOW THAT HOLDS AN ANSWER THE SERVER WAITS FOR is shown while it waits (fit bar C7: a party invite at Level 2 lived only in the
+   hidden Party window's Invites tab): window id -> does this hero's projection hold one. */
+const WAITING = Object.freeze({ 'hunt-party': (cs) => (invitesOf(cs) || []).length > 0 });
 
 /** window id -> the ids of the Path rows that open it (any one reached shows it). Pure, built once. */
 export const OPENED_BY = (() => {
@@ -34,11 +40,12 @@ export const OPENED_BY = (() => {
 
 /**
  * The account's facts as the server projects them for the open heroes, or null when no hero's Level is known yet.
- * { level: the highest Level, events: Set of the Path events the server shows happened }. Pure.
+ * { level: the highest Level, events: Set of the Path events the server shows happened, waiting: Set of the window ids holding an answer the
+ * server waits for (WAITING) }. Pure.
  */
 export function pathFactsOf(heroes) {
   let level = 0;
-  const events = new Set(['start']);
+  const events = new Set(['start']), waiting = new Set();
   for (const cs of heroes || []) {
     const lv = levelOf(cs);
     if (!lv) continue;
@@ -50,8 +57,9 @@ export function pathFactsOf(heroes) {
     if (grounds.some((g) => !!g.party)) { events.add('party_ready'); events.add('party_hunt_10min'); events.add('party_hunt_15min'); }
     /* a hunting day that ended, or a job in town: the hero works, so Work and its places are useful now (the rest_plan row too) */
     if ((h && h.ended && h.endReason === 'stamina') || (jobs && jobs.job)) { events.add('first_stamina_end'); events.add('party_hunt_10min'); }
+    for (const [w, holds] of Object.entries(WAITING)) if (holds(cs)) waiting.add(w);
   }
-  return level > 0 ? { level, events } : null;
+  return level > 0 ? { level, events, waiting } : null;
 }
 
 /** Has the account reached Path row `r`? An event row by its event or its expectLevel, a level row by its first Level. Pure. */
@@ -66,6 +74,7 @@ const ROW_BY_ID = new Map(THE_PATH.map((r) => [r.id, r]));
 /** Is window `id` shown for these facts? null facts (nothing known yet) shows everything. Pure. */
 export function windowShownFor(id, facts) {
   if (!facts) return true;
+  if (facts.waiting && facts.waiting.has(id)) return true;
   const by = OPENED_BY.get(id);
   if (!by) return true;
   return by.some((rid) => rowReached(ROW_BY_ID.get(rid), facts));

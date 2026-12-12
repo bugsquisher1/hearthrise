@@ -290,7 +290,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/outfit-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
-  'src/session/party-intents.js': { rule: 8 },
+  'src/session/party-intents.js': { rule: 9 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
@@ -408,6 +408,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
   ['src/session/party-intents.js', 'setLeaveTogether', 'hr_party_leave_together_set', [true]],
+  /* lane/friends (1207-party-lead-give.sql): the leader hands the lead to a seat */
+  ['src/session/party-intents.js', 'giveLead', 'hr_party_lead_give', [2]],
   /* afterLeave wraps the hero's own Leave party (CharacterSession._settled holds the rule): its arguments are made from the hero */
   ['src/session/party-intents.js', 'afterLeave', 'hr_hunt_party_leave', (cs) => [() => cs.leaveParty()]],
 ]);

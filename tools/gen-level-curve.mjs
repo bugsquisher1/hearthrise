@@ -67,7 +67,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    (the 11-19 route's name): a hero in a lowered gap reads its higher Level, one who would read a lower Level refuses the file. 1000 stays history.
    Regenerated 2026-11-23 (lane/skills-time-parity, STAGED, never applied): steps 11-15 eased for the new player on the Level clock (core-model.js
    LEVEL_CURVE says why); thresholds from 12 only fall, the same hold. */
-export const OUT_NAME = '1016-level-curve-new-player.generated.sql';
+/* 1224-level-curve-four-from-ten (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12; level-curve C6): steps 16-20 spread for the company's
+   pace (core-model.js LEVEL_CURVE says why). Thresholds from Level 17 only fall, the same NO LEVEL LOST hold. 1016 stays history. */
+export const OUT_NAME = '1224-level-curve-four-from-ten.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* The Levels the self-check pins: every bracket's edge, Tyler's target Levels and a deep one. */

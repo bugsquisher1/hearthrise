@@ -51,7 +51,7 @@ create table if not exists public.hr_level_costs (
 );
 alter table public.hr_level_costs enable row level security;
 revoke all on public.hr_level_costs from public, anon, authenticated, service_role;
-comment on table public.hr_level_costs is '1211-newcomer-pace-level-costs-catalogue.generated.sql: the per-hero costs by Level, one row (src/data through tools/gen-level-costs.mjs).';
+comment on table public.hr_level_costs is '1225-newcomer-pace-level-costs-catalogue.generated.sql: the per-hero costs by Level, one row (src/data through tools/gen-level-costs.mjs).';
 delete from public.hr_level_costs;
 insert into public.hr_level_costs (id, death_hours_pm, bless_cut_pm, bless_hours_pm, bless_free_until, reset_hours_pm, reset_growth_num, reset_growth_den, reset_per_day)
   values (true, 7500, 500, 1000, 30, 500, 2, 1, 16);
@@ -61,7 +61,7 @@ create or replace function public.hr_death_hours_xp(p_level int, p_pm int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_h int; v_l int := greatest(1, coalesce(p_level, 1)); v_hours numeric;
 begin
-  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql; src/core/action-rules.js levelDeathLoss's hours): death_hours_pm x p_pm / 1e6 reference hours of
+  -- LEVEL-COSTS (1225-newcomer-pace-level-costs-catalogue.generated.sql; src/core/action-rules.js levelDeathLoss's hours): death_hours_pm x p_pm / 1e6 reference hours of
   -- progress at Level p_level, the hours table's Level XP an hour there (the Level's XP over hr_danger_hours_for), rounded UP.
   select death_hours_pm into v_h from public.hr_level_costs where id;
   v_hours := public.hr_danger_hours_for(v_l);
@@ -74,7 +74,7 @@ returns bigint language plpgsql stable set search_path = public, pg_catalog as $
 declare v_rate int := public.hr_hunt_limit('death_xp_permille'); v_x bigint := greatest(coalesce(p_xp, 0), 0); v_h bigint;
 begin
   -- SESSION-MODES (2027-04-23-session-modes.sql): at the instance mode's share (p_mode_pm: 1000 the full price, 0 nothing).
-  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql): the Level loses the LESSER of the share of its total (floored) and the hours at its Level
+  -- LEVEL-COSTS (1225-newcomer-pace-level-costs-catalogue.generated.sql): the Level loses the LESSER of the share of its total (floored) and the hours at its Level
   -- (hr_death_hours_xp, rounded up); a skill the share of its progress, never a level. Read on the CURRENT values, which only grew.
   if v_rate is null or v_rate < 0 or v_rate > 1000 or p_skill is null or p_mode_pm is null or p_mode_pm < 0 or p_mode_pm > 1000 then return null; end if;
   if p_skill = 'level' then
@@ -92,7 +92,7 @@ create or replace function public.hr_blessing_price(p_tier integer, p_level inte
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_level_costs%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js blessingPrice): the ONE Blessing (tier 1): free under bless_free_until, else
+  -- LEVEL-COSTS (1225-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js blessingPrice): the ONE Blessing (tier 1): free under bless_free_until, else
   -- bless_hours_pm of an hour of the wage at the hero's Level, rounded up. Any other tier is no Blessing: null.
   select * into c from public.hr_level_costs where id;
   if not found or p_tier is distinct from 1 then return null; end if;
@@ -104,7 +104,7 @@ create or replace function public.hr_talent_reset_price(p_level int, p_paid int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare c public.hr_level_costs%rowtype; v_num numeric; v_den numeric;
 begin
-  -- LEVEL-COSTS (1211-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js resetPrice): reset_hours_pm of an hour of the wage at the hero's Level x
+  -- LEVEL-COSTS (1225-newcomer-pace-level-costs-catalogue.generated.sql; src/core/wage.js resetPrice): reset_hours_pm of an hour of the wage at the hero's Level x
   -- (growth_num / growth_den) ^ p_paid (the resets paid that server day, 0 for the first), rounded up; null at the day's cap.
   select * into c from public.hr_level_costs where id;
   if not found or p_paid is null or p_paid < 0 or p_paid >= c.reset_per_day then return null; end if;
@@ -151,38 +151,38 @@ begin
     (5, 500, 2978::bigint, 543460::bigint, 89::bigint, 89::bigint),
     (10, 1000, 105734::bigint, 422414::bigint, 6344::bigint, 6344::bigint),
     (10, 500, 105734::bigint, 211207::bigint, 3172::bigint, 3172::bigint),
-    (20, 1000, 1193816::bigint, 475825::bigint, 71628::bigint, 71628::bigint),
-    (20, 500, 1193816::bigint, 237913::bigint, 35814::bigint, 35814::bigint),
-    (29, 1000, 3156983::bigint, 645552::bigint, 189418::bigint, 189418::bigint),
-    (29, 500, 3156983::bigint, 322776::bigint, 94709::bigint, 94709::bigint),
-    (30, 1000, 3477638::bigint, 675243::bigint, 208658::bigint, 208658::bigint),
-    (30, 500, 3477638::bigint, 337622::bigint, 104329::bigint, 104329::bigint),
-    (31, 1000, 3823916::bigint, 705895::bigint, 229434::bigint, 229434::bigint),
-    (31, 500, 3823916::bigint, 352948::bigint, 114717::bigint, 114717::bigint),
-    (50, 1000, 17019188::bigint, 1429695::bigint, 1021151::bigint, 1021151::bigint),
-    (50, 500, 17019188::bigint, 714848::bigint, 510575::bigint, 510575::bigint),
-    (60, 1000, 31953143::bigint, 2131545::bigint, 1917188::bigint, 1917188::bigint),
-    (60, 500, 31953143::bigint, 1065773::bigint, 958594::bigint, 958594::bigint),
-    (61, 1000, 33890911::bigint, 2195803::bigint, 2033454::bigint, 2033454::bigint),
-    (61, 500, 33890911::bigint, 1097902::bigint, 1016727::bigint, 1016727::bigint),
-    (62, 1000, 35910770::bigint, 2259234::bigint, 2154646::bigint, 2154646::bigint),
-    (62, 500, 35910770::bigint, 1129617::bigint, 1077323::bigint, 1077323::bigint),
-    (63, 1000, 38013044::bigint, 2321886::bigint, 2280782::bigint, 2280782::bigint),
-    (63, 500, 38013044::bigint, 1160943::bigint, 1140391::bigint, 1140391::bigint),
-    (70, 1000, 55063798::bigint, 2742130::bigint, 2742129::bigint, 2742130::bigint),
-    (70, 500, 55063798::bigint, 1371065::bigint, 1371064::bigint, 1371065::bigint),
-    (100, 1000, 176695963::bigint, 4351932::bigint, 4351931::bigint, 4351932::bigint),
-    (100, 500, 176695963::bigint, 2175966::bigint, 2175965::bigint, 2175966::bigint),
-    (200, 1000, 1119529538::bigint, 7850079::bigint, 7850078::bigint, 7850079::bigint),
-    (200, 500, 1119529538::bigint, 3925040::bigint, 3925039::bigint, 3925040::bigint),
-    (400, 1000, 7043143138::bigint, 28237246::bigint, 28237245::bigint, 28237246::bigint),
-    (400, 500, 7043143138::bigint, 14118623::bigint, 14118622::bigint, 14118623::bigint),
-    (1000, 1000, 116323683938::bigint, 131691992::bigint, 131691991::bigint, 131691992::bigint),
-    (1000, 500, 116323683938::bigint, 65845996::bigint, 65845995::bigint, 65845996::bigint),
-    (2000, 1000, 711711251938::bigint, 358340561::bigint, 358340560::bigint, 358340561::bigint),
-    (2000, 500, 711711251938::bigint, 179170281::bigint, 179170280::bigint, 179170281::bigint),
-    (4000, 1000, 4172186387938::bigint, 1034499281::bigint, 1034499280::bigint, 1034499281::bigint),
-    (4000, 500, 4172186387938::bigint, 517249641::bigint, 517249640::bigint, 517249641::bigint)) p(l, pm, x, hours, engine, bound) loop
+    (20, 1000, 1110700::bigint, 458453::bigint, 66642::bigint, 66642::bigint),
+    (20, 500, 1110700::bigint, 229227::bigint, 33321::bigint, 33321::bigint),
+    (29, 1000, 3067904::bigint, 645546::bigint, 184074::bigint, 184074::bigint),
+    (29, 500, 3067904::bigint, 322773::bigint, 92037::bigint, 92037::bigint),
+    (30, 1000, 3388556::bigint, 675237::bigint, 203313::bigint, 203313::bigint),
+    (30, 500, 3388556::bigint, 337619::bigint, 101656::bigint, 101656::bigint),
+    (31, 1000, 3734831::bigint, 705890::bigint, 224089::bigint, 224089::bigint),
+    (31, 500, 3734831::bigint, 352945::bigint, 112044::bigint, 112044::bigint),
+    (50, 1000, 16930046::bigint, 1429691::bigint, 1015802::bigint, 1015802::bigint),
+    (50, 500, 16930046::bigint, 714846::bigint, 507901::bigint, 507901::bigint),
+    (60, 1000, 31863971::bigint, 2131542::bigint, 1911838::bigint, 1911838::bigint),
+    (60, 500, 31863971::bigint, 1065771::bigint, 955919::bigint, 955919::bigint),
+    (61, 1000, 33801736::bigint, 2195800::bigint, 2028104::bigint, 2028104::bigint),
+    (61, 500, 33801736::bigint, 1097900::bigint, 1014052::bigint, 1014052::bigint),
+    (62, 1000, 35821592::bigint, 2259231::bigint, 2149295::bigint, 2149295::bigint),
+    (62, 500, 35821592::bigint, 1129616::bigint, 1074647::bigint, 1074647::bigint),
+    (63, 1000, 37923863::bigint, 2321883::bigint, 2275431::bigint, 2275431::bigint),
+    (63, 500, 37923863::bigint, 1160942::bigint, 1137715::bigint, 1137715::bigint),
+    (70, 1000, 54974596::bigint, 2742127::bigint, 2742126::bigint, 2742127::bigint),
+    (70, 500, 54974596::bigint, 1371064::bigint, 1371063::bigint, 1371064::bigint),
+    (100, 1000, 176606671::bigint, 4351930::bigint, 4351929::bigint, 4351930::bigint),
+    (100, 500, 176606671::bigint, 2175965::bigint, 2175964::bigint, 2175965::bigint),
+    (200, 1000, 1119439946::bigint, 7850077::bigint, 7850076::bigint, 7850077::bigint),
+    (200, 500, 1119439946::bigint, 3925039::bigint, 3925038::bigint, 3925039::bigint),
+    (400, 1000, 7043052946::bigint, 28237244::bigint, 28237243::bigint, 28237244::bigint),
+    (400, 500, 7043052946::bigint, 14118622::bigint, 14118621::bigint, 14118622::bigint),
+    (1000, 1000, 116323591946::bigint, 131691991::bigint, 131691990::bigint, 131691991::bigint),
+    (1000, 500, 116323591946::bigint, 65845996::bigint, 65845995::bigint, 65845996::bigint),
+    (2000, 1000, 711711156946::bigint, 358340560::bigint, 358340559::bigint, 358340560::bigint),
+    (2000, 500, 711711156946::bigint, 179170280::bigint, 179170279::bigint, 179170280::bigint),
+    (4000, 1000, 4172186286946::bigint, 1034499280::bigint, 1034499279::bigint, 1034499280::bigint),
+    (4000, 500, 4172186286946::bigint, 517249640::bigint, 517249639::bigint, 517249640::bigint)) p(l, pm, x, hours, engine, bound) loop
     v_p := public.hr_death_hours_xp(v_r.l, v_r.pm);
     if v_p is null or abs(v_p - v_r.hours) > 1 then
       raise exception 'VERIFY(c): a death''s hours at Level % (strength %) are % in SQL, % in src/core/action-rules.js', v_r.l, v_r.pm, v_p, v_r.hours; end if;
@@ -190,13 +190,13 @@ begin
     if v_p is null or v_p < v_r.engine or v_p > v_r.engine + 1 or abs(v_p - v_r.bound) > 1 then
       raise exception 'VERIFY(c): the bound on a Level % death (strength %) is % in SQL; the engine prices %, its bound %', v_r.l, v_r.pm, v_p, v_r.engine, v_r.bound; end if;
   end loop;
-  if public.hr_death_xp_mode_max('level', 4172186387938, 0) <> 0 then
+  if public.hr_death_xp_mode_max('level', 4172186286946, 0) <> 0 then
     raise exception 'VERIFY(c): a mode that prices nothing bounds a death above 0'; end if;
   -- FAIL CLOSED: with no row the hours cannot be priced, and the bound is 0 (every death XP refused), never null (never refused).
   begin
     delete from public.hr_level_costs;
-    if public.hr_death_xp_mode_max('level', 4172186387938, 1000) is distinct from 0 then
-      raise exception 'VERIFY(c): with no hr_level_costs row the bound on a death is %, not 0', public.hr_death_xp_mode_max('level', 4172186387938, 1000); end if;
+    if public.hr_death_xp_mode_max('level', 4172186286946, 1000) is distinct from 0 then
+      raise exception 'VERIFY(c): with no hr_level_costs row the bound on a death is %, not 0', public.hr_death_xp_mode_max('level', 4172186286946, 1000); end if;
     raise exception using errcode = 'HR864', message = 'gen-level-costs: the fail-closed probe rolls back';
   exception when sqlstate 'HR864' then null;
   end;

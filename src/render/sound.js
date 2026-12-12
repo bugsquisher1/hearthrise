@@ -15,6 +15,8 @@
 // a failed fetch or a refused decode is silence.
 // ════════════════════════════════════════════════════════════════════════
 import { SOUNDS, SOUND_DIR } from '../data/sounds.js';
+import { BUILD } from '../build-info.js';
+import { siteBytes } from '../utils/site-file.js';
 
 export const MAX_VOICES = 8;
 const MAX_DELAY_MS = 3000;
@@ -40,14 +42,13 @@ export function mountSoundPlayer(win, level) {
   return P;
 }
 
-/* Every row's file fetched and decoded once; a failure leaves that row silent. */
+/* Every row's file fetched (the site's own file, at the release's ?v= like every asset URL built at run time) and decoded once;
+   a failure leaves that row silent. */
 function loadAll(p) {
-  const base = new URL(SOUND_DIR, p.win.location && p.win.location.href ? p.win.location.href : 'http://localhost/');
   return Promise.all(Object.entries(SOUNDS).map(async ([id, r]) => {
     try {
-      const res = await p.win.fetch(new URL(r.file, base).href);
-      if (!res.ok) return;
-      const data = await res.arrayBuffer();
+      const data = await siteBytes(p.win, SOUND_DIR + r.file + '?v=' + BUILD.cache);
+      if (!data) return;
       const buf = await new Promise((ok, no) => { const q = p.ctx.decodeAudioData(data, ok, no); if (q && q.then) q.then(ok, no); });
       p.buffers.set(id, buf);
     } catch (e) { /* this row stays silent */ }

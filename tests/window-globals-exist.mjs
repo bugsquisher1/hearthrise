@@ -61,6 +61,7 @@ const PLATFORM = new Set([
   'indexedDB', 'caches', 'WebSocket', 'Worker', 'URL', 'Blob', 'Image', 'Event', 'CustomEvent', 'AbortController',
   'BroadcastChannel', 'CompressionStream', 'TextEncoder', 'TextDecoder', 'structuredClone', 'isSecureContext', 'origin',
   'Deno', 'process', 'globalThis', 'open', 'close', 'focus', 'print', 'name',
+  'AudioContext', 'webkitAudioContext',   // Web Audio (src/render/sound.js; webkitAudioContext: older Safari)
 ]);
 /* Globals a <script> in src/vendor/** publishes (UMD builds; their minified
    assignment shapes are not worth parsing). Each is loaded by a root page. */

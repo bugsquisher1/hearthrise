@@ -235,9 +235,7 @@ const THICKET_OPEN = { kind: 'unlock', hunt: THICKET };
    route the server takes (hr_market_eligible, 2027-03-03-market-bench-gate.sql): the Level, or a bench skill (skills.js `artisan`) at its own level. */
 export const WEIGHHOUSE_LEVEL = 10;
 export const WEIGHHOUSE_BENCH = 30;
-/** hr_market_eligible as the client mirrors it, for the Path's door (path-sections.js GATED; the card's own test is market_open below): the hero's Level,
-    or its company's best MAKING trade, from the projection; an unsent bench opens nothing. Pure. */
-export const marketOpenFor = (level, bench) => (Number.isInteger(level) && level >= WEIGHHOUSE_LEVEL) || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH);
+export const marketOpenFor = (level, bench) => (Number.isInteger(level) && level >= WEIGHHOUSE_LEVEL) || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH); // the Path's door (path-sections.js); an unsent bench opens nothing
 export const ROLL_LEVEL = 16;
 /* THE BURNING TOWER, once (the design's walk-through, origin/lane/d-burning-tower §9 steps 2-6: a hero hunts to Level 10, about 6 hours, then
    climbs; a Level 10 party holds floor 16 and the first key is Floor 40's). Only while the server sends the Tower's section. */

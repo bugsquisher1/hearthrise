@@ -5,6 +5,22 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.9 — 2026-12-12 (Good Company)
+
+**A faster start.** New parties reach Level 10 much sooner. Friends is open from the start, and a waiting party invite shows you the Party window.
+
+**Parties pay.** Each hero in a party earns more for hunting together. Bold pulls back when someone's health gets too low, so fewer heroes die. Coins on several hunting grounds went up a little.
+
+**Loot for your hero.** Personal loot only drops gear your hero's way of fighting can use, and the drop chances you see match. A dropped Trait or Signature piece is now called out in chat.
+
+**Your party, your way.** A recruit can be any of the six ways, Mage included. The party leader can hand the lead to a friend. The Hunts list names the Traits each ground can drop.
+
+**Shop and Market.** The Shop sells a plain weapon for every way of fighting and shows what you're saving for. Services tells you what Premium gives and when it ends. The Market opens at Level 10, or once a making trade reaches level 30.
+
+**Sound.** Hits, kills, loot, Level ups and other big moments have sound. Set the volume in Settings.
+
+**Smaller fixes.** A town job starts at your whole work day. When the food on your bar can be cooked, the game tells you how much. The away card names every death and comes back after a reload. Several Talent points can be spent at once. The fight setting is now called Fighting style. Phones got more room for Details, the bag and the party tabs.
+
 ## v0.3.8 — 2026-12-12 (Fair Shares)
 
 **Fair shares in a party.** Each hero in a party takes their own share of a kill task, so nobody's progress gets eaten by a partner. A hero's first win in a Hall now drops a piece for their own way of fighting.

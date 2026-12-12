@@ -41,7 +41,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1063 was the first cut (applied history); lane/newcomer-pace's Levels 1-9 hours (core-model.js LEVEL_HOURS.firstS 36 -> 20: a death's
    hours and the hour prices at those Levels) are this forward file */
-export const OUT_NAME = '1225-newcomer-pace-level-costs-catalogue.generated.sql';
+/* 1225-level-costs-four-from-ten (claude/project-thread-2wizpg, 2026-12-12, v0.3.10): 1211 is APPLIED (v0.3.9); same rows, its self-check on the
+   1224 LEVEL_CURVE, so it runs after 1224. */
+export const OUT_NAME = '1225-level-costs-four-from-ten.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each twin is pinned at: the free line either side, the death's crossover (62 on the old hours table, 64 since the formula overhaul: 63 and 70 hold its two sides), the
    Danger scale's measured Levels, the 20-400 checkpoints, past them, and the last step */

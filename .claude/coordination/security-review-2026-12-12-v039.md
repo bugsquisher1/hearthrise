@@ -58,3 +58,23 @@ None. (Landed with this review, record only: S-99's last cell `open` -> the revi
 ## Guards run (exit codes seen)
 
 On the set (`fd1383a8ec`): `v9-probes.mjs` exit 1 on its first run (V9-4 and V9-5 harness: a two-seat party closes on a leave, the piece insert's columns), fixed in the probe; the whole file then exit 0, all seven HELD; `node tools/release-plan.mjs` 0; `node tests/schema-drift.mjs` 0 (the committed fingerprint, second apply of the 16-file staged tail byte-identical). Not run: the lanes' own guards (`personal-loot-play`, `trait-pieces-db`, `recruits`, `party-ui`, `hunt-core/danger`), already green on their lanes and judged by the set's GitHub run; no guard was edited, so no mutation proof is owed.
+
+## Addendum: S-106, the coin re-cut (1217 + 1218, edge coinPm)
+
+security-engineer, 2026-12-12. Tip reviewed: `origin/set/v0.3.9` at `dda702fedc`. Scope: `1217-pay-bands-coin-danger-catalogue.generated.sql` (EDGE-ORDER after: `hr_danger_grounds.coin_pm_max` rises on seven grounds), `1218-pay-bands-coin-ground-pay.generated.sql` (the advice's gold rows), `src/data/danger.js` coinPm and `src/data/ground-pay.js`. Probes V9-8 to V9-10 in the same file (`--only=V9-8` etc.).
+
+### Verdict: GO
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Can the raised ceiling be reached by anything but an honest kill? | No client path. `coin_pm_max` is generated from the coinPm the engine reads (`gen-danger --check` exit 0), and each of the seven new values equals the engine's own most a kill pays, rerun over every step at the ground's entry Level; no verb, no client field, no client read. Only the edge's settle meets it; a forged engine's headroom (x3) rises with it (F-6) | V9-8, V9-9 |
+| Edge-first window: are over-ceiling kills refused, not minted? | Not minted, and in fact **not refused either**: the lane's note was wrong on the mechanism. `hr_hunt_apply_member` holds a window's gold to kills x the ground's largest gold row x `coin_pm_max`/1000 x `value_headroom` 3. The largest rise is x1.286 (Muster 6,105 -> 7,849; the others x1.05 to x1.16), so the new edge's honest pay lands under the old bound with room. No `value_over`, no refusal fuse, no delayed pay. The window is safe in either order | V9-8 (old ceilings read on the chain up to 1215) |
+| Does anything else read these rows as a gold grant? | No. `coin_pm_max`'s one reader is `hr_danger_bound`; its `coin_pm` is read only by `hr_hunt_apply_member`'s value bound (it widens a refusal line, it pays nothing). The 1218 rows feed `hr_ground_pay` -> `hr_gold_estimate_view` / `hr_keep_going_ground` (state sections, display), none of which writes the ledger or a purse; no client role runs any of them; the old `hr_gold_estimate` door is dropped | V9-9, 1218 §4 (e) |
+| Ledger rows intact? | Yes. Neither file touches `player_ledger` or `account_wallet`; a second apply of both over a chain holding a hero's ledger row leaves ledger, purses, heroes and accounts byte-identical; 1218's in-file probe rolls back (`ROLLBACK_PROBE`, VERIFY(i)) | V9-10 |
+
+| ID | Surface | Status | Trigger | Blast radius | Severity | Fix |
+|---|---|---|---|---|---|---|
+| F-6 | `coin_pm_max` x `value_headroom` 3 (1217, `hr_hunt_apply_member`) | INFO (pre-existing mechanism, at most 1.29x larger on seven grounds) | A forged engine at the cap every window | Coin at most 3x the new ceiling, journalled; the same class as F-3 | Info | None (the headroom is the house's) |
+| F-7 | 1217's staged note and S-106's row said a window kill over the old ceiling is "refused and rolled back" (it lands, headroom 3), and the row named 1215 for 1217 | RECORD | Reading the apply note | None (the truth is safer than the claim) | Info | Landed with this addendum: the sidecar note and S-106's row corrected |
+
+Guards run (exit codes seen): `v9-probes.mjs --only=V9-8`, `V9-9`, `V9-10` exit 0 each, all HELD (V9-8 and V9-10 threw on their first runs, harness only: the generator reads `HUNT_GROUNDS`, the purse is `account_wallet`, a ledger kind the check allows; fixed in the probe); `node tools/gen-danger.mjs --check` 0; `node tools/gen-gold-estimate.mjs --check` 0; `node tools/release-plan.mjs` 0 (after the note edit). No guard edited, so no mutation proof is owed. No production access.

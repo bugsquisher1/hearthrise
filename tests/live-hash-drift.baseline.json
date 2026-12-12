@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-11",
-  "replay_ms": 3487,
+  "replay_ms": 6593,
   "counts": {
     "tracked_names": 1310,
     "entries": 1107
@@ -18223,28 +18223,26 @@
       "agree": true
     },
     {
-      "sig": "hr_recruit_company(p_names text[], p_idem uuid)",
+      "sig": "hr_recruit_company(p_names text[], p_idem uuid, p_sets text[])",
       "name": "hr_recruit_company",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1053-recruits.sql",
-        "1136-recruit-any-count.sql"
+        "1136-recruit-any-count.sql",
+        "1214-recruit-way-pick.sql"
       ],
-      "live": {
-        "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
-        "norm_len": 8731,
-        "measured": "2026-12-11",
-        "source": "measured-live"
-      },
+      "live": null,
       "replay": {
-        "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
-        "norm_len": 8731,
+        "md5": "40f1154ded8e6d85dd01ffa49cadc82b",
+        "norm_len": 10010,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.9 release by 1053-recruits.sql, 1136-recruit-any-count.sql, 1214-recruit-way-pick.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1214-recruit-way-pick.sql."
     },
     {
       "sig": "hr_recruit_offer(p_uid uuid)",

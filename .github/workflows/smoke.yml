@@ -6166,6 +6166,11 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/sound.mjs
+      - name: Sound - effects for the big moments, only when switched on, heard and asked for
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/sound.mjs
       # tests/stale-chunk-reload.mjs
       - name: Stale chunk - a window file lost to a release asks for the Reload banner
         if: ${{ !cancelled() }}

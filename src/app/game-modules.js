@@ -101,7 +101,7 @@ export const GAME_MODULES = Object.freeze([
   'src/hunt-view/combat-juice.js', 'src/hunt-view/combat-log.js', 'src/hunt-view/death-explain.js',
   'src/hunt-view/float-prefs.js', 'src/hunt-view/fx-prefs.js', 'src/hunt-view/hero-roster.js',
   'src/hunt-view/hunt-report.js', 'src/hunt-view/live-scene.js', 'src/hunt-view/scene-fx.js',
-  'src/hunt-view/scene-pose.js', 'src/hunt-view/scene-read.js', 'src/hunt-view/scene.js',
+  'src/hunt-view/scene-pose.js', 'src/hunt-view/scene-read.js', 'src/hunt-view/scene.js', 'src/hunt-view/sound-cues.js',
   'src/hunt-view/spell-marks.js', 'src/hunt-view/summary-model.js', 'src/hunt-view/summary-recorder.js',
   'src/hunt-view/timeline.js', 'src/hunt-view/tower-look.js', 'src/net/hero-readers.js',
   'src/render/creature-sprite.js', 'src/render/fight-framing.js', 'src/render/format.js', 'src/render/gloss.js',

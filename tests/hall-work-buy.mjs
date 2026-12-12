@@ -21,7 +21,8 @@
 //               twin (ledger.mjs workHoursPm); hr_hall_work_price is src/data/wage.js wagePrice for every work at every Level 1 to 400 and
 //               the wage's last step; nothing is priced past the last row
 //   HW-SURFACE  anon may not buy; the signed-in player may; the section `hall_works` rides every envelope
-//   HW-HALL     a hall one deed short is hall_incomplete, and the press moves nothing (no gold, no row, no journal, no key)
+//   HW-HALL     an account with no House deed is hall_incomplete, and the press moves nothing (no gold, no row, no journal, no key); the
+//               works open with the House alone (1219-works-open-with-the-house.sql, 12-targets 9.5b), not a whole hall
 //   HW-FORGE    a forged price (one gold under, 1 gold, none) and a forged work (the second, the last) move nothing: quote_changed carrying
 //               the server's price, work_out_of_order, bad_quote
 //   HW-BUY      the right press debits exactly the server's price at the top hero's Level, writes one work row and one journal row (shop,
@@ -93,7 +94,9 @@ async function hero(db, slot) {
   const name = ['Hallward', 'Hallmaren'][slot];
   await db.query('insert into public.character_names (user_id, slot, name, canonical) values ($1, $2, $3, public.hr_canon_display_name($3))', [UID, slot, name]);
 }
-/* The account: hero 0 made through the real verb, its purse set (a FIXTURE write), its hall whole but for `but` (an unlock id) */
+/* The account: hero 0 made through the real verb, its purse set (a FIXTURE write), its hall whole but for `but` (an unlock id, or NO_DEEDS:
+   every room rung and no deed, the Cottage) */
+const NO_DEEDS = 'no-deeds';
 async function account(db, but = null) {
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [UID]);
   await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'hall-work-buy test') on conflict (user_id) do nothing", [UID]);
@@ -102,12 +105,11 @@ async function account(db, but = null) {
                   select $1, 0, u.progress_kind, o.unlock_id, max(o.value), ''
                     from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
                    where o.refusal is null and u.namespace in ('room', 'property') and o.unlock_id is distinct from $2
+                     and not ($2 = '${NO_DEEDS}' and u.namespace = 'property')
                    group by u.progress_kind, o.unlock_id
                   on conflict (user_id, slot, kind, key, period_key) do update set value = greatest(player_progress.value, excluded.value)`, [UID, but]);
   await setPurse(db, BIG);
 }
-const topDeed = (db) => one(db, `select o.unlock_id from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
-                                  where o.refusal is null and u.namespace = 'property' order by o.value desc limit 1`);
 async function inTx(db, fn) {
   await db.exec('begin');
   try { return await fn(); } finally { await db.exec('rollback'); }
@@ -144,13 +146,13 @@ const ARMS = {
 
   'HW-HALL': async (db) => inTx(db, async () => {
     const p = [];
-    await account(db, await topDeed(db));
+    await account(db, NO_DEEDS);
     const qt = await quote(db);
-    if (!qt || qt.missing !== 1 || qt.open !== false || qt.why !== 'hall_incomplete') p.push('HW-HALL one deed short quotes ' + JSON.stringify(qt));
+    if (!qt || qt.missing !== 1 || qt.open !== false || qt.why !== 'hall_incomplete') p.push('HW-HALL no House quotes ' + JSON.stringify(qt));
     const before = await moved(db);
     const v = await buy(db, 0, 0, qt && qt.next ? qt.next.price : 1);
-    if (!v || v.error !== 'hall_incomplete') p.push('HW-HALL a press one deed short answered ' + JSON.stringify(v && (v.error || v.ok)));
-    if (await moved(db) !== before) p.push('HW-HALL a press one deed short moved ' + before + ' -> ' + await moved(db));
+    if (!v || v.error !== 'hall_incomplete') p.push('HW-HALL a press with no House answered ' + JSON.stringify(v && (v.error || v.ok)));
+    if (await moved(db) !== before) p.push('HW-HALL a press with no House moved ' + before + ' -> ' + await moved(db));
     return p;
   }),
 
@@ -329,7 +331,8 @@ const MUTANTS = [
   { name: 'the price is not compared', fn: TAKE, find: '  if p_price is not null and v_price <> p_price then', repl: '  if false then', want: /^HW-FORGE / },
   { name: 'the order is not compared', fn: TAKE, find: "  if (v_q #>> '{next,work}')::int is distinct from p_work then", repl: '  if false then', want: /^HW-FORGE / },
   { name: 'the hall is never asked for', fn: QUOTE, find: "                when v_missing > 0 then 'hall_incomplete'\n", repl: '', want: /^HW-HALL / },
-  { name: 'a rung held back counts as missing', fn: MISSING, find: '     where o.refusal is null and', repl: '     where true and', want: /^HW-(BUY|REPLAY|KEY|RELOAD|ACCOUNT|GOLD|DAY|FORGE) / },
+  { name: 'the House is never asked for', fn: MISSING, find: 'then 0 else 1 end', repl: 'then 0 else 0 end', want: /^HW-HALL / },
+  { name: 'a deed past the House is asked for', fn: MISSING, find: 'hr_account_property_tier(p_user) >= 1', repl: 'hr_account_property_tier(p_user) >= 6', want: /^HW-(BUY|REPLAY|KEY|RELOAD|ACCOUNT|GOLD|DAY|FORGE) / },
   { name: 'no day cap', fn: QUOTE, find: "                when v_today >= c_per_day then 'work_daily_cap' end;", repl: '                end;', want: /^HW-DAY / },
   { name: 'priced at Level 1, not the top hero', fn: QUOTE, find: '  v_level := public.hr_faction_top_level(p_user);', repl: '  v_level := 1;', want: /^HW-(TWIN|BUY|RELOAD|ACCOUNT) / },
   { name: 'the purse is never debited', fn: TAKE, find: '  v_purse := public.hr_purse_move(p_user, -v_price, v_keep);', repl: '  v_purse := public.hr_purse_move(p_user, 0, v_keep);', want: /^HW-(BUY|GOLD) / },

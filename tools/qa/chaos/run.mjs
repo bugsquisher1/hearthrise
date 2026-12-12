@@ -35,6 +35,7 @@ import { nextAction, newMemory } from '../coverage/brain.mjs';
 import { recommendedHunt } from '../../../src/shell/hunt-list.js';
 import { STARTER_SETS } from '../../../src/data/start-kit.js';
 import { RISKS } from '../../../src/data/danger.js';
+import { spendTurn, sinkState } from './spend.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -49,6 +50,8 @@ export const PERSONAS = {
   social: { w: 15, everyMin: 90, fuzz: 0.05 },
   quitter: { w: 10, everyMin: 1440, fuzz: 0.04 },
   abuser: { w: 5, everyMin: 30, fuzz: 0.6 },
+  /* never drawn (weight 0): --persona spender plays every account as an engaged four that uses every gold sink (spend.mjs) */
+  spender: { w: 0, everyMin: 60, fuzz: 0 },
 };
 const SLOTS = [0, 1, 2, 3];
 /* never fuzzed with plausible arguments: they end the account (abusers still call them with hostile ones) */
@@ -136,7 +139,7 @@ export async function run(o) {
   async function addActor(i) {
     const persona = o.persona || personaOf(rng);
     const a = { i, persona, mem: Object.fromEntries(SLOTS.map((s) => [s, newMemory(null, 'party')])), nextAt: Math.floor(rng() * Math.min(PERSONAS[persona].everyMin, 720)),
-      quitDay: persona === 'quitter' ? 1 + Math.floor(rng() * 3) : Infinity, idems: [], views: {}, envs: {}, gone: false };
+      quitDay: persona === 'quitter' ? 1 + Math.floor(rng() * 3) : Infinity, idems: [], views: {}, envs: {}, gone: false, spent: {} };
     a.acct = await openChaosAccount(origin, 'ch' + (o.shardTag || '') + i + '_' + seed, answer(a));
     actors.push(a);
   }
@@ -237,11 +240,12 @@ export async function run(o) {
       const seated = p && Array.isArray(p.members) && p.members.some((m) => m && m.slot === s && (!m.user_id || m.user_id === a.acct.uid));
       if (!seated) await a.acct.rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s, p_idem: idem(a) });
     }
-    for (const s of SLOTS) if (rng() < 0.5) await a.acct.rpc('hr_hunt_risk_set', { p_slot: s, p_risk: risks[Math.floor(rng() * risks.length)], p_idem: idem(a) });
+    if (a.persona === 'spender') { if (!a.riskSet) { for (const s of SLOTS) await a.acct.rpc('hr_hunt_risk_set', { p_slot: s, p_risk: o.risk || 'steady', p_idem: idem(a) }); a.riskSet = true; } }
+    else for (const s of SLOTS) if (rng() < 0.5) await a.acct.rpc('hr_hunt_risk_set', { p_slot: s, p_risk: risks[Math.floor(rng() * risks.length)], p_idem: idem(a) });
     /* a party's hunting block is the lead's one press for every seat (1090) */
     if (a.persona === 'grinder' && rng() < 0.3 && quoteOf(a.envs[0], 'hunt')) await a.acct.rpc('hr_time_buy', { p_kind: 'hunt', p_slot: 0, p_price: quoteOf(a.envs[0], 'hunt'), p_idem: idem(a) });
     for (const s of SLOTS) await a.acct.rpc('hr_social_poll', { p_slot: s, p_slots: SLOTS });
-    const hunt = pickGround(a, a.persona === 'casual' && rng() < 0.15);
+    const hunt = a.persona === 'spender' ? spenderGround(a) : pickGround(a, a.persona === 'casual' && rng() < 0.15);
     let r = await a.acct.rpc('hr_hunt_party_start', { p_slot: 0, p_hunt: hunt, p_idem: idem(a) });
     if (!r.ok && r.body && r.body.error === 'not_ready') {
       /* the honest second try a player makes: the ground the game recommends */
@@ -251,6 +255,12 @@ export async function run(o) {
     if (r.ok) a.huntedDay = Math.floor(clock / 1440);
     else a.lastNo = { at: clockLabel(), hunt, error: r.body && r.body.error, seats: r.body && r.body.seats ? trim(r.body.seats, 300) : undefined };
   }
+  /** The spender goes where the game recommends for its four (the Hunts list's own pick), never a random ground. */
+  function spenderGround(a) {
+    const rec = recommendedHunt(SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1)), 4);
+    return rec && rec.hunt && rec.hunt !== 'mill_cellar' ? rec.hunt : pickGround(a);
+  }
+  const purse = async (a) => (await economyOf(a)).gold;
   /* the price the Services window shows (src/session/item-sections.js huntBlockOf: the `time_blocks` section) */
   const quoteOf = (env, kind) => { const q = env && env.time_blocks && env.time_blocks[kind]; return q && q.available && Number.isSafeInteger(q.price) ? q.price : 0; };
 
@@ -406,9 +416,10 @@ export async function run(o) {
     /* the four in town: sensible steps, then the persona's own, then out again */
     const hunting = SLOTS.some((s) => a.views[s] && a.views[s].hunting);
     if (!hunting) {
-      const n = a.persona === 'casual' || a.persona === 'quitter' ? 1 : 3;
+      const n = a.persona === 'casual' || a.persona === 'quitter' ? 1 : a.persona === 'spender' ? 6 : 3;
       for (const s of SLOTS) await townSteps(a, s, n);
     }
+    if (a.persona === 'spender') { const got = await spendTurn(a, { look, purse, o }); for (const [k, v] of Object.entries(got)) a.spent[k] = (a.spent[k] || 0) + v; }
     if (a.persona === 'trader') await trade(a, SLOTS[Math.floor(rng() * 4)]);
     if (a.persona === 'crafter') await craft(a, SLOTS[Math.floor(rng() * 4)]);
     if (a.persona === 'social' && rng() < 0.5) await social(a);
@@ -422,7 +433,7 @@ export async function run(o) {
     }
     /* chaos on top, for everyone */
     if (rng() < (o.fuzz != null ? Number(o.fuzz) : P.fuzz)) await fuzzOne(a, a.persona === 'abuser' ? 0.6 : Number(o.hostile) || 0.25);
-    if (a.persona !== 'abuser' && rng() < 0.03) await doublePress(a, SLOTS[Math.floor(rng() * 4)]);
+    if (a.persona !== 'abuser' && a.persona !== 'spender' && rng() < 0.03) await doublePress(a, SLOTS[Math.floor(rng() * 4)]);
   }
 
   // ── browsers (browser.mjs), optional ──
@@ -466,7 +477,9 @@ export async function run(o) {
     }
     const eco = await economy(world.db);
     const levels = (await world.db.query('select level_xp from public.player_state')).rows.length;
-    j.days.push({ day: d, wallMin: +((performance.now() - t0) / 60000).toFixed(1), active: actors.filter((a) => !a.gone).length, calls: j.calls, eco, levels, findings: j.findings.size,
+    const spenders = await sinkState(world.db, actors);
+    if (spenders.length) for (const x of spenders) console.log('[spender] day', d, JSON.stringify({ a: x.account, gold: x.gold, lv: x.levels, missing: x.hallMissing, works: x.works, glows: x.glows, temper: x.temperRanks, rules: x.rules.length, spent: x.spent.slice(0, 8) }));
+    j.days.push({ spenders, day: d, wallMin: +((performance.now() - t0) / 60000).toFixed(1), active: actors.filter((a) => !a.gone).length, calls: j.calls, eco, levels, findings: j.findings.size,
       reds: inv.filter((c) => c.rows.length).map((c) => c.id) });
     if (o.onDay) await o.onDay(await snapshot()).catch(() => {});
     console.log('[chaos ' + ((performance.now() - t0) / 60000).toFixed(1) + 'm] day', d, 'done:', j.calls, 'calls,', j.findings.size, 'findings,', 'reds', inv.filter((c) => c.rows.length).map((c) => c.id).join(',') || 'none',
@@ -489,6 +502,8 @@ export async function run(o) {
           noteFinding(j, signatureOf('harness', 'tick 401 in a wait (retried)'), { kind: 'harness', name: 'world.wait', reason: String(e.message).slice(0, 200), at: clockLabel(), example: {} });
         }
       }
+      /* the server's own sweeps (pg_cron in production) that buy what a standing rule asks: blocks, the hall's works */
+      if (actors.some((a) => a.persona === 'spender')) { for (const job of ['hr-time-auto', 'hr-hall-works']) await world.cron(job).catch((e) => noteFinding(j, signatureOf('harness', 'cron ' + job), { kind: 'harness', name: 'cron', reason: String(e.message).slice(0, 200), at: clockLabel(), example: {} })); }
       if (o.verbose) log(clockLabel(), 'turns', due.length, 'wait', ((performance.now() - tw) / 1000).toFixed(1) + 's', 'calls', j.calls, 'findings', j.findings.size);
       clock += step;
       if (Number(o.sweep) > 0 && (clock === 360 || clock === 1440 * Math.ceil(days / 2))) await sweep(Number(o.sweep));
@@ -574,7 +589,7 @@ async function main() {
   const r = await run({ accounts: opt('--accounts', 40), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
     browsers: opt('--browsers', 0), wallMin: opt('--wall-min', 0), fuzz: opt('--fuzz', null), hostile: opt('--hostile', null), pool: opt('--pool', 6), quiet: has('--quiet'), verbose: has('--verbose'),
     onDay: async (snap) => writeFileSync(join(out, 'run-' + snap.shard + '.json'), JSON.stringify(snap, null, 1)),
-    persona: opt('--persona', null), pg: has('--pg'), sweep: opt('--sweep', 0), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
+    persona: opt('--persona', null), blocks: opt('--blocks', null), reserve: opt('--reserve', null), risk: opt('--risk', null), noWorks: has('--no-works'), noGlow: has('--no-glow'), noTemper: has('--no-temper'), pg: has('--pg'), sweep: opt('--sweep', 0), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
   const tag = r.shard;
   writeFileSync(join(out, 'run-' + tag + '.json'), JSON.stringify(r, null, 1));
   const text = reportText([r]);

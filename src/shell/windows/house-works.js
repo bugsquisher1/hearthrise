@@ -2,7 +2,7 @@
 // src/shell/windows/house-works.js — THE HALL'S WORKS' DOOR (a section of the House window, src/shell/windows/house.js, and the
 //   return card's "Built the Gate Arch", ./away.js; lane/sw3-works-client, 12-targets 9.5, 11-build-audit SW-3).
 //
-// Once the hall holds every deed and room rung it keeps growing through works, each a look the town sees. The section is hidden until
+// Once the account holds the House deed its hall grows through works (12-targets 9.5b), each a look the town sees. The section is hidden until
 // the server says the hall is whole (`hall_works.open`). This small door ships to everyone; the section and the works' names
 // (./house-works-body.js, with src/data/hall-works.js) load the first time a screen needs them, so a player whose hall is not whole
 // never fetches them and the town's boot path does not carry them (tools/build-site.mjs SITE-10; the talents door's pattern).

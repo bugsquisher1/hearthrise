@@ -72,7 +72,11 @@ const { STORE_KIT } = await imp('src/data/store-kit.js');
 const { WORK_DAY } = await imp('src/data/work-day.js');
 const { storeUsePrice } = await imp('src/data/supply-basics.js');
 const { PROPERTY_TIERS, ROOM_RUNGS, HELD_HOME_ROOMS } = await imp('src/data/homestead-tiers.js');
-const { PROPERTY_HOURS_PM } = await imp('src/data/shops.js');
+const { PROPERTY_HOURS_PM, SHOP_OFFERS } = await imp('src/data/shops.js');
+const { GROUND_PACKS } = await imp('src/data/grounds/index.js');
+/* each deed's materials, from its Shop row (the House is gold alone) */
+const DEED_COST = Object.fromEntries((SHOP_OFFERS || []).filter((o) => /^property\./.test(o.id)).map((o) => [o.id.slice(9),
+  Object.fromEntries((o.cost || []).filter((c) => c.kind === 'item').map((c) => [c.id, c.amount]))]));
 /* the kept real-engine reading: tests/econ-levers.mjs REPORT (its EL-SINK arm holds the two the same; not imported here, which would loop) */
 export const KEPT_READING = 'tools/balance-program/redesign/tuning/final/c0-muster-ref.json';
 const REPORT = KEPT_READING;
@@ -126,15 +130,35 @@ const IMBUE_FROM = Math.min(...Object.keys(IMBUE_RULES).map((id) => imbueBandOf(
 /* the piece rarities v0.3.0 rolls (20 section 1.1: the Very Rare is the next patch, no Signature rolls yet: drop-hours.js); --all-rarities reads them all */
 const PIECE_RARITIES = argv.includes('--all-rarities') ? ['rare', 'very_rare', 'signature'] : ['rare'];
 const TRAITS_FROM = Math.min(...OPEN.filter((g) => Array.isArray(g.traits) && g.traits.length).map((g) => g.entryLevel || 999));
-/* the hall: deeds in order, then each room's rungs once its deed is held (trophy and shrine are held off sale) */
+/* WHERE A MATERIAL FIRST DROPS (12-targets 9.5b, 2026-12-12): the entry Level of the lowest scale ground whose pack drops it, the reading
+   src/data/inner-flame.js FLAME_FUEL makes for Remains. A good no pack drops (crafted, harvested, a Shop good, a drop outside the packs) reads 1,
+   so a gate here is never later than the game's. Before 9.5b the ledger priced the hall in gold alone and bought it out by day 30, while the
+   server sells a rung only to a hall holding its parts: the Castle and the fifth rungs ask Pyre Field and Krell's Hold parts (Level 70 to 85). */
+const DROP_BAND = (() => {
+  const band = new Map();
+  for (const pk of GROUND_PACKS) {
+    const g = Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, pk.id) ? DANGER_GROUNDS[pk.id] : null;
+    if (!g) continue;
+    for (const m of Object.values(pk.monsters || {})) for (const d of m.drops || []) if (!band.has(d.id) || band.get(d.id) > g.entryLevel) band.set(d.id, g.entryLevel);
+  }
+  return band;
+})();
+const reachOf = (cost) => Math.max(1, ...Object.keys(cost || {}).filter((k) => k !== 'gold').map((k) => DROP_BAND.get(k) || 1));
+/* the hall: deeds in order, then each room's rungs once its deed is held (trophy and shrine are held off sale); `reach` the top hero Level
+   its parts first drop at */
 const HALL = (() => {
   const out = [];
   PROPERTY_TIERS.forEach((t, i) => {
-    if (PROPERTY_HOURS_PM[t.id]) out.push({ what: 'deed ' + t.id, tier: i, gold: wageListPrice(PROPERTY_HOURS_PM[t.id], t.step) });
-    for (const room of t.rooms) if (!HELD_HOME_ROOMS.includes(room)) (ROOM_RUNGS[room] || []).forEach((r, n) => out.push({ what: room + ' ' + (n + 1), tier: Math.max(i, r.tier || 0), gold: r.cost.gold }));
+    if (PROPERTY_HOURS_PM[t.id]) out.push({ what: 'deed ' + t.id, tier: i, gold: wageListPrice(PROPERTY_HOURS_PM[t.id], t.step), reach: reachOf(DEED_COST[t.id]) });
+    for (const room of t.rooms) if (!HELD_HOME_ROOMS.includes(room)) (ROOM_RUNGS[room] || []).forEach((r, n) => out.push({ what: room + ' ' + (n + 1), tier: Math.max(i, r.tier || 0), gold: r.cost.gold, reach: reachOf(r.cost) }));
   });
   return out;
 })();
+/* THE WORKS' GATE (12-targets 9.5b): `house` (ruled 2026-12-12, 1219-works-open-with-the-house.sql) opens the works and the glows once the House deed
+   is held; `whole` is 9.5's first rule, every deed and rung (each bought only once the top hero reaches its parts), kept to read the change */
+export const WORKS_GATE = arg('works-gate', 'house');
+if (!['house', 'whole'].includes(WORKS_GATE)) { console.error('ledger: --works-gate is house or whole'); process.exit(2); }
+const HOUSE_AT = HALL.findIndex((r) => r.what === 'deed homestead');
 
 /* ── ASSUMED: the profiles ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 //   ownH        hunted hours a hero a day from its own day (the 10 h day, CLAUDE.md section 1)
@@ -169,6 +193,7 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
   const glowPm = pricing.glowHoursPm || glowHoursPm;
   const heroes = Array.from({ length: HEROES }, () => ({ L: 1, into: 0, ranks: 0, tier: 0, held: 0, glows: 0 }));
   let purse = 0, hallAt = 0, worksAt = 0;
+  const held = HALL.map(() => false);
   const lines = () => ({ coin: 0, loot: 0, floor: 0, pieces: 0, storeKit: 0, jobFee: 0, imbue: 0, temper: 0, carry: 0, bless: 0, reset: 0, block: 0, hall: 0, works: 0, glow: 0 });
   const total = lines();
   const snaps = {};
@@ -235,11 +260,20 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
     const idle = Math.max(0, labor - laborNeed * crafted);
     credit('floor', Math.min(idle * TRADE_LEVERS.store.floorShare * STORE_KIT.townWageShare, TRADE_LEVERS.store.budgetHours) * wage(top));
     /* the hall */
-    while (p.hall && hallAt < HALL.length && purse - HALL[hallAt].gold >= reserve) { burn('hall', HALL[hallAt].gold); hallAt++; }
+    /* in order, skipping a row whose parts the company cannot reach yet (its top hero under the row's reach); a deed waits for the one before it */
+    for (let i = 0; p.hall && i < HALL.length; i++) {
+      if (held[i]) continue;
+      const r = HALL[i];
+      if (/^deed /.test(r.what) && HALL.some((x, j) => j < i && /^deed /.test(x.what) && !held[j])) break;
+      if (top < r.reach) continue;
+      if (purse - r.gold < reserve) break;
+      burn('hall', r.gold); held[i] = true; hallAt++;
+    }
+    const worksOpen = (pricing.worksGate || WORKS_GATE) === 'house' ? held[HOUSE_AT] : held.every(Boolean);
     /* the hall's works (9.5): its long goal once every deed and rung is held, each priced at the top hero's Level */
     /* with it, each hero's gold weapon glow (9.5, Tyler 2026-11-30): the plan buys whichever look is cheapest next, work or glow, while the purse
        holds its reserve; a glow is priced at its own hero's Level */
-    while (p.hall && hallAt >= HALL.length) {
+    while (p.hall && worksOpen) {
       const w = workPm(worksAt);
       const opts = w === null ? [] : [{ k: 'works', g: wagePrice(w, top) }];
       heroes.forEach((h) => { const pm = glowPm(h.glows); if (pm !== null) opts.push({ k: 'glow', h, g: wagePrice(pm, h.L) }); });
@@ -270,6 +304,14 @@ export function referenceReading(pricing = PRICING) {
     saving cycle's middle, COMPANY_BAND's note), in COMPANY_BAND. */
 export function companyReading(pricing = PRICING) {
   const at = (n) => { const s = runAccount(PROFILES[n], 180, pricing); let t = 0; for (let d = 181 - SAW_DAYS; d <= 180; d++) t += readOf(s[d]).ratio; return t / SAW_DAYS; };
+  return { withHall: at('reference, buys the hall'), '6 h': at('mix 6 h'), '2 h': at('mix 2 h') };
+}
+/* DAYS 6 TO 60 (12-targets 9.5b, 2026-12-12; the chaos run's 17M an account at day 60): every company that buys its hall has burned at least
+   EARLY_FLOOR of what it minted by day EARLY_DAY. Under it, gold piles up in the first two months with nothing open to buy. */
+export const EARLY_DAY = 60;
+export const EARLY_FLOOR = 0.8;
+export function earlyReading(pricing = PRICING) {
+  const at = (n) => readOf(runAccount(PROFILES[n], EARLY_DAY, pricing)[EARLY_DAY]).ratio;
   return { withHall: at('reference, buys the hall'), '6 h': at('mix 6 h'), '2 h': at('mix 2 h') };
 }
 

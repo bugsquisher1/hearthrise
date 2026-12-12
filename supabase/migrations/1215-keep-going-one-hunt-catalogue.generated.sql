@@ -59,7 +59,7 @@ insert into public.hr_road_grounds (hunt_id, ord, name, band_lo, band_hi, ends_a
   ('mill_cellar', 0, 'Mill Cellar', 1, 4, 5),
   ('meadowbrook_thicket', 1, 'Meadowbrook Thicket', 5, 15, null),
   ('millrace_sewer', 2, 'The Sewer', 5, 19, null),
-  ('wickstead', 3, 'Wickstead', 8, 18, null),
+  ('wickstead', 3, 'Wickstead', 10, 18, null),
   ('mosslight_glade', 4, 'Mosslight Glade', 16, 31, null),
   ('coppercap_warrens', 5, 'Coppercap Warrens', 32, 50, null),
   ('hasks_ford', 6, 'Hask''s Ford', 45, 60, null),

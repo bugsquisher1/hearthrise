@@ -72,7 +72,8 @@ const V142 = [0, 0, 210, 619, 1417, 2977, 9418, 21731, 46803, 114890, 198367, 28
 /* Planted drifts: [line, what, { xpFor } | { monsters }]. Each must turn its own line red. */
 const MUTANTS = [
   ['SK-1', 'the v0.2.142 curve back, the game before this re-cut (Level 10 at 10.6 h, Levels 8 and 9 at 3.5 and 4.2 h)', { xpFor: (L) => (L <= 16 ? V142[L] : real(L)) }],
-  ['SK-1', 'monsters with half again their HP (a content change slows every kill)', { monsters: { hp: 1.5 } }],
+  /* RETIRED 2026-12-12 (Tyler, decision card): 'monsters with half again their HP'. Every open ground is on the Danger scale (monsters: 'formula'), whose
+     fights build monsters from the step, so a monster row's hp, atk, def or xp at 1.5-3x leaves Level 10 at exactly 2.29 h: it plants nothing the game reads. */
   ['SK-1', 'Levels 2-10 at half price (the first ten Levels rushed)', { xpFor: (L) => (L <= 10 ? Math.round(real(L) / 2) : real(L) - Math.round(real(10) / 2)) }],
   ['SK-2', '30,000 XP moved from Level 9 to Level 8 (a 3-hour Level under 10, Level 10 still inside its bounds)', { xpFor: (L) => real(L) + (L === 9 ? 30000 : 0) }],
   ['SK-2', 'Level 12 -> 13 costs 45,000 more (a 5.6-hour Level where 10-15 take XP back)', { xpFor: (L) => real(L) + (L > 12 ? 45000 : 0) }],

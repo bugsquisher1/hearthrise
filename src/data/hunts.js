@@ -159,7 +159,7 @@ const BASE_HUNTS = Object.freeze([
      ground lands (its creatures reuse shipped units: src/data/world/maps/wickstead.js). */
   {
     id: 'wickstead', region: 'greenhaven', name: 'Wickstead', theme: 'The Turncoats burned this farm and moved in. Rats took the granary.',
-    band: [8, 18],
+    band: [10, 18],
     spawns: [{ monster: 'granary_rat', w: 13, rarity: 'common' }, { monster: 'barn_spider', w: 4, rarity: 'uncommon' },
       { monster: 'barn_wasp', w: 3, rarity: 'uncommon' }, { monster: 'orchard_boar', w: 2, rarity: 'uncommon' }, { monster: 'turncoat', w: 2, rarity: 'rare' }],
     family: 'Vermin', art: 'granary_rat', travelS: 0, pull: 4, respawnMs: 60000,

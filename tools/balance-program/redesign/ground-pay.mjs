@@ -5,6 +5,7 @@
 //   node tools/balance-program/redesign/ground-pay.mjs --measure <out.json> [--workers N] [--seed S]   play the grid on the real settle, one seed a file (resumes)
 //   node tools/balance-program/redesign/ground-pay.mjs --write <in.json>[,<in.json> ...]               the mean of the files, cut to the fewest Levels, into
 //                                                                                                      src/data/ground-pay.js (then node tools/gen-gold-estimate.mjs)
+//   --grounds a,b (with either): only those grounds are played, and only their rows are written; every other ground keeps the rows it has
 //
 // THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
 // bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
@@ -22,6 +23,7 @@ import { playCells, tableRate } from './held-four.mjs';
 import { DANGER_GROUNDS, DANGER } from '../../../src/data/danger.js';
 import { HUNT_INDEX } from '../../../src/data/hunts.js';
 import { storeUsePrice } from '../../../src/data/supply-basics.js';
+import { GROUND_PAY, GROUND_PAY_OWN } from '../../../src/data/ground-pay.js';
 import { depthStep, wage, levelStep } from '../../../src/core/wage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -47,9 +49,9 @@ export async function readCell(c, x) {
     held: Math.round(x.held), deaths: x.deaths };
 }
 
-async function measure(out, workers, seed) {
+async function measure(out, workers, seed, only = OPEN) {
   const grid = [];
-  for (const g of OPEN) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : KNOTS) {
+  for (const g of only) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : KNOTS) {
     const [lo, hi] = HUNT_INDEX[g].band;
     if (g !== 'mill_cellar' && (L < lo || (L > hi + 12 && !PAST.includes(L)))) continue;
     for (const shape of Object.keys(SHAPE_STYLES)) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
@@ -79,7 +81,7 @@ function cut(rows, off) {
   return rows.filter((_, i) => keep.has(i));
 }
 
-function write(files) {
+function write(files, only = OPEN) {
   const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
   const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
     return ['xpPm', 'grPm', 'netPm', 'held'].map((f) => xs.reduce((a, x) => a + x[f], 0) / xs.length); };
@@ -88,6 +90,7 @@ function write(files) {
   let n = 0;
   for (const g of OPEN) {
     pay[g] = {}; own[g] = {};
+    if (!only.includes(g)) { pay[g] = GROUND_PAY[g]; own[g] = GROUND_PAY_OWN[g]; continue; }
     const levels = [...new Set(Object.keys(all[0]).filter((k) => k.startsWith(g + ' ')).map((k) => Number(k.split(' ')[1])))].sort((a, b) => a - b);
     for (const s of Object.keys(SHAPE_STYLES)) {
       const rows = levels.map((L) => { const f = at([g, L, s, 'given'].join(' '), 'floor'), h = at([g, L, s, 'given'].join(' '), 'hold');
@@ -107,7 +110,10 @@ function write(files) {
 
 const argv = process.argv.slice(2), opt = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; };
 if (isMain(import.meta.url)) {
-  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0);
-  else if (opt('--write')) write(opt('--write').split(','));
+  const only = opt('--grounds') ? opt('--grounds').split(',') : OPEN;
+  const odd = only.filter((g) => !OPEN.includes(g));
+  if (odd.length) { console.error('ground-pay: not an open ground: ' + odd.join(', ')); process.exit(2); }
+  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only);
+  else if (opt('--write')) write(opt('--write').split(','), only);
   else { console.error('ground-pay: --measure <out.json> or --write <in.json>,...'); process.exit(2); }
 }

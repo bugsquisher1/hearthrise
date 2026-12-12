@@ -68,7 +68,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    One hr_hunts row moves (millrace_sewer band_min 8 -> 5, hr_hunt_below_range's warning); no spawn row moves. ORDER: after everything applied with v0.2.138. */
 /* 2027-05-06-sewer-from-five-hunts-catalogue is APPLIED history (v0.2.139). lane/c-catacombs (2026-11-18) moved it here: the descent's two wings join
    hr_hunts (hunts.js TOWER_HUNTS, the run hunts) once their one door stands, the Sewer's band 5-25 carried. */
-export const OUT_NAME = '2027-05-08-catacombs-hunts-catalogue.generated.sql';
+/* 2027-05-08-catacombs-hunts-catalogue is APPLIED history. WICKSTEAD FROM LEVEL 10 (2026-12-12, one kind of hunt; level-curve C6: a four sent to Wickstead at
+   Level 8 took 2.04x its Level 7 to make Level 9, the first hours of a new ground climbing from its floor; kept in the Thicket through Level 9, every step is
+   1.6-1.85x): one hr_hunts row moves (wickstead band_min 8 -> 10, hr_hunt_below_range's warning); no spawn row moves. */
+export const OUT_NAME = '1216-wickstead-from-ten-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

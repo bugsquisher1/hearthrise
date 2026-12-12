@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 87867fad40ca6c96d45d38447dd7d33627e3d01123b918a73e5e86249ab3e5ec
+--   digest: b881cc883b23efcff03339e3163a1b6a8c6f779393d935d1b6fb3728fe1254b4
 --   60 supplies, 168 hunts (named + training), 45 limits, 21 end reasons,
 --   602 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 25 hunt grounds
@@ -913,8 +913,8 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('bandit_lord', 262, 930, '{"gold_ore":1,"gold_bar":1,"ruby":1,"captain_medal":1,"rune_gauntlets":1}'::jsonb),
   ('bannerman', 74, 1648, '{"big_bones":1,"grave_dust":1,"toll_token":1,"coppercap_shield":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1}'::jsonb),
   ('bargeman', 53, 1049, '{"bones":1,"coal":1,"barge_nail":1,"steel_platelegs":1,"boarhide_pants":1,"scholar_pants":1,"steel_warhammer":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1}'::jsonb),
-  ('barn_spider', 11, 133, '{"silk_thread":1,"dry_husk":1,"loft_web":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"bronze_gauntlets":1,"apprentice_gloves":1}'::jsonb),
-  ('barn_wasp', 8, 87, '{"venom_sac":1,"dry_husk":1,"barn_wasp_sting":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1}'::jsonb),
+  ('barn_spider', 13, 142, '{"silk_thread":1,"dry_husk":1,"loft_web":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"bronze_gauntlets":1,"apprentice_gloves":1}'::jsonb),
+  ('barn_wasp', 8, 89, '{"venom_sac":1,"dry_husk":1,"barn_wasp_sting":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1}'::jsonb),
   ('barrow_king', 200, 828, '{"big_bones":1,"steel_bar":1,"barrowking_mantle":1}'::jsonb),
   ('barrow_knight', 104, 504, '{"big_bones":1,"steel_bar":1,"mithril_gauntlets":1}'::jsonb),
   ('barrow_pikeman', 50, 1306, '{"bones":1,"bone_chips":1,"coffin_nail":1,"mithril_boots":1,"snakeskin_boots":1,"warlock_boots":1,"mithril_helm":1,"snakeskin_helmet":1,"warlock_helmet":1,"mithril_sword":1,"mithril_faced_shield":1}'::jsonb),
@@ -980,7 +980,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('goblin_skulker', 31, 809, '{"goblin_ear":1,"bones":1,"iron_ore":1,"skulkers_shiv":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"coppercap_shield":1,"willow_longbow":1,"willow_crossbow":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1}'::jsonb),
   ('goblin_sluicer', 36, 468, '{"copper_ore":1,"bones":1,"sluice_crust":1,"iron_platebody":1,"studded_body":1,"adept_body":1,"iron_warhammer":1,"ironbound_shield":1,"iron_gauntlets":1,"studded_gloves":1,"adept_gloves":1}'::jsonb),
   ('goblin_warlord', 100, 438, '{"brute_plate":1,"warlord_badge":1,"steel_helm":1,"warlords_torc":1}'::jsonb),
-  ('granary_rat', 7, 69, '{"rat_tail":1,"bones":1,"granary_whisker":1,"bronze_boots":1,"leather_boots":1,"apprentice_boots":1}'::jsonb),
+  ('granary_rat', 8, 71, '{"rat_tail":1,"bones":1,"granary_whisker":1,"bronze_boots":1,"leather_boots":1,"apprentice_boots":1}'::jsonb),
   ('grave_banshee', 286, 936, '{"wraith_veil":1,"grave_dust":1,"vamp_dust":1,"ancient_rune":1}'::jsonb),
   ('grave_guard', 89, 2189, '{"big_bones":1,"grave_dust":1,"barrow_nail":1,"rune_platelegs":1,"wyvernhide_pants":1,"sorcerer_pants":1,"runebound_shield":1,"rune_belt":1,"wyvernhide_belt":1,"sorcerer_belt":1}'::jsonb),
   ('gray_whelp', 4, 35, '{"raw_wolf_meat":1,"bones":1,"whelp_milk_tooth":1,"klappas_club":1,"bronze_boots":1,"leather_boots":1,"apprentice_boots":1}'::jsonb),
@@ -1021,7 +1021,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('ogre', 110, 530, '{"troll_hide":1,"big_bones":1,"brute_plate":1,"raw_bear_meat":1,"mithril_belt":1}'::jsonb),
   ('old_tusker', 15, 79, '{"bones":1,"raw_wolf_meat":1,"wolf_pelt":1,"small_fang":1,"tusker_charm":1}'::jsonb),
   ('ooze', 14, 81, '{"slime_gel":1,"bone_chips":1,"iron_boots":1}'::jsonb),
-  ('orchard_boar', 10, 121, '{"boar_bristle":1,"bones":1,"orchard_boar_tusk":1}'::jsonb),
+  ('orchard_boar', 13, 129, '{"boar_bristle":1,"bones":1,"orchard_boar_tusk":1}'::jsonb),
   ('panther', 210, 828, '{"shadow_pelt":1,"razor_claw":1,"ruby":1,"ruby_signet":1}'::jsonb),
   ('plague_swarm', 82, 360, '{"plague_ichor":1,"venom_sac":1,"swarm_heart":1}'::jsonb),
   ('provost', 103, 2326, '{"big_bones":1,"grave_dust":1,"warrant_seal":1,"rune_platebody":1,"wyvernhide_body":1,"sorcerer_body":1,"yew_bow":1}'::jsonb),
@@ -1050,7 +1050,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('the_silence', 614, 1716, '{"void_chitin":1,"shadow_thread":1,"hollow_sigil":1}'::jsonb),
   ('the_unlit', 698, 2010, '{"void_chitin":1,"hollow_sigil":1,"ancient_rune":1,"dawnstone_ore":1}'::jsonb),
   ('treant', 528, 1828, '{"duskwood_log":1,"runewood_log":1,"moonbloom":1,"yew_log":1}'::jsonb),
-  ('turncoat', 11, 134, '{"wolf_pelt":1,"bones":1,"torn_company_badge":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"road_carnelian":1}'::jsonb),
+  ('turncoat', 12, 138, '{"wolf_pelt":1,"bones":1,"torn_company_badge":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"road_carnelian":1}'::jsonb),
   ('vampire_bride', 608, 1718, '{"vamp_dust":1,"wraith_veil":1,"ruby":1,"ancient_rune":1,"archmage_gloves":1}'::jsonb),
   ('venom_spider', 34, 160, '{"venom_sac":1,"silk_thread":1,"spider_eye":1,"spidersilk_choker":1}'::jsonb),
   ('vharek', 620, 1919, '{"demon_shard":1,"hell_ember":1,"death_steel":1,"ember_bar":1,"hollow_sigil":1}'::jsonb),

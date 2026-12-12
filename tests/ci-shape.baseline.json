@@ -928,6 +928,8 @@
     "node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate": "client-guards",
     "node tests/hunt-event-names.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate": "client-guards",
+    "node tests/hunt-list-traits.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/hunt-list-traits.mjs --mutate": "client-guards",
     "node tests/hunt-report.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate": "client-guards",
     "node tests/hunt-screen-pure.mjs": "client-guards",

@@ -243,7 +243,9 @@ export function mountCharacterStrip(host, o) {
   let fitKey = '';
   function fitDoing() {
     const tabs = Array.from(list.querySelectorAll('.char-tab')), line = (b) => b.querySelector('.char-tab-doing');
-    const key = () => [host.clientWidth, host.style.paddingRight, list.childElementCount, list.querySelectorAll('.char-tab-row').length, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
+    /* which hero is on screen decides too: its name stands, the others' are glyphs (lane/phone-strip: a long name pressed on screen kept the
+       short one's fit, its party's fourth tab out of the strip at 667x375, until a resize happened to come) */
+    const key = () => [host.clientWidth, host.style.paddingRight, list.childElementCount, list.querySelectorAll('.char-tab-row').length, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => (b.classList.contains('is-shown') ? '*' : '') + b.getAttribute('aria-label'))].join();
     if (key() === fitKey) return;
     const read = Array.from(list.querySelectorAll('.char-tab-name, .char-tab .char-tab-doing'));
     const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")

@@ -6037,6 +6037,12 @@ jobs:
         run: |
           node tests/hunt-event-names.mjs
           node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate
+      # tests/hunt-list-traits.mjs
+      - name: Hunt list Traits - every ground's line names the Traits the server rolls there
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-list-traits.mjs
+          node tools/mutant-gate.mjs node tests/hunt-list-traits.mjs --mutate
       # tests/hunt-report.mjs
       - name: The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
         if: ${{ !cancelled() }}

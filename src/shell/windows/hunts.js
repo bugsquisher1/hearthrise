@@ -53,6 +53,7 @@ import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
+import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { assignToBar } from '../bar-assign.js';
@@ -231,7 +232,15 @@ function lineHtml(r, glyphs) {
     + '<small class="hw-hunt-band"><span class="hw-hunt-lv">' + t('hunts.level_band', { lo: r.band[0], hi: r.band[1] }) + '</span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-fit"></span></small>'
     /* a reader gets a space between the parts (it got "Level 1–8In range"); the dot never starts or ends a line (format.js sepHtml) */
     + '<small class="hw-hunt-sub"><span class="hw-hunt-fits"></span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-bestline"></span></small>'
+    + '<small class="hw-hunt-traits">' + esc(traitsWords(r.hunt)) + '</small>'
     + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></span></li>';
+}
+
+/* The Traits a Rare found on a ground may carry, in one line ("Traits: " and their names); '' where none rolls. The server's cells
+   (source-names.js groundTraits): the chase is said where it drops (the newcomer audit: no hunt line ever named a Trait). Pure. */
+export function traitsWords(hunt) {
+  const names = groundTraits(hunt);
+  return names.length ? t('hunts.traits_line', { names: names.join(', ') }) : '';
 }
 
 renderHunts.patch = function patchHunts(body, ctx) {

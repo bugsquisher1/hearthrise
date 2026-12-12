@@ -295,12 +295,17 @@ export async function run(o) {
       const [id, q, src] = stacks[Math.floor(rng() * stacks.length)];
       await a.acct.edge(s, 'market_list', { market: { source: src || 'bag', item: id, qty: Math.max(1, Math.floor(q * rng())), ask_each: 1 + Math.floor(rng() * 400) } });
     } else if (pick < 0.85) {
+      /* browse answers item summaries; an item's ask book (market_item) holds the listings (2026-12-12: the bot read listings off
+         browse, so the GitHub run bought nothing and its "0 sales" said nothing about the Market) */
       const b = await a.acct.edge(s, 'market_browse', { market: {} });
-      const rows = b.body && (b.body.listings || b.body.rows || (b.body.market && b.body.market.listings)) || [];
-      const l = Array.isArray(rows) && rows.length ? rows[Math.floor(rng() * rows.length)] : null;
-      const id = l && (l.listing || l.id);
-      const each = l && (l.ask_each || l.price || l.each);
-      if (id) await a.acct.edge(s, 'market_buy', { market: { listing: id, qty: 1, max_each: Math.max(1, Number(each) || 1), deliver: rng() < 0.5 ? 'bag' : 'storage' } });
+      const items = (b.body && Array.isArray(b.body.items) ? b.body.items : []).filter((x) => x && x.item_id);
+      const it = items.length ? items[Math.floor(rng() * items.length)] : null;
+      if (!it) return;
+      const book = await a.acct.edge(s, 'market_item', { market: { item: it.item_id } });
+      const asks = (book.body && Array.isArray(book.body.asks) ? book.body.asks : [])
+        .flatMap((g) => (g.listings || []).filter((l) => !l.mine).map((l) => ({ id: l.id, each: g.each })));
+      const l = asks.length ? asks[Math.floor(rng() * Math.min(asks.length, 3))] : null;
+      if (l) await a.acct.edge(s, 'market_buy', { market: { listing: l.id, qty: 1, max_each: Math.max(1, Number(l.each) || 1), deliver: rng() < 0.5 ? 'bag' : 'storage' } });
     } else {
       const m = await a.acct.edge(s, 'market_mine', {});
       const rows = m.body && (m.body.listings || (m.body.market && m.body.market.listings)) || [];

@@ -2,6 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/keep-going.mjs — KEEP GOING: THE CARRY ON PRESS GIVEN IN ADVANCE, OFF BY DEFAULT (lane/keep-going, backend-architect, 2026-12-08;
 // Tyler 2026-12-07 KEEP GOING SWITCH). supabase/migrations/1185-keep-going-catalogue.generated.sql, 1186-keep-going.sql,
+// 1214-one-hunt-road-pick.sql (the pick reads no party size: one kind of hunt, Tyler 2026-12-12), 1215-keep-going-one-hunt-catalogue.generated.sql,
 // src/data/keep-going.js, src/data/company-lines.js, src/session/company-sections.js, src/shell/windows/hunt-after-pane.js, src/shell/hunt-after.js.
 //
 //   node tests/keep-going.mjs              the guard (the replayed chain, the real engine, the real client modules)
@@ -12,14 +13,14 @@
 // ci-run: node tests/keep-going.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
 // ci-run: node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
-// mutant-anchors: supabase/migrations/1186-keep-going.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
+// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/1214-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
 //
 //   KG-DATA    the server's copy is the data's: tools/gen-keep-going.mjs --check (the ends, the floor, the road and the pick's constants from
 //              src/data/keep-going.js and src/shell/hunt-list.js), every refusal of the generator bites, the list never names an end it may not
 //   KG-LINES   the line catalogue is one: every COMPANY_LINES word is stored by hr_company_line_set and a word it lacks is refused bad_line;
 //              keep_going is off for a new account; a replayed key answers its receipt and writes once
 //   KG-PICK    THE TWIN: hr_road_pick / hr_road_next against hunt-list.js recommendation / nextGroundFrom on 600 drawn companies (Levels,
-//              size, pays, the ground left), and hr_keep_going_ground against nextGroundFrom(hunt, adviceOf(cs)) on real heroes read from their
+//              pays, the ground left), and hr_keep_going_ground against nextGroundFrom(hunt, adviceOf(cs)) on real heroes read from their
 //              own envelopes (alone and in parties, a Level about to come included)
 //   KG-CLOSED  BOTH PATHS, THE BROWSER CLOSED: the world tick's engine ends a Mill Cellar hunt `outgrown`. Switch off: nothing starts (GR-81).
 //              Switch on: the hero waits (keep, its job untouched), the after-hunt sweep sends it to the end card's next ground (the twin's
@@ -197,16 +198,15 @@ async function pickArm(db) {
   for (let i = 0; i < 600; i++) {
     const n = int(0, 4);
     const levels = Array.from({ length: n }, () => (rnd() < 0.08 ? null : int(1, 120)));
-    const size = rnd() < 0.15 ? int(0, 4) : Math.max(1, n);
     let pays = null;
     if (rnd() < 0.8) {
       pays = {};
       for (const r of rows) if (rnd() < 0.7) pays[r.hunt] = rnd() < 0.3 ? int(900, 1100) : int(-200, 2000);
     }
-    cases.push({ levels, size, pays, hunt: rows[int(0, rows.length - 1)].hunt });
+    cases.push({ levels, pays, hunt: rows[int(0, rows.length - 1)].hunt });
   }
-  const got = await q(db, `select (c->>'i')::int as i, public.hr_road_pick(array(select (x #>> '{}')::int from jsonb_array_elements(c->'levels') x), (c->>'size')::int, c->'pays') as pick,
-      public.hr_road_next(c->>'hunt', public.hr_road_pick(array(select (x #>> '{}')::int from jsonb_array_elements(c->'levels') x), (c->>'size')::int, c->'pays'),
+  const got = await q(db, `select (c->>'i')::int as i, public.hr_road_pick(array(select (x #>> '{}')::int from jsonb_array_elements(c->'levels') x), c->'pays') as pick,
+      public.hr_road_next(c->>'hunt', public.hr_road_pick(array(select (x #>> '{}')::int from jsonb_array_elements(c->'levels') x), c->'pays'),
                           array(select (x #>> '{}')::int from jsonb_array_elements(c->'levels') x), c->'pays') as next
     from jsonb_array_elements($1::jsonb) c order by 1`, [JSON.stringify(cases.map((c, i) => ({ i, ...c })))]);
   let off = 0;
@@ -521,8 +521,8 @@ const MUTANTS = [
     find: 'and exists (select 1 from public.hr_keep_going_ends e where e.reason = p_end)', replace: 'and true' },
   { name: 'a ground off the road keeps going', arm: 'never', want: /KG-NEVER bag_full on (?!meadowbrook)/, fn: 'public.hr_keep_going_holds(uuid,integer,uuid,text)',
     find: 'from public.hunt_sessions h join public.hr_road_grounds g on g.hunt_id = h.hunt_id', replace: 'from public.hunt_sessions h' },
-  { name: 'the pick\'s tie goes to the lower floor', arm: 'pick', want: /KG-PICK/, fn: 'public.hr_road_pick(integer[],integer,jsonb)',
-    find: 'order by g.band_lo desc, g.party desc, g.name collate "C" limit 1;', replace: 'order by g.band_lo asc, g.party desc, g.name collate "C" limit 1;' },
+  { name: 'the pick\'s tie goes to the lower floor', arm: 'pick', want: /KG-PICK/, fn: 'public.hr_road_pick(integer[],jsonb)',
+    find: '>= v_max - r.tie_pm\n     order by g.band_lo desc,', replace: '>= v_max - r.tie_pm\n     order by g.band_lo asc,' },
   { name: 'the near-Level bump is lost', arm: 'pick', want: /KG-PICK (near|alone|party)/, fn: 'public.hr_keep_going_ground(uuid,integer,text)',
     find: '      v_soon := v_level + 1;', replace: '      v_soon := v_level;' },
   { name: 'no move: the press goes back to the ground outgrown', arm: 'closed', want: /KG-CLOSED the (sweep sent|ended hunt)/, fn: 'public.hr_keep_going_press(uuid)',

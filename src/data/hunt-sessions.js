@@ -312,7 +312,7 @@ export const END_REASON_COPY = Object.freeze({
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),
   no_fight: Object.freeze({ one: `No hits: ${NO_FIGHT_END_MIN} min · Check weapon, ammo and action bar` }),
-  no_kills: Object.freeze({ one: `No kills: ${NO_KILL_END_MIN} min · Try an easier ground or stance` }),
+  no_kills: Object.freeze({ one: `No kills: ${NO_KILL_END_MIN} min · Try an easier ground` }),
   server: Object.freeze({ one: 'Ended by the server, rewards kept' }),
 });
 

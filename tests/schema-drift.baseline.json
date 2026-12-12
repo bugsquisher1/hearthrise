@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-11",
- "digest": "a79c6f856d8010ab52e3988a94e3887f5fe6d9935a9ab4c00306b6d14358ca74",
+ "digest": "7b2c1f979ff44aab5c58af0e1cd53c992d19977d028e2baf69b2e4c8a22c94d2",
  "counts": {
   "relations": 406,
-  "functions": 1106,
+  "functions": 1107,
   "policies": 126,
   "indexes": 573,
   "triggers": 136,
@@ -1118,6 +1118,7 @@
    "hr_party_is_own(p_party uuid, p_uid uuid)",
    "hr_party_join_for(p_uid uuid, p_slot integer, p_party uuid)",
    "hr_party_last_seen(p_user uuid, p_joined timestamp with time zone)",
+   "hr_party_lead_give(p_slot integer, p_seat integer, p_idem uuid)",
    "hr_party_lead_of(p_party uuid)",
    "hr_party_lead_set(p_slot integer, p_lead integer, p_idem uuid)",
    "hr_party_leave_together_of(p_user uuid, p_slot integer, p_party uuid)",

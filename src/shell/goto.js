@@ -44,6 +44,9 @@ export function targetOf(place) {
   /* a creature's facts (windows/monster.js factsTarget reads this one row) */
   if (place.kind === 'monster') return place.id ? { win: 'monster', tab: place.id, find: null } : null;
   if (place.kind === 'farm' || place.kind === 'house') return { win: place.kind, tab: null, find: null };
+  /* a weapon glow is bought on the Character window's Outfit tab (windows/character/glow.js); the Key Ring in the bag (inventory/key-ring.js) */
+  if (place.kind === 'look') return { win: 'character', tab: 'outfit', find: null };
+  if (place.kind === 'bag') return { win: 'inventory', tab: null, find: null };
   /* the recruit press lives in All characters (windows/recruits-pane.js) */
   if (place.kind === 'recruits') return { win: 'characters', tab: null, find: null };
   return null;

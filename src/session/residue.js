@@ -179,12 +179,14 @@ function sanitizeAlerts(v) {
 const AWAY_FINDS = 48;
 function sanitizeAwaySeen(v) {
   if (!isObj(v) || typeof v.s !== 'string' || !/^[A-Za-z0-9_:.-]{1,64}$/.test(v.s) || !Number.isSafeInteger(v.at) || v.at < 0) return {};
-  const out = { s: v.s, at: v.at };
+  const out = /** @type {Record<string, any>} */ ({ s: v.s, at: v.at });
   /* lv / sl: the Level and the skill level the server said with xp / sx (away-recap.js, away-work.js); sp: the store gold the
      hunt had spent with its coins `gold` (the analyzer's `waste`), so the return says the gold the purse kept */
   for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n']) if (Number.isSafeInteger(v[k]) && v[k] >= 0) out[k] = v[k];
   /* h: the stamped hunt's ground, k: the skill sx / sl are of (a training session's, or the yard its hunt goes on to) */
   for (const k of ['h', 'k']) if (typeof v[k] === 'string' && ITEM_ID.test(v[k])) out[k] = v[k];
+  /* o: the card told from this stamp is still up (away-recap.js pinAway): the stamp stays until it is closed */
+  if (v.o === 1) out.o = 1;
   /* b: the gear and Rares the hunt had found, in one key order (the server's jsonb keeps its own); more than AWAY_FINDS is no baseline at all */
   const b = countsOf(v.b, ITEM_ID, 1);
   return isObj(v.b) && b.length <= AWAY_FINDS ? { ...out, b: Object.fromEntries(b.sort()) } : out;

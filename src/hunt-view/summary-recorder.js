@@ -184,8 +184,9 @@ export function attach(cs) {
     if (a.done.has(s.id)) fillLoot(cs, s.id);
     if (a.done.has(s.id)) return fillTraining(cs, stop);
     a.done.add(s.id);
-    /* Recorded on an earlier page: it is not opened again by itself; its hunt bar keeps the way back until it is closed (summaryDone). */
-    if (summariesOf(cs).some((x) => x.id === s.id)) return;
+    /* Recorded on an earlier page and NOT CLOSED: it opens again, once a page, until the player closes it (Steam EA fit bar C2; critic audit
+       2026-12-11, phone: the second reload left an empty Summary bar and the card's Recruit your party went with it). A closed one stays closed. */
+    if (summariesOf(cs).some((x) => x.id === s.id)) { if (!summaryClosedFor(cs, s.id)) a.fresh = s.id; return; }
     const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };
     const deaths = ex.deaths.map((f) => f.lines.join(' '));
     a.fresh = s.id;

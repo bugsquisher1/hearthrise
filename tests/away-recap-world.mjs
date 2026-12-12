@@ -441,8 +441,8 @@ try {
     step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
       !!line && /Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
       && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]', JSON.stringify({ line, gold }));
-    /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A hero AT REST's card is read when
-       it is CLOSED (QA pass 10, src/shell/alerts.js AWAY_KEPT_MS: a page left with it up keeps it for the next load), so the player presses OK;
+    /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A card is read when it is
+       CLOSED (fit bar C2, src/shell/away-recap.js THE CARD STAYS: a page left with it up keeps it for the next load), so the player presses OK;
        before that ruling this walk read it by leaving it up 9 s, and the kept card came back (lane/qa13-orphans) */
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-ok"]');
     await q.page.waitForFunction(() => !document.querySelector('[data-hs-win="away"]'), null, { timeout: 15000 });

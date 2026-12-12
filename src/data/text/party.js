@@ -23,6 +23,8 @@ export const PARTY_TEXT = Object.freeze({
   lead_pin: 'Lead',
   lead_unpin: 'Let the front lead',
   lead_pinned: 'The party has a new leader',
+  /* the leader handed the lead to another seat, a friend's included (1207-party-lead-give.sql) */
+  lead_given: 'Lead handed over',
   lead_unpinned: 'The hero in front leads again',
   /* An invite by name refused `already_in_party`: the server says it of the hero invited, never of the one inviting
      (hr_party_seat_own; audit 2026-11-15 F16 read "You are already in a party" to a hero in none). A label (Tyler 2026-11-14). */

@@ -4,7 +4,6 @@
 //   mountSoundPlayer(win, level)   makes the page's player once (src/app/boot.js); `level()` answers
 //                                  { on, volume } (volume 0..100) from the player's switches, read at every play
 //   playSound(id, delayMs?)        plays one row, now or `delayMs` later (a hunt blow lands on its own instant)
-//   soundState()                   { mounted, unlocked, loaded, played } for a live check and the tests
 //
 // THE BROWSER'S RULES: no AudioContext exists until the player touches, clicks or presses a key (autoplay policy;
 // iOS Safari needs it made and resumed inside that gesture), so nothing sounds on a page nobody has used. The
@@ -25,7 +24,7 @@ let P = null;   // the page's player
 
 /** The page's player, made once. `level()` -> { on: boolean, volume: 0..100 }. Returns the player (tests drive its parts). */
 export function mountSoundPlayer(win, level) {
-  if (P) { P.level = level; return P; }
+  if (P && P.win === win) { P.level = level; return P; }   // a sign-in again keeps the page's player; another page (a test) gets its own
   P = { win, level, ctx: null, out: null, buffers: new Map(), last: new Map(), voices: 0, played: 0, loading: null };
   const Ctx = win && (win.AudioContext || win.webkitAudioContext);
   if (!Ctx) return P;
@@ -88,11 +87,3 @@ export function playSound(id, delayMs) {
     return true;
   } catch (e) { return false; }
 }
-
-/** What the player has done, for a live check (?debug) and the tests. */
-export function soundState() {
-  return { mounted: !!P, unlocked: !!(P && P.ctx && P.ctx.state === 'running'), loaded: P ? P.buffers.size : 0, played: P ? P.played : 0 };
-}
-
-/** Tests only: forget the page's player. */
-export function resetSoundPlayer() { P = null; }

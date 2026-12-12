@@ -5,8 +5,9 @@
 //                                   and hears the account's asks (src/session/intent-ledger.js) and presses:
 //     a press on a control          click (a button, tab, link or summary that is not disabled)
 //     an ask accepted               its INTENT_SOUNDS row (buy, sell, work, loot)
-//     an ask the server refused     refuse, only for an ask a press started (PRESS_MS after it): a background read
-//                                   the player never asked for is silent. A closed session or a bad local ask is quiet.
+//     an ask the server refused     refuse, only for an ask the press itself started (begun while its event is handled, the
+//                                   way src/shell/press-ack.js binds a press to its ask): a background read or a follow-up the
+//                                   game chains on later is silent. A closed session or a bad local ask is quiet.
 //   soundLevelOf(heroes)            PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
 // Display only: nothing here gates, spends or writes a number (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
@@ -14,7 +15,6 @@ import { SOUND_ON, SOUND_VOLUME, INTENT_SOUNDS, REFUSE_QUIET } from '../data/sou
 import { switchOn, switchValue } from '../session/player-switch.js';
 import { mountSoundPlayer, playSound } from '../render/sound.js';
 
-export const PRESS_MS = 1500;
 const CONTROL = 'button, [role="button"], [role="tab"], summary, a[href]';
 
 /** { on, volume } for these open heroes (an empty list: the defaults). */
@@ -35,19 +35,20 @@ export function askSoundOf(entry, pressed) {
 export function mountSoundWatch(win, account) {
   mountSoundPlayer(win, () => soundLevelOf(account && typeof account.characters === 'function' ? account.characters() : []));
   const doc = win.document;
-  let pressedAt = -Infinity;
+  let armed = false;   // a press's event is being handled: an ask begun now is that press's
+  const arm = () => { armed = true; win.setTimeout(() => { armed = false; }, 0); };
   const pressedAsks = new Set();
   const onClick = (e) => {
-    pressedAt = Date.now();
+    arm();
     const t = e.target && e.target.closest ? e.target.closest(CONTROL) : null;
     if (t && !t.disabled && t.getAttribute('aria-disabled') !== 'true') playSound('click');
   };
-  const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') pressedAt = Date.now(); };
+  const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') arm(); };
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('keydown', onKey, true);
   const off = account && account.intents && typeof account.intents.subscribe === 'function'
     ? account.intents.subscribe((kind, entry) => {
-      if (kind === 'begin') { if (Date.now() - pressedAt <= PRESS_MS) pressedAsks.add(entry.id); return; }
+      if (kind === 'begin') { if (armed) pressedAsks.add(entry.id); return; }
       const pressed = pressedAsks.delete(entry.id);
       const id = askSoundOf(entry, pressed);
       if (id) playSound(id);

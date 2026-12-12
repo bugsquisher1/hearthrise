@@ -168,7 +168,7 @@ async function check(base) {
   must(shown.length > 0 && shown.length < D.SETTING_CATEGORIES.length, 'categories with no rows must stay hidden');
   const hidden = Object.assign({}, srv, { category: 'account', visibleWhen: () => false });
   must(!M.categoriesFor(ctx, [hidden], D.SETTING_CATEGORIES).length, 'a category whose rows are all hidden must not show');
-  must(D.SETTING_CATEGORIES.map((c) => c.id).join() === 'gameplay,interface,combat_text,effects,chat_social,controls,account,help', 'categories keep the ruled order (Help, last: the problem report)');
+  must(D.SETTING_CATEGORIES.map((c) => c.id).join() === 'gameplay,interface,combat_text,effects,sound,chat_social,controls,account,help', 'categories keep the ruled order (Help, last: the problem report)');
   /* HELP SAYS HOW THE GAME WORKS (designer 2026-10-22: Help held only "Report a problem", and nothing told a newcomer
      the hero keeps hunting with the game closed). Read-only notes, found by search, the idle promise among them. */
   const notes = D.SETTINGS.filter((r) => r.category === 'help' && r.type === 'note');

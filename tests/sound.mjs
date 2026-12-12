@@ -12,6 +12,8 @@
 //   SND-5  the level is the player's two switches, the newest pick any open hero holds; defaults on at 60%
 //   SND-6  the player: silent until the page is used (autoplay rules), then each row decoded once; off, volume 0, a hidden
 //          page, a row inside its gap and a full set of voices are silent; volume follows the slider
+//   SND-4b the watch on a page: an ask the press itself began and the server refused buzzes; a refused ask the game chains on
+//          after the press (a later task) is silent; an accepted buy plays buy
 //   SND-7  the wiring: the hunt scene hands every new event to huntCue, boot mounts the watch, Settings lists Sound
 //
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
@@ -22,8 +24,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SOUNDS, SOUND_DIR, SOUND_ON, SOUND_VOLUME } from '../src/data/sounds.js';
 import { huntSoundOf, cueDue, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/sound-cues.js';
-import { askSoundOf, soundLevelOf } from '../src/shell/sound-watch.js';
-import { mountSoundPlayer, playSound, mayPlay, soundState, resetSoundPlayer, MAX_VOICES } from '../src/render/sound.js';
+import { askSoundOf, soundLevelOf, mountSoundWatch } from '../src/shell/sound-watch.js';
+import { mountSoundPlayer, playSound, mayPlay, MAX_VOICES } from '../src/render/sound.js';
 import { SETTINGS } from '../src/data/settings.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 
@@ -109,15 +111,14 @@ function fakePage() {
   };
   return { win, made, fire: (k) => (listeners[k] || []).slice().forEach((fn) => fn({})), started: () => Ctx.prototype.started };
 }
-resetSoundPlayer();
 const page = fakePage();
 let level = { on: true, volume: 60 };
 const P = mountSoundPlayer(page.win, () => level);
 ok(playSound('click') === false && page.made.length === 0, 'SND-6 nothing sounds and no AudioContext exists before the page is used');
 page.fire('pointerdown');
 await P.loading;
-ok(page.made.length === 1 && soundState().unlocked, 'SND-6 the first touch makes and resumes the AudioContext');
-ok(soundState().loaded === Object.keys(SOUNDS).length, 'SND-6 every row decoded once: ' + soundState().loaded);
+ok(page.made.length === 1 && P.ctx.state === 'running', 'SND-6 the first touch makes and resumes the AudioContext');
+ok(P.buffers.size === Object.keys(SOUNDS).length, 'SND-6 every row decoded once: ' + P.buffers.size);
 page.fire('pointerdown');
 ok(page.made.length === 1, 'SND-6 a second touch makes no second AudioContext');
 ok(playSound('levelup') === true, 'SND-6 an unlocked page plays');
@@ -137,14 +138,46 @@ ok(!mayPlay(P, 'boss', Date.now() + 10000), 'SND-6 every voice busy: silent');
 P.voices = 0;
 ok(playSound('boss', 500) === true && page.started().at(-1).startedAt === 0.5, 'SND-6 a delayed cue starts on its own instant');
 ok(!mayPlay(P, 'nope', Date.now()), 'SND-6 an unknown row: silent');
-resetSoundPlayer();
 ok(mountSoundPlayer({ document: {} }, () => level) && playSound('click') === false, 'SND-6 no Web Audio at all: silence, no throw');
-resetSoundPlayer();
+
+
+/* SND-4b: the watch on a fake page with a fake ledger */
+{
+  const page2 = fakePage();
+  const docL = {}, ledgerL = new Set();
+  page2.win.setTimeout = (fn) => setTimeout(fn, 0);
+  page2.win.document = { hidden: false, addEventListener: (k, fn) => { docL[k] = fn; }, removeEventListener() {} };
+  const account = { characters: () => [], intents: { subscribe: (fn) => { ledgerL.add(fn); return () => ledgerL.delete(fn); } } };
+  const w = mountSoundWatch(page2.win, account);
+  page2.fire('pointerdown');
+  await new Promise((r) => setTimeout(r, 5));
+  const started = () => page2.started().length;
+  const send = (kind, e) => ledgerL.forEach((fn) => fn(kind, e));
+  const button = { closest: () => ({ disabled: false, getAttribute: () => null }) };
+  let n = started();
+  docL.click({ target: button });   // the press: click plays
+  send('begin', { id: 1, verb: 'shop_buy' });
+  ok(started() === n + 1, 'SND-4b a press on a button clicks');
+  await new Promise((r) => setTimeout(r, 5));
+  send('end', { id: 1, verb: 'shop_buy', result: { ok: false, error: 'gold' } });
+  ok(started() === n + 2, 'SND-4b the refused ask the press began buzzes');
+  await new Promise((r) => setTimeout(r, 300));
+  n = started();
+  docL.click({ target: { closest: () => null } });
+  await new Promise((r) => setTimeout(r, 5));
+  send('begin', { id: 2, verb: 'tally_accept' });   // a follow-up the game chains on in a later task
+  send('end', { id: 2, verb: 'tally_accept', result: { ok: false, error: 'busy' } });
+  ok(started() === n, 'SND-4b a refused ask the press did not begin is silent');
+  send('begin', { id: 3, verb: 'shop_buy' });
+  send('end', { id: 3, verb: 'shop_buy', result: { ok: true } });
+  ok(started() === n + 1, 'SND-4b an accepted buy plays buy');
+  w.destroy();
+}
 
 /* SND-7 */
 const scene = readFileSync(join(ROOT, 'src/hunt-view/scene.js'), 'utf8');
 const onEvent = scene.slice(scene.indexOf('function onEvent('), scene.indexOf('switch (ev.type)', scene.indexOf('function onEvent(')));
-ok(/huntCue\(ev, \{ start, now, drawnAt, read, isHero, isBoss \}\)/.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
+ok(/^ {4}huntCue\(ev, \{ start, now, drawnAt, read, isHero, isBoss \}\);/m.test(onEvent), 'SND-7 the hunt scene hands each new event to huntCue (after its dedupe)');
 ok(onEvent.indexOf('keys.has(ev.key)') < onEvent.indexOf('huntCue('), 'SND-7 huntCue runs after the once-per-key check');
 ok(/mountSoundWatch\(win, account\)/.test(readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8')), 'SND-7 boot mounts the sound watch');
 ok(SETTINGS.some((s) => s.id === 'sound.on' && s.category === 'sound') && SETTINGS.some((s) => s.id === 'sound.volume' && s.type === 'slider'), 'SND-7 Settings lists Sound effects and Sound volume');

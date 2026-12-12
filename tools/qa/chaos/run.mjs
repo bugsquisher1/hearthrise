@@ -477,7 +477,13 @@ export async function run(o) {
       const before = Math.floor(clock / 1440);
       const tw = performance.now();
       if (process.env.CHAOS_CALLLOG) appendFileSync(process.env.CHAOS_CALLLOG, new Date().toISOString() + ' WORLD WAIT ' + step + '\n');
-      await world.wait(step);
+      /* a signed tick can go stale while a loaded world waits (2026-12-12: three wide shards died on 401 not_signed_in); the next wait signs anew */
+      for (let tries = 0; ; tries++) {
+        try { await world.wait(step); break; } catch (e) {
+          if (tries >= 3 || !/tick answered 401/.test(String(e.message))) throw e;
+          noteFinding(j, signatureOf('harness', 'tick 401 in a wait (retried)'), { kind: 'harness', name: 'world.wait', reason: String(e.message).slice(0, 200), at: clockLabel(), example: {} });
+        }
+      }
       if (o.verbose) log(clockLabel(), 'turns', due.length, 'wait', ((performance.now() - tw) / 1000).toFixed(1) + 's', 'calls', j.calls, 'findings', j.findings.size);
       clock += step;
       if (Number(o.sweep) > 0 && (clock === 360 || clock === 1440 * Math.ceil(days / 2))) await sweep(Number(o.sweep));

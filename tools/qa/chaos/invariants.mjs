@@ -29,7 +29,7 @@ const CHECKS = [
   { id: 'I3-session-tally', title: 'A hunt tally (kills, coins) that its ledger rows disagree with',
     sql: `select h.id, h.user_id, h.slot, t.kills, t.coins, l.kills as lkills, l.coins as lcoins
       from public.hunt_sessions h join public.hunt_session_tally t on t.session_id = h.id
-      join (select session_id, sum(case when jsonb_typeof(meta->'kills') = 'number' then (meta->>'kills')::int else 0 end) as kills,
+      join (select session_id, sum(case when kind <> 'hunt' and jsonb_typeof(meta->'kills') = 'number' then (meta->>'kills')::int else 0 end) as kills,
                    sum(case when kind <> 'hunt' then gold else 0 end) as coins from public.player_ledger where session_id is not null group by 1) l on l.session_id = h.id
       where coalesce(t.kills, 0) <> l.kills or coalesce(t.coins, 0) <> l.coins limit 20` },
   { id: 'I4-two-hunts', title: 'A hero with more than one open hunt',
@@ -76,9 +76,10 @@ export async function progressOf(db) {
 
 /** Deaths by hero since `sinceIso` (a death may take Level XP: RD-Q3). */
 export async function deathsSince(db, sinceIso) {
-  const { rows } = await db.query(`select s.user_id || ':' || s.slot as k, sum(coalesce(t.deaths, 0))::int as d
-    from public.hunt_sessions s join public.hunt_session_tally t on t.session_id = s.id
-    where coalesce(s.ended_at, now()) >= $1::timestamptz group by 1`, [sinceIso]).catch(() => ({ rows: [] }));
+  /* the death rows themselves (kind combat, intent death: the one place Level XP falls, hr_hunt_apply_member), by their own instant;
+     a session's tally misses a death whose session a day turn moved past the day's start (2026-12-12 run: 1 hero-day of 20) */
+  const { rows } = await db.query(`select user_id || ':' || slot as k, count(*)::int as d from public.player_ledger
+    where kind = 'combat' and intent = 'death' and at >= $1::timestamptz group by 1`, [sinceIso]).catch(() => ({ rows: [] }));
   return new Map(rows.map((r) => [r.k, Number(r.d) || 0]));
 }
 

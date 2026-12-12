@@ -15,6 +15,6 @@ import { SOUND_CUE } from '../data/sound-switches.js';
 /** Raises the event's cue on `page` (a test's stand-in; no page, or no events on it: nothing); returns its detail. `at.read.units`: scene-read.js, always a Map. */
 export function huntCue(ev, at, page = globalThis) {
   const detail = { ev, at, heavy: weightOf(ev.amount, (at.read.units.get(ev.t) || {}).hpMax) };
-  if (page.CustomEvent) page.dispatchEvent(new page.CustomEvent(SOUND_CUE, { detail }));
+  if (page.dispatchEvent) page.dispatchEvent(new page.CustomEvent(SOUND_CUE, { detail }));
   return detail;
 }

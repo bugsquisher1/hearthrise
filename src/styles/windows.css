@@ -118,7 +118,7 @@
    child, so hunt.css .hs-sub:first-child took its 12 px) */
 .hw-services > .hw-temper-host { margin-top: 12px; }
 /* PREMIUM (fit bar D7): what it gives, a plain list under its status line */
-.hw-premium-gives { margin: 4px 0 8px; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.hw-premium-gives { margin: 4px 0 8px; padding-left: 18px; color: var(--ink-2); font-size: var(--t-micro); line-height: 1.5; }
 .hw-temper-row .hw-line-name small { white-space: normal; }
 .hw-temper-row .hw-temper-why { color: var(--red); }
 :is(.hw-temper-next, .hw-temper-cost, .hw-temper-why, .hw-temper-where):empty { display: none; }

@@ -876,6 +876,29 @@ All in 0.85 to 0.97. The full-day company reads 96 to 99% at every price tried, 
 
 **Build lanes:** GL-1 to GL-3 in `11-build-audit.md` section 4.
 
+### 9.5b The works open with the House (2026-12-12, designer, thread "Fix late-game gold piling up")
+
+**How it plays.** Once you buy the House, your hall can start growing. The works (a gate arch, a lamp row, a training ring...) are there from then on, each a few days of saving at your top hero's Level, and the coach offers "Save for the next work" the first time your purse holds 3 days of pay. The deeds and rooms above the House are their own chase, bought as your company reaches the grounds that drop their parts.
+
+**The problem.** 9.5 opened the works on a whole hall. On this set the rungs on sale (the Garden's and the Cellar's) and the Castle deed ask Ford Weed, Moonbloom, Barrow Nails, Gatekeeper's Chains and Yew, so a hall is whole only at Krell's Hold (Level 85 and up). The ledger priced the hall in gold alone, so it never saw the gate. The chaos run (2026-12-12, `/mnt/project-files/chaos-test/README.md`) ended day 60 with about 17M gold an account and nothing to buy after day 6.
+
+**Measured on the ledger** (`sinks/ledger.mjs`, which now buys a hall row only once the top hero reaches the lowest ground that drops its parts; `--works-gate whole` reads the old rule). Sinks over minted:
+
+| Company | Day 60, whole hall | Day 60, the House (ruled) | Day 180, whole hall | Day 180, the House |
+|---|---|---|---|---|
+| Full day, buys its hall | 97.5% | 95.7% | 97.7% | 97.2% |
+| 6 h a hero | 23.8% | 90.2% | 90.4% | 96.8% |
+| 2 h a hero | 28.3% | 87.2% | 22.6% (124 days of minting held) | 93.3% |
+| Server mix (09 5.1) | 51.5% | 87.1% | 82.7% | 91.0% |
+
+The reference company (full day, no hall, blocks at 2) is unchanged at 85.5%.
+
+**The rule.** `1219-works-open-with-the-house.sql` restates `hr_hall_missing`: 1 while the account holds no House deed, 0 once it does. Every price, cap, reserve, card and ledger row stays 1099/1102/1174's. The refusal reads "Buy the House first".
+
+**Guard.** `tests/econ-levers.mjs` EL-SINK adds a day-60 floor: every company that buys its hall has burned at least 0.80 of what it minted by day 60. Its new proof puts the works back behind a whole hall and goes red (6 h 0.24, 2 h 0.28).
+
+**Loot, read the same day.** The piles the chaos run saw (bones, big bones, grave dust) are Remains past the company fire's room, plus the pelts, ore and essence the trades spend a little of. Each is a Material, so "Sell all junk" never sweeps it (Tyler 2026-11-08); a player sells it by marking it Sell in the loot plan, burns it, or lists it on the Market at EA. The stoke rule already stores `sell_rest` (21 section 1.4: "leave it out and sell the Remains"), but no settle reads it. **Owed, for the next combat-engine batch:** the settle sells a window's Remains past the room at the vendor bid when the stoke rule says `sell_rest`, journalled with the burn. Both bots (chaos and coverage) never set a loot plan or called the late sinks, so their piles overstate a real player's; `tools/qa/chaos/run.mjs --persona spender` now plays an engaged four through every sink.
+
 ## 10. The no-kill end and stalls (2026-11-30, designer, lane/no-kills-ruling)
 
 `no_kills` (B-08) is a safety net. Target: the longest gap between kills on a hunt that is winning is at most 20 min at every open ground's floor, solo and party, every stance; the end then sits at 30 min. Until NK-1 and NK-2 land it sits at 90 (measured stalls up to 71 min). A stall is fixed at its cause, never by a longer dial.

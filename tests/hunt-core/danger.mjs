@@ -18,7 +18,7 @@
 //   pay     (wave 1) PAY BY DEPTH FROM THE HOURS TABLE: hoursForLevel is each span of LEVEL_PACE.targets at its middle and straight between
 //           (continuous, never falling); one kill alone at the ground's reference step pays XP to the next Level / (its hours x
 //           refKillsHead); a step deeper pays (1 + payStepXp) more, held at PAY.gapMax; and in play every kill's xp event on the scale
-//           is that share at the kill's step over the heroes there, x PAY.partyPay for two or more (12-targets 30: over one, under two; no row XP, no class table).
+//           is that share at the kill's step over the heroes there, x PAY.partyPay for two or more (12-targets 31: over one, under two; no row XP, no class table).
 //   down    (wave 1) KILLED STAYS DEAD: a pack row that falls on the scale counts its pack down; a pack broken off with one down is
 //           re-pulled as it stands (never re-formed whole), a whole one is re-formed at the step's size, and a respawn stands it up whole.
 //   falls   (R2) A FALL BACK NAMES ITS CAUSE: a Bold party far too deep falls back and dies; each fall and death names the seat of the
@@ -270,7 +270,7 @@ const CASES = {
     const bi = instOf(M, bold.w), bsc = subStep(0);
     M.danger.pullEnds(bi, bsc, true);
     if (bold.w.danger !== 200 - CLIMB.fallSteps) return 'Bold ending a pull under its line left the step at ' + bold.w.danger + ', not a fall back to ' + (200 - CLIMB.fallSteps);
-    /* BOLD'S LAST LINE (RISKS.bold.lastPm, lane/party-pay, 12-targets 30): under its fall line Bold fights on, under its last line even Bold breaks off */
+    /* BOLD'S LAST LINE (RISKS.bold.lastPm, lane/party-pay, 12-targets 31): under its fall line Bold fights on, under its last line even Bold breaks off */
     if (!(Number.isInteger(bd.lastPm) && bd.lastPm > 0 && bd.lastPm < bd.fallPm)) return 'Bold has no last line under its fall line (lastPm ' + bd.lastPm + ', fallPm ' + bd.fallPm + ')';
     const atLast = run('bold', bd.lastPm), last = run('bold', bd.lastPm - 1);
     if (atLast.w.phase !== 'fight' || !atLast.w.packs[0].aggro) return 'Bold at its last line (' + bd.lastPm + ') broke the pull off (' + atLast.w.phase + ')';
@@ -347,7 +347,7 @@ const CASES = {
     const inst = instOf(M, w);
     M.danger.noteHurt(inst, lone, null);
     if (!M.danger.breaksOff(inst)) return 'a lone sword at 20% held the line the holding tank holds';
-    /* BOLD'S LAST LINE READS THE HOLDER'S OWN HP (lane/party-pay, 12-targets 30): the holding tank at its last line holds, one under breaks the pull off */
+    /* BOLD'S LAST LINE READS THE HOLDER'S OWN HP (lane/party-pay, 12-targets 31): the holding tank at its last line holds, one under breaks the pull off */
     const bd = RISKS.bold, boldAt = (hp) => {
       const tank = Object.assign(hero(M, 1, 3, 3, { role: 'tank', hp: 1000, maxHp: 1000 }), { seat: 0 }), dps = Object.assign(hero(M, 2, 4, 3, { role: 'melee_dps', hp: 1000, maxHp: 1000 }), { seat: 1 });
       const bw = world(M, [tank, dps]);
@@ -501,7 +501,7 @@ const CASES = {
       if (Math.abs(hourR - wageR) > 1e-9) return 'an hour a step deeper (step ' + s + ') pays coin x' + hourR + ', not the wage ratio ' + wageR + ' (a pull x' + pullCoin(s + 1) / pullCoin(s) + ')';
     }
     if (!(pullCoin(ref) > 0)) return 'CONTROL: no coin at the reference';
-    /* A PARTY PAYS EACH HEAD MORE THAN ITS HEROES ALONE (lane/party-pay, 12-targets 30): PAY.partyPay over one, and under two so the server's ceiling a
+    /* A PARTY PAYS EACH HEAD MORE THAN ITS HEROES ALONE (lane/party-pay, 12-targets 31): PAY.partyPay over one, and under two so the server's ceiling a
        kill (a hero alone at the gap ceiling, hr_danger_level_xp_max) bounds a party's share; alone x1, two or more x it */
     if (!(PAY.partyPay > 1 && PAY.partyPay < 2)) return 'PAY.partyPay ' + PAY.partyPay + ': a party must pay each head more than alone, and under twice';
     if (M.danger.partyPayOf(1) !== 1 || M.danger.partyPayOf(2) !== PAY.partyPay || M.danger.partyPayOf(4) !== PAY.partyPay) return 'partyPayOf reads ' + [1, 2, 4].map(M.danger.partyPayOf) + ', not 1 alone and PAY.partyPay for two and four';

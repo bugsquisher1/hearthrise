@@ -147,8 +147,9 @@ export const COACH_TEXT = Object.freeze({
      server offers, {hours} a hunting block, {price} the next one's price (the server's) */
   offer_title: 'Extra hunting time',
   offer: 'Your purse is filling up. Gold can buy extra hunting time every day.',
-  offer_block: 'Hunting block · +{hours} each · Bought only while hunting',
-  offer_block_price: 'Hunting block · +{hours} for {price} · Bought only while hunting',
+  offer_block: 'Hunting block · +{hours} each',
+  offer_block_price: 'Hunting block · +{hours} for {price}',
+  offer_block_when: 'Bought only while hunting',
   offer_later: 'Change it later in Shop → Services',
   offer_up_to: 'Up to {n} a day',
   offer_not_now: 'Not now',

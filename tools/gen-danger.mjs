@@ -45,8 +45,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1055 made the tables (applied or staged, it is history now); lane/r10-more-grounds's grounds and bands were 1061
-   (applied history); lane/levers-1208's Mill Cellar kill rate and coin level are this forward file */
-export const OUT_NAME = '1189-levers-cellar-danger-catalogue.generated.sql';
+   (applied history); lane/levers-1208's Mill Cellar kill rate and coin level were 1189 (applied history); lane/newcomer-pace's
+   Levels 1-9 hours (core-model.js LEVEL_HOURS.firstS 36 -> 20: the XP a kill and its ceiling at Levels 1-9) are this forward file */
+export const OUT_NAME = '1209-newcomer-pace-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -71,7 +72,7 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     if (!ID.test(id)) throw new Error('gen-danger: stance ' + id + ' is not [a-z0-9_]');
     if (!(Number.isInteger(st.fallPm) && Number.isInteger(st.cleanPm) && st.fallPm > 0 && st.fallPm < st.cleanPm && st.cleanPm <= 1000)) throw new Error('gen-danger: stance ' + id + ' thresholds ' + st.fallPm + ' / ' + st.cleanPm);
     if (!own(RISKS, st.afterDeath) || ids.indexOf(st.afterDeath) > rank) throw new Error('gen-danger: a death on ' + id + ' settles to ' + st.afterDeath + ', not the same or a safer stance');
-    /* A LAST LINE (lane/party-pay, 12-targets 30; src/core/hunt/danger.js breakLineOf): only a stance that fights past its fall line has one, and it sits
+    /* A LAST LINE (lane/party-pay, 12-targets 31; src/core/hunt/danger.js breakLineOf): only a stance that fights past its fall line has one, and it sits
        under that line, so a break-off there is a fall the server's report check accepts (a fall's margin under the stances' highest fall_pm) */
     if (st.lastPm !== undefined && !(st.breakOff === false && Number.isInteger(st.lastPm) && st.lastPm > 0 && st.lastPm < st.fallPm)) throw new Error('gen-danger: stance ' + id + ' last line ' + st.lastPm + ' is not a whole permille under its fall line ' + st.fallPm + ' on a stance that fights past it');
     /* safest first: each stance holds on longer (a lower trigger) than the one before */
@@ -95,7 +96,7 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
   };
   /* (the Level's steps move a gap inside its ceilings, gap_max and the band's top, so the two bounds below hold it: a whole number of steps, never against the hero under its reference) */
   if (!Number.isInteger(PAY.levelSteps) || PAY.levelSteps < 0) throw new Error('gen-danger: PAY.levelSteps ' + PAY.levelSteps + ' is no whole number of steps');
-  /* THE PARTY'S PAY (lane/party-pay, 12-targets 30): two or more heroes are each paid partyPay / heroes of a kill's lone share, so hr_danger_level_xp_max
+  /* THE PARTY'S PAY (lane/party-pay, 12-targets 31): two or more heroes are each paid partyPay / heroes of a kill's lone share, so hr_danger_level_xp_max
      (one hero alone at the gap ceiling) bounds every party's share only while it stays under two; and a party never pays a head less than alone */
   if (!(typeof PAY.partyPay === 'number' && PAY.partyPay >= 1 && PAY.partyPay < 2)) throw new Error('gen-danger: PAY.partyPay ' + PAY.partyPay + ' is not from 1 to under 2 (the server\'s ceiling a kill is a hero alone\'s)');
   for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top']) {

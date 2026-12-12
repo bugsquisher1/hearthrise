@@ -11,7 +11,7 @@
 // server's price; the fewest Levels that read every measured one back within 45 permille). tests/ground-advice.mjs plays cells of it again. Every open ground
 // has every shape (tools/gen-gold-estimate.mjs refuses one without); a staged ground is measured when it opens. A PRINTED ADVICE ONLY: no fight, purse or gate
 // reads it. READ BY src/core/gold-estimate.js and its generated SQL twin; the client never loads it (the server sends this hero's own numbers).
-// THE PARTY'S PAY (lane/party-pay, 2026-12-11; 12-targets 30): the four's and the pair's Level XP (the xp of both openings, in both tables) times
+// THE PARTY'S PAY (lane/party-pay, 2026-12-11; 12-targets 31): the four's and the pair's Level XP (the xp of both openings, in both tables) times
 // PAY.partyPay 1.15, to the nearest 10. The split pays it on the same kills at the same depth (no fight reads it), so a re-measure reads the same;
 // tests/ground-advice.mjs played the cells again (four and pair told 0.76 to 0.85 of played before, every arm in OFF after). Hask's Ford's Level XP, every
 // shape, times 135 / 146 (its refKillsHead, the same pass: src/data/danger.js); its gold keeps its rows (coin held by coinPm; its loot 7.5% thinner, unmeasured).

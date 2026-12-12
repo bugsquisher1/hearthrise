@@ -287,7 +287,7 @@ const coinLevelOf = (ground) => {
 export function levelShareXp(level, step, ground) {
   return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);
 }
-/** THE PARTY'S PAY (src/data/danger.js PAY.partyPay; 12-targets 30): what each of `heroes` living heroes at a kill is paid of its even
+/** THE PARTY'S PAY (src/data/danger.js PAY.partyPay; 12-targets 31): what each of `heroes` living heroes at a kill is paid of its even
     share (xp-share.js depthSplit): two or more PAY.partyPay, a hero alone 1. */
 export const partyPayOf = (heroes) => (heroes > 1 ? PAY.partyPay : 1);
 /** The hours table's share of Level `level` one kill pays at the reference, over `refKills` kills a head an hour: (XP to the next Level /

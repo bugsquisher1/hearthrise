@@ -7,7 +7,7 @@
 //   in a SESSION MODE that pays part of a kill (src/data/session-modes.js xpPm; the Burning Tower's 375) the monster XP is that share
 //   of the row's before anything else (inst.xpPm, world-step.js; absent, the whole kill, exactly as before)
 // ON THE DANGER SCALE (src/core/hunt/danger.js levelShareXp, wave 1) a kill pays each hero a share of its OWN Level from the hours
-//   table, x the depth ratio, / the heroes at the kill, x PAY.partyPay when two or more stand (12-targets 30), x its multiplier: no class
+//   table, x the depth ratio, / the heroes at the kill, x PAY.partyPay when two or more stand (12-targets 31), x its multiplier: no class
 //   table, no under-floor share (04 section 7)
 // THE PARTY FACTOR (Tyler 2026-10-31: better only with different classes) is
 // src/data/party-class-xp.js, ONE table for every ground and tier (Tyler 2026-11-16), read from the
@@ -89,7 +89,7 @@ function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null) {
 }
 
 /* THE DANGER SCALE'S SPLIT: each hero's own Level share at the step the kill fell at, the kill shared evenly (danger.js levelShareXp), a
-   party of two or more paid PAY.partyPay of its share (danger.js partyPayOf; 12-targets 30). */
+   party of two or more paid PAY.partyPay of its share (danger.js partyPayOf; 12-targets 31). */
 function depthSplit(heroes, sc, ground, step) {
   return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground), partyPayOf(heroes.length));
 }

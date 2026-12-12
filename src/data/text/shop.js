@@ -115,6 +115,15 @@ export const SHOP_TEXT = Object.freeze({
   temper_seat_busy: 'Re-seating…',
   temper_done: '{slot} tempered to {rank}',
   temper_seat_done: '{slot} re-seated',
+  /* THE SELL TAB'S RARES (src/shell/windows/shop.js pieceSales; 1072-piece-verbs.sql hr_piece_sell): the account's free pieces over the bag's
+     stacks, each at the server's price. {name} the piece's step, name and Traits ("Rare Mithril Sword · File Breaker I"), {n} the server's
+     sales left today */
+  pieces_head: 'Rares',
+  stacks_head: 'Bag',
+  piece_sell_for: 'Sell for {gold}',
+  piece_sell_q: 'Sell {name}?',
+  piece_sales_left: 'Store sales left today: {n}',
+  piece_paid: 'The shop paid {gold}.',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
   spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',
   sale_cap: 'Max {n} per sale',

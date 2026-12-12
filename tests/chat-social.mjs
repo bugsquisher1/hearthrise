@@ -41,6 +41,8 @@
 //   WN-1  A WORLD NOTICE (a System row, written only by the server: 2026-11-24-rare-broadcast.sql)
 //         reads as one sentence, the hero's name first, its item a link and its hunt
 //         marker the hunt's name; in a player's line a hunt marker stays as typed
+//   WN-2  A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql) names the piece as a link carrying it (its standing, base, Traits or
+//         Signature, so its card reads as the piece), each Trait by name and rank; its markers are a notice's only
 //   RB-1  WORLD_NOTICES.rare_drop (src/data/chat-channels.js) is the migration's seeded rule
 //   MN-1  THE MENU lists the data rows its providers allow, in row order: Trade
 //         never (hidden until its lane); no Message or Block on yourself; a
@@ -271,6 +273,24 @@ async function pureRules(M) {
     if (!spoof || spoof.system) fail('WN-1 a player\'s line with the notice\'s role reads as a notice');
     const said = lineOf(row({ body: 'meet in [[hunt:mill_cellar]]' }));
     if (!said || said.system || said.parts.map((x) => x.text || '').join('') !== 'meet in [[hunt:mill_cellar]]') fail('WN-1 a player\'s hunt marker became ' + JSON.stringify(said && said.parts));
+    /* WN-2: A DROPPED PIECE'S NOTICE (1207-piece-drop-notice.sql, the server's words from the piece's own row) reads "Mira found a Rare:
+       [Mithril Sword] (File Breaker I).": the piece a link carrying itself (its standing, base and Traits, so its card is the piece's), each
+       Trait its name and rank; a Signature by its own name; the markers are a notice's only (a player's line keeps them as typed) */
+    const said2 = (l) => l && l.parts.map((x) => (x.piece ? '<' + x.piece.rarity + ':' + x.item + '>' : x.item ? '<' + x.item + '>' : x.text)).join('');
+    const rare = lineOf(row({ channel: 'system', from_name: 'Mira', from_level: null, from_weapon: null, body: 'found a Rare: [[rare:mithril_sword]] ([[trait:file_breaker:1]]).' }));
+    const rp = rare && rare.parts.find((x) => x.piece);
+    if (said2(rare) !== 'Mira found a Rare: <rare:mithril_sword> (File Breaker I).' || !rp || JSON.stringify(rp.piece) !== JSON.stringify({ rarity: 'rare', base: 'mithril_sword', traits: [{ id: 'file_breaker', rank: 1 }], signature: null }))
+      fail('WN-2 a dropped Rare\'s notice reads ' + JSON.stringify(rare && rare.parts));
+    const two = lineOf(row({ channel: 'system', from_name: 'Mira', from_level: null, from_weapon: null, body: 'found a Very Rare: [[very_rare:mithril_sword]] ([[trait:file_breaker:2]] · [[trait:no_such_trait:2]]).' }));
+    if (said2(two) !== 'Mira found a Very Rare: <very_rare:mithril_sword> (File Breaker II · no such trait II).' || two.parts.find((x) => x.piece).piece.traits.length !== 1)
+      fail('WN-2 a Very Rare\'s notice (one Trait this build does not know) reads ' + JSON.stringify(two && two.parts));
+    const sig = lineOf(row({ channel: 'system', from_name: 'Mira', from_level: null, from_weapon: null, body: 'found a Signature: [[signature:cairn_belt]].' }));
+    const sp = sig && sig.parts.find((x) => x.piece);
+    if (said2(sig) !== 'Mira found a Signature: <signature:mithril_belt>.' || !sp || sp.piece.signature !== 'cairn_belt')
+      fail('WN-2 a dropped Signature\'s notice reads ' + JSON.stringify(sig && sig.parts));
+    const typed = lineOf(row({ body: 'look [[rare:mithril_sword]] ([[trait:file_breaker:1]]) [[item:bronze_sword:2]]' }));
+    if (!typed || typed.parts.some((x) => x.piece || x.item) || typed.parts.map((x) => x.text).join('') !== 'look [[rare:mithril_sword]] ([[trait:file_breaker:1]]) [[item:bronze_sword:2]]')
+      fail('WN-2 a player\'s piece markers became ' + JSON.stringify(typed && typed.parts));
     /* RB-1: the data row is the migration's seeded row (src/data is the one source). */
     const rule = M.chans.WORLD_NOTICES && M.chans.WORLD_NOTICES.rare_drop;
     const seed = /insert into public\.hr_world_notice_rules \(kind, channel, per_char_day\) values \('rare_drop', '([a-z]+)', (\d+)\)/.exec(NOTICE_SQL);
@@ -1936,9 +1956,12 @@ const PURE_MUTANTS = [
   ['a Global batch is dropped', 'src/social/realtime.js', 'lines: (m) => { for (const row of linesOf(m)) onRow(row); }', 'lines: () => {}'],
   ['an incoming whisper counts nothing', 'src/social/whispers.js', "&& this._now() - s.at < 1000)) c.unread++;", "&& this._now() - s.at < 1000)) c.unread += 0;"],
   ['a block leaves the lines up', 'src/social/blocks.js', "    if (on === true && who) this._onBlocked(who.id);\n", ''],
-  ['an unknown id becomes a link', 'src/social/chat-lines.js', "else out.push(ITEMS[m[2]] ? { item: m[2] } : { text: m[2].replace(/_/g, ' ') });", "else out.push({ item: m[2] });"],
-  ['a player\'s hunt marker names the hunt', 'src/social/chat-lines.js', "    if (m[1] === 'hunt' && !notice) continue;\n", ''],
+  ['an unknown id becomes a link', 'src/social/chat-lines.js', "else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });", "else if (kind === 'item') out.push({ item: id });"],
+  ['a player\'s hunt marker names the hunt', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare',", "const NOTICE_ONLY = new Set(['rare',"],
   ['a System row reads as a player line', 'src/social/chat-lines.js', "if (!whisper && row.channel === 'system') {", 'if (false) {'],
+  ['WN-2 a dropped piece\'s Traits stay off its link', 'src/social/chat-lines.js', "      piece = part.piece ? part : null;\n", "      piece = null;\n"],
+  ['WN-2 a player writes a piece link', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);", "const NOTICE_ONLY = new Set(['hunt']);"],
+  ['WN-2 a Trait loses its rank', 'src/social/chat-lines.js', "(rank ? ' ' + ROMAN[Number(rank)] : '')", "''"],
   ['the notice drops the hero', 'src/social/chat-lines.js', "parts: [{ text: name + ' ' }, ...partsOf(body, true)]", 'parts: partsOf(body, true)'],
   ['the notice data row drifts from the migration', 'src/data/chat-channels.js', "rare_drop: Object.freeze({ channel: 'system', perCharacterPerDay: 3 })", "rare_drop: Object.freeze({ channel: 'system', perCharacterPerDay: 4 })"],
   ['a hidden page never stamps its presence (ON-3: the limit it reads, gone)', 'src/data/chat-channels.js', "  friendsPollAwayMs: 55000,\n", ''],

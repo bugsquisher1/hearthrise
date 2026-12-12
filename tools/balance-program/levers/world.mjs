@@ -512,7 +512,7 @@ export const WORLD = [
   L('danger.party-pay', 'monster-rewards', 'global', 'A party pays each head more Level XP than alone', {
     at: [at(DZ, 'levelSteps: 2, partyPay: 1.15 });')],
     def: 'on the scale a kill pays each of two or more living heroes its own Level share / the heroes x partyPay (src/core/hunt/danger.js partyPayOf, xp-share.js depthSplit); a hero alone x1; the Tower keeps its own split. Level XP only: coin keeps its depth edge (coinBelow)',
-    range: '1 to under 2 (tools/gen-danger.mjs refuses others: the server\'s ceiling a kill is a hero alone\'s). STATED 1.15 (12-targets 30): a pair at least a hero alone a head on the ground built for it, a four 1.2 to 1.6 (C-6), the four on the hours table +-20% (C7)',
+    range: '1 to under 2 (tools/gen-danger.mjs refuses others: the server\'s ceiling a kill is a hero alone\'s). STATED 1.15 (12-targets 31): a pair at least a hero alone a head on the ground built for it, a four 1.2 to 1.6 (C-6), the four on the hours table +-20% (C7)',
     touches: 'Level XP an hour of every party on the scale, so the pace of a company against the hours table and against its heroes alone; no fight, no drop, no coin; the server\'s XP bound holds by construction', out: PACE, f: ['P01', 'P02', 'P22', 'C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'pay and level: a party of two paid its share x partyPay, in play on both paths'], ['tests/party-pay.mjs', 'PP-2 XP alone / the four\'s head']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: a party cell\'s Level XP times it'),

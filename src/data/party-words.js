@@ -17,6 +17,8 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   disbanded: '{who} closed the party',
   left: '{who} left the party',
   dropped: '{who} lost their party seat (away too long)',
+  /* the leader handed this hero the lead (1207-party-lead-give.sql) */
+  lead: '{who} gave {name} the lead',
   /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });

@@ -17,7 +17,8 @@
 // changes only from the re-read envelope.
 // THE LEADER (designer D-2 section 2.2, 1051-company-start.sql): a party of the account's own heroes is led by the hero the engine sends in
 // front (ROLE_ORDER), worked out at every Start; "Lead" on a seat pins that hero (hr_party_lead_set) and "Let the front lead" unpins it, in
-// town only, off until the server answers. The words under the seats are the ruling's: "{Name} leads. {Name} walks in front and picks the
+// town only, off until the server answers. In a party with a friend's hero the leader's "Lead" on any other seat hands the lead over
+// (hr_party_lead_give, 1207-party-lead-give.sql; fit bar C7). The words under the seats are the ruling's: "{Name} leads. {Name} walks in front and picks the
 // hunt for the party."
 // THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's "If one comes home" switch, the board's own
 // (../widgets/party-leave.js), so it is set in town before the Start; read-only on every other seat. A party
@@ -39,6 +40,7 @@ import { t } from '../../render/player-text.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
+import { giveLead } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
 import { ruleHtml, ruleView, patchRule, ruleAct } from '../widgets/party-leave.js';
 
@@ -126,6 +128,17 @@ function ownSeatsOf(ctx, p) {
   return out;
 }
 
+/**
+ * THE "LEAD" ON A SEAT (fit bar C7; game designer: "Lead" on every row of the party list, for the leader), or null for none. In town only.
+ * A party of the account's own heroes pins one (hr_party_lead_set, the slot); any other party's leader hands the lead to that seat, a
+ * friend's included (hr_party_lead_give, 1207). Pure.
+ */
+export function leadPressOf(r, m, company, own) {
+  if (r.anyHunting || m.seat === r.leaderSeat) return null;
+  if (company) return own.has(m.seat) ? { act: 'lead-pin', slot: own.get(m.seat) } : null;
+  return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;
+}
+
 /** Patch the tab from the server's party; `p` partyMembershipOf (null: the tab is hidden by the window). */
 export function patchRoster(root, ctx, sc, p) {
   if (!p) return;
@@ -146,9 +159,11 @@ export function patchRoster(root, ctx, sc, p) {
       text(li.querySelector('small'), seatFacts(m));
       text(li.querySelector('.hw-seat-state'), seatWhere(m));
       cls(li, 'is-away', m.away);
-      const pin = li.querySelector('[data-hs-act="lead-pin"]');
-      prop(pin, 'hidden', !company || r.anyHunting || m.seat === r.leaderSeat);
-      attr(pin, 'data-slot', own.has(m.seat) ? String(own.get(m.seat)) : null);
+      const pin = li.querySelector('.hw-seat-leadpin'), press = leadPressOf(r, m, company, own);
+      prop(pin, 'hidden', !press);
+      attr(pin, 'data-hs-act', press ? press.act : 'lead-pin');
+      attr(pin, 'data-slot', press && press.act === 'lead-pin' ? String(press.slot) : null);
+      attr(pin, 'data-seat', press && press.act === 'lead-give' ? String(press.seat) : null);
       prop(pin, 'disabled', sc.pending);
       const kick = li.querySelector('[data-hs-act="kick"]');
       prop(kick, 'hidden', !r.isLeader || m.seat === r.selfSeat);
@@ -187,6 +202,12 @@ export function actRoster(ctx, action, repaint, sc, el) {
     if (action === 'lead-pin' && !Number.isInteger(slot)) return true;
     runIntent(sc, repaint, () => setPartyLead(ctx.account, ctx.character, slot), t('heroes.sending'),
       () => (slot === null ? t('party.lead_unpinned') : t('party.lead_pinned')), ctx.character);
+    return true;
+  }
+  if (action === 'lead-give') {
+    const seat = el ? Number(el.getAttribute('data-seat')) : NaN;
+    if (!Number.isInteger(seat)) return true;
+    runIntent(sc, repaint, () => giveLead(ctx.account, ctx.character, seat), t('heroes.sending'), () => t('party.lead_given'), ctx.character);
     return true;
   }
   if (action === 'kick' && el) { removeSeat(ctx, ctx.character, sc, repaint, el); return true; }

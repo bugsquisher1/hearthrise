@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/friends, systems-engineer, 2026-12-11). NEW client verb hr_party_lead_give(p_slot, p_seat, p_idem): the party's leader hands the lead to another seat of that party, in town only, server-checked; the new leader hears it (party_notices kind 'lead', the kind check widened). Answers with the caller's envelope (rule 11). ORDER: after every file on set/v0.3.8. EDGE: none (the client calls the verb; the client push follows the apply). Pre-EA Security row S-100 (docs/design/redesign/13-security-list.md)."
+}

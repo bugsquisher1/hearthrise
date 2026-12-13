@@ -29,7 +29,7 @@
    "topStep": 660,
    "refKillsHead": 141,
    "refHeld": 610,
-   "coinPm": 7137,
+   "coinPm": 7500,
    "print": "385e265606cb6549",
    "verdict": "OPEN",
    "levels": {
@@ -43,7 +43,7 @@
     "tools/balance-program/redesign/grounds/hasks_ford-top.json",
     "tools/balance-program/redesign/grounds/hasks_ford-floor.json"
    ],
-   "hand": "the designer 2026-12-13 (Bellstone Cut lane): measured 135 on the 40-52 re-cut; C7 read the hammer four 1.25x the hours at the band's top (52) and 1.19x at 46 (3 seeds x 2 h); 141 puts them about 1.19x and 1.14x. The band's steps stand as measured"
+   "hand": "the designer 2026-12-13 (Bellstone Cut lane): measured 135 on the 40-52 re-cut; C7 read the hammer four 1.25x the hours at the band's top (52) and 1.19x at 46 (3 seeds x 2 h); 141 puts them about 1.19x and 1.14x. coinPm 7137 -> 7500 so the Ford pays the four 1.12x to 1.16x the Warrens' gold at 40-43 (the step up). The band's steps stand as measured"
   },
   "catacomb_bone_wing": {
    "refStep": 500,

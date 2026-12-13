@@ -530,8 +530,9 @@ const CASES = {
       const share = (L) => D.levelShareAt(L, D.refKillsOf(gid));
       if (!(row.entryLevel <= row.refLevel)) return 'CONTROL: ' + id + ' is entered past its reference Level';
       /* THE FADE PAST THE BAND (lane/ladder-10-30, 12-targets C-11): topLevel is the hunt's band top; a row's fadeSteps are whole steps a Level, PAY.levelSteps where unset */
-      if (row.topLevel !== M.hunts.HUNT_INDEX[id].band[1]) return id + ' tops its band at Level ' + row.topLevel + ', its hunt at ' + M.hunts.HUNT_INDEX[id].band[1];
-      const fades = true, rate = row.fadeSteps === undefined ? PAY.levelSteps : row.fadeSteps;
+      if ((row.fadeSteps !== undefined || row.topLevel !== undefined) && row.topLevel !== M.hunts.HUNT_INDEX[id].band[1]) return id + ' tops its band at Level ' + row.topLevel + ', its hunt at ' + M.hunts.HUNT_INDEX[id].band[1];
+      if (row.topLevel !== undefined && row.fadeSteps === undefined) return id + ' tops a band at ' + row.topLevel + ' with no fadeSteps';
+      const fades = row.topLevel !== undefined, rate = row.fadeSteps === undefined ? PAY.levelSteps : row.fadeSteps;
       if (!(Number.isInteger(rate) && rate >= 0)) return id + ' fades ' + rate + ' a Level past its band, not whole steps';
       const fade = (L) => (L > row.topLevel ? (rate - PAY.levelSteps) * (L - row.topLevel) : 0);
       for (const L of [1, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {

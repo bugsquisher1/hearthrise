@@ -1004,8 +1004,10 @@ async function smoke({ shots, viewport, touch, site }) {
     /* A fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053 recruits; back-in-town.js `party`): the card's
        one gold press is Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
+    /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
+    const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Hunt on at (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
     step('the end card opens by itself: why, Recruit your party first, the next ground beside it, no Hunt again',
-      ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
+      ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && !!nextId
       && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
     /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
@@ -1013,7 +1015,7 @@ async function smoke({ shots, viewport, touch, site }) {
        with no town card left it opens Hunts on that ground (a link, goto.js). Either way the second hunt goes there (on a phone the ground's
        page stands over the list, so its row is attached, not shown) */
     await p.page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="ground"] [data-hs-act="town"]');
-    const picked = () => p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
+    const picked = () => p.page.waitForSelector(`.hw-hunt.is-picked[data-hunt="${nextId}"]`, { state: 'attached', timeout: 15000 }).then(() => true, () => false);
     let shown = await picked();
     const town = shown ? null : await p.page.evaluate(() => ({
       summaryClosed: !document.querySelector('[data-hs-win="hunt-summary"] .hsum-card')?.offsetParent,
@@ -1022,7 +1024,7 @@ async function smoke({ shots, viewport, touch, site }) {
     await p.shot('next-ground');
     if (town && town.summaryClosed) {
       await p.page.click('[data-hs-open="hunts"]');
-      await p.page.click('.hw-hunt[data-hunt="meadowbrook_thicket"]');
+      await p.page.click(`.hw-hunt[data-hunt="${nextId}"]`);
       shown = await picked();
     }
     step('Go on alone: into town while a coach card waits, then Hunts on that ground', shown && (!town || town.summaryClosed),
@@ -1032,13 +1034,14 @@ async function smoke({ shots, viewport, touch, site }) {
     await p.page.click('.hw-hunt-enter');
     await p.page.waitForSelector('[data-hs-act="leave"]');
     const open1 = await sql(`select hunt_id from public.hunt_sessions where ended_at is null`);
-    step('the second hunt is the next ground', open1 && open1.hunt_id === 'meadowbrook_thicket', JSON.stringify(open1));
+    step('the second hunt is the next ground', open1 && open1.hunt_id === nextId, JSON.stringify(open1));
     await world.skip(20);
     const newest = await sql(`select (public.hr_hunt_analyzer_of(s.user_id, s.slot, null)->'session'->>'ended_at') is null as open
       from public.hunt_sessions s where s.ended_at is null`);
     step('a skip keeps history in order: the open hunt is still the newest session', newest && newest.open === true, JSON.stringify(newest));
     await p.page.click('[data-hs-act="leave"]');
-    const left = await p.page.waitForFunction(() => /Meadowbrook Thicket/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
+    const nextName = nextId === 'millrace_sewer' ? 'The Sewer' : 'Meadowbrook Thicket';
+    const left = await p.page.waitForFunction((name) => (document.querySelector('.hsum-card .hsum-title')?.textContent || '').includes(name), nextName, { timeout: 60000 }).then(() => true, () => false);
     await p.shot('summary');
     const closed2 = await sql(`select end_reason from public.hunt_sessions order by entered_at desc limit 1`);
     step('leave -> the summary opens, and the server ended the hunt (left)', left && closed2.end_reason === 'left', JSON.stringify(closed2));

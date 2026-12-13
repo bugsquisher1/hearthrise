@@ -1220,6 +1220,16 @@ async function pureRules(M, base) {
     const calls = [];
     const sr = await M.PH.homeThenJoin({ userId: UID, characters: () => stuck, server: { rpc: async (n) => { calls.push(n); return { ok: true, body: { ok: true } }; } } }, stuck[0], INV, { pause: async () => {}, tries: 2 });
     if (sr.ok !== false || sr.error !== 'still_hunting' || sr.name !== 'H0' || calls.length) return 'a hunt that stayed open joined: ' + JSON.stringify([sr, calls]);
+    /* AN INVITE FROM A HUNT IS ONE PRESS (blind playthrough 2026-12-13: "Leave your hunt to invite", then four more presses): refused hunt_open, the
+       hero leaves, is read home, and the same invite goes again; an invite that went, another refusal, or a hero in town sends nothing more */
+    const lone = mk(0, 'club', true, null), sends = [];
+    log.length = 0;
+    const inv = async () => { sends.push(lone.out ? 'out' : 'home'); return lone.out ? { ok: false, error: 'hunt_open', seats: [] } : { ok: true, seats: [] }; };
+    const ir = await M.PH.homeThenInvite(lone, inv, { pause: async () => {}, tries: 3 });
+    if (!ir.ok || !ir.cameHome || sends.join() !== 'out,home' || log[0] !== 'leave:0') return 'an invite from a hunt ran ' + JSON.stringify([ir, sends, log]);
+    const full = await M.PH.homeThenInvite(mk(0, 'club', true, null), async () => ({ ok: false, error: 'party_full', seats: [] }), { pause: async () => {}, tries: 3 });
+    const inTown = await M.PH.homeThenInvite(mk(0, 'club', false, null), async () => ({ ok: false, error: 'hunt_open', seats: [] }), { pause: async () => {}, tries: 3 });
+    if (full.error !== 'party_full' || full.cameHome || inTown.error !== 'hunt_open' || log.filter((x) => x === 'leave:0').length !== 1) return 'another refusal left a hunt: ' + JSON.stringify([full, inTown, log]);
     /* the stepped-out pair: one line in both names, opening the leader's Hunts */
     const PAIR = '77777777-0000-4000-8000-000000000011';
     const note = { id: '88888888-0000-4000-8000-000000000012', kind: 'room', who: 'Bryn', hunt: null, risk: null };

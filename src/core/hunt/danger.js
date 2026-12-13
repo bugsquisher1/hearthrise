@@ -199,7 +199,12 @@ function gapOf(ground, step, level = null) {
 }
 /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
    take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
-const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? PAY.levelSteps * (row.refLevel - level) : 0);
+const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? PAY.levelSteps * (row.refLevel - level) - fadeGap(row, level) : 0);
+/* ...AND PAST ITS BAND A GROUND FADES AT ITS OWN RATE (src/data/danger.js DANGER_GROUNDS fadeSteps, lane/ladder-10-30, 12-targets C-11): each Level of a hero
+   over the row's topLevel (its band's top) takes the row's fadeSteps off the gap instead of PAY.levelSteps; a row with none fades at PAY.levelSteps, as inside.
+   Inside the band nothing moves; the pay floors (PAY.floor, PAY.coinFloor) bound it, so an outgrown ground never pays nothing. */
+export const fadeStepsOf = (row) => (row && Number.isInteger(row.fadeSteps) ? row.fadeSteps : PAY.levelSteps);
+export const fadeGap = (row, level) => (row && Number.isInteger(row.topLevel) && Number.isInteger(level) && level > row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel) : 0);
 /* (1 + rate) ^ gap, by squaring both ways (a negative gap divides): multiplications and one division, exact on every engine. Under the
    reference it never falls past PAY.floor (12-targets 2.1): a shallower hold costs its kills an hour, not twice. */
 function depthRatio(ground, step, rate, level = null) {

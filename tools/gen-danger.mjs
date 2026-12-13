@@ -143,6 +143,11 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
        Level, the furthest under refLevel (levelSteps adds to its gap there, held to the same ceiling) */
     const { entryLevel: el, refLevel: rl } = DANGER_GROUNDS[id];
     if (!(Number.isInteger(el) && Number.isInteger(rl) && el >= 1 && el <= rl)) throw new Error('gen-danger: ' + id + ' Levels ' + el + ' / ' + rl + ' are not entry at or under reference');
+    /* THE FADE PAST THE BAND (lane/ladder-10-30; src/core/hunt/danger.js fadeGap): the band's top Level at or over the entry, and the row's own fade whole steps a Level
+       (PAY.levelSteps where unset). It only takes steps off past the band's top, so the coin ceiling above (read at the entry Level) holds whatever it is */
+    const { topLevel: tl, fadeSteps: fs2 } = DANGER_GROUNDS[id];
+    if (!(Number.isInteger(tl) && tl >= el)) throw new Error('gen-danger: ' + id + ' topLevel ' + tl + ' is not a Level at or over its entry ' + el);
+    if (fs2 !== undefined && !(Number.isInteger(fs2) && fs2 >= 0)) throw new Error('gen-danger: ' + id + ' fadeSteps ' + fs2 + ' is no whole number of steps a Level');
     const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el))));
     /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
     const opensAt = DANGER_GROUNDS[id].openStep === undefined ? lo : DANGER_GROUNDS[id].openStep;
@@ -402,6 +407,8 @@ async function selftest() {
   tryRows('a Level that raises an outgrown ground', (d) => ({ PAY: { ...d.PAY, levelSteps: -3 } }));
   tryRows('a ground entered past its reference Level', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, refLevel: d.DANGER_GROUNDS.muster_barrows.entryLevel - 1 } } }));
   tryRows('a default stance that is no stance', () => ({ DEFAULT_RISK: 'reckless' }));
+  tryRows('a fade past the band by part of a step (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, fadeSteps: 2.5 } } }));
+  tryRows('a band that tops out under its entry Level (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, topLevel: d.DANGER_GROUNDS.wickstead.entryLevel - 1 } } }));
   /* THE PAY'S REFERENCE (payRefOf, lane/regen-throw): a start ground's ref_step is its opening step + PAY.openGap, so its band's refStep
      moved (a re-cut) writes the same row; and a ground paid from no step over its opening is refused */
   tryRows('a ground paid from no step over its opening', () => ({ payRefOf: () => 0 }));

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1232-road-pick-never-down.sql — THE ROAD NEVER SENDS A COMPANY DOWN TO A GROUND IT HAS OUTGROWN TOO
+-- supabase/migrations/1238-road-pick-never-down.sql — THE ROAD NEVER SENDS A COMPANY DOWN TO A GROUND IT HAS OUTGROWN TOO
 -- (lane/ladder-10-30, designer, 2026-12-13; 12-targets C-11, "moving on is never a step down").
 --
 -- src/shell/hunt-list.js recommendation: past the best-paid ground's band, the next step up the road is a ground whose band's top is over the
@@ -8,7 +8,7 @@
 --   hr_road_pick(integer[], jsonb)   RESTATED: 1219's body with that one condition in the NEXT_BAND_PM step. Nothing else moves.
 -- tests/keep-going.mjs KG-PICK plays this twin against hunt-list.js on 600 drawn companies; tests/hunt-floor-warning.mjs G8 holds the JS.
 --
--- STATUS: supabase/migration-notes/1232-road-pick-never-down.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1238-road-pick-never-down.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1219-one-hunt-road-pick.sql and every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check. A second apply is byte-identical.
 -- No player row, no client grant, no engine change. EDGE: none.
@@ -50,7 +50,7 @@ begin
     if v_lo > v_best_hi then
       select g.hunt_id into v_next from public.hr_road_grounds g
        where g.hunt_id = any (v_on) and public.hr_keep_going_int(v_pays -> g.hunt_id) is not null and g.band_hi > v_best_hi
-         and (g.band_lo >= v_best_lo or g.band_hi >= v_lo)   -- never DOWN to a ground outgrown too (1232)
+         and (g.band_lo >= v_best_lo or g.band_hi >= v_lo)   -- never DOWN to a ground outgrown too (1238)
          and public.hr_keep_going_int(v_pays -> g.hunt_id) * 1000 >= v_max * r.next_band_pm
        order by g.band_lo desc, public.hr_keep_going_int(v_pays -> g.hunt_id) desc, g.ord limit 1;
     end if;

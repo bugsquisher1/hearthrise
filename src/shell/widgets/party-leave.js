@@ -82,7 +82,7 @@ export function patchLeaveOwn(el, v, sc) {
   if (!v.show) sc.leaveOwnArmed = false;
   prop(b, 'hidden', !v.show);
   text(b, v.show ? t(sc.leaveOwnArmed ? 'party.leave_own_arm' : OWN_WORDS[v.n]) : '');
-  prop(b, 'disabled', !v.show || !!sc.pending);
+  prop(b, 'disabled', !!sc.pending);
 }
 /** A press on it: the first arms it, the second (inside LEAVE_OWN_ARMED_MS) sends every own hero's Leave. True when `action` was its. */
 export function leaveOwnAct(ctx, cs, sc, repaint, action) {

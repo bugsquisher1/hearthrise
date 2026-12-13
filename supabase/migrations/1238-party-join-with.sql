@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1232-party-join-with.sql — HUNT WITH A FRIEND IN ONE INVITE AND ONE JOIN (claude/project-thread-pkj7c7, 2026-12-13;
+-- supabase/migrations/1238-party-join-with.sql — HUNT WITH A FRIEND IN ONE INVITE AND ONE JOIN (claude/project-thread-pkj7c7, 2026-12-13;
 --   the owner's vision: "I log in and either group up with my friends or create my own party"; Steam EA fit bar C7, January "make it fit").
 --
--- STATUS: supabase/migration-notes/1232-party-join-with.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1238-party-join-with.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §5 self-check.
 --
@@ -52,7 +52,7 @@ alter table public.party_notices add constraint party_notices_kind_check
 -- Newest seat first: the order they step out in.
 create or replace function public.hr_party_room_seats(p_party uuid, p_user uuid, p_slot integer)
 returns table (user_id uuid, slot integer, seat integer) language sql stable set search_path = public, pg_catalog as $$
-  -- PARTY-JOIN-WITH (1232-party-join-with.sql)
+  -- PARTY-JOIN-WITH (1238-party-join-with.sql)
   select m.user_id, m.slot, m.seat from public.hunt_party_members m join public.hunt_parties p on p.id = m.party_id
    where m.party_id = p_party and m.user_id = p_user and m.slot is distinct from p_slot
      and not (m.user_id = p.leader_user and m.slot = p.leader_slot)
@@ -62,7 +62,7 @@ revoke all on function public.hr_party_room_seats(uuid, uuid, integer) from publ
 
 create or replace function public.hr_party_invite_core(p_uid uuid, p_slot integer, p_t_user uuid, p_t_slot integer, p_verb text, p_idem uuid)
 returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
--- PARTY-JOIN-WITH (1232-party-join-with.sql): a full company invites a friend; the room is made when the friend joins.
+-- PARTY-JOIN-WITH (1238-party-join-with.sql): a full company invites a friend; the room is made when the friend joins.
 declare
   c_max_open constant int := 8;
   v_r jsonb; v_pid uuid; v_p public.hunt_parties%rowtype;
@@ -116,7 +116,7 @@ end $fn$;
 create or replace function public.hr_party_seat_own(p_user uuid, p_slot integer, p_other integer)
 returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
 -- COMPANY-START (1051-company-start.sql): a hunting hero is planned in, never refused with no way forward.
--- PARTY-JOIN-WITH (1232-party-join-with.sql): an own hero in another party of this account's heroes only, in town, is moved across.
+-- PARTY-JOIN-WITH (1238-party-join-with.sql): an own hero in another party of this account's heroes only, in town, is moved across.
 declare
   v_pid uuid; v_p public.hunt_parties%rowtype; v_tp uuid; v_sl int;
   v_self public.hunt_sessions%rowtype; v_them public.hunt_sessions%rowtype; v_s public.hunt_sessions%rowtype;
@@ -165,7 +165,7 @@ end $fn$;
 -- Why hero (p_user, p_slot) cannot join party p_party now, or null: out hunting, already seated there, or seated with another account.
 create or replace function public.hr_party_join_bar(p_user uuid, p_slot integer, p_party uuid)
 returns text language plpgsql stable set search_path = public, pg_catalog as $fn$
--- PARTY-JOIN-WITH (1232-party-join-with.sql)
+-- PARTY-JOIN-WITH (1238-party-join-with.sql)
 declare v_own uuid;
 begin
   if exists (select 1 from public.hunt_sessions h where h.user_id = p_user and h.slot = p_slot and h.ended_at is null) then return 'hunt_open'; end if;
@@ -180,7 +180,7 @@ revoke all on function public.hr_party_join_bar(uuid, integer, uuid) from public
 -- ── §4 THE VERB ──────────────────────────────────────────────────────────────
 create or replace function public.hr_hunt_party_join_with(p_slot integer, p_invite uuid, p_bring integer[], p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
--- PARTY-JOIN-WITH (1232-party-join-with.sql): accept a friend's invite with this account's share of the four, in one press.
+-- PARTY-JOIN-WITH (1238-party-join-with.sql): accept a friend's invite with this account's share of the four, in one press.
 declare
   c_verb constant text := 'hunt_party_join_with';
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_i public.hunt_party_invites%rowtype; v_p public.hunt_parties%rowtype;
@@ -286,7 +286,7 @@ grant execute on function public.hr_hunt_party_join_with(integer, uuid, integer[
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_hunt_party_join_with';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_hunt_party_join_with', 'p_slot integer, p_invite uuid, p_bring integer[], p_idem uuid', 'authenticated',
-   'added 1232-party-join-with.sql: accept a friend''s party invite with up to three more own heroes; the inviter''s newest seats step out in town; moves no value (pre-EA Security list S-109)');
+   'added 1238-party-join-with.sql: accept a friend''s party invite with up to three more own heroes; the inviter''s newest seats step out in town; moves no value (pre-EA Security list S-109)');
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the verb signed-in only with a pinned search_path, in the client baseline, hygiene STRICT, the notice kind accepted,

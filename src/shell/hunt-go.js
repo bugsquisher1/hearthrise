@@ -432,7 +432,7 @@ export function blessingWords(b) {
 
 /** "Bring your heroes": this account's other open characters in town (no open hunt in the server's `hunt` section;
     QA pass 2: "Staying in town" named a hero that was hunting) in no party, or in a party of the account's own heroes that is not
-    hunting (the pair left behind when a friend joined, 1232-party-join-with.sql: Bring takes it across), [{ slot, name }]. */
+    hunting (the pair left behind when a friend joined, 1238-party-join-with.sql: Bring takes it across), [{ slot, name }]. */
 export function freeHeroes(cs, all) {
   const inTown = (o) => { const h = huntOf(o); return !h || h.ended; };
   return (all || []).filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot) && bringable(o, cs) && inTown(o))

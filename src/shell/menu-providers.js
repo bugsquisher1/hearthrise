@@ -86,7 +86,7 @@ function partyEntries(ctx, cs) {
          name); hidden only across a block or for someone already in this party. */
       when: (tg) => {
         if (!cs || tg.kind !== 'player') return false;
-        /* an own hero in no party, or in another party of this account's own that is in town (1232: Bring moves it across) */
+        /* an own hero in no party, or in another party of this account's own that is in town (1238: Bring moves it across) */
         if (mine(tg)) { const o = ownOf(tg); return !!o && o !== cs && bringable(o, cs); }
         if (tg.id && UUID.test(tg.id)) {
           if (social && social.blocks && typeof social.blocks.has === 'function' && social.blocks.has(tg.id)) return false;
@@ -95,7 +95,7 @@ function partyEntries(ctx, cs) {
         }
         return !!tg.name && tg.name !== 'Adventurer' && typeof cs.inviteByName === 'function';
       },
-      /* A full party shows the entry off, in words, unless this account has seats that step out for a friend (1232-party-join-with.sql):
+      /* A full party shows the entry off, in words, unless this account has seats that step out for a friend (1238-party-join-with.sql):
          a company of four invites a friend, and makes room in town only. */
       off: (tg) => {
         const p = partyMembershipOf(cs);

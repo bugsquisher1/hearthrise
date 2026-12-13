@@ -32,7 +32,7 @@
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
-//   UI-FRIEND (1232-party-join-with.sql, the friends flow) a full company invites a friend (never "Party full"; "Party out hunting" while it
+//   UI-FRIEND (1238-party-join-with.sql, the friends flow) a full company invites a friend (never "Party full"; "Party out hunting" while it
 //         hunts) and says who steps out; the friend's Join is ONE hr_hunt_party_join_with naming the invite and the account's other heroes,
 //         the healer first; Leave party from a friend's party takes this account's heroes there out together and keeps them grouped;
 //         Bring offers the company's own pair left behind, never a hero seated with a friend or in a hunting party
@@ -69,7 +69,7 @@
 //         and is ONE hr_hunt_party_start naming the picked hunt, off until the server
 //         answered, and a refusal names who was not ready; a member's Enter stays off. The
 //         Party window is Your party + Invites (no finder: 1059-no-party-finder.sql): Invites opens
-//         with no party, Join is ONE hr_hunt_party_join_with (1232: it brings the joiner's share)
+//         with no party, Join is ONE hr_hunt_party_join_with (1238: it brings the joiner's share)
 //   UI-AWAY (QA pass 15 B, 1127-party-start-leaves-away.sql) a seat the server says is away is asked about first: "Mira is
 //         away", the button Go without Mira, Wait beside it; Wait sends nothing and takes the ask down; Go without Mira is ONE
 //         hr_hunt_party_start and its answer's `left` reads "Mira: away, seat kept"
@@ -1063,7 +1063,7 @@ async function pureRules(M, base) {
     return (calls.length === 2 && calls[1][0] === 'load') || 'the answer was not re-read: ' + JSON.stringify(calls);
   });
 
-  /* UI-FRIEND (1232-party-join-with.sql; the owner's "group up with my friends"; played on set/v0.3.10: from Level 5 a company is a full
+  /* UI-FRIEND (1238-party-join-with.sql; the owner's "group up with my friends"; played on set/v0.3.10: from Level 5 a company is a full
      four, so the friend's Invite read "Party full" and the Join "Already in a party"). Eddie's account (UID) holds a full company of four. */
   await t('UI-FRIEND', async () => {
     const F = '000000c0-0000-4000-8000-00000000f00d';
@@ -2655,7 +2655,7 @@ const PURE_MUTANTS = [
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
   ['the leader reads no Lead on a friend\'s seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;", 'return null;'],
   ['a seat that does not lead hands the lead on (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ?", 'return m.seat !== r.selfSeat ?'],
-  /* UI-FRIEND (1232-party-join-with.sql) */
+  /* UI-FRIEND (1238-party-join-with.sql) */
   ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? 'Party full' : room.hunting ?", "return true ? 'Party full' : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? say('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
@@ -2864,7 +2864,7 @@ const PAGE_MUTANTS = [
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || (!!now && ", "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (!!now && "],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
-  ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }", "  if (a.action === 'join') return;"],
+  ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? joinWith(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],
   ['the rare line hides its Share', 'src/shell/widgets/alerts.js', "prop(share, 'hidden', !cardFacts(a) || !a.share);", "prop(share, 'hidden', true);"],
   ['Share makes no card', 'src/shell/widgets/alerts.js', '    const r = await shareCard(ctx.doc, facts);', "    const r = { ok: false, error: 'card_failed' };"],
   ['the toast stays on while in flight', 'src/shell/widgets/alerts.js', "  ctx.alerts.mark(a.key, true, '');\n  renderAlerts.patch(el, ctx);\n", "  ctx.alerts.mark(a.key, true, '');\n"],

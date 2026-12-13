@@ -249,7 +249,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   }
   if ((action !== 'alert-do' && action !== 'alert-no') || a.pending) return;
   /* A party invite: Join / No thanks, that character's one answer. */
-  /* Join brings the account's share of the four (1232-party-join-with.sql); No thanks is the hero's own decline. */
+  /* Join brings the account's share of the four (1238-party-join-with.sql); No thanks is the hero's own decline. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? joinWith(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }
   /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
   /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero.

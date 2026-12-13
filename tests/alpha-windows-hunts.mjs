@@ -1230,8 +1230,8 @@ const MUTANTS = [
   ['AW-27 a line that stops the hunt is not marked', 'src/shell/windows/hunt-detail.js', "cls(li, 'is-short', l.short);", "cls(li, 'is-short', false);"],
   ['AW-28 Invite a player opens nothing', 'src/shell/windows/hunts.js', "  if (action === 'party-invite') { ctx.show('hunt-party'); return true; }", "  if (action === 'party-invite') return true;"],
   ['AW-28 a hero alone is offered no party path', 'src/shell/windows/hunts.js', '    partyBlock: !follower && (!party || party.isLeader) ? {', '    partyBlock: !follower && !!party && party.isLeader ? {'],
-  ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && inTown(o))'],
-  ['hunts: AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && !partyMembershipOf(o))'],
+  ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && bringable(o, cs) && inTown(o))', ' && inTown(o))'],
+  ['hunts: AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && bringable(o, cs) && inTown(o))', ' && bringable(o, cs))'],
   ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if ((!sc.pick || sc.auto) && list.length) {', '  if (!sc.pick && list.length) {'],
 ];
 

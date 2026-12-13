@@ -454,7 +454,7 @@ const MUTANTS = [
   ['the play cap also shows at the window\'s foot', 'src/shell/intent-words.js', "playCapOf(r) ? '' : refusalText(r, cs)", 'refusalText(r, cs)'],
   ['a party\'s Start held back by the cap opens no popup', 'src/shell/intent-words.js', "r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats.find((x) => x && PLAY_CAP.has(x.error)) : null", 'null'],
   ['every refusal opens the popup', 'src/shell/intent-words.js', 'if (PLAY_CAP.has(r.error)) return r.error;', "if (r.error) return 'too_many_playing';"],
-  ['an alert also says the play cap on its line', 'src/shell/widgets/alerts.js', "playCapOf(r) ? '' : refusalWords(r.error, a.action === 'join' ? 'party_join' : undefined)", 'refusalWords(r.error)'],
+  ['an alert also says the play cap on its line', 'src/shell/widgets/alerts.js', "playCapOf(r) ? '' : a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error)", "a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error)"],
   ['the answer covers the press', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', ''],
   /* IP-7's job Start: Work's answer stands under its own list, so the press is moved back up in that list, never the body (QA pass 13) */
   ['the answer under a list of its own hides the press at that list\'s foot', 'src/shell/press-ack.js', '  let box = el.parentElement;', '  let box = body;'],

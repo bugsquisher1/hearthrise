@@ -111,7 +111,7 @@ const CLIENT = { TP: await client('src/session/town-presence.js'), MP: await cli
 const FILE = '2026-10-28-party-flow.sql';
 const SEC = '2026-10-29-party-security.sql';
 const INV = '2026-10-30-party-invite-player.sql';
-const JOINW = '1232-party-join-with.sql'; /* restates hr_party_invite_core (a full party may invite) and hr_party_seat_own last */
+const JOINW = '1238-party-join-with.sql'; /* restates hr_party_invite_core (a full party may invite) and hr_party_seat_own last */
 const TOWN = '2026-10-30-town-activity-yields.sql';
 /* 2026-10-28-hunt-enter-after-stamina.sql restates hr_hunt_enter_for between SEC and INV; TOWN pins its image. */
 const STAM = '2026-10-28-hunt-enter-after-stamina.sql';
@@ -1362,7 +1362,7 @@ const MUTANTS = [
   { arm: 'PF-INVITE', file: JOINW, why: 'the first invite needs a party made first',
     find: '      v_pid := public.hr_party_open(p_uid, p_slot);\n    end if;\n    select * into v_p',
     repl: "      return jsonb_build_object('ok', false, 'error', 'no_party');\n    end if;\n    select * into v_p" },
-  /* hr_party_seat_own is restated last by 1232-party-join-with.sql (an own-only party gives its hero up in town), so its mutant plants there */
+  /* hr_party_seat_own is restated last by 1238-party-join-with.sql (an own-only party gives its hero up in town), so its mutant plants there */
   { arm: 'PF-OWN', file: JOINW, why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;

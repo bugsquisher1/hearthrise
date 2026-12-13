@@ -31,7 +31,7 @@ export const PARTY_TEXT = Object.freeze({
   /* An own hero invited while one of the two hunts (1051 hr_party_seat_own `pending`): no party yet, it forms at the next Start (QA pass 2) */
   joins_later: '{name} joins at the next Start (one of you is hunting)',
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
-  /* A FRIEND'S JOIN (1232-party-join-with.sql): the invited hero out hunting is named, with the way on; a full company's invite says who
+  /* A FRIEND'S JOIN (1238-party-join-with.sql): the invited hero out hunting is named, with the way on; a full company's invite says who
      makes room for the friend's share (display only: the server steps out the newest seats at the Join). */
   join_hunting: '{name} is out hunting · Leave the hunt, then Join',
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',

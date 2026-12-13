@@ -134,7 +134,7 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
   }
   if (action === 'accept' || action === 'decline') {
     const yes = action === 'accept';
-    /* Join brings this account's share of the four in one press (1232-party-join-with.sql, party-intents.js joinWith); Decline is the hero's own no */
+    /* Join brings this account's share of the four in one press (1238-party-join-with.sql, party-intents.js joinWith); Decline is the hero's own no */
     const id = el.getAttribute('data-invite');
     const send = yes ? () => joinWith(ctx.account, cs, id) : () => cs.answerInvite(id, false);
     runIntent(sc, repaint, () => send().then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), yes ? 'Joining…' : 'Declining…',

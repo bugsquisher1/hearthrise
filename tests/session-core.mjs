@@ -290,7 +290,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/outfit-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
   'src/session/hall-works-intents.js': { rule: 1 },
-  /* 1232-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
+  /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
   'src/session/party-intents.js': { rule: 10 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
@@ -413,7 +413,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'giveLead', 'hr_party_lead_give', [2]],
   /* afterLeave wraps the hero's own Leave party (CharacterSession._settled holds the rule): its arguments are made from the hero */
   ['src/session/party-intents.js', 'afterLeave', 'hr_hunt_party_leave', (cs) => [() => cs.leaveParty()]],
-  /* 1232-party-join-with.sql: the friend's Join, and Leave party (the hero's own leave first: CharacterSession._settled holds the rule) */
+  /* 1238-party-join-with.sql: the friend's Join, and Leave party (the hero's own leave first: CharacterSession._settled holds the rule) */
   ['src/session/party-intents.js', 'joinWith', 'hr_hunt_party_join_with', ['11111111-0000-4000-8000-00000000000b']],
 ]);
 

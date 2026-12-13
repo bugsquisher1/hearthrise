@@ -28,7 +28,7 @@
 //   setLeaveTogether(account, cs, on)   this hero's line "If one comes home", the
 //                                       party's one rule while it leads (1093)
 //   joinWith(account, cs, invite)       a friend's invite answered with this account's share of the four in ONE press
-//                                       (1232-party-join-with.sql): the server seats the invited hero and the first of the
+//                                       (1238-party-join-with.sql): the server seats the invited hero and the first of the
 //                                       account's others that can come, by bringOrder; the inviter's newest seats step out
 //   leaveParty(account, cs)             Leave party: from a friend's party, this account's heroes there leave together
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
@@ -162,7 +162,7 @@ export async function inviteOwn(account, cs, otherSlot) {
     return { ok: false, error: 'bad_intent', seats: [] };
   }
   const other = typeof account.character === 'function' ? account.character(otherSlot) : null;
-  /* the joiner and, when Bring moves it out of another party of this account's own (1232), the heroes it leaves there */
+  /* the joiner and, when Bring moves it out of another party of this account's own (1238), the heroes it leaves there */
   const peers = partyPeersOf(account, cs).concat(other ? partyPeersOf(account, other) : []);
   return askVia(cs, 'hunt_party_invite_own', async () => settled(cs, await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: otherSlot, p_idem: newIdem() }), peers));
 }
@@ -184,12 +184,12 @@ export async function bringOwnHeroes(account, cs, slots) {
 }
 
 /**
- * MAY BRING MOVE THIS OWN HERO (1232 hr_party_seat_own): `o` sits in no party, or in a party of its account's heroes only that is not
+ * MAY BRING MOVE THIS OWN HERO (1238 hr_party_seat_own): `o` sits in no party, or in a party of its account's heroes only that is not
  * hunting and is not `cs`'s (a company left behind when a friend joined: Bring takes it across, its lead passing on). A seat beside
  * another account's hero is that party's to give up. Pure; display only, the server decides.
  */
 /**
- * JOIN A FRIEND'S PARTY WITH YOUR SHARE (1232-party-join-with.sql): ONE intent naming the invite and this account's other heroes in
+ * JOIN A FRIEND'S PARTY WITH YOUR SHARE (1238-party-join-with.sql): ONE intent naming the invite and this account's other heroes in
  * bringOrder. The server seats `cs` and the first that can come up to the account's share (two of a four with one friend), passes over
  * one out hunting or seated with someone else (`passed`), and steps the inviter's newest seats out. Every hero of the account is re-read
  * (the joined take the envelopes the answer carries, rule 11), so the company left behind shows as the server has it.
@@ -260,7 +260,7 @@ export async function setLeaveTogether(account, cs, on) {
 }
 
 /**
- * LEAVE A FRIEND'S PARTY TOGETHER (1232-party-join-with.sql, the way back): in a party that seats another account, this account's heroes
+ * LEAVE A FRIEND'S PARTY TOGETHER (1238-party-join-with.sql, the way back): in a party that seats another account, this account's heroes
  * there leave it in one press (each its own hr_hunt_party_leave, `cs` first) and stay grouped, `cs` leading them (hr_hunt_party_invite_own),
  * so one Bring then brings the rest of the company. In a party of this account's own, only `cs` leaves, as before. The first refusal
  * stops it and is the answer. Every touched hero is re-read.

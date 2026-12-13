@@ -7,7 +7,8 @@
    "floorStep": 520,
    "topStep": 710,
    "refHeld": 605,
-   "coinPm": 9900, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 9900,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "06453719f7056c77",
    "verdict": "OPEN",
    "levels": {
@@ -90,7 +91,8 @@
    "floorStep": 75,
    "topStep": 170,
    "refKillsHead": 250,
-   "coinPm": 120000, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 120000,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "fc1c09eab1dc8185",
    "verdict": "OPEN",
    "levels": {
@@ -111,7 +113,8 @@
    "topStep": 170,
    "refKillsHead": 125,
    "refHeld": 105,
-   "coinPm": 41100, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 41100,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "3679e691ce8eac7a",
    "verdict": "OPEN",
    "levels": {
@@ -152,7 +155,8 @@
    "floorStep": 25,
    "topStep": 150,
    "refHeld": 75,
-   "coinPm": 4100, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 4100,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "f1f434304c6ceaf6",
    "verdict": "OPEN",
    "levels": {
@@ -171,7 +175,8 @@
    "refStep": 100,
    "floorStep": 45,
    "topStep": 145,
-   "coinPm": 5600, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 4900 -> 5600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 5600,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 4900 -> 5600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "fd5f34ef46e65df6",
    "verdict": "OPEN",
    "levels": {
@@ -191,7 +196,8 @@
    "floorStep": 0,
    "topStep": 110,
    "refKillsHead": 140,
-   "coinPm": 3200, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 2900 -> 3200 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 3200,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 2900 -> 3200 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "13fb7306dd123d43",
    "verdict": "OPEN",
    "levels": {
@@ -210,7 +216,8 @@
    "refStep": 40,
    "floorStep": 0,
    "topStep": 130,
-   "coinPm": 3600, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 3600,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "693ccf7e0438cc65",
    "verdict": "OPEN",
    "levels": {
@@ -326,6 +333,26 @@
     "tools/balance-program/redesign/grounds/wyvern_roost-ref.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-top.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-floor.json"
+   ]
+  },
+  "bellstone_cut": {
+   "refStep": 150,
+   "floorStep": 110,
+   "topStep": 200,
+   "refKillsHead": 130,
+   "coinPm": 6200,
+   "print": "dd36421399087c38",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 24,
+    "top": 35,
+    "mid": 29
+   },
+   "measured": "2026-12-13",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/bellstone_cut-ref.json",
+    "tools/balance-program/redesign/grounds/bellstone_cut-top.json",
+    "tools/balance-program/redesign/grounds/bellstone_cut-floor.json"
    ]
   }
  }

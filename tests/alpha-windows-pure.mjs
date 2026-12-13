@@ -196,7 +196,10 @@ async function planRules(base) {
      Use "Not available while hunting", Dispatch loot "works in town"). A training session is a hunt session, so the server refuses each of these
      during it (hr_hunt_lock's open session, equip.js hunt_open) and the control stays off; it says the training. In a hunt each town-only one keeps the hunt's words. */
   {
-    const { gearLockWhy, wearBlock } = await imp('src/shell/gear-gate.js');
+    const { gearLockWhy, wearBlock, huntSwapWords } = await imp('src/shell/gear-gate.js');
+    /* a club hero's refusal names its own weapon (blind newcomer audit v0.3.10: "Only another hammer while hunting"); a sword's stays (CONTROL) */
+    const clubWhy = huntSwapWords({ error: 'hunt_weapon_type', wears: 'hammer' }), swordWhy = huntSwapWords({ error: 'hunt_weapon_type', wears: 'sword' });
+    if (clubWhy !== 'Only another club or hammer while hunting' || swordWhy !== 'Only another sword while hunting') fails.push('AW-32 the hunt\'s weapon rule reads ' + JSON.stringify([clubWhy, swordWhy]));
     const { useBlock } = await imp('src/shell/windows/tower-chest.js');
     const at = (huntId) => ({ read: (k) => ({ hunt: { session_id: 's-1', hunt_id: huntId, ended: false, session: {}, hero: {}, pose: { units: [] } },
       state: { active_kind: 'combat' }, inventory: { bones: 3 }, bag_rules: { locked: [], loot: { bones: 'sell' } } })[k] });

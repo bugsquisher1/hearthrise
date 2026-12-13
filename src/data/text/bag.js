@@ -130,6 +130,8 @@ export const BAG_TEXT = Object.freeze({
   hunt_weapon_only: 'Only another {type} while hunting',
   hunt_weapon_town: 'Take up a weapon after the hunt',
   hunt_type_axe: 'pair of axes',
+  /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
+  hunt_type_hammer: 'club or hammer',
   hunt_role: 'Changes your role, swap in town',
   hunt_vitals_health: 'Lowers max health, swap in town',
   hunt_vitals_mana: 'Lowers max mana, swap in town',

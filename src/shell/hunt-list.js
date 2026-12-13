@@ -259,7 +259,9 @@ export function recommendation(levels, rows = huntRows(), pays = null) {
   const can = on.filter((r) => pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
   if (best) {
     const enough = Math.max(...can.map((r) => pays[r.hunt])) * NEXT_BAND_PM;
-    const next = lo > best.band[1] ? can.filter((r) => r.band[1] > best.band[1] && pays[r.hunt] * 1000 >= enough).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt])[0] : null;
+    /* ...and only to a ground that still holds the company (lane/ladder-10-30, C-11): past Wickstead's band a four was sent back DOWN to the lower Sewer,
+       whose band it had outgrown too, because the Sewer's top Level sat over Wickstead's while the Glade paid under NEXT_BAND_PM of the best */
+    const next = lo > best.band[1] ? can.filter((r) => r.band[1] > best.band[1] && r.band[1] >= lo && pays[r.hunt] * 1000 >= enough).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt])[0] : null;
     return { row: next || best, said: true };
   }
   const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0];

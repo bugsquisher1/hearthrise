@@ -117,7 +117,7 @@ async function run(base) {
       const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt));
       const top = Math.max(...may.map((r) => a.pays[r.hunt]));
       /* ...or, past the best-paying ground's band (12-targets 22.9), the furthest along the road that pays NEXT_BAND_PM of it, never a ground outgrown while one does */
-      const bestRow = HL.bestPaid(may, a.pays), later = lv > bestRow.band[1] ? may.filter((r) => r.band[1] > bestRow.band[1] && a.pays[r.hunt] * 1000 >= top * HL.NEXT_BAND_PM) : [];
+      const bestRow = HL.bestPaid(may, a.pays), later = lv > bestRow.band[1] ? may.filter((r) => r.band[1] > bestRow.band[1] && r.band[1] >= lv && a.pays[r.hunt] * 1000 >= top * HL.NEXT_BAND_PM) : [];
       if (later.length ? a.row.band[0] !== Math.max(...later.map((r) => r.band[0])) : a.row.hunt !== bestRow.hunt) sent.push(who + ' is sent to ' + a.row.hunt + ', the road says ' + (later.map((r) => r.hunt).join() || bestRow.hunt));
       if (!may.some((r) => r.hunt === a.row.hunt) || (!later.length && a.pays[a.row.hunt] < top - HL.TIE_PM)) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
       if (lv > a.row.band[1] + GEAR_STEPS.tierSteps) sent.push(who + ' is sent to ' + a.row.hunt + ', ' + (lv - a.row.band[1]) + ' Levels past its band');
@@ -138,6 +138,12 @@ async function run(base) {
   const wickHeld = { wickstead: DANGER_GROUNDS.wickstead.topStep }, four15 = await advice(15, 4), four20 = await advice(20, 4, { held: wickHeld }), three19 = await advice(19, 3, { held: wickHeld });
   ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'mosslight_glade' && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
+  /* ...never DOWN a ground it has outgrown (lane/ladder-10-30, C-11): a four of 20 past Wickstead's band, the Sewer paying NEXT_BAND_PM of it and the Glade
+     under, was sent back to the Sewer, whose band (to 19) it has outgrown too. Planted pays: the road names no ground whose band's top is under the company */
+  const downPays = { wickstead: 1000, millrace_sewer: 900, mosslight_glade: 700, meadowbrook_thicket: 600 };
+  const down = HL.recommendation([20, 20, 20, 20], rows, downPays);
+  ok('G8', down.said && down.row.band[1] >= 20 || down.row.hunt === HL.bestPaid(rows.filter((r) => Object.hasOwn(downPays, r.hunt)), downPays).hunt,
+    'a four of 20 past Wickstead is sent down to ' + down.row.hunt + ' (band to ' + down.row.band[1] + ')');
   /* (Wickstead opens at Level 10, level-curve C6 2026-12-12: the four keeps to the Level 5 grounds through Level 9; of the Thicket and the Sewer,
      one floor and a tie on pay, the one that pays more: bestPaid) */
   const firstFloor = (a) => ['meadowbrook_thicket', 'millrace_sewer'].filter((h) => Object.hasOwn(a.pays, h)).sort((x, y) => a.pays[y] - a.pays[x])[0];
@@ -493,7 +499,8 @@ const MUTANTS = [
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === last.huntId && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt))', 'r.hunt === last.huntId)'],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
-  ['the advice keeps a ground the leader has outgrown', 'src/shell/hunt-list.js', 'const open = rows.filter(', 'const open = true ? rows : rows.filter('],
+  ['past a band the road sends a four down to a ground it has outgrown too (C-11, lane/ladder-10-30)', 'src/shell/hunt-list.js', 'r.band[1] > best.band[1] && r.band[1] >= lo && pays', 'r.band[1] > best.band[1] && pays'],
+  ['the advice keeps a ground the leader has outgrown','src/shell/hunt-list.js', 'const open = rows.filter(', 'const open = true ? rows : rows.filter('],
   ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', 'enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);', "enterOffWords(party, rejoin, r.hunt) || job || '';"],
   ['an outgrown seat reads "is not ready"', 'src/shell/intent-words.js', ": x.error === 'outgrown'\n", ": x.error === 'never'\n"],
   ['the leader is left out of who outgrew it', 'src/shell/hunt-list.js', 'level: s.seat === party.me ? level : s.level, me:', 'level: s.seat === party.me ? null : s.level, me:'],

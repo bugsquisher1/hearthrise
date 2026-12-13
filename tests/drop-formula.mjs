@@ -265,11 +265,12 @@ const CASES = {
       if (M.DR.kindOf(M.ITEMS.mithril_platebody) === M.DR.kindOf(M.ITEMS.warlock_body)) return 'plate and cloth read as one kind';
     }
     /* (lane loot-choices 2026-12-12, baseFit 'seat') THE BASE FITS THE HERO WHO WANTS IT: the same caster hunting beside a tank finds a tank's
-       Trait (Last File, a shield) on the tank's own kind, and every other Trait on its own kind, as above */
+       Trait (Last File, a shield) on the tank's own kind, and every other Trait on its own kind, as above. On Bellstone Cut since Last File and
+       Banded Oath moved there (designer 2026-12-13): iron kits, its reference hold */
     {
-      const mage = { weapon: 'maple_wand', body: 'warlock_body', shield: 'maple_spellbook' };
-      const tank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody' };
-      const sm = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn: mage, company: [mage, tank] });
+      const mage = { weapon: 'oak_wand', body: 'adept_body', shield: 'oak_spellbook' };
+      const tank = { weapon: 'iron_sword', shield: 'ironbound_shield', body: 'iron_platebody' };
+      const sm = sampler(M, 'bellstone_cut', M.B.refHeldOf('bellstone_cut'), { hours: { rare: 0.01, very_rare: 0.02 }, worn: mage, company: [mage, tank] });
       for (let i = 0; i < 3000; i++) sm.kill(1);
       let tanks = 0;
       for (const pc of sm.tr.found) {
@@ -278,10 +279,14 @@ const CASES = {
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
       }
       if (tanks < 50) return 'CONTROL: only ' + tanks + ' tank Traits found beside the tank';
-      /* a bare armor slot reads the hero's other armor: neither wears a belt, yet each belt it finds (Long Rite) is the finder's cloth */
-      const bare = sm.tr.found.filter((pc) => pc.slot === 'belt');
+      /* a bare armor slot reads the hero's other armor: neither wears a belt, yet each belt it finds (Muster's Long Rite) is the finder's cloth */
+      const mMage = { weapon: 'maple_wand', body: 'warlock_body', shield: 'maple_spellbook' };
+      const mTank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody' };
+      const sm2 = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn: mMage, company: [mMage, mTank] });
+      for (let i = 0; i < 3000; i++) sm2.kill(1);
+      const bare = sm2.tr.found.filter((pc) => pc.slot === 'belt');
       if (bare.length < 20) return 'CONTROL: only ' + bare.length + ' belts found in a bare belt slot';
-      for (const pc of bare) { const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? tank : mage; if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w.body])) return 'a bare ' + pc.slot + ' slot found ' + pc.base + ', off the ' + seat + '\'s armor'; }
+      for (const pc of bare) { const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? mTank : mMage; if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w.body])) return 'a bare ' + pc.slot + ' slot found ' + pc.base + ', off the ' + seat + '\'s armor'; }
       if (M.TR.seatOfWorn(tank) !== 'tank' || M.TR.seatOfWorn(mage) !== 'mage') return 'the worn sets read as seats ' + M.TR.seatOfWorn(tank) + ' and ' + M.TR.seatOfWorn(mage);
     }
     return null;

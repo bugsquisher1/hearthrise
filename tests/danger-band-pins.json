@@ -7,7 +7,8 @@
    "floorStep": 520,
    "topStep": 710,
    "refHeld": 605,
-   "coinPm": 9900, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 9900,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "06453719f7056c77",
    "verdict": "OPEN",
    "levels": {
@@ -24,25 +25,25 @@
   },
   "hasks_ford": {
    "refStep": 590,
-   "floorStep": 535,
-   "topStep": 650,
-   "refKillsHead": 146,
-   "refHeld": 595,
-   "hand": "lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 at 1.28x/1.23x (L45/L55, the held four killing 138 a head); refKillsHead 135 -> 146 puts it at 1.18x/1.14x (held four, 3 seeds x 2 h), coinPm 6600 -> 7137 keeps the coin hour (rowsKeptOf). The band's steps and refHeld stand as measured on 2026-11-27",
-   "coinPm": 7137,
+   "floorStep": 555,
+   "topStep": 660,
+   "refKillsHead": 141,
+   "refHeld": 610,
+   "coinPm": 7500,
    "print": "385e265606cb6549",
    "verdict": "OPEN",
    "levels": {
-    "entry": 45,
-    "top": 60,
-    "mid": 52
+    "entry": 40,
+    "top": 52,
+    "mid": 46
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-13",
    "evidence": [
     "tools/balance-program/redesign/grounds/hasks_ford-ref.json",
     "tools/balance-program/redesign/grounds/hasks_ford-top.json",
     "tools/balance-program/redesign/grounds/hasks_ford-floor.json"
-   ]
+   ],
+   "hand": "the designer 2026-12-13 (Bellstone Cut lane): measured 135 on the 40-52 re-cut; C7 read the hammer four 1.25x the hours at the band's top (52) and 1.19x at 46 (3 seeds x 2 h); 141 puts them about 1.19x and 1.14x. coinPm 7137 -> 7500 so the Ford pays the four 1.12x to 1.16x the Warrens' gold at 40-43 (the step up). The band's steps stand as measured"
   },
   "catacomb_bone_wing": {
    "refStep": 500,
@@ -90,7 +91,8 @@
    "floorStep": 75,
    "topStep": 170,
    "refKillsHead": 250,
-   "coinPm": 120000, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 120000,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "fc1c09eab1dc8185",
    "verdict": "OPEN",
    "levels": {
@@ -111,7 +113,8 @@
    "topStep": 170,
    "refKillsHead": 125,
    "refHeld": 105,
-   "coinPm": 41100, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 41100,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "3679e691ce8eac7a",
    "verdict": "OPEN",
    "levels": {
@@ -152,7 +155,8 @@
    "floorStep": 25,
    "topStep": 150,
    "refHeld": 75,
-   "coinPm": 4100, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 4100,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "f1f434304c6ceaf6",
    "verdict": "OPEN",
    "levels": {
@@ -171,7 +175,8 @@
    "refStep": 100,
    "floorStep": 45,
    "topStep": 145,
-   "coinPm": 5600, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 4900 -> 5600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 5600,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 4900 -> 5600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "fd5f34ef46e65df6",
    "verdict": "OPEN",
    "levels": {
@@ -191,7 +196,8 @@
    "floorStep": 0,
    "topStep": 110,
    "refKillsHead": 140,
-   "coinPm": 3200, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 2900 -> 3200 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 3200,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 2900 -> 3200 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "13fb7306dd123d43",
    "verdict": "OPEN",
    "levels": {
@@ -210,7 +216,8 @@
    "refStep": 40,
    "floorStep": 0,
    "topStep": 130,
-   "coinPm": 3600, "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "coinPm": 3600,
+   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "693ccf7e0438cc65",
    "verdict": "OPEN",
    "levels": {
@@ -326,6 +333,27 @@
     "tools/balance-program/redesign/grounds/wyvern_roost-ref.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-top.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-floor.json"
+   ]
+  },
+  "bellstone_cut": {
+   "refStep": 150,
+   "floorStep": 110,
+   "topStep": 200,
+   "refKillsHead": 130,
+   "coinPm": 11300,
+   "print": "dd36421399087c38",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 24,
+    "top": 35,
+    "mid": 29
+   },
+   "hand": "the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured",
+   "measured": "2026-12-13",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/bellstone_cut-ref.json",
+    "tools/balance-program/redesign/grounds/bellstone_cut-top.json",
+    "tools/balance-program/redesign/grounds/bellstone_cut-floor.json"
    ]
   }
  }

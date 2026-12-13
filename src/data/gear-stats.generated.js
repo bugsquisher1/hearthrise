@@ -35,6 +35,7 @@ export const GEAR_STATS = f({
   "boarhide_helmet": f({ iL: 40, defB: 8, rangeAtkB: 7, magicAtkB: -2, critB: 0.009 }),
   "boarhide_pants": f({ iL: 40, defB: 11, rangeAtkB: 10, magicAtkB: -3, critB: 0.009 }),
   "bramble_blade": f({ iL: 20, atkB: 10, strB: 8 }),
+  "brills_crossbow": f({ iL: 20, rangeAtkB: 10, rangeStrB: 9 }),
   "bronze_belt": f({ iL: 0, defB: 2, magicAtkB: -1 }),
   "bronze_boots": f({ iL: 0, defB: 2, magicAtkB: -1 }),
   "bronze_gauntlets": f({ iL: 0, defB: 1, magicAtkB: -1 }),

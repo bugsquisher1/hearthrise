@@ -27,7 +27,7 @@
 //   BD-6  ONE DEPTH: depthAt reads Depth 1 at the floor and DEPTHS at the top, never falls with the step, stays in 1..DEPTHS, and is an even
 //         cut in absolute steps (the reference hold sits at its absolute share of the band); the browser's danger-sections.js depthOf and
 //         the edge's drop-rate.js depthOf read it for every step of every band
-//   BD-7  27 K-6, THE HANDOVER: a scale ground one tier over another starts at or under where the lower one tops out. Judged from a
+//   BD-7  27 K-6, THE HANDOVER: a scale ground one tier over others starts at or under where the highest of them tops out. Judged from a
 //         lower ground of base tier 1 or more (29-tuning-pass.md 7.5 read for K-6 as for C-2 and V4; lane/scale-grounds-2): out of
 //         tier 0, the starting kit, both companies wear that kit and the handover is the Levels between the bands, not a strength skip
 //   BD-8  THE READING'S MIDDLE IS A HOLD (lane/depth-reading-fix, 12-targets 3.1a; at the band's grain, lane/monster-roles-ford-wings): a
@@ -237,11 +237,14 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
 ok(B.depthAt('nowhere', 10) === null && B.absPmOf('nowhere', 10) === null && B.bandAbs('nowhere') === null, 'BD-6 a ground off the scale has a depth');
 
 /* BD-7 */
+/* ONE HANDOVER A GROUND (the designer, 2026-12-13, Bellstone Cut): a tier can hold two grounds on the ladder (the Glade 16 and the Cut 24 on
+   iron), and a company leaves the tier from the one that tops it out, so the HIGHEST top one tier under must reach the floor. The Cut, inside
+   iron at 24-35, hands over to the Warrens beside it; the Ford and the Slake are fed by the Glade's iron top as before */
 for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
-  for (const [pid, p] of Object.entries(DANGER_GROUNDS)) {
-    if (p.gearLevel !== g.gearLevel - T || p.gearLevel < T) continue;
-    ok(B.bandAbs(pid).topPm >= B.bandAbs(id).floorPm, 'BD-7 ' + pid + ' tops out at ' + B.bandAbs(pid).topPm + ', under ' + id + '\'s floor ' + B.bandAbs(id).floorPm);
-  }
+  const under = Object.keys(DANGER_GROUNDS).filter((pid) => DANGER_GROUNDS[pid].gearLevel === g.gearLevel - T && DANGER_GROUNDS[pid].gearLevel >= T);
+  if (!under.length) continue;
+  const pid = under.reduce((a, b) => (B.bandAbs(b).topPm > B.bandAbs(a).topPm ? b : a));
+  ok(B.bandAbs(pid).topPm >= B.bandAbs(id).floorPm, 'BD-7 ' + pid + ' (the highest top one tier under) tops out at ' + B.bandAbs(pid).topPm + ', under ' + id + '\'s floor ' + B.bandAbs(id).floorPm);
 }
 
 /* BD-8 */

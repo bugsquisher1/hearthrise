@@ -38,14 +38,14 @@ Note: The opposite of #2.
 Best for: Melee (axes)
 Note: Axe users keep bleed up, so it's nearly always on for them. Gash (wave 3) bleeds every monster beside the axes, so it fires on more of the pull.
 
-**5. Snuffed** · Muster Barrows
+**5. Snuffed** · Bellstone Cut
 Party: +1.5 / 2.5 / 3.5% damage vs chilled targets
 Best for: Any. Needs a frost user in the party (Frost Slam, Hoarfrost, Chilling Lance or the support's Cold Palm).
 Note: Doesn't stack with another copy in the party.
 
 ## Shield
 
-**6. Last File ✓** · Muster Barrows
+**6. Last File ✓** · Bellstone Cut
 −1.5 / 2.5 / 3.5% damage taken below 40% health
 Best for: Tank
 Note: The tank holding the Challenge falls back at 15% on Steady, so it sits under 40% often. Re-measure once the holder line lands. Rarely triggers for other seats on Steady.
@@ -194,7 +194,7 @@ Note: Rangers rarely get hit, so it may be always on. Needs testing.
 
 ## Ring
 
-**33. Banded Oath** · Muster Barrows
+**33. Banded Oath** · Bellstone Cut
 Party: −1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
 Best for: Any
 Note: Doesn't stack with #8 or another copy in the party.
@@ -257,6 +257,8 @@ Note: Needs Green Sickness in the party. It's the only Sickness left after the s
 Re-homed 2026-11-22 (the designer, lane/band-floor; 24-content-pipeline.md G4 and G8): Hask's Ford had none, and most scale Traits sat on a slot their ground never drops. Moved: 37 Hask's Bargain, 13 Slack Water, 25 Numbed, 14 Goaded and 20 Carter's Flight to Hask's Ford; 5 Snuffed and 26 Long Rite to Muster Barrows; 15 Keeper's Carry to the Flooded Wing (Keeper Dunn's wing). All 40 kept.
 
 Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, measured on the census of 8.2): six "when"s that were the strong four's resting state. 10 First Rank and 32 Early Start read the target's health over 70% (was the hero's own over 90%), 19 Ledge Footing reads nobody under 90% (was 70%), 13 Slack Water the party over 95% (was 90%), 37 Hask's Bargain holds below 90% health (was above), 12 Empty Wagon below 15% mana (was 30%). No rank's size moved. The cards below keep their first wording; `src/data/traits.js` is the row of record.
+
+Re-homed 2026-12-13 (the designer, Bellstone Cut; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
 
 Re-homed 2026-11-23 (the designer, lane/designer-reads-1123; 29-tuning-pass.md 7.8): the Slake joins the scale with no Trait, so 13 Slack Water (the river goes slack at the Slake) and 25 Numbed (its cold bilge water) move there from Hask's Ford. The Slake drops both slots and serves two seats; the Ford keeps three on two seats.
 

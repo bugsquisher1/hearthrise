@@ -41,10 +41,10 @@ export const POLICIES = Object.freeze(['rec', 'dangerous', 'deadly', 'push', 'id
 export const LIFE_TREES = Object.freeze(['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', 'src/shell', 'src/session', 'src/render']);
 
 /** THE SERVER'S TRAIT ROLL FOR NEW HEROES (hunt-settle.js traitDropsOf: no flame), for playLife's `traitDrops`: each hero's pity starts where
-    the server seeds a hero it makes (src/core/personal-loot.js freshPity, 1243-first-rare-pity.sql), so a life finds its first Rare when
+    the server seeds a hero it makes (src/core/first-rare.js freshPity, 1243-first-rare-pity.sql), so a life finds its first Rare when
     a new hero would. `fresh` false starts every hero at none (a hero that has found one before). Lane v0311-rare-rate. */
 export async function newHeroRoll(root = ROOT, fresh = true) {
-  const { freshPity } = await import(pathToFileURL(join(root, 'src/core/personal-loot.js')).href + sourceQuery(root));
+  const { freshPity } = await import(pathToFileURL(join(root, 'src/core/first-rare.js')).href + sourceQuery(root));
   const pity = new Proxy({}, { get: (t, k) => (typeof k !== 'string' || Object.prototype.hasOwnProperty.call(t, k) ? t[k] : (t[k] = fresh ? freshPity() : {})) });
   return { luckPm: {}, pity, found: [] };
 }

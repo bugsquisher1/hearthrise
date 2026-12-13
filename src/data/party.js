@@ -42,13 +42,6 @@ export const PARTY = Object.freeze({
 export const PERSONAL_LOOT = Object.freeze({
   pityGrowPm: 8000,
   pityBasePm: 341,
-  /* THE FIRST RARE (the designer, lane v0311-rare-rate 2026-12-13): a hero that has never found a Rare starts its Rare pity this many
-     thousandths of a find owed, not at none, so its first Rare comes about 9 hunted hours in (8 to 10 asked) and a newcomer four
-     usually sees one on its first evening. Measured on the real engine (tests/first-rare.mjs; life.mjs --rares): 0 read a fresh hero's
-     first Rare about 18 h in, Levels 1-10 one in 80 hero-hours. The first find resets the row to 0 like any find, so the long-run rate
-     (drop-hours.js rare everyHours 15) is untouched. The server seeds it ONCE, when the hero is made (1243-first-rare-pity.sql: hero_pity
-     'rare' at freshPity(), never re-granted: no hero is ever deleted and made again); personal-loot.js freshPity is the twin */
-  firstRareOwedPm: 350,
   rarities: Object.freeze(['rare', 'very_rare']),
 });
 /* THE PITY'S UNIT (a unit, not a lever): hero_pity holds x in billionths of a find, so a Very Rare miss in a party of four at depth 1 (p0

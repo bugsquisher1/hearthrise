@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f92a17d530e779ec",
+ "authored": "ed74a9893afbe285",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 788,
+  "bindings": 789,
   "typed": 23154,
-  "files": 296,
-  "lever": 303,
+  "files": 297,
+  "lever": 304,
   "notLever": 485,
   "unclaimed": 0
  },
@@ -12214,12 +12214,11 @@
     "mentions": [
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
-     "tests/first-rare.mjs",
      "tests/flame-settle-db.mjs",
      "tests/signature-drop.mjs",
      "tests/trait-pieces-db.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13479,13 +13478,13 @@
    "name": "A new hero's first Rare: the pity it starts owed",
    "sites": [
     {
-     "file": "src/data/party.js",
-     "line": 51,
-     "text": "firstRareOwedPm: 350,",
-     "binding": "PERSONAL_LOOT"
+     "file": "src/data/first-rare.js",
+     "line": 16,
+     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 350 });",
+     "binding": "FIRST_RARE"
     }
    ],
-   "definition": "a hero made starts its Rare pity firstRareOwedPm / 1000 finds owed (src/core/personal-loot.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
+   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
    "range": "the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)",
    "touches": "when a newcomer four sees its first Rare (its first evening)",
    "outcomes": [
@@ -13505,15 +13504,14 @@
       "file": "tests/first-rare.mjs",
       "what": "FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin",
       "reads": [
-       "PERSONAL_LOOT"
+       "FIRST_RARE"
       ]
      }
     ],
     "mentions": [
-     "tests/first-rare.mjs",
-     "tests/personal-loot.mjs"
+     "tests/first-rare.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 1,
     "verdict": "asserted"
    },
    "perturb": {
@@ -20710,11 +20708,18 @@
   "src/data/party.js#PERSONAL_LOOT": {
    "pin": "count",
    "keys": [
-    "firstRareOwedPm",
     "pityBasePm",
     "pityGrowPm"
    ],
-   "typed": 3,
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/first-rare.js#FIRST_RARE": {
+   "pin": "count",
+   "keys": [
+    "owedPm"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/imbuements.js#IMBUE_DROP": {

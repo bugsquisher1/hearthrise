@@ -7,8 +7,8 @@
 //
 // The designer's call (2026-12-13): a hero's FIRST Rare comes early, about 8 to 10 hunted hours from a fresh start, so a newcomer four
 // usually sees one on its first evening; the long-run Rare stays one in 15 hunted hours a hero (src/data/drop-hours.js rare everyHours).
-// The dial is src/data/party.js PERSONAL_LOOT.firstRareOwedPm: a new hero starts its Rare pity that many thousandths of a find owed
-// (src/core/personal-loot.js freshPity), the server seeds the same row when a hero is made (1243-first-rare-pity.sql), and the first find
+// The dial is src/data/first-rare.js FIRST_RARE.owedPm: a new hero starts its Rare pity that many thousandths of a find owed
+// (src/core/first-rare.js freshPity), the server seeds the same row when a hero is made (1243-first-rare-pity.sql), and the first find
 // resets it to 0 like any find. MEASURED before the dial (0): a fresh hero's first Rare at 16.6 h (this estimator, 120 lives to Level 20),
 // Levels 1-10 one Rare in 80 hero-hours; at 350, about 9 h.
 //
@@ -26,9 +26,9 @@
 //   node tests/first-rare.mjs           the guard (lives in parallel child processes, about 3 min)
 //   node tests/first-rare.mjs --mutate  each planted drift turns its own line red
 //
-// mutant-anchors: src/data/party.js, src/data/drop-hours.js, supabase/migrations/1243-first-rare-pity.sql
+// mutant-anchors: src/data/first-rare.js, src/data/party.js, src/data/drop-hours.js, supabase/migrations/1243-first-rare-pity.sql
 //
-// A red FR-1: the first Rare moved (content, kill rate, depth or the dial): re-set PERSONAL_LOOT.firstRareOwedPm and regenerate its SQL
+// A red FR-1: the first Rare moved (content, kill rate, depth or the dial): re-set src/data/first-rare.js FIRST_RARE.owedPm and regenerate its SQL
 // twin as a new forward file. A red FR-2: the long-run Rare moved (drop-hours.js rare, PERSONAL_LOOT pity, the roller).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, existsSync } from 'node:fs';
@@ -115,7 +115,7 @@ async function longRun(root) {
   const DR = await imp(root, 'src/core/drop-rate.js');
   const B = await imp(root, 'src/core/bands.js');
   const RNG = await imp(root, 'src/core/rng.js');
-  const PL = await imp(root, 'src/core/personal-loot.js');
+  const PL = await imp(root, 'src/core/first-rare.js');
   const { HUNT_GROUNDS } = await imp(root, 'src/data/hunt-grounds.js');
   const want = LONG_HOURS, out = [], seen = [];
   for (const id of LONG_GROUNDS) {
@@ -140,7 +140,7 @@ async function longRun(root) {
 
 /* ── FR-3: the server's twin ── */
 async function twin(root) {
-  const PL = await imp(root, 'src/core/personal-loot.js');
+  const PL = await imp(root, 'src/core/first-rare.js');
   const p = join(root, MIGRATION);
   if (!existsSync(p)) return [`FR-3: ${MIGRATION} is missing`];
   const sql = readFileSync(p, 'utf8').replace(/--[^\n]*/g, '');
@@ -160,8 +160,8 @@ async function judgeAll(root, n = LIVES) {
 }
 
 const MUTANTS = [
-  { line: 'FR-1', what: 'no first-Rare start (a new hero at no pity)', edits: [['src/data/party.js', 'firstRareOwedPm: 350,', 'firstRareOwedPm: 0,']], migr: ['350000000', '0'] },
-  { line: 'FR-1', what: 'a first-Rare start of two finds (the first Rare in the first hour or two)', edits: [['src/data/party.js', 'firstRareOwedPm: 350,', 'firstRareOwedPm: 2000,']], migr: ['350000000', '2000000000'] },
+  { line: 'FR-1', what: 'no first-Rare start (a new hero at no pity)', edits: [['src/data/first-rare.js', '{ owedPm: 350 }', '{ owedPm: 0 }']], migr: ['350000000', '0'] },
+  { line: 'FR-1', what: 'a first-Rare start of two finds (the first Rare in the first hour or two)', edits: [['src/data/first-rare.js', '{ owedPm: 350 }', '{ owedPm: 2000 }']], migr: ['350000000', '2000000000'] },
   { line: 'FR-2', what: 'the Rare one in 25 hours (drop-hours.js)', edits: [['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15,', 'rare: Object.freeze({ everyHours: 25,']] },
   { line: 'FR-2', what: 'pity\'s base share at 600 (the long-run rate over the stated one)', edits: [['src/data/party.js', 'pityBasePm: 341,', 'pityBasePm: 600,']] },
   { line: 'FR-3', what: 'the server seeds another start than the data', edits: [[MIGRATION, "'rare', 350000000)", "'rare', 500000000)"]] },

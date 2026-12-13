@@ -42,7 +42,7 @@ import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
 import { giveLead } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
-import { ruleHtml, ruleView, patchRule, ruleAct } from '../widgets/party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, leaveOwnView, patchLeaveOwn, leaveOwnAct } from '../widgets/party-leave.js';
 
 /** The tab's skeleton (built once with the window). */
 export function rosterHtml() {
@@ -190,6 +190,7 @@ export function patchRoster(root, ctx, sc, p) {
   patchOff(root.querySelector('[data-hs-act="disband"]'), disbandOff(r), sc.pending);
   patchOff(hunts, rejoinOff(back), sc.pending);
   patchRule(root, ruleView(r), sc.pending);
+  patchLeaveOwn(root, leaveOwnView(ctx.account, ctx.character), sc);
 }
 
 /** The tab's controls. True when the action was the tab's. */
@@ -197,6 +198,7 @@ export function actRoster(ctx, action, repaint, sc, el) {
   /* Rejoin opens on the party's ground whatever line the Hunts window last showed (QA pass 13); Pick hunt, as it was left */
   if (action === 'party-hunts') { const h = huntOf(ctx.character); ctx.wm.goTo('hunts', { tab: rejoinOf(partyMembershipOf(ctx.character), h && !h.ended ? h : null) }); return true; }
   if (ruleAct(ctx, ctx.character, sc, repaint, action, ruleView(rosterOf(ctx.character)))) return true;
+  if (leaveOwnAct(ctx, ctx.character, sc, repaint, action)) return true;
   if (action === 'lead-pin' || action === 'lead-unpin') {
     const slot = action === 'lead-pin' && el ? Number(el.getAttribute('data-slot')) : null;
     if (action === 'lead-pin' && !Number.isInteger(slot)) return true;

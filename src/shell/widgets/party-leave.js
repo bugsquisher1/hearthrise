@@ -18,8 +18,15 @@
 // A seat in town while its party hunts on reads how its own hunt ended (the
 // party view's members[].ended, the server's end reason): seatEndWords, for its
 // row here and the line the rest read once (../alerts.js).
+//
+// ONE PRESS BRINGS THE ACCOUNT'S OWN HEROES HOME (PRIORITY_BOARD 2026-12-11 item 4, Part A; newcomer audit v0.3.10: "the leader's Leave
+// brought only the leader home, the other three kept hunting"). A Leave on the top bar still ends only its own hero (the 12-08 ruling,
+// src/data/hunt-sessions.js LEAVES_ALONE); under the switch, "Leave, both / all three / all four", on any seat while two or more of this
+// account's own heroes hunt this party's hunt. The first press arms it ("Press again to confirm"), a second inside LEAVE_OWN_ARMED_MS sends
+// each own hero's own Leave (../../session/party-home.js bringPartyHome). Another account's seat is never touched: its player leaves it.
 // ════════════════════════════════════════════════════════════════════════
 import { setLeaveTogether } from '../../session/party-intents.js';
+import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { runIntent } from '../intent-words.js';
 import { text, attr, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
@@ -54,7 +61,42 @@ export function ruleHtml() {
   return '<div class="hp-rule" hidden><p class="hs-note hp-rule-label"></p>'
     + '<span class="hh-segs hp-rule-picks" role="group">'
     + '<button type="button" class="hh-seg" data-hs-act="rule-hunt-on" aria-pressed="false">' + t('away.line_hunt_on') + '</button>'
-    + '<button type="button" class="hh-seg" data-hs-act="rule-all-home" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>';
+    + '<button type="button" class="hh-seg" data-hs-act="rule-all-home" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>'
+    + '<button type="button" class="hh-tool hp-leave-own" data-hs-act="leave-own" hidden></button>';
+}
+
+/* The press's word by how many of the account's own heroes are out in this party; none under two. */
+const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both', 3: 'party.leave_own_three', 4: 'party.leave_own_four' });
+/** How long the first press stands armed (the board's 3 s: a stray press ends nothing). */
+export const LEAVE_OWN_ARMED_MS = 3000;
+/** The press's part: { show, n }, n this account's own heroes hunting in the party of `cs` (party-home.js partyOutOf). Pure over the sections. */
+export function leaveOwnView(account, cs) {
+  const out = cs ? partyOutOf(account, cs) : null;
+  const n = out ? out.own.length : 0;
+  return { show: !!OWN_WORDS[n], n };
+}
+/** Patch the press from `v` (leaveOwnView) inside `el`; `sc` is the window's scratch (its arm and its intent in flight). */
+export function patchLeaveOwn(el, v, sc) {
+  const b = el.querySelector('[data-hs-act="leave-own"]');
+  if (!b) return;
+  if (!v.show) sc.leaveOwnArmed = false;
+  prop(b, 'hidden', !v.show);
+  text(b, v.show ? t(sc.leaveOwnArmed ? 'party.leave_own_arm' : OWN_WORDS[v.n]) : '');
+  prop(b, 'disabled', !v.show || !!sc.pending);
+}
+/** A press on it: the first arms it, the second (inside LEAVE_OWN_ARMED_MS) sends every own hero's Leave. True when `action` was its. */
+export function leaveOwnAct(ctx, cs, sc, repaint, action) {
+  if (action !== 'leave-own') return false;
+  if (sc.pending || !leaveOwnView(ctx.account, cs).show) return true;
+  if (!sc.leaveOwnArmed) {
+    sc.leaveOwnArmed = true;
+    repaint();
+    setTimeout(() => { if (sc.leaveOwnArmed) { sc.leaveOwnArmed = false; repaint(); } }, LEAVE_OWN_ARMED_MS);
+    return true;
+  }
+  sc.leaveOwnArmed = false;
+  runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('hunts.moving'), () => t('hunts.party_home_done'), cs);
+  return true;
 }
 
 /** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party

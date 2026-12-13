@@ -1078,6 +1078,11 @@
         "bytes": 3757306,
         "on": "2026-12-13",
         "why": "lane loot-choices: trait-roll.js fits a Rare's base to the seat its Trait is sized for (seatOfWorn, fitWornFor, the bare-armor fallback) and traits.js/gear-steps.js grew their re-homing and rankFrom notes"
+      },
+      {
+        "bytes": 3757967,
+        "on": "2026-12-13",
+        "why": "lane loot-choices: trait-roll.js seat fit and bare-armor fallback, traits.js / gear-steps.js re-homing, rankFrom and carry-fee notes, drop-hours.js the Rare's valueHours"
       }
     ]
   }

@@ -273,10 +273,20 @@ const ARMS = {
     if (!here.some((l) => l.includes(`Depth ${B650}:`))) out.push('the depth the hunt stands at is left out: ' + JSON.stringify(here));
     /* QA pass 9 F5: a hunt that never left Depth 1 read "Supplies/hr at Depth 2" (a bucket spans two depths of a short band and its middle was
        taken for where the hunt stood): the bucket the hunt stands in reads the depth it stands at, and none reads past the deepest reached */
-    const CELLAR = 'wickstead', first = (o) => X.HR.depthFacts(X.RS.reportFrom({ deep: 0, sup: { 0: [160, 3600000] } }), Object.assign({ hunt: CELLAR, risk: 'steady' }, o)).sup.map((x) => x[0]);
-    if (depthAt(CELLAR, 5) === 1) out.push('harness: the Cellar\'s first bucket no longer spans two depths');
-    if (first({ step: 0 }).join() !== '1') out.push('a hunt that stood at Depth 1 says its supplies at Depth ' + first({ step: 0 }));
-    if (first({}).join() !== '1') out.push('a hunt whose deepest was Depth 1 says its supplies at Depth ' + first({}));
+    /* (Wickstead's band moved: floor 35 since lane set-reds' re-measure, so its first bucket is all Depth 1. The fixture is the first of its
+       buckets whose middle reads a deeper depth than its first step, found off the one depth home, never typed) */
+    const CELLAR = 'wickstead', HALF = Math.floor(HUNT_REPORT.supStep / 2);
+    let SPAN = null;
+    for (let b = 0; b <= 200 && SPAN === null; b += HUNT_REPORT.supStep) if (depthAt(CELLAR, b) >= 1 && depthAt(CELLAR, b + HALF) > depthAt(CELLAR, b)) SPAN = b;
+    const first = (deep, o) => X.HR.depthFacts(X.RS.reportFrom({ deep, sup: { [SPAN]: [160, 3600000] } }), Object.assign({ hunt: CELLAR, risk: 'steady' }, o)).sup.map((x) => x[0]);
+    if (SPAN === null) out.push('harness: no bucket of the Cellar spans two depths');
+    else {
+      const DS = String(depthAt(CELLAR, SPAN));
+      /* stood at the bucket's first step, deeper reached past its middle: the step it stands at, not the middle */
+      if (first(SPAN + HUNT_REPORT.supStep - 1, { step: SPAN }).join() !== DS) out.push('a hunt that stood at Depth ' + DS + ' says its supplies at Depth ' + first(SPAN + HUNT_REPORT.supStep - 1, { step: SPAN }));
+      /* the deepest reached is the bucket's first step: never past it */
+      if (first(SPAN, {}).join() !== DS) out.push('a hunt whose deepest was Depth ' + DS + ' says its supplies at Depth ' + first(SPAN, {}));
+    }
     /* QA pass 9: the supplies an hour are said ONCE. With the ledger's depth lines on the card the earned line is coins and loot only, on the
        end card and the return card ("Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"); with no depth line it keeps its supplies */
     const RATES = { goldH: 4812, wasteH: 4170 };

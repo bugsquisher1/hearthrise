@@ -213,7 +213,9 @@ export const MUTANTS = [
   ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; }],
   ['CC-1 a pool of one seat', (d) => { for (const id of d.danger.hasks_ford.traits) d.traits[id].best.seat = 'tank'; }],
   /* lane/scale-early-grounds: a ground under rank 1's entry Level holds no pool */
-  ['CC-1 a pool on a ground that rolls no rank', (d) => { const g = Object.keys(d.danger).find((k) => d.danger[k].maxRank === 0); d.danger[g].traits = [...d.danger.hasks_ford.traits]; for (const id of d.danger[g].traits) d.traits[id].source = g; }],
+  /* (lane loot-choices, 2026-12-12: every open ground rolls rank 1 from Level 1, gear-steps.js rankFrom, so no real ground rolls none; the
+     plant takes the first ground with a pool and has its entry Level roll no rank, as a rankFrom raised past it would) */
+  ['CC-1 a pool on a ground that rolls no rank', (d) => { const g = Object.keys(d.danger).find((k) => Array.isArray(d.danger[k].traits) && d.danger[k].traits.length); d.danger[g].maxRank = 0; }],
   ['CC-1 a pool Trait from another ground', (d) => { const g = first(d), other = Object.keys(d.traits).find((id) => d.traits[id].source !== g); d.danger[g].traits.push(other); }],
   ['CC-1 no entry Level', (d) => { delete d.danger[first(d)].entryLevel; }],
   ['CC-1 refKillsHead under the ceiling', (d) => { d.danger[first(d)].refKillsHead = d.pay.refKillsHead - 1; }],

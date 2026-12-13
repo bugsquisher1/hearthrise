@@ -181,7 +181,9 @@ function mutate(report) {
     ['EL-WEEK', 'the block card back at 3 days of pay (QA pass 16 B: 1.51M on day 7, the dummy unbought, no card all week)', () => ({ week: weekReading(undefined, undefined, { offerDays: 3 }) })],
     ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
-    ['EL-FIRST', 'the hunting block at 3.0 hours of wage an hour (a lone mage covers its first block on day 2)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 3000 } }) })],
+    /* (4.0, was 3.0: since the Level curve's four-from-ten re-cut and Wickstead's re-measured pay, 1224-1227, a lone mage covers a 3.0 block
+       in 9.3 h, inside its day; at 4.0 a lone mage needs 12.3 h, a tank 11.9 h and a healer 10.8 h) */
+    ['EL-FIRST', 'the hunting block at 4.0 hours of wage an hour (a lone mage covers its first block on day 2)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 4000 } }) })],
     ['EL-FIRST', 'the hunting block at 1.0 hour of wage an hour (a block that earns back what it costs)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 1000 } }) })],
     /* 12-targets 26: the stage band reads the House, the dummy and the bag as the goals of Levels 10 to 40. Both are its own catches: EL-WEEK
        stays green on each (the block card is offered inside week one, so its purse counts as saving) */

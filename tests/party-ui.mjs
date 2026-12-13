@@ -2559,7 +2559,6 @@ async function pageRules(overrides, shots) {
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
   /* PR-AWAY (QA pass 16 A) */
-  ['a ground\'s page says a player count again (UI-5, one kind of hunt)', 'src/shell/windows/hunt-detail.js', "  text(note, said);\n  prop(note, 'hidden', !said);", "  text(note, said || 'Recommended: 2+ players');\n  prop(note, 'hidden', false);"],
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
@@ -2756,6 +2755,9 @@ const PURE_MUTANTS = [
   ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return 'Nobody went in. ' + waits + '.';", "  if (waits) return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
+  /* UI-5 is judged on the page alone (the Hunts window's ground page): this mutant sat in PURE_MUTANTS, where no rule reads that note,
+     since lane one-kind-of-hunt moved UI-5 off the pure catalogue table onto the page (run 49064774189 in-page-13: NOT caught) */
+  ['a ground\'s page says a player count again (UI-5, one kind of hunt)', 'src/shell/windows/hunt-detail.js', "  text(note, said);\n  prop(note, 'hidden', !said);", "  text(note, said || 'Recommended: 2+ players');\n  prop(note, 'hidden', false);"],
   /* QA pass 9 */
   ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);', 'const cut = () => false;'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],

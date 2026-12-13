@@ -1427,8 +1427,8 @@ async function playtestRules(base) {
   /* AW-80 */
   const { lootToSell, carrySpends } = await imp('src/shell/bag-model.js');
   const { rowsOf } = await import(pathToFileURL(join(ROOT, 'tools/gen-carry-over.mjs')).href);
-  const [danger, grounds, hunts, wings, co] = await Promise.all(['src/data/danger.js', 'src/data/grounds/index.js', 'src/data/hunts.js', 'src/data/catacomb-wings.js', 'src/core/carry-over.js'].map(imp));
-  const parts = [...new Set(rowsOf({ danger, grounds, hunts, wings, co }).parts.map((p) => p.it))].sort();
+  const [danger, grounds, hunts, wings, co, carryParts] = await Promise.all(['src/data/danger.js', 'src/data/grounds/index.js', 'src/data/hunts.js', 'src/data/catacomb-wings.js', 'src/core/carry-over.js', 'src/data/carry-parts.js'].map(imp));
+  const parts = [...new Set(rowsOf({ danger, grounds, hunts, wings, co, parts: carryParts }).parts.map((p) => p.it))].sort();
   if (parts.length < 10) fails.push('AW-80 CONTROL: the generator names ' + parts.length + ' carry parts');
   const soldParts = lootToSell(parts.map((id) => ({ id, qty: 5 })));
   if (soldParts.length) fails.push('AW-80 Sell all junk sells ' + soldParts.length + ' carry-over parts: ' + soldParts.slice(0, 4).join(', '));

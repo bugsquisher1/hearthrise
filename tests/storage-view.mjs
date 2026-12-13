@@ -83,8 +83,11 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   ok('V6', B.kindOf('v6_keepsake') === 'rare', 'a quest keepsake files under ' + B.kindOf('v6_keepsake') + ', not rare');
   /* an imbuement's part (Pike Ferrule makes Brute Edge, Urn Shard Mana Leech: src/data/imbue-rules.js) is kept for the bench; a body's part
      no imbuement row names (Briar Burr, Rat Incisor) is Junk and sells (lane/tp-im-steps), unless Carry over spends it (Coffin Nail, a
-     Catacombs part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell all junk sold them) */
-  const wards = ['pike_ferrule', 'urn_shard'], loose = ['briar_burr', 'rat_incisor'];
+     Catacombs part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell all junk sold them). Briar Burr and Rat
+     Incisor are carry parts since lane loot-choices (2026-12-12, 1230: the early grounds' uncommon drops pay a carry), so the loose pair is
+     two parts neither an imbuement nor Carry over names (Grayjaw Whisker, Knotted Tails) */
+  const wards = ['pike_ferrule', 'urn_shard'], loose = ['grayjaw_whisker', 'knotted_tails'];
+  ok('V6', loose.every((id) => !B.carrySpends(id)), 'harness: a loose part is a carry part now (' + loose.filter((id) => B.carrySpends(id)).join(',') + '): pick another');
   ok('V6', ITM.ITEMS.coffin_nail && ITM.ITEMS.coffin_nail.part === true && !B.plannedUse('coffin_nail') && B.kindOf('coffin_nail') === 'material', 'a part Carry over spends files under ' + B.kindOf('coffin_nail') + ', not material');
   ok('V6', wards.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'material'), 'an imbuement\'s part files under ' + wards.map((id) => B.kindOf(id)).join(',') + ', not material');
   ok('V6', loose.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'junk'), 'a part no imbuement names files under ' + loose.map((id) => B.kindOf(id)).join(',') + ', not junk');

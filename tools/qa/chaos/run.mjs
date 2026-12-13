@@ -36,6 +36,7 @@ import { recommendedHunt } from '../../../src/shell/hunt-list.js';
 import { STARTER_SETS } from '../../../src/data/start-kit.js';
 import { RISKS } from '../../../src/data/danger.js';
 import { spendTurn, sinkState } from './spend.mjs';
+import { isMain } from '../../../tests/_is-main.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -599,4 +600,4 @@ async function main() {
   console.log(JSON.stringify(r));
   console.log('===== END CHAOS JSON =====');
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().then(() => process.exit(0), (e) => { console.error(e && e.stack || e); process.exit(2); });
+if (isMain(import.meta.url)) main().then(() => process.exit(0), (e) => { console.error(e && e.stack || e); process.exit(2); });

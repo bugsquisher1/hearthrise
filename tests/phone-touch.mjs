@@ -1985,12 +1985,15 @@ async function huntsSheetFull(o, tag, fails) {
     list.style.height = row * 3 + 30 + 'px'; list.style.flex = 'none';
     WF.trimEnds(list.closest('.hs-win'));
     const r = list.getBoundingClientRect(), rows = Array.from(list.querySelectorAll('.hw-hunt')).map((e) => e.getBoundingClientRect()).filter((q) => q.bottom <= r.bottom + 2);
-    const out = { h: Math.round(r.height), whole: rows.length, blank: Math.round(r.bottom - rows[rows.length - 1].bottom) };
+    const out = { h: Math.round(r.height), room: row * 3 + 30, whole: rows.length, blank: Math.round(r.bottom - rows[rows.length - 1].bottom) };
     list.style.height = ''; list.style.flex = '';
     WF.trimEnds(list.closest('.hs-win'));
     return out;
   });
-  if (odd.whole < 2 || odd.blank > 8) fails.push('PH-40 [' + tag + '] a room of three lines and a half leaves its spare blank: ' + JSON.stringify(odd));
+  /* the list keeps the room it is given (its rows take the spare): a list cut short to its whole rows leaves the spare blank UNDER it. Since
+     one kind of hunt the real sheet's rows fit its room at 844x390 with nothing to share (`more` ""), so this planted room is the arm that
+     reads the share (run 49064774189 in-page-57: the mutant escaped when only the blank inside the list was read) */
+  if (odd.whole < 2 || odd.blank > 8 || odd.h < odd.room - 2) fails.push('PH-40 [' + tag + '] a room of three lines and a half leaves its spare blank: ' + JSON.stringify(odd));
   /* a ground in the hero's range: no warning takes the creatures' room */
   if (!(await page.evaluate(() => { const r = Array.from(document.querySelectorAll('.hw-hunt')).find((e) => e.querySelector('.hw-hunt-fit[data-tone="in"]')); if (r) r.click(); return !!r; }))) fails.push('PH-40 [' + tag + '] CONTROL: no ground in range');
   await wait(page, () => document.querySelector('.hw-hd-lineup .hw-hd-mon.is-drawn'), null, 5000);

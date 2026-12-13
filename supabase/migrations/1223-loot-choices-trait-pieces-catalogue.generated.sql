@@ -8,7 +8,7 @@
 -- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (40), hr_piece_fixed (29), hr_piece_grounds (11),
 -- hr_piece_depths (220), hr_piece_bases (226), hr_piece_signatures (46), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
--- at 254 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
+-- at 255 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
 -- ORDER: 1223 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
@@ -219,8 +219,8 @@ insert into public.hr_piece_depths (hunt_id, depth, step_from) values
   ('the_slake', 6, 72), ('the_slake', 7, 78), ('the_slake', 8, 83), ('the_slake', 9, 89), ('the_slake', 10, 95),
   ('the_slake', 11, 101), ('the_slake', 12, 106), ('the_slake', 13, 110), ('the_slake', 14, 115), ('the_slake', 15, 120),
   ('the_slake', 16, 124), ('the_slake', 17, 129), ('the_slake', 18, 134), ('the_slake', 19, 138), ('the_slake', 20, 143),
-  ('wickstead', 1, 0), ('wickstead', 2, 6), ('wickstead', 3, 17), ('wickstead', 4, 29), ('wickstead', 5, 40),
-  ('wickstead', 6, 51), ('wickstead', 7, 62), ('wickstead', 8, 73), ('wickstead', 9, 83), ('wickstead', 10, 88),
+  ('wickstead', 1, 0), ('wickstead', 2, 39), ('wickstead', 3, 45), ('wickstead', 4, 51), ('wickstead', 5, 58),
+  ('wickstead', 6, 64), ('wickstead', 7, 70), ('wickstead', 8, 77), ('wickstead', 9, 83), ('wickstead', 10, 88),
   ('wickstead', 11, 93), ('wickstead', 12, 99), ('wickstead', 13, 104), ('wickstead', 14, 110), ('wickstead', 15, 115),
   ('wickstead', 16, 121), ('wickstead', 17, 126), ('wickstead', 18, 132), ('wickstead', 19, 137), ('wickstead', 20, 143);
 insert into public.hr_piece_bases (hunt_id, slot, item_id) values
@@ -448,16 +448,16 @@ begin
   ('the_slake', 95, 10, 2), ('the_slake', 101, 11, 2), ('the_slake', 106, 12, 2), ('the_slake', 110, 13, 2),
   ('the_slake', 115, 14, 2), ('the_slake', 120, 15, 2), ('the_slake', 124, 16, 2), ('the_slake', 129, 17, 2),
   ('the_slake', 134, 18, 2), ('the_slake', 138, 19, 2), ('the_slake', 143, 20, 2), ('wickstead', 0, 1, 1),
-  ('wickstead', 80, 8, 1), ('wickstead', 145, 20, 1), ('wickstead', 146, 20, 1), ('wickstead', 6, 2, 1),
-  ('wickstead', 17, 3, 1), ('wickstead', 29, 4, 1), ('wickstead', 40, 5, 1), ('wickstead', 51, 6, 1),
-  ('wickstead', 62, 7, 1), ('wickstead', 73, 8, 1), ('wickstead', 83, 9, 1), ('wickstead', 88, 10, 1),
-  ('wickstead', 93, 11, 1), ('wickstead', 99, 12, 1), ('wickstead', 104, 13, 1), ('wickstead', 110, 14, 1),
-  ('wickstead', 115, 15, 1), ('wickstead', 121, 16, 1), ('wickstead', 126, 17, 1), ('wickstead', 132, 18, 1),
-  ('wickstead', 137, 19, 1), ('wickstead', 143, 20, 1)) p(hunt, step, depth, top) loop
+  ('wickstead', 35, 1, 1), ('wickstead', 80, 8, 1), ('wickstead', 145, 20, 1), ('wickstead', 146, 20, 1),
+  ('wickstead', 39, 2, 1), ('wickstead', 45, 3, 1), ('wickstead', 51, 4, 1), ('wickstead', 58, 5, 1),
+  ('wickstead', 64, 6, 1), ('wickstead', 70, 7, 1), ('wickstead', 77, 8, 1), ('wickstead', 83, 9, 1),
+  ('wickstead', 88, 10, 1), ('wickstead', 93, 11, 1), ('wickstead', 99, 12, 1), ('wickstead', 104, 13, 1),
+  ('wickstead', 110, 14, 1), ('wickstead', 115, 15, 1), ('wickstead', 121, 16, 1), ('wickstead', 126, 17, 1),
+  ('wickstead', 132, 18, 1), ('wickstead', 137, 19, 1), ('wickstead', 143, 20, 1)) p(hunt, step, depth, top) loop
     if public.hr_piece_depth_of(v_r.hunt, v_r.step) is distinct from v_r.depth then
       raise exception 'VERIFY(c): % step % reads depth % in SQL, % in the engine', v_r.hunt, v_r.step, public.hr_piece_depth_of(v_r.hunt, v_r.step), v_r.depth; end if;
     if public.hr_piece_top_rank(v_r.hunt, v_r.depth) is distinct from v_r.top then
       raise exception 'VERIFY(c): % depth % opens rank % in SQL, % in the engine', v_r.hunt, v_r.depth, public.hr_piece_top_rank(v_r.hunt, v_r.depth), v_r.top; end if;
   end loop;
-  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 40, 11, 226, 254;
+  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 40, 11, 226, 255;
 end $mig$;

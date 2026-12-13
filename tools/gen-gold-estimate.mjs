@@ -32,7 +32,8 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1212 (lane/party-pay) is staged history; lane/pay-bands-v039's coin re-cut (12-targets 34) is this forward file */
 /* 1227-wickstead-from-ten-ground-pay (claude/project-thread-2wizpg, 2026-12-12, v0.3.10): 1218 is APPLIED (v0.3.9); Wickstead's re-measured rows. */
-export const OUT_NAME = '1227-wickstead-from-ten-ground-pay.generated.sql';
+/* 1227-wickstead-from-ten-ground-pay is history; 1236-ford-forty-ground-pay (claude/project-thread-apaoxg, 2026-12-13): Hask's Ford re-cut 40-52 and Bellstone Cut's staged row. */
+export const OUT_NAME = '1236-ford-forty-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

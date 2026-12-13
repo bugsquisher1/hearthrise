@@ -1083,6 +1083,11 @@
         "bytes": 3757967,
         "on": "2026-12-13",
         "why": "lane loot-choices: trait-roll.js seat fit and bare-armor fallback, traits.js / gear-steps.js re-homing, rankFrom and carry-fee notes, drop-hours.js the Rare's valueHours"
+      },
+      {
+        "bytes": 3758355,
+        "on": "2026-12-13",
+        "why": "set-reds-v0310: Wickstead's re-measure (danger.js coinPm 18300->15700, floorStep 35, with its why comment) and ground-pay.js's re-measured rows, +388 B"
       }
     ]
   }

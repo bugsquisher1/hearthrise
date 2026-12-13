@@ -1088,6 +1088,11 @@
         "bytes": 3758355,
         "on": "2026-12-13",
         "why": "set-reds-v0310: Wickstead's re-measure (danger.js coinPm 18300->15700, floorStep 35, with its why comment) and ground-pay.js's re-measured rows, +388 B"
+      },
+      {
+        "bytes": 3760682,
+        "on": "2026-12-13",
+        "why": "lane/ladder-10-30: the per-ground past-band fade (src/core/hunt/danger.js fadeStepsOf/fadeGap) and the topLevel/fadeSteps fields on the danger rows the engine reads"
       }
     ]
   }

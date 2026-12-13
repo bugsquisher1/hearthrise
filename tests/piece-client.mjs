@@ -322,6 +322,24 @@ async function pure(base) {
   if (plainFit.need !== '' || !/Item Level 20/.test(plainFit.from) || !/class="hw-fit-from"/.test(rareRow)) out.push('PC-10 a free Rare\'s fit lines read ' + JSON.stringify(plainFit));
   if (shortFit.need !== 'Requires Level 40' || shortFit.from !== '') out.push('PC-10 (CONTROL) a Level short reads ' + JSON.stringify(shortFit));
 
+  /* PC-10b A RARE SAYS WHO OF THE ACCOUNT IT SUITS (blind playthrough 2026-12-13: a healer's Rare sat on the archer's screen with Equip and Sell, was
+     sold, and the healer could have worn it: a Trait piece is the account's). First Rank is sized on the tank, so on the archer's screen the row
+     reads "Suits Orla", offers Equip on Orla (off, with the reason, while she hunts) and Sell asks with her name; on Orla's own screen it
+     points nowhere else; an account with no tank says nothing (CONTROL) */
+  const SU = await u('src/shell/piece-suits.js');
+  const heroCs = (slot, name, role) => ({ slot, read: (k) => (k === 'name' ? name : k === 'role' ? { id: role, weapon: 'x' } : undefined) });
+  const tobin = heroCs(0, 'Tobin', 'ranger'), orla = heroCs(1, 'Orla', 'tank'), wenna = heroCs(2, 'Wenna', 'healer');
+  const tankRare = { id: C, base: 'bronze_platebody', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 1 }] };
+  const away = SU.pieceSuits([tobin, orla, wenna], tankRare, tobin), home = SU.pieceSuits([tobin, orla, wenna], tankRare, orla);
+  const noTank = SU.pieceSuits([tobin, wenna], tankRare, tobin);
+  if (!away || away.cs !== orla || away.mine || !home || !home.mine || noTank) out.push('PC-10b a tank\'s Rare suits ' + JSON.stringify([away && away.name, away && away.mine, home && home.mine, noTank && noTank.name]));
+  const wAway = DL.pieceSuitWords(away, '12,931 gp', false), wHunt = DL.pieceSuitWords(away, '12,931 gp', true), wHome = DL.pieceSuitWords(home, '12,931 gp', false), wNone = DL.pieceSuitWords(null, '12,931 gp', false);
+  if (wAway.line !== 'Suits Orla' || wAway.press !== 'Equip on Orla' || wAway.off !== null || wAway.ask !== 'Suits Orla · Sell for 12,931 gp?') out.push('PC-10b the archer\'s row reads ' + JSON.stringify(wAway));
+  if (wHunt.off !== 'Orla is hunting') out.push('PC-10b while she hunts the press reads ' + JSON.stringify(wHunt));
+  if (wHome.press !== '' || wHome.line !== 'Suits Orla') out.push('PC-10b on her own screen it reads ' + JSON.stringify(wHome));
+  if (wNone.line !== '' || wNone.press !== '' || wNone.ask !== 'Sell for 12,931 gp?') out.push('PC-10b (CONTROL) a piece that suits nobody reads ' + JSON.stringify(wNone));
+  if (!/data-hs-act="wear-piece-on"[^>]* hidden/.test(rareRow)) out.push('PC-10b the fit row has no Equip-on press: ' + rareRow.slice(0, 400));
+
   /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
      item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body
      says none (CONTROL) */

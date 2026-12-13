@@ -132,6 +132,8 @@ export const COACH_TEXT = Object.freeze({
   goal_tally: 'Take a task on Tamsin\'s tally (Q)',
   goal_deed: 'Buy the {deed} in the House',
   goal_house: 'Buy the House (E)',
+  /* the hall's next work, once the works are open and the purse covers it ({gold}: the server's hall_works quote; hunt-tutorial.js hallLine) */
+  goal_work: 'Build the next hall work for {gold} (E)',
   goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',

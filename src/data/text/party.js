@@ -45,6 +45,12 @@ export const PARTY_TEXT = Object.freeze({
   /* the rule's other ends, in the seat and summary words (gold_out, rule, outgrown: hunt-sessions.js "All come home answers"), then the
      ends that send only that hero home under either line (LEAVES_ALONE, ENDS_ALONE) */
   rule_tip: 'Also a gold reserve reached, a stop rule met or a ground outgrown · Leaving, dying or a full bag sends only that hero home',
+  /* ONE PRESS BRINGS THE ACCOUNT'S OWN HEROES HOME (src/shell/widgets/party-leave.js, PRIORITY_BOARD 2026-12-11 item 4): under the switch,
+     by how many of this account's heroes hunt the party's hunt; the first press arms it */
+  leave_own_both: 'Leave, both',
+  leave_own_three: 'Leave, all three',
+  leave_own_four: 'Leave, all four',
+  leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */

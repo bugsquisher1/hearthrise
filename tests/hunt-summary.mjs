@@ -68,6 +68,8 @@
 //   T11 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1, next-buy.js shopGoals): the Buy tab's line is the next GOLD buy (the shelf, never a
 //       find) and the next hunting block only while the server sells one and the purse holds it, one block row never beside a refill, each
 //       Show to where it is bought; nothing before the server's purse is read; labels only
+//   T14 IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10): small-change gear yields to the House deed the purse covers (the server's hall_works
+//       gate), power leads again once it is owned, and the Shop names the House or the next work the purse covers beside another buy
 //   T12 THE ARMORY (designer 2026-12-11, lane/gold-sink): a Level 7 club with 21,590 gold reads "Next buy: Iron Warhammer (21,000 gp, Level 10)",
 //       short of it the nearest with how much more, at most three Levels ahead, its own family; the edge sells it at the shown price
 // No ?v= on imports here (tests/**).
@@ -910,6 +912,53 @@ async function runTests(M) {
   });
 
 
+  await t('T14 IDLE GOLD NAMES THE HALL: small-change gear yields to the House deed the purse covers, and the Shop names the House or the next work beside another buy', async () => {
+    const { NB } = M;
+    /* newcomer audit v0.3.10 (2026-12-13): 300,000 to 700,000 gold by day two and nothing pointed at the House deed or the Hall's works (1228 opens
+       them with the House). Every price is the data's own; the gate is the server's hall_works section (`open`). */
+    const SB = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
+    const SH = await import(pathToFileURL(join(ROOT, 'src/data/shops.js')).href);
+    const W = await import(pathToFileURL(join(ROOT, 'src/data/wage.js')).href);
+    const HW = await import(pathToFileURL(join(ROOT, 'src/data/hall-works.js')).href);
+    const house = SH.SHOP_OFFERS.find((o) => o.id === 'property.homestead');
+    const houseGold = house.cost[0].amount;
+    eq(house.cost.length, 1, 'the House deed asks gold alone');
+    const offers = SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_LISTED_OFFER_IDS.has(o.offer)).map((o) => ({ offer: o.offer, item: o.item, kind: o.kind, price: o.price }));
+    const shop = { offers, bids: new Map() };
+    const club = { weapon: 'practice_club', helmet: 'leather_helmet', belt: 'bronze_belt', cape: 'traveler_cape', necklace: 'hunter_necklace',
+      earrings: 'copper_studs', ring1: 'copper_ring', ring2: 'copper_ring' };
+    const sk = { melee: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } };
+    const tiers = (owned) => [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: owned > 0, gold: houseGold, items: [] }];
+    const workGold = W.wagePrice(HW.HALL_WORKS.firstPm, 7);
+    const shut = { owned: 0, count: HW.HALL_WORKS.rows.length, open: false, missing: 1, level: 7, perDay: 5, boughtToday: 0, available: false, why: 'hall_incomplete',
+      next: { work: 0, price: workGold }, last: null, rule: null };
+    const open = { ...shut, open: true, missing: 0, available: true, why: null };
+    const base = { purse: 600000, equipment: club, skills: sk, level: 7, prefer: 'medium', chosen: null, shop, dummy: null, bag: [], bank: [], chests: null,
+      bagGrow: null, glow: null, ring: null, home: { tier: 0, tiers: tiers(0), rooms: [] }, works: shut };
+    const buy = (over) => NB.nextBuy(Object.assign({}, base, over));
+    const goals = (over) => NB.shopGoals(Object.assign({ block: null }, base, over));
+    /* the control: with no hall_works section, power leads as it always did (a bare gloves slot, small change at this purse) */
+    const gear = buy({ works: null });
+    ok(gear && (gear.kind === 'gear' || gear.kind === 'weapon') && gear.gold * 20 < 600000, 'no hall_works section: small-change gear leads, ' + JSON.stringify(gear && [gear.kind, gear.title]));
+    /* day two, 600,000 gold, no House: the House leads the card */
+    const d2 = buy();
+    eq(d2 && [d2.kind, d2.title], ['deed', 'Next buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'day two: the House, over small-change gear');
+    /* a purse short of the House: power leads, the House is no buy yet */
+    const poor = buy({ purse: houseGold - 1 });
+    ok(poor && poor.kind !== 'deed', 'short of the House: never the House, ' + JSON.stringify(poor && poor.title));
+    /* the Shop: the House is the buy, so no second House row */
+    eq(goals().filter((g) => /House/.test(g.title)).length, 1, 'the Shop names the House once');
+    /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
+    const owned = { home: { tier: 1, tiers: tiers(1), rooms: [] }, works: open, purse: workGold + 1000 };
+    const after = buy(owned);
+    ok(after && (after.kind === 'gear' || after.kind === 'weapon'), 'the House owned: power leads the card again, ' + JSON.stringify(after && after.title));
+    const sg = goals(owned);
+    const hall = sg.find((g) => g.kind === 'hall');
+    eq(hall && hall.title, 'Gold covers: Hall work (' + workGold.toLocaleString('en-US') + ' gp)', 'the Shop names the next work the purse covers: ' + JSON.stringify(sg.map((g) => g.title)));
+    ok(sg.length <= 3 && sg[0].kind !== 'hall', 'at most three rows, the buy first');
+    eq(goals({ ...owned, purse: workGold - 1 }).filter((g) => g.kind === 'hall'), [], 'a work the purse does not cover: no hall row');
+    eq(goals({ ...owned, works: null }).filter((g) => g.kind === 'hall'), [], 'no hall_works section: no hall row');
+  });
   await t('T5 with gold to spend the card names ONE next buy the purse covers, from the server\'s sections, last and never the gold press', async () => {
     const { NB } = M;
     /* audit 2026-11-15 F12/F20 and the Practice Shield worn to 87: a tank at 31 with an Ironbound Shield on offer (the Bronze-Rimmed is the Practice Shield's equal since 28-named-pieces.md) */
@@ -1563,14 +1612,14 @@ const MUTANTS = [
   { test: 'T6', file: TOWN, from: "icon: null, glyph: 'uiMap', town: !!party,", to: "icon: null, glyph: 'uiMap', town: false," },
   { test: 'T6', file: TOWN, from: "return card && coachWindow(card) !== 'hunts' ? 'town' : 'hunts';", to: "return 'hunts';" },
   { test: 'T12', file: NEXT, from: "level: level + WEAPON_AHEAD,", to: 'level,' },
-  { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse) return ahead;", to: '' },
+  { test: 'T12', file: NEXT, from: "if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;", to: '' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
   { test: 'T5', file: NEXT, from: "if (!d || !d.hasHome || ", to: "if (!d || " },
   { test: 'T5', file: NEXT, from: "&& r.next.need <= h.tier && ", to: '&& ' },
   { test: 'T5', file: NEXT, from: "&& roomDoes(r.room) && holds(r.next.items, o.bag, o.bank))", to: '&& roomDoes(r.room))' },
   /* power first: the whole shelf went ahead of the Shop's gear */
-  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o);\n  if (power) return power;\n", to: '' },
+  { test: 'T5', file: NEXT, from: "  if (power && !small(power)) return power;\n", to: '' },
   /* a shelf none of whose rungs the purse covers still offers its first (the nearest, with what it needs). (Its other half, "the first the purse
      covers, not the first at all", is an equivalent mutant since lane/tp-im-steps retired the Tempering shelf, the one that answered weapon
      then armor: every shelf now answers one row or cheapest first, so both picks are the same row. A shelf in its own order brings it back.) */
@@ -1586,7 +1635,12 @@ const MUTANTS = [
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */
   { test: 'T13', file: NEXT, from: "const covered = big.concat(all.filter((r) => !big.includes(r)));", to: 'const covered = all;' },
   { test: 'T13', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse && worthIt(o.purse)(x)) || ", to: 'const front = ' },
-  { test: 'T13', file: NEXT, from: "  return [buy, save, block].filter(Boolean);", to: '  return [buy, block].filter(Boolean);' },
+  { test: 'T13', file: NEXT, from: "  return [buy, hall || save, block].filter(Boolean);", to: '  return [buy, hall, block].filter(Boolean);' },
+  /* T14 idle gold names the hall (newcomer audit v0.3.10): small-change gear holds the line again, the deed left to the shelf, an uncovered deed named, no Shop row */
+  { test: 'T14', file: NEXT, from: "  const small = (r) => !!deed && !worthIt(o.purse)(r);", to: '  const small = () => false;' },
+  { test: 'T14', file: NEXT, from: "  if (deed) return deed;\n", to: '' },
+  { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
+  { test: 'T14', file: NEXT, from: "  return [buy, hall || save, block].filter(Boolean);", to: '  return [buy, save, block].filter(Boolean);' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
   { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },
@@ -1637,7 +1691,7 @@ const MUTANTS = [
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
   { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
   { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
-  { test: 'T11', file: NEXT, from: '  return [buy, save, block].filter(Boolean);', to: '  return [buy, save].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '  return [buy, hall || save, block].filter(Boolean);', to: '  return [buy, hall || save].filter(Boolean);' },
   { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 

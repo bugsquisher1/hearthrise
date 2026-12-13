@@ -21,6 +21,7 @@
 //         every colour a token; a party member's rare raises no line (so no Share); no other kind has a card
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
+//   UI-LEAVE-OWN (newcomer audit v0.3.10) one press on the party board, armed then sent, leaves every own hero out in the party (never a friend's)
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
@@ -1124,6 +1125,61 @@ async function pureRules(M, base) {
     if (M.PS.bringable(huntingPell, viewer)) return 'Bring offers a hero out of a hunting pair';
     if (M.PS.bringable(kip, viewer)) return 'Bring offers a hero seated with a friend';
     if (M.HGO.freeHeroes(viewer, [viewer, pell]).map((x) => x.slot).join() !== '2') return 'Bring all lists ' + JSON.stringify(M.HGO.freeHeroes(viewer, [viewer, pell]));
+    return true;
+  });
+
+  /* UI-LEAVE-OWN (newcomer audit v0.3.10: "the leader's Leave brought only the leader home, the other three kept hunting"; PRIORITY_BOARD
+     2026-12-11 item 4 Part A). A top-bar Leave still ends only its own hero (12-08, LEAVES_ALONE); the party board carries ONE press for the
+     account's own heroes out in the party: "Leave, all four" / "all three" / "both", on any seat; none for one own hero (a friend's party);
+     the first press arms it ("Press again to confirm") and sends nothing, the second sends each own hero's own Leave, never a friend's seat. */
+  await t('UI-LEAVE-OWN', async () => {
+    const PID = '66666666-0000-4000-8000-000000000020', FRIEND = '99999999-0000-4000-8000-000000000021';
+    const log = [];
+    const mk = (slot, out, people) => {
+      const h = { slot, status: 'open', out };
+      h.read = (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: slot, leader_seat: 0, hold_seat: null,
+        members: [0, 1, 2, 3].map((n) => ({ seat: n, hunting: true, name: 'H' + n, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) }
+        : k === 'party_people' ? people : k === 'hunt' ? { session_id: 's' + slot, hunt_id: 'millrace_sewer', ended: !h.out } : k === 'name' ? 'H' + slot : undefined);
+      h.leaveAt = () => null;
+      h.leaveHunt = async () => { log.push('leave:' + slot); h.out = false; return { ok: true }; };
+      h.load = async () => true;
+      return h;
+    };
+    const own = [0, 1, 2, 3].map((n) => ({ seat: n, user: UID, slot: n, name: 'H' + n }));
+    const shown = (acct, cs, sc = {}) => {
+      const dom = fakeDom();
+      M.PL.patchLeaveOwn(dom.el, M.PL.leaveOwnView(acct, cs), sc);
+      const b = dom.el.querySelector('[data-hs-act="leave-own"]');
+      return b.hidden ? '-' : b.textContent;
+    };
+    const four = [0, 1, 2, 3].map((n) => mk(n, true, own));
+    const acct = { userId: UID, characters: () => four };
+    const words = [0, 3].map((i) => shown(acct, four[i]));
+    if (words.join('|') !== 'Leave, all four|Leave, all four') return 'an own four reads ' + JSON.stringify(words) + ' on the leader and a seat';
+    /* ...drawn on the party board itself */
+    const board = fakeDom();
+    M.PP.renderPartyPanel.patch(board.el, { character: four[0], account: acct, doc: board.doc, glyphs: {} });
+    const bb = board.el.querySelector('[data-hs-act="leave-own"]');
+    if (bb.hidden || bb.textContent !== 'Leave, all four') return 'the party board draws ' + JSON.stringify([bb.hidden, bb.textContent]);
+    const pair = [mk(0, true, own), mk(1, true, own), mk(2, false, own), mk(3, false, own)];
+    if (shown({ userId: UID, characters: () => pair }, pair[1]) !== 'Leave, both') return 'two of four out reads ' + shown({ userId: UID, characters: () => pair }, pair[1]);
+    const lone = [mk(0, true, own), mk(1, false, own), mk(2, false, own), mk(3, false, own)];
+    if (shown({ userId: UID, characters: () => lone }, lone[0]) !== '-') return 'one own hero out still shows the press';
+    /* a friend's party: two own seats out and two of the friend's, "Leave, both", and the press never asks for the friend's seats */
+    const mixed = [{ seat: 0, user: UID, slot: 0, name: 'H0' }, { seat: 1, user: UID, slot: 1, name: 'H1' }, { seat: 2, user: FRIEND, slot: 0, name: 'F0' }, { seat: 3, user: FRIEND, slot: 1, name: 'F1' }];
+    const mine = [mk(0, true, mixed), mk(1, true, mixed)];
+    const macct = { userId: UID, characters: () => mine };
+    const sc = {};
+    if (shown(macct, mine[0], sc) !== 'Leave, both') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
+    /* the first press arms and sends nothing; the second sends each own Leave once */
+    let paints = 0;
+    const repaint = () => { paints++; };
+    if (M.PL.leaveOwnAct({ account: macct }, mine[0], sc, repaint, 'leave-own') !== true || log.length || sc.leaveOwnArmed !== true) return 'the first press sent ' + JSON.stringify(log);
+    if (shown(macct, mine[0], sc) !== 'Press again to confirm') return 'armed, the press reads ' + shown(macct, mine[0], sc);
+    M.PL.leaveOwnAct({ account: macct }, mine[0], sc, repaint, 'leave-own');
+    for (let i = 0; i < 50 && sc.pending !== false; i++) await new Promise((res) => setTimeout(res, 5));
+    if (log.join() !== 'leave:0,leave:1') return 'the second press sent ' + JSON.stringify(log);
+    if (M.PL.leaveOwnAct({ account: macct }, mine[0], sc, repaint, 'rule-all-home') !== false) return 'the press answers for another control';
     return true;
   });
 
@@ -2828,6 +2884,11 @@ const PURE_MUTANTS = [
   ['a pick made mid-lap reads as in force', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: runs + lap }'],
   ['a weak pick raises no warning', 'src/shell/widgets/party-hold.js', '    if (own && underHoldFloor(own, known)) warn =', '    if (false) warn ='],
   ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', !r.anyHunting);", "  prop(expand, 'hidden', false);"],
+  /* UI-LEAVE-OWN (newcomer audit v0.3.10): the account's own heroes leave in one press */
+  ['the own-heroes Leave sends on the first press', 'src/shell/widgets/party-leave.js', '  if (!sc.leaveOwnArmed) {\n', '  if (false) {\n'],
+  ['the own-heroes Leave shows for one own hero', 'src/shell/widgets/party-leave.js', "const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both',", "const OWN_WORDS = Object.freeze({ 1: 'party.leave_own_both', 2: 'party.leave_own_both',"],
+  ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
+  ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);\n', ''],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],

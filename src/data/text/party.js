@@ -31,6 +31,12 @@ export const PARTY_TEXT = Object.freeze({
   /* An own hero invited while one of the two hunts (1051 hr_party_seat_own `pending`): no party yet, it forms at the next Start (QA pass 2) */
   joins_later: '{name} joins at the next Start (one of you is hunting)',
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
+  /* A FRIEND'S JOIN (1232-party-join-with.sql): the invited hero out hunting is named, with the way on; a full company's invite says who
+     makes room for the friend's share (display only: the server steps out the newest seats at the Join). */
+  join_hunting: '{name} is out hunting · Leave the hunt, then Join',
+  invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
+  invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
+  invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
   rule_read: 'Out of stamina or supplies · {name} picks',

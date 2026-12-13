@@ -19,6 +19,8 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   dropped: '{who} lost their party seat (away too long)',
   /* the leader handed this hero the lead (1207-party-lead-give.sql) */
   lead: '{who} gave {name} the lead',
+  /* a friend joined with their share and this hero stepped out to make room; it stays grouped with the rest that did (1232-party-join-with.sql) */
+  room: '{who} joined, {name} stepped out to make room',
   /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });
@@ -82,4 +84,14 @@ export function staminaLowWords(member, ms, hero, together) {
   const names = [].concat(hero).filter(Boolean);
   return andWords([].concat(member)) + ': ' + min + ' min of stamina left'
     + (together && names.length ? ', then ' + andWords(names) + (names.length > 1 ? ' come' : ' comes') + ' home too' : '');
+}
+
+/** What a friend's Join did, in one line (1232-party-join-with.sql): "Bryn and Kip joined · Isa stays: out hunting". `r`: joinWith's
+    answer ({ joined, passed }). Pure. */
+export function joinedWords(r) {
+  const joined = r && Array.isArray(r.joined) ? r.joined : [];
+  const passed = r && Array.isArray(r.passed) ? r.passed : [];
+  const why = (e) => (e === 'hunt_open' ? 'out hunting' : 'in another party');
+  return (joined.length ? andWords(joined) + ' joined the party' : 'Joined the party')
+    + passed.map((x) => ' · ' + x.name + ' stays: ' + why(x.error)).join('');
 }

@@ -36,14 +36,14 @@
 import { ALERTS_SHOWN, ALERT_INDEX } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { glyphSvg } from '../launcher.js';
-import { refusalWords, playCapOf, withNote } from '../intent-words.js';
+import { refusalWords, refusalText, playCapOf, withNote } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { partyPeersOf } from '../../session/party-intents.js';
+import { partyPeersOf, joinWith } from '../../session/party-intents.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
@@ -211,7 +211,7 @@ async function settle(ctx, el, a, send) {
   let r;
   try { r = await send(cs); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r.ok) ctx.alerts.dismiss(a.key);
-  else ctx.alerts.mark(a.key, false, playCapOf(r) ? '' : refusalWords(r.error, a.action === 'join' ? 'party_join' : undefined));
+  else ctx.alerts.mark(a.key, false, playCapOf(r) ? '' : a.action === 'join' ? refusalText({ ...r, verb: 'party_join' }, cs) : refusalWords(r.error));
   renderAlerts.patch(el, ctx);
 }
 
@@ -249,7 +249,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   }
   if ((action !== 'alert-do' && action !== 'alert-no') || a.pending) return;
   /* A party invite: Join / No thanks, that character's one answer. */
-  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
+  /* Join brings the account's share of the four (1232-party-join-with.sql); No thanks is the hero's own decline. */
+  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? joinWith(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }
   /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
   /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero.
      The answer is all it sends: the server picks the armor weight a take goes in (1203-tally-own-take.sql). A standing take has no Take,

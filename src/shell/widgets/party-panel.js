@@ -37,7 +37,7 @@ import { partyOf, liveHpOf, liveHeroOf, unitOfSeat } from '../../session/hunt-se
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
-import { afterLeave, disbandParty } from '../../session/party-intents.js';
+import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
@@ -186,7 +186,8 @@ export function liveRoster(cs, r) {
  * Your party tab (src/shell/windows/party-roster.js) both press it. True when `action` was one of the two.
  */
 export function leaveOrDisband(ctx, cs, sc, repaint, action) {
-  if (action === 'leave') runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.leaveParty()), 'Leaving…', () => 'Left the party');
+  /* from a friend's party this account's heroes leave together and stay grouped (party-intents.js leaveParty, 1232) */
+  if (action === 'leave') runIntent(sc, repaint, () => leaveParty(ctx.account, cs), 'Leaving…', () => 'Left the party');
   else if (action === 'disband') {
     /* It asks twice, on every screen (panels 2026-11-01: one press, no question, party gone): the first press arms it, and its words say so. */
     if (!sc.disbandArmed) {

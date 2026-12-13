@@ -26,6 +26,7 @@
 import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
+import { bringable } from '../session/party-intents.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
@@ -430,11 +431,12 @@ export function blessingWords(b) {
   return t('prep.blessings_' + (on ? 'some' : 'none') + how, vars);
 }
 
-/** "Bring your heroes": this account's other open characters in no party and in town (no open hunt in the server's `hunt` section;
-    QA pass 2: "Staying in town" named a hero that was hunting), [{ slot, name }]. */
+/** "Bring your heroes": this account's other open characters in town (no open hunt in the server's `hunt` section;
+    QA pass 2: "Staying in town" named a hero that was hunting) in no party, or in a party of the account's own heroes that is not
+    hunting (the pair left behind when a friend joined, 1232-party-join-with.sql: Bring takes it across), [{ slot, name }]. */
 export function freeHeroes(cs, all) {
   const inTown = (o) => { const h = huntOf(o); return !h || h.ended; };
-  return (all || []).filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot) && !partyMembershipOf(o) && inTown(o))
+  return (all || []).filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot) && bringable(o, cs) && inTown(o))
     .map((o) => ({ slot: o.slot, name: heroNameOf(o) }));
 }
 /* A hero's name as the strip shows it, or its slot's when the server has not said one. */
@@ -452,7 +454,7 @@ export function partiedHeroes(cs, all) {
   for (const o of all || []) {
     if (!o || o === cs || o.status === 'closed' || !Number.isInteger(o.slot)) continue;
     const p = partyMembershipOf(o);
-    if (!p || p.id === mine) continue;
+    if (!p || p.id === mine || bringable(o, cs)) continue;
     if (!by.has(p.id)) by.set(p.id, { names: [], leader: p.leaderName || null });
     by.get(p.id).names.push(heroNameOf(o));
   }

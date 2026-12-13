@@ -25,7 +25,8 @@ import { refusalText } from './intent-words.js';
 import { t as say } from '../render/player-text.js';
 import { monsterName } from './widgets/bits.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
-import { inviteOwn, invitePlayer, afterLeave } from '../session/party-intents.js';
+import { inviteOwn, invitePlayer, afterLeave, roomOf, bringable } from '../session/party-intents.js';
+import { andWords } from '../data/party-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -85,7 +86,8 @@ function partyEntries(ctx, cs) {
          name); hidden only across a block or for someone already in this party. */
       when: (tg) => {
         if (!cs || tg.kind !== 'player') return false;
-        if (mine(tg)) { const o = ownOf(tg); return !!o && o !== cs && !partyMembershipOf(o); }
+        /* an own hero in no party, or in another party of this account's own that is in town (1232: Bring moves it across) */
+        if (mine(tg)) { const o = ownOf(tg); return !!o && o !== cs && bringable(o, cs); }
         if (tg.id && UUID.test(tg.id)) {
           if (social && social.blocks && typeof social.blocks.has === 'function' && social.blocks.has(tg.id)) return false;
           for (const p of partyPeopleOf(cs).values()) if (p.id === tg.id && (tg.slot === null || tg.slot === undefined || p.slot === tg.slot)) return false;
@@ -93,15 +95,23 @@ function partyEntries(ctx, cs) {
         }
         return !!tg.name && tg.name !== 'Adventurer' && typeof cs.inviteByName === 'function';
       },
-      /* A full party shows the entry off, in words. */
-      off: (tg) => { const p = partyMembershipOf(cs); return !mine(tg) && p && p.full ? 'Party full' : null; },
+      /* A full party shows the entry off, in words, unless this account has seats that step out for a friend (1232-party-join-with.sql):
+         a company of four invites a friend, and makes room in town only. */
+      off: (tg) => {
+        const p = partyMembershipOf(cs);
+        if (mine(tg) || !p || !p.full) return null;
+        const room = roomOf(account, cs);
+        return !room.steppable ? 'Party full' : room.hunting ? say('party.invite_hunting') : null;
+      },
       run: async (tg) => {
         if (mine(tg)) {
           const r = await inviteOwn(account, cs, tg.slot);
           return r.ok ? { done: r.pending ? say('party.joins_later', { name: tg.name }) : tg.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
         }
         const r = tg.id && UUID.test(tg.id) ? await invitePlayer(account, cs, tg.id, Number.isInteger(tg.slot) ? tg.slot : null) : await cs.inviteByName(tg.name);
-        return r.ok ? { done: 'Invite sent to ' + tg.name + '.' } : { say: refusalText({ ...r, verb: 'party_invite' }) };
+        if (!r.ok) return { say: refusalText({ ...r, verb: 'party_invite' }) };
+        const room = roomOf(account, cs).names;
+        return { done: room.length ? say(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : 'Invite sent to ' + tg.name + '.' };
       },
     },
     'party-remove': {

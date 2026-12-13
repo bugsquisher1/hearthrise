@@ -30,6 +30,8 @@ import { rosterHtml, patchRoster, actRoster } from './party-roster.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
 import { keylessOn } from '../key-words.js';
+import { joinWith } from '../../session/party-intents.js';
+import { joinedWords } from '../../data/party-words.js';
 
 const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);
 
@@ -132,8 +134,11 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
   }
   if (action === 'accept' || action === 'decline') {
     const yes = action === 'accept';
-    runIntent(sc, repaint, () => cs.answerInvite(el.getAttribute('data-invite'), yes).then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), yes ? 'Joining…' : 'Declining…',
-      () => (yes ? 'Joined the party' : 'Invite declined'));
+    /* Join brings this account's share of the four in one press (1232-party-join-with.sql, party-intents.js joinWith); Decline is the hero's own no */
+    const id = el.getAttribute('data-invite');
+    const send = yes ? () => joinWith(ctx.account, cs, id) : () => cs.answerInvite(id, false);
+    runIntent(sc, repaint, () => send().then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), yes ? 'Joining…' : 'Declining…',
+      (r) => (yes ? joinedWords(r) : 'Invite declined'));
     return true;
   }
   return actRoster(ctx, action, repaint, sc, el);

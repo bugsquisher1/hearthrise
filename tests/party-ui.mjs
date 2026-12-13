@@ -32,6 +32,10 @@
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
+//   UI-FRIEND (1232-party-join-with.sql, the friends flow) a full company invites a friend (never "Party full"; "Party out hunting" while it
+//         hunts) and says who steps out; the friend's Join is ONE hr_hunt_party_join_with naming the invite and the account's other heroes,
+//         the healer first; Leave party from a friend's party takes this account's heroes there out together and keeps them grouped;
+//         Bring offers the company's own pair left behind, never a hero seated with a friend or in a hunting party
 //   PI-1  PARTY CONTROLS ARE INTENT-ONLY: each party verb is ONE rpc naming only the slot,
 //         ids, a seat or a name (never a user id, never a number of the server's); the record
 //         moves only from the re-read; a refusal re-reads at most once (A20); a malformed one sends nothing
@@ -170,6 +174,7 @@ async function load(base, gen = 0) {
     CM: await import(u('src/shell/context-menu.js')),
     MP: await import(u('src/shell/menu-providers.js')),
     PW: await import(u('src/data/party-words.js')),
+    HGO: await import(u('src/shell/hunt-go.js')),
     PL: await import(u('src/shell/widgets/party-leave.js')),
     PEL: await import(u('src/shell/party-end-lines.js')),
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
@@ -1056,6 +1061,67 @@ async function pureRules(M, base) {
     const [rpc, args] = calls[0] || [];
     if (rpc !== 'hr_party_lead_give' || args.p_slot !== 0 || args.p_seat !== 2 || typeof args.p_idem !== 'string' || Object.keys(args).length !== 3) return 'the press sent ' + JSON.stringify(calls);
     return (calls.length === 2 && calls[1][0] === 'load') || 'the answer was not re-read: ' + JSON.stringify(calls);
+  });
+
+  /* UI-FRIEND (1232-party-join-with.sql; the owner's "group up with my friends"; played on set/v0.3.10: from Level 5 a company is a full
+     four, so the friend's Invite read "Party full" and the Join "Already in a party"). Eddie's account (UID) holds a full company of four. */
+  await t('UI-FRIEND', async () => {
+    const F = '000000c0-0000-4000-8000-00000000f00d';
+    const seat = (n, name, weapon, hunting = false) => ({ seat: n, unit: null, hunting, name, level: 8, weapon, hp: 200, hp_max: 200, away: false });
+    const company = (hunting, self = 0, id = '22222222-0000-4000-8000-00000000000c') => ({ id, hunt: null, max: 4, open: false, self: null, leader: null,
+      self_seat: self, leader_seat: 0, hold_seat: null,
+      members: [seat(0, 'Eddie', 'hammer', hunting), seat(1, 'Hank', 'shield', hunting), seat(2, 'Pell', 'staff', hunting), seat(3, 'Ivo', 'bow', hunting)] });
+    const people = [0, 1, 2, 3].map((n) => ({ seat: n, user: UID, slot: n, name: ['Eddie', 'Hank', 'Pell', 'Ivo'][n] }));
+    const heroOf = (slot, party, ppl = people, role = null) => ({ slot, status: 'open', read: (k) => (k === 'party' ? Object.assign({}, party, { self_seat: slot }) : k === 'party_people' ? ppl : k === 'role' ? role : undefined),
+      inviteByName: async () => ({ ok: true }), load: async () => true });
+    const offOf = (party) => {
+      const cs = heroOf(0, party);
+      const ctx = { account: { userId: UID, social: null }, character: cs, peers: () => [cs] };
+      const e = M.CM.entriesFor({ kind: 'player', id: F, name: 'Bryn', slot: 0 }, M.MP.menuProvidersOf(ctx)).find((x) => x.id === 'party-invite');
+      return e ? (e.off ? e.label : '') : 'no entry';
+    };
+    if (offOf(company(false)) !== '') return 'a full company in town reads ' + JSON.stringify(offOf(company(false))) + ' on a friend\'s Invite (want it on)';
+    if (offOf(company(true)) !== 'Party out hunting') return 'a full company out hunting reads ' + JSON.stringify(offOf(company(true)));
+    const room = M.PI.roomOf({ userId: UID }, heroOf(0, company(false)));
+    const hankRoom = M.PI.roomOf({ userId: UID }, heroOf(1, company(false)));
+    if (hankRoom.steppable !== 2 || hankRoom.names.join() !== 'Ivo,Pell') return 'a seat that does not lead offers the leader to step out: ' + JSON.stringify(hankRoom);
+    if (room.names.join() !== 'Ivo,Pell') return 'the friend\'s share steps out ' + JSON.stringify(room) + ' (want the two newest seats, never the leader or the inviter)';
+    /* the friend's Join: one rpc, the invite and the account's others in the join order (the healer first, the invited hero's own job last) */
+    const calls = [];
+    const role = (weapon) => ({ weapon });
+    const bryn = { slot: 0, status: 'open', read: (k) => (k === 'role' ? role('bow') : undefined), load: async () => { calls.push(['load', 0]); return true; } };
+    const others = [[1, 'bow'], [2, 'shield'], [3, 'staff']].map(([slot, w]) => ({ slot, status: 'open', read: (k) => (k === 'role' ? role(w) : undefined), load: async () => { calls.push(['load', slot]); return true; } }));
+    const acct = { server: { rpc: async (n, a) => { calls.push([n, a]); return { ok: true, body: { ok: true, joined: ['Bryn', 'Kip'], passed: [{ name: 'Isa', error: 'hunt_open' }], stepped_out: ['Ivo', 'Pell'] } }; } },
+      characters: () => [bryn].concat(others) };
+    const r = await M.PI.joinWith(acct, bryn, '33333333-0000-4000-8000-000000000001');
+    const [rpc, args] = calls[0] || [];
+    if (rpc !== 'hr_hunt_party_join_with' || args.p_slot !== 0 || args.p_invite !== '33333333-0000-4000-8000-000000000001' || typeof args.p_idem !== 'string'
+        || JSON.stringify(args.p_bring) !== '[3,2,1]' || Object.keys(args).length !== 4) return 'the Join sent ' + JSON.stringify(calls[0]);
+    if (calls.filter((c) => c[0] === 'load').length !== 4) return 'the Join did not re-read every hero of the account: ' + JSON.stringify(calls);
+    if (M.PW.joinedWords(r) !== 'Bryn and Kip joined the party · Isa stays: out hunting') return 'the Join reads ' + JSON.stringify(M.PW.joinedWords(r));
+    /* Leave party from a friend's party: this account's heroes there leave together, then stay grouped (the first leads) */
+    const mixedPeople = [{ seat: 0, user: F, slot: 0, name: 'Bryn' }, { seat: 1, user: F, slot: 2, name: 'Kip' }, { seat: 2, user: UID, slot: 0, name: 'Eddie' }, { seat: 3, user: UID, slot: 1, name: 'Hank' }];
+    const mixed = Object.assign(company(false, 0, '55555555-0000-4000-8000-00000000000f'), { members: [seat(0, 'Bryn', 'bow'), seat(1, 'Kip', 'staff'), seat(2, 'Eddie', 'hammer'), seat(3, 'Hank', 'shield')] });
+    const lc = [];
+    const own = [2, 3].map((st, i) => Object.assign(heroOf(i, mixed, mixedPeople), { read: (k) => (k === 'party' ? Object.assign({}, mixed, { self_seat: st }) : k === 'party_people' ? mixedPeople : undefined),
+      leaveParty: async () => { lc.push('leave:' + i); return { ok: true }; }, load: async () => { lc.push('load:' + i); return true; } }));
+    const acct2 = { server: { rpc: async (n, a) => { lc.push(n + ':' + a.p_slot + '>' + a.p_other_slot); return { ok: true, body: { ok: true } }; } }, characters: () => own };
+    const lr = await M.PI.leaveParty(acct2, own[0]);
+    if (!lr.ok || lc.slice(0, 3).join() !== 'leave:0,leave:1,hr_hunt_party_invite_own:0>1') return 'Leave party from a friend\'s party ran ' + JSON.stringify(lc);
+    /* Bring: the company's own pair (a party of this account's heroes only, in town) is offered; a hero beside a friend, or in a hunting pair, is not */
+    const pairId = '44444444-0000-4000-8000-00000000000e';
+    const pair = (hunting) => ({ id: pairId, hunt: null, max: 4, open: false, self: null, leader: null, self_seat: 0, leader_seat: 0, hold_seat: null,
+      members: [seat(0, 'Pell', 'staff', hunting), seat(1, 'Ivo', 'bow', hunting)] });
+    const pairPeople = [{ seat: 0, user: UID, slot: 2, name: 'Pell' }, { seat: 1, user: UID, slot: 3, name: 'Ivo' }];
+    const viewer = heroOf(0, Object.assign(company(false), { members: [seat(0, 'Eddie', 'hammer'), seat(1, 'Hank', 'shield')] }), people.slice(0, 2));
+    const pell = Object.assign(heroOf(2, pair(false), pairPeople), { read: (k) => (k === 'party' ? pair(false) : k === 'party_people' ? pairPeople : k === 'name' ? 'Pell' : undefined) });
+    const huntingPell = Object.assign(heroOf(2, pair(true), pairPeople), { read: (k) => (k === 'party' ? pair(true) : k === 'party_people' ? pairPeople : undefined) });
+    const kip = Object.assign(heroOf(1, mixed, mixedPeople), { read: (k) => (k === 'party' ? Object.assign({}, mixed, { self_seat: 3 }) : k === 'party_people' ? mixedPeople : undefined) });
+    if (!M.PI.bringable(pell, viewer)) return 'Bring does not offer the company\'s own pair in town';
+    if (M.PI.bringable(huntingPell, viewer)) return 'Bring offers a hero out of a hunting pair';
+    if (M.PI.bringable(kip, viewer)) return 'Bring offers a hero seated with a friend';
+    if (M.HGO.freeHeroes(viewer, [viewer, pell]).map((x) => x.slot).join() !== '2') return 'Bring all lists ' + JSON.stringify(M.HGO.freeHeroes(viewer, [viewer, pell]));
+    return true;
   });
 
   await t('PR-5', async () => {
@@ -2589,6 +2655,20 @@ const PURE_MUTANTS = [
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
   ['the leader reads no Lead on a friend\'s seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;", 'return null;'],
   ['a seat that does not lead hands the lead on (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ?", 'return m.seat !== r.selfSeat ?'],
+  /* UI-FRIEND (1232-party-join-with.sql) */
+  ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? 'Party full' : room.hunting ?", "return true ? 'Party full' : room.hunting ?"],
+  ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? say('party.invite_hunting') : null;", ': null;'],
+  ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-intents.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
+  ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-intents.js', "own.sort((a, b) => b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
+  ['the Join brings no one (UI-FRIEND)', 'src/session/party-intents.js', "const bring = bringOrder(cs, others).slice(0, 3).map((o) => o.slot);", "const bring = [];"],
+  ['the Join brings by slot, not by job (UI-FRIEND)', 'src/session/party-intents.js', "return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };", "return 0; };"],
+  ['the Join re-reads only the invited hero (UI-FRIEND)', 'src/session/party-intents.js', "const r = await settled(cs, ans, [cs].concat(others));", "const r = await settled(cs, ans, [cs]);"],
+  ['a hero passed over goes unsaid (UI-FRIEND)', 'src/data/party-words.js', "    + passed.map((x) => ' · ' + x.name + ' stays: ' + why(x.error)).join('');", "    + '';"],
+  ['Leave party from a friend\'s party takes one hero (UI-FRIEND)', 'src/session/party-intents.js', "const own = ids.size > 1 ? peers.filter(", "const own = false ? peers.filter("],
+  ['the heroes that left together are not regrouped (UI-FRIEND)', 'src/session/party-intents.js', "      try { await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: o.slot, p_idem: newIdem() }); } catch (e) { break; }\n", ''],
+  ['Bring skips the company\'s own pair (UI-FRIEND)', 'src/session/party-intents.js', "  if (!p) return true;\n  const mine", "  if (!p) return true;\n  return false;\n  const mine"],
+  ['Bring pulls a hero out of a hunting pair (UI-FRIEND)', 'src/session/party-intents.js', "if ((mine && mine.id === p.id) || p.anyHunting) return false;", "if (mine && mine.id === p.id) return false;"],
+  ['Bring pulls a hero away from a friend (UI-FRIEND)', 'src/session/party-intents.js', "  return ids.size === 1;\n}", "  return true;\n}"],
   ['the Lead press names no seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "() => giveLead(ctx.account, ctx.character, seat)", "() => giveLead(ctx.account, ctx.character, 0)"],
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],

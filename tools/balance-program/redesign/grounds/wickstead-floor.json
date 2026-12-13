@@ -95,13 +95,13 @@
    "xpPerHeroH": 55132,
    "gold": {
     "coinPerHeroH": {
-     "mean": 10789,
-     "sd": 744,
+     "mean": 9206,
+     "sd": 636,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 11180,
-     "sd": 756,
+     "mean": 9589,
+     "sd": 650,
      "n": 4
     },
     "storePerHeroH": {
@@ -110,8 +110,8 @@
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 207,
-     "sd": 8,
+     "mean": 203,
+     "sd": 9,
      "n": 4
     },
     "uncommonPerHeroH": {
@@ -120,8 +120,8 @@
      "n": 4
     },
     "scarcePerHeroH": {
-     "mean": 157,
-     "sd": 10,
+     "mean": 153,
+     "sd": 9,
      "n": 4
     },
     "otherPerHeroH": {
@@ -315,8 +315,8 @@
     }
    },
    "abs": {
-    "level": 3,
-    "depth": 5
+    "level": 2.8,
+    "depth": 3
    },
    "sustain": {
     "freePm": 122,
@@ -326,7 +326,7 @@
    }
   }
  },
- "wallS": 51,
+ "wallS": 38,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

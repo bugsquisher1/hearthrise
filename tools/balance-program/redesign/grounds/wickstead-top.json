@@ -95,13 +95,13 @@
    "xpPerHeroH": 78091,
    "gold": {
     "coinPerHeroH": {
-     "mean": 14057,
-     "sd": 241,
+     "mean": 12025,
+     "sd": 206,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 14656,
-     "sd": 243,
+     "mean": 12624,
+     "sd": 209,
      "n": 4
     },
     "storePerHeroH": {
@@ -329,7 +329,7 @@
    }
   }
  },
- "wallS": 53,
+ "wallS": 43,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

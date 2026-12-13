@@ -111,7 +111,8 @@ export const SUMMARY_TEXT = Object.freeze({
     other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: party recommended' },
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
-  alone_to: 'Go on alone to {ground}',
+  /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
+  alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* The answers. */

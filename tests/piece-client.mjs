@@ -315,6 +315,12 @@ async function pure(base) {
   }
   if (!/data-hs-act="carry-piece"/.test(rareRow)) out.push('PC-10 (CONTROL) a Rare\'s fit row offers no Carry over: ' + rareRow.slice(0, 300));
   if (DL.carriesOver({ id: B, rarity: 'rare', signature: 'barrow_knights_blade' })) out.push('PC-10 a piece naming a Signature offers Carry over');
+  /* ...and where a free Rare was found is a plain line, never the need's red why-line (blind newcomer audit v0.3.10: "Item Level 20" read as
+     a requirement); a Level short stays the red need (CONTROL) */
+  const freeRare = { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [], il: 20, ground: 'muster_barrows' };
+  const plainFit = DL.pieceFitLines(freeRare, null, {}), shortFit = DL.pieceFitLines(freeRare, { short: true, text: 'Requires Level 40' }, {});
+  if (plainFit.need !== '' || !/Item Level 20/.test(plainFit.from) || !/class="hw-fit-from"/.test(rareRow)) out.push('PC-10 a free Rare\'s fit lines read ' + JSON.stringify(plainFit));
+  if (shortFit.need !== 'Requires Level 40' || shortFit.from !== '') out.push('PC-10 (CONTROL) a Level short reads ' + JSON.stringify(shortFit));
 
   /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
      item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body

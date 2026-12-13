@@ -362,10 +362,6 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : (!own && route.why) || 'Same ground, bar and limits');
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
     againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
-    const card = huntOpen ? null : nextStepOf(ctx);
-    const next = root.querySelector('[data-hs-act="coach-next"]');
-    prop(next, 'hidden', !card);
-    text(next, nextPressWords(card));
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };
     /* the Blessing's question stands at the price it asked */
@@ -387,6 +383,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* a phone's stacked sheet puts the foot above the steps then (summary.css), so the press is in view as it opens */
     cls(root.querySelector('.hsum-card'), 'is-onward', !!way);
     if (way) againWhy = '';
+    /* the Next line never argues with a gold way or a Rejoin ("Next: Sell junk" beside Recruit your party, audit v0.3.10) */
+    const back = !trainAgain && !own && !!route && againWord(partyMembershipOf(cs), route) !== 'controls.hunt_again';
+    const card = huntOpen || way || back ? null : nextStepOf(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
+    prop(next, 'hidden', !card); text(next, nextPressWords(card));
     /* A CLIMB'S CARD: its next move is the Tower window (the chest when it gave keys), so that is the card's press; no Hunt again */
     if (climb) {
       prop(go, 'hidden', true);

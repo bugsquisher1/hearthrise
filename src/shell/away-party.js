@@ -9,7 +9,7 @@
 // ./away-recap.js; the heroes' own sections). Pure: nothing here counts a number the server did not say.
 //   resultsOf(list)            the table: { rows: [{ slot, key, name, from, to, gold }], total: { gold } | null }
 //   jobsOf(list)               the jobs table: [{ slot, key, name, job, result, xp }], a hero at a job a row, its cells' words
-//   bestOf(list)               the best find of the absence over every hero (the dearest by its book value), or null
+//   bestOf(list, piecesOf)     the best find of the absence over every hero (a Trait piece first, else the dearest), { id, piece, a } or null
 //   endedLineOf(list, heroOf)  what ended and why, once: "Your party ran out of stamina", "Marlow died", "Your party is still hunting"
 //   nextOf(list, heroOf)       can they hunt now and for how long: { text, rest } (`rest`: every hero is out of stamina)
 //   storeBillOf(list)          the gold the store took for supplies, two heroes or more (one hero's row says its own gold), and the hero
@@ -62,11 +62,25 @@ export function jobsOf(list) {
   }).sort((x, y) => x.slot - y.slot);
 }
 
-/** THE BEST FIND of the absence: each hero's own best (its line's `best`), the dearest at its book value, else the first. Pure. */
-export function bestOf(list) {
-  const finds = toldLines(list).map((a) => a.facts.best).filter((id) => typeof id === 'string' && id);
+/* A Trait piece outranks any plain item: the higher rarity, then the more Trait ranks (piece-sections.js RARITIES) */
+const RARITY_RANK = Object.freeze({ rare: 1, very_rare: 2, signature: 3 });
+const pieceWorth = (p) => (RARITY_RANK[p.rarity] || 0) * 1000 + (p.traits || []).reduce((n, tr) => n + tr.rank, 0);
+
+/** THE BEST FIND of the absence, with the line of the hero who found it: { id, piece, a } or null. A Trait piece the absence found leads
+    (blind newcomer audit v0.3.10: a Rare never reached "Best find", a stack of Iron Ore did), the rarest with the most Trait ranks;
+    `piecesOf(a)` answers a line's pieces (session/piece-sections.js piecesFoundIn). With none, each hero's own best (its line's `best`), the
+    dearest at its book value, else the first. Pure. */
+export function bestOf(list, piecesOf = () => []) {
+  const lines = toldLines(list);
+  let top = null;
+  for (const a of lines) for (const p of piecesOf(a) || []) if (top === null || pieceWorth(p) > pieceWorth(top.piece)) top = { id: p.base, piece: p, a };
+  if (top) return top;
   const worth = (id) => (ITEMS[id] && Number.isFinite(ITEMS[id].v) ? ITEMS[id].v : 0);
-  return finds.reduce((b, id) => (b === null || worth(id) > worth(b) ? id : b), null);
+  for (const a of lines) {
+    const id = a.facts.best;
+    if (typeof id === 'string' && id && (top === null || worth(id) > worth(top.id))) top = { id, piece: null, a };
+  }
+  return top;
 }
 
 /* A hero's hunt as the card sees it: 'hunting' while that same hunt runs, else the server's end reason, else null (another hunt, none). */

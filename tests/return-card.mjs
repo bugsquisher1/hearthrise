@@ -153,7 +153,14 @@ const hero = (slot, o = {}) => {
   check('RC-7', r.rows.map((x) => x.name + ':' + x.from + '>' + x.to + ':' + x.gold).join() === 'Hale:5>9:-200,Yeva:5>8:3000', 'a hero a row in slot order (' + JSON.stringify(r.rows) + ')');
   check('RC-7', JSON.stringify(r.total) === '{"gold":2800}', 'the total is the gold alone, no Levels summed (' + JSON.stringify(r.total) + ')');
   check('RC-7', resultsOf([line(0, 'Hale', { idle: true })]).rows.length === 0, 'the night after a hunt that ended itself has no row');
-  check('RC-7', bestOf([line(0, 'Hale', { best: 'bronze_helm' }), line(1, 'Yeva', { best: 'iron_platebody' })]) === 'iron_platebody', 'the best find is the dearest');
+  const plain = bestOf([line(0, 'Hale', { best: 'bronze_helm' }), line(1, 'Yeva', { best: 'iron_platebody' })]);
+  check('RC-7', !!plain && plain.id === 'iron_platebody' && plain.piece === null && plain.a.facts.name === 'Yeva', 'the best find is the dearest, with its finder');
+  /* blind newcomer audit v0.3.10: a Rare found in the absence never reached Best find, a dearer plain stack did */
+  const rare = { id: 'p1', base: 'bronze_helm', rarity: 'rare', traits: [{ id: 'keen', rank: 1 }] };
+  const vrare = { id: 'p2', base: 'bronze_helm', rarity: 'very_rare', traits: [{ id: 'keen', rank: 1 }] };
+  const pcs = { 0: [rare], 1: [vrare] };
+  const withPiece = bestOf([line(0, 'Hale', { best: 'iron_platebody' }), line(1, 'Yeva', { best: 'iron_platebody' })], (a) => pcs[a.slot]);
+  check('RC-7', !!withPiece && withPiece.piece === vrare && withPiece.a.facts.name === 'Yeva', 'a Trait piece leads the best find, the rarest first, with its finder (' + JSON.stringify(withPiece && withPiece.piece) + ')');
 }
 
 /* RC-8 */

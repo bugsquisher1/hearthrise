@@ -43,7 +43,7 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, lineAfterName, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { roveStep } from '../src/utils/dom.js';
@@ -121,6 +121,10 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   /* H-C10 (live audit 2026-12-07): 'Pick how this hero fights first' stayed on screen after a pick */
   if (afterPick(text({ ok: false, reason: 'bad_set' })) !== '') out.push('H-C10 the pick-first line stays after a pick');
   if (afterPick('That name is taken') !== 'That name is taken') out.push('H-C10 a pick clears an unrelated refusal');
+  /* blind newcomer audit v0.3.10: "Name taken" stayed under the name after it was edited; the pick-first line stands (CONTROL) */
+  if (lineAfterName(text({ ok: false, reason: 'name_taken' })) !== '') out.push('H-C10 a name refusal stays after the name is edited');
+  const pickFirst = text({ ok: false, reason: 'bad_set' });
+  if (!pickFirst || lineAfterName(pickFirst) !== pickFirst) out.push('H-C10 editing the name clears the pick-first line');
   // H-C3 no supplies for sale anywhere, no refill, no Restock.
   const sh = shop({ read: (k) => (k === 'shop' ? OLD_SHOP : undefined) });
   if (!sh || sh.offers.map((o) => o.item).join() !== 'bronze_axe' || 'refill' in sh) out.push('H-C3 the session reads the shop as ' + JSON.stringify(sh));
@@ -155,6 +159,8 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     const want = [r.name, r.mark, r.uses ? r.does + ' · ' + r.uses : r.does, r.tag, r.cost].filter(Boolean).join(' ');
     if (aloud !== want) out.push('H-C6 the ' + r.name + ' card reads aloud as ' + JSON.stringify(aloud));
   }
+  /* every account hunts as a four (blind newcomer audit v0.3.10): no card frames its way as a lone hero's ("Best in a party. Slow alone.") */
+  for (const r of STARTER_PICKS) if (/alone|solo/i.test([r.does, r.uses, r.tag, r.mark, r.cost].filter(Boolean).join(' '))) out.push('H-C6 the ' + r.name + ' card frames a lone hero: ' + JSON.stringify(r.tag));
   /* H-C8 (Tyler's playtest 2026-12-06): a line on most cards sets nothing apart ("Uses food" on every way); every hero eats food */
   const usesSaid = STARTER_PICKS.map((r) => r.uses).filter(Boolean);
   for (const u of new Set(usesSaid)) if (usesSaid.filter((v) => v === u).length > 2) out.push('H-C8 ' + JSON.stringify(u) + ' is on more than two cards');

@@ -388,7 +388,8 @@
 .hw-fit-delta .is-gain { color: var(--green); }
 .hw-fit-delta .is-loss { color: var(--red); }
 .hw-fit-need { font-size: var(--t-micro); color: var(--red); }
-.hw-fit-need:empty { display: none; }
+.hw-fit-from { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-fit-need:empty, .hw-fit-from:empty { display: none; }
 /* the slot's imbuement (inventory/imbue-line.js): what it wears on one line under the piece, then each one held in the fits' own shape */
 .hw-imb { display: none; margin: 2px 0 4px; }
 .hw-imb.is-on { display: block; }

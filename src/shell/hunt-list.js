@@ -16,7 +16,7 @@
 //   bestWords(b, hunt)  this hero's personal best on the ground (the better of the
 //                        server's two `hunt_bests` rows), from that section
 //                        (one "No best here yet" line when it has none)
-//   bestLine(b, hunt)   the list line's best Level XP an hour, or "No best yet"
+//   bestLine(b, hunt, past) the list line's best Level XP an hour, or "No record yet", nothing on a ground the hero is past
 //   fitWords(row, lv)   the list line's band against the Level, and its tone
 // Nothing here is a gate: the server checks the band, the stamina and the
 // stock when the player presses Enter, and says why it refuses.
@@ -357,15 +357,17 @@ export function bestWords(bests, hunt) {
 
 /**
  * The list line's best: this hero's best Level XP an hour on the ground
- * ("Best 12,400 Level XP/h"), or "No best yet" when it has none there (never "New" or "Not hunted yet": a hunt
- * under 10 minutes sets no best, and Pellow's twice-hunted Mill Cellar read "New", core-loop play 2026-10-30).
+ * ("Best 12,400 Level XP/h"), or "No record yet" when it has none there, short: the ground's page says the qualifying length once (never
+ * "New" or "Not hunted yet": a hunt under 10 minutes sets no best, and Pellow's twice-hunted Mill Cellar read "New", core-loop play 2026-10-30).
+ * `past`: the hero is past the ground (fitWords' 'below' tone, Below level or Outgrown), where no record is ever coming, so it says
+ * nothing (blind newcomer audit v0.3.10: the Cellar ends itself at ~7 min and read "No record yet" after a full hunt there).
  * Null when the server sent no section.
  */
-export function bestLine(bests, hunt) {
+export function bestLine(bests, hunt, past = false) {
   if (!bests) return null;
   const g = bests.grounds[hunt] || {};
   const b = bestOf(g);
-  return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : t('hunts.best_line_none');
+  return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : past ? '' : t('hunts.best_line_none');
 }
 
 /**

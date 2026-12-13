@@ -15,7 +15,7 @@
 //   goAskOf(cs, hunt, how)      the same ask for a press away from the ground's page: the page's own facts stand in its words
 //   planAskOf(cs, hunt)         ...of Set as next hunt
 //   groupAskOf(heroes)          the same rule over heroes going to their own grounds in one press
-//   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send
+//   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send, and the friends it would leave in town (friendsLeftOf)
 //   leadPlays(account, slot, hunt, joins)  the Risk a hero would play, its party's: the one rule the ask and Carry on's lines (carry-on.js) read
 // A BAG NEARLY FULL (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked, and the last space
 // ended the day): every press above names this account's going heroes whose bag stands at the near-full line (hunt-sessions.js
@@ -189,8 +189,28 @@ export function goerOf(account, slot, hunt, joins) {
     bag: cs ? bagRoomOf(cs) : null };
 }
 
-/** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground. */
+/** ANOTHER PLAYER'S SEATS A CARRY ON WOULD LEAVE IN TOWN (blind playthrough 2026-12-13: the leader's Carry on sent him out alone and his friend stood
+    in town, unasked): the press sends this account's heroes only, so a seat of a going hero's party that no hero of this account sits in and
+    that is not out hunting stays behind. Names in seat order, once each. Pure over the sections. */
+export function friendsLeftOf(account, plan) {
+  const all = account && typeof account.characters === 'function' ? account.characters() : [];
+  const names = [];
+  for (const h of (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((x) => x.state === 'go' && x.hunt)) {
+    const p = partyMembershipOf(all.find((o) => o && o.slot === h.slot));
+    if (!p) continue;
+    const own = new Set(all.map((o) => partyMembershipOf(o)).filter((q) => q && q.id === p.id).map((q) => q.me));
+    for (const s of p.seats) if (!own.has(s.seat) && !s.hunting && s.name && !names.includes(s.name)) names.push(s.name);
+  }
+  return names;
+}
+
+/** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground, and the friends it would leave in town
+    (`without`, so the armed press reads "Go without Annika" as a leader's Start does). */
 export function carryAskOf(account, plan) {
-  return groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
+  const ask = groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
     .map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {})));
+  const left = friendsLeftOf(account, plan);
+  if (!left.length) return ask;
+  const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });
+  return { key: (ask ? ask.key : 'go') + ':without:' + left.join(), tell: false, without: left, words: stay + ' · ' + (ask ? ask.words : t('hunts.enter_anyway_hint')) };
 }

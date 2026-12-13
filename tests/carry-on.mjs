@@ -601,6 +601,16 @@ async function wordsArm() {
     const solos = acct(levelled(who(0, 'Fenn', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', null), 8));
     const two = G.carryAskOf(solos, { heroes: [{ slot: 0, name: 'Fenn', ...FAR }, { slot: 1, name: 'Brannoc', ...FAR }] });
     if (!two || !/\(death risk\): Brannoc \(8\)/.test(two.words) || /\(death risk\): Fenn/.test(two.words) || two.key === ask.key) bad.push('CO-WORDS two solo heroes on two Risks are asked ' + JSON.stringify(two));
+    /* A FRIEND IN THE PARTY IS ASKED ABOUT (blind playthrough 2026-12-13: Carry on sent the leader out alone, his friend in town, no question): Brannoc and Hew are
+       this account's, Fenn (seat 1) is another player's and in town, so the press is armed and reads Go without Fenn; a friend already hunting, or a
+       party this account fills, asks nothing */
+    const NEAR = { hunt: MG, state: 'go' }, mine = acct(levelled(B, 20), levelled(H, 20));
+    const stay = G.carryAskOf(mine, { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }, { slot: 2, name: 'Hew', ...NEAR }] });
+    if (!stay || stay.words !== 'Fenn stays in town · Press again to go' || G.askedPressWords(stay) !== 'Go without Fenn' || !/:without:Fenn$/.test(stay.key)) bad.push('CO-WORDS a Carry on that leaves a friend in town asks ' + JSON.stringify(stay));
+    const out = (c) => Object.assign({}, c, { read: (k) => (k === 'party' ? Object.assign({}, c.read('party'), { members: seatRows.map((r) => Object.assign({}, r, { hunting: r.seat === 1 })) }) : c.read(k)) });
+    const none = [G.carryAskOf(acct(out(levelled(B, 20)), out(levelled(H, 20))), { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] }),
+      G.carryAskOf(acct(levelled(B, 20), levelled(who(1, 'Fenn', 'steady', 1), 20), levelled(H, 20)), { heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }] })];
+    if (none[0] || none[1]) bad.push('CO-WORDS a friend out hunting or an own full party is asked about: ' + JSON.stringify(none));
     /* a pending seat joins its partner's party: the ask reads that party's Risk */
     const pend = G.carryAskOf(acct(levelled(who(0, 'Ulla', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8)), { heroes: [{ slot: 0, name: 'Ulla', joins: 'Brannoc', ...FAR }] });
     if (!pend || !/\(death risk\): Ulla \(8\)/.test(pend.words)) bad.push('CO-WORDS a pending seat\'s ask reads ' + JSON.stringify(pend));

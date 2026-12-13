@@ -190,6 +190,15 @@ export const DECLARED_SHIFTS = Object.freeze([
     mult: Object.freeze({ killsPerH: 1.014, levelXpPerH: 1.015, coinPerH: 1.02, dealtPerH: 1.015, takenPerH: 1.041, storePerH: 1.018 }) }),
   Object.freeze({ after: '2026-12-07', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'the way in goes round the monsters standing (lane/combat-fixes-1207)',
     mult: Object.freeze({ killsPerH: 1.014, levelXpPerH: 1.015, coinPerH: 1.02, dealtPerH: 1.015, takenPerH: 1.01, storePerH: 0.936 }) }),
+  /* (10) THE CLASS TABLE RETIRED (one kind of hunt, Tyler 2026-12-12; src/core/hunt/xp-share.js splitKillXp): a kill off the scale pays a party
+     PAY.partyPay 1.15 where the table paid four classes 1.70, and a hero alone 1 where SOLO_XP_PM paid 1.15. Level XP only, by the arithmetic:
+     1.15 / 1.70 = 0.676 and 1 / 1.15 = 0.870. MEASURED by calibration-shift.mjs (2 h x 2 seeds, v0.3.9 bd189f5e58 against set/v0.3.10, sim over
+     sim): Krell's fours Level XP x0.677 and every other metric x1.000; the Warrens' lone hero Level XP x0.870, kills, coin, dealt and taken x1.000.
+     The replay plays the rows off the scale; a live hunt on the scale was already paid the party pay, so no player's hour moved. */
+  Object.freeze({ after: '2026-12-12', grounds: Object.freeze(['krells_hold']), why: 'one kind of hunt: the class table and its solo boost retired (Tyler 2026-12-12)',
+    mult: Object.freeze({ levelXpPerH: 0.677 }) }),
+  Object.freeze({ after: '2026-12-12', grounds: Object.freeze(['coppercap_warrens']), why: 'one kind of hunt: the class table and its solo boost retired (Tyler 2026-12-12)',
+    mult: Object.freeze({ levelXpPerH: 0.87 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

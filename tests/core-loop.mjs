@@ -449,9 +449,12 @@ async function huntWindow(S, uid, mins, t) {
   const after = await readBack(S, uid, t, 'the hunt settle', null);
   const s1 = await S.session(uid);
   const d = bagDelta(before, after);
-  const loot = Object.fromEntries(Object.entries(d).filter(([, k]) => k > 0));
   const tally = (s1 && s1.tally) || {};
   const tally0 = (s0 && s0.id === (s1 && s1.id) && s0.tally) || {};
+  /* LOOT IS WHAT A KILL DROPPED: the server's tally says it dropped AND the bag holds it. A hunt that ends inside the window (the Cellar at
+     Level 5) sends its unspent supplies home, so the bag's rise alone read the packed cooked shrimp as loot and a hunt that dropped nothing passed. */
+  const fell = (id) => num(tally.loot && tally.loot[id]) - num(tally0.loot && tally0.loot[id]);
+  const loot = Object.fromEntries(Object.entries(d).map(([id, k]) => [id, Math.min(k, fell(id))]).filter(([, k]) => k > 0));
   const sup = (o) => Object.values(o.supplies || {}).reduce((a, n) => a + num(n), 0);
   return {
     c, paid, before, after, d, loot, session: s1,

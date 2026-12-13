@@ -94,9 +94,9 @@ export function rollDropTable(drops, mods, rng, fits) {
    inside the chance (0 for a sure row), or null for a miss. A stand-in rng with no `next` lands its chance at 0. */
 function landed(p, rng) {
   const n = Number(p) || 0;
-  if (n <= 0) return null;
-  if (n >= 1) return 0;
-  if (typeof rng.next !== 'function') return rng.chance(n) ? 0 : null;
+  /* a sure or an impossible row, or a stand-in rng: rng.chance itself (it draws nothing for the first two), so a reader that watches the
+     chances asked sees every row's */
+  if (n <= 0 || n >= 1 || typeof rng.next !== 'function') return rng.chance(n) ? 0 : null;
   const x = rng.next();
   return x < n ? x / n : null;
 }

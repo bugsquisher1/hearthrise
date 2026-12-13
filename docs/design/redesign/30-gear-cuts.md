@@ -1,0 +1,31 @@
+# 30 · Gear cuts: a plain piece is a choice
+
+Thread "Add real sell-or-use loot choices", 2026-12-13. Follows the loot redesign of 2026-12-12 (Rares from Level 1, `/mnt/project-files/loot-choices/design-note.md`).
+
+## Why
+
+Tyler, 2026-12-12: back from a hunt he wants upgrades and real choices, sell or use, and something to hope for. Measured on a four (held tank, bow, mage, healer, Steady, 4 h a ground): a plain piece was only its slot and item Level, so a hunt brought 7 to 26 identical pieces a hero, 3 to 6 kinds, whose fate was known before the hunt. The loot's sale is 3 to 8% of hunt income, so the problem is that nothing in the bag is a decision, not the gold.
+
+## The rule
+
+- Every plain armor piece (plate, leather, cloth lines) and every plain weapon past the practice kit drops in one of three shapes: the **standard** piece (50%), or one of two **cuts** (25% each).
+- Armor: **Reinforced** (more Defense, less accuracy) and **Fitted** (more accuracy, less Defense). Weapons: **True** (more accuracy, less damage) and **Heavy** (more damage, less accuracy). Accuracy and damage are the piece's own style (melee, ranged or magic).
+- A cut is its base piece: the same item Level, wear Level, tier, slot and price. It moves 150 permille of the slot's stat budget from one number to the other, never less than one point each way. No cut is a plain upgrade over its base (`tests/gear-stats.mjs` GSF-12).
+- The cut is picked by where the drop's own die fell inside the row's chance, so no draw is added and every seeded stream is unchanged (`tests/gear-cuts.mjs` GC-2).
+- A cut sells for its base's price (GC-3), so no income band moves.
+
+## How it plays
+
+A four comes home from the Glade. Top loot says, under each piece, whose it is: "Upgrade for Mirela", "Sidegrade for Hollis · +3 Absorb armor, -2 Melee accuracy", "Wren grows into it". A sidegrade is the player's call: Equip upgrades never puts one on, and no bulk sale takes it. The Back in town card adds one row, **Sell spare gear**, for the whole company: every outgrown piece no hero has a use for, at the shop's bids. The Shop's own Sell spare gear button reads the same rule.
+
+## What it plugs into
+
+- Equip upgrades (`src/core/upgrade-pick.js`): `judgePiece` reads a find for one hero as upgrade, sidegrade (a cut that trades with the worn piece) or later (a higher tier the hero does not meet yet).
+- The end card (`src/shell/loot-for.js`, `back-in-town.js`, `company-chores.js`).
+- The server: the cut rows join every catalogue (staged 1232 to 1236), each cut id is bounded per kill like its base, and a boss call's page lists each cut at its share of the row's odds. Security row S-109.
+
+## Not done on purpose
+
+- No random stat rolls: a cut is a fixed, readable trade, so a player can learn what a Heavy weapon does. Rolls would hide the choice behind numbers.
+- Rares keep their own bases (Traits are their choice).
+- The plain-piece count is unchanged: the cuts turn identical stacks into a few kinds (more choice, a little more bag space), and Sell spare gear clears the rest in one press.

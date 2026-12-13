@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.10 — 2026-12-13 (One Road)
+
+**One kind of hunt.** Every hunting ground is open to any party size, and the game no longer labels grounds "solo" or "party". Hunting advice now picks whichever ground pays your company best. When two grounds pay about the same, it sends you to the one that pays a little more.
+
+**Rares from Level 1.** Rare pieces now drop on every hunting ground from Level 1, about one every 15 hours a hero. Twelve Traits moved to earlier grounds, so you can start collecting them sooner. A Rare's base item now fits the hero in your party who wants that Trait.
+
+**Carry from early grounds.** The parts you need to carry a piece forward now drop on early grounds, and the carry fee is a little higher.
+
+**Wickstead.** Wickstead now opens at Level 10, and its pay is tuned for that Level. Some Levels after 16 now take less XP. No hero loses a Level.
+
+**Something to spend on.** The Hall's works open as soon as you own the House deed, so you don't have to wait for the whole Hall to be built.
+
 ## v0.3.9 — 2026-12-12 (Good Company)
 
 **A faster start.** New parties reach Level 10 much sooner. Friends is open from the start, and a waiting party invite shows you the Party window.

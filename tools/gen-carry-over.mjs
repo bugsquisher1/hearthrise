@@ -36,8 +36,8 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1143 is applied history: lane loot-choices (2026-12-12) moved it to 1230, the six grounds under Level 45 becoming Trait homes (their parts
    are their monsters' uncommon drops, src/data/carry-parts.js) */
-/* 1230-loot-choices-carry-over-catalogue is APPLIED history; 1250-bellstone-carry-over-catalogue.generated (claude/project-thread-apaoxg, 2026-12-13): Bellstone Cut and the Ford's re-cut. */
-export const OUT_NAME = '1250-bellstone-carry-over-catalogue.generated.sql';
+/* 1230-loot-choices-carry-over-catalogue is APPLIED history; 1251-bellstone-carry-over-catalogue.generated (claude/project-thread-apaoxg, 2026-12-13): Bellstone Cut and the Ford's re-cut. */
+export const OUT_NAME = '1251-bellstone-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot

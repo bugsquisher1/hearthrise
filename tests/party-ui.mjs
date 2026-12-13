@@ -32,6 +32,8 @@
 //   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
+//   UI-FRIEND-HOME a Join on a hero out hunting brings it and ONE party mate home (the rest hunt on), then joins; the stepped-out pair's
+//         notices stand as one line that opens the pair leader's Hunts
 //   UI-FRIEND (1238-party-join-with.sql, the friends flow) a full company invites a friend (never "Party full"; "Party out hunting" while it
 //         hunts) and says who steps out; the friend's Join is ONE hr_hunt_party_join_with naming the invite and the account's other heroes,
 //         the healer first; Leave party from a friend's party takes this account's heroes there out together and keeps them grouped;
@@ -177,6 +179,7 @@ async function load(base, gen = 0) {
     HGO: await import(u('src/shell/hunt-go.js')),
     PL: await import(u('src/shell/widgets/party-leave.js')),
     PEL: await import(u('src/shell/party-end-lines.js')),
+    PH: await import(u('src/session/party-home.js')),
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
     PT: await import(u('src/render/player-text.js')),
     TP: await import(u('src/session/town-poll.js')),
@@ -1121,6 +1124,58 @@ async function pureRules(M, base) {
     if (M.PS.bringable(huntingPell, viewer)) return 'Bring offers a hero out of a hunting pair';
     if (M.PS.bringable(kip, viewer)) return 'Bring offers a hero seated with a friend';
     if (M.HGO.freeHeroes(viewer, [viewer, pell]).map((x) => x.slot).join() !== '2') return 'Bring all lists ' + JSON.stringify(M.HGO.freeHeroes(viewer, [viewer, pell]));
+    return true;
+  });
+
+  /* UI-FRIEND-HOME (friends flow follow-ups 2026-12-13, played on two accounts): a Join on a hero out hunting read "Leave the hunt, then
+     Join"; the two heroes that stepped out read two lines and nothing sent them hunting. Now: the Join brings home the joiner and ONE party
+     mate (a four's share with one friend is two, the rest hunt on), waits for the server to say they are home, then joins asking for that
+     mate first; the stepped-out pair's notices stand as ONE line whose press opens the pair leader's Hunts. */
+  await t('UI-FRIEND-HOME', async () => {
+    const PID = '66666666-0000-4000-8000-000000000010', INV = '33333333-0000-4000-8000-000000000002';
+    const log = [];
+    const mk = (slot, weapon, out, party = PID) => {
+      const h = { slot, status: 'open', out, home: false };
+      h.read = (k) => (k === 'party' ? (party ? { id: party, hunt: null, max: 4, open: false, self_seat: slot, leader_seat: 0, hold_seat: null,
+        members: [0, 1, 2, 3].map((n) => ({ seat: n, hunting: out, name: 'H' + n, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) } : undefined)
+        : k === 'party_people' ? [0, 1, 2, 3].map((n) => ({ seat: n, user: UID, slot: n, name: 'H' + n }))
+        : k === 'hunt' ? { session_id: 's' + slot, hunt_id: 'millrace_sewer', ended: !h.out }
+        : k === 'role' ? { weapon } : k === 'name' ? 'H' + slot : undefined);
+      h.leaveAt = () => null;
+      h.leaveHunt = async () => { log.push('leave:' + slot); h.home = true; return { ok: true }; };
+      h.load = async () => { log.push('load:' + slot); if (h.home) h.out = false; return true; };
+      return h;
+    };
+    const four = [mk(0, 'club', true), mk(1, 'shield', true), mk(2, 'bow', true), mk(3, 'staff', true)];
+    const acct = { userId: UID, characters: () => four, server: { rpc: async (n, a) => { log.push(n + ':' + JSON.stringify(a.p_bring)); return { ok: true, body: { ok: true, joined: ['H0', 'H3'] } }; } } };
+    const home = M.PH.joinHomeOf(acct, four[0]).map((h) => h.slot).join();
+    if (home !== '0,3') return 'a hunting four brings home ' + JSON.stringify(home) + ' to join (want the joiner and its healer, the rest hunt on)';
+    const r = await M.PH.homeThenJoin(acct, four[0], INV, { pause: async () => {}, tries: 3 });
+    const sent = log.find((x) => x.startsWith('hr_hunt_party_join_with'));
+    if (!r.ok || log.slice(0, 2).join() !== 'leave:0,leave:3' || four[1].out !== true || four[2].out !== true) return 'the Join from a hunt ran ' + JSON.stringify(log);
+    if (log.indexOf(sent) < log.indexOf('load:3') || sent !== 'hr_hunt_party_join_with:[3,1,2]') return 'the join went before the heroes were home, or asked for the wrong mate first: ' + JSON.stringify(log);
+    /* a hero waiting in town comes instead of a hunter: only the joiner leaves */
+    const town = [mk(0, 'club', true), mk(1, 'shield', true), mk(2, 'staff', false, null)];
+    if (M.PH.joinHomeOf({ userId: UID, characters: () => town }, town[0]).map((h) => h.slot).join() !== '0') return 'a hunter was brought home while a hero waited in town';
+    if (M.PH.joinHomeOf(acct, mk(0, 'club', false)).length !== 0) return 'a hero in town leaves a hunt to join';
+    /* a Leave that does not land joins nothing and names the hero */
+    const stuck = [mk(0, 'club', true, null)];
+    stuck[0].load = async () => true;
+    const calls = [];
+    const sr = await M.PH.homeThenJoin({ userId: UID, characters: () => stuck, server: { rpc: async (n) => { calls.push(n); return { ok: true, body: { ok: true } }; } } }, stuck[0], INV, { pause: async () => {}, tries: 2 });
+    if (sr.ok !== false || sr.error !== 'still_hunting' || sr.name !== 'H0' || calls.length) return 'a hunt that stayed open joined: ' + JSON.stringify([sr, calls]);
+    /* the stepped-out pair: one line in both names, opening the leader's Hunts */
+    const PAIR = '77777777-0000-4000-8000-000000000011';
+    const note = { id: '88888888-0000-4000-8000-000000000012', kind: 'room', who: 'Bryn', hunt: null, risk: null };
+    const pairOf = (slot, self) => ({ slot, status: 'open', read: (k) => (k === 'party' ? { id: PAIR, hunt: null, max: 4, open: false, self_seat: self, leader_seat: 0, hold_seat: null,
+      members: [{ seat: 0, hunting: false, name: 'Ivo' }, { seat: 1, hunting: false, name: 'Fay' }] } : k === 'party_notices' ? [note]
+      : k === 'party_people' ? [{ seat: 0, user: UID, slot: 3, name: 'Ivo' }, { seat: 1, user: UID, slot: 2, name: 'Fay' }] : undefined) });
+    const ivo = pairOf(3, 0), fay = pairOf(2, 1);
+    const pa = { characters: () => [fay, ivo] };
+    const who = (o) => (o === ivo ? 'Ivo' : 'Fay');
+    const w1 = M.PEL.warnedOf(pa, fay, note, who), w2 = M.PEL.warnedOf(pa, ivo, note, who);
+    if (!w1 || w1.names !== 'Fay and Ivo' || w1.go !== 3 || w2.go !== 3 || !w2 || w1.seat !== w2.seat || w1.party !== PAIR) return 'the stepped-out pair reads ' + JSON.stringify([w1, w2]);
+    if (M.PW.noticeWords(note, { name: w1.names }) !== 'Bryn joined, Fay and Ivo stepped out to make room') return 'the line reads ' + JSON.stringify(M.PW.noticeWords(note, { name: w1.names }));
     return true;
   });
 
@@ -2656,6 +2711,13 @@ const PURE_MUTANTS = [
   ['the leader reads no Lead on a friend\'s seat (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ? { act: 'lead-give', seat: m.seat } : null;", 'return null;'],
   ['a seat that does not lead hands the lead on (UI-LEAD)', 'src/shell/windows/party-roster.js', "return r.isLeader && m.seat !== r.selfSeat ?", 'return m.seat !== r.selfSeat ?'],
   /* UI-FRIEND (1238-party-join-with.sql) */
+  ['a Join from a hunt leaves nobody\'s hunt (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (home.length) {', '  if (false) {'],
+  ['a Join from a hunt brings the whole four home (UI-FRIEND-HOME)', 'src/session/party-home.js', 'return [cs].concat(bringOrder(cs, mates).slice(0, 1));', 'return [cs].concat(bringOrder(cs, mates));'],
+  ['a Join from a hunt brings a hunter home while a hero waits in town (UI-FRIEND-HOME)', 'src/session/party-home.js', '  if (all.some((o) => !out(o) && bringable(o, cs))) return [cs];\n', ''],
+  ['a Join goes before the hunt closed (UI-FRIEND-HOME)', 'src/session/party-home.js', "    if (i >= tries) return { ok: false, error: 'still_hunting' };", "    if (i >= tries) break;"],
+  ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
+  ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
+  ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
   ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? 'Party full' : room.hunting ?", "return true ? 'Party full' : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? say('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
@@ -2673,8 +2735,8 @@ const PURE_MUTANTS = [
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
-  ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.slot,'],
-  ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],
+  ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : Number.isInteger(a.go) ? a.go : a.slot,', 'ctx.goTo(Number.isInteger(a.go) ? a.go : a.slot,'],
+  ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : Number.isInteger(a.go) ? a.go : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : Number.isInteger(a.go) ? a.go : a.slot,'],
   ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) {\n    const at = a.fold", "  if (false) {\n    const at = a.fold"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
   /* AL-RUN (qa-mid-1211 c) */
@@ -2864,7 +2926,7 @@ const PAGE_MUTANTS = [
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || (!!now && ", "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (!!now && "],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
-  ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? joinWith(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],
+  ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],
   ['the rare line hides its Share', 'src/shell/widgets/alerts.js', "prop(share, 'hidden', !cardFacts(a) || !a.share);", "prop(share, 'hidden', true);"],
   ['Share makes no card', 'src/shell/widgets/alerts.js', '    const r = await shareCard(ctx.doc, facts);', "    const r = { ok: false, error: 'card_failed' };"],
   ['the toast stays on while in flight', 'src/shell/widgets/alerts.js', "  ctx.alerts.mark(a.key, true, '');\n  renderAlerts.patch(el, ctx);\n", "  ctx.alerts.mark(a.key, true, '');\n"],

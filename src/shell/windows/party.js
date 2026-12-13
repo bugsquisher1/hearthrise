@@ -30,7 +30,7 @@ import { rosterHtml, patchRoster, actRoster } from './party-roster.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
 import { keylessOn } from '../key-words.js';
-import { joinWith } from '../../session/party-intents.js';
+import { homeThenJoin, joinHomeOf } from '../../session/party-home.js';
 import { joinedWords } from '../../data/party-words.js';
 
 const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);
@@ -136,8 +136,10 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
     const yes = action === 'accept';
     /* Join brings this account's share of the four in one press (1238-party-join-with.sql, party-intents.js joinWith); Decline is the hero's own no */
     const id = el.getAttribute('data-invite');
-    const send = yes ? () => joinWith(ctx.account, cs, id) : () => cs.answerInvite(id, false);
-    runIntent(sc, repaint, () => send().then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), yes ? 'Joining…' : 'Declining…',
+    /* ...from a hunt too: the heroes that come home for it leave first (party-home.js homeThenJoin), the press saying so while they do */
+    const send = yes ? () => homeThenJoin(ctx.account, cs, id) : () => cs.answerInvite(id, false);
+    const pending = !yes ? 'Declining…' : joinHomeOf(ctx.account, cs).length ? t('party.join_coming_home') : 'Joining…';
+    runIntent(sc, repaint, () => send().then((r) => (r.ok ? r : { ...r, verb: 'party_join' })), pending,
       (r) => (yes ? joinedWords(r) : 'Invite declined'));
     return true;
   }

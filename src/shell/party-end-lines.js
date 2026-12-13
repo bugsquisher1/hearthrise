@@ -1,6 +1,6 @@
 /* PARTY END LINES: when a party's "came home" line is over and what it says, for the alert centre (src/shell/alerts.js, which re-exports
    these for its tests). Pure: reads the character's party section, writes nothing. Split from alerts.js (client-module-size). */
-import { partyMembershipOf, noticesOf } from '../session/party-sections.js';
+import { partyMembershipOf, partyPeopleOf, noticesOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
@@ -44,11 +44,27 @@ export function staminaLines(p, session, hero, ownSeat) {
     read three lines for one pick): for notice `n` of hero `cs`, every open own hero holding the same warning (who, ground, Risk), in slot order,
     named by `who`, and the key alerts.js fire folds the party's line by (`party`, `seat`); null for any other notice or a hero in no party. Pure. */
 export function warnedOf(account, cs, n, who) {
+  if (n.kind === 'room') return steppedOutOf(account, cs, n, who);
   const p = n.kind === 'ground_warn' ? partyMembershipOf(cs) : null;
   if (!p) return null;
   const same = (m) => m.kind === 'ground_warn' && m.who === n.who && m.hunt === n.hunt && m.risk === n.risk;
   const heroes = account.characters().filter((o) => o === cs || (noticesOf(o) || []).some(same)).sort((a, b) => a.slot - b.slot);
   return { names: andWords(heroes.map(who)), party: p.id, seat: 'warn:' + n.who + ':' + n.hunt + ':' + n.risk };
+}
+
+/** ONE JOIN, ONE LINE (friends flow 2026-12-13: two heroes stepped out for a friend read two lines): for a `room` notice of hero `cs`, the own
+    heroes seated with it that hold the same notice (the friend who joined), named in slot order, the party's fold key, and `go`: the slot of
+    the pair's leader, whose Hunts the line opens (they stepped out to town and nothing sent them hunting again). A hero that stepped out
+    alone has no party: its own line, its own slot. Pure. */
+function steppedOutOf(account, cs, n, who) {
+  const p = partyMembershipOf(cs);
+  const same = (m) => m.kind === 'room' && m.who === n.who;
+  const heroes = p ? account.characters().filter((o) => o === cs || ((partyMembershipOf(o) || {}).id === p.id && (noticesOf(o) || []).some(same)))
+    .sort((a, b) => a.slot - b.slot) : [cs];
+  /* the leader by this hero's own read of who sits where (a mate's section can still be the four it left), when it is this account's */
+  const people = p ? partyPeopleOf(cs) : null, lead = people && people.get(p.leader), self = people && people.get(p.me);
+  const go = lead && self && lead.id === self.id && Number.isInteger(lead.slot) ? lead.slot : cs.slot;
+  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined, seat: p ? 'room:' + n.who : undefined, go };
 }
 
 export function seatEnds(p, hero, ownSeat) {

@@ -43,7 +43,8 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { partyPeersOf, joinWith } from '../../session/party-intents.js';
+import { partyPeersOf } from '../../session/party-intents.js';
+import { homeThenJoin } from '../../session/party-home.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
@@ -54,7 +55,7 @@ import { gold } from '../../render/format.js';
    pressed, the same module the window then shares (tools/lib/site-delivery.mjs RUNTIME_MODULES; lane/signin-weight). */
 const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
-const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents' });
+const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan', talents: 'talents', hunts: 'hunts' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
 const SHARE_WORDS = Object.freeze({
   copied: 'Card copied', shared: 'Card shared', saved: 'Card saved to downloads',
@@ -250,7 +251,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if ((action !== 'alert-do' && action !== 'alert-no') || a.pending) return;
   /* A party invite: Join / No thanks, that character's one answer. */
   /* Join brings the account's share of the four (1238-party-join-with.sql); No thanks is the hero's own decline. */
-  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? joinWith(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }
+  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }
   /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
   /* ...and the party's one card for several own heroes (live audit 2026-12-07: a stacked toast each) answers for each of them, one intent a hero.
      The answer is all it sends: the server picks the armor weight a take goes in (1203-tally-own-take.sql). A standing take has no Take,
@@ -294,7 +295,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
     /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10) */
     const here = a.action === 'party' && ctx.character && partyPeersOf(ctx.account, ctx.character).some((o) => o.slot === a.slot);
-    if (ctx.goTo) ctx.goTo(here ? ctx.character.slot : a.slot, OPENS[a.action] || null);
+    /* a pair that stepped out for a friend: its leader's Hunts (`go`, party-end-lines.js steppedOutOf) */
+    if (ctx.goTo) ctx.goTo(here ? ctx.character.slot : Number.isInteger(a.go) ? a.go : a.slot, OPENS[a.action] || null);
     return;
   }
   if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) { renderAlerts.patch(el, ctx); return; }

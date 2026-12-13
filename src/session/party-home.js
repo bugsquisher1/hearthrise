@@ -8,11 +8,14 @@
 // here (the server takes a Leave from the hero's own player only): `partyOutOf` names it, and the press stays off while it hunts.
 //   partyOutOf(account, cs)            { own: [sessions out hunting], others: [names of other accounts' seats hunting], risk } or null
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
+//   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
+//   homeThenJoin(account, cs, inv, o)  those Leaves, the reads, then ONE join (party-intents.js joinWith)
 // ════════════════════════════════════════════════════════════════════════
-import { partyMembershipOf } from './party-sections.js';
-import { partyPeersOf } from './party-intents.js';
+import { partyMembershipOf, bringable, bringOrder } from './party-sections.js';
+import { partyPeersOf, joinWith } from './party-intents.js';
 import { huntOf } from './hunt-sections.js';
 import { dangerOf } from './danger-sections.js';
+import { nameOf } from './item-sections.js';
 
 const out = (h) => { const x = huntOf(h); return !!x && !x.ended; };
 
@@ -42,19 +45,55 @@ export function partyOutOf(account, cs) {
 export async function bringPartyHome(account, cs, o = {}) {
   const was = partyOutOf(account, cs);
   if (!was) return { ok: true, none: true };
-  for (const h of was.own) {
+  const r = await leaveAll(was.own, o);
+  if (!r.ok) return r;
+  /* the leader's own read too, so its party section says nobody hunts before a Start goes */
+  if (!was.own.includes(cs) && typeof cs.load === 'function') await cs.load();
+  return { ok: true };
+}
+
+/* A Leave for each of `heroes` out hunting (one already leaving is not asked twice), then their reads until the server says each is home. */
+async function leaveAll(heroes, o) {
+  for (const h of heroes) {
     if (!out(h) || (typeof h.leaveAt === 'function' && h.leaveAt() !== null)) continue;
     const r = await h.leaveHunt();
     if (!r || r.ok !== true) return { ok: false, error: (r && r.error) || 'refused' };
   }
   const pause = typeof o.pause === 'function' ? o.pause : () => new Promise((res) => setTimeout(res, 2000));
   const tries = Number.isInteger(o.tries) && o.tries > 0 ? o.tries : 45;
-  for (let i = 0; was.own.some(out); i++) {
+  for (let i = 0; heroes.some(out); i++) {
     if (i >= tries) return { ok: false, error: 'still_hunting' };
     await pause();
-    await Promise.all(was.own.map((h) => h.load()));
+    await Promise.all(heroes.map((h) => h.load()));
   }
-  /* the leader's own read too, so its party section says nobody hunts before a Start goes */
-  if (!was.own.includes(cs) && typeof cs.load === 'function') await cs.load();
   return { ok: true };
+}
+
+/**
+ * WHO COMES HOME TO JOIN A FRIEND (friends flow 2026-12-13: Join on a hero out hunting read "Leave the hunt, then Join"): `cs` if it hunts,
+ * and, when no other own hero waits in town to come along (bringable), the first of `cs`'s own party mates out hunting by the join order. A
+ * four's share with one friend is two, so the rest of the company hunts on. Pure over the sections: [CharacterSession].
+ */
+export function joinHomeOf(account, cs) {
+  if (!out(cs)) return [];
+  const all = (typeof account.characters === 'function' ? account.characters() : [cs]).filter((o) => o && o !== cs && o.status !== 'closed');
+  if (all.some((o) => !out(o) && bringable(o, cs))) return [cs];
+  const p = partyMembershipOf(cs);
+  const mates = p ? all.filter((o) => out(o) && (partyMembershipOf(o) || {}).id === p.id) : [];
+  return [cs].concat(bringOrder(cs, mates).slice(0, 1));
+}
+
+/**
+ * JOIN FROM A HUNT IN ONE PRESS: the heroes joinHomeOf names leave their hunt (each Leave lands at the server's settle, so a death seen
+ * coming is never dodged), the reads wait until the server says they are home, then ONE join (party-intents.js joinWith: the mate that
+ * came home is first in its join order, so it is the one asked for). A refused Leave, or a hunt still open after the reads, answers with the server's word and joins nothing.
+ * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
+ */
+export async function homeThenJoin(account, cs, invite, o = {}) {
+  const home = joinHomeOf(account, cs);
+  if (home.length) {
+    const r = await leaveAll(home, o);
+    if (!r.ok) return Object.assign(r, { name: nameOf(cs) });
+  }
+  return joinWith(account, cs, invite);
 }

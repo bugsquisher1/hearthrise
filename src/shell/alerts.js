@@ -119,14 +119,18 @@ function huntGearOf(cs) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
   /* What another player's move did to this hero, once per notice the server wrote. */
   for (const n of noticesOf(cs) || []) {
     const w = warned(n), said = noticeWords(n, { name: w ? w.names : who(cs), ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null });   // a pick over own heroes: one line (party-end-lines.js warnedOf)
-    if (said) out.push({ id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said, party: w ? w.party : undefined, seat: w ? w.seat : undefined });
+    if (!said) continue;
+    const line = { id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said, party: w ? w.party : undefined, seat: w ? w.seat : undefined };
+    /* stepped out for a friend: the line's press opens the pair's Hunts on its leader, so they go hunting again (party-end-lines.js steppedOutOf) */
+    if (n.kind === 'room' && w) Object.assign(line, { action: 'hunts', button: t('party.room_hunt'), go: w.go });
+    out.push(line);
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {

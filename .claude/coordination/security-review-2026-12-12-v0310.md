@@ -82,3 +82,49 @@ security-engineer, 2026-12-12. Tip reviewed: `origin/set/v0.3.10` at `8c6c165283
 **Info, accepted:** the price follows the top hero's Level, so a Level 10 company pays 184M for all 20 works where a Level 85 one pays 248M. The works give no power and the house rule prices by the hero's own hour, so this is the designer's.
 
 **Guards (exit codes seen):** `v10-probes.mjs --only=V10-9` 0 (threw once on a cast in the probe, fixed); `hall-work-buy` 0, `hall-works-plan` 0, `hall-works-window` 0, `release-plan` 0, `apply-order-honesty` 0, `migration-names` 0. **Not checked:** two presses racing on a real Postgres (PGlite is one backend; the locks are 1099's, unchanged); the chaos tools merged beside it.
+
+## Addendum: S-108, loot choices (1223, 1230, 1231 and the edge's Trait roll)
+
+security-engineer, 2026-12-12. Tip reviewed: `origin/set/v0.3.10` at `5da858e3b0`, scope `git diff 226818944b...origin/set/v0.3.10` (Rares from Level 1 with ranks at 1/45/85, one in 15 h a hero priced at 40 h, twelve Traits re-homed under Level 45, the seat-fitted base, early carry parts, carry fee 650). Probes V10-10 to V10-12 beside the others; V10-10's old-edge arm reads a `git archive` of `origin/release/v0.3.9`'s src and supabase/functions. No production access.
+
+### Verdict: GO-WITH-CHANGES (both landed on `lane/sec-v0310-loot`)
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Can a client pick or forge the seat, base, Trait or rank? | No. No client field and no client door: the land is reachable only from the settle, the table takes no client write. The seat fit reads the company's worn sets from the server's read and draws no die; a hero can only steer it the honest way, by what it wears in town | V10-11 (client doors 0) |
+| Do the land's bounds cover every honest drop and nothing more? | Every honest drop, exactly: on all 11 grounds the engine's (Trait, slot, base) cells and the catalogue's are the same 83, every rank roll at every depth is inside the server's, each pity step is the honest most (alone, top depth, flame at its ceiling) rounded up. Nothing more of a lie: 20 forged lands on the Mill Cellar refused one lie at a time (rank 2, another ground's or slot's Trait, a rune or Level 80 base, a deeper step, a wrong depth, two Traits on a Rare, early, an extra key, twice, more than the kills, 33, pity one over). A forged ENGINE still lands what the bounds allow: up to 32 pieces a window and a Very Rare, which no engine rolls today (residual below) | V10-11 |
+| A loop that makes gold or items from nothing? | None found. A piece cannot change hands (no body sets its owner; no market, trade or clan body reads the table), so an alt farm can only sell to the store: 20 a day an account, at most 12,931 gold each at Level 1. Carry then sell loses everywhere: the best is -12,214 (a Very Rare 1+1, Level 0 to 160), two carries -67,242. No carry part is gear. Overlevelled farming of an early ground: a Level 75 four at Wickstead kills 2.8x the reference, still about 0.3 Rares a hero-hour at the top depth, under its own ground's pay | V10-12; measured with `tools/settle-cost.mjs` (Mill Cellar at Level 1: one Rare per ~47 hero-hours at depth 1) |
+| Carry parts and the fee, atomic, locked, journalled? | Yes, unchanged bodies (1144): hero lock, account carry key, depot, piece, then `hr_materials_take` and `hr_apply` in one block, one `shop` row with the parts. `tests/carry-over-db.mjs` green and its 24 mutants caught | carry-over-db |
+| The window | **Refused as staged (F-7).** Fixed by the order: rows first, then the edge at once | V10-10 |
+| Pieces that exist | Untouched: row, bid and pity byte-identical through the three files applied twice. A held First Rank now asks Wickstead parts (4) where it asked Muster's, and its fee rises 57,278 to 74,461 (the dial) | V10-12 |
+| EDGE-ORDER | 1223-loot **before** (was 1229, after), 1230 and 1231 either. `node tools/release-plan.mjs` exit 0, no "?": the edge right after 1223-loot, before 1223-wickstead | release-plan |
+
+### Required changes (landed here, each with its check)
+
+- **C-1 (F-7), the order.** `1229-loot-choices-trait-pieces-catalogue.generated.sql` renamed `1223-loot-choices-trait-pieces-catalogue.generated.sql` (`tools/gen-trait-pieces.mjs` OUT_NAME, `--check` 0; sidecar EDGE-ORDER `before`; 1230's ORDER line). Same sequence as 1223-wickstead, different generator, no shared function (`migration-names` 0). The live-hash baseline's file name follows the rename; its two replay pins (`hr_piece_depth_of`, `hr_piece_top_rank`, which spell the file name) are the Coordinator's to re-seed (`--write --no-live`).
+- **C-2 (F-8), the CO-7 proof.** Two of `tests/carry-over-db.mjs` CO-7's mutants measured nothing on this set: "a Level 20 Trait ground" inserts a row 1223 already has (HARNESS, exit 2) and "a base at Level 180" held (the edge there is 639). Replaced by the fee dial back at 500 (+17,060, the case the lane fixed) and a base at Level 240; `--mutate` 24/24.
+
+### Findings
+
+| ID | Surface | Status | Trigger | Blast radius | Severity | Fix | Caught today? |
+|---|---|---|---|---|---|---|---|
+| F-7 | `hr_trait_pieces_land` pity bound (`pity_step_rare` 0 on a ground with no rank) under the new edge | CONFIRMED, played (V10-10) | The edge deployed before the catalogue, as the sidecar said | Every hunt on every ground under Level 45, for every hero: each settle refused `pity_over` from its first kill (the edge now rolls there and adds pity), the sixth in a row forfeits it. Measured: 0 of 7 windows paid, the hunt ended `server`. Also every deep ground hunted alone (the old step is for 40 h). Nothing minted | High (availability) | C-1 | V10-10 only; no standing guard |
+| F-8 | `tests/carry-over-db.mjs` CO-7 mutants | CONFIRMED | The release's proofs for this edited guard | The release gate red (HARNESS) | Medium | C-2 | It was the catch |
+| F-9 | The land takes a Very Rare and 32 pieces a window | CONFIRMED (V10-11) | A compromised or bugged edge | That account: up to 20 store sales a day (a Very Rare 129,310 at Level 0) | Low, edge trust (N-11, N-13) | R-3 | No |
+| F-10 | The carry fee's margin | INFO | A base above Level 160 ships | Carry then sell mints (a base at 180 holds only down to 639; at 240 it gains 31,845) | Info | CO-7 goes red on that content's row; the content lane raises the dial | CO-7 |
+| F-11 | Rares everywhere, 2.7x as often | INFO | Normal play | More `rare_drop` world notices and store gold: about +6% of a Level 1 hero's coin, +4% on the deep grounds | Info | The designer's | EL-SINK |
+
+### Recommended (not blocking)
+
+- **R-3 (F-9).** Refuse `very_rare` in the land while `DROP_HOURS.rolls` lacks it (a `hr_piece_rules` column the generator writes), and hold the window's pieces to a multiple of its expected finds rather than 32.
+- **R-4 (F-7).** A standing guard that plays the new edge on the chain without the staged catalogue for every 'after' or 'either' catalogue file, the shape of V10-10: this window class is not otherwise seen.
+
+### Residual risk accepted
+
+Edge trust as before, now on every ground; F-10 until a higher base ships.
+
+### Guards run (exit codes seen)
+
+`v10-probes.mjs --only=V10-10 --old=...` 0, `V10-11` 0, `V10-12` 0; `node tests/carry-over-db.mjs --mutate` 0 (24/24); `node tools/gen-trait-pieces.mjs --check` 0; `node tools/release-plan.mjs` 0; `node tests/migration-names.mjs` 0; `node tests/apply-order-honesty.mjs` 0; `node tests/live-hash-drift.mjs` 1 (the two replay pins above, Coordinator's); LANE DONE lists the rest.
+
+**Not checked:** production (pieces or pity held there); two settles racing on a real Postgres; the client's piece and carry screens; the World notice rate; balance and the seat-fit's feel, which are the designer's.

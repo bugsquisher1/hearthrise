@@ -24,6 +24,12 @@
 //   V10-9 ADDENDUM (1228, the hall's works open with the House deed), pressed as clients, the chain through 1227 first, then 1228 applied twice over
 //         it: the deed missing, another account's deed, forged prices and works, a replay, a second key for the same work, the day's cap, a short
 //         purse, anon, direct writes; the key refused before the apply buys once after it; the purse equals the ledger; who reads hr_hall_missing
+//   V10-10 ADDENDUM (loot choices): the window between the edge and the Trait catalogue, played through the tick door: the new edge ahead of the
+//         rows, the new edge on them, the old edge (--old) on them (the order this review sets: rows, then the edge at once)
+//   V10-11 the land's bounds on every open ground: the pieces the engine can make and the pieces the catalogue takes, compared both ways; then a
+//         forged land on the Mill Cellar, one lie at a time (hr_trait_pieces_land, rolled back), and the doors a client has to it
+//   V10-12 pieces that exist already, through the staged files: the row, its bid and its pity stand; what its carry asks; the money a piece can
+//         make (every base it can ride to, in one carry or two, at the chain's dials), and whether any body hands a piece to another account
 import { readFileSync } from 'node:fs';
 import { bootReplay, closeReplays } from '../../../tests/schema-replay.mjs';
 
@@ -269,6 +275,146 @@ const PROBES = {
     const off = Object.keys(want).filter((x) => r[x] !== want[x]);
     const ok = !off.length && led.n === 5 && paid.n === 5 && Number(led.g) === spent && Number(paid.g) === spent && !direct.some((x) => /REACHED/.test(x)) && readers === 'hr_hall_work_quote,hr_time_offer_answer,hr_time_offer_of' && rule === 0 && hy;
     say('V10-9', ok ? 'HELD' : 'FOUND', `${off.length ? 'UNEXPECTED ' + off.map((x) => x + '=' + r[x]).join(' ') + '; ' : ''}${JSON.stringify(r)}; works ${paid.n} = ledger rows ${led.n}, gold ${paid.g} = ${led.g} = purse ${spent}; as a client: ${direct.join(', ')}; gate read by ${readers}; works rules switched on by the apply ${rule}; hygiene ${hy}`);
+  },
+
+  async 'V10-10'() {
+    const { prepare } = await mod('tools/settle-cost.mjs');
+    const GEAR = { helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', weapon: 'bronze_sword' };
+    const ROWS = '1223-loot-choices-trait-pieces-catalogue.generated.sql', BEFORE = '1222-wickstead-from-ten-hunt-sessions-catalogue.generated.sql';
+    const play = async (arm, upTo, edgeRoot, hunt, level, heroes) => {
+      const { db } = await bootReplay(upTo ? { upTo } : {});
+      const run = await prepare({ heroes, windows: 6, hunt, door: 'fire', db, level, gear: GEAR, anchorMs: Date.now() - 12 * 60000, ...(edgeRoot ? { edgeRoot } : {}) });
+      let paid = 0, stop = null; const why = {};
+      for (let w = 1; w <= 7; w++) {
+        try { const r = w === 1 ? await run.warm() : await run.step(w); paid++; void r; }
+        catch (e) {
+          const m = /"reasons":(\{[^}]*\})/.exec(String(e && e.message)); if (!m) throw e;
+          for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (k !== 'no_hunt') why[k] = (why[k] || 0) + v;
+          if (m[1].includes('no_hunt')) { stop = w; break; }
+        }
+      }
+      const end = await rowsOf(db, `select ended_reason r, count(*)::int n from public.hunt_sessions where ended_at is not null group by 1`).catch(async () =>
+        rowsOf(db, `select to_jsonb(s)->>'end_reason' r, count(*)::int n from public.hunt_sessions s where ended_at is not null group by 1`));
+      await closeReplays();
+      return { arm, hunt, heroes, paid, why, stop, end };
+    };
+    const line = (x) => `\n         ${x.arm.padEnd(26)} ${x.hunt} x${x.heroes}: ${x.paid} windows paid, refused ${JSON.stringify(x.why)}, ended ${JSON.stringify(x.end)}`;
+    const EARLY = [['mill_cellar', 3, 4], ['millrace_sewer', 8, 4], ['wickstead', 12, 4], ['mosslight_glade', 22, 4], ['coppercap_warrens', 35, 4]];
+    const DEEP = [['hasks_ford', 50, 4], ['muster_barrows', 60, 4], ['krells_hold', 60, 1]];
+    const bad = [], ahead = [];
+    for (const a of EARLY) ahead.push(await play('new edge, no rows', BEFORE, null, ...a));
+    for (const a of [...EARLY, ...DEEP]) bad.push(await play('rows, new edge', ROWS, null, ...a));
+    if (OLD) for (const a of [...EARLY, ...DEEP]) bad.push(await play('rows, old edge', ROWS, OLD, ...a));
+    const broke = bad.filter((x) => Object.keys(x.why).length || x.paid < 1);
+    const shown = ahead.every((x) => x.paid === 0 && x.why.pity_over);
+    say('V10-10', broke.length || !shown ? 'FOUND' : 'HELD', `the order is rows then edge; ahead of the rows every settle is refused: ${shown}` + [...ahead, ...bad].map(line).join(''));
+  },
+
+  async 'V10-11'() {
+    const { DANGER_GROUNDS, DEPTHS } = await mod('src/data/danger.js');
+    const { HUNT_GROUNDS } = await mod('src/data/hunt-grounds.js');
+    const { GEAR_STEPS } = await mod('src/data/gear-steps.js');
+    const { DROP_HOURS } = await mod('src/data/drop-hours.js');
+    const TR = await mod('src/core/trait-roll.js');
+    const DR = await mod('src/core/drop-rate.js');
+    const { pityAfter } = await mod('src/core/personal-loot.js');
+    const { FLAME } = await mod('src/data/inner-flame.js');
+    const db = await post();
+    const srv = {}, rows = await rowsOf(db, `select g.hunt_id h, t.trait_id t, t.slot s, b.item_id b from public.hr_piece_grounds g join public.hr_piece_traits t on t.source = g.hunt_id
+      join public.hr_piece_bases b on b.hunt_id = g.hunt_id and b.slot = t.slot where g.max_rank >= 1`);
+    for (const r of rows) (srv[r.h] ||= new Set()).add(r.t + '/' + r.s + '/' + r.b);
+    let only = 0, cells = 0, ranks = 0, rankBad = 0, pityBad = 0;
+    for (const id of Object.keys(srv)) {
+      const g = HUNT_GROUNDS[id], eng = new Set(), c = TR.rollableCells(g), B = DR.traitBasesOf(g, GEAR_STEPS.traitSlots, DANGER_GROUNDS[id].gearLevel);
+      for (const s of Object.keys(c)) for (const t of c[s]) for (const b of B[s] || []) eng.add(t + '/' + s + '/' + b);
+      cells += eng.size;
+      only += [...eng].filter((x) => !srv[id].has(x)).length + [...srv[id]].filter((x) => !eng.has(x)).length;
+      const tops = Object.fromEntries((await rowsOf(db, 'select d, public.hr_piece_top_rank($1, d) t from generate_series(1, $2::int) d', [id, DEPTHS])).map((r) => [r.d, r.t]));
+      for (let d = 1; d <= DEPTHS; d++) for (const roll of [0, 0.999999]) {
+        ranks++; const r = TR.rankRoll(d, DANGER_GROUNDS[id].maxRank, 0, { next: () => roll });
+        if (r < 1 || r > tops[d] || r < Math.max(1, tops[d] - 1)) rankBad++;
+      }
+      /* the most one honest miss adds: alone, the top step, a flame at its ceiling */
+      const p = (1 / (DROP_HOURS.rarity.rare.everyHours * DR.killsHeadHour(g))) * (DR.depthRarePm(id, DANGER_GROUNDS[id].topStep) / 1000) * ((1000 + FLAME.luckMaxPm) / 1000);
+      const step = Number(await one(db, 'select pity_step_rare from public.hr_piece_grounds where hunt_id = $1', [id]));
+      if (pityAfter(0, p, false) > step || step - pityAfter(0, p, false) > 1) pityBad++;
+    }
+    const open = await rowsOf(db, `select hunt_id h from public.hr_piece_grounds where max_rank < 1`);
+    /* THE FORGED LAND */
+    const { prepare } = await mod('tools/settle-cost.mjs');
+    const b = (await bootReplay({})).db;
+    await prepare({ heroes: 1, windows: 1, hunt: 'mill_cellar', door: 'fire', db: b, level: 3, gear: { weapon: 'bronze_sword' } });
+    const s = (await rowsOf(b, `select id, user_id, instance_id from public.hunt_sessions limit 1`))[0];
+    const from = '2026-12-12T12:00:00Z', to = '2026-12-12T12:01:30Z', at = Date.parse(from) + 1000;
+    const good = { rarity: 'rare', slot: 'helmet', base: 'bronze_helm', traits: [{ id: 'full_wick', rank: 1 }], ground: 'mill_cellar', step: 0, depth: 1, il: 0, at_ms: at, kill: 7 };
+    const land = async (found, { kills = 40, pity = {}, hi = 10 } = {}) => {
+      await b.query('begin');
+      try {
+        await b.query(`select set_config('hr.danger_window', $1, true)`, [JSON.stringify({ hi })]);
+        const r = await one(b, 'select public.hr_trait_pieces_land($1, $2::uuid, 0, $3::uuid, $4::uuid, $5::jsonb, $6::jsonb, $7::timestamptz, $8::timestamptz)',
+          ['mill_cellar', s.user_id, s.id, s.instance_id, JSON.stringify({ found, pity }), JSON.stringify({ kills }), from, to]);
+        return 'landed ' + r.length;
+      } catch (e) { return String(e.message).slice(0, 40); } finally { await b.query('rollback'); }
+    };
+    const w = (o) => [{ ...good, ...o }];
+    const many = (n) => Array.from({ length: n }, (_, i) => ({ ...good, kill: i + 1 }));
+    const step = Number(await one(b, `select pity_step_rare from public.hr_piece_grounds where hunt_id = 'mill_cellar'`));
+    const F = {
+      honest: [await land([good]), 'landed 1'], otherKind: [await land(w({ base: 'leather_helmet' })), 'landed 1'],
+      fullPity: [await land([], { kills: 40, pity: { rare: 40 * step } }), 'landed 0'],
+      rank2: [await land(w({ traits: [{ id: 'full_wick', rank: 2 }] })), 'piece_rank'], otherGroundsTrait: [await land(w({ traits: [{ id: 'paupers_share', rank: 1 }] })), 'piece_traits'],
+      otherSlotsTrait: [await land(w({ traits: [{ id: 'first_rank', rank: 1 }] })), 'piece_traits'], runeBase: [await land(w({ base: 'rune_helm' })), 'piece_base'],
+      level80: [await land(w({ il: 80 })), 'piece_base'], bodySlot: [await land(w({ slot: 'body', base: 'bronze_platebody', traits: [{ id: 'first_rank', rank: 1 }] })), 'piece_base'],
+      otherGround: [await land(w({ ground: 'krells_hold' })), 'piece_who'], deeper: [await land(w({ step: 120, depth: 14 })), 'piece_where'], wrongDepth: [await land(w({ depth: 9 })), 'piece_depth'],
+      twoTraitsRare: [await land(w({ traits: [{ id: 'full_wick', rank: 1 }, { id: 'keepers_carry', rank: 1 }] })), 'piece_traits'],
+      early: [await land(w({ at_ms: at - 5000 })), 'piece_when'], extraKey: [await land(w({ gold: 5 })), 'bad_traits'], twice: [await land([good, good]), 'piece_twice'],
+      moreThanKills: [await land(many(3), { kills: 2 }), 'traits_over'], over32: [await land(many(33), { kills: 900 }), 'traits_over'],
+      pityOver: [await land([], { kills: 40, pity: { rare: 40 * step + 1 } }), 'pity_over'], pityAfterFind: [await land([good], { kills: 1, pity: { rare: step + 1 } }), 'pity_over'],
+    };
+    const off = Object.entries(F).filter(([, [g, x]]) => g !== x).map(([k, [g, x]]) => `${k}: ${g}, want ${x}`);
+    /* what it does take that no engine makes today: a Very Rare (rolls: ['rare']), and 32 a window */
+    const loose = { veryRare: await land(w({ rarity: 'very_rare', traits: [{ id: 'full_wick', rank: 1 }, { id: 'keepers_carry', rank: 1 }] })), full32: await land(many(32), { kills: 900 }) };
+    const doors = (await rowsOf(db, `select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc like '%hr_trait_pieces_land(%'
+      and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))`)).map((r) => r.n)
+      .concat(await one(db, `select has_function_privilege('authenticated', 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamptz,timestamptz)', 'execute')`) ? ['the land'] : [])
+      .concat(await one(db, `select has_table_privilege('authenticated', 'public.trait_pieces', 'insert, update, delete')`) ? ['the table'] : []);
+    say('V10-11', only || rankBad || pityBad || off.length || doors.length ? 'FOUND' : 'HELD', `${Object.keys(srv).length} grounds, ${cells} (Trait, slot, base) cells: ${only} on one side only; ${ranks} rank rolls, ${rankBad} outside; pity step over the honest most on ${pityBad}; grounds that roll nothing ${open.length}; `
+      + `${Object.keys(F).length} lands as they must be${off.length ? ', NOT: ' + off.join('; ') : ''}; client doors ${doors.length}; taken though no engine rolls it: a Very Rare ${loose.veryRare}, 32 in one window ${loose.full32}`);
+  },
+
+  async 'V10-12'() {
+    const { db } = await bootReplay({ upTo: '1222-wickstead-from-ten-hunt-sessions-catalogue.generated.sql' });
+    await (await mod('tools/settle-cost.mjs')).prepare({ heroes: 1, windows: 1, hunt: 'mill_cellar', door: 'fire', db, level: 3, gear: { weapon: 'bronze_sword' } });
+    const u = await one(db, 'select user_id from public.player_state limit 1');
+    await db.query('delete from public.hero_pity where user_id = $1', [u]);
+    await db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+      values ($1, 0, 'mithril_platebody', 'body', 60, 'rare', '[{"id":"first_rank","rank":2}]'::jsonb, 'muster_barrows', 600, 9, gen_random_uuid(), 1, 1)`, [u]);
+    await db.query(`insert into public.hero_pity (user_id, slot, rarity, misses) values ($1, 0, 'rare', 777)`, [u]);
+    const snap = async () => JSON.stringify([await rowsOf(db, 'select to_jsonb(t) t from public.trait_pieces t where user_id = $1', [u]), await rowsOf(db, 'select misses from public.hero_pity where user_id = $1', [u]),
+      await one(db, `select public.hr_piece_store_bid('rare', 60, 2)`)]);
+    const ask = async () => one(db, `select jsonb_build_object('parts', public.hr_carry_need('[{"id":"first_rank","rank":2}]'), 'fee', public.hr_carry_fee(7, 60))`);
+    const a = await snap(), q0 = await ask();
+    const FILES12 = ['1223-loot-choices-trait-pieces-catalogue.generated.sql', '1230-loot-choices-carry-over-catalogue.generated.sql', '1231-loot-choices-flame-temper-catalogue.generated.sql'];
+    for (const f of [...FILES12, ...FILES12]) await db.exec(readFileSync(new URL('../../../supabase/migrations/' + f, import.meta.url), 'utf8'));
+    const z = await snap(), q1 = await ask();
+    /* THE MONEY: the best of one carry, and of two in a row, then the sale, against the sale as found */
+    const p = await post();
+    const gains = async (hops) => (await rowsOf(p, `with i as (select distinct item_level il from public.hr_piece_bases b join public.hr_item_levels l using (item_id)),
+        n as (select distinct l.item_level il from public.hr_item_levels l join public.hr_item_slots s using (item_id) join public.hr_carry_slots c on c.equip_slot = s.equip_slot),
+        k as (select 'rare' r, a st, a top from generate_series(1, 3) a union all select 'very_rare', 10 * a + b, greatest(a, b) from generate_series(1, 3) a, generate_series(1, 3) b),
+        s as (select k.r, k.top, case when k.r = 'rare' then (array[4,7,10])[k.st] else (array[4,7,10])[k.st / 10] + (array[4,7,10])[k.st % 10] end st from k)
+      select s.r, i.il a, n.il b, public.hr_piece_store_bid(s.r, n.il, s.top) - public.hr_piece_store_bid(s.r, i.il, s.top) - public.hr_carry_fee(s.st, n.il)
+        ${hops === 2 ? '- (select min(public.hr_carry_fee(s.st, m.il)) from n m where m.il / 20 >= i.il / 20 and m.il <= n.il)' : ''} g
+        from i, n, s where n.il / 20 >= i.il / 20 order by 4 desc limit 1`))[0];
+    const g1 = await gains(1), g2 = await gains(2);
+    const bids = await one(p, `select jsonb_build_object('rare at 0', public.hr_piece_store_bid('rare', 0, 1), 'wage', public.hr_wage(1), 'a day', (select sell_day from public.hr_piece_value_rules))`);
+    /* a piece changes hands nowhere: no body sets its owner, no market body reads the table, no part is also a base */
+    const hands = (await rowsOf(p, `select proname n from pg_proc where pronamespace = 'public'::regnamespace and (prosrc ~* 'update\\s+public\\.trait_pieces[^;]*set[^;]*user_id\\s*=[^;]*where' and prosrc ~* 'set\\s+user_id'
+      or (proname ~ 'market|trade_offer|clan' and prosrc like '%trait_pieces%'))`)).map((r) => r.n);
+    const wearable = Number(await one(p, `select count(*) from public.hr_carry_parts c join public.hr_item_slots s using (item_id)`));
+    const ok = a === z && Number(g1.g) < 0 && Number(g2.g) < 0 && !hands.length && !wearable;
+    say('V10-12', ok ? 'HELD' : 'FOUND', `a held piece, its bid and its pity byte-identical through the three files twice: ${a === z}; its carry asked ${JSON.stringify(q0)}, asks ${JSON.stringify(q1)}; the best carry then sale ${g1.g} gold (${g1.r} ${g1.a} to ${g1.b}), in two hops ${g2.g}; `
+      + `bids ${JSON.stringify(bids)}; bodies that hand a piece on: ${hands.join(', ') || 'none'}; carry parts that are gear: ${wearable}`);
   },
 };
 

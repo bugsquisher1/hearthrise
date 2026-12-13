@@ -17292,7 +17292,7 @@
         "1139-pity-margin-trait-pieces-catalogue.generated.sql",
         "1198-tower-weapon-traits-catalogue.generated.sql",
         "1213-party-pay-trait-pieces-catalogue.generated.sql",
-        "1229-loot-choices-trait-pieces-catalogue.generated.sql"
+        "1223-loot-choices-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c4d63e32804c67ef229701ee35d6661a",
@@ -17306,7 +17306,7 @@
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.10 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1229-loot-choices-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1229-loot-choices-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.10 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1223-loot-choices-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
@@ -17366,7 +17366,7 @@
         "1139-pity-margin-trait-pieces-catalogue.generated.sql",
         "1198-tower-weapon-traits-catalogue.generated.sql",
         "1213-party-pay-trait-pieces-catalogue.generated.sql",
-        "1229-loot-choices-trait-pieces-catalogue.generated.sql"
+        "1223-loot-choices-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "776bc4898427cdc077f0f5a05db55a57",
@@ -17380,7 +17380,7 @@
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.10 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1229-loot-choices-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1229-loot-choices-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.10 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1223-loot-choices-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",

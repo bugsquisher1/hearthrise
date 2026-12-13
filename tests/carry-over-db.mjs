@@ -32,8 +32,8 @@
 //        moves (before the fix the press carried and took 1 of 5 nails for 4 parts and the base).
 //   CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 R-1, probe PR-7): every piece Level a Trait ground drops, onto
 //        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
-//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 400, a Level 20
-//        Trait ground, a Level 180 base, a Very Rare's value hours doubled.
+//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 400 and at 500,
+//        a Level 240 base, a Very Rare's value hours doubled.
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
 // mutant-anchors: supabase/migrations/1144-carry-over.sql
@@ -520,9 +520,12 @@ const MUTANTS = [
   /* CO-7: each trigger Security named, as a catalogue row the replay is given (no body moves) */
   { name: 'the carry fee falls to 400 permille an hour a step (at or under 475)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 400 where id = 1',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'a Trait ground drops pieces at item Level 20 (at or under 32)', sql: "insert into public.hr_piece_bases (hunt_id, slot, item_id) values ('mosslight_glade', 'body', 'adept_body') on conflict do nothing",
+  /* (Security 2026-12-12, loot choices) the Level 20 ground is real now (1223 makes every ground a Trait home: piece Levels 0/20/40/60/80),
+     so that trigger moved no row and the base at 180 held (the edge is 639 there): the triggers are the fee dial back at 500, where a
+     Level 0 Very Rare carried to 160 gained 17,060, and a base at Level 240 */
+  { name: 'the carry fee back at 500 permille (under the edge, 588)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 500 where id = 1',
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
-  { name: 'a base stands at item Level 180 (at or over 168)', sql: "update public.hr_item_levels set item_level = 180 where item_id = 'cerecloth_body'",
+  { name: 'a base stands at item Level 240', sql: "update public.hr_item_levels set item_level = 240 where item_id = 'cerecloth_body'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },
   { name: 'the store\'s piece value rises (a Very Rare\'s hours doubled)', sql: "update public.hr_piece_value_hours set hours_pm = hours_pm * 2 where rarity = 'very_rare'",
     want: /^CO-7 a carry then a sale/, test: carryThenSell },

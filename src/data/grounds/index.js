@@ -9,6 +9,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 /* pack imports (tools/pack.mjs index) */
+import pack_bellstone_cut from './bellstone_cut/pack.js';
 import pack_carters_rest from './carters_rest/pack.js';
 import pack_hasks_ford from './hasks_ford/pack.js';
 import pack_krells_hold from './krells_hold/pack.js';
@@ -21,6 +22,7 @@ import pack_wyvern_roost from './wyvern_roost/pack.js';
 
 export const GROUND_PACKS = Object.freeze([
   /* pack rows (tools/pack.mjs index) */
+  pack_bellstone_cut,
   pack_carters_rest,
   pack_hasks_ford,
   pack_krells_hold,

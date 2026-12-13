@@ -102,7 +102,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
       /* each seed's last held step and its heroes' store uses an hour (cell.mjs buysPerH: id -> uses), the reads a supply band prices
          (tests/lone-ranged.mjs, supply-basics.js storeUsePrice at the held depth's store step) */
       heldSeeds: seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; }),
-      seats: seeds.map((r) => r.heroes.map((h) => ({ style: h.style, incomePerH: h.incomePerH, buysPerH: h.buysPerH || {}, eatsPerH: h.eatsPerH }))),
+      seats: seeds.map((r) => r.heroes.map((h) => ({ style: h.style, incomePerH: h.incomePerH, buysPerH: h.buysPerH || {}, eatsPerH: h.eatsPerH, items: h.items || {}, rareItems: h.rareItems }))),
     };
   }
   return res;

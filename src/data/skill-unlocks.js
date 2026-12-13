@@ -40,8 +40,9 @@ function unlocks() {
   for (const c of Object.values(CROPS)) if (c) add('farming', c.req || c.lv, c.prod ? nameOf(c.prod) : c.name, nodeUse('farming'));
   /* (a call-only piece, src/data/boss-calls.js CALL_ITEMS, is a 1% chase off a called boss's win, never the next step up) */
   const reach = new Map([...reachableSources()].filter(([, door]) => !/_called$/.test(door)));
+  /* (a cut, src/data/gear-cuts.js, is its base piece in another shape: the base names the unlock once) */
   for (const [id, it] of Object.entries(ITEMS)) {
-    if (it.reqSkill && (SKILLS_DEF[it.reqSkill] || it.reqSkill === LEVEL_REQ) && reach.has(id)) add(it.reqSkill, it.reqLv, it.n || id, itemUse(id), id);
+    if (it.reqSkill && !it.cutOf && (SKILLS_DEF[it.reqSkill] || it.reqSkill === LEVEL_REQ) && reach.has(id)) add(it.reqSkill, it.reqLv, it.n || id, itemUse(id), id);
   }
   /* By level; within a level the hands first (a weapon, then an off-hand: they set the style), the rest as listed. */
   const hands = (id) => { const s = id && ITEMS[id] ? ITEMS[id].slot : null; return s === 'weapon' ? 0 : s === 'shield' ? 1 : 2; };

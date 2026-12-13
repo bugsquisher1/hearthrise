@@ -6,7 +6,7 @@
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
 // mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue-put.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
-// mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js
+// mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js src/shell/windows/hunt-summary-lines.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
 //       amounts, the healing gap, the empty mana, and the heal rule that waited
@@ -1468,7 +1468,8 @@ async function runTests(M) {
     eq(told.map((x) => [x.p.id.slice(-2), x.by]), [['01', ''], ['02', 'Wren']], 'this hero\'s Rare and Wren\'s on the same ground (never an older one, never another ground\'s)');
     eq(CC.raresOf([b, w, tm], b, card, false).map((x) => x.p.id.slice(-2)), ['01'], 'an older card names only this hero\'s');
     ok(PW.traitRules(told[0].p).map((r) => r.text).join('').length > 10, 'Carter\'s Flight I has no rule text: ' + JSON.stringify(PW.traitRules(told[0].p)));
-    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8'), away = readFileSync(join(M.ROOT, 'src/shell/windows/away.js'), 'utf8');
+    /* (the rows themselves live in hunt-summary-lines.js since Top loot says who a find is for, 2026-12-13) */
+    const win = ['src/shell/windows/hunt-summary.js', 'src/shell/windows/hunt-summary-lines.js'].map((f) => readFileSync(join(M.ROOT, f), 'utf8')).join('\n'), away = readFileSync(join(M.ROOT, 'src/shell/windows/away.js'), 'utf8');
     ok(win.includes('<ul class="hsum-list hsum-rares"></ul>') && win.includes('rareLines(root.querySelector(\'.hsum-rares\'), ctx, rares);')
       && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
     'the summary does not draw the Rares with their rules');
@@ -1517,7 +1518,7 @@ const MUTANTS = [
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
   { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },
-  { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')", to: "''" },
+  { test: 'R1', file: 'src/shell/windows/hunt-summary-lines.js', from: "traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')", to: "''" },
   { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },

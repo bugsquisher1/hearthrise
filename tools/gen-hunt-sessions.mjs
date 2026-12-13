@@ -170,6 +170,7 @@ import { PARTY } from '../src/data/party.js';
 import { SESSION_CONFIG } from '../src/session/config.js';
 import { PREMIUM_LOGIN_REWARD } from '../src/data/premium.js';
 import { WORLD_VERSION, SHAPE, FIELDS as WORLD_FIELDS } from '../src/core/hunt/world-state.js';
+import { landsAs, landShares } from '../src/data/gear-cuts.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
@@ -433,7 +434,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1201-defense-yard-rate.sql reads it. */
 /* 1222-wickstead-from-ten-hunt-sessions-catalogue (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12): 1200 is APPLIED history and this
    forward file carries it whole. Wickstead opens at Level 10 and its five formula monster rows are re-written for that floor (atk, aim, XP, coin). */
-export const OUT_NAME = '1222-wickstead-from-ten-hunt-sessions-catalogue.generated.sql';
+/* 1233-gear-cuts-hunt-sessions-catalogue (thread "Add real sell-or-use loot choices", 2026-12-13; 30-gear-cuts.md): 1222 is APPLIED history and
+   this forward file carries it whole. A plain piece's row lands it or one of its cuts (src/data/gear-cuts.js landsAs), so hr_hunt_kill_bounds and
+   the drop needs gain each cut's id at its base's count, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
+   moves. EDGE: the hr-accrue carrying the same src/core/drops.js and catalogue.js right after the apply (it lands the cuts). */
+export const OUT_NAME = '1233-gear-cuts-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -517,7 +522,7 @@ export function dropNeeds(grounds, monsters) {
     for (const m of mons) {
       const per = {};
       /* the ground's own rows ride every kill's table on it (hunt-grounds.js `drops`, combat-sim.js huntPlayOf: the Catacombs' wings) */
-      for (const d of ((monsters[m] || {}).drops || []).concat(g.drops || [])) if (d && d.id && ID.test(d.id)) per[d.id] = (per[d.id] || 0) + 1;
+      for (const d of ((monsters[m] || {}).drops || []).concat(g.drops || [])) if (d && d.id && ID.test(d.id)) for (const x of landsAs(d.id)) per[x] = (per[x] || 0) + 1;
       for (const [item, k] of Object.entries(per)) {
         const key = g.hunt + '\u0000' + item;
         need.set(key, Math.max(need.get(key) || 0, k));
@@ -766,7 +771,8 @@ export function catalogueRows(src = {}) {
     const m = S.monsters[id];
     if (!ID.test(id)) throw new Error(`monster id ${id} is not [a-z0-9_]{1,64}`);
     const drops = {};
-    for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) drops[d.id] = (drops[d.id] || 0) + 1;
+    /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js): each id is bound one unit a row, as the piece is */
+    for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) for (const x of landsAs(d.id)) drops[x] = (drops[x] || 0) + 1;
     const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[1]) || 0));
     /* A CALLED ROW PAYS NO XP OR COIN (boss-calls.js): its bound says so, and no blow on it teaches anything. A called boss's drops are his win's (Tyler 2026-11-14). */
     const xp = m.called === true ? 0 : Math.ceil(Math.max(1, Number(m.hp) || 1) * xpPerHp + Math.max(0, Number(m.xp) || 0));
@@ -938,10 +944,14 @@ function calledRows(S) {
     if ('fee' in c) throw new Error(`call ${c.id} still names the one-fight fee: a fight's price is its \`fight\``);
     /* WHAT A WIN CAN DROP, AS THE PAGE SAYS IT (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): his own table, in its order, each
        row's odds in parts per million (hr_boss_calls.drops; the quote hands it to the page, which lists it and never reads monsters.js for it). Whole ppm only. */
-    const drops = (S.monsters[c.monster].drops || []).map((d) => {
+    /* A plain piece lands as itself or one of its cuts (src/data/gear-cuts.js landShares), so the page lists each at its share of the row's odds */
+    const drops = (S.monsters[c.monster].drops || []).flatMap((d) => {
       const ppm = Math.round(d.ch * 1000000);
       if (!(Number.isInteger(ppm) && ppm >= 1 && ppm <= 1000000 && Math.abs(d.ch * 1000000 - ppm) < 1e-6)) throw new Error(`call ${c.id}: ${d.id} drops at ${d.ch}, not whole parts per million in 1..1e6 (the page says the odds)`);
-      return { item: d.id, ppm, band: String(d.band || '') };
+      return landShares(d.id).map(([item, pm]) => {
+        if ((ppm * pm) % 1000 !== 0) throw new Error(`call ${c.id}: ${item}, ${pm} permille of ${d.id}'s ${ppm} ppm, is not whole parts per million (the page says the odds)`);
+        return { item, ppm: (ppm * pm) / 1000, band: String(d.band || '') };
+      });
     });
     if (!drops.length) throw new Error(`call ${c.id}: a win drops nothing, so the page has nothing to name`);
     /* HIS LEVEL, for the page's danger line (a called row is on no roster, so hr_monster_level knows none of it): the called row's own. */

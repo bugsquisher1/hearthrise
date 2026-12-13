@@ -461,3 +461,43 @@ export function companyWearLines(heroes) {
   }
   return lines.slice(0, 48);
 }
+
+/* ── ONE FOUND PIECE FOR ONE HERO (loot sidegrades, 2026-12-13; docs/design/redesign/30-gear-cuts.md section 3) ──────────────────────
+   What the hunt summary says beside a piece it found: whether it is THIS hero's upgrade, a sidegrade this hero might want, a piece this hero
+   grows into, or nothing to this hero. The same rules as the pick above (its weight rule, its hands, its Level, its Trait steps), one piece:
+     upgrade    Wear upgrades would put it on (pickUpgrades with the piece alone in the bag)
+     sidegrade  a cut (src/data/gear-cuts.js) on either side, never a lower tier, its numbers trading with the worn piece's (neither better
+                on every number): the player's call, never worn by itself. `up` and `down` name the numbers that move (DIMS keys)
+     later      above the hero's Level, a higher tier than the worn one, of a weight and hands it would wear: a piece it grows into
+     null       anything else: a lesser copy, another way's piece, a trade the steps do not price
+   Pure; `input` is pickUpgrades' (wearInputOf). */
+export function judgePiece(input, id) {
+  const it = ITEMS[id];
+  if (!it || !it.slot || unpriced(it)) return null;
+  const slots = expandItemSlot(it.slot).filter((s) => UPGRADE_SLOTS.includes(s) || s === OFFHAND);
+  if (!slots.length) return null;
+  const pick = pickUpgrades(Object.assign({}, input, { bag: [{ id, qty: 1 }] }));
+  const up = pick.picks.find((p) => p.id === id);
+  if (up) return { verdict: 'upgrade', slot: up.slot, before: up.before, after: up.after };
+  const worn = Object.assign({}, (input && input.equipment) || {});
+  const chosen = input && PREFER.has(input.chosen) ? input.chosen : null;
+  const level = Math.max(1, Math.floor(num(input && input.level)) || 1);
+  const skills = (input && input.skills) || null;
+  const pieces = piecesInput(input && input.pieces);
+  for (const slot of slots) {
+    const cur = worn[slot] || null, curIt = cur ? ITEMS[cur] : null;
+    if ((curIt && unpriced(curIt)) || (pieces[slot] && pieces[slot].base === cur) || !weightFits(curIt, it, chosen)) continue;
+    if (slot === 'weapon' && (!cur || !sameHands(id, cur, worn))) continue;
+    if (slot === OFFHAND && !sameOffhand(id, cur, worn)) continue;
+    if (!meets(it, skills, level)) {
+      if (!curIt || num(it.tier) > num(curIt.tier)) return { verdict: 'later', slot };
+      continue;
+    }
+    if (!curIt || !(it.cut || curIt.cut) || !notLower(it, curIt) || id === cur) continue;
+    const now = numbersOf(worn, level, true, skills), after = numbersOf(Object.assign({}, worn, { [slot]: id }), level, true, skills);
+    if (dominates(now, after) || same(now, after)) continue;
+    return { verdict: 'sidegrade', slot, before: now, after,
+      up: DIMS.filter((k) => after[k] > now[k] + EPS), down: DIMS.filter((k) => after[k] < now[k] - EPS) };
+  }
+  return null;
+}

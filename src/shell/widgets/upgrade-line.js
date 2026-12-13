@@ -25,16 +25,22 @@ import { t as tx } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
 import { whyLine } from './why-line.js';
 
+/** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces and the weight
+    a tie goes to, all from the server's sections. `over`: { bag, equipment } read instead (upgradeOf's own). Shared with ../loot-for.js. */
+export function wearInput(cs, over) {
+  const lv = levelOf(cs), t = tallyOf(cs), s = settingsOf(cs);
+  const eq = (over && over.equipment) || equipmentOf(cs) || {};
+  return { bag: (over && over.bag) || bagOf(cs) || [], equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
+    chosen: t ? t.weight : null, prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };
+}
+
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights
     goes to the weight the hero chose at Tamsin's (the server's tally row), else the one it wears, else its role's, and
     a worn piece moves only to the one chosen there (upgrade-plan.js weightFits), and a worn Trait piece is weighed in steps, its Traits
     and all (src/core/upgrade-pick.js pieceStepsPm). `over`: { bag, equipment } read instead of the hero's own
     (the company's Start, ../carry-on.js wearListOf: a bag pooled from the heroes going out, the gear after its own picks). */
 export function upgradeOf(cs, over) {
-  const lv = levelOf(cs), t = tallyOf(cs), s = settingsOf(cs);
-  const eq = (over && over.equipment) || equipmentOf(cs) || {};
-  const plan = upgradePlan({ bag: (over && over.bag) || bagOf(cs) || [], equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
-    chosen: t ? t.weight : null, prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) });
+  const plan = upgradePlan(wearInput(cs, over));
   /* IN A HUNT (Tyler 2026-12-06): only what the hunt's rules let on (gear-gate.js huntPlan); the company's Start reads a town plan */
   return over ? plan : huntPlan(cs, plan);
 }

@@ -76,6 +76,11 @@ let PATCH = null;
 let PATCHED85 = null;
 const inOrder = (seed) => bootReplay({ seedBefore: new Map([[FILE, seed]]),
   ...(PATCH ? { patches: PATCH, fullChain: 'the in-order arm judges the chain END: 1085, after 1079, is where the cut is seen' } : {}) });
+/** 1085's held-goods removal, its section whole as the file writes it (the retry's own text; its NOTHING STRANDED check pins 1085's own hr_items). */
+const removalOf = (text) => {
+  const cut = (head, next) => { const a = text.indexOf('-- ── ' + head), z = text.indexOf('-- ── ' + next, a); if (a < 0 || z < 0) throw Object.assign(new Error('no section ' + head + ' in ' + F85), { harness: true }); return text.slice(a, z); };
+  return cut('THE CUT\'S HELD GOODS LEAVE', 'Replace the contents');
+};
 const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 260);
 const U = '000000c0-0000-4000-a000-0000c0107955';
 const OLD = ['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'crafting', 'smithing', 'runecrafting'];
@@ -419,7 +424,9 @@ insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty
       const total = async () => Number((await q("select count(*)::int n from public.player_ledger where kind = 'admin' and intent = 'bench_cut_removed'", []))[0].n);
       const was = await total();
       let threw = null;
-      try { await r.db.exec(PATCHED85 || TEXT85); } catch (e) { threw = String(e.message).split('\n')[0]; }
+      /* (the removal, as 1085 writes it: its catalogue part and the check that pins its own catalogue, run at the chain END, would put back the old
+         hr_items under a later catalogue's grant sources, gear cuts 1232-1233 among them, which its own §4 rightly refuses) */
+      try { await r.db.exec(removalOf(PATCHED85 || TEXT85)); } catch (e) { threw = String(e.message).split('\n')[0]; }
       if (threw || await total() !== was) p.push('a second apply of 1085 answered ' + js(threw) + ' and left ' + await total() + ' bench_cut_removed row(s), was ' + was);
     } finally { await r.db.close(); }
     return p;

@@ -17,9 +17,8 @@
 // THE LOOT (src/data/loot-bands.js). THE IRON WEAPON GROUND: every iron weapon family's rung and the iron shield about hourly, the
 // boots, helmets, legs and bodies in all three weights about every 1.5 h, gloves and belts as Rares. The Glade keeps iron armor,
 // so the two iron grounds split iron the way the Slake and the Ford split steel. Each body drops its own part (imbuements.js rule).
-// TRAIT HOMES (traits.js; Rares roll from Level 1, gear-steps.js rankFrom): Last File (the shield, tank), Banded Oath (the Banded
-// Signet, Brill's ring, tank) and Snuffed (a weapon, melee) moved here from Muster Barrows, which keeps File Breaker, Long Rite and
-// Captain's Due on three seats. The Cut drops all three slots.
+// TRAIT HOMES (traits.js; Rares roll from Level 1): three of Muster Barrows' six moved here, on the shield, the ring (the Banded
+// Signet off Brill's hand) and a weapon, two seats (tank and melee). The Cut drops all three slots. The list is traits.js's header.
 // STAGED until its art lands (the cut-stone tileset, the treadwheel crane, three new bodies: `node tools/pack.mjs art bellstone_cut`).
 // The grid is the Ford's walk under the Cut's names until the art lane draws the quarry (art/briefs/ground-bellstone_cut.txt).
 import { definePack, box } from '../shape.js';

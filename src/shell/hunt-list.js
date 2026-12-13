@@ -259,7 +259,10 @@ export function recommendation(levels, rows = huntRows(), pays = null) {
   const can = on.filter((r) => pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
   if (best) {
     const enough = Math.max(...can.map((r) => pays[r.hunt])) * NEXT_BAND_PM;
-    const next = lo > best.band[1] ? can.filter((r) => r.band[1] > best.band[1] && pays[r.hunt] * 1000 >= enough).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt])[0] : null;
+    /* ...never DOWN to a ground it has outgrown too (lane/ladder-10-30, C-11): past Wickstead's band a four was sent back to the lower Sewer, whose band
+       (to 19) it had outgrown as well, because the Sewer's top Level sits over Wickstead's while the Glade paid under NEXT_BAND_PM of the best.
+       A ground on a lower floor than the best is a next step only while its band still holds the company */
+    const next = lo > best.band[1] ? can.filter((r) => r.band[1] > best.band[1] && (r.band[0] >= best.band[0] || r.band[1] >= lo) && pays[r.hunt] * 1000 >= enough).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt])[0] : null;
     return { row: next || best, said: true };
   }
   const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0];

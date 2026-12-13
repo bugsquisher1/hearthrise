@@ -19,6 +19,8 @@
 //   GA-OUT    an outgrown ground fades (27 F-1b, PAY.levelSteps; tests/hunt-core/danger.mjs `level` is the rule): every shape, back at its own hold a gear tier past a
 //             ground's band, is paid under the hours table there and no more than at its top, and from Level 5 to 110 the ground it is sent to is its own band's or at most a
 //             tier past it (before, the Thicket paid a Level 110 four most)
+//   GA-STEP   THE NEXT GROUND IS A STEP UP (lane/ladder-10-30, 12-targets C-11 at the same Level): past the band of a ground that fades (DANGER_GROUNDS fadeSteps), the
+//             starter four back at its hold is told MOVE_ON_PM of that ground's hour or more by the next tier's ground whose band holds it, at every Level it does
 //   GA-ONE    one table, one reader: nothing under src/ but src/core/gold-estimate.js reads ground-pay.js (the client is sent its own numbers), and every screen
 //             that names a ground reads hunt-list.js adviceOf or advisedHunt
 //
@@ -39,7 +41,7 @@ import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { GROUND_PAY } from '../src/data/ground-pay.js';
 import { payPm, estimate } from '../src/core/gold-estimate.js';
-import { recommendation, huntRows, bestPaid, NEXT_BAND_PM } from '../src/shell/hunt-list.js';
+import { recommendation, huntRows, bestPaid, NEXT_BAND_PM, MOVE_ON_PM } from '../src/shell/hunt-list.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.mjs';
 
@@ -123,6 +125,21 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
     }
   }
   if (told.out < 200 || told.best < 200) red.push('GA-OUT CONTROL: ' + JSON.stringify(told));
+  /* GA-STEP: the four back at its hold, half Level XP and half net, at each Level past a fading ground's band that a next tier's ground holds */
+  let stepped = 0;
+  const held4 = (g, L) => { const e = pay(g, { level: L, size: 4, role: null, own: 0, open: 4000 }); return e ? (e.xp + e.net) / 2 : null; };
+  for (const [g, row] of Object.entries(DANGER_GROUNDS)) {
+    if (!Number.isInteger(row.fadeSteps) || !(g in GROUND_PAY)) continue;
+    const ups = Object.keys(GROUND_PAY).filter((n) => DANGER_GROUNDS[n] && DANGER_GROUNDS[n].gearLevel > row.gearLevel && HUNT_INDEX[n]);
+    for (let L = row.topLevel + 1; L <= row.topLevel + 40; L++) {
+      const fit = ups.filter((n) => HUNT_INDEX[n].band[0] <= L && L <= HUNT_INDEX[n].band[1]);
+      if (!fit.length) continue;
+      const was = held4(g, L), up = Math.max(...fit.map((n) => held4(n, L) ?? -Infinity));
+      stepped++;
+      if (!(was !== null && up * 1000 >= was * MOVE_ON_PM)) red.push(`GA-STEP a four at ${L}, past ${g}'s band, is told ${Math.round(up)} by ${fit.join('/')} over ${Math.round(was)} there`);
+    }
+  }
+  if (stepped < 20) red.push('GA-STEP CONTROL: ' + stepped + ' Levels judged');
   for (const [f, s] of Object.entries(files)) {
     if (f !== 'src/core/gold-estimate.js' && /from '[^']*data\/ground-pay\.js|from '\.\/ground-pay\.js/.test(s)) red.push('GA-ONE ' + f + ' reads the table itself');
     if (/\b(nextStepUp|partyGroundFor|goldEstimateOf|aloneGoldPm)\b/.test(s)) red.push('GA-ONE ' + f + ' names a retired advice');
@@ -167,6 +184,7 @@ export function mutants(w, files) {
     ['a company past a band is paid its hold for good (27 F-1)', 'GA-OUT', [moved((h, c, p) => (c.level > HUNT_INDEX[h].band[1] ? { ...p, xp: p.xp + 8 * (c.level - HUNT_INDEX[h].band[1]), net: p.net + 8 * (c.level - HUNT_INDEX[h].band[1]) } : p)), advise, w, files]],
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
     ['a Level 20 is sent back to the Cellar (every played ground now pays a Level 20 four within PICK_OFF, 582-632, so a played one is no plant)', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mill_cellar' : advise(L, held)), w, files]],
+    ['an outgrown ground keeps its band top\'s pay past it (no fade, lane/ladder-10-30)', 'GA-STEP', [(h, c) => (Number.isInteger((DANGER_GROUNDS[h] || {}).fadeSteps) && c.level > DANGER_GROUNDS[h].topLevel ? payPm(h, { ...c, level: DANGER_GROUNDS[h].topLevel }) : payPm(h, c)), advise, w, files]],
     ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],
     ['the client loads the table again', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/hunt-list.js': files['src/shell/hunt-list.js'] + "\nimport { GROUND_PAY } from '../data/ground-pay.js';" }]],

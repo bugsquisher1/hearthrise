@@ -33,20 +33,20 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 22 | 13 | 0 | 2 | 7 | 2 | 12 | 14 |
+| Monster XP and loot values | 23 | 13 | 0 | 3 | 7 | 2 | 13 | 15 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **246** | 139 | 29 | 52 | 26 | 25 | 136 | 140 |
+| **All** | **247** | 139 | 29 | 53 | 26 | 25 | 137 | 141 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 788 (in 296 files, 23153 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 788 (in 296 files, 23277 typed numbers) |
 | Claimed by a lever | 303 |
 | Claimed by a not-a-lever reason | 485 |
 | Unclaimed | 0 |
@@ -262,6 +262,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
+| not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
@@ -367,6 +368,7 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | Lever | Formulas it feeds directly (COMPUTED) | Matrix outcomes it moves (JUDGED) | Formulas downstream (COMPUTED) | Perturbed by | Class |
 |---|---|---|---|---|---|
 | `level.hero-hp` Hero HP a Level | 16 | 11 | 77 | knob `heroHp` | global |
+| `danger.fade-past-band` An outgrown ground fades past its band | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | content |
 | `danger.pay` Pay by depth | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.pay-level` The pay gap reads the hero's Level | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.party-pay` A party pays each head more Level XP than alone | 16 | 4 | 75 | NOT PLAYABLE (not-in-runs) | global |
@@ -390,7 +392,6 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `mon.blow-line` Monster blow line and the gentle cap | 11 | 11 | 78 | knob `monsterDamage` | global |
 | `mon.danger-ramp` The gentle-ground ramp | 11 | 11 | 78 | patch | exception-intentional |
 | `skill.reference-career` The reference hero monsters are written against | 11 | 9 | 77 | patch | content |
-| `mf.encounter-size` A formula monster size by encounter type | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

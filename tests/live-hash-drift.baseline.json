@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-12",
+  "generated": "2026-12-13",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-12",
-  "replay_ms": 2699,
+  "replay_ms": 6128,
   "counts": {
     "tracked_names": 1310,
     "entries": 1107
@@ -2889,7 +2889,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2693995423aa38d9e643a58f1a749306",
@@ -2911,7 +2912,8 @@
         "restate"
       ],
       "touched_by": [
-        "1143-carry-over-catalogue.generated.sql"
+        "1143-carry-over-catalogue.generated.sql",
+        "1230-loot-choices-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "7616408cb85ab4811ef6f9f2caac37bd",
@@ -2920,11 +2922,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7616408cb85ab4811ef6f9f2caac37bd",
-        "norm_len": 1261,
+        "md5": "faaa594256a0dc30051637ecc3f81a6d",
+        "norm_len": 1274,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.10 release by 1143-carry-over-catalogue.generated.sql, 1230-loot-choices-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1230-loot-choices-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -3169,7 +3172,8 @@
         "restate"
       ],
       "touched_by": [
-        "1143-carry-over-catalogue.generated.sql"
+        "1143-carry-over-catalogue.generated.sql",
+        "1230-loot-choices-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "947b7c1613211a785c2952a7503e9699",
@@ -3178,11 +3182,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "947b7c1613211a785c2952a7503e9699",
-        "norm_len": 754,
+        "md5": "5698e6ad69d16d6e2de216cdfd17116e",
+        "norm_len": 767,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.10 release by 1143-carry-over-catalogue.generated.sql, 1230-loot-choices-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1230-loot-choices-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -6817,7 +6822,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -6843,7 +6849,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -6869,7 +6876,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -6896,7 +6904,8 @@
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
         "1167-flame-plan-cache.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -6946,7 +6955,8 @@
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
         "1167-flame-plan-cache.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -6974,7 +6984,8 @@
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
         "1167-flame-plan-cache.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -7023,7 +7034,8 @@
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
         "1167-flame-plan-cache.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -7096,7 +7108,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7195,7 +7208,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -7244,7 +7258,8 @@
       "touched_by": [
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7270,7 +7285,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -9295,7 +9311,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -13321,7 +13338,8 @@
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
         "1142-temper-armed.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -13347,7 +13365,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e6acd5778db434dd749867060c274660",
@@ -13372,7 +13391,8 @@
       "touched_by": [
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -17271,7 +17291,8 @@
         "1137-trait-pieces-catalogue.generated.sql",
         "1139-pity-margin-trait-pieces-catalogue.generated.sql",
         "1198-tower-weapon-traits-catalogue.generated.sql",
-        "1213-party-pay-trait-pieces-catalogue.generated.sql"
+        "1213-party-pay-trait-pieces-catalogue.generated.sql",
+        "1229-loot-choices-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c4d63e32804c67ef229701ee35d6661a",
@@ -17280,11 +17301,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c4d63e32804c67ef229701ee35d6661a",
-        "norm_len": 493,
+        "md5": "60e0edd0c379ea7a724eb2a316d42974",
+        "norm_len": 496,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.10 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1229-loot-choices-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1229-loot-choices-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
@@ -17343,7 +17365,8 @@
         "1137-trait-pieces-catalogue.generated.sql",
         "1139-pity-margin-trait-pieces-catalogue.generated.sql",
         "1198-tower-weapon-traits-catalogue.generated.sql",
-        "1213-party-pay-trait-pieces-catalogue.generated.sql"
+        "1213-party-pay-trait-pieces-catalogue.generated.sql",
+        "1229-loot-choices-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "776bc4898427cdc077f0f5a05db55a57",
@@ -17352,11 +17375,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "776bc4898427cdc077f0f5a05db55a57",
-        "norm_len": 689,
+        "md5": "ec88089ea9c41798382ca98dfe0b7ebb",
+        "norm_len": 692,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.10 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1229-loot-choices-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1229-loot-choices-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
@@ -17392,7 +17416,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -17418,7 +17443,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -21349,7 +21375,8 @@
       "touched_by": [
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -21401,7 +21428,8 @@
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
         "1142-temper-armed.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "4e98a0ef0a72865e8d46d18ef2281f8e",
@@ -21427,7 +21455,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -21453,7 +21482,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -21503,7 +21533,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql",
+        "1231-loot-choices-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",

@@ -73,8 +73,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* lane/levers-1208 (2026-12-08): the first rat task's count 15 -> 30 (the Cellar's rats die about twice as fast). 1118 is applied history. */
 /* THE THICKET LADDER (lane/d-tally-pacing, 2026-12-09): two new Thicket tasks (Gray Wolf Pups 10, Briarcoat Wolves 12) and the Gray Wolves 45 -> 20, with their
    gold and materials. 1188 is applied history. No function body moves. */
-/* 1193-tally-thicket-ladder-catalogue is history; 1235-ford-forty-tally-catalogue (claude/project-thread-apaoxg, 2026-12-13): Hask's Ford re-cut 40-52 and Bellstone Cut's staged row. */
-export const OUT_FILE = '1235-ford-forty-tally-catalogue.generated.sql';
+/* 1193-tally-thicket-ladder-catalogue is history; 1247-ford-forty-tally-catalogue (claude/project-thread-apaoxg, 2026-12-13): Hask's Ford re-cut 40-52 and Bellstone Cut's staged row. */
+export const OUT_FILE = '1247-ford-forty-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

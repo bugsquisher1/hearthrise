@@ -45,7 +45,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1063-trade-formulas-catalogue.generated.sql';
+/* 1063-trade-formulas-catalogue is APPLIED history; 1250-bellstone-trade-formulas-catalogue.generated (claude/project-thread-apaoxg, 2026-12-13): Bellstone Cut and the Ford's re-cut. */
+export const OUT_NAME = '1250-bellstone-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

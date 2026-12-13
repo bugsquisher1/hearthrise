@@ -49,7 +49,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1213 is staged history on set/v0.3.10: lane loot-choices (2026-12-12) moved it to 1223 (Security's order, 2026-12-12: these rows go in BEFORE the
    edge, so the file sorts before 1224, which goes after it), every ground rolling a Rare from Level 1 (twelve
    Traits re-homed, gear-steps.js rankFrom) and the Rare's hours 40 to 15, so the pity steps follow. */
-export const OUT_NAME = '1223-loot-choices-trait-pieces-catalogue.generated.sql';
+/* 1223-loot-choices-trait-pieces-catalogue is APPLIED history; 1250-bellstone-trait-pieces-catalogue.generated (claude/project-thread-apaoxg, 2026-12-13): Bellstone Cut and the Ford's re-cut. */
+export const OUT_NAME = '1250-bellstone-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

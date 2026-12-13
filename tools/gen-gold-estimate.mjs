@@ -33,8 +33,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1212 (lane/party-pay) is staged history; lane/pay-bands-v039's coin re-cut (12-targets 34) is this forward file */
 /* 1227-wickstead-from-ten-ground-pay (claude/project-thread-2wizpg, 2026-12-12, v0.3.10): 1218 is APPLIED (v0.3.9); Wickstead's re-measured rows. */
 /* 1240-ladder-fade-ground-pay (lane/ladder-10-30) are staged history;
-   1241-bellstone-ladder-ground-pay (claude/project-thread-apaoxg, 2026-12-13): the Ford re-cut 40-52, Bellstone Cut's row and the fade, together. */
-export const OUT_NAME = '1241-bellstone-ladder-ground-pay.generated.sql';
+   1249-bellstone-ladder-ground-pay (claude/project-thread-apaoxg, 2026-12-13): the Ford re-cut 40-52, Bellstone Cut's row and the fade, together. */
+export const OUT_NAME = '1249-bellstone-ladder-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

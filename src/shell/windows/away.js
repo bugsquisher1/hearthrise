@@ -211,7 +211,7 @@ export function renderAway() {
     + '<tfoot hidden><tr><th scope="row">' + t('away.col_total') + '</th><td></td><td class="is-num haway-t-gold"></td></tr></tfoot></table>'
     + '<table class="haway-table haway-jobs" hidden><thead><tr><th scope="col">' + t('away.col_hero') + '</th><th scope="col">' + t('away.col_job') + '</th>'
     + '<th scope="col">' + t('away.col_made') + '</th><th scope="col" class="is-num">' + t('away.col_xp') + '</th></tr></thead><tbody></tbody></table>'
-    + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><b></b></p>'
+    + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><em class="haway-find-rar"></em><b></b><span class="haway-find-who"></span></p>'
     + '<p class="haway-next"></p>'
     /* the bar buys store food while a hero holds raw food a Cook job takes (../cook-next.js; critic audit 2026-12-11 P1-2) */
     + '<p class="haway-cook" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-cook"></button></p>'
@@ -297,12 +297,17 @@ renderAway.patch = function patchAway(body, ctx) {
     build: () => element(ctx.doc, '<table><tbody><tr><th scope="row"></th><td></td><td></td><td class="is-num"></td></tr></tbody></table>').querySelector('tr'),
     patch: (tr, r) => { const c = tr.children; text(c[0], r.name); text(c[1], r.job); text(c[2], r.result); text(c[3], r.xp); },
   });
-  const best = bestOf(list), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
+  /* a Trait piece the absence found leads it, "Rare" in the Rare ink, its Traits and who found it (blind newcomer audit v0.3.10) */
+  const best = bestOf(list, (a) => blocks.get(a).pieces), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
   prop(find, 'hidden', !best);
-  if (ico.getAttribute('data-ico') !== (best || '')) { ico.setAttribute('data-ico', best || ''); ico.innerHTML = best ? itemIconHtml(ctx.glyphs, best) : ''; }
+  const icoKey = best ? (best.piece ? best.piece.id : best.id) : '';
+  if (ico.getAttribute('data-ico') !== icoKey) { ico.setAttribute('data-ico', icoKey); ico.innerHTML = best ? itemIconHtml(ctx.glyphs, best.piece || best.id) : ''; }
+  text(find.querySelector('.haway-find-rar'), best && best.piece ? standingWord(best.piece) : '');
   /* ...and what it asks of the hero who found it, while they are short (QA pass 13 QX-NEED: every item row says its need) */
-  const finder = best ? heroOf(ctx, list.find((a) => a.facts && a.facts.best === best) || {}) : null;
-  text(find.querySelector('b'), best ? (finder ? withNeed(finder, best, itemName(best)) : itemName(best)) : '');
+  const finder = best ? heroOf(ctx, best.a) : null;
+  text(find.querySelector('b'), !best ? '' : best.piece ? pieceName(best.piece) + (traitWords(best.piece) ? ' · ' + traitWords(best.piece) : '')
+    : finder ? withNeed(finder, best.id, itemName(best.id)) : itemName(best.id));
+  text(find.querySelector('.haway-find-who'), best && best.a.facts.name ? best.a.facts.name : '');
   const paid = tallyPaidOf(list, own), tallyEl = root.querySelector('.haway-tally');
   text(tallyEl, paid);
   prop(tallyEl, 'hidden', !paid);

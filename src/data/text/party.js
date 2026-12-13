@@ -33,7 +33,9 @@ export const PARTY_TEXT = Object.freeze({
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
   /* A FRIEND'S JOIN (1232-party-join-with.sql): the invited hero out hunting is named, with the way on; a full company's invite says who
      makes room for the friend's share (display only: the server steps out the newest seats at the Join). */
-  join_hunting: '{name} is out hunting · Leave the hunt, then Join',
+  join_hunting: '{name} is still out hunting · Try Join again in a moment',
+  join_coming_home: 'Coming home to join…',
+  room_hunt: 'Pick a hunt',
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
   invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
   invite_hunting: 'Party out hunting',

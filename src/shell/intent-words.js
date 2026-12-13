@@ -173,7 +173,7 @@ export function refusalText(r, cs) {
   /* A name the rules refuse for what it says, not its length (hr_validate_display_name reserved / blocked). */
   if (r && r.error === 'bad_name' && (r.reason === 'reserved' || r.reason === 'blocked')) return refusalWords('bad_name_rule');
   if (r && r.error === 'member_hunting' && r.name) return r.name + ' is hunting, invite after the hunt';
-  /* A friend's Join for a hero out hunting (1232-party-join-with.sql names it): who, and the way on. */
+  /* A friend's Join whose hero is still out after the Leave's reads (1232-party-join-with.sql names it): who, and the way on. */
   if (r && r.error === 'hunt_open' && r.verb === 'party_join' && typeof r.name === 'string' && r.name) return t('party.join_hunting', { name: r.name });
   /* An invite's `already_in_party` is the invitee's (the inviter's own party never refuses an invite): name who. */
   if (r && r.error === 'already_in_party' && r.verb === 'party_invite' && typeof r.invitee === 'string' && r.invitee) return t('party.invitee_partied', { name: r.invitee });

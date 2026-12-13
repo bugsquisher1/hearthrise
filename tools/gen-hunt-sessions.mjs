@@ -434,11 +434,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1201-defense-yard-rate.sql reads it. */
 /* 1222-wickstead-from-ten-hunt-sessions-catalogue (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12): 1200 is APPLIED history and this
    forward file carries it whole. Wickstead opens at Level 10 and its five formula monster rows are re-written for that floor (atk, aim, XP, coin). */
-/* 1233-gear-cuts-hunt-sessions-catalogue (thread "Add real sell-or-use loot choices", 2026-12-13; 30-gear-cuts.md): 1222 is APPLIED history and
+/* 1245-gear-cuts-hunt-sessions-catalogue (thread "Add real sell-or-use loot choices", 2026-12-13; 30-gear-cuts.md): 1222 is APPLIED history and
    this forward file carries it whole. A plain piece's row lands it or one of its cuts (src/data/gear-cuts.js landsAs), so hr_hunt_kill_bounds and
    the drop needs gain each cut's id at its base's count, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
    moves. EDGE: the hr-accrue carrying the same src/core/drops.js and catalogue.js right after the apply (it lands the cuts). */
-export const OUT_NAME = '1233-gear-cuts-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

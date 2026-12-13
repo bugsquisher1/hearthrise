@@ -76,7 +76,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* GEAR CUTS (thread "Add real sell-or-use loot choices", 2026-12-13, 30-gear-cuts.md): every cut armor piece is a wearable in her slots at its
    base's tier, so hr_tally_tiers gains their rows in this forward file (without it her pick reads a hero in a Reinforced Iron Helm as wearing no
    helmet). 1193 is applied history. No task, piece, material or gold moves. ORDER: after 1232. */
-export const OUT_FILE = '1236-gear-cuts-tally-catalogue.generated.sql';
+export const OUT_FILE = '1248-gear-cuts-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

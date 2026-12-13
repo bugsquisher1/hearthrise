@@ -45,7 +45,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    its rows name items 1065 adds to hr_items, and 1063 replays before 1065. */
 /* 1069 is applied history: thread "Add real sell-or-use loot choices" (2026-12-13, 30-gear-cuts.md) moved it to 1235, hr_chest_weapon_families
    gains every cut weapon in its base's family (a hero in a True Iron Sword is a sword hero for a key's weapon roll); no key, roll or odds move */
-export const OUT_NAME = '1235-gear-cuts-chest-catalogue.generated.sql';
+export const OUT_NAME = '1247-gear-cuts-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /** The catalogue's rows, or a throw naming every problem. Pure. */

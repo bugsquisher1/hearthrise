@@ -30,7 +30,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    ground is a Trait home, so a Level 0 piece rides to Level 160; tests/carry-over-db.mjs CO-7) */
 /* 1231 is applied history: thread "Add real sell-or-use loot choices" (2026-12-13, 30-gear-cuts.md) moved it to 1234, hr_item_levels gains
    every cut at its base's item Level (a cut is its base's piece: Temper and carry read it the same) */
-export const OUT_NAME = '1234-gear-cuts-flame-temper-catalogue.generated.sql';
+export const OUT_NAME = '1246-gear-cuts-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

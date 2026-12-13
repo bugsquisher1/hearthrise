@@ -1103,6 +1103,11 @@
         "bytes": 3812860,
         "on": "2026-12-13",
         "why": "gear cuts: rng.land and drops.js landed (the cut a plain piece lands as, no draw added), gear-cuts.js landShares, item rows"
+      },
+      {
+        "bytes": 3815187,
+        "on": "2026-12-13",
+        "why": "set/v0.3.11 merge: gear cuts (+52 KB, its own entries above) and lane/ladder-10-30's past-band fade (+2327 B, its own entry above) were each measured on a base without the other; together the bundle is their sum"
       }
     ]
   }

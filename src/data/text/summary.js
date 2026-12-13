@@ -36,6 +36,14 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Sell: every stack the loot plan marks Sell, and the junk no plan holds (balance program L03), at the shop's bids. All junk, it says so. */
   sell_n: { one: 'Sell 1 stack for {total}', other: 'Sell {count} stacks for {total}' },
   sell_junk: 'Sell junk for {total}',
+  /* SELL SPARE GEAR (src/shell/loot-for.js spareOf): outgrown pieces no hero takes, never a sidegrade, a piece a hero grows into or a Rare */
+  spare_n: { one: 'Sell 1 spare piece for {total}', other: 'Sell {count} spare pieces for {total}' },
+  spare_words: 'Outgrown: {names}',
+  /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
+  for_upgrade: 'Upgrade for {name}',
+  for_side: 'Sidegrade for {name}',
+  for_side_trade: 'Sidegrade for {name} · {trade}',
+  for_later: '{name} grows into it',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',

@@ -114,6 +114,38 @@ export const GEAR_PROFILES = Object.freeze({
   jewel: Object.freeze({ curve: 'jewel', atkB: 1000, strB: 1000, rangeAtkB: 1000, rangeStrB: 1000, magicAtkB: 1000, magicStrB: 1000 }),
 });
 
+/* THE CUTS (loot sidegrades, 2026-12-13; docs/design/redesign/30-gear-cuts.md). A plain armor piece or weapon drops in one of three cuts: the
+   standard piece, or one of two cuts that move part of the piece's own budget from one stat to another, so the same slot and item Level
+   comes in a shape that suits one seat of a four better and another worse. A cut never adds budget: what one stat gains the other loses,
+   in the profile's own permille on the profile's own curve (the triangle already prices aim on armor on the defense curve).
+     armor  reinforced  armor up, the weight's own aim down (plate melee, leather ranged, cloth magic)
+            fitted      the weight's own aim up, armor down
+     weapon true        its style's accuracy up, its damage down
+            heavy       its style's damage up, its accuracy down
+   STARTING VALUES, NOT RULINGS (the designer's levers; 30-gear-cuts.md section 4 measures them on a four):
+     pm      the permille of the profile moved (150: a plate body's armor 15% up or down)
+     dropPm  the share of a plain drop that lands as each cut (250 each, so half the drops are the standard piece) */
+export const CUT_AIM = Object.freeze({ plate: 'atkB', leather: 'rangeAtkB', cloth: 'magicAtkB',
+  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB' });
+export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB' });
+export const GEAR_CUTS = Object.freeze({
+  reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 150, dropPm: 250 }),
+  fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 150, dropPm: 250 }),
+  true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 150, dropPm: 250 }),
+  heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 150, dropPm: 250 }),
+});
+/** The stat delta cut `cut` puts on profile `profile`, in profile permille ({ field: +-pm }), or null where the cut does not fit the profile
+    (a cut of the other kind, a shield, a spellbook, a cloak, a jewel, the hidden fists). */
+export function cutDelta(cut, profile) {
+  const c = Object.prototype.hasOwnProperty.call(GEAR_CUTS, cut) ? GEAR_CUTS[cut] : null;
+  const aim = Object.prototype.hasOwnProperty.call(CUT_AIM, profile) ? CUT_AIM[profile] : null;
+  if (!c || !aim) return null;
+  const armor = profile === 'plate' || profile === 'leather' || profile === 'cloth';
+  if ((c.kind === 'armor') !== armor) return null;
+  const field = (w) => (w === 'aim' ? aim : w === 'damage' ? CUT_DAMAGE[profile] : w);
+  return { [field(c.up)]: c.pm, [field(c.down)]: -c.pm };
+}
+
 /* 04 section 10 rule 1: rarity never sizes the base */
 export const RARITY_PM = Object.freeze({ common: 1000, uncommon: 1000, rare: 1000, epic: 1000, legendary: 1000, mythic: 1000, unique: 1000 });
 

@@ -19,7 +19,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ════════════════════════════════════════════════════════════════════════
 
-import { GEAR_STAT_FIELDS, GEAR_CURVES, GEAR_PROFILES, GEAR_SLOT_PM, GEAR_EVEN_SHARE_PM, GEAR_CURVE_TOP, GEAR_SCALE_STAT_PM, RARITY_PM } from '../data/gear-profiles.js';
+import { GEAR_STAT_FIELDS, GEAR_CURVES, GEAR_PROFILES, GEAR_SLOT_PM, GEAR_EVEN_SHARE_PM, GEAR_CURVE_TOP, GEAR_SCALE_STAT_PM, RARITY_PM, cutDelta } from '../data/gear-profiles.js';
 import { GEAR_STEPS, DANGER_GROUNDS, tierLevel } from '../data/danger.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -90,7 +90,7 @@ const roundStat = (k, x) => {
 };
 
 /**
- * THE FORMULA. `base` = { slot, iL, profile (a GEAR_PROFILES key), rarity, twoHanded }. Answers the base stats, in
+ * THE FORMULA. `base` = { slot, iL, profile (a GEAR_PROFILES key), rarity, twoHanded, cut? (a GEAR_CUTS key) }. Answers the base stats, in
  * GEAR_STAT_FIELDS order, each non-zero; throws on a profile or slot the tables don't know (a row the generator must not guess at).
  */
 export function gearStats(base) {
@@ -100,13 +100,20 @@ export function gearStats(base) {
   if (!share) throw new Error('gear-stats: no share for slot ' + base.slot);
   const rarityPm = own(RARITY_PM, base.rarity) ? RARITY_PM[base.rarity] : 1000;
   const budget = budgetOf(p.curve, base.iL);
+  /* A CUT (gear-profiles.js GEAR_CUTS): its permille moved from one of the profile's stats to another, on the slot's share; a cut that does
+     not fit the profile is refused (a row the generator must not guess at) */
+  const cut = base.cut ? cutDelta(base.cut, base.profile) : null;
+  if (base.cut && !cut) throw new Error('gear-stats: cut ' + base.cut + ' does not fit profile ' + base.profile);
   const out = {};
   const even = p.even || {};
   for (const k of GEAR_STAT_FIELDS) {
     /* a field listed under `even` is the same on every piece of the profile (GEAR_EVEN_SHARE_PM in place of the slot's share) */
     const byEven = !Number.isFinite(p[k]) && Number.isFinite(even[k]);
     const pk = byEven ? even[k] : Number.isFinite(p[k]) ? p[k] : 0;
-    const v = pk ? roundStat(k, (pk * (byEven ? GEAR_EVEN_SHARE_PM : share) * budget * rarityPm) / 1e9) : 0;
+    let v = pk ? roundStat(k, (pk * (byEven ? GEAR_EVEN_SHARE_PM : share) * budget * rarityPm) / 1e9) : 0;
+    /* the cut's move, rounded on its own and never under one point, so a cut is never its base's twin nor a lesser copy at a low item Level */
+    const ck = cut && cut[k] ? cut[k] : 0;
+    if (ck) v += Math.sign(ck) * Math.max(1, Math.abs(roundStat(k, (ck * share * budget * rarityPm) / 1e9)));
     if (v !== 0) out[k] = v;
   }
   return out;
@@ -124,7 +131,8 @@ export function baseOf(row, iL, items) {
   const src = as || row;
   const profile = profileKeyOf(src);
   if (!profile) return null;
-  return { slot: src.slot, iL: iL === undefined ? itemLevelOfRow(src) : iL, profile, rarity: row.rarity, twoHanded: src.twoHanded === true };
+  return { slot: src.slot, iL: iL === undefined ? itemLevelOfRow(src) : iL, profile, rarity: row.rarity, twoHanded: src.twoHanded === true,
+    ...(typeof row.cut === 'string' ? { cut: row.cut } : {}) };
 }
 
 /** A row's stats by the formula (at item Level `iL`, its own when omitted; `items` resolves a statsAs), or null for a row with no profile. */

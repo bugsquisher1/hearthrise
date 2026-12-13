@@ -1,0 +1,43 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/hunt-summary-lines.js — THE HUNT SUMMARY'S ITEM ROWS: Top loot, Supplies and the Rares the hunt found.
+//
+// Split from windows/hunt-summary.js (client-module-size MS-1) when Top loot learned to say who a find is for (../loot-for.js, thread
+// "Add real sell-or-use loot choices", 2026-12-13). Paint only: every row is the card's, from the server's sections.
+// ════════════════════════════════════════════════════════════════════════
+import { rows, text, element } from '../../render/paint.js';
+import { whole } from '../../render/format.js';
+import { itemName, itemIconHtml } from '../widgets/bits.js';
+import { withNeed } from '../gear-gate.js';
+import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
+import { t } from '../../render/player-text.js';
+
+const li = (doc, markup) => element(doc, markup);
+
+/* A loot or supply line, as the Bag and the analyzer show an item: its pixel icon, its name (where a supply came
+   from under it, or who a find is for: `use`), the count at the right. `items`: [{ it, n, from, use }]; the icon is written once per row. */
+export function itemLines(host, ctx, items) {
+  rows(host, items, {
+    key: (x) => x.it + '|' + (x.from || ''),
+    build: (x) => li(ctx.doc, '<li class="hsum-item"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'
+      + '<span class="hsum-name"><b></b><small></small></span><span class="hsum-n"></span></li>'),
+    patch: (el, x) => {
+      text(el.querySelector('b'), itemName(x.it));
+      text(el.querySelector('small'), x.use || withNeed(ctx.character, x.it, x.from === 'store' ? 'from the store' : x.from ? 'from the bag' : ''));
+      text(el.querySelector('.hsum-n'), '×' + whole(x.n));
+    },
+  });
+}
+
+/* A RARE'S ROW: its icon, its standing (and who found it, a mate's), its name and Traits, and what each Trait does under them. */
+export function rareLines(host, ctx, list) {
+  rows(host, list, {
+    key: (x) => x.p.id,
+    build: (x) => li(ctx.doc, '<li class="hsum-item hsum-rare"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.p) + '</span>'
+      + '<span class="hsum-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
+    patch: (el, x) => {
+      text(el.querySelector('small'), x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p));
+      text(el.querySelector('b'), pieceName(x.p) + (traitWords(x.p) ? ' · ' + traitWords(x.p) : ''));
+      text(el.querySelector('.hsum-rule'), traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · '));
+    },
+  });
+}

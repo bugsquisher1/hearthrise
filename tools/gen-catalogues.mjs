@@ -215,7 +215,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    paid Crowns, 10-premium.md); its id, value and every other row stay. ORDER: after every applied file; nothing reads a name. */
 /* WICKSTEAD FROM TEN (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12): 1204 is APPLIED history and this file carries it whole.
    Wickstead's five monster rows move, re-written for its Level 10 floor. ORDER: after every applied file. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1223-wickstead-from-ten-items-catalogue.generated.sql');
+/* GEAR CUTS (thread "Add real sell-or-use loot choices", 2026-12-13; docs/design/redesign/30-gear-cuts.md): 1223 is APPLIED history and this
+   file carries it whole. 436 rows are added, each plain piece's cuts (src/data/gear-cuts.js: Reinforced and Fitted armor, True and Heavy
+   weapons), its base's item Level, price and slot with two numbers traded; no row moves. ORDER: before the edge that lands them. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1232-gear-cuts-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

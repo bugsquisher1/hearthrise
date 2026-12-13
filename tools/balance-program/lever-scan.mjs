@@ -107,6 +107,10 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
     [/^GEAR_STEPS\.dominanceMaxPm$/, 'gear-steps.js GEAR_STEPS re-exported by danger.js (lane/r9), the same Trait guard as in gear-steps.js']],
   /* a boss kind is its base role (the elite) times its encounter's row: the boss side of the monster stat formula, as STAT_FORMULA above is
      the monster side. What a boss pays is what it is written to, not a lever a player stacks (levers.mjs registers it as mon.boss-kinds) */
+  /* which cut a landed plain piece is (docs/design/redesign/30-gear-cuts.md): the share of a row that lands Reinforced, Fitted, True or Heavy.
+     No more drops (the row's own die picks it, tests/gear-cuts.mjs GC-2), no more gold (a cut sells as its base, GC-3) and no more power (a
+     cut trades two numbers of its base's budget, tests/gear-stats.mjs GSF-12) */
+  'gear-profiles.js': [[/^GEAR_CUTS\.\*\.dropPm$/, 'which cut a landed plain piece is: no drop, gold or stat budget moves (GC-2, GC-3, GSF-12)']],
   'bosses.js': [[/^BOSS_KINDS\.\*\.xpPpm$/,'a boss kind\'s stat row over its role (lever mon.boss-kinds, levers.mjs): the boss stat formula, what a boss is written to, like STAT_FORMULA']],
 });
 

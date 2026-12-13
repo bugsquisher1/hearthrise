@@ -22,7 +22,7 @@ export function itemLines(host, ctx, items) {
       + '<span class="hsum-name"><b></b><small></small></span><span class="hsum-n"></span></li>'),
     patch: (el, x) => {
       text(el.querySelector('b'), itemName(x.it));
-      text(el.querySelector('small'), x.use || withNeed(ctx.character, x.it, x.from === 'store' ? 'from the store' : x.from ? 'from the bag' : ''));
+      text(el.querySelector('small'), x.use || withNeed(ctx.character, x.it, x.from === 'store' ? t('summary.from_store') : x.from ? t('summary.from_bag') : ''));
       text(el.querySelector('.hsum-n'), '×' + whole(x.n));
     },
   });

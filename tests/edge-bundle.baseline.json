@@ -1093,6 +1093,11 @@
         "bytes": 3811888,
         "on": "2026-12-13",
         "why": "gear cuts: src/data/items.js carries 436 cut rows (gear-cuts.js cutRowsOf) and their generated stats, which the settle fights and prices; drops.js lands them"
+      },
+      {
+        "bytes": 3812860,
+        "on": "2026-12-13",
+        "why": "gear cuts: rng.land and drops.js landed (the cut a plain piece lands as, no draw added), gear-cuts.js landShares, item rows"
       }
     ]
   }

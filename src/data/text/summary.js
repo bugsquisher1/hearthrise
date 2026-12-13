@@ -39,6 +39,9 @@ export const SUMMARY_TEXT = Object.freeze({
   /* SELL SPARE GEAR (src/shell/loot-for.js spareOf): outgrown pieces no hero takes, never a sidegrade, a piece a hero grows into or a Rare */
   spare_n: { one: 'Sell 1 spare piece for {total}', other: 'Sell {count} spare pieces for {total}' },
   spare_words: 'Outgrown: {names}',
+  /* where a supply the hunt used came from, under its name (windows/hunt-summary-lines.js) */
+  from_store: 'from the store',
+  from_bag: 'from the bag',
   /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
   for_upgrade: 'Upgrade for {name}',
   for_side: 'Sidegrade for {name}',

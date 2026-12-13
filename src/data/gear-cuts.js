@@ -56,8 +56,6 @@ export const CUT_OF = Object.freeze(Object.fromEntries(Object.entries(CUT_IDS).f
 
 /** The base piece of `id` (itself when it is no cut). */
 export const baseOfCut = (id) => (own(CUT_OF, id) ? CUT_OF[id].base : id);
-/** The cut `id` is ('reinforced', 'fitted', 'true', 'heavy'), or null for a piece that is no cut. */
-export const cutKeyOf = (id) => (own(CUT_OF, id) ? CUT_OF[id].cut : null);
 
 /**
  * WHICH CUT A DROPPED PIECE LANDS AS: `u` in [0, 1) is where the drop's own die fell inside the row's chance (src/core/drops.js: the draw

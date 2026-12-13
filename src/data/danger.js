@@ -265,7 +265,7 @@ export const DANGER_GROUNDS = Object.freeze({
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
      coin sat at 0.08 of the wage); evidence tools/balance-program/redesign/grounds. The Thicket re-cut on 29 7.5's own kit once iron took
      item Level 20 (lane/scale-grounds-2): its strong four in tier 0 holds 170, where it held the old top 190 in iron. */
-  meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, fadeSteps: 47, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, topLevel: 15, refLevel: 10, monsters: 'formula' }),
+  meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, fadeSteps: 55, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, topLevel: 15, refLevel: 10, monsters: 'formula' }),
   /* THE LAST BRONZE GROUNDS (lane/scale-grounds-sweep step 2; 12-targets 8.3): Wickstead (8-18) and the Sewer (5-19) inside tier 0, so every
      cell wears bronze (29 7.5); formulaStep 70 as on the first grounds, the band, kill rate and coin level measured (new-ground.mjs --hold-level).
      WICKSTEAD FROM LEVEL 10 RE-MEASURED (lane/set-reds-v0310, 2026-12-13; CC-2): the Level 10 floor's formula rows paid the reference hour 1.16 of
@@ -275,11 +275,12 @@ export const DANGER_GROUNDS = Object.freeze({
      band top Level (tests/hunt-core/danger.mjs holds them equal); fadeSteps, the row's own, is how many steps a Level of a hero over topLevel takes off its pay
      gap instead of PAY.levelSteps (src/core/hunt/danger.js fadeStepsOf / fadeGap), XP and coin; a row with none fades at PAY.levelSteps. Inside the band
      nothing moves; PAY.floor and PAY.coinFloor bound it, so a four that stays earns about 0.3 to 0.5 of the next ground, never nothing.
-     MEASURED (held-four, the starter four held, 2 seeds): at PAY.levelSteps the Glade paid 0.80 to 0.86 of the best bronze ground from Level 16 to 31; at
-     the Thicket 47, Wickstead 32 and the Sewer 47 it pays 1.14 to 2.3 of it from 20 to 31 (19: the Sewer is still in its band, 0.83). The smallest that hold
-     1.10 one Level past each band: the Sewer at 20 read 1.06 at 32 and 1.20 at 47; Wickstead at 19 1.05 at 22 and 1.14 at 32; the Thicket at 16 0.97 at 22 */
-  wickstead: ground({ refStep: 80, floorStep: 35, topStep: 145, refKillsHead: 140, coinPm: 15700, fadeSteps: 32, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, topLevel: 18, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, fadeSteps: 47, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, topLevel: 19, refLevel: 12, monsters: 'formula' }),
+     MEASURED (ground-pay.mjs on the three grounds, seeds 0 and 1; the starter four back at its hold, half Level XP and half net): at PAY.levelSteps the Glade
+     paid 0.80 to 0.84 of the best bronze ground from Level 19 to 31; at the Thicket 55, Wickstead 40 and the Sewer 55 it pays 1.18 at 20, 1.39 at 21 and 1.70 to
+     2.20 from 22 to 31 (19: the Sewer is still in its band, 0.95). One Level past each band: the Thicket at 16 1.18, Wickstead at 19 1.15, the Sewer at 20 1.18;
+     at 47 / 32 / 47 the table read 1.08, 1.08 and 1.10 (tests/ground-advice.mjs GA-STEP holds 1.10) */
+  wickstead: ground({ refStep: 80, floorStep: 35, topStep: 145, refKillsHead: 140, coinPm: 15700, fadeSteps: 40, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, topLevel: 18, refLevel: 13, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, fadeSteps: 55, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, topLevel: 19, refLevel: 12, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;

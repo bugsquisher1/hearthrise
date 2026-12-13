@@ -271,6 +271,15 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-in-runs', 'lit by 1140-arm-personal-loot.sql; the matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it'),
     ev: 'MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)' }),
 
+  L('loot.first-rare', 'rare-drops', 'global', 'A new hero\'s first Rare: the pity it starts owed', {
+    at: [at('src/data/party.js', '  firstRareOwedPm: 350,')],
+    def: 'a hero made starts its Rare pity firstRareOwedPm / 1000 finds owed (src/core/personal-loot.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
+    range: 'the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)',
+    touches: 'when a newcomer four sees its first Rare (its first evening)', out: GOLD, f: [],
+    tests: [['tests/first-rare.mjs', 'FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin']], testReads: ['PERSONAL_LOOT'],
+    perturb: NP('not-in-runs', 'the matrix reads no Trait find; life.mjs --rares plays it (newHeroRoll)'),
+    ev: 'MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h)' }),
+
   /* ── 16. IMBUEMENT EFFECTS ─────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {
     at: [at('src/data/imbuements.js', 'export const IMBUE_DROP')],

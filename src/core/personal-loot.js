@@ -38,3 +38,9 @@ export function pityAfter(missed, p, hit) {
   const pr = Number(p);
   return Math.max(0, Math.floor(Number(missed) || 0)) + (pr > 0 ? Math.round(((pr * P.pityBasePm) / 1000) * UNIT) : 0);
 }
+
+/** A NEW HERO'S PITY ({ rarity: PITY_UNIT parts }): the Rare's first-find start (PERSONAL_LOOT.firstRareOwedPm thousandths of a find owed),
+    the Very Rare's none. The server seeds the same row when a hero is made (supabase/migrations/1243-first-rare-pity.sql; tests/first-rare.mjs FR-3 holds the twin). */
+export function freshPity() {
+  return { rare: Math.round(((P.firstRareOwedPm || 0) * UNIT) / 1000), very_rare: 0 };
+}

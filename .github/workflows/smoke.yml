@@ -889,6 +889,12 @@ jobs:
         run: |
           node tests/far-ground.mjs --keep-world
           node tools/mutant-gate.mjs node tests/far-ground.mjs --mutate --reuse-world
+      # tests/first-rare.mjs
+      - name: First Rare - a new hero's first Rare about 9 hunted hours in, the long-run Rare 15 h, the server's seed the twin
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-rare.mjs
+          node tools/mutant-gate.mjs node tests/first-rare.mjs --mutate
       # tests/flame-rules.mjs
       - name: Company flame rules (room, luck, decay by hunted time, the burn, the stoke rule) and their SQL catalogue
         if: ${{ !cancelled() }}

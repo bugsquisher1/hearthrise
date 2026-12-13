@@ -280,11 +280,19 @@ export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.
 export function pieceFitHtml(glyphs, p) {
   /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
   return '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(glyphs, p) + '</span>'
-    + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
+    + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small><small class="hw-fit-from"></small></span>'
     + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
     + '</span></li>';
+}
+
+/** A piece fit row's two lines: `need`, an unmet need (the Level it asks, or that it goes on in town), the red why-line; `from`, where it was
+    found, plain, only while nothing stops it (blind newcomer audit v0.3.10: "Item Level 20" read red as a requirement). Pure. */
+export function pieceFitLines(p, need, o) {
+  const short = !!need && need.short;
+  const why = short ? need.text : o && o.locked ? o.lockWhy || '' : '';
+  return { need: why, from: why ? '' : foundWords(p) };
 }
 
 function patchPieceFits(line, st, ctx, o) {
@@ -299,8 +307,10 @@ function patchPieceFits(line, st, ctx, o) {
       text(li.querySelector('.hw-fit-delta'), traitWords(p));
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
-      /* the Level it asks, or (a hunt, the yard) that it goes on in town, or where it was found */
-      text(li.querySelector('.hw-fit-need'), short ? need.text : o.locked ? o.lockWhy : foundWords(p));
+      /* the Level it asks, or (a hunt, the yard) that it goes on in town, in the need's red; else where it was found, plain (pieceFitLines) */
+      const fit = pieceFitLines(p, need, o);
+      text(li.querySelector('.hw-fit-need'), fit.need);
+      text(li.querySelector('.hw-fit-from'), fit.from);
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || o.locked || short);
       attr(wearB, 'data-off-why', short ? need.text : o.locked ? o.lockWhy : null);

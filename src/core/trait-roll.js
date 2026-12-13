@@ -75,12 +75,20 @@ export function rollableCells(ground, traits = TRAITS) {
   return out;
 }
 
+/* the armor Trait slots (GEAR_STEPS.traitSlots): a bare one reads the weight of the hero's other armor under baseFit 'seat' */
+const ARMOR_TRAIT_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);
+
 /** THE BASES A FINDER DRAWS FROM (the header's step 5): of `list` (the ground's bases in `slot`), the ones of the kind `worn` (the hero's
-    equipment, { equip slot: item id }) holds in that Trait slot's equip slots, or the whole list when none is or `fit` is not 'worn'. */
+    equipment, { equip slot: item id }) holds in that Trait slot's equip slots, or the whole list when none is or `fit` is neither 'worn'
+    nor 'seat'. Under 'seat' a bare armor slot reads the kind of the hero's other armor. */
 export function basesFor(list, slot, worn, fit, items = ITEMS) {
   if ((fit !== 'worn' && fit !== 'seat') || !worn || typeof worn !== 'object') return list;
-  const kinds = new Set((GEAR_STEPS.traitSlots[slot] || []).map((e) => (own(worn, e) ? worn[e] : null))
+  const kindsIn = (slots) => new Set(slots.map((e) => (own(worn, e) ? worn[e] : null))
     .filter((id) => typeof id === 'string' && own(items, id)).map((id) => kindOf(items[id])).filter(Boolean));
+  let kinds = kindsIn(GEAR_STEPS.traitSlots[slot] || []);
+  /* (lane loot-choices, baseFit 'seat') an ARMOR slot the hero leaves bare reads the weight its other armor is (a ranger in hide with no
+     gloves on finds hide gloves): its kit says what it wears. A bare weapon or off-hand slot still finds any of its bases */
+  if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot)) kinds = kindsIn(ARMOR_TRAIT_SLOTS);
   const mine = kinds.size ? list.filter((id) => own(items, id) && kinds.has(kindOf(items[id]))) : [];
   return mine.length ? mine : list;
 }

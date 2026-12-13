@@ -267,17 +267,21 @@ const CASES = {
     /* (lane loot-choices 2026-12-12, baseFit 'seat') THE BASE FITS THE HERO WHO WANTS IT: the same caster hunting beside a tank finds a tank's
        Trait (Last File, a shield) on the tank's own kind, and every other Trait on its own kind, as above */
     {
-      const mage = { weapon: 'maple_wand', body: 'warlock_body', belt: 'warlock_belt', shield: 'maple_spellbook' };
-      const tank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody', belt: 'mithril_belt' };
+      const mage = { weapon: 'maple_wand', body: 'warlock_body', shield: 'maple_spellbook' };
+      const tank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody' };
       const sm = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn: mage, company: [mage, tank] });
       for (let i = 0; i < 3000; i++) sm.kill(1);
       let tanks = 0;
       for (const pc of sm.tr.found) {
         const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? tank : mage;
         if (seat === 'tank') tanks += 1;
-        if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot]])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
+        if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
       }
       if (tanks < 50) return 'CONTROL: only ' + tanks + ' tank Traits found beside the tank';
+      /* a bare armor slot reads the hero's other armor: neither wears a belt, yet each belt it finds (Long Rite) is the finder's cloth */
+      const bare = sm.tr.found.filter((pc) => pc.slot === 'belt');
+      if (bare.length < 20) return 'CONTROL: only ' + bare.length + ' belts found in a bare belt slot';
+      for (const pc of bare) { const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? tank : mage; if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w.body])) return 'a bare ' + pc.slot + ' slot found ' + pc.base + ', off the ' + seat + '\'s armor'; }
       if (M.TR.seatOfWorn(tank) !== 'tank' || M.TR.seatOfWorn(mage) !== 'mage') return 'the worn sets read as seats ' + M.TR.seatOfWorn(tank) + ' and ' + M.TR.seatOfWorn(mage);
     }
     return null;
@@ -487,6 +491,7 @@ const MUTANTS = [
   { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));', 'const hit = rng.next() < Math.min(1, p);']] },
   /* (designer, lane/designer-pity) the second model the ruling retired: a pity of whole missed rolls, read at the current chance */
   { name: 'pity counts the kills missed, not the finds owed', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));\n    pity[rarity] = on ? pityAfter(owed, p, hit) : 0;', 'const hit = rng.next() < (on ? Math.min(1, (Math.PI / 2) * p * p * (owed + 1)) : Math.min(1, p));\n    pity[rarity] = on ? (hit ? 0 : owed + 1) : 0;']] },
+  { name: 'a bare armor slot finds any weight', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (!kinds.size && fit === 'seat' && ARMOR_TRAIT_SLOTS.includes(slot))", 'if (false)']] },
   { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
   { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },

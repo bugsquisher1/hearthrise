@@ -34,7 +34,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1143-carry-over-catalogue.generated.sql';
+/* 1143 is applied history: lane loot-choices (2026-12-12) moved it to 1231, the six grounds under Level 45 becoming Trait homes (their parts
+   are their monsters' uncommon drops, src/data/carry-parts.js) */
+export const OUT_NAME = '1231-loot-choices-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot
@@ -46,22 +48,15 @@ const NAME = /^[a-z0-9_]{1,64}$/;
 async function load(root) {
   const v = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + v);
-  const [danger, grounds, hunts, wings, co] = await Promise.all([imp('src/data/danger.js'), imp('src/data/grounds/index.js'), imp('src/data/hunts.js'),
-    imp('src/data/catacomb-wings.js'), imp('src/core/carry-over.js')]);
-  return { danger, grounds, hunts, wings, co };
+  const [danger, grounds, hunts, wings, co, parts] = await Promise.all([imp('src/data/danger.js'), imp('src/data/grounds/index.js'), imp('src/data/hunts.js'),
+    imp('src/data/catacomb-wings.js'), imp('src/core/carry-over.js'), imp('src/data/carry-parts.js')]);
+  return { danger, grounds, hunts, wings, co, parts };
 }
 
-/** The part items of ground `id`: its own pack's, else the packs of the monsters it spawns. Sorted, distinct. */
-export function partsOfGround(id, { grounds, hunts, wings }) {
-  const packs = grounds.GROUND_PACKS;
-  const partsOf = (p) => Object.entries(p.items || {}).filter(([, row]) => row && row.part === true).map(([k]) => k);
-  const own = packs.find((p) => p.id === id);
-  if (own) return [...new Set(partsOf(own))].sort();
-  const hunt = hunts.HUNT_INDEX[id] || wings.CATACOMB_WING_HUNTS.find((h) => h.id === id) || null;
-  const mobs = new Set(((hunt && hunt.spawns) || []).map((s) => s.monster));
-  const out = new Set();
-  for (const p of packs) if (Object.keys(p.monsters || {}).some((m) => mobs.has(m))) for (const k of partsOf(p)) out.add(k);
-  return [...out].sort();
+/** The part items of ground `id` (src/data/carry-parts.js carryPartsOfGround, the one rule the bag reads too: its own pack's, else the
+    packs of the monsters it spawns, else those monsters' uncommon drops). Sorted, distinct. */
+export function partsOfGround(id, { grounds, hunts, wings, parts }) {
+  return parts.carryPartsOfGround(id, { packs: grounds.GROUND_PACKS, huntIndex: hunts.HUNT_INDEX, wings: wings.CATACOMB_WING_HUNTS });
 }
 
 /** The resolved rows of the data, refused on a defect. */

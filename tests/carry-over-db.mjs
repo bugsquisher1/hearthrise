@@ -78,7 +78,7 @@ const flags = (db, on) => db.query('update public.hr_flags set enabled = (key = 
 async function plant(db, uid, o) {
   return one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms, escrow)
                   values ($1, 0, $2, $3, $4, $5, $6::jsonb, $7, $8, 600, 3, gen_random_uuid(), $9, $10, $11) returning id`,
-    [uid, o.base || STEEL, o.slot || 'body', o.il ?? 40, o.rarity || 'rare', JSON.stringify(o.traits || [{ id: 'first_rank', rank: 2 }]), o.signature || null, MUSTER,
+    [uid, o.base || STEEL, o.slot || 'body', o.il ?? 40, o.rarity || 'rare', JSON.stringify(o.traits || [{ id: 'first_rank', rank: 2 }]) /* First Rank's home is Wickstead (lane loot-choices): its parts are the tusk and the web */, o.signature || null, MUSTER,
       o.kill || 1, o.at || Date.now(), o.escrow || null]);
 }
 const pieceOf = async (db, id) => (await db.query('select * from public.trait_pieces where id = $1', [id])).rows[0] || null;
@@ -154,8 +154,8 @@ async function played(boot) {
   await flags(db, ON);
   const p = await plant(db, a, {});
   const p0 = await pieceOf(db, p);
-  for (const [item, qty] of [[MITHRIL, 1], [RUNE, 1], [BRONZE, 1], [SWORD, 1], ['coffin_nail', 2]]) await put(db, a, item, qty);
-  await stash(db, a, 'urn_shard', 5);
+  for (const [item, qty] of [[MITHRIL, 1], [RUNE, 1], [BRONZE, 1], [SWORD, 1], ['orchard_boar_tusk', 2]]) await put(db, a, item, qty);
+  await stash(db, a, 'loft_web', 5);
   /* THE READ: every base that fits the slot, each priced as the core prices it */
   const q = await quotes(db, a, 0, p);
   if (!q || q.ok !== true || q.why !== null || !Array.isArray(q.targets)) return ['CO-2 the read answered ' + JSON.stringify(q).slice(0, 300)];
@@ -183,12 +183,12 @@ async function played(boot) {
       || p1.hunt_id !== p0.hunt_id || p1.kill_unit !== p0.kill_unit || p1.depth !== p0.depth) problems.push('CO-2 the piece reads ' + JSON.stringify(p1));
   if (await bagOf(db, a, MITHRIL) !== 0) problems.push('CO-2 the base was not taken');
   /* the fullest stack first: four Urn Shards from Storage, the two Coffin Nails in the bag kept */
-  if (await storeOf(db, a, 'urn_shard') !== 1 || await bagOf(db, a, 'coffin_nail') !== 2) problems.push('CO-2 the parts left read urn ' + await storeOf(db, a, 'urn_shard') + ', nail ' + await bagOf(db, a, 'coffin_nail'));
+  if (await storeOf(db, a, 'loft_web') !== 1 || await bagOf(db, a, 'orchard_boar_tusk') !== 2) problems.push('CO-2 the parts left read urn ' + await storeOf(db, a, 'loft_web') + ', nail ' + await bagOf(db, a, 'orchard_boar_tusk'));
   if (await purseOf(db, a) !== g0 - fee) problems.push('CO-2 the purse moved ' + (await purseOf(db, a) - g0) + ', the fee is ' + fee);
   if (await workOf(db, a) !== HOUR_MS) problems.push('CO-2 the town day spent ' + await workOf(db, a) + ' ms');
   const led = (await db.query(`select gold, meta from public.player_ledger where user_id = $1 and kind = 'shop' and intent = $2`, [a, 'carry_over:' + p + ':' + MITHRIL])).rows;
   if (led.length !== 1 || Number(led[0].gold) !== -fee || led[0].meta.piece !== p || led[0].meta.from.base !== STEEL || led[0].meta.to.base !== MITHRIL
-      || JSON.stringify(led[0].meta.parts) !== JSON.stringify({ urn_shard: 4 })) problems.push('CO-2 the journal holds ' + JSON.stringify(led).slice(0, 300));
+      || JSON.stringify(led[0].meta.parts) !== JSON.stringify({ loft_web: 4 })) problems.push('CO-2 the journal holds ' + JSON.stringify(led).slice(0, 300));
   if (!r.pieces || !Array.isArray(r.pieces.pieces) || !r.pieces.pieces.some((x) => x.id === p && x.base === MITHRIL && x.il === 60)) problems.push('CO-2 the answer is not the envelope with the piece on its new base');
   if (!r.work_day || r.work_day.today_ms !== HOUR_MS) problems.push('CO-2 the answer\'s town day reads ' + JSON.stringify(r.work_day));
   const v0 = await snapshot(db, a);
@@ -213,7 +213,7 @@ async function refusals(boot) {
   const fixed = (await db.query(`select f.item_id, c.trait_slot from public.hr_piece_fixed f join public.hr_item_slots s on s.item_id = f.item_id
                                    join public.hr_carry_slots c on c.equip_slot = s.equip_slot join public.hr_item_levels l on l.item_id = f.item_id
                                   order by f.item_id limit 1`)).rows[0];
-  for (const [item, qty] of [[MITHRIL, 2], [BRONZE, 1], [SWORD, 1], ['coffin_nail', 9]]) await put(db, a, item, qty);
+  for (const [item, qty] of [[MITHRIL, 2], [BRONZE, 1], [SWORD, 1], ['orchard_boar_tusk', 9]]) await put(db, a, item, qty);
   if (!(await wear(db, a, 0, worn) || {}).ok) return ['CO-3 CONTROL: the worn piece would not go on'];
   const q = await quotes(db, a, 0, p);
   const fee = q && q.ok && (q.targets.find((x) => x.base === MITHRIL) || {}).quote ? q.targets.find((x) => x.base === MITHRIL).quote.fee : null;
@@ -240,10 +240,10 @@ async function refusals(boot) {
     ['intent_mismatch', () => carry(db, a, 0, p, MITHRIL, fee, usedKey)],
     ['no_base', async () => { await put(db, a, RUNE, 0); return carry(db, a, 0, p, RUNE, fee); }, (r) => r.quote && r.quote.bag === 0 && r.quote.storage === 0],
     ['short_parts', async () => {
-      const had = await bagOf(db, a, 'coffin_nail');
-      await put(db, a, 'coffin_nail', 1);
+      const had = await bagOf(db, a, 'orchard_boar_tusk');
+      await put(db, a, 'orchard_boar_tusk', 1);
       const r = await carry(db, a, 0, p, MITHRIL, fee);
-      await put(db, a, 'coffin_nail', had);
+      await put(db, a, 'orchard_boar_tusk', had);
       return r;
     },
       (r) => r.quote && r.quote.short && r.quote.short.ground === MUSTER && r.quote.short.have === 1 && r.quote.short.need === 4],
@@ -307,7 +307,7 @@ async function key(boot) {
   await flags(db, ON);
   const p = await plant(db, a, {});
   await put(db, a, MITHRIL, 2);
-  await put(db, a, 'coffin_nail', 9);
+  await put(db, a, 'orchard_boar_tusk', 9);
   const q = await quotes(db, a, 0, p);
   const fee = q && q.ok ? (q.targets.find((x) => x.base === MITHRIL) || { quote: {} }).quote.fee : null;
   const k = idem();
@@ -332,7 +332,7 @@ async function key(boot) {
   await stash(db, a, RUNE, 1);
   const q2 = await quotes(db, a, 1, p2);
   const rune = q2 && q2.ok ? (q2.targets.find((x) => x.base === RUNE) || { quote: {} }).quote : {};
-  await put(db, a, 'coffin_nail', 4, 1);
+  await put(db, a, 'orchard_boar_tusk', 4, 1);
   if (rune.ok !== false || rune.error !== 'short_parts') problems.push('CO-4 CONTROL: hero 1 with no parts reads ' + JSON.stringify(rune));
   const fee2 = rune.fee;
   const g0 = await purseOf(db, a);
@@ -355,7 +355,7 @@ const hunt = ({ worn }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   const lead = uids[0];
   const p = await plant(db, lead, { traits: [{ id: 'first_rank', rank: 3 }] });
   await put(db, lead, MITHRIL, 1);
-  await put(db, lead, 'coffin_nail', 5);
+  await put(db, lead, 'orchard_boar_tusk', 5);
   const qt = await quotes(db, lead, 0, p);
   const t = qt && qt.ok ? qt.targets.find((x) => x.base === MITHRIL) : null;
   if (!t || !t.quote.ok) throw new Error('CO-5 the read before the hunt answered ' + JSON.stringify(qt).slice(0, 200));
@@ -403,7 +403,7 @@ async function bothPaths(boot) {
   await flags(db, ON);
   const p2 = await plant(db, mid, { kill: 9 });
   await put(db, mid, MITHRIL, 1);
-  await put(db, mid, 'coffin_nail', 9);
+  await put(db, mid, 'orchard_boar_tusk', 9);
   const before = await snapshot(db, mid);
   const r = await carry(db, mid, 0, p2, MITHRIL, 1);
   if (!r || r.error !== 'hunt_open') problems.push('CO-5 a carry mid-hunt answered ' + JSON.stringify(r).slice(0, 160));
@@ -417,18 +417,18 @@ async function partBase(boot) {
   const { db } = await boot();
   const { a } = await heroes(db);
   await flags(db, ON);
-  await db.query("insert into public.hr_item_slots (item_id, equip_slot) values ('coffin_nail', 'body') on conflict do nothing");
-  await db.query("insert into public.hr_item_levels (item_id, item_level) values ('coffin_nail', 80) on conflict (item_id) do update set item_level = excluded.item_level");
+  await db.query("insert into public.hr_item_slots (item_id, equip_slot) values ('orchard_boar_tusk', 'body') on conflict do nothing");
+  await db.query("insert into public.hr_item_levels (item_id, item_level) values ('orchard_boar_tusk', 80) on conflict (item_id) do update set item_level = excluded.item_level");
   const p = await plant(db, a, { traits: [{ id: 'first_rank', rank: 2 }] });
-  await put(db, a, 'coffin_nail', 5);
+  await put(db, a, 'orchard_boar_tusk', 5);
   const q = await quotes(db, a, 0, p);
-  const t = q && q.ok ? q.targets.find((x) => x.base === 'coffin_nail') : null;
+  const t = q && q.ok ? q.targets.find((x) => x.base === 'orchard_boar_tusk') : null;
   if (!t || t.quote.error !== 'not_plain') problems.push('CO-6 the read quotes a carry part as a base: ' + JSON.stringify(t && t.quote));
   /* the price the read would show were it a base: the core's twin (First Rank II is 7 steps) */
   const fee = t && Number.isSafeInteger(t.quote.fee) ? t.quote.fee : carryFee(7, 80);
   const before = await snapshot(db, a);
-  const r = await carry(db, a, 0, p, 'coffin_nail', fee);
-  if (!r || r.error !== 'not_plain') problems.push('CO-6 a carry part as a base answered ' + JSON.stringify(r).slice(0, 120) + ', ' + await bagOf(db, a, 'coffin_nail') + ' of 5 nails left');
+  const r = await carry(db, a, 0, p, 'orchard_boar_tusk', fee);
+  if (!r || r.error !== 'not_plain') problems.push('CO-6 a carry part as a base answered ' + JSON.stringify(r).slice(0, 120) + ', ' + await bagOf(db, a, 'orchard_boar_tusk') + ' of 5 nails left');
   if (await snapshot(db, a) !== before) problems.push('CO-6 a carry part as a base moved something');
   return problems;
 }

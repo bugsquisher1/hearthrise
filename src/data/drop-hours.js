@@ -57,8 +57,10 @@ export const DROP_HOURS = Object.freeze({
     plain: Object.freeze({ band: BAND_TARGETS.scarce.hours }),
     /* one in 15 hunted hours a hero (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md; was 40):
        a four at its ground's reference finds one about every 4 hunted hours, one or two from an evening's hunt. Tyler 2026-12-12: "I want to
-       look forward to hopping on to see if I looted xyz item to either a sell or b use". The piece keeps its sale (piece-price.js sharePm) */
-    rare: Object.freeze({ everyHours: 15, band: Object.freeze([10, 24]) }),
+       look forward to hopping on to see if I looted xyz item to either a sell or b use". valueHours 40: the hours its PRICE reads
+       (src/core/piece-value.js), so a Rare the company won't wear still sells for about an hour of pay at its item Level, and the Very
+       Rare's and the Signature's prices (which read their own drop hours) don't move. Selling one stays a real choice */
+    rare: Object.freeze({ everyHours: 15, valueHours: 40, band: Object.freeze([10, 24]) }),
     very_rare: Object.freeze({ everyHours: 400, band: Object.freeze([300, 600]) }),
     signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),
   }),

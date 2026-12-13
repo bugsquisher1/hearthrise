@@ -74,7 +74,7 @@ const plantedDh = { ...DH, DROP_HOURS: { ...DH.DROP_HOURS, rarity: { ...DH.DROP_
 const PLANTED_STEP = Object.freeze(Object.fromEntries(['rare', 'very_rare'].map((r) => [r, pityStep({ dr: DR, dh: plantedDh, party: PARTY, flame: FLAME, danger: DANGER }, HUNT_GROUNDS[MUSTER], r)])));
 function fastEdge(more = []) {
   return plant([
-    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, band'],
+    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 40, band'],
     ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.002, band'],
     /* (lane/signatures-drop) the Signatures are lit at the chain's end (1158-arm-signatures.sql): this guard measures the Trait roll, so
        its edge plants the Signature hours past any run (tests/signature-drops-db.mjs measures that roll) */

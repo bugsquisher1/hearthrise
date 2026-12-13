@@ -4,7 +4,7 @@
 // docs/design/redesign/13-market.md section 3.2, 20-v030-the-roads.md section 1.2).
 //
 // src/data is the one source of the price: src/data/piece-price.js PIECE_VALUE (sharePm, rankValuePm, floorSharePm), src/data/drop-hours.js
-// DROP_HOURS.rarity (everyHours, as milli-hours) and src/core/piece-value.js (the formula). The store's floor share for a piece is the
+// DROP_HOURS.rarity (valueHours where a row names them, else everyHours, as milli-hours) and src/core/piece-value.js (the formula). The store's floor share for a piece is the
 // piece's own (floorSharePm, the designer's ruling 12-targets 8.7), never the stack floor of hr_trade_levers.
 //   hr_piece_value_rules   one row: share_pm, rank_value_pm, floor_share_pm, sell_day (SELL_DAY below)
 //   hr_piece_value_hours   every rarity the drop table authors hours for: hours_pm
@@ -28,8 +28,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1072 is applied history: lane loot-choices (2026-12-12) moved it to 1230, the Rare's hours 40 to 15 and PIECE_VALUE.sharePm 100 to 267 */
-export const OUT_NAME = '1230-loot-choices-piece-value-catalogue.generated.sql';
+/* lane loot-choices (2026-12-12): the Rare's drop hours fell 40 to 15 and its price reads its valueHours, 40 (src/data/drop-hours.js), so
+   every row 1072 holds is what this writes: no new file */
+export const OUT_NAME = '1072-piece-verbs-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most pieces one account may sell the store in a UTC day. An honest company
    of four finds about two a day at the drop table's rates (a Rare every 40 hunted hours a hero); twenty lets a week away sell in one
@@ -56,8 +57,11 @@ export function rowsOf({ gs, dh, pv, pp }) {
   if (!(Number.isInteger(SELL_DAY) && SELL_DAY >= 1)) throw new Error('gen-piece-value: the day fuse ' + SELL_DAY + ' is under one sale');
   const hours = [];
   for (const rarity of Object.keys(dh.DROP_HOURS.rarity).sort()) {
-    const h = dh.DROP_HOURS.rarity[rarity].everyHours;
-    if (h === undefined) continue;                       /* plain: a band, not a piece */
+    const row = dh.DROP_HOURS.rarity[rarity];
+    if (row.everyHours === undefined) continue;          /* plain: a band, not a piece */
+    /* the price's hours: valueHours where the row names them (the Rare, lane loot-choices 2026-12-12), else its drop hours */
+    const h = Object.prototype.hasOwnProperty.call(row, 'valueHours') ? row.valueHours : row.everyHours;
+    if (!(Number(row.everyHours) > 0)) throw new Error('gen-piece-value: rarity ' + rarity + ' drops every ' + row.everyHours + ' hours, not a positive time');
     if (!PIECE_RARITIES.includes(rarity)) throw new Error('gen-piece-value: rarity ' + rarity + ' has hours but no piece is of it');
     const pm = Math.round(Number(h) * 1000);
     if (!(pm > 0)) throw new Error('gen-piece-value: rarity ' + rarity + ' every ' + h + ' hours is not a positive time');

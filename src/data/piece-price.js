@@ -4,7 +4,8 @@
 //
 //   V = sharePm / 1000 x rarityHours x wage(item Level) x (1 + rankValuePm / 1000 x (top rank - 1))
 //
-// rarityHours is the rarity's "one in about N hunted hours" (src/data/drop-hours.js DROP_HOURS.rarity), the top rank the piece's highest
+// rarityHours is the rarity's "one in about N hunted hours" (src/data/drop-hours.js DROP_HOURS.rarity; its `valueHours` where it has one:
+// the Rare's price reads 40 after its drop hours fell to 15, lane loot-choices 2026-12-12), the top rank the piece's highest
 // Trait's (a Signature carries none: 1; a Very Rare reads its best Trait, as a wanted order matches one: 12-targets 8.7). The store buys a
 // piece at floorSharePm of V (20-v030 section 1.2: "Trait pieces are kept, carried over or sold to the store"). src/core/piece-value.js
 // prices it; its SQL twin is generated (tools/gen-piece-value.mjs), so the store's price is typed once.
@@ -20,6 +21,4 @@
 // STARTING VALUES, NOT RULINGS (13-market section 5): sharePm 100, rankValuePm 250. PURE ESM. Data only, no import.
 // ════════════════════════════════════════════════════════════════════════
 
-/* sharePm 267 (lane loot-choices 2026-12-12): the Rare's hours fell from 40 to 15 (drop-hours.js), and V reads them, so the share rises by
-   40 / 15 and a Rare the company won't wear still sells for about one hour of pay at its item Level. Selling one stays a real choice */
-export const PIECE_VALUE = Object.freeze({ sharePm: 267, rankValuePm: 250, floorSharePm: 250 });
+export const PIECE_VALUE = Object.freeze({ sharePm: 100, rankValuePm: 250, floorSharePm: 250 });

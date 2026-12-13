@@ -9,7 +9,8 @@
 // (hr_piece_grounds, max_rank 1 or more) and holds a base in the Trait's slot (hr_piece_bases).
 //   HLT-1  for every hunting ground, groundTraits names exactly the server's cells there, by slot then name, and the line reads
 //          "Traits: a, b" (or nothing where none rolls)
-//   HLT-2  non-vacuity: at least three grounds of the Hunts list name Traits, and at least one names none (the first-hour Cellar)
+//   HLT-2  non-vacuity: at least three grounds of the Hunts list name Traits, the first-hour Cellar among them (lane loot-choices 2026-12-12:
+//          every ground rolls a Rare from Level 1), and a ground the server does not serve names none
 //   HLT-3  the line is in the list's markup and its style is the floor size, a token colour (src/styles/windows.css)
 //
 //   node tests/hunt-list-traits.mjs           the guard
@@ -73,7 +74,9 @@ function shape() {
   const list = huntRows();
   const named = list.filter((r) => groundTraits(r.hunt).length);
   if (named.length < 3) fails.push('HLT-2 only ' + named.length + ' Hunts lines name a Trait: ' + named.map((r) => r.hunt).join(', '));
-  if (!list.some((r) => !groundTraits(r.hunt).length)) fails.push('HLT-2 every Hunts line names a Trait (the Cellar rolls none)');
+  if (!groundTraits('mill_cellar').length) fails.push('HLT-2 the Mill Cellar names no Trait (every ground rolls a Rare from Level 1)');
+  const shut = Object.keys(HUNT_GROUNDS).find((id) => !serverNames(id).length);
+  if (shut && groundTraits(shut).length) fails.push('HLT-2 ' + shut + ', a ground the server rolls nothing on, names ' + groundTraits(shut).join(', '));
   const src = readFileSync(join(ROOT, 'src', 'shell', 'windows', 'hunts.js'), 'utf8');
   if (!/<small class="hw-hunt-traits">' \+ esc\(traitsWords\(r\.hunt\)\)/.test(src)) fails.push('HLT-3 the Hunts line carries no hw-hunt-traits line from traitsWords');
   const css = readFileSync(join(ROOT, 'src', 'styles', 'windows.css'), 'utf8');

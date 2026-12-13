@@ -27,10 +27,12 @@ export const PIECE_PM = Object.freeze({
   floorShare: PIECE_VALUE.floorSharePm,
 });
 
-/** Milli-hours of the rarity's "one in about N hunted hours", or null for a rarity the drop table does not author. */
+/** Milli-hours of the hours a rarity's price reads (its valueHours, else its "one in about N hunted hours"), or null for a rarity the drop
+    table does not author. */
 export function rarityHoursPm(rarity) {
   const row = own(DROP_HOURS.rarity, rarity) ? DROP_HOURS.rarity[rarity] : null;
-  const h = row ? Number(row.everyHours) : NaN;
+  /* the price's hours: the row's valueHours where it names them (the Rare, lane loot-choices), else its drop hours */
+  const h = row ? Number(own(row, 'valueHours') ? row.valueHours : row.everyHours) : NaN;
   return h > 0 ? Math.round(h * 1000) : null;
 }
 

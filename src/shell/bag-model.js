@@ -40,9 +40,7 @@ import { START_INVENTORY, START_EQUIPMENT } from '../data/start-kit.js';
 import { TEMPER_KITS } from '../data/temper.js';
 import { imbuePartUses } from '../data/imbue-rules.js';
 import { TRAITS } from '../data/danger.js';
-import { GROUND_PACKS } from '../data/grounds/index.js';
-import { HUNT_INDEX } from '../data/hunts.js';
-import { CATACOMB_WING_HUNTS } from '../data/catacomb-wings.js';
+import { carryPartsOfGround } from '../data/carry-parts.js';
 import { jobRecipes } from '../core/trades.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
@@ -131,19 +129,12 @@ let PARTS = null;
  */
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
 let CARRY_PARTS = null;
-/* CARRY OVER'S PARTS (fast-forward playtest 2026-12-06 E: Sell all junk sold them): a `part` of a ground some Trait calls home, its own
-   pack's or the packs of the monsters it spawns, the server's hr_carry_parts (tools/gen-carry-over.mjs partsOfGround), read once */
+/* CARRY OVER'S PARTS (fast-forward playtest 2026-12-06 E: Sell all junk sold them): the parts of every ground some Trait calls home, the
+   server's hr_carry_parts by the one rule (src/data/carry-parts.js carryPartsOfGround, tools/gen-carry-over.mjs), read once */
 function carryParts() {
   if (CARRY_PARTS) return CARRY_PARTS;
   CARRY_PARTS = new Set();
-  for (const g of new Set(Object.values(TRAITS).map((r) => r.source))) {
-    const pack = GROUND_PACKS.find((p) => p.id === g);
-    const hunt = pack ? null : HUNT_INDEX[g] || CATACOMB_WING_HUNTS.find((h) => h.id === g);
-    const mobs = new Set(((hunt && hunt.spawns) || []).map((s) => s.monster));
-    for (const p of pack ? [pack] : GROUND_PACKS.filter((q) => Object.keys(q.monsters || {}).some((m) => mobs.has(m)))) {
-      for (const [k, row] of Object.entries(p.items || {})) if (row && row.part === true) CARRY_PARTS.add(k);
-    }
-  }
+  for (const g of new Set(Object.values(TRAITS).map((r) => r.source))) for (const k of carryPartsOfGround(g)) CARRY_PARTS.add(k);
   return CARRY_PARTS;
 }
 /** Is this item one Carry over spends? */

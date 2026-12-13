@@ -124,9 +124,12 @@ export const GEAR_STEPS = Object.freeze({
    higher tier (carryOver above); the old piece is destroyed and nothing rolls. For each Trait it takes partsBase + rank rare parts from the
    Trait's home ground (its `source` pack's uncommon rows), and hoursPerStepPm / 1000 hours of wage a Trait step (traitSteps) at the new base's
    item Level, burned; workPm / 1000 work-hours of an Artificing hero. The price rule: a carry stays under the same piece bought new at the
-   new tier (13-market 3.2): at 0.5 a rank 3 carry is 5 hours of wage. STARTING VALUES (21 levers, bands): hoursPerStepPm 500 (300 to 1000),
+   new tier (13-market 3.2): at 0.65 a rank 3 carry is 6.5 hours of wage. STARTING VALUES (21 levers, bands): hoursPerStepPm 500 (300 to 1000),
    partsBase 2 (1 to 4), workPm 1000 (500 to 2000). src/core/carry-over.js quotes it; the job (hr_carry_over) is owed with trait_pieces. */
-export const CARRY = Object.freeze({ hoursPerStepPm: 500, partsBase: 2, workPm: 1000 });
+/* hoursPerStepPm 650 (lane loot-choices 2026-12-12; was 500): every ground from the Mill Cellar is a Trait home, so a piece of item Level 0
+   can be carried to Level 160 and sold, and at 500 a Very Rare 1+1 did that for 17,060 gold over selling it as found (tests/carry-over-db.mjs
+   CO-7, Security R-1). 650 holds every rarity and rank with margin (the edge is about 590), inside the band */
+export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });
 
 /** The item Level of base tier `tier` (tier 0 is the starting kit). */
 export const tierLevel = (tier) => tier * GEAR_STEPS.tierSteps;

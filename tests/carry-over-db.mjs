@@ -246,7 +246,7 @@ async function refusals(boot) {
       await put(db, a, 'orchard_boar_tusk', had);
       return r;
     },
-      (r) => r.quote && r.quote.short && r.quote.short.ground === MUSTER && r.quote.short.have === 1 && r.quote.short.need === 4],
+      (r) => r.quote && r.quote.short && r.quote.short.ground === 'wickstead' && r.quote.short.have === 1 && r.quote.short.need === 4],
     ['busy', async () => {
       await db.query("update public.player_state set active_kind = 'gather', active_id = 'copper_ore' where user_id = $1 and slot = 0", [a]);
       const r = await carry(db, a, 0, p, MITHRIL, fee);
@@ -438,8 +438,9 @@ async function partBase(boot) {
    the bid a carry adds ever passes its fee, carrying a Very Rare up and selling it mints gold. The sweep: every piece Level a Trait ground
    drops (hr_piece_bases), onto every base Level of a carry slot at or over its tier, every rank of a Rare and every rank pair of a Very Rare,
    at the chain's own dials: bid(new) - bid(old) - fee must stay under 0 (gold only: the base and the parts it also burns only make it worse).
-   Red the day a dial or a row moves it: hours_per_step_pm at or under 475 (500 today), a Trait ground at Level 32 or under, a base at Level
-   168 or over, or the piece-value dials raised. The evidence names the margin and the fee dial's edge (the lowest hours_per_step_pm that
+   Red the day a dial or a row moves it: a fee dial under the edge the sweep finds (650 since lane loot-choices 2026-12-12, when every ground
+   from the Mill Cellar became a Trait home and a Level 0 piece could ride to Level 160: 500 let a Very Rare 1+1 gain 17,060), a base at a
+   higher Level, or the piece-value dials raised. The evidence names the margin and the fee dial's edge (the lowest hours_per_step_pm that
    still holds, found on the chain in a rolled-back transaction). */
 const CARRY_SELL_SWEEP = `
   with pil as (select distinct l.item_level il from public.hr_piece_bases b join public.hr_item_levels l on l.item_id = b.item_id),

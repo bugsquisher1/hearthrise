@@ -1257,7 +1257,7 @@
   },
   "hr_carry_parts": {
    "class": "seeded",
-   "replay": 47,
+   "replay": 73,
    "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/grounds): the rare parts of each ground a Trait calls home. Empty, every carry is short_parts. Rebuilt from repo, never restored."
   },
   "hr_carry_rules": {

@@ -95,3 +95,11 @@ export function cutRowsOf(items, statFields) {
 /** Every id a drop row naming `id` can land as: the piece itself and each of its cuts (the settle's item bounds name each one, one unit a row:
     tools/gen-hunt-sessions.mjs hr_hunt_kill_bounds). */
 export const landsAs = (id) => (own(CUT_IDS, id) ? [id, ...Object.values(CUT_IDS[id])] : [id]);
+
+/** The share of a row naming `id` each id it lands as takes, in permille: [[id, pm], ...] summing to 1000 (cutOfDrop's slices), the piece
+    itself first. A boss call's page lists each (tools/gen-hunt-sessions.mjs hr_boss_calls.drops: what the page says is what the settle lets drop). */
+export function landShares(id) {
+  if (!own(CUT_IDS, id)) return [[id, 1000]];
+  const cuts = Object.entries(CUT_IDS[id]).map(([c, cid]) => [cid, GEAR_CUTS[c].dropPm]);
+  return [[id, 1000 - cuts.reduce((n, [, pm]) => n + pm, 0)], ...cuts];
+}

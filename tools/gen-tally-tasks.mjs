@@ -73,7 +73,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* lane/levers-1208 (2026-12-08): the first rat task's count 15 -> 30 (the Cellar's rats die about twice as fast). 1118 is applied history. */
 /* THE THICKET LADDER (lane/d-tally-pacing, 2026-12-09): two new Thicket tasks (Gray Wolf Pups 10, Briarcoat Wolves 12) and the Gray Wolves 45 -> 20, with their
    gold and materials. 1188 is applied history. No function body moves. */
-export const OUT_FILE = '1193-tally-thicket-ladder-catalogue.generated.sql';
+/* GEAR CUTS (thread "Add real sell-or-use loot choices", 2026-12-13, 30-gear-cuts.md): every cut armor piece is a wearable in her slots at its
+   base's tier, so hr_tally_tiers gains their rows in this forward file (without it her pick reads a hero in a Reinforced Iron Helm as wearing no
+   helmet). 1193 is applied history. No task, piece, material or gold moves. ORDER: after 1232. */
+export const OUT_FILE = '1236-gear-cuts-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

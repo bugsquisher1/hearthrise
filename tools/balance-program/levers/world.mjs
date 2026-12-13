@@ -509,6 +509,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'level: the rule at every ground, step and Level, the bounds, one tier past every band\'s top, in play on both paths']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs'),
     ev: 'MEASURED (lane/f1-pay-gap, 2026-12-03, 27 F-1b: 3,780 cell-hours on the real settle re-paid by each rule, then ground-pay.mjs played again on it)' }),
+  L('danger.fade-past-band', 'monster-rewards', 'content', 'An outgrown ground fades past its band', {
+    rows: rows('the bronze scale grounds\' fade past their band (fadeSteps, whole steps a Level past topLevel, the hunt\'s band top Level on every row; PAY.levelSteps where unset; lane/ladder-10-30)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
+    def: 'each Level of a hero over a ground\'s topLevel (its band\'s top Level) takes the row\'s fadeSteps (PAY.levelSteps where unset) own steps, instead of PAY.levelSteps, off the gap its Level XP and its coin are paid by (src/core/hunt/danger.js fadeGap, inside levelGap), bounded below by PAY.floor and PAY.coinFloor; inside the band nothing moves; drops read no Level',
+    range: 'whole steps from 0. The smallest that holds 12-targets C-11 at the same Level one Level past each band (the next ground 1.10 or more of the outgrown one): the Thicket 55, Wickstead 40, the Sewer 55 read 1.18, 1.15 and 1.18 (at 47, 32 and 47 the measured table read 1.08, 1.08 and 1.10)',
+    touches: 'which ground pays a company most once it is past a band, so the road\'s pick and the advice; nothing inside a band, no fight, no drop, no server ceiling (the coin\'s is read at the entry Level)', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22', 'C-TIER', 'P21'],
+    tests: [['tests/hunt-core/danger.mjs', 'level: the fade past the band, never inside it, topLevel the band\'s top, PAY.levelSteps where unset'], ['tests/ground-advice.mjs', 'GA-STEP: the next ground pays 1.10 of an outgrown one at the same Level']], testReads: ['DANGER_GROUNDS'],
+    perturb: NP('not-in-runs', 'no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels'),
+    ev: 'MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)' }),
   L('danger.party-pay', 'monster-rewards', 'global', 'A party pays each head more Level XP than alone', {
     at: [at(DZ, 'levelSteps: 2, partyPay: 1.15 });')],
     def: 'on the scale a kill pays each of two or more living heroes its own Level share / the heroes x partyPay (src/core/hunt/danger.js partyPayOf, xp-share.js depthSplit); a hero alone x1; the Tower keeps its own split. Level XP only: coin keeps its depth edge (coinBelow)',

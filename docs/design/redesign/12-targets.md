@@ -26,6 +26,8 @@ Each target says what the player feels, the range it must land in, and the reade
 | C-12 | **A Level is a Level forever.** Level 200 is a big deal, and Level 400 still moves | One Level or one gear tier is the same share of depth at Level 20, 400 and past it | V8 | Owed |
 | C-13 | **Early power comes from Levels and gear** (Tyler 2026-11-22: "the buffs are way too strong too early"). Talents, vows, Traits, Signatures, borrows, Temper and consumables grow in, full at Level 200 | Level and gear are 85% or more of a hero through the first week (to about Level 28), 80% or more at Level 60 | `19-power-ledger.md` V8 | Owed. COMPUTED 90% / 90% / 80 to 86% at Levels 10 / 30 / 60 |
 
+**C-11 note (lane/ladder-10-30, 2026-12-13):** the strict reading (one kill at Depth 1 over one at Depth 20, `tests/balance-guard.mjs` G7, a report row) is out of reach by design until 27 M-5 (27 section 3.1 (c)); the same-Level reading is held by `tests/ground-advice.mjs` GA-STEP (the next ground pays a four 1.10 of an outgrown one past its band, the fade dial `DANGER_GROUNDS` fadeSteps).
+
 The five hard lines (HC-1 to HC-5) stand as they are. A target with no reader by the end of stage 4 is dropped, not carried.
 
 ---

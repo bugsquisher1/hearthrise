@@ -340,7 +340,7 @@
    "floorStep": 110,
    "topStep": 200,
    "refKillsHead": 130,
-   "coinPm": 6200,
+   "coinPm": 11300,
    "print": "dd36421399087c38",
    "verdict": "OPEN",
    "levels": {
@@ -348,6 +348,7 @@
     "top": 35,
     "mid": 29
    },
+   "hand": "the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured",
    "measured": "2026-12-13",
    "evidence": [
     "tools/balance-program/redesign/grounds/bellstone_cut-ref.json",

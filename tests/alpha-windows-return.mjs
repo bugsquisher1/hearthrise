@@ -211,10 +211,12 @@ async function checks(overrides, shots, opts) {
             const r = gold.length === 1 ? gold[0].getBoundingClientRect() : null;
             return { gold: gold.map((b) => b.getAttribute('data-hs-act') + ':' + b.textContent + ':' + b.getAttribute('data-hs-goto')),
               inView: !!r && r.top >= box.top && r.bottom <= Math.min(box.bottom, window.innerHeight) && r.right <= window.innerWidth,
-              again: shown(w.querySelector('[data-hs-act="again"]')), msg: w.querySelector('.hh-intent-msg').textContent, row: !!w.querySelector('[data-step="party"]') };
+              again: shown(w.querySelector('[data-hs-act="again"]')), msg: w.querySelector('.hh-intent-msg').textContent, row: !!w.querySelector('[data-step="party"]'),
+              /* ...and no "Next: Sell junk" beside it (blind newcomer audit v0.3.10: the coach's Next line argued with the gold press) */
+              next: shown(w.querySelector('[data-hs-act="coach-next"]')) ? w.querySelector('[data-hs-act="coach-next"]').textContent : null };
           });
-          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg))
-            fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit your party alone, in view, no Hunt again');
+          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg) || lead.next !== null)
+            fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit your party alone, in view, no Hunt again, no Next line');
         }
         await o.ctx.close();
       }

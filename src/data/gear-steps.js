@@ -89,7 +89,10 @@ export const GEAR_STEPS = Object.freeze({
      baseFit 'worn' (the designer, lane/designer-pity 2026-11-26, 12-targets 8.6): the found piece's BASE is the ground's piece of that slot
      of the kind its finder wears there (src/core/drop-rate.js kindOf), so a Rare is a piece its finder can put on; any of them when it
      wears none there. The Trait stays the market's question; the base never is. 'uniform' is the Lab's what-if */
-  traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, seatsMin: 2, baseFit: 'worn' }),
+  /* baseFit 'seat' (the designer, lane loot-choices 2026-12-12): every account hunts as a four, so a Rare's base is the kind of the hero at the
+     kill who plays the seat its Trait is sized for (traits.js best), else the finder's: a healer's Trait the tank finds comes as the
+     healer's cloth, a piece the four can wear. 'worn' (the finder's always) and 'uniform' stay the Lab's what-ifs */
+  traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, seatsMin: 2, baseFit: 'seat' }),
   conditionalStepsMax: 20,
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,

@@ -30,7 +30,9 @@
 //   5. the BASE (lane/t1-traits-drop; ruled by the designer, lane/designer-pity, 2026-11-26, 12-targets 8.6): one draw over the pieces the
 //      ground drops in that slot at its base item Level (drop-rate.js traitBasesOf) that are the KIND the finder wears there (drop-rate.js
 //      kindOf: armor class, weapon type, off-hand), or over every one of them when none is (nothing worn there, or the ground drops no
-//      piece of that kind). GEAR_STEPS.traitRoll.baseFit 'worn'; 'uniform' draws over every one always. Drawn LAST so no draw above moves
+//      piece of that kind). GEAR_STEPS.traitRoll.baseFit 'seat' (lane loot-choices 2026-12-12): the kind of the hero at the kill who plays
+//      the seat the Trait is sized for (fitWornFor), else the finder's; 'worn' always the finder's; 'uniform' draws over every one always.
+//      Drawn LAST so no draw above moves
 // The piece: { key, unit, rarity, slot, base, traits: [{ id, rank }], ground, step, depth, iL, kill, atMs } (iL the ground's gearLevel: the
 // ground fixes the base; step the swing's, the one the server derives the depth from; kill the monster's unit, so the kill that made it is
 // named and the server lands it once).
@@ -44,6 +46,7 @@ import { DROP_HOURS, chanceOf } from '../data/drop-hours.js';
 import { killsHeadHour, depthOf, depthRarePm, traitSlotsDropped, traitBasesOf, kindOf } from './drop-rate.js';
 import { pityChance, pityAfter } from './personal-loot.js';
 import { ITEMS } from '../data/items.js';
+import { WEAPON_ROLES, wornRoleKey } from '../data/hunt-roles.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -75,11 +78,30 @@ export function rollableCells(ground, traits = TRAITS) {
 /** THE BASES A FINDER DRAWS FROM (the header's step 5): of `list` (the ground's bases in `slot`), the ones of the kind `worn` (the hero's
     equipment, { equip slot: item id }) holds in that Trait slot's equip slots, or the whole list when none is or `fit` is not 'worn'. */
 export function basesFor(list, slot, worn, fit, items = ITEMS) {
-  if (fit !== 'worn' || !worn || typeof worn !== 'object') return list;
+  if ((fit !== 'worn' && fit !== 'seat') || !worn || typeof worn !== 'object') return list;
   const kinds = new Set((GEAR_STEPS.traitSlots[slot] || []).map((e) => (own(worn, e) ? worn[e] : null))
     .filter((id) => typeof id === 'string' && own(items, id)).map((id) => kindOf(items[id])).filter(Boolean));
   const mine = kinds.size ? list.filter((id) => own(items, id) && kinds.has(kindOf(items[id]))) : [];
   return mine.length ? mine : list;
+}
+
+/** The seat a worn set plays (src/data/hunt-roles.js: its weapon and off-hand's role key, that key's first role), or null. */
+export function seatOfWorn(worn, items = ITEMS) {
+  if (!worn || typeof worn !== 'object') return null;
+  const roles = WEAPON_ROLES[wornRoleKey(worn, items)];
+  return Array.isArray(roles) && roles.length ? roles[0] : null;
+}
+
+/** THE WORN SET A BASE IS FITTED TO (lane loot-choices 2026-12-12; GEAR_STEPS.traitRoll.baseFit 'seat'): the finder's when it plays the seat
+    the Trait is sized for (traits.js best.seat), else the first hero at the kill (`company`, in unit order) that plays it, else the
+    finder's. A healer's Trait found by the tank lands as the healer's kind, so the four can wear what it finds. No die is drawn here. */
+export function fitWornFor(traitId, worn, company, fit) {
+  if (fit !== 'seat') return worn;
+  const t = own(TRAITS, traitId) ? TRAITS[traitId] : null;
+  const want = t && t.best ? t.best.seat : null;
+  if (!want || seatOfWorn(worn) === want) return worn;
+  const other = (Array.isArray(company) ? company : []).find((w) => seatOfWorn(w) === want);
+  return other || worn;
 }
 
 /** The rank one Trait rolls at `depth` on a ground whose top is `maxRank` (21 D-4): 0 when none is open. One draw only when two are. */
@@ -94,7 +116,7 @@ export function rankRoll(depth, maxRank, luckPm, rng) {
 const pick = (list, rng) => list[Math.min(list.length - 1, Math.floor(rng.next() * list.length))];
 
 /* the piece a hit makes: slot, then Traits, then ranks, then the base (the header's steps 1 to 5) */
-function makePiece(rarity, ground, step, depth, luckPm, rng, cells, slots, bases, worn, fit) {
+function makePiece(rarity, ground, step, depth, luckPm, rng, cells, slots, bases, worn, fit, company) {
   const row = DANGER_GROUNDS[ground.id];
   const banned = GEAR_STEPS.veryRareBanned;
   const slot = pick(slots, rng);
@@ -109,7 +131,7 @@ function makePiece(rarity, ground, step, depth, luckPm, rng, cells, slots, bases
   if (traits.some((t) => t.rank < 1)) return null;
   const list = bases[slot] || [];
   if (!list.length) return null;
-  return { rarity, slot, base: pick(basesFor(list, slot, worn, fit), rng), traits, ground: ground.id, step, depth, iL: row.gearLevel };
+  return { rarity, slot, base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits, ground: ground.id, step, depth, iL: row.gearLevel };
 }
 
 /* a ground's bases (traitBasesOf), read once a ground: its rows and its gearLevel never change inside a run */
@@ -127,7 +149,7 @@ function basesOf(ground) {
  * onto tr.found and answers it, or null. Pity is held in tr.pity[key][rarity] (the server's carry, hero_pity: read in, written back after
  * the window), in PITY_UNIT parts of the finds owed (src/data/party.js).
  */
-export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
+export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company) {
   if (!tr || !(n >= 1)) return null;
   const luck = (tr.luckPm && Number.isFinite(tr.luckPm[key]) && tr.luckPm[key] > 0) ? tr.luckPm[key] : 0;
   const pity = tr.pity[key] || (tr.pity[key] = {});
@@ -141,7 +163,7 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
     const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));
     pity[rarity] = on ? pityAfter(owed, p, hit) : 0;
     if (!hit) continue;
-    const piece = makePiece(rarity, tr.ground, tr.step, tr.depth, luck, rng, tr.cells, tr.slots[rarity], tr.bases, worn, tr.baseFit);
+    const piece = makePiece(rarity, tr.ground, tr.step, tr.depth, luck, rng, tr.cells, tr.slots[rarity], tr.bases, worn, tr.baseFit, company);
     if (!piece) return null;
     const out = { key, unit, ...piece, ...(Number.isInteger(kill) ? { kill } : {}), ...(Number.isFinite(atMs) ? { atMs } : {}) };
     tr.found.push(out);

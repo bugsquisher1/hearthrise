@@ -182,7 +182,9 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
        With personal loot, each hero that took part in the kill (took-part.js), one in (how many of them): the drops' own rule. */
     if (ctx.traitDrops && (!pay || pay.drops)) {
       const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
-      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn); });
+      /* every hero at the kill's worn set, so a Rare's base fits the hero of the four whose seat its Trait is sized for (trait-roll.js fitWornFor) */
+      const company = present.map((m) => m.worn);
+      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company); });
     }
   }
   if (sig) rollSignatures(sig, monId, atMs);

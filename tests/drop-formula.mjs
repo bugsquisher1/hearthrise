@@ -75,7 +75,7 @@ function sampler(M, groundId, step, o = {}) {
   const tr = { luckPm: { h: o.luckPm || 0 }, pity: {}, found: [], ...(o.hours ? { hours: o.hours } : {}), ...(o.pityOn ? { pityOn: o.pityOn } : {}), ...(o.rolls ? { rolls: o.rolls } : {}) };
   const rng = M.rng.createRng(M.rng.hashSeed('df4', groundId, step, o.seed || 1));
   const sw = M.TR.traitSwing(tr, ground, step, () => rng);
-  return { tr, sw, rng, kill: (n = 1) => M.TR.rollKillFor(sw, 'h', 1, n, rng, undefined, undefined, o.worn) };
+  return { tr, sw, rng, kill: (n = 1) => M.TR.rollKillFor(sw, 'h', 1, n, rng, undefined, undefined, o.worn, o.company) };
 }
 /* kills to each first hit, `samples` times (pity reset at each hit, as the roller does) */
 function killsToHit(M, groundId, step, o) {
@@ -210,7 +210,8 @@ const CASES = {
     const mw = M.DR.traitBasesOf(M.grounds.HUNT_GROUNDS.muster_barrows, G.traitSlots, M.D.DANGER_GROUNDS.muster_barrows.gearLevel).weapon || [];
     if (mw.length < 2 || mw.some((b) => !seenBase.has('muster_barrows:weapon:' + b))) return 'Muster\'s weapon bases landed ' + mw.filter((b) => seenBase.has('muster_barrows:weapon:' + b)).length + ' of ' + mw.length;
     /* luck lifts the top rank, never past its cap */
-    const wing = 'catacomb_flooded_wing', wrow = M.D.DANGER_GROUNDS[wing];
+    /* (lane loot-choices) on Carter's Rest, a rank-3 ground that still homes a Trait on a slot it drops (the wings' droppable ones moved early) */
+    const wing = 'carters_rest', wrow = M.D.DANGER_GROUNDS[wing];
     const lucky = sampler(M, wing, wrow.topStep, { hours: { rare: 0.01, very_rare: 1e9 }, luckPm: 5000 });
     for (let i = 0; i < 3000; i++) lucky.kill(1);
     const lt = lucky.tr.found.flatMap((p) => p.traits), lshare = (1000 * lt.filter((t) => t.rank === 3).length) / lt.length;
@@ -262,6 +263,22 @@ const CASES = {
       for (const pc of sm.tr.found) if (M.DR.kindOf(M.ITEMS[pc.base]) !== want(pc.slot)) return 'a caster in ' + worn[pc.slot] + ' found a ' + pc.slot + ' piece on ' + pc.base;
       if (M.DR.kindOf(M.ITEMS.maple_wand) === M.DR.kindOf(M.ITEMS.maple_staff)) return "a wand and a healer's staff read as one kind";
       if (M.DR.kindOf(M.ITEMS.mithril_platebody) === M.DR.kindOf(M.ITEMS.warlock_body)) return 'plate and cloth read as one kind';
+    }
+    /* (lane loot-choices 2026-12-12, baseFit 'seat') THE BASE FITS THE HERO WHO WANTS IT: the same caster hunting beside a tank finds a tank's
+       Trait (Last File, a shield) on the tank's own kind, and every other Trait on its own kind, as above */
+    {
+      const mage = { weapon: 'maple_wand', body: 'warlock_body', belt: 'warlock_belt', shield: 'maple_spellbook' };
+      const tank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody', belt: 'mithril_belt' };
+      const sm = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn: mage, company: [mage, tank] });
+      for (let i = 0; i < 3000; i++) sm.kill(1);
+      let tanks = 0;
+      for (const pc of sm.tr.found) {
+        const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? tank : mage;
+        if (seat === 'tank') tanks += 1;
+        if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot]])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
+      }
+      if (tanks < 50) return 'CONTROL: only ' + tanks + ' tank Traits found beside the tank';
+      if (M.TR.seatOfWorn(tank) !== 'tank' || M.TR.seatOfWorn(mage) !== 'mage') return 'the worn sets read as seats ' + M.TR.seatOfWorn(tank) + ' and ' + M.TR.seatOfWorn(mage);
     }
     return null;
   },
@@ -470,18 +487,19 @@ const MUTANTS = [
   { name: 'pity off', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));', 'const hit = rng.next() < Math.min(1, p);']] },
   /* (designer, lane/designer-pity) the second model the ruling retired: a pity of whole missed rolls, read at the current chance */
   { name: 'pity counts the kills missed, not the finds owed', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const hit = rng.next() < (on ? pityChance(p, owed) : Math.min(1, p));\n    pity[rarity] = on ? pityAfter(owed, p, hit) : 0;', 'const hit = rng.next() < (on ? Math.min(1, (Math.PI / 2) * p * p * (owed + 1)) : Math.min(1, p));\n    pity[rarity] = on ? (hit ? 0 : owed + 1) : 0;']] },
-  { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, worn, fit), rng), traits,', 'base: pick(list, rng), traits,']] },
+  { name: 'the base fits the finder, never the seat that wants it', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (fit !== \'seat\') return worn;', 'return worn;']] },
+  { name: 'the base ignores what the finder wears', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits,', 'base: pick(list, rng), traits,']] },
   { name: 'a caster\'s discipline left out of its kind', case: 'DF-4', edits: [['src/core/drop-rate.js', "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '') + ':' + (it.discipline || '');", "if (it.type === 'weapon') return 'weapon:' + (it.weaponType || '');"]] },
   { name: 'the flame left out', case: 'DF-4', edits: [['src/core/trait-roll.js', '(tr.rarePm / 1000) * ((1000 + luck) / 1000);', '(tr.rarePm / 1000);']] },
   { name: 'a Very Rare pair of one key', case: 'DF-4', edits: [['src/core/trait-roll.js', "if (a !== b && traits[a].key !== traits[b].key && !banned.includes(tag)) seen.add(tag);", 'if (a !== b && !banned.includes(tag)) seen.add(tag);']] },
   { name: 'a rank past the ground\'s top', case: 'DF-4', edits: [['src/core/trait-roll.js', 'if (depth >= d && i + 1 <= maxRank) top = i + 1;', 'if (depth >= d) top = i + 1;']] },
   { name: 'the slot from the whole pool, not the dropped cells', case: 'DF-4', edits: [['src/core/trait-roll.js', 'const slots = traitSlotsDropped(ground, GEAR_STEPS.traitSlots);', 'const slots = Object.keys(GEAR_STEPS.traitSlots);']] },
-  { name: 'the roll draws on the kill\'s r stream', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn)', 'ctx.rng, atMs, monId, m.worn)']] },
+  { name: 'the roll draws on the kill\'s r stream', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company)', 'ctx.rng, atMs, monId, m.worn, company)']] },
   /* (lane/t1-traits-drop) the base, the step and the kill a piece carries to the server */
-  { name: 'the base is always the slot\'s first', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, worn, fit), rng), traits,', 'base: list[0], traits,']] },
+  { name: 'the base is always the slot\'s first', case: 'DF-4', edits: [['src/core/trait-roll.js', 'base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits,', 'base: list[0], traits,']] },
   { name: 'the base from any slot\'s pieces, off the ground\'s item Level', case: 'DF-4', edits: [['src/core/drop-rate.js', '    if (it.iL === gearLevel) (at[s] || (at[s] = new Set())).add(r.id);\n', '']] },
   { name: 'the piece forgets its step', case: 'DF-4', edits: [['src/core/trait-roll.js', 'traits, ground: ground.id, step, depth,', 'traits, ground: ground.id, step: 0, depth,']] },
-  { name: 'the kill that made it is not named', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn)', 'ctx.traitDrops.rngOf(id), atMs, undefined, m.worn)']] },
+  { name: 'the kill that made it is not named', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company)', 'ctx.traitDrops.rngOf(id), atMs, undefined, m.worn, company)']] },
   { name: 'pity kept on the swing, not carried', case: 'DF-5', edits: [['src/core/trait-roll.js', 'pity: drops.pity || (drops.pity = {}),', 'pity: {},']] },
   { name: 'a server file hands the settle a roll', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', 'export const traitDrops = null;\nexport const SEED_DOMAIN =']] },
   { name: 'another module names the roller', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', "export const ROLLER = './trait-roll.js';\nexport const SEED_DOMAIN ="]] },

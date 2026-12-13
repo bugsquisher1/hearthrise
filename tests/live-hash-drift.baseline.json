@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-12",
-  "replay_ms": 3564,
+  "replay_ms": 31989,
   "counts": {
     "tracked_names": 1310,
     "entries": 1107
@@ -8558,8 +8558,8 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f5e83f8737a5b59beece92ceb0165df3",
-        "norm_len": 27437,
+        "md5": "b34d5ea1612c0733b97f99717079f51a",
+        "norm_len": 27363,
         "source": "computed-from-replay"
       },
       "agree": false,

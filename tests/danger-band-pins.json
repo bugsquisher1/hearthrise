@@ -25,20 +25,19 @@
   },
   "hasks_ford": {
    "refStep": 590,
-   "floorStep": 535,
-   "topStep": 650,
-   "refKillsHead": 146,
-   "refHeld": 595,
-   "hand": "lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 at 1.28x/1.23x (L45/L55, the held four killing 138 a head); refKillsHead 135 -> 146 puts it at 1.18x/1.14x (held four, 3 seeds x 2 h), coinPm 6600 -> 7137 keeps the coin hour (rowsKeptOf). The band's steps and refHeld stand as measured on 2026-11-27",
+   "floorStep": 555,
+   "topStep": 660,
+   "refKillsHead": 135,
+   "refHeld": 610,
    "coinPm": 7137,
    "print": "385e265606cb6549",
    "verdict": "OPEN",
    "levels": {
-    "entry": 45,
-    "top": 60,
-    "mid": 52
+    "entry": 40,
+    "top": 52,
+    "mid": 46
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-13",
    "evidence": [
     "tools/balance-program/redesign/grounds/hasks_ford-ref.json",
     "tools/balance-program/redesign/grounds/hasks_ford-top.json",

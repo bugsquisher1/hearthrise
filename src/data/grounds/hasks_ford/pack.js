@@ -74,7 +74,7 @@ export default definePack({
   hunt: {
     region: 'barrow_march',
     name: 'Hask\'s Ford', theme: 'Captain Hask sold this river crossing to Lord Krell. Krell\'s men killed Hask\'s soldiers here, and they came back as undead.',
-    band: [45, 60],
+    band: [40, 52],
     spawns: [{ monster: PK, w: 12, rarity: 'common' }, { monster: FS, w: 6, rarity: 'uncommon' },
       { monster: LW, w: 4, rarity: 'uncommon' }, { monster: BN, w: 2, rarity: 'rare' }],
     family: 'Undead', art: PK, travelS: 0, pull: 4, respawnMs: 60000,

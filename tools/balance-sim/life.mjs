@@ -8,7 +8,7 @@
 // first 12 hours to the Level, and the busiest four's Level 25 / 50 / 70 within 10%. A what-if tool: it writes nothing under src/.
 // playLife() is the same life for a caller (tests/start-kit-pace.mjs plays the start-kit hero with it, 2026-11-20).
 //
-//   node tools/balance-sim/life.mjs --party mage --policy dangerous --to 70 [--max 220] [--monsters hp=1.1,atk=1.1] [--plain] [--risk steady] [--recruits] [--out file.json]
+//   node tools/balance-sim/life.mjs --party mage --policy dangerous --to 70 [--max 220] [--monsters hp=1.1,atk=1.1] [--plain] [--risk steady] [--recruits] [--rares] [--out file.json]
 //
 //   --party    styles, comma separated (styles.mjs): hammer | tank,healer,bow,mage | ...
 //   --policy   rec        the ground the Hunts window advises (src/shell/hunt-list.js recommendedHunt), Normal
@@ -63,7 +63,7 @@ async function world(root) {
 /** One life: `party` (styles) on `policy` from Level 1 until every seat reaches `to` or `maxHours` pass. `xp` ({ charLevelFromXp,
     charXpForLevel }) reads Levels on another curve than the game's (a caller's planted curve; the engine keeps the game's).
     Returns { hours, reached, miles, trace, bank, contractXpPerH }: miles['seat:Level'] = { h, bank, ground, tier, skills }. */
-export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20, onChunk = null, recruits = null }) {
+export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20, onChunk = null, recruits = null, traitDrops = null }) {
   if (!Array.isArray(party) || !party.length || !POLICIES.includes(policy) || !(to > 1) || !(maxHours > 0)) throw new Error('playLife: bad arguments');
   const W = await world(root), { R, recommendedHunt, T, G, OPEN, floorOf, topOf, floorStepOf } = W, XP = xp || R.XP;
   const seats = party.map(() => ({ levelXp: 0, skills: {} }));
@@ -107,6 +107,8 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     /* (the deadly and dangerous policies' harder tiers left with the tier rows, lane/retire-tier-chain: every chunk plays the ground as built) */
     const cell = { id: 'life:' + chunk, ground, party: party.slice(0, on), startBySeat: hunting().map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })), hours: chunkH, seeds: 1,
       seedBase: seedBase + chunk, segmentH: chunkH, windowMs: 600000, supply: 'store', ...(plain ? {} : { profile: 'played' }),
+      /* traitDrops: the server's Trait roll (hunt-settle.js traitDropsOf), one object the whole life, so pity carries chunk to chunk (lane v0311-rare-rate) */
+      ...(traitDrops ? { traitDrops } : {}),
       ...extra, ...(risk ? { options: { risk, danger: going === ground ? heldStep[ground]
         : Number.isInteger(heldStep[ground]) ? Math.max(0, heldStep[ground] - startMargin) : floorStepOf(ground) } } : {}) };
     const m = R.runCell(cell), h = m.party.hours, before = hunting().map((s) => s.levelXp);
@@ -147,7 +149,7 @@ async function main() {
   const policy = arg('policy', 'rec'), party = String(arg('party', '')).split(',').filter(Boolean);
   const target = Number(arg('to', 50)), maxHours = Number(arg('max', 300)), plain = process.argv.includes('--plain');
   if (!party.length || !POLICIES.includes(policy) || !(target > 1) || !(maxHours > 0)) {
-    console.error('usage: node tools/balance-sim/life.mjs --party <style,...> --policy ' + POLICIES.join('|') + ' --to <Level> [--max hours] [--monsters hp=1.1,atk=1.1] [--plain] [--risk <stance>] [--recruits] [--out file.json]');
+    console.error('usage: node tools/balance-sim/life.mjs --party <style,...> --policy ' + POLICIES.join('|') + ' --to <Level> [--max hours] [--monsters hp=1.1,atk=1.1] [--plain] [--risk <stance>] [--recruits] [--rares] [--out file.json]');
     process.exit(2);
   }
   await world(ROOT);
@@ -158,7 +160,11 @@ async function main() {
   /* --risk <stance> plays the Danger scale on that stance; --recruits brings the rest of the party in at src/data/recruits.js RECRUITS (one kind
      of hunt, 2026-12-12): what LEVEL_PACE.newPlayer names, so tests/balance-guard.mjs G6 plays the same life tests/start-kit-pace.mjs does */
   const risk = arg('risk', null), recruits = process.argv.includes('--recruits') ? (await import(pathToFileURL(join(ROOT, 'src/data/recruits.js')).href)).RECRUITS : null;
-  const { hours, reached, miles, trace, contractXpPerH } = await playLife({ party, policy, to: target, maxHours, plain, risk, recruits });
+  /* --rares: the server's Trait roll on (hunt-settle.js traitDropsOf: no flame, pity from 0), so the life counts the Rares its heroes find
+     (lane v0311-rare-rate) */
+  const rares = process.argv.includes('--rares') ? { luckPm: {}, pity: {}, found: [] } : null, seen = [];
+  const { hours, reached, miles, trace, contractXpPerH } = await playLife({ party, policy, to: target, maxHours, plain, risk, recruits, traitDrops: rares,
+    onChunk: rares ? () => seen.push(rares.found.length) : null });
   const k = (n) => Math.round(n / 1000) + 'k';
   console.log(`${party.join('+')} (${policy}${risk ? ', ' + risk : ''}${recruits ? ', recruits' : ''}${policy === 'idle' || policy === 'new' ? ', start kit' : plain ? ', plain' : ', played'}${arg('monsters', null) ? ', monsters ' + arg('monsters') : ''}): ${hours.toFixed(1)} h -> Level ${reached.join('/')}`);
   for (const Lm of [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110]) {
@@ -175,6 +181,15 @@ async function main() {
     const H = tr.reduce((s, t) => s + t.h, 0), w = (f) => tr.reduce((s, t) => s + t.h * mean(f(t)), 0) / H;
     const mid = (EDGES[b] + Math.min(EDGES[b + 1], Math.max(...reached))) / 2, low = tr.map((t) => t.lowHp[0]).sort((a, c) => a - c);
     console.log(`  ${EDGES[b]}-${EDGES[b + 1] > 999 ? '' : EDGES[b + 1] - 1} | ${H.toFixed(1)} | ${k(w((t) => t.xpPerH))} (${(w((t) => t.xpPerH) / contractXpPerH(mid)).toFixed(2)}) | ${k(w((t) => t.coinPerH))} / ${k(w((t) => t.incomePerH))} / ${k(w((t) => t.storePerH))} | ${tr.reduce((s, t) => s + t.deaths.reduce((a, x) => a + x, 0), 0)} | ${low[low.length >> 1]}%`);
+  }
+  if (rares) {
+    /* hero-hours (the chunk's hours x the heroes hunting) and the Rares found in each Level band; pity starts at 0, so a short band reads
+       under the long-run rate (personal-loot.js: the first find comes at the stated mean, its first hours at 0.341 x the chance) */
+    for (let b = 0; b < EDGES.length - 1; b++) {
+      let H = 0, f = 0;
+      trace.forEach((t, i) => { if (Math.min(...t.levels) >= EDGES[b] && Math.min(...t.levels) < EDGES[b + 1]) { H += t.h * t.levels.length; f += seen[i] - (i ? seen[i - 1] : 0); } });
+      if (H) console.log(`  Rares ${EDGES[b]}-${EDGES[b + 1] > 999 ? '' : EDGES[b + 1] - 1}: ${f} in ${H.toFixed(1)} hero-hours`);
+    }
   }
   if (arg('out', null)) writeFileSync(resolve(arg('out')), JSON.stringify({ policy, party, hours, reached, miles, trace }));
 }

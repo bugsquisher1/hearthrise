@@ -545,6 +545,9 @@ export async function loadCellRunner(root) {
         /* cell.personalLoot: each hero that took part in a kill rolls its own drops, of its own way (play-ground.mjs opts.personalLoot, the instance's
            frozen rule; src/core/hunt-rewards.js payPersonal, src/core/prize-fit.js lootFitOf): the hour a player is paid (12-targets 33, lane/pay-bands-v039) */
         if (cell.personalLoot === true) opts.personalLoot = true;
+        /* cell.traitDrops { luckPm, pity, found }: the Trait roll as the server's read hands it (hunt-settle.js traitDropsOf; play-ground.mjs
+           opts.traitDrops). One object a run: its pity carries and `found` gathers every hero's Rares (life.mjs --rares, lane v0311-rare-rate) */
+        if (cell.traitDrops) opts.traitDrops = cell.traitDrops;
         /* cell.talentsBySeat [{ force, footing, grit, reserve } | null]: each seat's Talents (tools/balance-program/talents.mjs), on m.perks.talents */
         if (Array.isArray(cell.talentsBySeat)) opts.talents = (role, i) => cell.talentsBySeat[i] || null;
         /* cell.roadsBySeat [{ nodeId: value } | null]: each seat's Roads build (src/core/talents.js; tools/balance-program/redesign/roads/

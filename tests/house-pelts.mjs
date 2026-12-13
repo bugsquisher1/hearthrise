@@ -395,7 +395,11 @@ async function wordsFails(root, fill = false) {
   const thicket = F.materialsOf('meadowbrook_thicket');
   const wolfRow = thicket.find((x) => x.id === 'wolf_pelt');
   if (!wolfRow || !wolfRow.carriers.includes('Briarcoat Wolf') || !(wolfRow.chance > 0 && wolfRow.chance < 1)) out.push('the Thicket\'s Materials miss the Wolf Pelt: ' + JSON.stringify(thicket));
-  if (thicket.some((x) => x.id === 'gray_dewclaw')) out.push('a pure sell item is called a material');
+  /* A PURE SELL ITEM is never called a material: the Grayjaw Whisker, which no recipe, House price, Tempering rung or carry-over spends.
+     (The Gray Dewclaw read here until lane/loot-choices 2026-12-12: the Thicket became a Trait home when Rares came from Level 1, and its
+     uncommon drops are that Trait's carry parts (src/data/carry-parts.js rule 3), so the dewclaw is now spent and rightly listed.) */
+  if (thicket.some((x) => x.id === 'grayjaw_whisker')) out.push('a pure sell item is called a material');
+  if (!thicket.some((x) => x.id === 'gray_dewclaw')) out.push('the Thicket\'s Materials leave out the Gray Dewclaw, a part its Trait\'s carry-over spends');
   /* (the Kobolds' Bone Chips: the Bat Wing turned Junk when its only recipes, the spellbook and Adept cloth, were cut, lane/d-drop-homes 2026-11-18) */
   if (!F.materialsOf('millrace_sewer').some((x) => x.id === 'bone_chips') || !F.materialsOf('mill_cellar').some((x) => x.id === 'silk_thread')) out.push('Bone Chips or Silk Thread is on no ground\'s Materials');
   if (F.bigPullLine('mill_cellar') !== '') out.push('a ground with no such creature says: ' + F.bigPullLine('mill_cellar'));

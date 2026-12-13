@@ -21,7 +21,7 @@
 //   TS-4  THE GEAR PART (both paths: the tick door and the player door build the hero with heroSnapshot): +1 item Level a seated rank on
 //         whatever the slot wears, slot-weighted; a whole kit at 5 is +5,000 (5 steps); a two-handed weapon carries its rank on both
 //         weights; an empty slot gains nothing; no ranks: byte for byte what it was
-//   TS-5  CARRY-OVER: every Trait moves (one on a Rare, two on a Very Rare), 2 + rank parts from the Trait's home ground, 0.5 h of wage a
+//   TS-5  CARRY-OVER: every Trait moves (one on a Rare, two on a Very Rare), 2 + rank parts from the Trait's home ground, CARRY.hoursPerStepPm / 1000 h of wage a
 //         step at the new base; refused onto a lower tier, another slot, a piece with a Trait, from a Signature or out of escrow
 //   TS-6  THE KIT (lane/tp-im-steps, a K1 kit trade): a rank on a piece takes its band's Temper kit (Iron to Wolfram), never another band's;
 //         Bronze and the bands past Wolfram have none (kits_owed); every kit band is a named Smithing recipe; the quote's kits are whole
@@ -70,11 +70,15 @@ async function pure(base) {
   const ids = Object.keys(traits.TRAITS);
   const a = ids[0], b = ids.find((id) => traits.TRAITS[id].slot === traits.TRAITS[a].slot && traits.TRAITS[id].key !== traits.TRAITS[a].key) || ids[1];
   const from = { slot: 'weapon', tier: 3, traits: [{ id: a, rank: 1 }] };
+  /* the fee is CARRY.hoursPerStepPm / 1000 hours of wage a step (the data's dial: 500 until lane/loot-choices 2026-12-12 set it to 650,
+     inside its 300 to 1000 band), at item Level 80's wage of 17,726 gold an hour */
+  const pm = dd.CARRY.hoursPerStepPm, feeOf = (steps) => Math.ceil((steps * pm * 17726) / 1000);
+  if (!(Number.isInteger(pm) && pm >= 300 && pm <= 1000)) out.push('TS-5 the carry fee dial hoursPerStepPm ' + pm + ' is outside its 300 to 1000 band');
   const q1 = C.carryQuote(from, { slot: 'weapon', tier: 4, traits: [], itemLevel: 80 });
-  if (!q1.ok || q1.steps !== 4 || q1.parts[traits.TRAITS[a].source] !== 3 || q1.fee !== Math.ceil(2 * 17726)) out.push('TS-5 a rank 1 carry onto item Level 80 quotes ' + JSON.stringify(q1));
+  if (!q1.ok || q1.steps !== 4 || q1.parts[traits.TRAITS[a].source] !== 3 || q1.fee !== feeOf(4)) out.push('TS-5 a rank 1 carry onto item Level 80 quotes ' + JSON.stringify(q1));
   const q2 = C.carryQuote({ slot: 'weapon', tier: 3, traits: [{ id: a, rank: 3 }, { id: b, rank: 3 }] }, { slot: 'weapon', tier: 3, traits: [], itemLevel: 80 });
   const parts2 = Object.values(q2.parts || {}).reduce((x, y) => x + y, 0);
-  if (!q2.ok || q2.steps !== 20 || parts2 !== 10 || q2.fee !== 177260) out.push('TS-5 a Very Rare\'s two rank 3 Traits quote ' + JSON.stringify(q2) + ', want both, 10 parts, 10 h');
+  if (!q2.ok || q2.steps !== 20 || parts2 !== 10 || q2.fee !== feeOf(20)) out.push('TS-5 a Very Rare\'s two rank 3 Traits quote ' + JSON.stringify(q2) + ', want both, 10 parts, ' + (20 * pm / 1000) + ' h');
   const refuse = [[{ ...from, tier: 3 }, { slot: 'weapon', tier: 2, traits: [] }, 'lower_tier'], [from, { slot: 'body', tier: 3, traits: [] }, 'wrong_slot'],
     [from, { slot: 'weapon', tier: 3, traits: [{ id: b, rank: 1 }] }, 'not_plain'], [{ ...from, signature: true }, { slot: 'weapon', tier: 3, traits: [] }, 'signature'],
     [from, { slot: 'weapon', tier: 3, traits: [], escrow: true }, 'escrowed'], [{ ...from, traits: [] }, { slot: 'weapon', tier: 3, traits: [] }, 'no_trait']];
@@ -109,6 +113,8 @@ const MUTANTS = [
   ['carry onto a lower tier', 'src/core/carry-over.js', "t.tier - f.tier < GEAR_STEPS.carryOver.tierMin) return { ok: false, why: 'lower_tier' };", "t.tier - f.tier < -9) return { ok: false, why: 'lower_tier' };"],
   ['carry onto a piece with a Trait', 'src/core/carry-over.js', "if (Array.isArray(t.traits) && t.traits.length > 0) return { ok: false, why: 'not_plain' };", ''],
   ['a Very Rare carries one Trait', 'src/core/carry-over.js', '  for (const tr of traits) {', '  for (const tr of traits.slice(0, 1)) {'],
+  ['the carry fee ignores its dial', 'src/core/carry-over.js', 'Math.ceil((s * CARRY.hoursPerStepPm * wage(', 'Math.ceil((s * 500 * wage('],
+  ['the carry fee ignores the new base\'s Level', 'src/core/carry-over.js', 'wage(Math.max(1, Math.floor(Number(itemLevel) || 1)))', 'wage(60)'],
   ['the parts ignore rank', 'src/core/carry-over.js', 'CARRY.partsBase + rank;', 'CARRY.partsBase + 1;'],
   ['a rank takes the kit of the band below', 'src/core/trades.js', "export const temperKitAt = (itemLevel) => faceOf('temper_kit', bandOf(itemLevel));", "export const temperKitAt = (itemLevel) => faceOf('temper_kit', Math.max(0, bandOf(itemLevel) - 1));"],
   ['the defense part reads no Temper', 'src/core/hunt/amount.js', '    const il = itemLevelOf(it) + temperLevelsOn(temperSteps, slot);', '    const il = itemLevelOf(it);'],

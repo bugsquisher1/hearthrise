@@ -211,7 +211,7 @@ export function renderAway() {
     + '<tfoot hidden><tr><th scope="row">' + t('away.col_total') + '</th><td></td><td class="is-num haway-t-gold"></td></tr></tfoot></table>'
     + '<table class="haway-table haway-jobs" hidden><thead><tr><th scope="col">' + t('away.col_hero') + '</th><th scope="col">' + t('away.col_job') + '</th>'
     + '<th scope="col">' + t('away.col_made') + '</th><th scope="col" class="is-num">' + t('away.col_xp') + '</th></tr></thead><tbody></tbody></table>'
-    + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><em class="haway-find-rar"></em><b></b><span class="haway-find-who"></span></p>'
+    + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><em class="haway-find-rar"></em><b></b><small class="haway-find-who"></small></p>'
     + '<p class="haway-next"></p>'
     /* the bar buys store food while a hero holds raw food a Cook job takes (../cook-next.js; critic audit 2026-12-11 P1-2) */
     + '<p class="haway-cook" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-cook"></button></p>'

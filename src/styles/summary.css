@@ -101,7 +101,7 @@
 /* A RARE THE HUNT FOUND (lane/bag-full-party, QA pass 18 P2-5: a Trait piece sat as one icon in the bag), first under Top loot, the full
    width: its standing in the rare colour (a mate's find names who), its name and Traits, what they do under it. The away card says it alike. */
 .hsum-rare { align-items: flex-start; padding: 4px 0; }
-.hsum-rare .hsum-name small, .haway-pieces .haway-best-name small { color: var(--rar-rare); }
+.hsum-rare .hsum-name small, .haway-pieces .haway-best-name small, .haway-find em { color: var(--rar-rare); }
 .hsum-rare .hsum-name b { white-space: normal; line-height: 1.2; }
 .hsum-rule { font-size: var(--t-micro); line-height: 1.25; color: var(--ink-2); }
 .hsum-rule:empty { display: none; }
@@ -147,9 +147,8 @@
 .haway-find { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-size: var(--t-small); }
 .haway-find small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); }
 .haway-find b { min-width: 0; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.haway-find-rar { font-style: normal; font-weight: 700; color: var(--rar-rare); white-space: nowrap; }
-.haway-find-who { color: var(--ink-2); white-space: nowrap; }
-.haway-find-rar:empty, .haway-find-who:empty { display: none; }
+.haway-find em { font-style: normal; font-weight: 700; }
+.haway-find > :empty { display: none; }
 .haway-next { margin: 0 2px 2px; font-size: var(--t-body); font-weight: 700; line-height: 1.35; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
 /* the Cook line (src/shell/cook-next.js): the bar buys store food, and a press to cook the raw food the heroes hold */
 .haway-cook { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 2px 2px 4px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
@@ -226,8 +225,7 @@
   /* ...after a ground outgrown the press is the foot's Go to (audit 2026-11-19 L2: at 667x375 the result alone fills the sheet), so the foot
      leads the steps and sticks to the sheet's foot, as the away card's does */
   .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky; z-index: 2; bottom: -10px; margin: 0 -10px 8px; padding: 6px 10px 8px; background: var(--bg-1); }
-  /* ...slimmed to that one press (blind newcomer audit v0.3.10, 750x342: Next, Go to and Open bag stacked 166 px of a 248 px sheet over the
-     result); Open bag is the HUD's too */
+  /* ...that one press alone (750x342: a 166 px stack over the result) */
   .hsum-card.is-onward > .hsum-foot .hsum-actions > .hh-tool:not(.is-primary) { display: none; }
   .hsum-card > .hsum-h-loot, .hsum-card > .hsum-loot { order: 2; }
   .hsum-actions { margin-top: 0; }

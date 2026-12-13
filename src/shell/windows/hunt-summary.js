@@ -383,14 +383,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* a phone's stacked sheet puts the foot above the steps then (summary.css), so the press is in view as it opens */
     cls(root.querySelector('.hsum-card'), 'is-onward', !!way);
     if (way) againWhy = '';
-    /* THE NEXT LINE NEVER ARGUES WITH THE GOLD PRESS (blind newcomer audit v0.3.10: "Next: Sell junk" beside Recruit your party, "Next: Cook
-       food" beside Rejoin): with the foot's way (the next ground, the recruits) or a press back into the party's running hunt as the gold one,
-       the coach's step waits for town */
-    const back = !way && !trainAgain && !own && !huntOpen && !!route && againWord(partyMembershipOf(cs), route) !== 'controls.hunt_again';
-    const card = huntOpen || way || back ? null : nextStepOf(ctx);
-    const next = root.querySelector('[data-hs-act="coach-next"]');
-    prop(next, 'hidden', !card);
-    text(next, nextPressWords(card));
+    /* the Next line never argues with a gold way or a Rejoin ("Next: Sell junk" beside Recruit your party, audit v0.3.10) */
+    const back = !trainAgain && !own && !!route && againWord(partyMembershipOf(cs), route) !== 'controls.hunt_again';
+    const card = huntOpen || way || back ? null : nextStepOf(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
+    prop(next, 'hidden', !card); text(next, nextPressWords(card));
     /* A CLIMB'S CARD: its next move is the Tower window (the chest when it gave keys), so that is the card's press; no Hunt again */
     if (climb) {
       prop(go, 'hidden', true);

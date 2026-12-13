@@ -63,7 +63,7 @@ export const LINES = Object.freeze([
      2 seeds x 1 h: hammer 0.67, mage 1.02 (a lone Mage out-earns the four's head: a C-7 finding for the designer). */
   { id: 'G1', words: 'A lone hero on a scale ground, x the mixed four a head (C-7)', on: 'every Danger scale ground at its reference Level, Steady: the lone hammer and the lone Mage from the band\'s floor, the mixed four from its held start', target: [0.5, 0.8], keep: [0.4, 1.0], turnsRedIn: 'V6 (12-targets C-7)', mode: 'report' },
   { id: 'G2', words: 'No way to fight runs away alone: best way / median way', on: 'every way at the eight points', target: [null, 1.5], keep: [null, 1.6], turnsRedIn: 'L17', mode: 'report' },
-  { id: 'G6', words: 'The new player on the start kit: hours to Level 10; the longest Level under 10', on: 'life.mjs, src/data/core-model.js LEVEL_PACE.newPlayer (the start-kit tank, policy new: Hunt again in the Thicket), Normal, no event', target: null, keep: null, turnsRedIn: 'L05 (red since lane/c-levels-7-9)', mode: 'red',
+  { id: 'G6', words: 'The new player on the start kit: hours to Level 10; the longest Level under 10', on: 'life.mjs, src/data/core-model.js LEVEL_PACE.newPlayer (its company: the start-kit tank alone, then its recruits, on its stance; policy new), no event', target: null, keep: null, turnsRedIn: 'L05 (red since lane/c-levels-7-9)', mode: 'red',
     parts: { level10: { target: [null, 6], keep: [null, 7] }, step: { target: [null, 2], keep: [null, 2.5] } } },
   /* G7 RE-AIMED (lane/econ-followups, 2026-11-22): was "a ground never pays a lone in-range hero less gold (in) than the one before" on the
      eight tier points, played. On the scale moving on is 12-targets C-11: depth 1 of the next ground pays at least 1.1x depth 20 of the last.

@@ -8,7 +8,7 @@
 // first 12 hours to the Level, and the busiest four's Level 25 / 50 / 70 within 10%. A what-if tool: it writes nothing under src/.
 // playLife() is the same life for a caller (tests/start-kit-pace.mjs plays the start-kit hero with it, 2026-11-20).
 //
-//   node tools/balance-sim/life.mjs --party mage --policy dangerous --to 70 [--max 220] [--monsters hp=1.1,atk=1.1] [--plain] [--out file.json]
+//   node tools/balance-sim/life.mjs --party mage --policy dangerous --to 70 [--max 220] [--monsters hp=1.1,atk=1.1] [--plain] [--risk steady] [--recruits] [--out file.json]
 //
 //   --party    styles, comma separated (styles.mjs): hammer | tank,healer,bow,mage | ...
 //   --policy   rec        the ground the Hunts window advises (src/shell/hunt-list.js recommendedHunt), Normal
@@ -147,7 +147,7 @@ async function main() {
   const policy = arg('policy', 'rec'), party = String(arg('party', '')).split(',').filter(Boolean);
   const target = Number(arg('to', 50)), maxHours = Number(arg('max', 300)), plain = process.argv.includes('--plain');
   if (!party.length || !POLICIES.includes(policy) || !(target > 1) || !(maxHours > 0)) {
-    console.error('usage: node tools/balance-sim/life.mjs --party <style,...> --policy ' + POLICIES.join('|') + ' --to <Level> [--max hours] [--monsters hp=1.1,atk=1.1] [--plain] [--out file.json]');
+    console.error('usage: node tools/balance-sim/life.mjs --party <style,...> --policy ' + POLICIES.join('|') + ' --to <Level> [--max hours] [--monsters hp=1.1,atk=1.1] [--plain] [--risk <stance>] [--recruits] [--out file.json]');
     process.exit(2);
   }
   await world(ROOT);
@@ -155,9 +155,12 @@ async function main() {
     const { scaleMonsters } = await import('./calibrate.mjs');
     await scaleMonsters(Object.fromEntries(arg('monsters').split(',').map((p) => p.split('=')).map(([k, x]) => [k, Number(x)])));
   }
-  const { hours, reached, miles, trace, contractXpPerH } = await playLife({ party, policy, to: target, maxHours, plain });
+  /* --risk <stance> plays the Danger scale on that stance; --recruits brings the rest of the party in at src/data/recruits.js RECRUITS (one kind
+     of hunt, 2026-12-12): what LEVEL_PACE.newPlayer names, so tests/balance-guard.mjs G6 plays the same life tests/start-kit-pace.mjs does */
+  const risk = arg('risk', null), recruits = process.argv.includes('--recruits') ? (await import(pathToFileURL(join(ROOT, 'src/data/recruits.js')).href)).RECRUITS : null;
+  const { hours, reached, miles, trace, contractXpPerH } = await playLife({ party, policy, to: target, maxHours, plain, risk, recruits });
   const k = (n) => Math.round(n / 1000) + 'k';
-  console.log(`${party.join('+')} (${policy}${policy === 'idle' || policy === 'new' ? ', start kit' : plain ? ', plain' : ', played'}${arg('monsters', null) ? ', monsters ' + arg('monsters') : ''}): ${hours.toFixed(1)} h -> Level ${reached.join('/')}`);
+  console.log(`${party.join('+')} (${policy}${risk ? ', ' + risk : ''}${recruits ? ', recruits' : ''}${policy === 'idle' || policy === 'new' ? ', start kit' : plain ? ', plain' : ', played'}${arg('monsters', null) ? ', monsters ' + arg('monsters') : ''}): ${hours.toFixed(1)} h -> Level ${reached.join('/')}`);
   for (const Lm of [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110]) {
     const r = party.map((_, i) => miles[i + ':' + Lm]);
     if (!r.every(Boolean)) continue;

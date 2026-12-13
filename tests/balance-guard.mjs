@@ -149,11 +149,12 @@ function playAll(jobs, workers, log = () => {}) {
 }
 
 /** A played life (tools/balance-sim/life.mjs), read from its --out file: { json, error }. */
-function playLife(policy, to, max, party = ['hammer']) {
+function playLife(policy, to, max, party = ['hammer'], { risk = null, recruits = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'balance-guard-'));
   const out = join(dir, 'life.json');
   return new Promise((done) => {
-    const p = spawn(process.execPath, [LIFE, '--party', party.join(','), '--policy', policy, '--to', String(to), '--max', String(max), '--out', out], { stdio: ['ignore', 'ignore', 'inherit'] });
+    const p = spawn(process.execPath, [LIFE, '--party', party.join(','), '--policy', policy, '--to', String(to), '--max', String(max), '--out', out,
+      ...(risk ? ['--risk', risk] : []), ...(recruits ? ['--recruits'] : [])], { stdio: ['ignore', 'ignore', 'inherit'] });
     p.on('exit', (code) => {
       let json = null, error = null;
       try { json = JSON.parse(readFileSync(out, 'utf8')); } catch (e) { error = 'life.mjs --policy ' + policy + ' exited ' + code + ': ' + e.message; }
@@ -227,7 +228,10 @@ async function measure({ nightly = false, workers, quiet = false }) {
   const t0 = Date.now();
   const jobs = GC.plainCells(CTX).filter((j) => !j.id.startsWith('time-'));
   const twin = nightly ? GC.nightlyCells(CTX) : [];
-  const lifeP = playLife(LEVEL_PACE.newPlayer.policy, 10, 14, LEVEL_PACE.newPlayer.party);
+  /* the new player AS LEVEL_PACE.newPlayer NAMES IT (one kind of hunt, 2026-12-12): its company, its recruits and its stance, the life
+     tests/start-kit-pace.mjs plays. Party alone read a four from Level 1 with no stance, 13.0 h to Level 10, a life no player has. */
+  const NP = LEVEL_PACE.newPlayer;
+  const lifeP = playLife(NP.policy, 10, 14, NP.party, { risk: NP.risk || null, recruits: NP.recruits === true });
   const scanP = SCAN.scanLevers(ROOT);
   const progress = quiet ? () => {} : (() => { let k = 0; const total = jobs.length + twin.length; return () => { k++; if (process.stderr.isTTY) process.stderr.write('\r  cells ' + k + '/' + total + '   '); }; })();
   const { results, errors } = await playAll([...jobs, ...twin], workers, progress);

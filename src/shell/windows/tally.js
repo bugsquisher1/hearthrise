@@ -131,7 +131,7 @@ export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
   if (!tally) return '';
   const capped = tally.paidToday >= tally.perDay;
   const done = tally.held.find((h) => h.done);
-  if (done && capped) return t('tally.say_capped', { n: countWord(tally.perDay), label: labelOf(done.task) });
+  if (done && capped) return t('tally.say_capped', { n: countWord(tally.perDay), label: labelOf(done.task).replace(/^The /, '') });
   if (done) return t(hunting ? 'tally.say_done_hunting' : done.wait === 'bag_full' ? 'tally.say_done_bag' : 'tally.say_done_town', { count: whole(done.target) });
   const open = tally.held.filter((h) => !h.done).sort((a, b) => b.kills / b.target - a.kills / a.target)[0];
   if (open && open.kills > 0) return t('tally.say_counting', { down: whole(open.kills), left: whole(open.target - open.kills) });

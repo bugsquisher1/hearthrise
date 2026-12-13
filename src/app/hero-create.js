@@ -66,6 +66,9 @@ const NAME_REASON = Object.freeze({
 /** The words a refusal shows, from the one refusal table (src/data/refusal-words.js). Pure. */
 /** The step's line after a weapon is picked: "Pick how this hero fights first" is answered, so it goes; any other line stays. Pure. */
 export const lineAfterPick = (line) => (line === t('heroes.pick_needed') ? '' : line);
+/** ...and after the name is edited: the press's answer (a refusal like "Name taken") is about the name it sent, so it goes; "Pick how this
+    hero fights first" still stands (blind newcomer audit v0.3.10: "Name taken" stayed under a new name). Pure. */
+export const lineAfterName = (line) => (line === t('heroes.pick_needed') ? line : '');
 
 export function refusalText(r) {
   if (!r) return t('heroes.create_failed');
@@ -349,12 +352,13 @@ export function renderHeroCreate(card, o) {
   };
   card.addEventListener('click', onClick);
   card.addEventListener('keydown', onKey);
-  input.addEventListener('input', repaint);
+  const onName = () => { if (!busy) msg.textContent = lineAfterName(msg.textContent); repaint(); };
+  input.addEventListener('input', onName);
   focusOffTouch(input);
   const unwatchHow = watchHowMore(card);
   return {
     colors: () => Object.assign({}, colors),
     picked: () => picked,
-    destroy() { gone = true; unwatchHow(); card.removeEventListener('click', onClick); card.removeEventListener('keydown', onKey); input.removeEventListener('input', repaint); },
+    destroy() { gone = true; unwatchHow(); card.removeEventListener('click', onClick); card.removeEventListener('keydown', onKey); input.removeEventListener('input', onName); },
   };
 }

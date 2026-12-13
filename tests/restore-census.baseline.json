@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -2045,12 +2045,12 @@
   },
   "hr_piece_bases": {
    "class": "seeded",
-   "replay": 125,
+   "replay": 226,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the bases a ground drops in each Trait slot at its base item Level. Empty, every found piece is refused (piece_base). Rebuilt from repo, never restored."
   },
   "hr_piece_depths": {
    "class": "seeded",
-   "replay": 100,
+   "replay": 220,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the first step of each depth on a ground that rolls a rank. Empty, every found piece is refused (piece_depth). Rebuilt from repo, never restored."
   },
   "hr_piece_fixed": {

@@ -1073,6 +1073,11 @@
         "bytes": 3752637,
         "on": "2026-12-12",
         "why": "one-hunt-road: the Level curve step-16 spread in src/data/core-model.js (two bracket rows and the comment that records why), +643 B; net -33 KB on v0.3.9 for the retired solo table"
+      },
+      {
+        "bytes": 3757306,
+        "on": "2026-12-13",
+        "why": "lane loot-choices: trait-roll.js fits a Rare's base to the seat its Trait is sized for (seatOfWorn, fitWornFor, the bare-armor fallback) and traits.js/gear-steps.js grew their re-homing and rankFrom notes"
       }
     ]
   }

@@ -230,3 +230,48 @@ export function roleIdOf(cs) {
   const mine = p && p.seats.find((s) => s.seat === p.me);
   return mine ? mine.role : null;
 }
+
+/** An own hero `cs` may bring into its party: in no party, or in a party of only this account's heroes that is not hunting (1232
+    hr_party_seat_own moves it). Pure. */
+export function bringable(o, cs) {
+  const p = partyMembershipOf(o);
+  if (!p) return true;
+  const mine = partyMembershipOf(cs);
+  if ((mine && mine.id === p.id) || p.anyHunting) return false;
+  const ids = new Set(Array.from(partyPeopleOf(o).values()).map((x) => x.id));
+  return ids.size === 1;
+}
+
+/* THE JOIN ORDER for a friend's four: the jobs a four misses most when its host keeps its front seats (the leader and the next, the
+   company's shield since the recruits), the healer first; a hero of the invited one's own job last. Display data, never a gate: the
+   server seats the share and passes over a hero that cannot come. */
+const BRING_JOBS = Object.freeze(['healer', 'tank', 'ranger', 'mage', 'melee_dps']);
+
+/** The account's other heroes in the order a friend's party is best joined with them: by BRING_JOBS, the invited hero's own job last, then
+    by slot. `others` are CharacterSessions (roleIdOf reads each one's server role). Pure. */
+export function bringOrder(cs, others) {
+  const mine = roleIdOf(cs);
+  const rank = (o) => { const r = roleIdOf(o); const i = BRING_JOBS.indexOf(r); return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };
+  return others.filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot))
+    .map((o) => ({ o, k: rank(o) })).sort((a, b) => a.k - b.k || a.o.slot - b.o.slot).map((x) => x.o);
+}
+
+/**
+ * WHO MAKES ROOM FOR A FRIEND (1232 hr_party_room_seats, read off this account's own records): when `cs`'s party is full and a friend
+ * joins with their share (the four split by account), this account's newest seats step out, never the leader's, never `cs`'s. Returns
+ * { full, hunting, names }: names the heroes, newest first, that would step out (empty: the party has room, or none of its own can go).
+ * Display only: the server decides at the Join. Pure.
+ */
+export function friendRoomOf(account, cs) {
+  const p = partyMembershipOf(cs);
+  if (!p) return { full: false, hunting: false, names: [] };
+  const people = partyPeopleOf(cs);
+  const own = [];
+  for (const s of p.seats) { const who = people.get(s.seat); if (who && who.id === (account && account.userId) && s.seat !== p.me && s.seat !== p.leader) own.push(s); }
+  own.sort((a, b) => b.seat - a.seat);
+  const users = new Set(Array.from(people.values()).map((x) => x.id));
+  const max = p.max || p.seats.length;
+  const share = Math.max(1, Math.floor(max / (users.size + 1)));
+  const need = Math.max(0, p.seats.length + share - max);
+  return { full: p.full, hunting: p.anyHunting, names: own.slice(0, need).map((s) => s.name), steppable: own.length };
+}

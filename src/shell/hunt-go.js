@@ -25,8 +25,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
-import { partyMembershipOf, huntName } from '../session/party-sections.js';
-import { bringable } from '../session/party-intents.js';
+import { partyMembershipOf, huntName, bringable } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, wornRoleKey, roleForWeapon, shootsItem } from '../data/hunt-roles.js';

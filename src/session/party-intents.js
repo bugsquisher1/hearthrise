@@ -30,7 +30,6 @@
 //   joinWith(account, cs, invite)       a friend's invite answered with this account's share of the four in ONE press
 //                                       (1232-party-join-with.sql): the server seats the invited hero and the first of the
 //                                       account's others that can come, by bringOrder; the inviter's newest seats step out
-//   roomOf(account, cs)                 which of this account's seats would step out for a friend (display only)
 //   leaveParty(account, cs)             Leave party: from a friend's party, this account's heroes there leave together
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
 //                                       the account's other partied characters
@@ -41,7 +40,7 @@
 // Each verb is ONE ask in the account's intent ledger (cs.intents, intent-ledger.js)
 // from its send until those re-reads are applied: the pressed control waits on it.
 // ════════════════════════════════════════════════════════════════════════
-import { partyMembershipOf, partyPeopleOf, roleIdOf } from './party-sections.js';
+import { partyMembershipOf, partyPeopleOf, bringOrder } from './party-sections.js';
 import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
@@ -189,49 +188,6 @@ export async function bringOwnHeroes(account, cs, slots) {
  * hunting and is not `cs`'s (a company left behind when a friend joined: Bring takes it across, its lead passing on). A seat beside
  * another account's hero is that party's to give up. Pure; display only, the server decides.
  */
-export function bringable(o, cs) {
-  const p = partyMembershipOf(o);
-  if (!p) return true;
-  const mine = partyMembershipOf(cs);
-  if ((mine && mine.id === p.id) || p.anyHunting) return false;
-  const ids = new Set(Array.from(partyPeopleOf(o).values()).map((x) => x.id));
-  return ids.size === 1;
-}
-
-/* THE JOIN ORDER for a friend's four: the jobs a four misses most when its host keeps its front seats (the leader and the next, the
-   company's shield since the recruits), the healer first; a hero of the invited one's own job last. Display data, never a gate: the
-   server seats the share and passes over a hero that cannot come. */
-const BRING_JOBS = Object.freeze(['healer', 'tank', 'ranger', 'mage', 'melee_dps']);
-
-/** The account's other heroes in the order a friend's party is best joined with them: by BRING_JOBS, the invited hero's own job last, then
-    by slot. `others` are CharacterSessions (roleIdOf reads each one's server role). Pure. */
-export function bringOrder(cs, others) {
-  const mine = roleIdOf(cs);
-  const rank = (o) => { const r = roleIdOf(o); const i = BRING_JOBS.indexOf(r); return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };
-  return others.filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot))
-    .map((o) => ({ o, k: rank(o) })).sort((a, b) => a.k - b.k || a.o.slot - b.o.slot).map((x) => x.o);
-}
-
-/**
- * WHO MAKES ROOM FOR A FRIEND (1232 hr_party_room_seats, read off this account's own records): when `cs`'s party is full and a friend
- * joins with their share (the four split by account), this account's newest seats step out, never the leader's, never `cs`'s. Returns
- * { full, hunting, names }: names the heroes, newest first, that would step out (empty: the party has room, or none of its own can go).
- * Display only: the server decides at the Join. Pure.
- */
-export function roomOf(account, cs) {
-  const p = partyMembershipOf(cs);
-  if (!p) return { full: false, hunting: false, names: [] };
-  const people = partyPeopleOf(cs);
-  const own = [];
-  for (const s of p.seats) { const who = people.get(s.seat); if (who && who.id === (account && account.userId) && s.seat !== p.me && s.seat !== p.leader) own.push(s); }
-  own.sort((a, b) => b.seat - a.seat);
-  const users = new Set(Array.from(people.values()).map((x) => x.id));
-  const max = p.max || p.seats.length;
-  const share = Math.max(1, Math.floor(max / (users.size + 1)));
-  const need = Math.max(0, p.seats.length + share - max);
-  return { full: p.full, hunting: p.anyHunting, names: own.slice(0, need).map((s) => s.name), steppable: own.length };
-}
-
 /**
  * JOIN A FRIEND'S PARTY WITH YOUR SHARE (1232-party-join-with.sql): ONE intent naming the invite and this account's other heroes in
  * bringOrder. The server seats `cs` and the first that can come up to the account's share (two of a four with one friend), passes over
@@ -315,7 +271,7 @@ export async function leaveParty(account, cs) {
   const ids = new Set(Array.from(partyPeopleOf(cs).values()).map((x) => x.id));
   const peers = partyPeersOf(account, cs).filter((o) => o !== cs);
   const own = ids.size > 1 ? peers.filter((o) => o.status !== 'closed' && typeof o.leaveParty === 'function') : [];
-  return askVia(cs, 'party_reread', async () => {
+  return afterLeave(account, cs, async () => {
     const r = await cs.leaveParty();
     if (!r || !r.ok) return r;
     const left = [cs];
@@ -323,7 +279,7 @@ export async function leaveParty(account, cs) {
     for (const o of left.slice(1)) {
       try { await account.server.rpc('hr_hunt_party_invite_own', { p_slot: cs.slot, p_other_slot: o.slot, p_idem: newIdem() }); } catch (e) { break; }
     }
-    await Promise.all(peers.concat([cs]).filter((o) => o.status !== 'closed').map((o) => o.load()));
+    if (left.length > 1) await cs.load();
     return { ok: true, left: left.map((o) => o.slot) };
   });
 }

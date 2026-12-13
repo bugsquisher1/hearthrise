@@ -24,8 +24,8 @@ import { WEAPON_WORDS } from '../data/hunt-hud.js';
 import { refusalText } from './intent-words.js';
 import { t as say } from '../render/player-text.js';
 import { monsterName } from './widgets/bits.js';
-import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
-import { inviteOwn, invitePlayer, afterLeave, roomOf, bringable } from '../session/party-intents.js';
+import { partyMembershipOf, partyPeopleOf, friendRoomOf, bringable } from '../session/party-sections.js';
+import { inviteOwn, invitePlayer, afterLeave } from '../session/party-intents.js';
 import { andWords } from '../data/party-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -100,7 +100,7 @@ function partyEntries(ctx, cs) {
       off: (tg) => {
         const p = partyMembershipOf(cs);
         if (mine(tg) || !p || !p.full) return null;
-        const room = roomOf(account, cs);
+        const room = friendRoomOf(account, cs);
         return !room.steppable ? 'Party full' : room.hunting ? say('party.invite_hunting') : null;
       },
       run: async (tg) => {
@@ -110,7 +110,7 @@ function partyEntries(ctx, cs) {
         }
         const r = tg.id && UUID.test(tg.id) ? await invitePlayer(account, cs, tg.id, Number.isInteger(tg.slot) ? tg.slot : null) : await cs.inviteByName(tg.name);
         if (!r.ok) return { say: refusalText({ ...r, verb: 'party_invite' }) };
-        const room = roomOf(account, cs).names;
+        const room = friendRoomOf(account, cs).names;
         return { done: room.length ? say(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : 'Invite sent to ' + tg.name + '.' };
       },
     },

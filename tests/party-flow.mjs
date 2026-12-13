@@ -111,6 +111,7 @@ const CLIENT = { TP: await client('src/session/town-presence.js'), MP: await cli
 const FILE = '2026-10-28-party-flow.sql';
 const SEC = '2026-10-29-party-security.sql';
 const INV = '2026-10-30-party-invite-player.sql';
+const JOINW = '1232-party-join-with.sql'; /* restates hr_party_invite_core (a full party may invite) and hr_party_seat_own last */
 const TOWN = '2026-10-30-town-activity-yields.sql';
 /* 2026-10-28-hunt-enter-after-stamina.sql restates hr_hunt_enter_for between SEC and INV; TOWN pins its image. */
 const STAM = '2026-10-28-hunt-enter-after-stamina.sql';
@@ -1358,11 +1359,11 @@ const MUTANTS = [
     find: "                      and cp.seen_at >  now() - interval '75 seconds'\n", repl: '' },
   { arm: 'PF-OWN-NUDGE', file: OWN, why: 'a nudge goes out with frames off',
     find: '    select c.frame_push into v_on from public.hr_tick_config c where c.id;\n    if not coalesce(v_on, false) then return; end if;\n', repl: '' },
-  { arm: 'PF-INVITE', file: INV, why: 'the first invite needs a party made first',
+  { arm: 'PF-INVITE', file: JOINW, why: 'the first invite needs a party made first',
     find: '      v_pid := public.hr_party_open(p_uid, p_slot);\n    end if;\n    select * into v_p',
     repl: "      return jsonb_build_object('ok', false, 'error', 'no_party');\n    end if;\n    select * into v_p" },
-  /* hr_party_seat_own is restated last by 1051-company-start.sql (a hunting hero is planned in), so its mutant plants there */
-  { arm: 'PF-OWN', file: '1051-company-start.sql', why: 'an own character is not seated',
+  /* hr_party_seat_own is restated last by 1232-party-join-with.sql (an own-only party gives its hero up in town), so its mutant plants there */
+  { arm: 'PF-OWN', file: JOINW, why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;
      hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; hr_party_seat_ready and
@@ -1419,7 +1420,7 @@ MUTANTS.push(
   { arm: 'PF-BLOCK', file: NOFINDER, why: 'an accept ignores a member’s block',
     find: "  if exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id <> p_uid\n               and public.hr_social_blocked(p_uid, m.user_id)) then",
     repl: '  if false then' },
-  { arm: 'PF-BLOCK', file: INV, why: 'an invite ignores a member’s block',
+  { arm: 'PF-BLOCK', file: JOINW, why: 'an invite ignores a member’s block',
     find: 'and m.user_id <> p_t_user and public.hr_social_blocked(p_t_user, m.user_id))) then', repl: 'and false)) then' },
   { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',

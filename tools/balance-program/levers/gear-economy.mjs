@@ -124,11 +124,11 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'dark: SIGNATURE_RULES.live false, nothing drops or hands one; only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs)'),
     ev: 'STATED (15-signature-candidates.md starting values; the Lab sizes them)' }),
   L('gear.rarity-hours', 'equipment', 'global', 'The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece\'s roll', {
-    at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 40,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400'),
+    at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 15, valueHours: 40,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400'),
       at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 3000]),'),
       at('src/data/drop-hours.js', 'topRankPm: 500,'), at('src/data/drop-hours.js', 'topRankMaxPm: 800,')],
-    def: 'a Rare (one Trait) about every 40 hunted hours a hero at the ground\'s reference step, a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
-    range: 'each rung inside its band (rare 30 to 60, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x3; top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
+    def: 'a Rare (one Trait) about every 15 hunted hours a hero (lane loot-choices 2026-12-12; its price reads valueHours 40, src/core/piece-value.js) at the ground\'s reference step, a Very Rare (two) every 400, a given Signature every 45 on its home; each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
+    range: 'each rung inside its band (rare 10 to 24, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x3; top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
     touches: 'hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame\'s worth', out: [], f: [],
     tests: [['tests/drop-formula.mjs', 'DF-3 the ladder, DF-4 the roller, DF-5 the settle']], testReads: ['DROP_HOURS'],
     perturb: NP('not-in-runs', 'live in v0.3.0, Rares only (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
@@ -162,8 +162,8 @@ export const GEAR_ECONOMY = [
   /* THE POWER LEDGER (lane/ledger-l1-l3, 19-power-ledger.md sections 1, 2 and 5 L1 and L3; Tyler 2026-11-22: the ramp only on what a hero
      grows into, never on gear, Traits, Signatures or Temper) */
   L('gear.trait-rank-gate', 'equipment', 'archetype', 'The highest Trait rank a ground rolls, by its entry Level', {
-    at: [at('src/data/danger.js', "traits: traitPool('muster_barrows'), entryLevel: 55,")],
-    def: 'rank r rolls on a ground only if traitSteps[r-1] <= conditionalStepsMax x ramp(the ground\'s entry Level) (gear-steps.js maxRankAt): rank 1 from entry 40, rank 2 from 70, rank 3 from 100; entryLevel is the hunt\'s band floor; carry-over only onto the same slot at the same tier or higher (GEAR_STEPS.carryOver)',
+    at: [at('src/data/danger.js', "traits: traitPool('muster_barrows'), entryLevel: 55,"), at(GS, 'rankFrom: Object.freeze([1, 45, 85]),')],
+    def: 'rank r rolls on a ground only if its entry Level reaches rankFrom[r-1] (gear-steps.js maxRankAt; lane loot-choices 2026-12-12, replacing the ramp gate): rank 1 on every ground from Level 1, rank 2 from entry 45, rank 3 from entry 85; entryLevel is the hunt\'s band floor; carry-over only onto the same slot at the same tier or higher (GEAR_STEPS.carryOver)',
     range: 'entryLevel equal to its hunt\'s band floor (GS-5); the gate reads rampLevel',
     touches: 'where a high-rank Trait can be found, so which ground a Trait hunter picks and what the market holds', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the rank gate and carry-over, GS-5 entryLevel and maxRank']], testReads: ['DANGER_GROUNDS', 'GEAR_STEPS'],
@@ -255,7 +255,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the switch imbuements is off; the bench, the items and the fight conditions are owed (21 section 3.9)'),
     ev: 'MEASURED (21 section 11: the shares behind Brute Edge 5 and Fire Ward 11 and Life Leech 20 pm on v1-climb base cells; the set read on Muster with the candidates im-muster-*)' }),
   L('carry.price', 'economy', 'global', 'Carry-over: parts and a fee a Trait step', {
-    at: [at('src/data/gear-steps.js', 'export const CARRY = Object.freeze({ hoursPerStepPm: 500, partsBase: 2, workPm: 1000 });')],
+    at: [at('src/data/gear-steps.js', 'export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });')],
     def: 'every Trait of a piece onto a plain base of the same slot, same or higher tier: 2 + rank parts of the Trait home ground a Trait, hoursPerStepPm / 1000 hours of wage a Trait step at the new base item Level, workPm / 1000 work-hours',
     range: 'hoursPerStep 0.3 to 1.0, parts 1 + rank to 4 + rank, work 0.5 to 2 (21 section 2.3)',
     touches: 'how long a good Rare lives against buying new at the next tier', out: GOLD, f: [],

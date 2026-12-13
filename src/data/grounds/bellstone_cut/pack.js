@@ -105,6 +105,7 @@ export default definePack({
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'brills_tally', everyHours: 2, ch: 0.185, band: 'uncommon' },
         { id: 'iron_gauntlets', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'studded_gloves', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'adept_gloves', everyHours: 20, ch: 0.0185, band: 'rare' },
         { id: 'iron_belt', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'studded_belt', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'adept_belt', everyHours: 20, ch: 0.0185, band: 'rare' },
+        { id: 'brills_crossbow', everyHours: 15, ch: 0.0246, band: 'rare' },
         { id: 'banded_signet', everyHours: 20, ch: 0.0185, band: 'rare' }],
       hp: 106, atk: 28, aim: 58, evasion: 28, def: 11, xp: 646, gp: [16, 46], formula: true },
   },
@@ -123,12 +124,18 @@ export default definePack({
     bowmans_fletching: { n: 'Bowman\'s Fletching', icon: '🪶', v: 58, raw: true, part: true },
     pit_silt: { n: 'Pit Silt', icon: '🟫', v: 60, raw: true, part: true },
     brills_tally: { n: 'Brill\'s Tally', icon: '📜', v: 70, raw: true, part: true },
+    /* BRILL'S CROSSBOW (the designer, 2026-12-13; one-hunt-ladder.md section 4): a named iron crossbow with Bane: Undead (+40%, core-model.js
+       MAX_BANE_MULT, the Bramble Blade's grammar), the bow's answer at the Ford, as the Bramble Blade is the sword's on the Glade's vines. Its
+       stats are the crossbow's at iron (tools/gen-gear.mjs); never a Trait base (a named piece) */
+    brills_crossbow: { n: 'Brill\'s Crossbow', icon: '🏹', v: 130, type: 'weapon', slot: 'weapon', weaponType: 'ranged', tier: 2, rarity: 'uncommon',
+      reqSkill: 'level', reqLv: 10, step: 1, bane: { class: 'undead', mult: 1.4 }, effects: ['bane'] },
   },
   itemText: {
     deserters_buckle: 'A belt buckle stamped with the Banded Company\'s mark. The deserters filed the mark half off',
     jackdaw_hoard: 'A clump of buttons, rings and nails that a Cut Jackdaw stole for its nest',
     bowmans_fletching: 'Gray goose feathers a Turncoat Bowman keeps for his arrows',
     pit_silt: 'Black silt from the bottom of the flooded pit. The Pit Drowned are covered in it',
+    brills_crossbow: 'Sergeant Brill\'s own crossbow. He shot the drowned with it when they came up out of the pit',
     brills_tally: 'Sergeant Brill\'s tally of the weapons his men took. He still counts them every night',
   },
   /* THE BAG (supplies.js BAG_GUIDE_BY_HUNT's shape): the Glade's tier-2 bag */

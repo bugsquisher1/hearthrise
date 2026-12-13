@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/world-art/bellstone-part-icons.mjs — BELLSTONE CUT'S FIVE PARTS: PLACEHOLDER ICONS, RE-DYED FROM SHIPPED ONES
+// tools/world-art/bellstone-part-icons.mjs — BELLSTONE CUT'S FIVE PARTS AND BRILL'S CROSSBOW: PLACEHOLDER ICONS, RE-DYED FROM SHIPPED ONES
 // (the designer, 2026-12-13; the Art Director judges each and replaces it with bespoke art when the Cut's art lands).
 //
 // Every ITEMS key needs a 32x32 pixel icon (tests/pixel-icons.mjs). Each part is a shipped part's shape re-dyed by rank into a ramp of
@@ -10,9 +10,10 @@
 //   bowmans_fletching  the Crow Quill in cerecloth's pale gray (goose feathers)
 //   pit_silt           the Sluice Crust in duskweave's dark blue-gray (black pit water)
 //   brills_tally       the Ledger Leaf in rowan red (a sergeant's tally)
+//   brills_crossbow    the Oak Crossbow in ember red (Sergeant Brill's named crossbow, a bane on the drowned)
 // pixel-icons.mjs's `drawn` rule holds each file to what this draws: edit this script and rerun it, never the PNG.
 //
-//   node tools/world-art/bellstone-part-icons.mjs     write the five PNGs into assets/icons-bundle/pixel/items/
+//   node tools/world-art/bellstone-part-icons.mjs     write the six PNGs into assets/icons-bundle/pixel/items/
 // ════════════════════════════════════════════════════════════════════════
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -31,6 +32,7 @@ const ROWS = Object.freeze({
   bowmans_fletching: ['crow_quill', 'cerecloth'],
   pit_silt: ['sluice_crust', 'duskweave'],
   brills_tally: ['ledger_leaf', 'rowan'],
+  brills_crossbow: ['oak_crossbow', 'ember'],
 });
 /** id -> () => the icon. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, [src, ramp]]) => {

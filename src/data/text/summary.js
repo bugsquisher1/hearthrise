@@ -36,6 +36,17 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Sell: every stack the loot plan marks Sell, and the junk no plan holds (balance program L03), at the shop's bids. All junk, it says so. */
   sell_n: { one: 'Sell 1 stack for {total}', other: 'Sell {count} stacks for {total}' },
   sell_junk: 'Sell junk for {total}',
+  /* SELL SPARE GEAR (src/shell/loot-for.js spareOf): outgrown pieces no hero takes, never a sidegrade, a piece a hero grows into or a Rare */
+  spare_n: { one: 'Sell 1 spare piece for {total}', other: 'Sell {count} spare pieces for {total}' },
+  spare_words: 'Outgrown: {names}',
+  /* where a supply the hunt used came from, under its name (windows/hunt-summary-lines.js) */
+  from_store: 'from the store',
+  from_bag: 'from the bag',
+  /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
+  for_upgrade: 'Upgrade for {name}',
+  for_side: 'Sidegrade for {name}',
+  for_side_trade: 'Sidegrade for {name} · {trade}',
+  for_later: '{name} grows into it',
   sell_words: 'Marked Sell: {names}',
   /* Always sell these (L03): after that sale, the junk it sold with no plan, its plan set to Sell in one press. {names} the items */
   always: 'Always sell these',
@@ -111,7 +122,8 @@ export const SUMMARY_TEXT = Object.freeze({
     other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: party recommended' },
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
-  alone_to: 'Go on alone to {ground}',
+  /* ...never "Go on alone" (blind newcomer audit v0.3.10): every account hunts as a four, so the row is the hero hunting on before its recruits */
+  alone_to: 'Hunt on at {ground}',
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* The answers. */

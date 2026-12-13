@@ -29,6 +29,7 @@
 // PURE ESM. No DOM. Imports cleanly in Node, Deno and the browser.
 // ============================================================
 
+import { CUT_OF, landsAs } from './gear-cuts.js';
 import { ITEMS } from './items.js';
 import { CROPS } from './gathering.js';
 import { SKILLS_DEF } from './skills.js';
@@ -244,7 +245,9 @@ export const UNREACHABLE = Object.freeze({
        the Trait craft's (`traitBase` below) */
     ...STEP_MATERIALS.filter((m) => !m.homes.some((g) => Object.prototype.hasOwnProperty.call(OPEN_GROUNDS, g)))
       .flatMap((m) => basePiecesOf(m))
-      .filter((id) => ITEMS[id] && !OPEN_BODY_DROPS.has(id)),
+      .filter((id) => ITEMS[id] && !OPEN_BODY_DROPS.has(id))
+      /* and each one's cuts (gear-cuts.js: a cut lands where its base drops, so it waits with it) */
+      .flatMap((id) => landsAs(id).filter((x) => ITEMS[x])),
     /* A BAND WHOSE GROUNDS ARE ALL STAGED (09-crafting.md 4.18 call 6): what only its jobs make waits for its ground's record. DERIVED like
        the pieces above, from the jobs' own bands: a good leaves the build its band's ground opens, or an open ground drops it */
     ...stagedJobGoods(),
@@ -355,6 +358,8 @@ export function reachableSources(opts = {}) {
   if (opts.jobFind) for (const id of JOB_FIND_TROPHIES) put(id, JOB_FIND_DOOR);
   /* the Trait craft, over every step tier's piece, only with its planned door open (C11: UNREACHABLE.traitBase holds the ruled ones) */
   if (opts.traitCraft) for (const id of STEP_TRAIT_PIECES) put(id, TRAIT_CRAFT_DOOR);
+  /* A CUT LANDS WHERE ITS BASE DROPS (src/data/gear-cuts.js cutOfDrop: the drop's own die picks the shape) */
+  for (const [id, c] of Object.entries(CUT_OF)) if (m.has(c.base)) put(id, 'a cut of ' + c.base + ' (' + m.get(c.base) + ')');
   const deepest = deepestBandOf(grounds);
   for (let grew = true; grew;) {
     grew = false;
@@ -440,6 +445,8 @@ export function itemSources() {
   /* A super-rare outfit's bundle (src/data/chests.js CHEST_OUTFITS): a key's outfit roll at the Hearth Chest (hr_chest_open). */
   for (const o of CHEST_OUTFITS) push(m, o.item, 'the Hearth Chest');
   for (const id of Object.keys(CODED_SOURCES)) push(m, id, CODED_SOURCES[id].label);
+  /* a cut's doors are its base's (src/data/gear-cuts.js: a plain piece's drop lands in one of its shapes) */
+  for (const [id, c] of Object.entries(CUT_OF)) for (const label of m.get(c.base) || []) push(m, id, 'a cut: ' + label);
   return m;
 }
 

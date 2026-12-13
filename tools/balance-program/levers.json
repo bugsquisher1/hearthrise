@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "fb12e5c68b02d868",
+ "authored": "90c67b9cd58e7910",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 246,
+  "levers": 247,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -78,7 +78,7 @@
    "regen": 6,
    "monster-stats": 36,
    "spawn": 10,
-   "monster-rewards": 22,
+   "monster-rewards": 23,
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
@@ -89,7 +89,7 @@
   "byClass": {
    "global": 139,
    "archetype": 29,
-   "content": 52,
+   "content": 53,
    "exception-intentional": 17,
    "exception-accidental": 9
   },
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 53,
+   "not-playable:not-in-runs": 54,
    "variant": 5,
    "not-playable:not-built": 23,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 140,
+   "asserted": 141,
    "mentioned only": 87,
    "none": 19
   },
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 788,
-  "typed": 23153,
+  "typed": 23277,
   "files": 296,
   "lever": 303,
   "notLever": 485,
@@ -7697,7 +7697,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 353,
+     "line": 362,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7766,19 +7766,19 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 360,
+     "line": 369,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 361,
+     "line": 370,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 362,
+     "line": 371,
      "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),",
      "binding": "RISKS"
     }
@@ -7847,7 +7847,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 391,
+     "line": 400,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -8140,78 +8140,78 @@
     {
      "file": "src/data/danger.js",
      "line": 268,
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, fadeSteps: 55, topLevel: 15, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 274,
-     "text": "wickstead: ground({ refStep: 80, floorStep: 35, topStep: 145, refKillsHead: 140, coinPm: 15700, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),",
+     "line": 283,
+     "text": "wickstead: ground({ refStep: 80, floorStep: 35, topStep: 145, refKillsHead: 140, coinPm: 15700, fadeSteps: 36, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 275,
-     "text": "millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),",
-     "binding": "DANGER_GROUNDS"
-    },
-    {
-     "file": "src/data/danger.js",
-     "line": 281,
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
-     "binding": "DANGER_GROUNDS"
-    },
-    {
-     "file": "src/data/danger.js",
-     "line": 286,
-     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130, refKillsHead: 140, refHeld: 55, coinPm: 7900, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
-     "binding": "DANGER_GROUNDS"
-    },
-    {
-     "file": "src/data/danger.js",
-     "line": 287,
-     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),",
+     "line": 284,
+     "text": "millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, fadeSteps: 55, topLevel: 19, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 290,
-     "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 145, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 291,
-     "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
-     "binding": "DANGER_GROUNDS"
-    },
-    {
-     "file": "src/data/danger.js",
-     "line": 292,
-     "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
+     "line": 295,
+     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130, refKillsHead: 140, refHeld: 55, coinPm: 7900, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 296,
-     "text": "carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
+     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 297,
-     "text": "ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
+     "line": 299,
+     "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 145, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 298,
-     "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
+     "line": 300,
+     "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 301,
+     "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
+     "binding": "DANGER_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "line": 305,
+     "text": "carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
+     "binding": "DANGER_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "line": 306,
+     "text": "ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
+     "binding": "DANGER_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "line": 307,
+     "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
+     "binding": "DANGER_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "line": 310,
      "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8302,7 +8302,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "line": 281,
+     "line": 290,
      "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8383,7 +8383,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 323,
+     "line": 332,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -9762,6 +9762,71 @@
    },
    "flags": [],
    "evidence": "MEASURED (lane/f1-pay-gap, 2026-12-03, 27 F-1b: 3,780 cell-hours on the real settle re-paid by each rule, then ground-pay.mjs played again on it)"
+  },
+  {
+   "id": "danger.fade-past-band",
+   "category": "monster-rewards",
+   "name": "An outgrown ground fades past its band",
+   "sites": [],
+   "definition": "each Level of a hero over a ground's topLevel (its band's top Level) takes the row's fadeSteps (PAY.levelSteps where unset) own steps, instead of PAY.levelSteps, off the gap its Level XP and its coin are paid by (src/core/hunt/danger.js fadeGap, inside levelGap), bounded below by PAY.floor and PAY.coinFloor; inside the band nothing moves; drops read no Level",
+   "range": "whole steps from 0. The smallest that holds 12-targets C-11 at the same Level one Level past each band (the next ground 1.10 or more of the outgrown one): the Thicket 55, Wickstead 36, the Sewer 55 read 1.18, 1.11 and 1.18 (Wickstead no lower than 36: G8 sends a three of 19 holding its record on to the Glade) (at 47, 32 and 47 the measured table read 1.08, 1.08 and 1.10)",
+   "touches": "which ground pays a company most once it is past a band, so the road's pick and the advice; nothing inside a band, no fight, no drop, no server ceiling (the coin's is read at the entry Level)",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract",
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "P01",
+    "P02",
+    "P22",
+    "C-TIER",
+    "P21"
+   ],
+   "reach": {
+    "feeds": 16,
+    "closure": 75
+   },
+   "class": "content",
+   "change": "mixed: ",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "level: the fade past the band, never inside it, topLevel the band's top, PAY.levelSteps where unset",
+      "reads": [
+       "DANGER_GROUNDS"
+      ]
+     },
+     {
+      "file": "tests/ground-advice.mjs",
+      "what": "GA-STEP: the next ground pays 1.10 of an outgrown one at the same Level",
+      "reads": [
+       "DANGER_GROUNDS"
+      ]
+     }
+    ],
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "the bronze scale grounds' fade past their band (fadeSteps, whole steps a Level past topLevel, the hunt's band top Level on every row that fades; PAY.levelSteps where unset; lane/ladder-10-30)",
+    "homes": [
+     "src/data/danger.js#DANGER_GROUNDS"
+    ]
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)"
   },
   {
    "id": "danger.party-pay",
@@ -12394,7 +12459,7 @@
     {
      "file": "src/data/danger.js",
      "line": 268,
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, fadeSteps: 55, topLevel: 15, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -18426,6 +18491,7 @@
    "keys": [
     "coinPm",
     "entryLevel",
+    "fadeSteps",
     "floorStep",
     "formulaStep",
     "gearLevel",
@@ -18437,6 +18503,7 @@
     "refLevel",
     "refStep",
     "rowsKillsHead",
+    "topLevel",
     "topStep"
    ],
    "bindings": 1

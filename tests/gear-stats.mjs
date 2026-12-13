@@ -29,6 +29,8 @@
 //         ring, earrings, necklace and cloak has a REAL DOOR (catalogue-coherence reachableSources, the staged grounds open) or an explicit
 //         RULED HOLD (slot-ladders.js TRAIT_BASE_HOLDS) whose named section of 09-crafting.md says in words that the piece is held as a
 //         Trait craft base; a held piece that has a door is red too. No bench makes it since the bench cut (09 4.13).
+//   GSF-12 A CUT IS A TRADE (docs/design/redesign/30-gear-cuts.md, src/data/gear-cuts.js): every cut of a plain piece is its base at the same
+//         item Level, wear Level, tier, price and slot, with exactly its cut's two numbers moved (one up, one down).
 //   GSF-10 PRICED PAST THE TOP: every stat curve's budget grows past GEAR_CURVE_TOP (src/core/gear-stats.js budgetOf), so no item Level is
 //         capped (found items are never held to the ladder's top).
 //   GSF-11 THE STAGED UNIQUES PAST DAWNSTEEL, SORTED (the designer's 28-named-pieces.md 2.7 and 12-targets.md 8.8; lane/retire-dawnsteel-lines):
@@ -54,7 +56,8 @@ import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import * as GS from '../src/core/gear-stats.js';
 import { fightItems } from '../src/core/combat-sim.js';
-import { GEAR_STAT_FIELDS, RARITY_PM, GEAR_SCALE_STAT_PM, GEAR_CURVES, GEAR_CURVE_TOP } from '../src/data/gear-profiles.js';
+import { GEAR_STAT_FIELDS, RARITY_PM, GEAR_SCALE_STAT_PM, GEAR_CURVES, GEAR_CURVE_TOP, cutDelta } from '../src/data/gear-profiles.js';
+import { CUT_IDS } from '../src/data/gear-cuts.js';
 import { GEAR_LADDERS, MATERIAL_TIERS } from '../src/data/gear-tiers.js';
 import { DANGER_GROUNDS, GEAR_STEPS, tierLevel } from '../src/data/danger.js';
 import { SHIELD_ITEMS } from '../src/data/shields.js';
@@ -328,6 +331,21 @@ function stepLadder(o) {
       else if (!heldIn(S.rulings, at, id)) out.push('GSF-9 ' + id + ' (' + slot + ') is held by 09-crafting.md ' + JSON.stringify(at) + ', which does not say it is held as a Trait craft base');
     }
   }
+  /* GSF-12: A CUT IS A TRADE (docs/design/redesign/30-gear-cuts.md): every cut of a plain piece is its base's piece (item Level, wear Level,
+     tier, price, slot) with exactly the cut's two numbers moved, one up and one down, every other stat the base's, so no cut is a plain upgrade */
+  for (const [base, cuts] of Object.entries(o.cuts)) {
+    const b = o.items[base];
+    if (!b) { out.push('GSF-12 cut base ' + base + ' is no item'); continue; }
+    for (const [cut, id] of Object.entries(cuts)) {
+      const r = o.items[id];
+      if (!r) { out.push('GSF-12 ' + id + ' (' + cut + ' ' + base + ') is no item'); continue; }
+      for (const k of ['iL', 'reqLv', 'tier', 'v', 'slot']) if (r[k] !== b[k]) out.push('GSF-12 ' + id + ' ' + k + ' ' + r[k] + ' is not its base\'s ' + b[k]);
+      const mv = cutDelta(cut, o.GS.profileKeyOf(b)) || {};
+      const up = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) > (b[k] || 0)), down = GEAR_STAT_FIELDS.filter((k) => (r[k] || 0) < (b[k] || 0));
+      const want = (sign) => Object.keys(mv).filter((k) => Math.sign(mv[k]) === sign);
+      if (up.join() !== want(1).join() || down.join() !== want(-1).join()) out.push('GSF-12 ' + id + ' moves ' + JSON.stringify({ up, down }) + ', its cut ' + JSON.stringify({ up: want(1), down: want(-1) }) + ': a cut is a trade of its two numbers');
+    }
+  }
   return out;
 }
 
@@ -335,7 +353,7 @@ function live() {
   const sources = Object.fromEntries(MODULES.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
   const readers = Object.fromEntries([...new Set(READERS.map(([f]) => f))].map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
   return { GS, items: ITEMS, fists: FIST_ITEMS, sample: SPECIAL_SAMPLE, table: readFileSync(OUT, 'utf8').replace(/\r/g, ''), sources, readers, scaleItems: GS.scaleItems, fightItems, scalePm: GEAR_SCALE_STAT_PM, scale: ITEM_LEVELS,
-    traits: TRAITS, doc: readFileSync(join(ROOT, 'docs/design/redesign/28-named-pieces.md'), 'utf8').replace(/\r/g, ''),
+    traits: TRAITS, cuts: CUT_IDS, doc: readFileSync(join(ROOT, 'docs/design/redesign/28-named-pieces.md'), 'utf8').replace(/\r/g, ''),
     step: { materials: MATERIAL_TIERS, ladders: GEAR_LADDERS, shields: SHIELD_ITEMS, slotItems: SLOT_ITEMS, baseDrops: BASE_DROPS, holds: TRAIT_BASE_HOLDS,
       rulings: readFileSync(join(ROOT, 'docs/design/redesign/09-crafting.md'), 'utf8').replace(/\r/g, ''), doors: reachableSources(plannedDoors('traitBase')),
       scale: DANGER_GROUNDS, grounds: HUNT_GROUNDS, monstersOn, monsters: MONSTERS, pending: RE_POINT_PENDING },
@@ -429,6 +447,10 @@ const MUTANTS = [
   ['GSF-11', 'a kept piece on a second body', (o) => { const L = lateCopy(o), m = L.monsters.night_carter; L.monsters = { ...L.monsters, night_carter: { ...m, drops: [...m.drops, { id: 'watchmans_sword', ch: 0.001, band: 'rare' }] } }; }],
   ['GSF-11', 'a home its dropper never spawns on', (o) => { lateCopy(o).homes.keepers_leg_plates = { grounds: ['catacomb_bone_wing'], monster: 'keeper_dunn' }; }],
   ['GSF-11', 'a piece on a ground off its tier', (o) => { lateCopy(o).homes.burnt_crag_leg_plates = { grounds: ['catacomb_flooded_wing'], monster: 'keeper_dunn' }; }],
+  ['GSF-12', 'a cut that only adds (a plain upgrade)', (o) => { const r = o.items.iron_helm_reinforced; o.items = { ...o.items, iron_helm_reinforced: { ...r, atkB: o.items.iron_helm.atkB } }; }],
+  ['GSF-12', 'a cut sized a tier up', (o) => { o.items = { ...o.items, iron_sword_heavy: { ...o.items.iron_sword_heavy, iL: o.items.iron_sword_heavy.iL + 10 } }; }],
+  ['GSF-12', 'a cut priced over its base', (o) => { o.items = { ...o.items, steel_helm_fitted: { ...o.items.steel_helm_fitted, v: o.items.steel_helm_fitted.v * 2 } }; }],
+  ['GSF-12', 'a cut row gone', (o) => { const { iron_sword_true, ...r } = o.items; void iron_sword_true; o.items = r; }],
   ['GSF-11', 'a cut row back as an item', (o) => { o.items = { ...o.items, hoist_hooks: { ...o.items.wolfram_hatchets, n: 'Hoist Hooks' } }; }],
   ['GSF-11', 'a kept row gone', (o) => { const { watchmans_sword, ...r } = o.items; void watchmans_sword; o.items = r; }],
   ['GSF-11', 'a home for a row the table never kept', (o) => { lateCopy(o).homes.hoist_hooks = { grounds: WINGS, monster: 'night_carter' }; }],

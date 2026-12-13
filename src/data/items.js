@@ -23,7 +23,8 @@ import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
-import { withGearStats } from './gear-profiles.js';
+import { withGearStats, GEAR_STAT_FIELDS } from './gear-profiles.js';
+import { cutRowsOf } from './gear-cuts.js';
 
 export const ITEMS={
   /* b215: the generated tier ladder (7 material tiers × every armour slot ×
@@ -709,6 +710,12 @@ Object.keys(GEAR_ITEMS).forEach((id) => {
 /* EVERY PIECE'S STATS ARE DERIVED (lane/gear-catalogue-steps, 2026-11-22; src/data/gear-profiles.js, src/core/gear-stats.js): the rows
    above and the ground packs' carry no base stat by hand and no offset (28-named-pieces.md); tools/gen-gear.mjs writes
    each one's stats and they land here (the item modules spread above already carry theirs). The copies below take them from their base. */
+/* THE CUTS (src/data/gear-cuts.js, 30-gear-cuts.md): every plain ladder armor piece and weapon in its two other shapes, each its base's row
+   with the cut; stats the formula's (the generated table, below), item Level and wear its base's (`statsAs`, ITEM_LEVELS). New ids only. */
+for (const [id, row] of Object.entries(cutRowsOf(ITEMS, GEAR_STAT_FIELDS))) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('cut ' + id + ' is already an item');
+  ITEMS[id] = row;
+}
 for (const [id, row] of Object.entries(withGearStats(ITEMS))) ITEMS[id] = row;
 
 /* THE TOWER WEAPONS (src/data/chests.js towerWeaponItems, src/data/tower-weapons.js; Tyler 2026-11-14): each the standard weapon of its

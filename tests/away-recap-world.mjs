@@ -27,7 +27,7 @@
 //         It dies on Bold (Coppercap Warrens): on the Danger scale Careful and Steady fall back before a death (RD-Q3 a)
 //   AR-11 THE CELLAR OUTGROWN (the board's 2026-11-19 complete balance look, change 1; hunt-grounds.js endsAtLevel): a fresh hero's Cellar ends
 //         at Level 5 with the page closed; the card says why ("Ground outgrown"), its press is Go to the next ground (audit 2026-11-19 L2), never
-//         Hunt again, and the summary leads with Recruit your party (recruits at Level 5) with "Go on alone to" the next ground beside it
+//         Hunt again, and the summary leads with Recruit your party (recruits at Level 5) with "Hunt on at" the next ground beside it
 //   AR-12 THE NIGHT AFTER (audit 2026-11-29 R-01, lane L2): the same Cellar ends itself at Level 5 WITH THE HUNT VIEWED, the player closes the
 //         game for ten hours: one card says the hero waited in town and why the hunt ended, with no figure, and its press is the next ground
 //         (AR-11 is the other path, the browser closed). Before R-01 this return said nothing at all (the casual's day 3, the phone's night).
@@ -410,9 +410,9 @@ try {
     const summary = await q.page.waitForFunction(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); return w ? w.innerText.replace(/\s+/g, ' ') : null; }, null, { timeout: 30000 })
       .then((h) => h.jsonValue(), () => null);
     /* a fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053; back-in-town.js `party`): the summary's foot
-       leads with Recruit your party, and the next ground stays as its own row, "Go on alone to Meadowbrook Thicket" */
+       leads with Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
     step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt again',
-      !!summary && /Ground outgrown at Level 5/.test(summary) && /Go on alone to Meadowbrook Thicket/.test(summary)
+      !!summary && /Ground outgrown at Level 5/.test(summary) && /Hunt on at Meadowbrook Thicket/.test(summary)
       && await q.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w.querySelector('[data-hs-act="again"]'), go = w.querySelector('[data-hs-act="next-ground"]');
         return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit your party'
           && !!w.querySelector('.hsum-step[data-step="ground"] [data-hs-act="town"]'); }),

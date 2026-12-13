@@ -46,7 +46,7 @@ import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
 import { gaugeHtml, patchGauge, panelHtml } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
-import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords } from './party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
 import { foldOpen, setFold } from '../hud-folds.js';
@@ -302,6 +302,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   patchRule(el, ruleView(r), sc.pending);
+  patchLeaveOwn(el, leaveOwnView(ctx.account, ctx.character), sc);
 };
 
 renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
@@ -319,6 +320,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   const repaint = () => renderPartyPanel.patch(el, ctx);
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
   if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
+  if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
   if (action === 'kick') removeSeat(ctx, cs, sc, repaint, btn);
 };

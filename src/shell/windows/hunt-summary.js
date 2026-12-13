@@ -20,7 +20,8 @@
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
-import { withNeed } from '../gear-gate.js';
+import { lootFor, lootForWords } from '../loot-for.js';
+import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { runIntent } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
@@ -59,7 +60,6 @@ import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
-import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
 
@@ -221,35 +221,6 @@ function lines(host, doc, items) {
   });
 }
 
-/* A loot or supply line, as the Bag and the analyzer show an item: its pixel icon, its name (where a supply came
-   from under it), the count at the right. `items`: [{ it, n, from }]; the icon is written once per row. */
-function itemLines(host, ctx, items) {
-  rows(host, items, {
-    key: (x) => x.it + '|' + (x.from || ''),
-    build: (x) => li(ctx.doc, '<li class="hsum-item"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'
-      + '<span class="hsum-name"><b></b><small></small></span><span class="hsum-n"></span></li>'),
-    patch: (el, x) => {
-      text(el.querySelector('b'), itemName(x.it));
-      text(el.querySelector('small'), withNeed(ctx.character, x.it, x.from === 'store' ? 'from the store' : x.from ? 'from the bag' : ''));
-      text(el.querySelector('.hsum-n'), '×' + whole(x.n));
-    },
-  });
-}
-
-/* A RARE'S ROW: its icon, its standing (and who found it, a mate's), its name and Traits, and what each Trait does under them. */
-function rareLines(host, ctx, list) {
-  rows(host, list, {
-    key: (x) => x.p.id,
-    build: (x) => li(ctx.doc, '<li class="hsum-item hsum-rare"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.p) + '</span>'
-      + '<span class="hsum-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
-    patch: (el, x) => {
-      text(el.querySelector('small'), x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p));
-      text(el.querySelector('b'), pieceName(x.p) + (traitWords(x.p) ? ' · ' + traitWords(x.p) : ''));
-      text(el.querySelector('.hsum-rule'), traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · '));
-    },
-  });
-}
-
 renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const cs = ctx.character;
   const a = attach(cs);
@@ -320,7 +291,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       prop(dd.parentNode, 'hidden', !!cur.train || cur[k] === null || cur[k] === undefined);
     }
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
-    const loot = cur.loot.map(([it, n]) => ({ it, n }));
+    /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
+    const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
+    const loot = cur.loot.map(([it, n]) => ({ it, n, use: heroes.length ? lootForWords(lootFor(heroes, it)) : '' }));
     const finds = roomFinds(ctx, cs, cur);
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
     const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
@@ -362,10 +335,6 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : (!own && route.why) || 'Same ground, bar and limits');
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
     againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why && !own ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
-    const card = huntOpen ? null : nextStepOf(ctx);
-    const next = root.querySelector('[data-hs-act="coach-next"]');
-    prop(next, 'hidden', !card);
-    text(next, nextPressWords(card));
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };
     /* the Blessing's question stands at the price it asked */
@@ -387,6 +356,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* a phone's stacked sheet puts the foot above the steps then (summary.css), so the press is in view as it opens */
     cls(root.querySelector('.hsum-card'), 'is-onward', !!way);
     if (way) againWhy = '';
+    /* the Next line never argues with a gold way or a Rejoin ("Next: Sell junk" beside Recruit your party, audit v0.3.10) */
+    const back = !trainAgain && !own && !!route && againWord(partyMembershipOf(cs), route) !== 'controls.hunt_again';
+    const card = huntOpen || way || back ? null : nextStepOf(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
+    prop(next, 'hidden', !card); text(next, nextPressWords(card));
     /* A CLIMB'S CARD: its next move is the Tower window (the chest when it gave keys), so that is the card's press; no Hunt again */
     if (climb) {
       prop(go, 'hidden', true);
@@ -462,7 +435,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
-    companyPress(ctx, cs, sc, repaint, s, (h) => (ownTown(h, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines).then((r) => {
+    companyPress(ctx, cs, sc, repaint, s, (h, id) => (ownTown(h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
       /* the junk each hero's sale took with no plan is what its own "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && Object.keys(r.fresh).length) sc.sold = { id: cur.id, bySlot: r.fresh };
       mark(r);
@@ -470,9 +443,10 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
     return;
   }
   if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops }).then(mark); return; }
-  if (step === 'sell') {
+  /* Sell, and Sell spare gear (the outgrown pieces: nothing to plan after, a piece is never junk), each sold on until its stacks are gone */
+  if (step === 'sell' || step === 'spare') {
     const lines = s.lines, fresh = s.fresh || [];
-    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(cs, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines, lines), t('summary.selling'),
+    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(cs, sc, cur.id).steps.find((x) => x.id === step && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && fresh.length) sc.sold = { id: cur.id, bySlot: { [cs.slot]: fresh.slice() } };

@@ -29,6 +29,8 @@
 //           ceilings and floors; under the entry nothing moves; past the band's top a kill at Depth 20 pays every Level less, and two tiers past under
 //           the table; no hero of any Level at any step is paid over the two server bounds; drops read no Level; and in play two heroes of two Levels
 //           in one party are each paid by their own, the same viewed and closed.
+//           Past its band's top (the row's topLevel, its hunt's band top) each Level takes the row's own fadeSteps instead (lane/ladder-10-30, 12-targets C-11;
+//           PAY.levelSteps where it sets none), never inside the band.
 //   floor   (lane/r9) THE PAY FLOOR: under the reference step a kill pays down to PAY.floor of the table and never less, XP and coin.
 //   power   (lane/r9) THE POWER STEP: the snapshot's gear part (the gear table: item Level x slot weight) rides the unit and the frozen
 //           peer; on the scale a tier of gear moves a blow at a monster by (1 + powerStep)^steps and a blow at the hero the other way,
@@ -527,9 +529,15 @@ const CASES = {
       const g = M.grounds.HUNT_GROUNDS[id], gid = { id }, cap = Math.min(PAY.gapMax, row.topStep - row.refStep);
       const share = (L) => D.levelShareAt(L, D.refKillsOf(gid));
       if (!(row.entryLevel <= row.refLevel)) return 'CONTROL: ' + id + ' is entered past its reference Level';
-      for (const L of [1, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400]) {
+      /* THE FADE PAST THE BAND (lane/ladder-10-30, 12-targets C-11): topLevel is the hunt's band top; a row's fadeSteps are whole steps a Level, PAY.levelSteps where unset */
+      if ((row.fadeSteps !== undefined || row.topLevel !== undefined) && row.topLevel !== M.hunts.HUNT_INDEX[id].band[1]) return id + ' tops its band at Level ' + row.topLevel + ', its hunt at ' + M.hunts.HUNT_INDEX[id].band[1];
+      if (row.topLevel !== undefined && row.fadeSteps === undefined) return id + ' tops a band at ' + row.topLevel + ' with no fadeSteps';
+      const fades = row.topLevel !== undefined, rate = row.fadeSteps === undefined ? PAY.levelSteps : row.fadeSteps;
+      if (!(Number.isInteger(rate) && rate >= 0)) return id + ' fades ' + rate + ' a Level past its band, not whole steps';
+      const fade = (L) => (L > row.topLevel ? (rate - PAY.levelSteps) * (L - row.topLevel) : 0);
+      for (const L of [1, row.entryLevel - 1, row.entryLevel, row.refLevel - 1, row.refLevel, row.refLevel + 1, row.refLevel + 9, row.refLevel + 40, 400, ...(fades ? [row.topLevel, row.topLevel + 1, row.topLevel + 2] : [])]) {
         if (L < 1) continue;
-        const shift = L < row.entryLevel ? 0 : PAY.levelSteps * (row.refLevel - L);
+        const shift = L < row.entryLevel ? 0 : PAY.levelSteps * (row.refLevel - L) - fade(L);
         for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 60]) {
           if (s < 0) continue;
           const gap = Math.min(cap, s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
@@ -1095,6 +1103,9 @@ const MUTANTS = [
   { name: 'every hero is paid coin by the first one\'s Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'owned(ids[i], shares[i])', 'owned(ids[0], shares[i])']] },
   { name: 'the engine never tells the rewards its ground', case: 'level', edits: [['src/core/combat-sim.js', 'tier: scale, ground: ctx.ground, hearthfind', 'tier: scale, hearthfind']] },
   { name: 'a Level under the entry moves the gap (12-targets 11)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level >= row.entryLevel ?', 'Number.isInteger(level) ?']] },
+  { name: 'an outgrown ground fades from inside its band (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'level > row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel) : 0', 'level >= row.topLevel ? (fadeStepsOf(row) - PAY.levelSteps) * (level - row.topLevel + 1) : 0']] },
+  { name: 'a row\'s own fade is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(row.fadeSteps) ? row.fadeSteps : PAY.levelSteps', 'PAY.levelSteps']] },
+  { name: 'the fade past the band is never read (lane/ladder-10-30)', case: 'level', edits: [['src/core/hunt/danger.js', 'PAY.levelSteps * (row.refLevel - level) - fadeGap(row, level)', 'PAY.levelSteps * (row.refLevel - level)']] },
   { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'PAY.levelSteps * (row.refLevel - level)', 'PAY.levelSteps * (level - row.refLevel)']] },
   { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref) + levelGap(row, level);']] },
   { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, partyPay', 'levelSteps: 1, partyPay']] },

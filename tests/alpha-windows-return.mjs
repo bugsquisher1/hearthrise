@@ -156,8 +156,8 @@ async function checks(overrides, shots, opts) {
       /* AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the Cellar's Level 5 end opened on a greyed
          Hunt again and "Hunt again off: Ground outgrown", and the Next ground row lay under the sticky foot, below the window's edge). The same
          Level 5 hero, its Cellar hunt ended `outgrown`: the window's ONE gold press is the foot's "Go to Meadowbrook Thicket", inside the window as it
-         opens at 1440x900, 1280x720 and 667x375, Hunt again gone; the press opens Hunts on that ground (the Next ground row's own link) */
-      for (const [vp, tag] of [[{ width: 1440, height: 900 }, '1440x900'], [{ width: 1280, height: 720 }, '1280x720'], [{ width: 667, height: 375 }, '667x375']]) {
+         opens at 1440x900, 1280x720, 667x375 and 750x342 (a phone's sticky foot that one press alone), Hunt again gone; the press opens Hunts on that ground (the Next ground row's own link) */
+      for (const [vp, tag] of [[{ width: 1440, height: 900 }, '1440x900'], [{ width: 1280, height: 720 }, '1280x720'], [{ width: 667, height: 375 }, '667x375'], [{ width: 750, height: 342 }, '750x342']]) {
         const o = await open({ viewport: vp, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
         if (!o.up) { fails.push('AW-105 the page did not mount at ' + tag); await o.ctx.close(); continue; }
         o.s.env.hunt = Object.assign({}, o.s.env.hunt, { ended: true, session: { end_reason: 'outgrown', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
@@ -174,10 +174,13 @@ async function checks(overrides, shots, opts) {
           const again = w.querySelector('[data-hs-act="again"]');
           return { gold: gold.map((b) => b.getAttribute('data-hs-act') + ':' + b.textContent + ':' + b.getAttribute('data-hs-goto')),
             inView: !!r && r.top >= box.top && r.bottom <= Math.min(box.bottom, window.innerHeight) && r.right <= window.innerWidth,
-            again: shown(again), msg: w.querySelector('.hh-intent-msg').textContent };
+            again: shown(again), msg: w.querySelector('.hh-intent-msg').textContent,
+            /* ...and on a short screen the sticky foot is that one press, never a stack over the result (blind newcomer audit v0.3.10: 166 of 248 px at 750x342) */
+            foot: Math.round(w.querySelector('.hsum-foot').getBoundingClientRect().height) };
         });
-        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg))
-          fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to Meadowbrook Thicket alone, in view, no Hunt again');
+        if (JSON.stringify(lead.gold) !== '["next-ground:Go to Meadowbrook Thicket:hunts|meadowbrook_thicket|"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg)
+          || (vp.height < 540 && lead.foot > 64))
+          fails.push('AW-105 at ' + tag + ' the outgrown card leads with ' + JSON.stringify(lead) + ', want Go to Meadowbrook Thicket alone, in view, no Hunt again, a phone\'s foot one press high');
         if (shots) await shot(o.page, 'alpha-' + tag + '-outgrown-next-ground');
         if (tag === '1440x900') {
           await o.page.click('[data-hs-win="hunt-summary"] [data-hs-act="next-ground"]');
@@ -211,10 +214,12 @@ async function checks(overrides, shots, opts) {
             const r = gold.length === 1 ? gold[0].getBoundingClientRect() : null;
             return { gold: gold.map((b) => b.getAttribute('data-hs-act') + ':' + b.textContent + ':' + b.getAttribute('data-hs-goto')),
               inView: !!r && r.top >= box.top && r.bottom <= Math.min(box.bottom, window.innerHeight) && r.right <= window.innerWidth,
-              again: shown(w.querySelector('[data-hs-act="again"]')), msg: w.querySelector('.hh-intent-msg').textContent, row: !!w.querySelector('[data-step="party"]') };
+              again: shown(w.querySelector('[data-hs-act="again"]')), msg: w.querySelector('.hh-intent-msg').textContent, row: !!w.querySelector('[data-step="party"]'),
+              /* ...and no "Next: Sell junk" beside it (blind newcomer audit v0.3.10: the coach's Next line argued with the gold press) */
+              next: shown(w.querySelector('[data-hs-act="coach-next"]')) ? w.querySelector('[data-hs-act="coach-next"]').textContent : null };
           });
-          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg))
-            fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit your party alone, in view, no Hunt again');
+          if (!lead || !lead.row || JSON.stringify(lead.gold) !== '["next-ground:Recruit your party:characters||"]' || !lead.inView || lead.again || /Hunt again off/.test(lead.msg) || lead.next !== null)
+            fails.push('AW-105b the outgrown card of a one-hero account leads with ' + JSON.stringify(lead) + ', want Recruit your party alone, in view, no Hunt again, no Next line');
         }
         await o.ctx.close();
       }
@@ -960,7 +965,7 @@ const MUTANTS = [
   /* lane/b-tutorial-rings (AW-31): the clean return, the card's next step, the sale in view, Services in the Shop */
   ['coach: the analyzer and the party panel stay in town after the hunt (AW-31)', 'src/shell/shell-hud.js', '    if (!h || !h.ended) return true;\n', '    return true;\n'],
   ['coach: the hunt\'s "has ended" toast shows over its summary (AW-31)', 'src/shell/alerts.js', '    if (c.quiet) return false;\n', ''],
-  ['coach: Hunt again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen ? null : nextStepOf(ctx);', 'const card = null;'],
+  ['coach: Hunt again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen || way || back ? null : nextStepOf(ctx),', 'const card = null,'],
   ['coach: the sale\'s confirmation sits under the list, out of view (AW-31)', 'src/shell/windows/shop.js', '  if (opening) revealInWindow(cf);\n', ''],
   ['coach: the sale\'s confirmation is never ringed (AW-31)', 'src/shell/windows/shop.js', ' data-coach-hook="sell-confirm"', ''],
   ['coach: R opens nothing once Services left the icon row (AW-31)', 'src/data/shell-windows.js', ", tabKeys: Object.freeze({ r: 'services' }) }),", ' }),'],

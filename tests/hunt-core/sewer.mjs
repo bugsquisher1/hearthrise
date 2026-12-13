@@ -27,6 +27,8 @@
 //                          the pointer never moves back (#58, Andy 10-22)
 //   coach-gear-by-level    "What next" names the next gear at the next Level, only pieces a player can get
 //                          and the role wears (Tyler 2026-10-24: gear is worn by the hero's Level)
+//   what-next-hall-gold    idle gold names the hall (newcomer audit v0.3.10): the House the purse covers leads What next, then the open works' next
+//                          work at the server's quote; never uncovered, hidden, or without the hall_works section
 //   coach-hold             a card the server finishes stays up long enough to read; the player's own press moves it at once
 //   coach-and-work-truth   the audit's L1 (2026-11-29): no ring without its card's words, none on a dead control, a finished job's Collect, no dead Buy
 //   coach-ring             the gold ring is on the control the card names (icon, then inside its window); the icon row draws its own
@@ -440,6 +442,60 @@ const cases = {
     if (/class="hs-coach-also" hidden/.test(coachHtml(reader, hunter, false))) return 'a repaint of the row shuts the goals More opened';
     actCoach({ character: reader }, row, 'coach-more', { type: 'click' });
     if (!also.hidden || more.textContent !== 'More' || !/class="hs-coach-also" hidden/.test(coachHtml(reader, hunter, false))) return 'Less leaves the goals open';
+    return null;
+  },
+  'what-next-hall-gold': async (M) => {
+    /* IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two and nothing pointed at the House deed or
+       the works, which 1228 opens with it). What next names the House the moment the purse covers it, ahead of the step up and the party, and
+       once the works are open, the next work at the server's quote; never one the purse does not cover, never without the server's hall_works
+       section, never with the House hidden. Every price is the data's own (the catalogue the server is generated from). */
+    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
+    const SH = await imp('src/data/shops.js'), W = await imp('src/data/wage.js'), HW = await imp('src/data/hall-works.js');
+    const HOUSE = SH.SHOP_OFFERS.find((o) => o.id === 'property.homestead');
+    const houseGold = HOUSE.cost.find((c) => c.kind === 'currency').amount, workGold = W.wagePrice(HW.HALL_WORKS.firstPm, 20);
+    if (HOUSE.cost.length !== 1) return 'the House deed asks more than gold: ' + JSON.stringify(HOUSE.cost);
+    const THICKET = 'meadowbrook_thicket', WICK = 'wickstead';
+    const shut = { owned: 0, count: 8, open: false, missing: 1, next: { work: 0, price: workGold } };
+    const open = { ...shut, open: true, missing: 0 };
+    const house = { owned: false, next: { name: 'House', gold: houseGold, items: [] } };
+    const farm = { owned: true, next: { name: 'Farmstead', gold: 270000, items: [{ id: 'normal_log', qty: 40 }] } };
+    const at = (more) => M.tut.nextGoal({ charLevel: 11, role: 'tank', skillLevel: 11, defenseXp: 90, land: null, inParty: false, gold: 500000, roster: [], visited: new Set([THICKET, WICK]),
+      staminaMs: 28800000, refill: null, tally: { held: 1 }, advised: WICK, home: house, works: shut, ...more });
+    const all = (g) => (g ? [g.text, ...g.also] : []);
+    const step = 'Better gear: Mosslight Glade, Level 16';
+    /* day two, 500,000 gold, no House: the House leads, over the step up */
+    const day2 = at();
+    if (!day2 || day2.text !== 'Buy the House (E)' || !day2.also.includes(step)) return 'day two with ' + houseGold + ' covered reads ' + JSON.stringify(all(day2));
+    if (all(day2).filter((x) => /House/.test(x)).length !== 1) return 'the House is said twice: ' + JSON.stringify(all(day2));
+    /* short of it: the House is not named (it is no goal yet), the step up leads */
+    const short = at({ gold: houseGold - 1 });
+    if (all(short).some((x) => /House/.test(x)) || short.text !== step) return 'one gold short reads ' + JSON.stringify(all(short));
+    /* a deed that asks for materials is no gold goal: it keeps its old place behind the step up */
+    if (at({ home: farm }).text !== step) return 'the Farmstead leads the line: ' + JSON.stringify(all(at({ home: farm })));
+    /* the House hidden (the Path has not opened it), or no hall_works section: nothing leads from the hall */
+    if (at({ shown: (id) => id !== 'house' }).text !== step) return 'a hidden House leads the line';
+    if (at({ works: null }).text !== step) return 'with no hall_works section the hall leads the line';
+    /* what is wrong now still comes first: no armor */
+    if (at({ defenseXp: 0 }).text !== 'Shop → Buy gloves or a belt to train Defense') return 'the hall goal stands over the armor line';
+    /* THE WORKS, OPEN: the next work at the server's quote leads; short of it, no work line at all */
+    const want = 'Build the next hall work for ' + workGold.toLocaleString('en-US') + ' gp (E)';
+    const built = at({ home: farm, works: open, gold: workGold + 1000 });
+    if (!built || built.text !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
+    if (all(at({ home: farm, works: open, gold: workGold - 1 })).some((x) => /hall work/.test(x))) return 'a work the purse does not cover is named';
+    if (!/^goal_[a-z0-9_]+$/.test(built.id) || built.id === day2.id) return 'the hall goal ids ' + JSON.stringify([day2.id, built.id]);
+    /* FROM THE SERVER'S SECTIONS (tutorial-sections.js pointerCardOf): the House owned, the works open, the purse past the work's quote */
+    const { pointerCardOf } = await imp('src/session/tutorial-sections.js');
+    const S = M.HUNTS.millrace_sewer.band[0];
+    const env = { state: { level_xp: M.xp.charXpForLevel(S), gold: workGold + 1000, gold_v: 1 }, level: srvLevel(M, M.xp.charXpForLevel(S)),
+      hunt: { session_id: 's-x', hunt_id: 'mill_cellar', ended: true, session: {}, hero: {}, pose: { units: [] } },
+      hunt_bests: { min_ms: 600000, grounds: { meadowbrook_thicket: { solo: { xp_h: 1, balance_h: 1 } } } },
+      hunt_settings: { preset: 1, slots: [], bar: [], role: 'tank' }, skills: { melee: { xp: 0, level: S } },
+      farm_land: { cap: 2, plot_level: 1, deeds: 0, upgrade: null, plots: [] },
+      tally: { held: [], recent: [], paid_today: 0, per_day: 3, held_max: 3, weight: 'heavy', order: [] },
+      home: { tier: 1, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: true, gold: houseGold, items: [] }], rooms: [] },
+      hall_works: { owned: 0, count: 8, open: true, missing: 0, level: S, per_day: 5, bought_today: 0, available: true, why: null, next: { work: 0, price: workGold } } };
+    const card = pointerCardOf({ read: (k) => env[k] });
+    if (!card || card.text !== want) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
     return null;
   },
   'sewer-on-the-map': (M) => {
@@ -2415,6 +2471,15 @@ const cases = {
 };
 
 const mutants = [
+  /* IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10) */
+  { name: 'What next never names the hall\'s gold goal early', case: 'what-next-hall-gold',
+    edits: [['src/data/hunt-tutorial.js', '  if (hall) { lines.push(hall.text); ids.push(...hall.ids); }\n', '']] },
+  { name: 'What next names a hall work the purse does not cover', case: 'what-next-hall-gold',
+    edits: [['src/data/hunt-tutorial.js', 'Number.isSafeInteger(w.next.price) && purse >= w.next.price ?', 'Number.isSafeInteger(w.next.price) ?']] },
+  { name: 'the coach never reads the server\'s hall_works section', case: 'what-next-hall-gold',
+    edits: [['src/session/tutorial-sections.js', ', shown: f.shown, works: hallWorksOf(cs) });', ', shown: f.shown });']] },
+  { name: 'a deed that asks materials is a gold goal', case: 'what-next-hall-gold',
+    edits: [['src/data/hunt-tutorial.js', 'Array.isArray(deed.items) && !deed.items.length ? deedLine(f, null)', 'Array.isArray(deed.items) ? deedLine(f, null)']] },
   /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step) */
   { name: 'a card points at a window the Path still hides', case: 'cards-follow-the-path',
     edits: [['src/data/hunt-tutorial.js', '    if (!windowShown(facts, coachWindow(r))) continue;', '']] },

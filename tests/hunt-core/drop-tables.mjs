@@ -152,6 +152,7 @@ async function load(root) {
     packs: (await imp(root, 'src/data/grounds/index.js')).GROUND_PACKS,
     IMB: await imp(root, 'src/data/imbuements.js'),
     LB: await imp(root, 'src/data/loot-bands.js'),
+    GC: await imp(root, 'src/data/gear-cuts.js'),
     WEIGHT: (await imp(root, 'src/data/core-model.js')).ARMOUR_WEIGHT,
     live: (await imp(root, 'src/data/item-effects.js')).effectsAreLive,
     /* a boneless body's bones row (Tyler 10-25): its family's Hearth fuel */
@@ -475,9 +476,10 @@ function freshWeights(M, R, gid, x, rerun) {
 /* What a ground reveals: `only` the items only Rare / Trophy rows drop, `never` the items only standard rows drop. */
 function revealSets(M, monsters, gid) {
   const reveal = new Set(), plain = new Set(), scarce = new Set();
-  for (const id of rosterOf(M.G.HUNT_GROUNDS[gid])) for (const d of monsters[id].drops || []) {
-    (M.LB.REVEAL_BANDS.includes(d.band) ? reveal : plain).add(d.id);
-    if (d.band === 'scarce') scarce.add(d.id);
+  /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js landsAs, 30-gear-cuts.md): each is the row's */
+  for (const id of rosterOf(M.G.HUNT_GROUNDS[gid])) for (const d of monsters[id].drops || []) for (const x of M.GC.landsAs(d.id)) {
+    (M.LB.REVEAL_BANDS.includes(d.band) ? reveal : plain).add(x);
+    if (d.band === 'scarce') scarce.add(x);
   }
   return { reveal, scarce, only: [...reveal].filter((id) => !plain.has(id)), never: [...plain].filter((id) => !reveal.has(id)) };
 }

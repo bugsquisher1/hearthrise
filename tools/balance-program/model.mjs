@@ -249,6 +249,11 @@ export const REAL_KRELL_FOUR_SHIFTS = Object.freeze([
      coin x1.02, store x0.976 (the two hunts' geometric mean). Not re-measured on K1's own cell */
   Object.freeze({ why: 'the way in goes round the monsters standing (lane/combat-fixes-1207)',
     mult: Object.freeze({ levelXp: 1.015, kills: 1.014, income: 1.02, store: 0.976 }) }),
+  /* the class table retired (one kind of hunt, 2026-12-12): four classes were paid 1.70 an even share, a party is paid PAY.partyPay 1.15. MEASURED on
+     the two recorded Deadly fours' replay (tests/balance-calibration.mjs DECLARED_SHIFTS (10), v0.3.9 bd189f5e58 against set/v0.3.10): Level XP
+     x0.677, kills, coin and store x1.000. Not re-measured on K1's own cell */
+  Object.freeze({ why: 'one kind of hunt: the class table and its solo boost retired (Tyler 2026-12-12)',
+    mult: Object.freeze({ levelXp: 0.677, kills: 1, income: 1, store: 1 }) }),
 ]);
 
 /* WHERE THE HARNESS IS KNOWN TO DISAGREE WITH REAL PLAYERS (10-real-players.md section 1). A dive quotes these beside any number they touch. */

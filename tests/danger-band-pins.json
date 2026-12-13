@@ -227,18 +227,18 @@
   },
   "wickstead": {
    "refStep": 80,
-   "floorStep": 0,
+   "floorStep": 35,
    "topStep": 145,
    "refKillsHead": 140,
-   "coinPm": 18300,
-   "print": "42a2065f09f31687",
+   "coinPm": 15700,
+   "print": "4adf71de4218811d",
    "verdict": "OPEN",
    "levels": {
-    "entry": 8,
+    "entry": 10,
     "top": 18,
     "mid": 13
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-13",
    "evidence": [
     "tools/balance-program/redesign/grounds/wickstead-ref.json",
     "tools/balance-program/redesign/grounds/wickstead-top.json",

@@ -351,7 +351,11 @@ const ARMS = {
       if (cl < 0) return ['HARNESS: 1130-lever-sweep.sql no longer restates hr_company_line_set'];
       await db.exec(sweep.slice(cl, sweep.indexOf('end $fn$;', cl) + 'end $fn$;'.length));
       await db.exec(sweep);
+      /* 1219-one-hunt-road-pick.sql dropped the road's party columns (one kind of hunt), which 1186's self-check reads: its columns go back first
+         (inside the rolled-back transaction), then 1186, and 1219 again after it, as a retry of the staged tail does. */
+      await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     return before === after ? [] : ['a second apply moved the schema, a body or a baseline row'];

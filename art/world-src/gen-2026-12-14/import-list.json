@@ -15535,1446 +15535,6 @@
   },
   {
    "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-ff/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-fix2/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_sword",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_twohand",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-ff/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_bow",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_bellfounder_staff",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
    "id": "skin_salt_saint_sword",
    "clip": "idle",
    "facing": "s",
@@ -21289,6 +19849,1446 @@
    "clip": "death",
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/skins5/mosslight_stalker/clean/staff/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/idle-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/walk-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/attack-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/hit-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_sword",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/sword/death-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_twohand",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/idle-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/walk-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/attack-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/hit-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_bow",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/bow/death-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/idle-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/walk-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/attack-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/hit-helm/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death-helm/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death-helm/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death-helm/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_bellfounder_staff",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death-helm/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"

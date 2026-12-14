@@ -1,0 +1,44 @@
+{
+ "conc": 3,
+ "jobs": {
+  "redo-c1": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "c1",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as the Saltings Brinelord: deep dark sea-teal plate armor crusted with white salt crystals on the shoulders and helm, a rose-pink glowing core in the middle of the chest, a tattered grey-white sailcloth cape behind him, holding a longsword point-down in his right hand and a shield matching the armor on his left arm, the same size, build, proportions and standing pose, a solid dark silhouette with strong dark shading, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "redo-c2": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "c2",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as the Frost Reaver: dark steel-blue plate armor, jagged ice-shard pauldrons, a jagged crown of ice on a closed helm glowing pale cyan, a thick white fur mantle over the shoulders, holding a longsword point-down in his right hand and a shield matching the armor on his left arm, the same size, build, proportions and standing pose, a solid dark silhouette with strong dark shading, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "redo-c3": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "c3",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as the Storm Herald: dark slate-grey plate armor split by crackling yellow-white lightning seams, a short dark-blue cloak, a closed helm with two horns shaped like a dark storm cloud, holding a longsword point-down in his right hand and a shield matching the armor on his left arm, the same size, build, proportions and standing pose, a solid dark silhouette with strong dark shading, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

@@ -1,0 +1,209 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sword-death-south-fillj1": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 4,
+   "out": "sword/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-west-fillj1": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 4,
+   "out": "sword/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-north-fillj1": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 4,
+   "out": "sword/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-east-fillj1": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 4,
+   "out": "sword/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/sword/dead/0.png"
+    }
+   }
+  },
+  "spear-death-south-fillj1": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 4,
+   "out": "spear/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/spear/dead/0.png"
+    }
+   }
+  },
+  "spear-death-west-fillj1": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 4,
+   "out": "spear/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/spear/dead/0.png"
+    }
+   }
+  },
+  "spear-death-north-fillj1": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 4,
+   "out": "spear/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/spear/dead/0.png"
+    }
+   }
+  },
+  "spear-death-east-fillj1": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 4,
+   "out": "spear/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/spear/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-south-fillj1": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 4,
+   "out": "twohand/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-west-fillj1": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 4,
+   "out": "twohand/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-north-fillj1": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 4,
+   "out": "twohand/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-east-fillj1": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 4,
+   "out": "twohand/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "she staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "friend-valkyrie/final/twohand/dead/0.png"
+    }
+   }
+  }
+ }
+}

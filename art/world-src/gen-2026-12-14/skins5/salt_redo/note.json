@@ -1,0 +1,53 @@
+{
+ "calls": {
+  "redo-c2": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "75ba5e59-bf13-47c4-a317-bdd4e6c99cc0"
+    ]
+   ],
+   "balance_before": 5068,
+   "balance_after_submit": 5068,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5047
+  },
+  "redo-c3": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "16c6470c-15e5-449b-a5d5-9d626e1a91c4"
+    ]
+   ],
+   "balance_before": 5068,
+   "balance_after_submit": 5068,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5047
+  },
+  "redo-c1": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ddd182a9-0781-41f7-a5c2-297b6c76caa9"
+    ]
+   ],
+   "balance_before": 5068,
+   "balance_after_submit": 5068,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5047
+  }
+ },
+ "balance_after_all": 5047
+}

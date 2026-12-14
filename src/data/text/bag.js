@@ -162,7 +162,7 @@ export const BAG_TEXT = Object.freeze({
   same_stats: 'Same stats',
   /* the item menu's List on market while the server says trading is off (inventory/menu.js; windows/market-door.js tradingShut) */
   trading_later: 'Trading opens with the Market',
-  /* the Rare pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
+  /* the Valuables pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
   rares_below: 'Rare pieces: {n}, shown below',
   piece_sell_ask: 'Sell for {gold}?',
   /* WHO OF THE ACCOUNT A FREE RARE SUITS (src/shell/piece-suits.js): on its row, the press that puts it on that hero, and Sell's second words */

@@ -143,6 +143,12 @@ export function fitDeltaHtml(delta, same, traits) {
   return moves || esc(t(same ? 'bag.same_as_worn' : 'bag.no_change'));
 }
 
+/** WHY A BAG FIT ROW'S EQUIP IS OFF, or '' (it may go): a copy of the very piece worn there changes nothing (C1-F18: its Equip read live),
+    then an unmet need, the line's lock and the hunt's rule, each already in words. Pure. */
+export function fitOffWhy(o) {
+  return o.copy ? t('bag.same_as_worn') : o.need || o.lockWhy || o.rule || '';
+}
+
 /* Bag stacks that fit an equip slot, best first by the change against what is worn (bag-model.js sortFits: a weapon by its gain in the
    style it fights in, the hero's own style first). */
 export function fitsFor(slot, bag, eq, level) {
@@ -235,8 +241,9 @@ export function patchSlotLine(root, st, ctx) {
       const rule = hunt ? huntWearWhy(st.cs, sc.slot, f.id) : '';
       text(li.querySelector('.hw-fit-need'), short ? need.text : rule);
       text(li.querySelector('button'), equipWord(sc, sc.slot, f.id));
-      prop(li.querySelector('button'), 'disabled', sc.pending || locked || short || !!rule);
-      attr(li.querySelector('button'), 'data-off-why', short ? need.text : locked ? lockWhy : rule || null);
+      const off = fitOffWhy({ copy: f.id === worn, need: short ? need.text : '', lockWhy: locked ? lockWhy : '', rule });
+      prop(li.querySelector('button'), 'disabled', sc.pending || locked || !!off);
+      attr(li.querySelector('button'), 'data-off-why', off || null);
     },
   });
   /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */

@@ -154,7 +154,7 @@ export function freeSpaces(st, phone) {
   return !phone && st.loaded && st.prefs.cat === 'all' && !st.sc.query && free > 0 ? free : 0;
 }
 
-/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Rare pick with the account's free Rare pieces held (the strip
+/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Valuables pick with the account's free Rare pieces held (the strip
     under the grid, doll.js patchPieceStrip), it points at them (fast-forward round 3, pass G: "No matches" over the piece). Pure. */
 export function noneWords(st) {
   if (!st.loaded) return '';

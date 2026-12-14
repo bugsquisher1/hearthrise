@@ -56,8 +56,9 @@
 //         upgrades offers the account's free Rare whose Trait suits the hero's seat at its base's numbers, its Trait the gain, over its plain
 //         twin, by its own hr_piece_wear and never in the `equip` delta; another seat is offered nothing and a plain piece of more steps still
 //         wins (CONTROLS); a hunt's plan holds none; the press sends the delta then the wear; the slot line lists the Rares first
-//   PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (doll.js fitDeltaHtml, state.js sameAsWorn; C1-F18, C1-F19): a Rare's row its stats
-//         then its Traits, "Same stats" at the worn base; a copy of the worn piece "Same as worn" and Sell, never Equip; a second ring is Equip
+//   PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (doll.js fitDeltaHtml fitOffWhy, state.js sameAsWorn; C1-F18, C1-F19): a Rare's row
+//         its stats then its Traits, "Same stats" at the worn base; a copy of the worn piece "Same as worn" and Sell, never Equip, its slot line
+//         row's Equip off with those words; a second ring is Equip
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -407,6 +408,10 @@ async function pure(base) {
     const twinRow = fd(BM.compare('steel_sword', 'steel_sword', null), true, 'Ram\'s Head I');
     if (twinRow !== 'Same stats · Ram&#39;s Head I') out.push('PC-14 a Rare of the worn base reads ' + JSON.stringify(twinRow));
     if (fd([], true, '') !== 'Same as worn' || fd([], false, '') !== 'No change') out.push('PC-14 a copy of the worn piece reads ' + JSON.stringify(fd([], true, '')));
+    /* ...and its slot line row's Equip is off with those words; a plain other piece's is on, an unmet need still says itself (CONTROLS) */
+    const off = typeof DL.fitOffWhy === 'function' ? DL.fitOffWhy : () => '';
+    if (off({ copy: true, need: '', lockWhy: '', rule: '' }) !== 'Same as worn') out.push('PC-14 a copy of the worn piece\'s Equip is on: ' + JSON.stringify(off({ copy: true })));
+    if (off({ copy: false, need: '', lockWhy: '', rule: '' }) !== '' || off({ copy: false, need: 'Needs Level 30', lockWhy: '', rule: '' }) !== 'Needs Level 30') out.push('PC-14 (CONTROL) another piece\'s Equip reads ' + JSON.stringify(off({ copy: false, need: 'Needs Level 30' })));
     const stOf = (eq) => { const c = csOf({}); return { cs: c, sc: ST.scratchOf(c), qty: new Map([['steel_sword', 1], ['banded_signet', 1]]), eq, bar: null, shop: { bids: new Map([['steel_sword', 40], ['banded_signet', 9]]) }, rules: null }; };
     const copy = ST.primaryOf(stOf({ weapon: 'steel_sword' }), 'steel_sword'), ring = ST.primaryOf(stOf({ ring1: 'banded_signet' }), 'banded_signet');
     if (String(copy) !== 'sell,Sell' || typeof ST.sameAsWorn !== 'function' || !ST.sameAsWorn(stOf({ weapon: 'steel_sword' }), 'steel_sword')) out.push('PC-14 a copy of the worn sword offers ' + JSON.stringify(copy));
@@ -473,6 +478,7 @@ const MUTANTS = [
   ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
   ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
   ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],
+  ['a copy of the worn piece\'s slot line Equip is on', 'src/shell/windows/inventory/doll.js', "return o.copy ? t('bag.same_as_worn') : o.need", 'return o.need'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,

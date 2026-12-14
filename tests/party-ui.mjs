@@ -22,6 +22,7 @@
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
 //   UI-LEAVE-OWN (newcomer audit v0.3.10) one press on the party board, armed then sent, leaves every own hero out in the party (never a friend's)
+//   AL-BOLD (friends playthrough F5) a friend's Bold pick is said on the member's own screen, with Blessings while it holds none
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
@@ -1795,6 +1796,40 @@ async function pureRules(M, base) {
       if (!kept || kept.length !== 1) return 'the saved list drops ' + id + ' (as ' + alertSeenId(id) + ')';
     }
     return true;
+  });
+
+  /* AL-BOLD (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type). Once the hunt runs on
+     Bold under another player's lead, the member's own screen says so, with the Blessings press while it holds none (Shop on Services for the hero on
+     screen); a Risk that falls back, an own leader and the leader itself read nothing. */
+  await t('AL-BOLD', async () => {
+    const read = async ({ from = 'bold', held = false, people = null, seat = 1 } = {}) => {
+      const srv = fakeServer();
+      const e = srv.env[0];
+      Object.assign(e, { name: 'Annika', danger: { risk: from, held: {}, playing: { hunt: e.hunt.hunt_id, from, risk: from, start: 0, step: 3 } },
+        blessings: { tiers: [{ tier: 1, price: 0, permille: 100, held }], permille: held ? 100 : 0, free_until: 30 } });
+      e.party.self_seat = seat;
+      e.party.members = [Object.assign({}, e.party.members[0], { name: 'Bramwell' }), Object.assign({}, e.party.members[1], { name: 'Annika' })];
+      if (people) e.party_people = people;
+      const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      await (await acc.open(0)).session.load();
+      return centre.list().find((a) => a.id.startsWith('boldpick:')) || null;
+    };
+    const bare = await read();
+    if (!bare || bare.text !== 'Bramwell picked Bold · Annika can die here · Not blessed' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
+    const blessed = await read({ held: true });
+    if (!blessed || blessed.text !== 'Bramwell picked Bold · Annika can die here' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
+    for (const [why, o] of [['on Steady', { from: 'steady' }], ['as the leader', { seat: 0 }],
+      ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
+      const got = await read(o);
+      if (got) return why + ' a member reads ' + JSON.stringify(got.text);
+    }
+    const opened = [], hero = { slot: 0, read: () => undefined };
+    const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero] }, peers: () => [hero], goTo: () => opened.push('goTo'),
+      wm: { openTab: (w, tab) => opened.push(w + ':' + tab) }, alerts: { list: () => [Object.assign({}, bare, { key: 'k', slot: 0 })], dismiss: () => {}, mark: () => {} } };
+    const keep = M.WA.renderAlerts.patch;
+    M.WA.renderAlerts.patch = () => {};
+    try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => 'k' }); } finally { M.WA.renderAlerts.patch = keep; }
+    return opened.join() === 'shop:services' || 'Blessings opened ' + JSON.stringify(opened);
   });
 
   /* AL-QA11 (QA pass 11). ONE END, ONE LINE, AND A DOOR THAT IS THERE. An own hero's end that brings its party home ("Party came home · Torr Holt

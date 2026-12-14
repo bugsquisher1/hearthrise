@@ -58,6 +58,9 @@ export const PARTY_TEXT = Object.freeze({
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */
   seat_removed: 'Removed by {name}',
   seat_died: 'Died',
+  /* A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5): the members' own line once the hunt runs (party-end-lines.js boldPickLine) */
+  bold_pick: '{who} picked Bold · {name} can die here',
+  bold_pick_bare: '{who} picked Bold · {name} can die here · Not blessed',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */

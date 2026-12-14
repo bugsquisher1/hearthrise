@@ -212,7 +212,7 @@ export async function sinkState(db, actors, who = (a) => a.persona === 'spender'
     const spent = await many(`select coalesce(intent, kind) as k, (-sum(gold))::bigint as gold, count(*)::int as n from public.player_ledger
         where user_id = $1 and gold < 0 group by 1`);
     const bySink = {};
-    for (const r of spent) if (!r.error) { const k = sinkOfIntent(r.k); bySink[k] = (bySink[k] || 0) + Number(r.gold); }
+    for (const r of spent) if (!r.error) { let k = sinkOfIntent(r.k); if (k === 'other') k += ':' + String(r.k || '').split(':')[0]; bySink[k] = (bySink[k] || 0) + Number(r.gold); }
     out.push({
       account: a.acct.name, persona: a.persona,
       gold: Number((await one('select gold from public.account_wallet where user_id = $1')).gold || 0),

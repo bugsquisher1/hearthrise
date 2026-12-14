@@ -243,7 +243,7 @@ export async function run(o) {
   function pickGround(a, offBand = false) {
     const lv = SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1));
     if (offBand) return hunts[Math.floor(rng() * hunts.length)];
-    const rec = recommendedHunt(lv, 4);
+    const rec = recommendedHunt(lv);
     if (rec && rec.hunt && rec.hunt !== 'mill_cellar' && rng() < 0.7) return rec.hunt;
     const min = Math.min(...lv);
     const fit = map.grounds.filter((g) => g.band[0] <= min + 2 && g.band[1] >= min && g.id !== 'mill_cellar');
@@ -277,7 +277,7 @@ export async function run(o) {
   }
   /** The spender goes where the game recommends for its four (the Hunts list's own pick), never a random ground. */
   function spenderGround(a) {
-    const rec = recommendedHunt(SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1)), 4);
+    const rec = recommendedHunt(SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1)));
     return rec && rec.hunt && rec.hunt !== 'mill_cellar' ? rec.hunt : pickGround(a);
   }
   const purse = async (a) => (await economyOf(a)).gold;
@@ -612,7 +612,7 @@ async function main() {
   const shard = opt('--shard', '1/1');
   const out = opt('--out', join(HERE, 'out'));
   mkdirSync(out, { recursive: true });
-  const r = await run({ accounts: opt('--accounts', 40), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
+  const r = await run({ accounts: opt('--accounts', null), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
     browsers: opt('--browsers', 0), wallMin: opt('--wall-min', 0), fuzz: opt('--fuzz', null), hostile: opt('--hostile', null), pool: opt('--pool', 6), quiet: has('--quiet'), verbose: has('--verbose'),
     onDay: async (snap) => writeFileSync(join(out, 'run-' + snap.shard + '.json'), JSON.stringify(snap, null, 1)),
     persona: opt('--persona', null), blocks: opt('--blocks', null), reserve: opt('--reserve', null), risk: opt('--risk', null), noWorks: has('--no-works'), noGlow: has('--no-glow'), noTemper: has('--no-temper'), noSinks: has('--no-sinks'), mix: opt('--mix', null), pg: has('--pg'), sweep: opt('--sweep', 0), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });

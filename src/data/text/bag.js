@@ -158,6 +158,8 @@ export const BAG_TEXT = Object.freeze({
   piece_strip: 'Rares',
   /* the Rare pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
   rares_below: 'Rare pieces: {n}, shown below',
+  /* a search under a category that finds nothing there names the categories it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
+  none_found_in: 'No matches · Found in {cats}',
   piece_sell_ask: 'Sell for {gold}?',
   /* WHO OF THE ACCOUNT A FREE RARE SUITS (src/shell/piece-suits.js): on its row, the press that puts it on that hero, and Sell's second words */
   piece_suits: 'Suits {name}',

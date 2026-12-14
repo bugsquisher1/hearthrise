@@ -18,7 +18,7 @@
 // action is ONE intent with the controls off until the server answers
 // (actions.js). Patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
-import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved, view as bagView, kindOf } from '../../bag-model.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { usePlaces, wherePlaces } from '../../item-lore.js';
 import { patchParts, placeLink } from '../../goto.js';
@@ -159,7 +159,11 @@ export function freeSpaces(st, phone) {
 export function noneWords(st) {
   if (!st.loaded) return '';
   if (!st.items.length && !(st.prefs.cat === 'rare' && rarePieces(st))) return 'Bag empty';
-  return st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st) ? t('bag.rares_below', { n: whole(rarePieces(st)) }) : 'No matches';
+  if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return t('bag.rares_below', { n: whole(rarePieces(st)) });
+  /* a search keeps its category (the chip and the search narrow together), so one that finds nothing there names where it does find */
+  const found = st.sc.query && st.prefs.cat !== 'all' ? new Set(bagView(st.items, { query: st.sc.query }).map((r) => kindOf(r.id))) : null;
+  const cats = found ? BAG_CATS.filter(([id]) => found.has(id)).map(([, label]) => label) : [];
+  return cats.length ? t('bag.none_found_in', { cats: cats.join(', ') }) : 'No matches';
 }
 const rarePieces = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs).length : 0);
 

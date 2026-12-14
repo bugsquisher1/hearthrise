@@ -5478,6 +5478,166 @@
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north-west",
    "verdict": "pass",
    "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/south",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/south",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/east",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/east",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/north",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/north",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/west",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/west",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/south-east",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/south-east",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/south-west",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/south-west",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/north-east",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/north-east",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/idle/north-west",
+   "frames": 4,
+   "verdict": "pass",
+   "reason": "rest stance, bow low at the side; v3 idle on the edited still, ping-pong 0,1,2,1; feet line y58 as shipped; replaces the aiming idle"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/walk/north-west",
+   "frames": 8,
+   "verdict": "pass",
+   "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
   }
  ]
 }

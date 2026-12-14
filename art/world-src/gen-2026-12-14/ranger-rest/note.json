@@ -1,0 +1,54 @@
+{
+ "calls": {
+  "south-t1": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/shipped/idle/south/0.png",
+   "description": "the same ranger, same face, hair, clothes, quiver and size, now standing relaxed at rest: the bow held low at his side in his left hand, bow tip pointing down, string toward his leg, no arrow, the right arm hanging relaxed, both feet in the same place, single color black outline, nothing else appears in the frame",
+   "job": "56a4189b-d521-4461-978f-20271719b11a",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8675,
+   "balance_after": 8665
+  },
+  "south-t2": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/shipped/idle/south/0.png",
+   "description": "the same ranger, same face, hair, clothes, quiver and size, now standing relaxed at rest: the bow held low at his side in his left hand, bow tip pointing down, string toward his leg, no arrow, the right arm hanging relaxed, both feet in the same place, single color black outline, nothing else appears in the frame, the bow hangs straight down beside the leg",
+   "job": "8964ca1b-b567-4167-ac42-232c6d4a4ae4",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8665,
+   "balance_after": 8660
+  },
+  "east-t2": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/shipped/idle/east/0.png",
+   "description": "the same ranger, same face, hair, clothes, quiver and size, now standing relaxed at rest: the bow held low at his side in his left hand, bow tip pointing down, string toward his leg, no arrow, the right arm hanging relaxed, both feet in the same place, single color black outline, nothing else appears in the frame, the bow hangs straight down beside the leg",
+   "job": "87629561-8545-4320-895a-abd48fbc27ea",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8660,
+   "balance_after": 8655
+  },
+  "south-west-t1": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/shipped/idle/south-west/0.png",
+   "description": "the same ranger, same face, hair, clothes, quiver and size, now standing relaxed at rest: the bow held low at his side in his left hand, bow tip pointing down, string toward his leg, no arrow, the right arm hanging relaxed, both feet in the same place, the bow hangs straight down beside the leg, he keeps facing the same way, single color black outline, nothing else appears in the frame",
+   "job": "b9942948-124d-4976-aaae-166ce6948d88",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8655,
+   "balance_after": 8625
+  },
+  "north-west-t2": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/shipped/idle/north-west/0.png",
+   "description": "the same ranger, same hair, clothes, quiver and size, seen from behind and to the left, his back and quiver toward the viewer and his face turned away, now standing relaxed at rest: the bow held low at his side, bow tip pointing down, no arrow, the other arm hanging relaxed, both feet in the same place, single color black outline, nothing else appears in the frame",
+   "job": "711b2dae-2235-45d1-8c66-dcb0032be55f",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8625,
+   "balance_after": 8620
+  }
+ }
+}

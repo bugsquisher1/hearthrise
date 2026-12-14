@@ -1,0 +1,213 @@
+{
+ "conc": 8,
+ "jobs": {
+  "idle-south": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/south",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/south.png"
+    },
+    "action": "facing the viewer, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-south": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/south",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/south.png"
+    },
+    "action": "facing the viewer, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/east.png"
+    },
+    "action": "seen from the side facing right, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/east.png"
+    },
+    "action": "seen from the side facing right, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-north": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/north",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/north.png"
+    },
+    "action": "seen from behind, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-north": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/north",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/north.png"
+    },
+    "action": "seen from behind, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/west.png"
+    },
+    "action": "seen from the side facing left, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/west.png"
+    },
+    "action": "seen from the side facing left, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/south-east.png"
+    },
+    "action": "facing down and to the right, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/south-east.png"
+    },
+    "action": "facing down and to the right, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/south-west.png"
+    },
+    "action": "facing down and to the left, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/south-west.png"
+    },
+    "action": "facing down and to the left, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/north-east.png"
+    },
+    "action": "seen from behind facing up and to the right, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/north-east.png"
+    },
+    "action": "seen from behind facing up and to the right, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "idle/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/north-west.png"
+    },
+    "action": "seen from behind facing up and to the left, the ranger stands at rest and breathes slowly, chest rising a little, the bow stays held low at his side pointing down, feet planted, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "walk/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/still/north-west.png"
+    },
+    "action": "seen from behind facing up and to the left, the ranger walks at a steady pace, legs stepping in turn, the bow carried low at his side pointing down, he keeps facing the same way, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

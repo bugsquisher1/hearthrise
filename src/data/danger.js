@@ -316,8 +316,10 @@ export const DANGER_GROUNDS = Object.freeze({
      playtest: at Bellstone's 14 the Fell's pay rows, measured at 71, told a four back at its hold 880 against the Pyre Field's 947, under
      MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+).
      topStep 770 (was 725, 2026-12-14): a geared four (bis kits, tank/healer/bow/club) sat at Depth 20 of 20 and earned 0.99x the Muster's
-     XP; at 770 it holds 725-770 and earns 1.06-1.12x. The mid four holds under 725, so its pay and C7 do not move */
-  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, coinPm: 18300, fadeSteps: 20, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+     XP; at 770 it holds 725-770 and earns 1.06-1.12x. The mid four holds under 725, so its pay and C7 do not move.
+     coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
+     1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */

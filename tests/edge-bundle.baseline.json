@@ -1098,6 +1098,11 @@
         "bytes": 3815635,
         "on": "2026-12-14",
         "why": "two staged ground packs (Hobb's Fell, The Saltings: pack rows, the Ford-walk grid and map each, about 27 KB a pack) ride src/data into hr-accrue; staged packs are folded like Bellstone Cut's"
+      },
+      {
+        "bytes": 3816815,
+        "on": "2026-12-14",
+        "why": "Hobb's Fell and the Saltings measured pay rows (src/data/ground-pay.js, band-edge knots) and their danger rows' tuning notes, playtest 2026-12-14"
       }
     ]
   }

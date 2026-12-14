@@ -50,7 +50,6 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { ROOT as REPO, plant, judgeMutants } from './hunt-core/fixtures/h1.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
-import { landsAs } from '../src/data/gear-cuts.js';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(REPO, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const V = sourceQuery(REPO);
@@ -220,8 +219,9 @@ async function guard(X) {
   const sql = readFileSync(join(REPO, 'supabase/migrations', CAT), 'utf8');
   for (const [id, m] of rows) {
     const per = {};
-    /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js landsAs, 30-gear-cuts.md): each bound one unit a row */
-    for (const d of m.drops || []) for (const x of landsAs(d.id)) per[x] = (per[x] || 0) + 1;
+    /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js landsAs, 30-gear-cuts.md), and the bound names the BASE alone
+       (S-110: the settle sums a base and its cuts against it, 1249-gear-cuts-family-bound.sql): one unit a row */
+    for (const d of m.drops || []) per[d.id] = (per[d.id] || 0) + 1;
     if (!sql.includes(`('${id}', 0, 0, '${Object.keys(per).length ? JSON.stringify(per) : '{}'}'::jsonb)`)) bad.push('BC-ROW the catalogue\'s kill bound of ' + id + ' is not no coin, no XP and his table');
     if (new RegExp(`delete from public.hr_hunt_roster;[\\s\\S]*?\\('${id}'\\)[\\s\\S]*?delete from public.hr_hunt_weapons`).test(sql)) bad.push('BC-ROW ' + id + ' is in hr_hunt_roster');
   }

@@ -7287,7 +7287,8 @@ const DB_MUTANTS = [
   { arm: 'VALUE', name: 'the gold bound is gone', fn: AM,
     find: "  if jsonb_typeof(p_delta->'gold') = 'number' and (p_delta->>'gold')::numeric > v_kills * v_vb_gold * v_vb_h then", replace: '  if false then' },
   { arm: 'VALUE', name: 'an undroppable item passes the drop bound', fn: AM,
-    find: '             select max(coalesce((b.drops->>e.key)::numeric, 0)) from public.hr_hunt_kill_bounds b', replace: '             select 1000000 from public.hr_hunt_kill_bounds b' },
+    /* 1249-gear-cuts-family-bound.sql: the bound reads a family by its base (S-110) */
+    find: '             select max(coalesce((b.drops->>g.fam)::numeric, 0)) from public.hr_hunt_kill_bounds b', replace: '             select 1000000 from public.hr_hunt_kill_bounds b' },
   { arm: 'VALUE', name: '[FRESH respawn x6] the kill bound is lifted', fn: AM,
     find: '  if v_kills > v_kmax then', replace: '  if v_kills > v_kmax * 1000 then' },
   { arm: 'FORFEIT', name: '[#57] a refused window is never forfeited (the hero is trapped)', fn: SR,

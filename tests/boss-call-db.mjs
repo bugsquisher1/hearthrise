@@ -1013,7 +1013,7 @@ const MUTANTS = [
   { name: 'the second fight\'s limit is proved from the first', fn: FN.settle, find: 'and v_end_at >= coalesce(v_s.fight_from, v_s.hunt_from) + make_interval(secs => c.limit_ms / 1000.0) - c_skew)', repl: 'and v_end_at >= v_s.hunt_from + make_interval(secs => c.limit_ms / 1000.0) - c_skew + interval \'1 hour\')', arm: 'series', want: /BD-LIMIT2|THREW/ },
   /* (lane/t1-traits-drop: 1071-trait-pieces.sql restated the settle whole and clears each session's record by its own id) */
   { name: 'the next fight keeps the fight\'s record', fn: FN.inst, find: '        update public.hunt_session_tally t set fight = null where t.session_id = v_sid and t.fight is not null;', repl: '        null;', arm: 'series', want: /BD-LOSS|BD-LIMIT2/ },
-  { name: 'a win pays off his table', fn: FN.pays, find: "or (e.value #>> '{}')::int > coalesce((v_drops->>e.key)::int, 0)", repl: '', arm: 'forged', want: /BD-FORGED/ },
+  { name: 'a win pays off his table', fn: FN.pays, find: "where g.qty > coalesce((v_drops->>g.fam)::int, 0)", repl: 'where false', /* 1249: the family test (S-110) */ arm: 'forged', want: /BD-FORGED/ },
   { name: 'drops with no kill', fn: FN.pays, find: "and not (v_win and k = 'items')", repl: "and k <> 'items'", arm: 'forged', want: /BD-FORGED/ },
   { name: 'two kills in one window', fn: FN.pays, find: "if v_kills > 1 then return 'progress:ev:kill_monster'; end if;", repl: '', arm: 'forged', want: /BD-FORGED/ },
   { name: 'a kill that ends nothing is taken', fn: FN.step, find: "if v_won and coalesce(v_held, v_end) is distinct from 'boss_felled' and v_end is distinct from 'died' then", repl: 'if false then', arm: 'forged', want: /BD-FORGED/ },

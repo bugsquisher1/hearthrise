@@ -1,0 +1,789 @@
+{
+ "conc": 16,
+ "jobs": {
+  "hold_captain-south": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-south-west": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-west": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-north-west": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-north": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-north-east": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-east": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_captain-south-east": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black armored knight stands still with his feet planted and breathes slowly, while his long black cape stirs and ripples in a breeze behind him, its hem swaying, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-south": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-south-west": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-west": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-north-west": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-north": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-north-east": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-east": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-south-east": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white skeletal knight stands still with his feet planted, while his ragged grey shroud cloak stirs and flutters in a cold breeze, its torn hem swaying, his legs, sword and shield stay still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-south": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-south-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-north-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-north": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-north-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-south-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the red-robed warden stands still with his feet planted, holding his tall staff upright, while his long robe and its hem stir and sway in a warm breeze, his legs and staff stay still and upright, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-south": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-south-west": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-west": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-north-west": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-north": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-north-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-south-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hooded ranger stands still with his feet planted, while his long green cloak stirs and ripples in a breeze, its hem swaying, his legs and bow stay still, the antlers stay on his hood, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-south": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-south-west": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-west": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-north-west": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-north": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-north-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-south-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sea captain stands still with his feet planted, while his long blue coat tails and the red feather plume on his hat stir and flutter in a sea breeze, his legs and cutlass stay still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-south": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-south-west": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-west": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-north-west": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-north": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-north-east": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-east": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-south-east": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the horned-helm warlord stands still with his feet planted and breathes heavily, while the fur pelt over his shoulders and its hem stir and ruffle in a cold wind, his legs and axe stay still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-south": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-south-west": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-west": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-north-west": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-north": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-north-east": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-east": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-south-east": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the plumed champion stands still with his feet planted, while the tall red plume on his helm and his red tabard hem stir and flutter in a breeze, his legs and sword stay still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -1,5 +1,8 @@
 # Handoffs
 
+### 2026-12-14 · BACKEND (lane/k9778z-give) → COORDINATOR, SECURITY · hand a Rare to a friend who was in the hunt (IN FLIGHT)
+Base `origin/set/v0.3.11` e978d7e5ff. Design: critic-audit 2026-12-13 fixes.md "handing a piece to a friend". Migration `1250-piece-give.sql` (STAGED, in progress): `hr_piece_give`, the seats a piece dropped among (recorded at the drop), the `pieces` section's `give`. Entry rewritten at the end.
+
 ### 2026-12-13 · SYSTEMS (claude/project-thread-pkj7c7, friends flow) → COORDINATOR, SECURITY · one invite and one Join group two friends' fours
 Base `origin/set/v0.3.10` 37556e1af. Played first on the local world with two accounts at Level 5 (each a recruited four): the friend's Invite read "Party full", the Join "Already in a party", grouping 2+2 took about twelve presses in three windows, and Bring could not regroup a company after.
 1. **For the COORDINATOR (apply, Lane C):** `1238-party-join-with.sql` STAGED (sidecar note). NEW `hr_hunt_party_join_with`; CHANGED `hr_party_invite_core` and `hr_party_seat_own`. EDGE: none. The client push follows the apply (the Join press calls the new verb). `live-hash-drift` and `restore-census` need their re-measure at apply (no new table).

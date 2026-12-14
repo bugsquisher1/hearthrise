@@ -479,7 +479,12 @@ begin
     update public.player_state set premium_until = null where user_id = c_u;
     v_fund := 1000000;
     insert into public.account_crowns (user_id, balance) values (c_u, v_fund);
-    select array_agg(s.item order by s.ordinal) into v_items from public.hr_crown_store_offers() s;
+    -- the first probe look one hero 1 can wear (1253-outfit-versions.sql: a look only for a role it has a version for; read through
+    -- to_jsonb so the file still runs before hr_outfits.roles exists), then the shelf order
+    select array_agg(s.item order by (select coalesce(to_jsonb(o)->'roles', 'null'::jsonb) = 'null'::jsonb
+                                             or to_jsonb(o)->'roles' ? coalesce(public.hr_role_view(c_u, 1)->>'id', '')
+                                        from public.hr_outfits o where o.outfit_id = s.look) desc, s.ordinal)
+      into v_items from public.hr_crown_store_offers() s;
     if coalesce(array_length(v_items, 1), 0) < v_per + 1 then raise exception '1251 §4: the probe looks are not all on offer: %', v_items; end if;
     select s.item, s.look, s.crowns into v_a from public.hr_crown_store_offers() s where s.item = v_items[1];
 

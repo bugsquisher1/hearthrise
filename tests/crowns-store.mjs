@@ -59,6 +59,7 @@ import { bootReplay, ROOT } from './schema-replay.mjs';
 
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const { CROWN_STORE, CROWN_STORE_RULE, CROWN_PRICE_MAX } = await mod('src/data/crown-store.js');
+const { hasVersion } = await mod('src/data/hunt-outfits.js');
 
 const A = '000000c0-0000-4000-a000-0000000c4001';
 const B = '000000c0-0000-4000-a000-0000000c4002';
@@ -68,7 +69,10 @@ const OFFERS = 'public.hr_crown_store_offers()';
 const OWNED = 'public.hr_outfit_owned(uuid,integer)';
 const PER_DAY = CROWN_STORE_RULE.perDay;
 const FUND = 1000000;
-const [FIRST, SECOND] = CROWN_STORE;
+/* FIRST: the first store look a fresh hero (a tank: sword and shield) has a version for, so CS-ACCOUNT's other hero can wear it
+   (1253-outfit-versions.sql refuses no_version for any other role); SECOND: the next one in shelf order */
+const FIRST = CROWN_STORE.find((r) => hasVersion(r.look, 'tank'));
+const SECOND = CROWN_STORE.find((r) => r !== FIRST);
 const idem = () => crypto.randomUUID();
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;
 const one = async (db, sql, params) => { const r = await q(db, sql, params); return r[0] ? Object.values(r[0])[0] : undefined; };

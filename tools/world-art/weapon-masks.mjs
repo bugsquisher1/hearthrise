@@ -28,6 +28,7 @@ export const NO_WEAPON = Object.freeze({
   sweeps_coat: 'the keeper carries nothing in hand: a coat, a hood and a key on a chain',
   flamebearer: 'the Flamebearer is drawn unarmed: plate and a tabard',
   emberkeeper: 'the Emberkeeper is drawn unarmed: plate and a hood',
+  roost_drakehide: 'the Drakehide sheathes his blade: it is drawn only in the swing, so at rest he holds nothing to ring',
 });
 
 /* the shipped heroes' keys, then the sixteen wardrobe looks' (wardrobe-weapons.mjs) */

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe4.png",
   "size": [2048,1368],
-  "pixels": "a95070aec9c5c240413b30f49fb132cfe02dd15a176100c0153f3fd0e624294a",
+  "pixels": "2167a222e6a2c4182a64bc598b1e05cf411d9915c44911c1a07ced6c82cd2382",
   "sprites": {
     "outfit_barrow_graveknight": {
       "class": "character",

@@ -221,6 +221,8 @@
     "node tools/mutant-gate.mjs node tests/temper-pane.mjs --mutate": "in-page-25",
     "node tests/trade-jobs.mjs": "in-page-25",
     "node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate": "in-page-25",
+    "node tests/wardrobe-shop.mjs": "in-page-25",
+    "node tools/mutant-gate.mjs node tests/wardrobe-shop.mjs --mutate": "in-page-25",
     "node tests/worn-imbues-db.mjs": "in-page-25",
     "node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate": "in-page-25",
     "node tests/alpha-windows-inventory.mjs": "in-page-10",

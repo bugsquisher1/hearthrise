@@ -1271,6 +1271,12 @@ jobs:
         run: |
           node tests/trade-jobs.mjs
           node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
+      # tests/wardrobe-shop.mjs
+      - name: Shop wardrobe tab and the looks' weapon versions (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/wardrobe-shop.mjs
+          node tools/mutant-gate.mjs node tests/wardrobe-shop.mjs --mutate
       # tests/worn-imbues-db.mjs
       - name: Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
         if: ${{ !cancelled() }}

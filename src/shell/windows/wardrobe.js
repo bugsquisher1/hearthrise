@@ -112,7 +112,7 @@ function paint(canvas, sprite, dir) {
 /** The tab's skeleton. */
 export function wardrobeHtml() {
   return '<div class="hw-wd">'
-    + '<div class="hw-wd-racks">' + SHELVES.map(([shelf, head]) => '<h3 class="hw-ledger-head hw-wd-head">' + esc(t(head)) + '</h3>'
+    + '<div class="hw-wd-racks">' + SHELVES.map(([shelf, head]) => '<h3 class="hw-ledger-head hw-wd-head is-on">' + esc(t(head)) + '</h3>'
       + '<ul class="hw-wd-rack" data-shelf="' + shelf + '" aria-label="' + esc(t(head)) + '"></ul>').join('') + '</div>'
     + '<div class="hw-wd-look">'
     + '<div class="hw-wd-stage"><canvas class="hw-wd-preview" width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-label="Look preview"></canvas>'

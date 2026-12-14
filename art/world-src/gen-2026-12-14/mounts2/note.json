@@ -249,7 +249,104 @@
    "frames": 8,
    "done": true,
    "balance_after": 7007
+  },
+  "bull-e": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "dc290f64-ddba-4873-849b-d43e964222c4"
+    ]
+   ],
+   "balance_before": 6964,
+   "balance_after_submit": 6964,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6954
+  },
+  "bull-se": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "605bf0d4-d7c6-4b1a-b164-6e2ee459856f"
+    ]
+   ],
+   "balance_before": 6964,
+   "balance_after_submit": 6964,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6954
+  },
+  "war_bull": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "0cf9523a-1fd8-45c0-a54c-69fad3c3c0c6"
+    ]
+   ],
+   "object": "ae0cce54-3fae-4abf-aa07-7be549535c13",
+   "balance_before": 6954,
+   "balance_after_submit": 6954,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6948
+  },
+  "war_bull-e": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "fea76c5f-6d61-4a40-9e92-3d66939654ea"
+    ]
+   ],
+   "balance_before": 6948,
+   "balance_after_submit": 6948,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6938
+  },
+  "war_bull-se": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "572cd434-1f51-4caf-b2ab-93c1ad957d26"
+    ]
+   ],
+   "balance_before": 6948,
+   "balance_after_submit": 6948,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6938
+  },
+  "war_bull-se-r2": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "cf6e7bdd-3d2a-4574-8255-5f1906132a0f"
+    ]
+   ],
+   "balance_before": 6938,
+   "balance_after_submit": 6938,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6933
   }
  },
- "balance_after_all": 7007
+ "balance_after_all": 6933
 }

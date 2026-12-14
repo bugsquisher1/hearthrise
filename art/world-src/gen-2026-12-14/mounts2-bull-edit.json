@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "bull-se": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "bull/edit-se",
+   "body": {
+    "image": {
+     "$file": "mounts2/oxroad_ox/rot/c06.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "turn this ox into a fierce war bull: a heavier, more muscular neck and a big shoulder hump, head lowered as if about to charge, long forward-sweeping horns with spiked brass tips, a dark red-brown hide with lighter tan on the upper sides so it does not go muddy, a brass nose ring, a scowling brow with a pale eye, a studded dark leather war harness, a red and black saddle cloth under an empty saddle in place of the blue blanket; keep the same size, the same facing and the same pixel style and black outline; nothing else appears in the frame"
+   }
+  },
+  "bull-e": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "bull/edit-e",
+   "body": {
+    "image": {
+     "$file": "mounts2/oxroad_ox/rot/c00.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "turn this ox into a fierce war bull: a heavier, more muscular neck and a big shoulder hump, head lowered as if about to charge, long forward-sweeping horns with spiked brass tips, a dark red-brown hide with lighter tan on the upper sides so it does not go muddy, a brass nose ring, a scowling brow with a pale eye, a studded dark leather war harness, a red and black saddle cloth under an empty saddle in place of the blue blanket; keep the same size, the same facing and the same pixel style and black outline; nothing else appears in the frame"
+   }
+  }
+ }
+}

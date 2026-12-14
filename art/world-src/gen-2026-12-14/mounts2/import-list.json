@@ -127,7 +127,7 @@
    "clip": "still bare",
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-bare-se.png",
-   "verdict": "pass",
+   "verdict": "superseded",
    "reason": "bare saddled animal, 8 facings in mounts2/oxroad_ox/rot",
    "use": "shop mount concept (owner picks before animation, 2026-12-14)"
   },
@@ -137,7 +137,7 @@
    "clip": "still",
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-knight-se.png",
-   "verdict": "pass",
+   "verdict": "superseded",
    "reason": "seated, sword low",
    "use": "shop mount concept (owner picks before animation, 2026-12-14)"
   },
@@ -147,7 +147,7 @@
    "clip": "still bare",
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-bare-e.png",
-   "verdict": "pass",
+   "verdict": "superseded",
    "reason": "bare saddled animal, 8 facings in mounts2/oxroad_ox/rot",
    "use": "shop mount concept (owner picks before animation, 2026-12-14)"
   },
@@ -157,9 +157,49 @@
    "clip": "still",
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-knight-e.png",
-   "verdict": "pass",
+   "verdict": "superseded",
    "reason": "seated, sword low",
    "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_war_bull",
+   "clip": "still bare",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/war_bull-bare-se.png",
+   "verdict": "pass",
+   "reason": "edited from the yoke ox: hump, lowered head, long spiked brass-tipped horns, red-brown hide with a tan back, nose ring, war harness, red and black cloth; 8-facing body in mounts2/war_bull/rot (its horns came out shorter and plainer than this edit)",
+   "use": "shop mount concept, replaces the yoke ox (owner 2026-12-14: \"make the bull more FIERCE\")"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_war_bull",
+   "clip": "still bare",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/war_bull-bare-e.png",
+   "verdict": "pass",
+   "reason": "edited from the yoke ox east frame; the near horn tip touches the frame edge",
+   "use": "shop mount concept, replaces the yoke ox (owner 2026-12-14: \"make the bull more FIERCE\")"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_war_bull",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/war_bull-knight-se.png",
+   "verdict": "pass",
+   "reason": "2nd roll seats him low on the hump (the 1st left him standing)",
+   "use": "shop mount concept, replaces the yoke ox (owner 2026-12-14: \"make the bull more FIERCE\")"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_war_bull",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/war_bull-knight-e.png",
+   "verdict": "pass",
+   "reason": "seated, sword low, blue shield",
+   "use": "shop mount concept, replaces the yoke ox (owner 2026-12-14: \"make the bull more FIERCE\")"
   }
  ]
 }

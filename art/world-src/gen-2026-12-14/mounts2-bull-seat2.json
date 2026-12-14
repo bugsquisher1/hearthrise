@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "war_bull-se-r2": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/war_bull-se-r2",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/war_bull-se2.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the fierce dark red-brown war bull with its spiked brass horn tips, war harness and red and black saddle cloth: he sits low astride the saddle on the bull's back, knees bent with one leg down each side of the animal, upright, his shield on his left arm and sword held point-down at his right side; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame, his blue shield stays blue"
+   }
+  }
+ }
+}

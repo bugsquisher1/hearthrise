@@ -26,6 +26,7 @@
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
 //   UI-NAMES (QA pass 16) a reader hears one "Party leader", the leader's seat, and no "Not in a party" beside the seats
+//   UI-RECRUIT (critic 2026-12-13 C1-F27) while the server says the recruits are ready, the strip has its own Recruit press beside All characters
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
 //         always, F12): its button is the Hunt summary; a lone hero's is the restart still
@@ -183,6 +184,7 @@ async function load(base, gen = 0) {
     PH: await import(u('src/session/party-home.js')),
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
     PT: await import(u('src/render/player-text.js')),
+    STRIP: await import(u('src/app/character-strip.js')),
     TP: await import(u('src/session/town-poll.js')),
     CFG: await import(u('src/session/config.js')),
   };
@@ -2248,6 +2250,19 @@ async function pureRules(M, base) {
     }
     return true;
   });
+
+  /* UI-RECRUIT (critic 2026-12-13 C1-F27): past the end card the only way to Recruit was "All characters". While the server's `recruits`
+     section says an open hero's recruits are ready, the strip has its own press naming them; not before the Level, and not with none. */
+  await t('UI-RECRUIT', async () => {
+    const hero = (r) => ({ read: (k) => (k === 'recruits' ? r : null) });
+    const offer = (ready) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['guard', 'mender', 'archer'] });
+    const n = M.STRIP.recruitsReady;
+    if (n([hero(offer(true))]) !== 3) return 'a ready offer of three reads ' + n([hero(offer(true))]);
+    if (n([hero(null), hero(offer(true))]) !== 3) return 'a ready offer on the second open hero is missed';
+    if (n([hero(offer(false))]) !== 0) return 'an offer under its Level shows the press';
+    if (n([hero(null)]) !== 0 || n([]) !== 0) return 'no offer shows the press';
+    return true;
+  });
   return fails;
 }
 
@@ -2745,6 +2760,8 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
+  ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],

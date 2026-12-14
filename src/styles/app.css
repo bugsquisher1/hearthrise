@@ -352,6 +352,7 @@
 .is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; padding-right: 1px; font-size-adjust: var(--f-ui-aspect); line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
 .char-tool { font: inherit; font-size: var(--t-micro); color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
 .char-tool:hover { color: var(--ink); }
+.char-tool.is-recruit { color: var(--gold-2); }
 .char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }
 .game { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .game #panel-world { flex: 1; min-height: 0; padding: 8px; }

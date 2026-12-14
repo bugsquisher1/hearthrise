@@ -40,6 +40,18 @@ import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { recruitsOf } from '../session/recruit-sections.js';
+
+/** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
+    sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
+    beside All characters, and its press opens that window, where the one press makes them (recruits-pane.js). How many, or 0. Pure. */
+export function recruitsReady(heroes) {
+  for (const cs of heroes || []) {
+    const o = recruitsOf(cs);
+    if (o && o.ready) return o.slots.length;
+  }
+  return 0;
+}
 
 /** The menu target under a strip event: one of this account's own characters (its tab), or null. */
 export function stripTargetOf(e) {
@@ -54,6 +66,7 @@ export function stripTargetOf(e) {
 const STRIP_HTML = '<ol class="char-tabs"></ol>'
   + '<span class="char-place"></span>'
   + '<span class="char-strip-tools">'
+  + '<button type="button" class="char-tool is-recruit" data-app="recruit" hidden><span class="char-tool-wide"></span><span class="char-tool-short">' + t('away.needs_recruits_go') + '</span></button>'
   + '<button type="button" class="char-tool is-all" data-app="all" aria-label="' + t('heroes.strip_all') + '" title="' + t('heroes.strip_all_title') + '"><span class="char-tool-now"></span><span class="char-tool-wide">' + t('heroes.strip_all') + '</span><span class="char-tool-short">' + t('heroes.strip_all_short') + '</span><span class="char-badge char-all-badge"></span></button></span>';
 
 /* WHERE A HERO IS, ON ITS ROLE GLYPH (QA phone pass 2026-12-11: a phone's tabs are glyphs alone, so after the leader's Leave nothing on screen
@@ -226,6 +239,10 @@ export function mountCharacterStrip(host, o) {
     fitDoing();
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
+    const recruits = recruitsReady(o.account.characters());
+    const rb = host.querySelector('.char-tool.is-recruit');
+    rb.hidden = !recruits;
+    text(rb.querySelector('.char-tool-wide'), recruits ? t('heroes.recruits_go', { count: recruits }) : '');
     const waiting = all.reduce((n, x) => n + x.alerts, 0);
     text(allBadge, waiting ? String(waiting) : '');
     cls(allBadge, 'is-on', waiting > 0);

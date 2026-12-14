@@ -15,7 +15,287 @@
    "frames": 1,
    "done": true,
    "balance_after": 6697
+  },
+  "sword-cloth": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "da715c85-2265-4d45-8ffb-dbf620e8c55c"
+    ]
+   ],
+   "balance_before": 6460,
+   "balance_after_submit": 6460,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6455
+  },
+  "bow-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ec1a2391-71cc-4fcf-b4da-6e2b4afec642"
+    ]
+   ],
+   "balance_before": 6400,
+   "balance_after_submit": 6400,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6360
+  },
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4fb820b4-f992-4c43-8e86-58975bc91854"
+    ]
+   ],
+   "balance_before": 6400,
+   "balance_after_submit": 6400,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6360
+  },
+  "staff-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d08a7eea-c427-402b-aed7-ef1660bfed75"
+    ]
+   ],
+   "balance_before": 6400,
+   "balance_after_submit": 6400,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6360
+  },
+  "staff-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "08ba0697-34c3-4c14-ac96-ba688be83473"
+    ]
+   ],
+   "object": "a3e44a46-6c6e-48fa-96fd-8736c857ea63",
+   "balance_before": 6355,
+   "balance_after_submit": 6355,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6293
+  },
+  "bow-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "beb48a79-ceb9-4752-ab78-196ee0e7fae0"
+    ]
+   ],
+   "object": "fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7",
+   "balance_before": 6355,
+   "balance_after_submit": 6355,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6293
+  },
+  "twohand-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "97ac3863-4a1f-40d1-ae0e-8e75719ed599"
+    ]
+   ],
+   "object": "ab38bbe9-d16f-448e-ab0d-586a98ed8f0e",
+   "balance_before": 6355,
+   "balance_after_submit": 6355,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6293
+  },
+  "sword-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "deeb982c-539c-4d47-8742-80eb2a2a10b3"
+    ]
+   ],
+   "object": "cb57f4b0-b15b-4c04-ab1e-a9290b890bf9",
+   "balance_before": 6355,
+   "balance_after_submit": 6355,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6292
+  },
+  "sword-idle": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "sword-attack": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "sword-hit": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "sword-walk": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "sword-dead": {
+   "error": "{\"detail\":\"Maximum 23 concurrent background jobs allowed (Tier 3). You have 23 active jobs.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "twohand-idle": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "twohand-walk": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "twohand-attack": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "twohand-hit": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "twohand-dead": {
+   "error": "{\"detail\":\"Maximum 23 concurrent background jobs allowed (Tier 3). You have 23 active jobs.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "bow-idle": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "bow-walk": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "bow-attack": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "bow-hit": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "staff-idle": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "bow-dead": {
+   "error": "{\"detail\":\"Maximum 23 concurrent background jobs allowed (Tier 3). You have 23 active jobs.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "staff-walk": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "staff-attack": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "staff-hit": {
+   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "staff-dead": {
+   "error": "{\"detail\":\"Maximum 23 concurrent background jobs allowed (Tier 3). You have 23 active jobs.\"}",
+   "status_code": 429,
+   "balance_before": 6292
+  },
+  "sword-death-south": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\sword\\dead\\0.png'"
+  },
+  "sword-death-west": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\sword\\dead\\0.png'"
+  },
+  "sword-death-north": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\sword\\dead\\0.png'"
+  },
+  "sword-death-east": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\sword\\dead\\0.png'"
+  },
+  "twohand-death-south": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\twohand\\dead\\0.png'"
+  },
+  "twohand-death-west": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\twohand\\dead\\0.png'"
+  },
+  "twohand-death-north": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\twohand\\dead\\0.png'"
+  },
+  "twohand-death-east": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\twohand\\dead\\0.png'"
+  },
+  "bow-death-south": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\bow\\dead\\0.png'"
+  },
+  "bow-death-west": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\bow\\dead\\0.png'"
+  },
+  "bow-death-north": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\bow\\dead\\0.png'"
+  },
+  "bow-death-east": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\bow\\dead\\0.png'"
+  },
+  "staff-death-south": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\staff\\dead\\0.png'"
+  },
+  "staff-death-west": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\staff\\dead\\0.png'"
+  },
+  "staff-death-north": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\staff\\dead\\0.png'"
+  },
+  "staff-death-east": {
+   "crash": "ENOENT: no such file or directory, open 'R:\\the game\\wt-art-gen-2026-12-14\\art\\world-src\\gen-2026-12-14\\skins5\\pyre_sworn\\staff\\dead\\0.png'"
   }
  },
- "balance_after_all": 6697
+ "balance_after_all": 6291
 }

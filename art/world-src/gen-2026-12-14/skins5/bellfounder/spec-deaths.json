@@ -1,0 +1,277 @@
+{
+ "conc": 4,
+ "jobs": {
+  "sword-death-south": {
+   "path": "/objects/39b927ce-903e-42dc-ad8d-c31a9506ab0d/animations",
+   "max": 4,
+   "out": "sword/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-west": {
+   "path": "/objects/39b927ce-903e-42dc-ad8d-c31a9506ab0d/animations",
+   "max": 4,
+   "out": "sword/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-north": {
+   "path": "/objects/39b927ce-903e-42dc-ad8d-c31a9506ab0d/animations",
+   "max": 4,
+   "out": "sword/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-east": {
+   "path": "/objects/39b927ce-903e-42dc-ad8d-c31a9506ab0d/animations",
+   "max": 4,
+   "out": "sword/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/sword/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-south": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 4,
+   "out": "twohand/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-west": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 4,
+   "out": "twohand/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-north": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 4,
+   "out": "twohand/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-east": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 4,
+   "out": "twohand/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "bow-death-south": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 4,
+   "out": "bow/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-west": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 4,
+   "out": "bow/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-north": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 4,
+   "out": "bow/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-east": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 4,
+   "out": "bow/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/bow/dead/0.png"
+    }
+   }
+  },
+  "staff-death-south": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 4,
+   "out": "staff/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-west": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 4,
+   "out": "staff/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-north": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 4,
+   "out": "staff/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-east": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 4,
+   "out": "staff/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/staff/dead/0.png"
+    }
+   }
+  }
+ }
+}

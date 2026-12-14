@@ -1,0 +1,18 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sword-cloth": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sword/edit-cloth",
+   "body": {
+    "image": {
+     "$file": "skins5/salt_saint/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight now wearing a short plain cloth mantle over the shoulders and a cloth waist wrap in flat muted teal-green, a colour used nowhere else on him, the crystal armor, shard ring and colours otherwise unchanged, the same sword and shield, the same size, build and standing pose, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

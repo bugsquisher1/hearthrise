@@ -1,0 +1,133 @@
+{
+ "calls": {
+  "helm_folded": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7080cb33-5f5d-45ed-86bd-2bea3371fb7d"
+    ]
+   ],
+   "balance_before": 6032,
+   "balance_after_submit": 6032,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6022
+  },
+  "braids_cloak": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f6e482a1-99dc-4822-9dbd-dbc4242ffe2c"
+    ]
+   ],
+   "balance_before": 6032,
+   "balance_after_submit": 6032,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6022
+  },
+  "helm_spread": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "cedeaf6d-d7ad-41cd-a813-edcee1756dcd"
+    ]
+   ],
+   "balance_before": 6032,
+   "balance_after_submit": 6032,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6012
+  },
+  "helm_spread-sword": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a2e72ddd-d522-4f39-bd4d-07451abc3cc1"
+    ]
+   ],
+   "balance_before": 6012,
+   "balance_after_submit": 6012,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5992
+  },
+  "helm_spread-spear": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a7dc330b-9198-4869-9b8e-5c0ba76439d9"
+    ]
+   ],
+   "balance_before": 6012,
+   "balance_after_submit": 6012,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5997
+  },
+  "helm_spread-greataxe": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "cff4d1ac-08bb-468b-acc4-af6f0070782b"
+    ]
+   ],
+   "balance_before": 6012,
+   "balance_after_submit": 6012,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5997
+  },
+  "helm_spread-bow": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "82060429-b606-471d-8138-2131c8240d49"
+    ]
+   ],
+   "balance_before": 5997,
+   "balance_after_submit": 5997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5974
+  },
+  "helm_spread-staff": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a34f72d7-1b79-4461-9056-a77bab51a36c"
+    ]
+   ],
+   "balance_before": 5997,
+   "balance_after_submit": 5997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5974
+  }
+ },
+ "balance_after_all": 5974
+}

@@ -1,0 +1,44 @@
+{
+ "conc": 3,
+ "jobs": {
+  "helm_spread": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_spread",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a woman valkyrie warrior in ivory plate cuirass and pauldrons with gold trim, a long plain sky-blue cloth tabard panel hanging down the front to the knees, gold greaves, an ivory winged helm, large pure-white feathered wings on her back half spread out to the sides, holding a longsword point-down in her right hand and a round ivory shield on her left arm, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "braids_cloak": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "braids_cloak",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a woman valkyrie warrior in ivory plate cuirass and pauldrons with gold trim, a long plain sky-blue cloth tabard panel hanging down the front to the knees, gold greaves, no helmet, long red hair in two thick braids hanging over the front of her shoulders, large pure-white feathered wings folded down her back like a cloak, holding a longsword point-down in her right hand and a round ivory shield on her left arm, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "helm_folded": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_folded",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a woman valkyrie warrior in ivory plate cuirass and pauldrons with gold trim, a long plain sky-blue cloth tabard panel hanging down the front to the knees, gold greaves, an ivory winged helm, large pure-white feathered wings folded close down her back, holding a longsword point-down in her right hand and a round ivory shield on her left arm, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

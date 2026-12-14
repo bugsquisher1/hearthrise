@@ -1,0 +1,309 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sword-dead-fillr1": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sword/dead",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/sword/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "twohand-idle-fillr1": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 16,
+   "out": "twohand/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the two-handed weapon held lowered at his side in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-walk-fillr1": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 16,
+   "out": "twohand/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the two-handed weapon held lowered at his side in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack-fillr1": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 16,
+   "out": "twohand/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man raises the two-handed weapon high with both hands and smashes it down hard in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-hit-fillr1": {
+   "path": "/objects/6748f67f-e97b-4b14-9f96-f47df60e9e75/animations",
+   "max": 16,
+   "out": "twohand/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-dead-fillr1": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "twohand/dead",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/twohand/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "bow-idle-fillr1": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 16,
+   "out": "bow/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the bow held lowered at his side in one hand the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bow-walk-fillr1": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 16,
+   "out": "bow/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the bow held lowered at his side in one hand the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bow-attack-fillr1": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 16,
+   "out": "bow/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man raises the bow, draws an arrow back to his cheek and looses it straight ahead, then lowers the bow again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bow-hit-fillr1": {
+   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "max": 16,
+   "out": "bow/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "bow-dead-fillr1": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "bow/dead",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/bow/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "staff-idle-fillr1": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 16,
+   "out": "staff/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the staff held upright at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "staff-walk-fillr1": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 16,
+   "out": "staff/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the staff held upright at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "staff-attack-fillr1": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 16,
+   "out": "staff/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man raises the staff and thrusts its glowing tip forward in a spell, then brings it back upright at his side, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "staff-hit-fillr1": {
+   "path": "/objects/db647ff0-7e10-4bd3-a5c6-55e809725be4/animations",
+   "max": 16,
+   "out": "staff/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "staff-dead-fillr1": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "staff/dead",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/staff/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

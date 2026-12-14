@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "valkyrie-large": {
+   "job": "bac53621-b53c-4bf0-8052-cfa72a5b9021",
+   "description": "a single large heroic woman valkyrie warrior filling the whole frame, standing facing the viewer, high top-down game view, ivory plate cuirass and pauldrons with gold trim, an ivory winged helm, a long plain sky-blue cloth tabard down the front, huge pure-white feathered wings fully spread wide to both sides, holding a long spear upright in her right hand and a round ivory shield with a gold rim on her left arm, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "friend-valkyrie/helm_spread/0.png",
+   "balance_before": 5971,
+   "balance_after_submit": 5971,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 5940
+}

@@ -1,0 +1,57 @@
+{
+ "conc": 4,
+ "jobs": {
+  "hearthfounder-shield": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hearthfounder/shield",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a founder champion: charcoal-grey heavy plate armor with gold edging and thin ember-orange light glowing in the seams, a tall crested helm with two swept-back horns, a long cape of deep hearth-red cloth lined in gold, holding a heavy mace whose head is an iron cage holding a glowing orange coal in his right hand and a big heater shield matching the armor on his left arm, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "first_flame-shield": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "first_flame/shield",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a founder champion: bright gold-and-ivory ornate parade plate armor, a helm crowned by a ring of small orange flames, a long cape of slate-blue cloth with a gold hearth crest, holding a flanged gold mace with a glowing orange core in his right hand and a big heater shield matching the armor on his left arm, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "hallbreaker-shield": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hallbreaker/shield",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a founder champion: massive dark-bronze plate armor with huge round pauldrons, a closed helm with big curved bull horns, a heavy mantle of brown fur and chain over the shoulders, a short cape of forest-green cloth, holding a heavy studded mace bound in gold bands in his right hand and a big heater shield matching the armor on his left arm, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "cinder_warden-shield": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "cinder_warden/shield",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a founder champion: blackened plate armor with a cracked breastplate glowing ember-orange in the cracks, a horned visor with two glowing orange eyes, a short cape of ash-grey cloth whose ragged hem glows orange, holding a twin-headed iron morningstar on a short chain in his right hand and a big heater shield matching the armor on his left arm, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

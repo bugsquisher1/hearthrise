@@ -1,0 +1,277 @@
+{
+ "conc": 4,
+ "jobs": {
+  "sword-death-south": {
+   "path": "/objects/22c70ea3-7fa5-4582-a017-f9b5320d86e3/animations",
+   "max": 4,
+   "out": "sword/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-west": {
+   "path": "/objects/22c70ea3-7fa5-4582-a017-f9b5320d86e3/animations",
+   "max": 4,
+   "out": "sword/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-north": {
+   "path": "/objects/22c70ea3-7fa5-4582-a017-f9b5320d86e3/animations",
+   "max": 4,
+   "out": "sword/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-east": {
+   "path": "/objects/22c70ea3-7fa5-4582-a017-f9b5320d86e3/animations",
+   "max": 4,
+   "out": "sword/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/sword/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-south": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "max": 4,
+   "out": "twohand/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-west": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "max": 4,
+   "out": "twohand/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-north": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "max": 4,
+   "out": "twohand/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-east": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "max": 4,
+   "out": "twohand/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/twohand/dead/0.png"
+    }
+   }
+  },
+  "bow-death-south": {
+   "path": "/objects/78d4a692-1567-484e-890f-1176acbf6386/animations",
+   "max": 4,
+   "out": "bow/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-west": {
+   "path": "/objects/78d4a692-1567-484e-890f-1176acbf6386/animations",
+   "max": 4,
+   "out": "bow/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-north": {
+   "path": "/objects/78d4a692-1567-484e-890f-1176acbf6386/animations",
+   "max": 4,
+   "out": "bow/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-east": {
+   "path": "/objects/78d4a692-1567-484e-890f-1176acbf6386/animations",
+   "max": 4,
+   "out": "bow/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/bow/dead/0.png"
+    }
+   }
+  },
+  "staff-death-south": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "max": 4,
+   "out": "staff/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-west": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "max": 4,
+   "out": "staff/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-north": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "max": 4,
+   "out": "staff/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-east": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "max": 4,
+   "out": "staff/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/mosslight_stalker/staff/dead/0.png"
+    }
+   }
+  }
+ }
+}

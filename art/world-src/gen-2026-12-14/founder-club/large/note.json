@@ -1,0 +1,89 @@
+{
+ "calls": {
+  "hearthfounder-large": {
+   "job": "36601701-e93a-448d-a6df-efba21c17f41",
+   "description": "a single heroic armored champion standing facing the viewer, high top-down game view, charcoal-grey heavy plate armor with gold edging and thin ember-orange light glowing in the seams, a tall crested helm with two swept-back horns, a long cape of deep hearth-red cloth lined in gold, holding a heavy mace whose head is an iron cage holding a glowing orange coal in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/hearthfounder/shield/0.png",
+   "balance_before": 6126,
+   "balance_after_submit": 6126,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "first_flame-large": {
+   "job": "059d4666-2d9d-434b-a8d8-4d25044b7fb4",
+   "description": "a single heroic armored champion standing facing the viewer, high top-down game view, bright gold-and-ivory ornate parade plate armor, a helm crowned by a ring of small orange flames, a long cape of slate-blue cloth with a gold hearth crest, holding a flanged gold mace with a glowing orange core in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/first_flame/shield/0.png",
+   "balance_before": 6126,
+   "balance_after_submit": 6126,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "hallbreaker-large": {
+   "job": "07b30baa-4e34-4eff-9d36-6f21446514ce",
+   "description": "a single heroic armored champion standing facing the viewer, high top-down game view, massive dark-bronze plate armor with huge round pauldrons, a closed helm with big curved bull horns, a heavy mantle of brown fur and chain over the shoulders, a short cape of forest-green cloth, holding a heavy studded mace bound in gold bands in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/hallbreaker/shield/0.png",
+   "balance_before": 6126,
+   "balance_after_submit": 6126,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "cinder_warden-large": {
+   "job": "d5c834fe-b0cc-43fa-8b79-7c6329f5ace0",
+   "description": "a single heroic armored champion standing facing the viewer, high top-down game view, blackened plate armor with a cracked breastplate glowing ember-orange in the cracks, a horned visor with two glowing orange eyes, a short cape of ash-grey cloth whose ragged hem glows orange, holding a twin-headed iron morningstar on a short chain in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/cinder_warden/shield/0.png",
+   "balance_before": 6126,
+   "balance_after_submit": 6126,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "hearthfounder-large-r2": {
+   "job": "61b47291-4fa4-4744-930f-0653588c5093",
+   "description": "a single large heroic armored champion filling the whole frame from top to bottom standing facing the viewer, high top-down game view, charcoal-grey heavy plate armor with gold edging and thin ember-orange light glowing in the seams, a tall crested helm with two swept-back horns, a long cape of deep hearth-red cloth lined in gold, holding a heavy mace whose head is an iron cage holding a glowing orange coal in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/hearthfounder/shield/0.png",
+   "balance_before": 6074,
+   "balance_after_submit": 6074,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "hallbreaker-large-r2": {
+   "job": "69e0aad8-0688-4b94-9bca-9a34120a8c26",
+   "description": "a single large heroic armored champion filling the whole frame from top to bottom standing facing the viewer, high top-down game view, massive dark-bronze plate armor with huge round pauldrons, a closed helm with big curved bull horns, a heavy mantle of brown fur and chain over the shoulders, a short cape of forest-green cloth, holding a heavy studded mace bound in gold bands in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/hallbreaker/shield/0.png",
+   "balance_before": 6074,
+   "balance_after_submit": 6074,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 6033
+}

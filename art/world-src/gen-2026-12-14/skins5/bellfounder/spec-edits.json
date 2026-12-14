@@ -1,0 +1,44 @@
+{
+ "conc": 4,
+ "jobs": {
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "twohand/edit",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the Bellfounder with no shield and no sword, now holding a two-handed bronze bell-hammer lowered at his side in both hands, the same armor, helm, cape, colours, size, build and standing pose, few big bold shapes for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "bow-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "bow/edit",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the Bellfounder with no shield and no sword, now holding a bronze-tipped longbow lowered at his side in his left hand, a quiver of arrows on his back, the same armor, helm, cape, colours, size, build and standing pose, few big bold shapes for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "staff-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "staff/edit",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the Bellfounder with no shield and no sword, now holding a tall bronze staff topped with a small bronze bell upright at his side in his right hand, the same armor, helm, cape, colours, size, build and standing pose, few big bold shapes for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

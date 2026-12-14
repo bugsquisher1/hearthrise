@@ -1,0 +1,57 @@
+{
+ "conc": 4,
+ "jobs": {
+  "hearthfounder-club": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hearthfounder/greatclub",
+   "body": {
+    "image": {
+     "$file": "founder-club/hearthfounder/shield/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same armored hero with no shield and no mace, now holding a two-handed great club of dark iron-bound oak with a gold band, its head a cage holding a glowing coal lowered at his side in both hands, the same armor, helm, cape and colours, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "first_flame-club": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "first_flame/greatclub",
+   "body": {
+    "image": {
+     "$file": "founder-club/first_flame/shield/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same armored hero with no shield and no mace, now holding a two-handed great club of ivory and gold with a glowing orange core in its head lowered at his side in both hands, the same armor, helm, cape and colours, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "hallbreaker-club": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hallbreaker/greatclub",
+   "body": {
+    "image": {
+     "$file": "founder-club/hallbreaker/shield/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same armored hero with no shield and no mace, now holding a huge studded great club nearly as tall as he is, bound in gold bands lowered at his side in both hands, the same armor, helm, cape and colours, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "cinder_warden-club": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "cinder_warden/greatclub",
+   "body": {
+    "image": {
+     "$file": "founder-club/cinder_warden/shield/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same armored hero with no shield and no mace, now holding a two-handed iron great club with spiked bands and ember-orange cracks lowered at his side in both hands, the same armor, helm, cape and colours, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

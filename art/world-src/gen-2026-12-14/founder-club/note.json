@@ -1,0 +1,133 @@
+{
+ "calls": {
+  "hearthfounder-shield": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "21aa84ac-17eb-4462-9c0c-c9c779fafe2a"
+    ]
+   ],
+   "balance_before": 6172,
+   "balance_after_submit": 6172,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6151
+  },
+  "first_flame-shield": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a07411db-06b6-44c9-b068-501cf98fc66e"
+    ]
+   ],
+   "balance_before": 6172,
+   "balance_after_submit": 6172,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6151
+  },
+  "cinder_warden-shield": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "2ccd25a7-9513-4e0d-98d8-2e96f2721831"
+    ]
+   ],
+   "balance_before": 6172,
+   "balance_after_submit": 6172,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6162
+  },
+  "hallbreaker-shield": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "654ac282-c556-4234-8d99-121a923cd592"
+    ]
+   ],
+   "balance_before": 6172,
+   "balance_after_submit": 6172,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6162
+  },
+  "hallbreaker-club": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4f2d2a08-8931-4a64-bd2b-40f854b96eb3"
+    ]
+   ],
+   "balance_before": 6150,
+   "balance_after_submit": 6150,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6134
+  },
+  "first_flame-club": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "33e91a03-67d5-4a71-a8ea-e1b25c2d57e1"
+    ]
+   ],
+   "balance_before": 6150,
+   "balance_after_submit": 6150,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6134
+  },
+  "cinder_warden-club": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6e1dc494-5d56-4cee-8ddf-5d0884a3b188"
+    ]
+   ],
+   "balance_before": 6150,
+   "balance_after_submit": 6150,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6134
+  },
+  "hearthfounder-club": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f0fb175c-9f5b-45c4-aba7-6e23af197d91"
+    ]
+   ],
+   "balance_before": 6150,
+   "balance_after_submit": 6150,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6128
+  }
+ },
+ "balance_after_all": 6128
+}

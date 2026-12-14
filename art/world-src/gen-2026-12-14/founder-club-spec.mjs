@@ -1,0 +1,18 @@
+// founder-club-spec.mjs <stage>: mockup stills for a founders-pack club skin (4 options). Stage a = mace+shield south still edited
+// from the shipped knight (48 px), b = the same armour with a two-handed great club, edited from a, c = 96 px showcase concept (Pro,
+// styled on a). Ledger: founder-club/note.json (d3run) and founder-club/large/note.json (pro-image).
+import { writeFileSync } from 'node:fs';
+export const OPT = {
+  hearthfounder: { look: 'charcoal-grey heavy plate armor with gold edging and thin ember-orange light glowing in the seams, a tall crested helm with two swept-back horns, a long cape of deep hearth-red cloth lined in gold', mace: 'a heavy mace whose head is an iron cage holding a glowing orange coal', club: 'a two-handed great club of dark iron-bound oak with a gold band, its head a cage holding a glowing coal' },
+  first_flame: { look: 'bright gold-and-ivory ornate parade plate armor, a helm crowned by a ring of small orange flames, a long cape of slate-blue cloth with a gold hearth crest', mace: 'a flanged gold mace with a glowing orange core', club: 'a two-handed great club of ivory and gold with a glowing orange core in its head' },
+  hallbreaker: { look: 'massive dark-bronze plate armor with huge round pauldrons, a closed helm with big curved bull horns, a heavy mantle of brown fur and chain over the shoulders, a short cape of forest-green cloth', mace: 'a heavy studded mace bound in gold bands', club: 'a huge studded great club nearly as tall as he is, bound in gold bands' },
+  cinder_warden: { look: 'blackened plate armor with a cracked breastplate glowing ember-orange in the cracks, a horned visor with two glowing orange eyes, a short cape of ash-grey cloth whose ragged hem glows orange', mace: 'a twin-headed iron morningstar on a short chain', club: 'a two-handed iron great club with spiked bands and ember-orange cracks' },
+};
+const stage = process.argv[2], J = {}, tail = ', the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, one strong accent colour, single color black outline, nothing else appears in the frame';
+for (const [k, o] of Object.entries(OPT)) {
+  if (stage === 'a') J[`${k}-shield`] = { path: '/edit-image-pro-flash', max: 10, out: `${k}/shield`, body: { image: { $file: 'mounts2/refs/knight-crop48.png' }, method: 'text', no_background: true, description: `the same hero redrawn as a founder champion: ${o.look}, holding ${o.mace} in his right hand and a big heater shield matching the armor on his left arm${tail}` } };
+  if (stage === 'b') J[`${k}-club`] = { path: '/edit-image-pro-flash', max: 10, out: `${k}/greatclub`, body: { image: { $file: `founder-club/${k}/shield/0.png` }, method: 'text', no_background: true, description: `the same armored hero with no shield and no mace, now holding ${o.club} lowered at his side in both hands, the same armor, helm, cape and colours${tail}` } };
+}
+if (stage === 'c') { const C = {}; for (const [k, o] of Object.entries(OPT)) C[`${k}-large`] = { description: `a single heroic armored champion standing facing the viewer, high top-down game view, ${o.look}, holding ${o.mace} in his right hand and a big heater shield on his left arm, heavy and imposing, pixel art, crisp single color black outline, nothing else in the frame`, size: { width: 96, height: 96 }, no_background: true, style: `founder-club/${k}/shield/0.png`, style_size: { width: 48, height: 48 } };
+  writeFileSync('founder-club/spec-c.json', JSON.stringify({ calls: C }, null, 1)); console.log('c', Object.keys(C).length); }
+else { writeFileSync(`founder-club/spec-${stage}.json`, JSON.stringify({ conc: 4, jobs: J }, null, 1)); console.log(stage, Object.keys(J).length); }

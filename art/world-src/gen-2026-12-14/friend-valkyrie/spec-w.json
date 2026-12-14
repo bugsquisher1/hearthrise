@@ -1,0 +1,70 @@
+{
+ "conc": 3,
+ "jobs": {
+  "helm_spread-spear": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_spread-w/spear",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/helm_spread/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a long two-handed spear held upright at her side in both hands, the same armor, helm, hair, tabard, wings and colours, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "helm_spread-greataxe": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_spread-w/greataxe",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/helm_spread/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a two-handed great axe with a gold blade held lowered at her side in both hands, the same armor, helm, hair, tabard, wings and colours, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "helm_spread-sword": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_spread-w/sword",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/helm_spread/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a longsword point-down in her right hand and a round ivory shield with a gold rim on her left arm, the same armor, helm, hair, tabard, wings and colours, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "helm_spread-bow": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_spread-w/bow",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/helm_spread/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a white longbow lowered at her side in her left hand, the same armor, helm, hair, tabard, wings and colours, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "helm_spread-staff": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "helm_spread-w/staff",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/helm_spread/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a tall white staff topped with a gold wing ornament upright at her side in her right hand, the same armor, helm, hair, tabard, wings and colours, the same size, build, proportions and standing pose as the reference, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

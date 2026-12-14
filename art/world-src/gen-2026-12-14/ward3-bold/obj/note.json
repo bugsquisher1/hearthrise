@@ -1,0 +1,124 @@
+{
+ "calls": {
+  "glade_staghunter": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "39e6a485-46a3-4343-8a22-ed2d5bafe470"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7447
+  },
+  "hearth_flamewarden": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4ba175eb-c343-439b-a4c4-171f0397a4b0"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7450
+  },
+  "hold_captain": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "c3445597-8a91-4994-a106-be85a0e413f5"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7446
+  },
+  "slake_corsair": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ff8a9c49-879a-4c6f-8964-70269e0e640b"
+    ]
+   ],
+   "object": "625b658d-537a-477c-9445-86b5ef2cf4eb",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7447
+  },
+  "bellstone_champion": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "297962af-5fc1-4f65-8a73-2aacc55e1c7b"
+    ]
+   ],
+   "object": "6bdf3cce-afcf-443b-8d43-97c73987bcf5",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7451
+  },
+  "muster_warlord": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ead78579-9fa5-4854-9f74-3536523e0ace"
+    ]
+   ],
+   "object": "60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7451
+  },
+  "barrow_graveknight": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7cfdfdc4-1251-4703-9210-7b837a4f2c2b"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "balance_before": 7488,
+   "balance_after_submit": 7488,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7447
+  }
+ },
+ "balance_after_all": 7446
+}

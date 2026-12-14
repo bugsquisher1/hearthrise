@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "salt_boiler_garb": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "b7bd2e6c-a47e-461a-94e9-2a29106fe970"
+    ]
+   ],
+   "object": "68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e",
+   "balance_before": 7936,
+   "balance_after_submit": 7936,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7930
+  }
+ },
+ "balance_after_all": 7930
+}

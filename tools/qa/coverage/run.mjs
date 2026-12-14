@@ -103,17 +103,17 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
   };
   /* THE LATE GOLD SINKS an engaged player uses in town (../chaos/spend.mjs, 2026-12-14): the coach card, the hall's next work, the stoke
      rule (Keep full, sell the rest), the weapon glow, Temper, an imbuement held, the loot plan and Dispatch. Each hero is its own account
-     (slot 0), so the account's steps run for each. Their presses go in the journal's `sinks` tally (the report's gold reading). */
+     (slot 0), so the account's steps run for each. Their presses go in the journal's `lateSinks` tally (the report's gold reading). */
   const keep = keepOf(map);
-  j.sinks = newTally();
+  j.lateSinks = newTally();
   const playSinks = async (c) => {
     if (!sinks || clock - (c.sinkAt ?? -Infinity) < SINK_EVERY_MIN) return;
     c.sinkAt = clock;
     const h = { slot: 0, rpc: (fn, a) => c.acct.rpc(fn, a), env: () => c.env, reload: () => look(c), purse: async () => viewOf(c.env || {}, clock).gold };
     if (!c.env) await look(c);
     if (viewOf(c.env, clock).hunting) return;
-    addTally(j.sinks, await accountSinks(h, { reserve: SINK_RESERVE }));
-    addTally(j.sinks, await heroSinks(h, { reserve: SINK_RESERVE, keep }));
+    addTally(j.lateSinks, await accountSinks(h, { reserve: SINK_RESERVE }));
+    addTally(j.lateSinks, await heroSinks(h, { reserve: SINK_RESERVE, keep }));
   };
   /* THE FIRST CHOICE a player makes: wear the way's starter set (the practice kit is in every new bag). */
   for (const c of crew) {
@@ -529,7 +529,7 @@ if (isMain(import.meta.url)) {
     /* --wall-min: the play's own wall budget, so a CI job ends with its report before the runner's limit (journal.mjs stopWhy) */
     const wallBudgetMs = Math.max(0, Number(opt('--wall-min', 0)) || 0) * 60000;
     const run = await play({ world, map, heroes, hours, openAccount, pageCheck: !has('--no-page'), wallBudgetMs, sinks: !has('--no-sinks') });
-    if (run.journal.sinks) console.log('coverage: late gold sinks pressed ' + JSON.stringify(run.journal.sinks));
+    if (run.journal.lateSinks) console.log('coverage: late gold sinks pressed ' + JSON.stringify(run.journal.lateSinks));
     run.bootMs = bootMs;
     const R = await buildReport({ world, map, run, finals: run.finals });
     if (shard) writeRun(out, shard.join('of'), run, Object.fromEntries(R.monsters.map((m) => [m.id, m.kills])));

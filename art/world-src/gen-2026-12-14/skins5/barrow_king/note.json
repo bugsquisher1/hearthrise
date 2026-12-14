@@ -15,7 +15,191 @@
    "frames": 1,
    "done": true,
    "balance_after": 6697
+  },
+  "staff-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d2564a10-11fa-4e24-914a-97af334a3237"
+    ]
+   ],
+   "balance_before": 6697,
+   "balance_after_submit": 6697,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6682
+  },
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "19b73dd3-3c24-4c8d-848a-af6eda6673c8"
+    ]
+   ],
+   "balance_before": 6697,
+   "balance_after_submit": 6697,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6682
+  },
+  "bow-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ec1d5811-5c00-4e43-9ee1-1e16700dcca0"
+    ]
+   ],
+   "balance_before": 6697,
+   "balance_after_submit": 6697,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6682
+  },
+  "bow-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "3a439dad-aeae-4e7a-8395-fc2c63beba21"
+    ]
+   ],
+   "object": "4e25d6f7-15d1-4814-a4a6-10d17bb9706c",
+   "balance_before": 6682,
+   "balance_after_submit": 6682,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6659
+  },
+  "twohand-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7e8aa819-54fa-4960-9312-cbe09d02900d"
+    ]
+   ],
+   "object": "3467765a-8dda-465a-9bfa-cec982dc1bcd",
+   "balance_before": 6682,
+   "balance_after_submit": 6682,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6659
+  },
+  "sword-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "617d127f-2eb7-4771-bc7b-5d39c3e2ffd2"
+    ]
+   ],
+   "object": "f4833107-745e-49b7-ba31-a2e4ace9b6ee",
+   "balance_before": 6682,
+   "balance_after_submit": 6682,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6658
+  },
+  "staff-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "cd0408e1-0246-46a9-a4a4-688ef3a05069"
+    ]
+   ],
+   "object": "7f318b0a-3a46-44db-831b-058a2162461e",
+   "balance_before": 6682,
+   "balance_after_submit": 6682,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6659
+  },
+  "staff-body-r2": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f17342f7-562b-441b-9a51-fe0433359d87"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "balance_before": 6658,
+   "balance_after_submit": 6658,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6636
+  },
+  "bow-body-r2": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "64b6cbe8-060e-4498-a7c4-a2b8a79a98fe"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "balance_before": 6658,
+   "balance_after_submit": 6658,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6636
+  },
+  "twohand-body-r2": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f9d25fa7-7f3f-4fb8-ad31-bb64fe2af57c"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "balance_before": 6658,
+   "balance_after_submit": 6658,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6634
+  },
+  "sword-body-r2": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d6943d63-4a75-48b7-8b1b-ae8463863dc9"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "balance_before": 6658,
+   "balance_after_submit": 6658,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6634
   }
  },
- "balance_after_all": 6697
+ "balance_after_all": 6634
 }

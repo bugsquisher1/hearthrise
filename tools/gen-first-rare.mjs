@@ -60,8 +60,8 @@ export function render(v = valuesOf()) {
 --   ground's pity step a kill, as any pity does. The edge (hunt-settle.js traitDropsOf) is unchanged.
 -- EXPLOIT SURFACE DELTA (the re-roll farm, checked): the start belongs to the HERO (hero_pity is keyed (user_id, slot), cascades with
 --   player_state) and is granted only when a hero row is made. No client verb deletes a hero (the only player_state deletes in the chain
---   are self-check teardowns), so a hero is never made again in its slot; a new slot costs 300,000 / 750,000 / 1,500,000 gold and stops at
---   four (2027-03-25-hero-slots-one.sql), so an account holds at most four starts ever, each worth about 9 hours less wait for ONE Rare of
+--   are self-check teardowns), so a hero is never made again in its slot; an account has four hero slots, all free starters
+--   (1036-four-starter-slots.sql), each made once, so an account holds at most four starts ever, each worth about 9 hours less wait for ONE Rare of
 --   the low grounds a new hero hunts (item Level of the Thicket to the Glade). Deleting the account deletes its pieces with it (trait_pieces
 --   cascades on auth.users) and no verb moves a piece to another account, so nothing carries out of a remade account. Pre-EA Security
 --   row S-111.

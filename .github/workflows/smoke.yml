@@ -4311,6 +4311,14 @@ jobs:
           node tests/schema-drift.mjs --live-selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/crowns-store.mjs
+      - name: Crowns book and store - closed until the server opens it, spent at the server's price, journalled, never credited (1250, 1251)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-crown-store.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-crown-store.mjs --selftest
+          node tests/crowns-store.mjs
+          node tools/mutant-gate.mjs node tests/crowns-store.mjs --mutate
       # tests/hall-work-buy.mjs
       - name: Hall works - sold by the server only, at its price, in order, once the hall is whole (1098, 1099)
         if: ${{ !cancelled() }}

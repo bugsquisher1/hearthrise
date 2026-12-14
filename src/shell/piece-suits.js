@@ -7,14 +7,15 @@
 // one press that puts it on them (the same hr_piece_wear, for that hero), and Sell asks with their name first.
 // Display only: the server judges every wear and every sale.
 // ════════════════════════════════════════════════════════════════════════
-import { TRAITS } from '../data/traits.js';
+/* the Traits' seats through the hunt view's name resolver, the one view door to the Trait rows (tests/gear-steps.mjs GS-6) */
+import { traitSeat } from '../render/source-names.js';
 import { roleOf, nameOf } from '../session/item-sections.js';
 
 /** The seats a piece's Traits are sized on, in the piece's order, once each. Pure. */
 export function pieceSeats(p) {
   const out = [];
   for (const tr of (p && Array.isArray(p.traits) ? p.traits : [])) {
-    const seat = TRAITS[tr.id] && TRAITS[tr.id].best ? TRAITS[tr.id].best.seat : null;
+    const seat = traitSeat(tr && tr.id);
     if (seat && !out.includes(seat)) out.push(seat);
   }
   return out;

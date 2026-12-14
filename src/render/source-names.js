@@ -78,6 +78,10 @@ export function traitNames(ev) {
 /** Trait `id`'s name (the header's traitName), or null for an id no Trait has. */
 export const traitName = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? TRAITS[id].name : null);
 
+/** The seat Trait `id` is sized on (its `best.seat`: the role a Rare carrying it suits, src/shell/piece-suits.js), or null for an id no
+    Trait has. */
+export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) && TRAITS[id].best ? TRAITS[id].best.seat || null : null);
+
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;

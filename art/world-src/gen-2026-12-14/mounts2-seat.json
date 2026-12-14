@@ -1,0 +1,109 @@
+{
+ "conc": 8,
+ "jobs": {
+  "hold_charger-se": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/hold_charger-se",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/hold_charger-se.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the black warhorse with its gold-trimmed barding and red caparison: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "hold_charger-e": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/hold_charger-e",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/hold_charger-e.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the black warhorse with its gold-trimmed barding and red caparison: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "glade_elk-se": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/glade_elk-se",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/glade_elk-se.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the tall pale-tan elk with its wide cream antlers and green saddle blanket: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "glade_elk-e": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/glade_elk-e",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/glade_elk-e.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the tall pale-tan elk with its wide cream antlers and green saddle blanket: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "bellstone_ram-se": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/bellstone_ram-se",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/bellstone_ram-se.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the big cream mountain ram with its curled horns and red and bone saddle cloth: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "bellstone_ram-e": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/bellstone_ram-e",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/bellstone_ram-e.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the big cream mountain ram with its curled horns and red and bone saddle cloth: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "oxroad_ox-se": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/oxroad_ox-se",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/oxroad_ox-se.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the broad pale grey ox with its brass horn caps and blue blanket: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "oxroad_ox-e": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/oxroad_ox-e",
+   "body": {
+    "image": {
+     "$file": "mounts2/base/oxroad_ox-e.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the broad pale grey ox with its brass horn caps and blue blanket: he sits astride the saddle with one leg down each side of the animal, upright, his shield on his left arm and sword in his right hand held low; the knight keeps exactly his own armour, red plume, colours and size, the animal keeps exactly its own coat, colours, saddle cloth and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  }
+ }
+}

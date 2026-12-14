@@ -1,0 +1,165 @@
+{
+ "about": "shop mount concepts: bare saddled animals (8 facings each) and the shipped knight seated (SE and E). Candidates only, not wired.",
+ "rows": [
+  {
+   "set": "mount (concept)",
+   "id": "mount_hold_charger",
+   "clip": "still bare",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/hold_charger-bare-se.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/hold_charger/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_hold_charger",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/hold_charger-knight-se.png",
+   "verdict": "pass",
+   "reason": "seated, shield and sword low",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_hold_charger",
+   "clip": "still bare",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/hold_charger-bare-e.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/hold_charger/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_hold_charger",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/hold_charger-knight-e.png",
+   "verdict": "pass",
+   "reason": "seated, sword low",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_glade_elk",
+   "clip": "still bare",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/glade_elk-bare-se.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/glade_elk/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_glade_elk",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/glade_elk-knight-se.png",
+   "verdict": "weak",
+   "reason": "seated, but the sword is raised (the 2nd roll lowered it but turned the shield red and stood him up)",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_glade_elk",
+   "clip": "still bare",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/glade_elk-bare-e.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/glade_elk/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_glade_elk",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/glade_elk-knight-e.png",
+   "verdict": "pass",
+   "reason": "2nd roll: sword lowered, blue shield (the 1st raised the sword)",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_bellstone_ram",
+   "clip": "still bare",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/bellstone_ram-bare-se.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/bellstone_ram/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_bellstone_ram",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/bellstone_ram-knight-se.png",
+   "verdict": "weak",
+   "reason": "seated well, but the shield came out red with a gold cross",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_bellstone_ram",
+   "clip": "still bare",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/bellstone_ram-bare-e.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/bellstone_ram/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_bellstone_ram",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/bellstone_ram-knight-e.png",
+   "verdict": "pass",
+   "reason": "seated, sword low",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_oxroad_ox",
+   "clip": "still bare",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-bare-se.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/oxroad_ox/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_oxroad_ox",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-knight-se.png",
+   "verdict": "pass",
+   "reason": "seated, sword low",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "mount_oxroad_ox",
+   "clip": "still bare",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-bare-e.png",
+   "verdict": "pass",
+   "reason": "bare saddled animal, 8 facings in mounts2/oxroad_ox/rot",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  },
+  {
+   "set": "mount (concept)",
+   "id": "ride_knight_oxroad_ox",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mounts2/picks/oxroad_ox-knight-e.png",
+   "verdict": "pass",
+   "reason": "seated, sword low",
+   "use": "shop mount concept (owner picks before animation, 2026-12-14)"
+  }
+ ]
+}

@@ -954,6 +954,7 @@ async function runTests(M) {
     ok(poor && poor.kind !== 'deed', 'short of the House: never the House, ' + JSON.stringify(poor && poor.title));
     /* the Shop: the House is the buy, so no second House row */
     eq(goals().filter((g) => /House/.test(g.title)).length, 1, 'the Shop names the House once');
+    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
     eq(hg && [hg.title, hg.words.startsWith('Buy in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
@@ -1700,7 +1701,7 @@ const MUTANTS = [
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */
   { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: "  return [buy, hall || save, block].filter(Boolean);" },
-  { test: 'T14', file: NEXT, from: "Object.assign({}, ready(h), { kind: 'hall' })", to: "Object.assign({}, h, { kind: 'hall' })" },
+  { test: 'T14', file: NEXT, from: "Object.assign({}, ready(h), { kind: 'hall' }", to: "Object.assign({}, h, { kind: 'hall' }" },
   /* T12 power first and never a piece the bag holds (critics 2026-12-13 C1-F7, C2-F19) */
   { test: 'T12', file: NEXT, from: "(Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || ", to: '' },
   { test: 'T12', file: NEXT, from: "ITEMS[x.id].slot === 'weapon' && !inBag(o, x.id));", to: "ITEMS[x.id].slot === 'weapon');" },

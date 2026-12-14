@@ -33,7 +33,7 @@
 // alert. Every number is the server's (src/shell/command-model.js).
 // ════════════════════════════════════════════════════════════════════════
 import { summaryOf } from '../shell/command-model.js';
-import { rows, text, cls, attr, style, element } from '../render/paint.js';
+import { rows, text, cls, attr, prop, style, element } from '../render/paint.js';
 import { patchRoleGlyph, glyphSvg } from '../shell/widgets/bits.js';
 import { stripUnits } from './party-unit.js';
 import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
@@ -241,7 +241,7 @@ export function mountCharacterStrip(host, o) {
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
     const recruits = recruitsReady(o.account.characters());
     const rb = host.querySelector('.char-tool.is-recruit');
-    rb.hidden = !recruits;
+    prop(rb, 'hidden', !recruits);   // written only on a change: a still strip writes nothing (fitDoing)
     text(rb.querySelector('.char-tool-wide'), recruits ? t('heroes.recruits_go', { count: recruits }) : '');
     const waiting = all.reduce((n, x) => n + x.alerts, 0);
     text(allBadge, waiting ? String(waiting) : '');

@@ -133,7 +133,7 @@ function outOf(gen) {
   return m[1];
 }
 
-function gp4() {
+async function gp4() {
   const base = rowsOf("insert into public.hr_hunts (hunt_id, band_min, band_max) values\n  ('a', 1, 2),\n  ('b', 3, 4);\n");
   const refuse = (what, after) => { let threw = false; try { diffRows(base, rowsOf(after)); } catch { threw = true; } ok(threw, 'GP-4 the diff did not refuse ' + what); };
   refuse('a moved base row', "insert into public.hr_hunts (hunt_id, band_min, band_max) values ('a', 1, 9), ('b', 3, 4);\n");
@@ -160,6 +160,15 @@ function gp4() {
   const none = "-- (no open keyed hall in the data)\n", first = "insert into public.hr_boss_halls (hall_id, hunt_id, monster_id, key_item, limit_ms) values\n  ('c', 'c_hall', 'm', 'k', 600000);\n";
   ok(frameOf(none) === frameOf(first), 'GP-4 the first row of a pack table reads as a moved frame');
   ok(frameOf(none) !== frameOf("insert into public.hr_hunt_limits (key, value) values\n  ('x', 1);\n"), 'GP-4 a new insert into a table no pack may write reads as no move');
+  /* the ship names its file by sequence (rule 12, tools/new-migration.mjs), so the pack must accept the name it is given (2026-12-14:
+     a date-only pattern refused every ship, "sql is not <date>-pack-..."); a name of another pack or another kind stays refused */
+  const { definePack } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'grounds', 'shape.js')).href);
+  const anyPack = (await import(pathToFileURL(join(GROUNDS_DIR(), packIds()[0], 'pack.js')).href)).default;
+  /* the frozen pack carries an empty spells map for a pack with none, which definePack refuses as written input */
+  const src = Object.fromEntries(Object.entries(anyPack).filter(([k, v]) => !(k === 'spells' && !Object.keys(v || {}).length)));
+  const named = (sql) => { try { definePack({ ...src, status: 'open', sql }); return true; } catch { return false; } };
+  ok(named('1254-pack-' + anyPack.id + '.generated.sql') && named('1254-pack-' + anyPack.id + '-2.generated.sql'), 'GP-4 a pack refused the sequence-named file its ship writes');
+  ok(!named('1254-pack-other.generated.sql') && !named('1254-' + anyPack.id + '.sql'), 'GP-4 a pack took a file named for another pack or kind');
 }
 
 /* GP-8 A STAGED PACK WITH A HALL SHIPS: rehearsed (opened in place, rendered, put back), its file holds the hall's own row and the
@@ -367,7 +376,7 @@ async function gp7() {
 
 async function main() {
   const argv = process.argv.slice(2);
-  gp1(); gp2(); gp3(); gp4();
+  gp1(); gp2(); gp3(); await gp4();
   if (argv.includes('--mutate')) return mutate();
   if (argv.includes('--loop')) return loop(argv);
   if (argv.includes('--staged')) { await gp9(); return report(); }

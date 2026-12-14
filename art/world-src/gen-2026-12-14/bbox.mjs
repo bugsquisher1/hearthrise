@@ -1,0 +1,2 @@
+import { readFileSync } from 'node:fs'; import { decodePNG } from './plx.mjs';
+for (const p of process.argv.slice(2)) { const im = decodePNG(readFileSync(p)); let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (im.data[(y * im.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } console.log(p.padEnd(44), `${im.width}x${im.height}`, `box ${x1 - x0 + 1}x${y1 - y0 + 1}`, `x ${x0}-${x1} y ${y0}-${y1}`); }

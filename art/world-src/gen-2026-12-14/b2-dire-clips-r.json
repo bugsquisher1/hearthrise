@@ -1,0 +1,69 @@
+{
+ "conc": 2,
+ "jobs": {
+  "dire_gray-idle-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 16,
+   "out": "dire_gray/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dire_gray-walk-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 16,
+   "out": "dire_gray/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dire_gray-attack-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 16,
+   "out": "dire_gray/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf lunges a short step forward and snaps its jaws, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dire_gray-hit-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 16,
+   "out": "dire_gray/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

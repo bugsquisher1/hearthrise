@@ -1,0 +1,155 @@
+{
+ "conc": 9,
+ "jobs": {
+  "attack-north-r2": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/attack-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "seen from behind, the wolf lunges a short step away from the viewer and snaps at something ahead of it, then returns to its stance, its back stays to the viewer the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "death-south": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-south-west": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-north-west": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-north-east": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  },
+  "death-south-east": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire_gray/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, its legs give way and it falls onto its side and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies/dire_gray/dead/0.png"
+    }
+   }
+  }
+ }
+}

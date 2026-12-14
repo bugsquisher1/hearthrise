@@ -1,0 +1,225 @@
+{
+ "calls": {
+  "dire_gray-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "76125cf1-deca-402c-a4e8-aa92e33bd623"
+    ]
+   ],
+   "balance_before": 9385,
+   "balance_after_submit": 9385,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9380
+  },
+  "dire_gray-walk": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "south",
+     "b5d6b15c-e70d-4690-a63a-83f96d5b12dc"
+    ],
+    [
+     "south-west",
+     "286261e0-c33d-4dbb-a83c-7da6195e091c"
+    ],
+    [
+     "west",
+     "4761485a-3ac5-4513-a91b-2ce4f0d4279c"
+    ],
+    [
+     "north-west",
+     "ff28640b-c435-4e5c-88b1-ebd1032bdb06"
+    ],
+    [
+     "north",
+     "946f981a-e924-4bd1-9275-17eb084f7a09"
+    ],
+    [
+     "north-east",
+     null
+    ],
+    [
+     "east",
+     null
+    ],
+    [
+     "south-east",
+     null
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "e719eb06-da10-4261-92f2-b899d4b9685b",
+   "balance_before": 9385,
+   "balance_after_submit": 9385,
+   "usage": 5,
+   "refused_dirs": [
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "status": "completed",
+   "frames": 45,
+   "done": true,
+   "balance_after": 9363
+  },
+  "dire_gray-idle": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "south",
+     "59975e05-45db-4335-aab7-0c036aff35aa"
+    ],
+    [
+     "south-west",
+     "b76ae915-47a0-40a2-ace9-9593297a6dc1"
+    ],
+    [
+     "west",
+     "2cc9e49b-d478-490b-8fa3-25c7f8c2a5ce"
+    ],
+    [
+     "north-west",
+     "00c14cc2-b142-497f-94bd-e2596c0c72e2"
+    ],
+    [
+     "north",
+     "85dd81e7-0fe8-48cd-b8f9-3b5026099bc9"
+    ],
+    [
+     "north-east",
+     null
+    ],
+    [
+     "east",
+     null
+    ],
+    [
+     "south-east",
+     null
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "4e685622-1d83-4d42-baab-14958b4953e6",
+   "balance_before": 9385,
+   "balance_after_submit": 9385,
+   "usage": 5,
+   "refused_dirs": [
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "status": "completed",
+   "frames": 45,
+   "done": true,
+   "balance_after": 9363
+  },
+  "dire_gray-attack": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "south",
+     "aa690c99-1de8-49cf-807d-05a6dbb65e14"
+    ],
+    [
+     "south-west",
+     "594de955-dd88-4620-b2e9-f65f8258ddc5"
+    ],
+    [
+     "west",
+     "319a0037-5a88-4e50-abc1-251276e9a238"
+    ],
+    [
+     "north-west",
+     "86e38f5a-8483-457d-8cf6-f67fd4ad8af8"
+    ],
+    [
+     "north",
+     "5047b83c-f4cd-48d3-b816-96ab3b98fbd0"
+    ],
+    [
+     "north-east",
+     null
+    ],
+    [
+     "east",
+     null
+    ],
+    [
+     "south-east",
+     null
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "d05b9a6d-9732-412d-988f-455dea63f777",
+   "balance_before": 9385,
+   "balance_after_submit": 9385,
+   "usage": 5,
+   "refused_dirs": [
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "status": "completed",
+   "frames": 45,
+   "done": true,
+   "balance_after": 9361
+  },
+  "dire_gray-hit": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "south",
+     "9d78219d-6ef7-46d3-9a75-44d28e72fd6f"
+    ],
+    [
+     "south-west",
+     "423ca628-0daf-49dd-a875-1dde74077189"
+    ],
+    [
+     "west",
+     "2c562715-6390-45e8-9510-0fde5eeea2aa"
+    ],
+    [
+     "north-west",
+     "023f160c-f177-4ced-b455-d5c53a4b970a"
+    ],
+    [
+     "north",
+     "a20f7684-f474-4df6-be60-4a1e460fb035"
+    ],
+    [
+     "north-east",
+     null
+    ],
+    [
+     "east",
+     null
+    ],
+    [
+     "south-east",
+     null
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "0c4fbec9-510c-406d-a1f2-cad9e51f770e",
+   "balance_before": 9385,
+   "balance_after_submit": 9385,
+   "usage": 5,
+   "refused_dirs": [
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "status": "completed",
+   "frames": 35,
+   "done": true,
+   "balance_after": 9366
+  }
+ },
+ "balance_after_all": 9361
+}

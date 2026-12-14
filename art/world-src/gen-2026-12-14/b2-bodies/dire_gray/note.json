@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "dire_gray": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "3a82c3c8-3d27-49de-a98a-f9b55944e4fa"
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "balance_before": 9391,
+   "balance_after_submit": 9391,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 9385
+  }
+ },
+ "balance_after_all": 9385
+}

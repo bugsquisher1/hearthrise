@@ -1,0 +1,109 @@
+{
+ "calls": {
+  "dire_gray-walk-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "5455f1ea-83fc-4d25-baf9-506da2c338da"
+    ],
+    [
+     "east",
+     "e40246cc-0db7-4180-9ca2-892c32fa0c82"
+    ],
+    [
+     "south-east",
+     "8e72ccc8-41d9-4f07-8863-e5370b3ce3aa"
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "a699b36f-d119-47d4-853a-3d70721d2dee",
+   "balance_before": 9360,
+   "balance_after_submit": 9360,
+   "usage": 3,
+   "status": "completed",
+   "frames": 27,
+   "done": true,
+   "balance_after": 9356
+  },
+  "dire_gray-idle-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "7fc81741-38d3-4843-b7ef-519745c1a63a"
+    ],
+    [
+     "east",
+     "53843013-fc14-44bb-bcf1-9e16589d9d24"
+    ],
+    [
+     "south-east",
+     "a5315d26-7d01-4ace-873b-3dee617a0231"
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "95c4658c-5fb8-475d-8a85-22fa34dc8e08",
+   "balance_before": 9360,
+   "balance_after_submit": 9360,
+   "usage": 3,
+   "status": "completed",
+   "frames": 27,
+   "done": true,
+   "balance_after": 9355
+  },
+  "dire_gray-attack-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "b076efd2-280e-49b2-9692-70ee6f0a39ff"
+    ],
+    [
+     "east",
+     "763fc986-edca-4f85-a57a-bed4bfbfd9cb"
+    ],
+    [
+     "south-east",
+     "b5f0d9a2-569e-472d-b23b-afe859cbf512"
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "6c5715e0-1ec6-4acd-8588-e3e21e52ab5e",
+   "balance_before": 9356,
+   "balance_after_submit": 9356,
+   "usage": 3,
+   "status": "completed",
+   "frames": 27,
+   "done": true,
+   "balance_after": 9348
+  },
+  "dire_gray-hit-r": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "c6fccb2e-0a67-4212-8e0f-81a06943dc0e"
+    ],
+    [
+     "east",
+     "42bdf605-78db-48d2-87c5-ebb26fd91fc0"
+    ],
+    [
+     "south-east",
+     "a2d704ca-8978-4bb0-96d2-2e041b251ae6"
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "72a30bbf-13aa-4ced-91cb-31535c75c1ae",
+   "balance_before": 9355,
+   "balance_after_submit": 9355,
+   "usage": 3,
+   "status": "completed",
+   "frames": 21,
+   "done": true,
+   "balance_after": 9349
+  }
+ },
+ "balance_after_all": 9348
+}

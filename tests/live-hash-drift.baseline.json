@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-13",
+  "generated": "2026-12-14",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-13",
-  "replay_ms": 8372,
+  "replay_ms": 45624,
   "counts": {
-    "tracked_names": 1313,
-    "entries": 1110
+    "tracked_names": 1314,
+    "entries": 1111
   },
   "functions": [
     {
@@ -6757,6 +6757,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_first_rare_pity()",
+      "name": "hr_first_rare_pity",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1243-first-rare-pity.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5431bbd46facbb90d8d667f185d99e3a",
+        "norm_len": 612,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.11 release by 1243-first-rare-pity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1243-first-rare-pity.sql."
     },
     {
       "sig": "hr_flag_on(p_key text)",

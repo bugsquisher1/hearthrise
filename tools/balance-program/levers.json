@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "90c67b9cd58e7910",
+ "authored": "5171fb335669caf7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 247,
+  "levers": 249,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -79,16 +79,16 @@
    "monster-stats": 36,
    "spawn": 10,
    "monster-rewards": 23,
-   "rare-drops": 8,
-   "equipment": 25,
+   "rare-drops": 9,
+   "equipment": 26,
    "imbuements": 2,
    "economy": 50,
    "consumables": 10,
    "party": 4
   },
   "byClass": {
-   "global": 139,
-   "archetype": 29,
+   "global": 140,
+   "archetype": 30,
    "content": 53,
    "exception-intentional": 17,
    "exception-accidental": 9
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
-   "not-playable:not-in-runs": 54,
+   "not-playable:not-in-runs": 55,
    "variant": 5,
-   "not-playable:not-built": 23,
+   "not-playable:not-built": 24,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 141,
+   "asserted": 143,
    "mentioned only": 87,
    "none": 19
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 788,
-  "typed": 23277,
-  "files": 296,
-  "lever": 303,
-  "notLever": 485,
+  "bindings": 791,
+  "typed": 24988,
+  "files": 298,
+  "lever": 305,
+  "notLever": 486,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
+      "rows": 1149,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -7001,7 +7001,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7089,7 +7089,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10510,7 +10510,7 @@
    "sites": [
     {
      "file": "src/core/drops.js",
-     "line": 58,
+     "line": 59,
      "text": "return Math.min(0.95, row.ch * dropMult * (1 + dropBuff) * featured * depth);",
      "binding": "wholeDropChance"
     }
@@ -10625,7 +10625,7 @@
    "sites": [
     {
      "file": "src/core/drops.js",
-     "line": 14,
+     "line": 15,
      "text": "export const DROP_BAND_MAX = { rare: 0.05, uncommon: 0.15, common: 1.0 };",
      "binding": "DROP_BAND_MAX"
     }
@@ -11674,7 +11674,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 131,
+    "mentionCount": 132,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11689,7 +11689,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
+      "rows": 1149,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11697,7 +11697,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
+      "rows": 1149,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11721,7 +11721,7 @@
    "sites": [
     {
      "file": "src/data/items.js",
-     "line": 28,
+     "line": 29,
      "text": "export const ITEMS={",
      "binding": "ITEMS"
     }
@@ -11772,7 +11772,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 131,
+    "mentionCount": 132,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11790,19 +11790,19 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
-      "carrying": 431,
+      "rows": 1149,
+      "carrying": 867,
       "distinct": 35,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
-      "carrying": 229,
-      "distinct": 63,
-      "low": 1,
-      "high": 164
+      "rows": 1149,
+      "carrying": 541,
+      "distinct": 94,
+      "low": -1,
+      "high": 189
      }
     ]
    },
@@ -11896,6 +11896,93 @@
    },
    "flags": [],
    "evidence": "STATED (04 section 1 worked value; wearAhead JUDGMENT, half a tier)"
+  },
+  {
+   "id": "gear.cuts",
+   "category": "equipment",
+   "name": "Gear cuts: how far a cut moves a plain piece, and how often a drop lands as one",
+   "sites": [
+    {
+     "file": "src/data/gear-profiles.js",
+     "line": 132,
+     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 150, dropPm: 250 }),",
+     "binding": "GEAR_CUTS"
+    },
+    {
+     "file": "src/data/gear-profiles.js",
+     "line": 133,
+     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 150, dropPm: 250 }),",
+     "binding": "GEAR_CUTS"
+    },
+    {
+     "file": "src/data/gear-profiles.js",
+     "line": 134,
+     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 150, dropPm: 250 }),",
+     "binding": "GEAR_CUTS"
+    },
+    {
+     "file": "src/data/gear-profiles.js",
+     "line": 135,
+     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 150, dropPm: 250 }),",
+     "binding": "GEAR_CUTS"
+    }
+   ],
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts leave (src/data/gear-cuts.js cutOfDrop)",
+   "range": "pm 0 to about 250 (30-gear-cuts.md section 4: a cut is a sidegrade, never a tier); dropPm whole permille, the cuts of one kind summing under 1000",
+   "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "archetype",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/gear-cuts.mjs",
+      "what": "GC-1 every plain kind lands in its cuts",
+      "reads": [
+       "GEAR_CUTS",
+       "cutOfDrop"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/gear-cuts.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "the cut stat shift is read by the item rows; no engine path re-derives them from the dial",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "JUDGMENT (30-gear-cuts.md section 4 starting values, not rulings)"
   },
   {
    "id": "gear.slot-weights",
@@ -13522,9 +13609,10 @@
      }
     ],
     "mentions": [
+     "tests/first-rare.mjs",
      "tests/personal-loot.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 2,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13535,6 +13623,57 @@
    },
    "flags": [],
    "evidence": "MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)"
+  },
+  {
+   "id": "loot.first-rare",
+   "category": "rare-drops",
+   "name": "A new hero's first Rare: the pity it starts owed",
+   "sites": [
+    {
+     "file": "src/data/first-rare.js",
+     "line": 16,
+     "text": "export const FIRST_RARE = Object.freeze({ owedPm: 350 });",
+     "binding": "FIRST_RARE"
+    }
+   ],
+   "definition": "a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not",
+   "range": "the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)",
+   "touches": "when a newcomer four sees its first Rare (its first evening)",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/first-rare.mjs",
+      "what": "FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin",
+      "reads": [
+       "FIRST_RARE"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/first-rare.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix reads no Trait find; life.mjs --rares plays it (newHeroRoll)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h)"
   },
   {
    "id": "imbue.parts",
@@ -14102,7 +14241,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 131,
+    "mentionCount": 132,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14120,7 +14259,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
+      "rows": 1149,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14128,7 +14267,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 713,
+      "rows": 1149,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -14550,13 +14689,13 @@
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 279,
+     "line": 280,
      "text": "export const VENDOR_RAW_RATE = 0.20;",
      "binding": "VENDOR_RAW_RATE"
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 296,
+     "line": 297,
      "text": "export const SHOP_BUYBACK_RATE = 0.5;",
      "binding": "SHOP_BUYBACK_RATE"
     }
@@ -15054,9 +15193,10 @@
     "mentions": [
      "tests/hall-work-buy.mjs",
      "tests/hall-works-window.mjs",
+     "tests/hunt-core/sewer.mjs",
      "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16516,14 +16656,14 @@
     "mentions": [
      "tests/alpha-windows-pure.mjs",
      "tests/early-pace.mjs",
+     "tests/first-rare.mjs",
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/level-curve.mjs",
      "tests/needs-you.mjs",
-     "tests/qa15-words.mjs",
-     "tests/recruits-world.mjs"
+     "tests/qa15-words.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16581,7 +16721,7 @@
      "tests/gold-intents.mjs",
      "tests/hero-slot-buy.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17484,6 +17624,10 @@
   {
    "at": "src/data/sounds.js#row",
    "why": "a sound row's default spacing (60 ms) between repeats of one sound: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/gear-cuts.js#cutOfDrop",
+   "why": "the clamp 0.999999 keeps the drop's own die inside [0, 1) before it is cut into permille slices: arithmetic hygiene, never a tuning number"
   },
   {
    "at": "src/data/sounds.js#SOUNDS",
@@ -20373,6 +20517,15 @@
    "typed": 34,
    "bindings": 1
   },
+  "src/data/gear-profiles.js#GEAR_CUTS": {
+   "pin": "count",
+   "keys": [
+    "dropPm",
+    "pm"
+   ],
+   "typed": 8,
+   "bindings": 1
+  },
   "src/data/base-drops.js#EVERY_HOURS": {
    "pin": "count",
    "keys": [
@@ -20727,6 +20880,14 @@
     "pityGrowPm"
    ],
    "typed": 2,
+   "bindings": 1
+  },
+  "src/data/first-rare.js#FIRST_RARE": {
+   "pin": "count",
+   "keys": [
+    "owedPm"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/imbuements.js#IMBUE_DROP": {

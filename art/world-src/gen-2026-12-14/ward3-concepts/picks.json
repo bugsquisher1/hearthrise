@@ -1,0 +1,17 @@
+{
+ "note": "concept stills only, pro-image (generate-image-v2), 16 candidates a look for 10 gens; not bodies, not animated, not wired",
+ "picks": {
+  "1-hold-captain": 1,
+  "2-roost-drakehide": 15,
+  "3-barrow-graveknight": 3,
+  "4-hearth-flamewarden": 4,
+  "5-glade-staghunter": 0,
+  "6-slake-corsair": 0,
+  "7-muster-warlord": 7,
+  "8-bellstone-champion": 3
+ },
+ "open": {
+  "4-hearth-flamewarden": "every candidate drew a flame in the basket; a full body would repaint it as a plain iron basket",
+  "size": "concepts stand about 50 px; full bodies would be made at hero size (36-40 px) like the shipped knight"
+ }
+}

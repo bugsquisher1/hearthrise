@@ -1,0 +1,117 @@
+{
+ "calls": {
+  "ward3-1-hold-captain": {
+   "job": "59bbb7de-142e-4531-9783-3566d571439f",
+   "description": "pixel art game hero, a Krell's Hold captain: blackened steel plate armor with gold trim, a helm with a tall black crest, a heavy dark cape with a thick fur collar, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-2-roost-drakehide": {
+   "job": "0c92e577-268b-4e66-bb01-72e2f7681ae5",
+   "description": "pixel art game hero in wyvern scale armor: overlapping green drakehide scales in deep greens #2c4a2c #557a3e #73944c, a pale wyvern skull worn as one shoulder guard, a half cape of thin leathery wing membrane, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-3-barrow-graveknight": {
+   "job": "6c113127-552e-4cf9-90a5-8cb30b2c33b3",
+   "description": "pixel art game hero, a Barrow March grave-knight: pale bone-white plate armor, a tattered gray burial shroud hanging from the shoulders, a helm ringed by an old iron crown, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-4-hearth-flamewarden": {
+   "job": "64ffaecb-e2c3-4ece-8c31-a3ff44c4980f",
+   "description": "pixel art game hero, a Great Hearth flame warden: long ceremonial robes of deep red and gold over chain mail, holding a tall iron staff topped with a plain open iron basket, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-5-glade-staghunter": {
+   "job": "6f5190f0-f233-4c1e-a16a-1252bb2e48ec",
+   "description": "pixel art game hero, a Mosslight Glade stag-hunter: a hood topped with a pair of antlers, a long moss-green cloak, a pale bone longbow held at the side, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-6-slake-corsair": {
+   "job": "34b5ac09-b915-45b1-912d-07e4fcba0468",
+   "description": "pixel art game hero, a Slake river corsair: a wide brimmed hat with a long feather plume, a long dark blue coat, a bright red sash at the waist, a cutlass at the hip, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-7-muster-warlord": {
+   "job": "a969e8d0-b1cd-49bb-ae4e-c5adca06c6a1",
+   "description": "pixel art game hero, a Muster Barrows warlord: a horned great helm, a gray wolf pelt over the shoulders of heavy chain mail, a big two-handed great axe held head-down, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  },
+  "ward3-8-bellstone-champion": {
+   "job": "e292f1fa-f95c-4fdd-b3aa-8a9ebb469f75",
+   "description": "pixel art game hero, a Bellstone tournament champion: polished silver plate armor, a long heraldic tabard in red and bone white, a helm with a tall plume, a greatsword held point-down in front, one game hero figure seen from the front and a little to the side, standing still, high top-down game view, the same size, build, proportions and black outline as the reference figure, about 38 pixels tall, flat colours with light from the upper left, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "d5-sx/stills/outfit_knight/south.png",
+   "balance_before": 7779,
+   "balance_after_submit": 7779,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  }
+ },
+ "balance_after_all": 7699
+}

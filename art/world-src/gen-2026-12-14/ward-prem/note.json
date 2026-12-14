@@ -1,0 +1,39 @@
+{
+ "calls": {
+  "gilded_warden": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "53361dbc-0346-42d4-b948-f442c0720bdc"
+    ]
+   ],
+   "object": "5f777bbc-a68b-4903-95cd-e325b517b715",
+   "balance_before": 7791,
+   "balance_after_submit": 7791,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7780
+  },
+  "ember_lord": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7553fecf-7eef-49de-94b1-f3725434e59f"
+    ]
+   ],
+   "object": "62e14813-9d18-406e-b264-27da90c8e494",
+   "balance_before": 7791,
+   "balance_after_submit": 7791,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7779
+  }
+ },
+ "balance_after_all": 7779
+}

@@ -1,0 +1,201 @@
+{
+ "conc": 8,
+ "jobs": {
+  "grave_warden-attack-south-t1": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/attack/south/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden swings the lantern pole forward in a short blow, the one lantern stays hanging from the pole, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-attack-south-t2": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/attack/south/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden swings the lantern pole forward in a short blow, the one lantern stays hanging from the pole, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-attack-north-west-t1": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/attack/north-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden swings the lantern pole forward in a short blow, the one lantern stays hanging from the pole, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-attack-north-west-t2": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/attack/north-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden swings the lantern pole forward in a short blow, the one lantern stays hanging from the pole, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-hit-north-west-t1": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/hit/north-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden leans back by one pixel as if pushed, then returns, feet planted, the lantern pole stays in the hand, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-hit-north-west-t2": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 4,
+   "out": "grave_warden/hit/north-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden leans back by one pixel as if pushed, then returns, feet planted, the lantern pole stays in the hand, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-attack-west-t1": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/attack/west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the delver chops down with the short pick in front of him, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-attack-west-t2": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/attack/west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the delver chops down with the short pick in front of him, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-attack-north-west-t1": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/attack/north-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the delver chops down with the short pick in front of him, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-attack-north-west-t2": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/attack/north-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the delver chops down with the short pick in front of him, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "harvest_reeve-attack-west-t1": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/attack/west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the reeve cuts with the sickle in a short low stroke in front of him, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "harvest_reeve-attack-west-t2": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 4,
+   "out": "harvest_reeve/attack/west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the reeve cuts with the sickle in a short low stroke in front of him, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bargeman_oilskins-attack-west-t1": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/attack/west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bargeman jabs forward with the boat hook, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bargeman_oilskins-attack-west-t2": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/attack/west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bargeman jabs forward with the boat hook, a small movement, it keeps facing the same way the whole time and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

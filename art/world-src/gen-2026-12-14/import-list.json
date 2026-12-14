@@ -4812,6 +4812,672 @@
    "source": "art/world-src/gen-2026-12-14/-",
    "verdict": "reject",
    "reason": "not made: the Pro image route caps width at 792 px and 1920x1280 has no integer scale from that (480x320 at x4 is four times coarser than the shipped maps). Painted maps stay with the painting scripts; the leaf litter of b2-floors/thicket-r2 (lower) is the material to hand them"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south",
+   "verdict": "reject",
+   "reason": "a second lantern appears"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/grave_warden/attack/south/t1",
+   "verdict": "pass",
+   "reason": "re-roll t1: one lantern on the pole throughout"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/north-west",
+   "verdict": "reject",
+   "reason": "the lantern turns into an orange blob"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/grave_warden/attack/north-west/t1",
+   "verdict": "pass",
+   "reason": "re-roll t1: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/north-west",
+   "verdict": "reject",
+   "reason": "the staff and lantern vanish"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_grave_warden",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/grave_warden/hit/north-west/t1",
+   "verdict": "pass",
+   "reason": "re-roll t1 (t2 grew a lantern)"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/west",
+   "verdict": "reject",
+   "reason": "turns to face the viewer"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/copper_delver/attack/west/t1",
+   "verdict": "open",
+   "reason": "both re-rolls turn to the viewer again: OPEN, to lay by script from an edited pose when the wardrobe resumes"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/north-west",
+   "verdict": "reject",
+   "reason": "turns toward the viewer"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/copper_delver/attack/north-west/t2",
+   "verdict": "pass",
+   "reason": "re-roll t2: holds, weak (the pick is small)"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/east",
+   "verdict": "reject",
+   "reason": "a white arc off the sickle"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/strip/harvest_reeve/attack/east",
+   "verdict": "pass",
+   "reason": "arc stripped by script; weak, a short pale curve stays on frame 3"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/west",
+   "verdict": "reject",
+   "reason": "turns to face the viewer"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/harvest_reeve/attack/west/t1",
+   "verdict": "pass",
+   "reason": "re-roll t1: holds profile"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/north-west",
+   "verdict": "reject",
+   "reason": "a white arc off the sickle"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/strip/harvest_reeve/attack/north-west",
+   "verdict": "pass",
+   "reason": "arc stripped by script"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_harvest_reeve",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/west",
+   "verdict": "reject",
+   "reason": "turns to face the viewer"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/bargeman_oilskins/attack/west/t1",
+   "verdict": "pass",
+   "reason": "re-roll t1: holds profile"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/north-west",
+   "verdict": "reject",
+   "reason": "white streaks on frames 6-8"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/strip/bargeman_oilskins/attack/north-west",
+   "verdict": "open",
+   "reason": "the streaks sit on the body and survive the strip: OPEN, re-roll when the wardrobe resumes"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2 on 12-14: holds"
   }
  ]
 }

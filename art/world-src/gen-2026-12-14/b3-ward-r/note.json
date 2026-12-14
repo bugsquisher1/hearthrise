@@ -1,0 +1,257 @@
+{
+ "calls": {
+  "grave_warden-attack-north-west-t2": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "jobs": [
+    [
+     "north-west",
+     "d2d417da-e65b-46e5-8d55-3d6432d451fc"
+    ]
+   ],
+   "object": "333935ce-ffba-473e-987b-85f0abc1526c",
+   "group": "c4eba585-3f36-4538-87b0-fddb3b6bf92f",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9046
+  },
+  "grave_warden-attack-north-west-t1": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "jobs": [
+    [
+     "north-west",
+     "18c2c25d-0be0-419d-a02f-b7d67492ca03"
+    ]
+   ],
+   "object": "333935ce-ffba-473e-987b-85f0abc1526c",
+   "group": "1c4edebb-725a-45de-8a8d-874705759240",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9041
+  },
+  "grave_warden-hit-north-west-t2": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "jobs": [
+    [
+     "north-west",
+     "c7d4d8fc-c5c9-45b5-bb49-3bdfcb5bb21c"
+    ]
+   ],
+   "object": "333935ce-ffba-473e-987b-85f0abc1526c",
+   "group": "f6e1881f-2427-418c-ae04-618324ad64be",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9043
+  },
+  "grave_warden-hit-north-west-t1": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "jobs": [
+    [
+     "north-west",
+     "b2245d63-3fa3-4f3b-9779-5984f55f752f"
+    ]
+   ],
+   "object": "333935ce-ffba-473e-987b-85f0abc1526c",
+   "group": "46fd0fb9-060e-4b15-9d07-1215c2e04a53",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9042
+  },
+  "copper_delver-attack-west-t2": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "jobs": [
+    [
+     "west",
+     "b640a0e4-0893-4da7-a713-1b1fab899307"
+    ]
+   ],
+   "object": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+   "group": "257a8330-46c2-4fea-a201-640439ad7abc",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9046
+  },
+  "copper_delver-attack-west-t1": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "jobs": [
+    [
+     "west",
+     "30726581-24a3-4226-9343-8cdbd2175879"
+    ]
+   ],
+   "object": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+   "group": "650e0c8d-5253-4264-b482-76c2f99619de",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9044
+  },
+  "grave_warden-attack-south-t2": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "jobs": [
+    [
+     "south",
+     "e1118186-f331-4f92-838e-9590064280b2"
+    ]
+   ],
+   "object": "333935ce-ffba-473e-987b-85f0abc1526c",
+   "group": "5b517303-1a04-4200-aee9-0ef5fa2fadb7",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9040
+  },
+  "grave_warden-attack-south-t1": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "jobs": [
+    [
+     "south",
+     "e627b46d-86ea-4792-872a-15c64de8f05b"
+    ]
+   ],
+   "object": "333935ce-ffba-473e-987b-85f0abc1526c",
+   "group": "1196f753-a7f1-4fbe-a816-0ab1d2c138ce",
+   "balance_before": 9048,
+   "balance_after_submit": 9048,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9046
+  },
+  "copper_delver-attack-north-west-t1": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "jobs": [
+    [
+     "north-west",
+     "aadbb8a1-11e4-435b-be11-9d30d9b79876"
+    ]
+   ],
+   "object": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+   "group": "0c559d51-d5fd-4949-b1ae-99c0cdee7c67",
+   "balance_before": 9046,
+   "balance_after_submit": 9046,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9034
+  },
+  "copper_delver-attack-north-west-t2": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "jobs": [
+    [
+     "north-west",
+     "6a8bef28-eefc-47d1-8770-a4c8d1069cf3"
+    ]
+   ],
+   "object": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+   "group": "02852a50-5b0d-4e6e-9582-fdb441df5645",
+   "balance_before": 9046,
+   "balance_after_submit": 9046,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9037
+  },
+  "harvest_reeve-attack-west-t1": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "jobs": [
+    [
+     "west",
+     "ca3a5c11-a352-41a8-a972-a2888ca57510"
+    ]
+   ],
+   "object": "7a7b2d63-486b-46ee-80cb-931885d5455f",
+   "group": "1a67aaf9-25ac-4921-8365-9ca7d8df61a3",
+   "balance_before": 9046,
+   "balance_after_submit": 9046,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9040
+  },
+  "harvest_reeve-attack-west-t2": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "jobs": [
+    [
+     "west",
+     "bc1cdc33-7b9f-400b-befb-d65b7f837ca9"
+    ]
+   ],
+   "object": "7a7b2d63-486b-46ee-80cb-931885d5455f",
+   "group": "4615424d-5a06-421f-8f45-d0da87fc3f19",
+   "balance_before": 9044,
+   "balance_after_submit": 9044,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9035
+  },
+  "bargeman_oilskins-attack-west-t1": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "jobs": [
+    [
+     "west",
+     "e98aee5e-afa8-4245-a58c-2e679e3592ce"
+    ]
+   ],
+   "object": "0c4af867-f62a-4207-a765-40afe77c5f97",
+   "group": "a88b9fd3-4a8c-42c5-bba0-583551849c80",
+   "balance_before": 9043,
+   "balance_after_submit": 9043,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9036
+  },
+  "bargeman_oilskins-attack-west-t2": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "jobs": [
+    [
+     "west",
+     "7711a720-4d4e-41b7-8854-c45ed135af44"
+    ]
+   ],
+   "object": "0c4af867-f62a-4207-a765-40afe77c5f97",
+   "group": "4fcc9588-79dc-4365-a6ae-c86f11c52dea",
+   "balance_before": 9042,
+   "balance_after_submit": 9042,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9037
+  }
+ },
+ "balance_after_all": 9034
+}

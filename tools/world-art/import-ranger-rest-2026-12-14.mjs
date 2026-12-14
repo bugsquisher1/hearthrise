@@ -22,6 +22,7 @@ import { decodePNG, encodePNG, createImage, blit, pixelHash } from './png.mjs';
 import { FACINGS } from '../../src/data/world/art-budget.js';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
 import { holdLegs } from './idle-legs.mjs';
+import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REST = 'art/world-src/gen-2026-12-14/ranger-rest/';
@@ -117,4 +118,4 @@ function run(argv) {
   console.log(check ? (stale ? `import-ranger-rest --check: RED (${stale})` : 'import-ranger-rest --check: green') : 'outfit_ranger: idle and walk rows and 8 swings written');
   return stale ? 1 : 0;
 }
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) process.exit(run(process.argv.slice(2)));
+if (isMain(import.meta.url)) process.exit(run(process.argv.slice(2)));

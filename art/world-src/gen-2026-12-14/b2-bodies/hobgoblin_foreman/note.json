@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "hobgoblin_foreman": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "87e0ca7f-097a-4227-b8f5-3f46bd793c09"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "balance_before": 9339,
+   "balance_after_submit": 9339,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 9327
+  }
+ },
+ "balance_after_all": 9327
+}

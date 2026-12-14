@@ -2893,294 +2893,6 @@
   {
    "set": "wardrobe (candidate)",
    "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/west",
-   "verdict": "reject",
-   "reason": "a white arc off the wand"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south-west",
-   "verdict": "reject",
-   "reason": "the wand swings in a flinch"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north-east",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north-west",
-   "verdict": "pass",
-   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
-  },
-  {
-   "set": "wardrobe (candidate)",
-   "id": "outfit_witch_light",
    "clip": "death",
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/south",
@@ -3249,6 +2961,1695 @@
    "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/north-west",
    "verdict": "pass",
    "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/east",
+   "verdict": "pass",
+   "reason": "weak: an orange speck beside her on frames 6-8"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/west",
+   "verdict": "reject",
+   "reason": "a white arc off the wand, and she turns to the viewer at the end"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-cd2c/wl-attack-w-t1",
+   "verdict": "pass",
+   "reason": "re-roll: one wand flick, holds profile"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/east",
+   "verdict": "pass",
+   "reason": "weak: she turns a little toward the viewer on frames 3-6"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south-west",
+   "verdict": "reject",
+   "reason": "the wand swings in a flinch"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-cd2c/wl-hit-sw-t1",
+   "verdict": "pass",
+   "reason": "re-roll: leans back, wand still (t2 the same, t1 kept)"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "bellstone",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/pit_drowned/attack/east",
+   "verdict": "pass",
+   "reason": "scripted: still, fist raised x2, punch thrown forward x3, still x3; two edited poses, a bare empty fist in profile, nothing in the hand"
+  },
+  {
+   "set": "bellstone",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-cd2c/bw-idle-s-t1",
+   "verdict": "reject",
+   "reason": "the bow grows into a longer bow over the loop"
+  },
+  {
+   "set": "bellstone",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-cd2c/bw-idle-s-t2",
+   "verdict": "pass",
+   "reason": "a full 9-frame breathing loop, holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/south.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/east.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/north.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/west.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "new body: charcoal saddle along the spine, pale ash flanks and legs, yellow eyes, so whelp, wolf, dire gray and Grayjaw are four animals. Profile 54 px long as shipped (beast); the head-on view stands 50 px tall (shipped 40) and the profile feet sit 3 px above the anchor line: drop 3 px on import"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/south-east",
+   "verdict": "pass",
+   "reason": "the tail lifts high; reads as a wag"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/south",
+   "verdict": "pass",
+   "reason": "frames 7-8 went orange-red: cut, the still holds the last two frames"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/north",
+   "verdict": "pass",
+   "reason": "first roll turned to the viewer; second roll, back stays to the viewer (weak, small lunge)"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/south",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/north",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "dead",
+   "source": "art/world-src/gen-2026-12-14/b2-final/dire_gray/dead.png",
+   "verdict": "pass",
+   "reason": "death south last frame"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/south.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/east.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/north.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/west.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "new body: bark-brown coat lifted in tufts, pale ash muzzle, chest and legs, amber eyes; reads on the dark Thicket floor where the shipped one sank. The thorn twigs show only as a few green specks that flicker in some clips. Same 48 frame, 40 px long"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/south-east",
+   "verdict": "pass",
+   "reason": "pink open mouth on frames 3-5, a tongue, kept"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/south",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/north",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "briarcoat_wolf",
+   "clip": "dead",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/briarcoat_wolf/dead.png",
+   "verdict": "pass",
+   "reason": "death south last frame"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/south.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/east.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/north.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/west.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "new body: dented iron cap, pale hide apron over a brown tunic, brass whistle, the pick; a second material on the one-brown body. Same 64 frame, 37 px tall"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/south",
+   "verdict": "pass",
+   "reason": "frames 1-3 had a spark over the cap: loop is frames 0,4-8"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/east",
+   "verdict": "pass",
+   "reason": "frames 1-5 had a streak over the cap: loop is frames 0,6-8"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/west",
+   "verdict": "pass",
+   "reason": "frame 3 had a pale blob: frame 2 held twice"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/south-west",
+   "verdict": "pass",
+   "reason": "first roll had a dark tuft over the cap; second roll clean"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/south",
+   "verdict": "pass",
+   "reason": "frame 3 had a pale blob on the cap: frame 2 held twice"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/east",
+   "verdict": "pass",
+   "reason": "frame 1 had a pale arc: frame 0 held"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/south-east",
+   "verdict": "pass",
+   "reason": "weak: a grey smear at the pick on frame 6"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/attack/north-west",
+   "verdict": "pass",
+   "reason": "frames 1-2 had pale arcs: frame 0 held, the strike kept"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/south",
+   "verdict": "pass",
+   "reason": "scripted flinch (the roll lost the cap)"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/east",
+   "verdict": "pass",
+   "reason": "scripted flinch (the cap changed shape)"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/west",
+   "verdict": "pass",
+   "reason": "scripted flinch (the roll kicked a leg)"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/south-east",
+   "verdict": "pass",
+   "reason": "scripted flinch (the roll lost the cap)"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/hit/north-west",
+   "verdict": "pass",
+   "reason": "scripted flinch (an arm flailed up)"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/south",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/north",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to lying still; frame 8 (pose drifts paler) dropped"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "dead",
+   "source": "art/world-src/gen-2026-12-14/b2-final2/hobgoblin_foreman/dead.png",
+   "verdict": "pass",
+   "reason": "death south last frame"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "thicket floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b2-floors/thicket",
+   "verdict": "reject",
+   "reason": "the root terrain is near-black between the roots (the value dead zone) and the roots tile in a hard diagonal repeat"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "thicket floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b2-floors/thicket-r2",
+   "verdict": "pass",
+   "reason": "weak: the leaf-litter terrain is the win (brown, shaded, unlike any meadow ground); the root terrain is green and its roots repeat on a diagonal, so it needs the variety pass or a lower root share"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "slake floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b2-floors/slake",
+   "verdict": "reject",
+   "reason": "the clay reads cracked and dry, not wet"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "slake floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b2-floors/slake-r2",
+   "verdict": "pass",
+   "reason": "dark wet clay with a faint sheen and ochre reed flats; differs at a glance from the Ford gravel and the Barrows turf. The reeds are brighter than the shipped Slake mood"
   }
  ]
 }

@@ -1,0 +1,39 @@
+{
+ "calls": {
+  "slake-r2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "cfd7f4bc-2583-4bfa-84ab-130b3454fe2a"
+    ]
+   ],
+   "tileset": "4095622a-60f6-4ccd-a063-c10d219cec12",
+   "balance_before": 9190,
+   "balance_after_submit": 9190,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 9175
+  },
+  "thicket-r2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "304d5662-3551-40a6-8785-970a4809788d"
+    ]
+   ],
+   "tileset": "0bfac8c2-0df8-438c-9395-f6c1691cfb9c",
+   "balance_before": 9190,
+   "balance_after_submit": 9190,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 9160
+  }
+ },
+ "balance_after_all": 9160
+}

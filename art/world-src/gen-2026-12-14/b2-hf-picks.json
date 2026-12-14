@@ -1,0 +1,4 @@
+{ "idle/south": {"frames":[0,4,5,6,7,8]}, "idle/east": {"frames":[0,6,7,8]}, "walk/west": {"frames":[0,1,2,2,4,5,6,7,8]},
+  "walk/south-west": {"src":"_t/hfsw"}, "attack/east": {"frames":[0,0,2,3,4,5,6,7,8]}, "attack/north-west": {"frames":[0,0,0,3,4,5,6,7,8]},
+  "attack/south": {"frames":[0,1,2,2,4,5,6,7,8]}, "hit/south":{"flinch":true}, "hit/east":{"flinch":true}, "hit/west":{"flinch":true},
+  "hit/south-east":{"flinch":true}, "hit/north-west":{"flinch":true} }

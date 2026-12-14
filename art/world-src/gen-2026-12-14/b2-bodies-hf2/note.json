@@ -1,0 +1,23 @@
+{
+ "calls": {
+  "walk-sw-r2": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south-west",
+     "5f866b27-fcaf-45e7-9634-32099d9f7ac6"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "3b9c1718-8f6f-4131-a369-f62405008100",
+   "balance_before": 9237,
+   "balance_after_submit": 9237,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9237
+  }
+ },
+ "balance_after_all": 9237
+}

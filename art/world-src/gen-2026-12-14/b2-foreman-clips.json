@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "hobgoblin_foreman-idle": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 16,
+   "out": "hobgoblin_foreman/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hobgoblin_foreman-walk": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 16,
+   "out": "hobgoblin_foreman/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hobgoblin_foreman-attack": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 16,
+   "out": "hobgoblin_foreman/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin swings the mining pick down in front of it with both hands, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hobgoblin_foreman-hit": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 16,
+   "out": "hobgoblin_foreman/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "hobgoblin_foreman-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "hobgoblin_foreman/dead",
+   "body": {
+    "image": {
+     "$file": "b2-bodies/hobgoblin_foreman/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hobgoblin has fallen and lies on its back across the bottom of the frame, limp, the pick dropped beside it, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

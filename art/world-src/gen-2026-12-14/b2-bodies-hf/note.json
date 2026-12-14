@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "hobgoblin_foreman-idle": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south",
+     "5b27a46f-3c41-40b9-b958-330f2e5165c1"
+    ],
+    [
+     "south-west",
+     "f050516e-7b4c-47df-b89c-b1fbeb79d764"
+    ],
+    [
+     "west",
+     "3547d637-2863-4a42-a4c5-11db64f24c94"
+    ],
+    [
+     "north-west",
+     "bfcc9833-9371-4b92-836f-a40c5d510254"
+    ],
+    [
+     "north",
+     "b0a7676f-b302-4b77-bb0c-67bead951afe"
+    ],
+    [
+     "north-east",
+     "8f06d47f-316d-42f8-9b73-5c391a1aa139"
+    ],
+    [
+     "east",
+     "4d0c1121-a9ec-4cdd-9fb3-7443130f5bca"
+    ],
+    [
+     "south-east",
+     "2da50016-8b86-4c6f-a020-d7dc01c85851"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "9ee394ec-5227-4c98-9928-28a4af1c83ac",
+   "balance_before": 9327,
+   "balance_after_submit": 9327,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9312
+  },
+  "hobgoblin_foreman-walk": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south",
+     "4245695f-ac4a-4274-99d6-df4a7deea045"
+    ],
+    [
+     "south-west",
+     "23de4dae-f149-4889-885f-f78e7fe5d291"
+    ],
+    [
+     "west",
+     "24f16fb0-cf0e-4b9a-b3fb-06734def0564"
+    ],
+    [
+     "north-west",
+     "8b38780b-32d0-4caf-ab3f-e072ffca2333"
+    ],
+    [
+     "north",
+     "0ceeed00-127d-4ccf-922b-35b04e06806b"
+    ],
+    [
+     "north-east",
+     "d6d16b79-e046-46e2-8f6d-ff63996877dd"
+    ],
+    [
+     "east",
+     "cfe508ed-668b-4d8e-a0ab-2414b770fc21"
+    ],
+    [
+     "south-east",
+     "ccc59d70-6095-46d3-bf3d-425e52c2505f"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "6af568ad-4849-44f7-94cd-da1b5cf3ad8a",
+   "balance_before": 9312,
+   "balance_after_submit": 9312,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9296
+  },
+  "hobgoblin_foreman-attack": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south",
+     "ec47d7e1-cc79-42d1-ad9c-b727fa7512c2"
+    ],
+    [
+     "south-west",
+     "0035656d-1125-4e19-bc44-69cac684dcd7"
+    ],
+    [
+     "west",
+     "bc7b7198-c937-448b-83ae-06f7fc6f1a10"
+    ],
+    [
+     "north-west",
+     "7846f542-fa48-4f2f-9b98-433fde22216f"
+    ],
+    [
+     "north",
+     "71b62a67-22ac-40c5-af9a-9d881ab5b6aa"
+    ],
+    [
+     "north-east",
+     "aea53051-534b-4266-a36c-4b64af9fab88"
+    ],
+    [
+     "east",
+     "8380b193-ec83-405f-83ee-a2c781ea188c"
+    ],
+    [
+     "south-east",
+     "43d22c9d-6e10-4948-977a-20bc8628692f"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "46b76693-d5e0-4674-91e5-c9724a4f67d4",
+   "balance_before": 9296,
+   "balance_after_submit": 9296,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9280
+  },
+  "hobgoblin_foreman-hit": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south",
+     "7c820445-752c-43e3-9e75-2f6e500f792a"
+    ],
+    [
+     "south-west",
+     "f47846be-ec0e-4953-a04f-52504a364482"
+    ],
+    [
+     "west",
+     "fda5a484-24af-4c0b-8830-2e4784ace683"
+    ],
+    [
+     "north-west",
+     "43b74ff3-94fc-47c0-9b52-2802d9ec10f7"
+    ],
+    [
+     "north",
+     "9ae8a478-1d72-4d8d-ad76-f37e35009153"
+    ],
+    [
+     "north-east",
+     "f3a9083b-38bd-4128-af38-79c90960370b"
+    ],
+    [
+     "east",
+     "0df11f23-5104-4c28-a19c-548be05ac22f"
+    ],
+    [
+     "south-east",
+     "bdabc07a-3c4c-49a6-beaa-147b6dd21cfd"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "01051314-41ae-409e-bb17-6d35d4067867",
+   "balance_before": 9280,
+   "balance_after_submit": 9279,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 9258
+  },
+  "hobgoblin_foreman-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "5d439595-7ece-40b4-a2ca-3bd0f3acf177"
+    ]
+   ],
+   "balance_before": 9258,
+   "balance_after_submit": 9258,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9253
+  }
+ },
+ "balance_after_all": 9253
+}

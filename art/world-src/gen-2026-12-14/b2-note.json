@@ -1,0 +1,13 @@
+{
+ "lane": "lane/art-gen-2026-12-14 batch 2 (coordinator brief 12-14 02:38)",
+ "balance_before": 9391,
+ "balance_after": 9160,
+ "gens": 231,
+ "parts": {
+  "A": "3 bodies redrawn (dire_gray sample, briarcoat_wolf, hobgoblin_foreman): ~170. The other five bodies of brief 45 (slime, sump_slime, grayjaw, wagonmaster, heads) already have 12-05 candidates on lane/art-gen-2026-12-05 that were never imported: the shipped slime still has a face",
+  "B": "2 rounds of 2 tilesets: ~55",
+  "C": "2 pose edits + 2 idle tries: ~12",
+  "D": "4 re-roll tries: ~4"
+ },
+ "runs": "each run its own note: b2-bodies*/, b2-cd*/, b2-floors*/; the first dire clips run hit the 20-job cap (3 facings refused, filled by b2-bodies-r)"
+}

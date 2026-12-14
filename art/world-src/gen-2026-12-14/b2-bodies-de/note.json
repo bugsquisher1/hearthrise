@@ -1,0 +1,293 @@
+{
+ "calls": {
+  "hobgoblin_foreman-death-east": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "east",
+     "531a3d27-ea1d-46a8-94e2-df2fce243de7"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "8f6eead1-cf21-4178-9324-9b11c05e924d",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9244
+  },
+  "hobgoblin_foreman-death-south-east": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south-east",
+     "d0d61ace-20ae-48aa-9369-65f43bae25c3"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "734cbc3a-1fb5-4adc-a55f-27c9a11d71dc",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9242
+  },
+  "hobgoblin_foreman-death-north-east": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "north-east",
+     "a17fcc58-82bd-43c2-b35d-5d68fda1a361"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "b90a6688-df44-4929-b3d3-433e0b568694",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9243
+  },
+  "briarcoat_wolf-death-east": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "east",
+     "f727b7a9-9a76-476c-85c0-5d343b63462a"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "547f8e8a-f551-4820-9050-bb9e97129888",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9252
+  },
+  "briarcoat_wolf-death-south": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south",
+     "85ddfe5f-1f4e-45ee-a1d1-ed82ee904354"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "7bbf889f-786d-4754-ac49-801688c3dc95",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9240
+  },
+  "briarcoat_wolf-death-south-west": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south-west",
+     "6ec7a3af-344f-4d70-afc3-5f17c6fc67bc"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "68f1ac1f-f345-4e49-90f4-3ca869b1cd31",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9250
+  },
+  "briarcoat_wolf-death-south-east": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south-east",
+     "b6f2a46d-d870-45d6-af44-30fd90ba714e"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "16d08e50-5f87-43bf-b473-f1937bd209a0",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9240
+  },
+  "briarcoat_wolf-death-north-east": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "188a25b8-a950-4f53-bcbf-ba902bf00b91"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "205c9722-2cdf-4b53-bffd-a37e29904422",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9250
+  },
+  "hobgoblin_foreman-death-north-west": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "north-west",
+     "1921d602-890f-4a3d-81e0-5adbc97b7e63"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "1948625c-0d45-4d4b-a48e-6d7fbd8c4f12",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9250
+  },
+  "briarcoat_wolf-death-north-west": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "north-west",
+     "02eea7f9-0b2f-4b70-8a59-24a7e78cf75c"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "28b5552e-e772-4726-9b45-ddc3ab3bfd6a",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9240
+  },
+  "hobgoblin_foreman-death-south-west": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south-west",
+     "6df63e20-0251-437a-9fc8-db77b8ab2aa9"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "b2c8cf3f-2716-4502-8862-93ed33f5b9d9",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9244
+  },
+  "hobgoblin_foreman-death-south": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south",
+     "232a67e2-f4b8-4205-b8f3-cec9606187f7"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "d97edf2f-509f-485d-9a7c-4af2ae5dd535",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9253
+  },
+  "hobgoblin_foreman-death-north": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "north",
+     "e0345176-cd85-4bc3-80f1-a19291e6e9eb"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "d00f95c4-e7f5-4399-b951-1c7b6965b73b",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9244
+  },
+  "hobgoblin_foreman-death-west": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "west",
+     "c0aea992-2f05-4842-9dc0-53d8bbedb53e"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "b773be2e-8683-40ec-b1a1-bdbad232ffef",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9237
+  },
+  "briarcoat_wolf-death-north": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "north",
+     "1454ff15-b783-4926-acd5-2eddadccd4af"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "1ae95b06-3cdf-461c-b5d1-7bd0b42e09b2",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9243
+  },
+  "briarcoat_wolf-death-west": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "west",
+     "80cf60bf-708d-4a1b-83c9-b4be150ea614"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "d031b704-b411-4664-b457-93f12b78d2d1",
+   "balance_before": 9253,
+   "balance_after_submit": 9253,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9244
+  }
+ },
+ "balance_after_all": 9237
+}

@@ -1,0 +1,89 @@
+{
+ "conc": 2,
+ "jobs": {
+  "bw-idle-s-t1b": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman stands in place holding his bow, feet planted, only breathing, a slow calm breath in and out, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   },
+   "out": "bw/idle/south/t1"
+  },
+  "wl-attack-w-t1b": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch points her wand forward and flicks it once, her body stays still and facing left, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   },
+   "out": "wl/attack/west/t1"
+  },
+  "wl-hit-sw-t1b": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch leans back by one pixel as if pushed, then returns, feet planted, the wand stays still in her hand, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   },
+   "out": "wl/hit/south-west/t1"
+  },
+  "bw-idle-s-t2b": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman stands in place holding his bow, feet planted, only breathing, a slow calm breath in and out, a small calm movement, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   },
+   "out": "bw/idle/south/t2"
+  },
+  "wl-attack-w-t2b": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch points her wand forward and flicks it once, her body stays still and facing left, a small calm movement, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   },
+   "out": "wl/attack/west/t2"
+  },
+  "wl-hit-sw-t2b": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch leans back by one pixel as if pushed, then returns, feet planted, the wand stays still in her hand, a small calm movement, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   },
+   "out": "wl/hit/south-west/t2"
+  }
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "briarcoat_wolf-idle": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south",
+     "ca51fa2a-3ea8-49dc-b7eb-9416ea38efa3"
+    ],
+    [
+     "south-west",
+     "c249bbf5-0f9d-404f-ab20-5c58b6064280"
+    ],
+    [
+     "west",
+     "421bccb8-e980-47a2-8670-d025cdab600b"
+    ],
+    [
+     "north-west",
+     "6fceaf32-b6b9-4038-94b6-8767950bc5b6"
+    ],
+    [
+     "north",
+     "d7019118-f714-4e83-a67d-b0a05d999be7"
+    ],
+    [
+     "north-east",
+     "2581affc-a761-4c87-b30d-5cb6796e75d3"
+    ],
+    [
+     "east",
+     "1a179e68-b9e6-4856-8e4a-00d80b613984"
+    ],
+    [
+     "south-east",
+     "773e8a6c-d74b-4c2e-a451-ef05a537542e"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "5c843d72-40f0-4e05-bba3-d68471431341",
+   "balance_before": 9327,
+   "balance_after_submit": 9327,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9311
+  },
+  "briarcoat_wolf-walk": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south",
+     "4f39a2ff-74b1-4478-a0a1-537859c17a36"
+    ],
+    [
+     "south-west",
+     "d9fee92b-209a-4881-b46f-6ddde0469b80"
+    ],
+    [
+     "west",
+     "c7261fea-b0f7-4583-b5fb-5a971dd79e9d"
+    ],
+    [
+     "north-west",
+     "bd5a9bee-cd37-4736-892c-0ddf5d498d86"
+    ],
+    [
+     "north",
+     "12e2ebdd-1470-4efd-8662-00a3fc8f008f"
+    ],
+    [
+     "north-east",
+     "7888a012-87f8-449c-a56f-e0c7ed09b794"
+    ],
+    [
+     "east",
+     "23929209-2c68-45e1-9215-a5fa96deeef8"
+    ],
+    [
+     "south-east",
+     "77bb8655-ea5d-4ebe-b388-fd5a2e644850"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "f0e78670-f19d-4fec-946a-c536d9c5f843",
+   "balance_before": 9311,
+   "balance_after_submit": 9311,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9295
+  },
+  "briarcoat_wolf-attack": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south",
+     "01acff51-2854-4089-aef6-aabc6e5de972"
+    ],
+    [
+     "south-west",
+     "e81fea7f-6a13-40fa-919e-8be40dc96323"
+    ],
+    [
+     "west",
+     "1ae22566-c00d-4618-b67b-bc2851a3f377"
+    ],
+    [
+     "north-west",
+     "191d7093-b051-4a80-9e70-c8ab57c4417e"
+    ],
+    [
+     "north",
+     "46b8f1c4-424c-4b6d-aafb-5728463defa0"
+    ],
+    [
+     "north-east",
+     "3a53da96-bfae-41f5-9692-e47f53d86c1a"
+    ],
+    [
+     "east",
+     "ec9d90ea-aa5e-425e-8b25-60dceea8faba"
+    ],
+    [
+     "south-east",
+     "00e3f7fd-9e63-41b3-8345-aea02061171f"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "a65b7fc1-15a3-48fa-a547-ed55bf1d31ca",
+   "balance_before": 9295,
+   "balance_after_submit": 9295,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9281
+  },
+  "briarcoat_wolf-hit": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "jobs": [
+    [
+     "south",
+     "6512b6bb-5d10-4e3b-9d3f-464cc6736de2"
+    ],
+    [
+     "south-west",
+     "66420580-c636-4681-a391-a76b997f0ae0"
+    ],
+    [
+     "west",
+     "3f6cae5e-528b-4aaf-a8f3-68eca3ad5143"
+    ],
+    [
+     "north-west",
+     "5452a307-0467-4939-a659-d56fcc552bdd"
+    ],
+    [
+     "north",
+     "5ce54b52-a15b-488a-b460-4aace299f18b"
+    ],
+    [
+     "north-east",
+     "9672fda9-970a-4acd-a45a-2352f1470f1b"
+    ],
+    [
+     "east",
+     "e63dce0e-6b76-453f-affe-00a31cb4104a"
+    ],
+    [
+     "south-east",
+     "01c2bed3-2346-4db3-80b2-07d85f1fd92b"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "group": "8870cc4d-f436-4fe6-98b3-0ba50ec6b508",
+   "balance_before": 9281,
+   "balance_after_submit": 9280,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 9266
+  },
+  "briarcoat_wolf-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4d89d461-6df4-4eef-be14-65bdb692da29"
+    ]
+   ],
+   "balance_before": 9266,
+   "balance_after_submit": 9266,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9259
+  }
+ },
+ "balance_after_all": 9259
+}

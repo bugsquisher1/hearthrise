@@ -1,0 +1,121 @@
+{
+ "conc": 4,
+ "jobs": {
+  "pd-raise": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned man seen from his right side facing right, he raises his right fist high above his shoulder ready to strike, the hand is bare, empty and clenched, nothing in his hand, the same clothes, colours and size, nothing else appears in the frame"
+   },
+   "out": "pd/raise"
+  },
+  "pd-punch": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned man seen from his right side facing right, he punches forward with his right arm straight out in front of him at chest height, the hand is a bare empty clenched fist, nothing in his hand, the same clothes, colours and size, nothing else appears in the frame"
+   },
+   "out": "pd/punch"
+  },
+  "bw-idle-s-t1": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman stands in place holding his bow, feet planted, only breathing, a slow calm breath in and out, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "seed": 301
+   },
+   "out": "bw/idle/south/t1"
+  },
+  "wl-attack-w-t1": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch points her wand forward and flicks it once, her body stays still and facing left, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "seed": 401
+   },
+   "out": "wl/attack/west/t1"
+  },
+  "wl-hit-sw-t1": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch leans back by one pixel as if pushed, then returns, feet planted, the wand stays still in her hand, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "seed": 501
+   },
+   "out": "wl/hit/south-west/t1"
+  },
+  "bw-idle-s-t2": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman stands in place holding his bow, feet planted, only breathing, a slow calm breath in and out, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "seed": 302
+   },
+   "out": "bw/idle/south/t2"
+  },
+  "wl-attack-w-t2": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch points her wand forward and flicks it once, her body stays still and facing left, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "seed": 402
+   },
+   "out": "wl/attack/west/t2"
+  },
+  "wl-hit-sw-t2": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch leans back by one pixel as if pushed, then returns, feet planted, the wand stays still in her hand, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "seed": 502
+   },
+   "out": "wl/hit/south-west/t2"
+  }
+ }
+}

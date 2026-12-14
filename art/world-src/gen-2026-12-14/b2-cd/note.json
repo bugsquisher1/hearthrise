@@ -1,0 +1,67 @@
+{
+ "calls": {
+  "bw-idle-s-t1": {
+   "error": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"seed\"],\"msg\":\"Extra inputs are not permitted\",\"input\":301}]}",
+   "status_code": 422,
+   "balance_before": 9236
+  },
+  "pd-raise": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d77d2d74-218f-460b-94ba-8c91a531f529"
+    ]
+   ],
+   "balance_before": 9236,
+   "balance_after_submit": 9236,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9226
+  },
+  "pd-punch": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "1ecb600c-6a05-4678-99cf-2d599699074f"
+    ]
+   ],
+   "balance_before": 9236,
+   "balance_after_submit": 9236,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9226
+  },
+  "wl-attack-w-t1": {
+   "error": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"seed\"],\"msg\":\"Extra inputs are not permitted\",\"input\":401}]}",
+   "status_code": 422,
+   "balance_before": 9236
+  },
+  "bw-idle-s-t2": {
+   "error": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"seed\"],\"msg\":\"Extra inputs are not permitted\",\"input\":302}]}",
+   "status_code": 422,
+   "balance_before": 9236
+  },
+  "wl-hit-sw-t1": {
+   "error": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"seed\"],\"msg\":\"Extra inputs are not permitted\",\"input\":501}]}",
+   "status_code": 422,
+   "balance_before": 9236
+  },
+  "wl-attack-w-t2": {
+   "error": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"seed\"],\"msg\":\"Extra inputs are not permitted\",\"input\":402}]}",
+   "status_code": 422,
+   "balance_before": 9236
+  },
+  "wl-hit-sw-t2": {
+   "error": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"seed\"],\"msg\":\"Extra inputs are not permitted\",\"input\":502}]}",
+   "status_code": 422,
+   "balance_before": 9236
+  }
+ },
+ "balance_after_all": 9226
+}

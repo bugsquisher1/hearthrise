@@ -1,0 +1,277 @@
+{
+ "conc": 16,
+ "jobs": {
+  "briarcoat_wolf-death-south": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-south-west": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-west": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-north-west": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-north": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-north-east": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-east": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "briarcoat_wolf-death-south-east": {
+   "path": "/objects/8458c43a-a51a-4d17-a41f-71f7ca20575a/animations",
+   "max": 4,
+   "out": "briarcoat_wolf/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the wolf staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-bw/briarcoat_wolf/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-south": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-south-west": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-west": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-north-west": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-north": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-north-east": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-east": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  },
+  "hobgoblin_foreman-death-south-east": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "hobgoblin_foreman/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "b2-bodies-hf/hobgoblin_foreman/dead/0.png"
+    }
+   }
+  }
+ }
+}

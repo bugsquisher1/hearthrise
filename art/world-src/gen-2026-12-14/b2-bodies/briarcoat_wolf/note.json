@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "briarcoat_wolf": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "69ad7994-5f69-4d97-835f-90fbc3891325"
+    ]
+   ],
+   "object": "8458c43a-a51a-4d17-a41f-71f7ca20575a",
+   "balance_before": 9339,
+   "balance_after_submit": 9339,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 9328
+  }
+ },
+ "balance_after_all": 9328
+}

@@ -1,0 +1,49 @@
+{
+ "conc": 2,
+ "jobs": {
+  "thicket-floor": {
+   "path": "/tilesets",
+   "max": 25,
+   "out": "thicket-floor",
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "a dark forest floor in deep shade: damp black earth covered in brown fallen leaves, small twigs and leaf litter, low contrast, seen from straight above",
+    "upper_description": "thick gnarled tree roots knotted across the ground, dark bark brown, with small patches of moss, seen from straight above",
+    "style_image": {
+     "$file": "styles/thicket128.png"
+    }
+   }
+  },
+  "slake-floor": {
+   "path": "/tilesets",
+   "max": 25,
+   "out": "slake-floor",
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "a wet clay mud flat: smooth grey-brown clay with a dull wet sheen, shallow still puddles and cracked edges, seen from straight above",
+    "upper_description": "a dense bed of pale ochre reeds and rushes standing in the wet clay, seen from straight above",
+    "style_image": {
+     "$file": "styles/slake128.png"
+    }
+   }
+  }
+ }
+}

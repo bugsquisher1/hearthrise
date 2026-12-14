@@ -1108,6 +1108,11 @@
         "bytes": 3815187,
         "on": "2026-12-13",
         "why": "set/v0.3.11 merge: gear cuts (+52 KB, its own entries above) and lane/ladder-10-30's past-band fade (+2327 B, its own entry above) were each measured on a base without the other; together the bundle is their sum"
+      },
+      {
+        "bytes": 3782570,
+        "on": "2026-12-14",
+        "why": "cut locked in (32617 bytes)"
       }
     ]
   }

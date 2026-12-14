@@ -97,7 +97,7 @@ export function check(o) {
   try { all = deriveAll(o.GS, o.items, o.fists, sample, o.scale); } catch (e) { out.push((/statPlus/.test(String(e && e.message)) ? 'GSF-2 ' : 'GSF-1 ') + 'the formula refuses the catalogue: ' + (e && e.message)); }
   if (all) {
     for (const b of readBack(all, { GS: o.GS, ITEMS: o.items, SPECIAL_SAMPLE: o.sample, GEAR_STAT_FIELDS })) out.push('GSF-1 ' + b);
-    if (o.table !== render(all)) out.push('GSF-1 src/data/gear-stats.generated.js is not what tools/gen-gear.mjs writes');
+    if (o.table !== render(all, o.items)) out.push('GSF-1 src/data/gear-stats.generated.js is not what tools/gen-gear.mjs writes');
   }
   /* GSF-2: a gear row's line (it names a slot) carries no `stat: number` (ammo is a supply, sized by hand), and no row states an offset */
   const STAT = new RegExp('\\b(' + GEAR_STAT_FIELDS.join('|') + ')\\s*:\\s*-?[\\d.]+');

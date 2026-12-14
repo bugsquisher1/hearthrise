@@ -711,7 +711,8 @@ Object.keys(GEAR_ITEMS).forEach((id) => {
    above and the ground packs' carry no base stat by hand and no offset (28-named-pieces.md); tools/gen-gear.mjs writes
    each one's stats and they land here (the item modules spread above already carry theirs). The copies below take them from their base. */
 /* THE CUTS (src/data/gear-cuts.js, 30-gear-cuts.md): every plain ladder armor piece and weapon in its two other shapes, each its base's row
-   with the cut; stats the formula's (the generated table, below), item Level and wear its base's (`statsAs`, ITEM_LEVELS). New ids only. */
+   with the cut; item Level and wear its base's (`statsAs`, ITEM_LEVELS), stats its base's moved by the cut (gear-cuts.js cutStatsOf: no table of
+   cut rows ships). New ids only. */
 for (const [id, row] of Object.entries(cutRowsOf(ITEMS, GEAR_STAT_FIELDS))) {
   if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('cut ' + id + ' is already an item');
   ITEMS[id] = row;

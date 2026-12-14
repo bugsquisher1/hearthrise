@@ -22,8 +22,9 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { GEAR_CUTS } from './gear-profiles.js';
+import { GEAR_CUTS, cutDelta, gearStatsOf } from './gear-profiles.js';
 import { GEAR_LADDERS } from './gear-tiers.js';
+import { CUT_STEPS } from './gear-stats.generated.js';
 
 /* the word a cut puts before its base's name (genre words, one a cut: 10 player text) */
 export const CUT_WORDS = Object.freeze({ reinforced: 'Reinforced', fitted: 'Fitted', true: 'True', heavy: 'Heavy' });
@@ -35,6 +36,8 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 /** The kind of cut a ladder takes ('armor' for the three weights' lines, 'weapon' for every weapon family), or null (the spellbook). */
 const kindOfLadder = (key) => (key.startsWith('weapon:') ? 'weapon' : /^(plate|leather|cloth):/.test(key) ? 'armor' : null);
 
+/* base id -> its ladder's gear profile (the ladder key's head for armor, its tail for a weapon: 'plate:body' plate, 'weapon:bow' bow) */
+const PROFILE_OF = {};
 /** base id -> { cut: cut id }, for every plain ladder piece a cut fits (every rung of every armor line, and every weapon family's rung past the practice kit's). */
 export const CUT_IDS = Object.freeze((() => {
   const out = {};
@@ -45,6 +48,7 @@ export const CUT_IDS = Object.freeze((() => {
       /* a weapon's first rung is the practice kit's (gear-tiers.js WEAPON_FAMILIES: null, or a copy the kit holds), never dropped */
       if (!id || (kind === 'weapon' && i === 0)) continue;
       out[id] = Object.freeze(Object.fromEntries(CUTS_BY_KIND[kind].map((c) => [c, id + '_' + c])));
+      PROFILE_OF[id] = kind === 'weapon' ? l.key.slice('weapon:'.length) : l.key.split(':')[0];
     }
   }
   return out;
@@ -74,17 +78,41 @@ export function cutOfDrop(id, u) {
   return cuts[list[list.length - 1]];
 }
 
-/** The cut rows of a catalogue: for every base in CUT_IDS that `items` holds, its row (stats left off: the generated table gives them),
-    `cut`, `cutOf`, `statsAs` and its name. */
+/**
+ * A CUT'S STATS, OFF ITS BASE (no table of cut rows ships: the town loads none it does not show). The formula (src/core/gear-stats.js gearStats)
+ * moves a cut's permille from one of the profile's stats to the other on the slot's share, rounded on its own: the same step up and down, a
+ * deterministic function of the base. So a cut is its base's generated stats with cutDelta's two fields moved by the base's `step`
+ * (gear-stats.generated.js CUT_STEPS, written by tools/gen-gear.mjs, whose --check reads every cut back against the formula as loaded),
+ * a field the move leaves at zero dropped. { iL, ...stats } in GEAR_STAT_FIELDS order, as the table writes a piece; null for no base stats.
+ */
+export function cutStatsOf(base, cut, statFields, step) {
+  const b = gearStatsOf(base);
+  const d = Number.isInteger(step) && step > 0 ? cutDelta(cut, PROFILE_OF[base]) : null;
+  if (!b || !d) return null;
+  const out = { iL: b.iL };
+  for (const k of statFields) {
+    const v = (b[k] || 0) + (d[k] ? Math.sign(d[k]) * step : 0);
+    if (v !== 0) out[k] = v;
+  }
+  return out;
+}
+
+/** The cut rows of a catalogue: for every base in CUT_IDS that `items` holds, its row (the base's stats left off), `cut`, `cutOf`,
+    `statsAs`, its name and its stats (cutStatsOf). */
 export function cutRowsOf(items, statFields) {
   const out = {};
+  /* CUT_STEPS: one step a base the catalogue holds, in CUT_IDS order (the order these rows are made in) */
+  const steps = CUT_STEPS ? CUT_STEPS.split(' ').map(Number) : [];
+  let at = 0;
   for (const [base, cuts] of Object.entries(CUT_IDS)) {
     const b = own(items, base) ? items[base] : null;
     if (!b) continue;
+    const step = steps[at++];
     for (const [cut, id] of Object.entries(cuts)) {
       const r = {};
       for (const [k, v] of Object.entries(b)) if (!statFields.includes(k)) r[k] = v;
-      out[id] = Object.assign(r, { n: CUT_WORDS[cut] + ' ' + b.n, cut, cutOf: base, statsAs: base });
+      /* a base the generator has not stepped yet loads its cuts with no stats, as a row it has not written does: gen-gear --check names it */
+      out[id] = Object.assign(r, { n: CUT_WORDS[cut] + ' ' + b.n, cut, cutOf: base, statsAs: base }, cutStatsOf(base, cut, statFields, step) || {});
     }
   }
   return out;

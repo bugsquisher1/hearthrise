@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "salt_boiler_garb-idle": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 16,
+   "out": "salt_boiler_garb/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "salt_boiler_garb-walk": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 16,
+   "out": "salt_boiler_garb/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "salt_boiler_garb-attack": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 16,
+   "out": "salt_boiler_garb/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings the long salt rake down in front of him in a heavy sweep, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "salt_boiler_garb-hit": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 16,
+   "out": "salt_boiler_garb/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "salt_boiler_garb-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "salt_boiler_garb/dead",
+   "body": {
+    "image": {
+     "$file": "ward-new/salt_boiler_garb/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the rake dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

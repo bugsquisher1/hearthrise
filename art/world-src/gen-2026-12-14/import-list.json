@@ -9901,6 +9901,338 @@
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/west",
    "verdict": "pass",
    "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/south-sb",
+   "verdict": "pass",
+   "reason": "white swing arc stripped by script"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack-r2/east",
+   "verdict": "pass",
+   "reason": "2nd roll (1st left white marks on the rake)"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/west-mirror",
+   "verdict": "weak",
+   "reason": "laid as a mirror of the clean east roll (0 gens); the 1st roll left a pale slab, the 2nd turned to the viewer; the apron side swaps from the idle"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack-r2/south-west",
+   "verdict": "pass",
+   "reason": "2nd roll (1st left a white crescent)"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/west-flinch",
+   "verdict": "pass",
+   "reason": "scripted flinch from the west still (the roll grew a red shirt that read as blood)"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/south",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/east",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/north",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/west",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_salt_boiler_garb",
+   "clip": "still",
+   "source": "art/world-src/gen-2026-12-14/ward-new/salt_boiler_garb/rot64",
+   "verdict": "pass",
+   "reason": "8 facings, 1st roll: gray cap, leather apron and gloves, upright salt rake; 35 px, hero size"
   }
  ]
 }

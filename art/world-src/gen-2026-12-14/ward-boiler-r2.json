@@ -1,0 +1,47 @@
+{
+ "conc": 3,
+ "jobs": {
+  "boiler-attack-east-r2": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 4,
+   "out": "salt_boiler_garb/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man lifts the long wooden salt rake and pulls it down hard in front of him in one heavy sweep, then returns to his stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "boiler-attack-west-r2": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 4,
+   "out": "salt_boiler_garb/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man lifts the long wooden salt rake and pulls it down hard in front of him in one heavy sweep, then returns to his stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "boiler-attack-south-west-r2": {
+   "path": "/objects/68cf4aec-0e89-4f1a-a2a3-1cf8c52fa66e/animations",
+   "max": 4,
+   "out": "salt_boiler_garb/attack-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man lifts the long wooden salt rake and pulls it down hard in front of him in one heavy sweep, then returns to his stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

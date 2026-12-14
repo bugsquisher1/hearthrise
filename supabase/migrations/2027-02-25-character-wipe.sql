@@ -167,11 +167,11 @@ declare
     'friend_link_codes', 'friend_link_redeemed',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
-    /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
-    'hr_hearth_fire', 'hr_hearthrise_lit',
     /* the Crowns book, its journal and the looks an account bought (1251-crowns-book.sql): bought with real money, never progress, so a
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
-    'account_crowns', 'crowns_journal', 'account_looks'];
+    'account_crowns', 'crowns_journal', 'account_looks',
+    /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
+    'hr_hearth_fire', 'hr_hearthrise_lit'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];
   c_no_player constant text[] := array[
     'hr_activities', 'hr_bench_tax_rates', 'hr_blessing_rule', 'hr_blessing_tiers', 'hr_bounty_board_monsters', 'hr_bounty_monsters',

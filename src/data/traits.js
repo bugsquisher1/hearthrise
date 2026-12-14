@@ -46,6 +46,10 @@
 //            Barrows' six, on the slots it drops: Last File (the shield; the deserters' last stand at the top of the cut), Banded Oath
 //            (the Banded Signet, the company's ring, off Sergeant Brill's hand) and Snuffed (a weapon; the pit's lamps went out when it
 //            flooded). Muster keeps File Breaker, Long Rite and Captain's Due, three seats
+//            HOBB'S FELL (the designer, 2026-12-14): the mithril weapon ground at 62-73 takes Early Start from the Ox Road (the necklace,
+//            the Warlord's Necklace off Hobb; the crew starts at first light) and Bailey Stand from Krell's Hold (the shield; the camp's
+//            stockade), two seats (melee and tank). The Ox Road keeps Banked Coals and Bolting Team (mage, melee), Krell's Hold Raised
+//            Colors and Lookout's Promise (melee, ranger)
 // TRAITS ROLL IN v0.3.0 (lane/traits-live): the rows homed on an open ground roll as Rares (src/core/trait-roll.js); no drop table names
 // them. The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a
 // hero the server's read hands one (tests/hunt-core/trait-rules.mjs live); the Lab and the tests do too. tests/gear-steps.mjs GS-6 holds
@@ -86,7 +90,7 @@ export const TRAITS = Object.freeze({
   /* shield */
   last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'bellstone_cut', seat: 'tank',
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
-  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', seat: 'tank',
+  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'hobbs_fell', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'coppercap_warrens', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '−{pct}% damage taken while 2+ party members are below 70% health' }),
@@ -146,7 +150,7 @@ export const TRAITS = Object.freeze({
     when: on('sickness'), tip: '+{pct}% damage vs poisoned targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
-  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'ox_road', seat: 'melee_dps',
+  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
   banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'bellstone_cut', seat: 'tank',

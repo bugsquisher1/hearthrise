@@ -14,6 +14,7 @@
 import map_bellstone_cut from './bellstone_cut/map.js';
 import map_carters_rest from './carters_rest/map.js';
 import map_hasks_ford from './hasks_ford/map.js';
+import map_hobbs_fell from './hobbs_fell/map.js';
 import map_krells_hold from './krells_hold/map.js';
 import map_muster_barrows from './muster_barrows/map.js';
 import map_ox_road from './ox_road/map.js';
@@ -27,6 +28,7 @@ export const PACK_MAPS = Object.freeze({
   bellstone_cut: map_bellstone_cut,
   carters_rest: map_carters_rest,
   hasks_ford: map_hasks_ford,
+  hobbs_fell: map_hobbs_fell,
   krells_hold: map_krells_hold,
   muster_barrows: map_muster_barrows,
   ox_road: map_ox_road,

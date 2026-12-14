@@ -12,6 +12,7 @@
 import pack_bellstone_cut from './bellstone_cut/pack.js';
 import pack_carters_rest from './carters_rest/pack.js';
 import pack_hasks_ford from './hasks_ford/pack.js';
+import pack_hobbs_fell from './hobbs_fell/pack.js';
 import pack_krells_hold from './krells_hold/pack.js';
 import pack_muster_barrows from './muster_barrows/pack.js';
 import pack_ox_road from './ox_road/pack.js';
@@ -25,6 +26,7 @@ export const GROUND_PACKS = Object.freeze([
   pack_bellstone_cut,
   pack_carters_rest,
   pack_hasks_ford,
+  pack_hobbs_fell,
   pack_krells_hold,
   pack_muster_barrows,
   pack_ox_road,

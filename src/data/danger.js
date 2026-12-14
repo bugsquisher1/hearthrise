@@ -305,6 +305,14 @@ export const DANGER_GROUNDS = Object.freeze({
      fadeSteps 14 (after lane/ladder-10-30's fade): at PAY.levelSteps the Warrens paid the four only 1.02x the Cut's XP from 35 to 43; at 14 one Level past
      (36) reads about 1.15x XP and 1.4x gold, 38 1.32x and 1.76x (C7 four, 3 seeds x 3 h). Inside 24-35 nothing moves */
   bellstone_cut: ground({ refStep: 150, floorStep: 110, topStep: 200, refKillsHead: 130, coinPm: 11300, fadeSteps: 14, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
+  /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-73, between the Muster Barrows and the Pyre Field. Mithril (item
+     Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on
+     the Steady four */
+  /* refKillsHead 110 and coinPm 18700 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3): new-ground's kill rate (120, 115 measured)
+     and coin (9900) paid the C7 four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) 1.02x the Muster's XP and 0.61x its gold
+     at 62-65, so moving up paid nothing. At 110 the Fell pays 1.10x+ the Muster's XP at 62-65 and the Pyre Field still pays 1.10x+ the Fell's
+     at 70-73 (the window is 1.08 to 1.12 of new-ground's rate); 18700 puts its gold a head (net of supplies) at 1.1x the Muster's at 62 */
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 710, refKillsHead: 110, coinPm: 18700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */

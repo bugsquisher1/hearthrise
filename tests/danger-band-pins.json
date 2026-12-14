@@ -355,6 +355,27 @@
     "tools/balance-program/redesign/grounds/bellstone_cut-top.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-floor.json"
    ]
+  },
+  "hobbs_fell": {
+   "refStep": 670,
+   "floorStep": 625,
+   "topStep": 710,
+   "refKillsHead": 110,
+   "coinPm": 18700,
+   "print": "bdfc89ac6bf51975",
+   "verdict": "OPEN",
+   "hand": "the designer 2026-12-14 (Hobb's Fell lane): refKillsHead 110 and coinPm 18700, not the measured 120 and 9900. On the C7 four the Fell paid 1.02x the Muster's XP and 0.61x its gold at 62-65, so moving up paid nothing; at 110 it pays 1.11x the Muster's XP and the Pyre Field still pays 1.10x+ the Fell's at 70-73, and 18700 puts its gold over the Muster's. The band's steps stand as measured",
+   "levels": {
+    "entry": 62,
+    "top": 73,
+    "mid": 67
+   },
+   "measured": "2026-12-14",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/hobbs_fell-ref.json",
+    "tools/balance-program/redesign/grounds/hobbs_fell-top.json",
+    "tools/balance-program/redesign/grounds/hobbs_fell-floor.json"
+   ]
   }
  }
 }

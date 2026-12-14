@@ -20,8 +20,12 @@
 //         true; and the bags differ from the same four dark (the rule moved the loot: each hero rolled its own).
 //   PLD-3 PER SEAT, THROUGH THE REAL COMMIT: on a lit hunt, a proposal with one seat's find inflated past that seat's own bound refuses the
 //         whole settle value_over and lands nothing; the untampered proposal then lands.
+//   PLD-4 A BASE AND ITS CUTS ARE ONE FAMILY (S-110, 1249-gear-cuts-family-bound.sql): on a seat's real window with K kills, a family the
+//         ground's kill bounds name at count c (a base with two cuts in hr_item_cuts): the base, its `_reinforced` and its `_fitted` at
+//         K x c each (3x the row, every id alone within the base's count) is refused value_over and lands nothing, and so is the base at
+//         K x c plus one cut; the same window carrying one cut (one unit of the family) lands, and the cut is in the seat's bag.
 //
-// mutant-anchors: supabase/migrations/1076-personal-loot.sql supabase/migrations/1140-arm-personal-loot.sql supabase/functions/hr-accrue/hunt-settle.js
+// mutant-anchors: supabase/migrations/1076-personal-loot.sql supabase/migrations/1140-arm-personal-loot.sql supabase/migrations/1249-gear-cuts-family-bound.sql supabase/functions/hr-accrue/hunt-settle.js
 // ci-step: in-page-7 | Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
 // ci-run: node tests/personal-loot-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/personal-loot-db.mjs --mutate
@@ -194,6 +198,60 @@ async function bounds(boot) {
   return problems;
 }
 
+/* PLD-4: the family bound, through the real commit (S-110). The seat's real proposal for a window with kills; a family read from the server's own
+   rows (hr_item_cuts joined to the ground's kill bounds: a base with two cuts); each forged copy refused value_over with no bag moved; one cut
+   added to the real window lands. */
+async function family(boot) {
+  const problems = [];
+  const { db } = await boot();
+  const run = await prepare({ heroes: 4, windows: 8, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture({ lit: true }) });
+  const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
+  const M = await H.loadEdge(H.ROOT);
+  const ex = exec(db);
+  const fam = (await db.query(`select c.base_id as base, max((d.value #>> '{}')::int) as n,
+        max(c.cut_id) filter (where c.cut_id like '%\_reinforced') as rf, max(c.cut_id) filter (where c.cut_id like '%\_fitted') as ft
+      from public.hr_hunt_kill_bounds b join public.hr_hunt_ground_spawns sp on sp.monster_id = b.monster_id and sp.hunt_id = $1,
+           jsonb_each(b.drops) d join public.hr_item_cuts c on c.base_id = d.key
+     group by c.base_id having count(distinct c.cut_id) = 2 and max(c.cut_id) filter (where c.cut_id like '%\_fitted') is not null
+     order by 1 limit 1`, [MUSTER])).rows[0];
+  if (!fam || !fam.rf || !fam.ft) return ['PLD-4 HARNESS: no armor family with two cuts on ' + MUSTER];
+  let found = null;
+  for (let w = 1; w <= 8 && !found; w++) {
+    const plan = await M.HS.readHuntSettle({ exec: ex, user: run.users[0], slot: 0, atMs: run.fromMs + w * 90000 }, 'tick');
+    if (plan.answer) return ['PLD-4 CONTROL: window ' + w + ' skipped (' + plan.answer.reason + ')'];
+    const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
+    const i = p.commit.members.findIndex((m) => m.delta && m.delta.journal && m.delta.journal.meta && Number(m.delta.journal.meta.kills) >= 1);
+    if (i >= 0) { found = { p, i, k: Number(p.commit.members[i].delta.journal.meta.kills) }; break; }
+    const res = await M.HS.commitHuntSettle(ex, { ...p.commit, project: null });
+    if (!res || res.ok !== true) return ['PLD-4 CONTROL: window ' + w + ' refused ' + JSON.stringify(res).slice(0, 160)];
+  }
+  if (!found) return ['PLD-4 CONTROL: no proposal carried a kill in 8 windows'];
+  const inv = async () => (await db.query('select coalesce(sum(qty), 0)::text as n from public.player_inventory')).rows[0].n;
+  const withItems = (add) => ({ ...found.p.commit, project: null, members: found.p.commit.members.map((m, j) => {
+    if (j !== found.i) return m;
+    const c = JSON.parse(JSON.stringify(m));
+    c.delta.items = { ...(c.delta.items || {}) };
+    for (const [id, q] of Object.entries(add)) c.delta.items[id] = (Number(c.delta.items[id]) || 0) + q;
+    return c;
+  }) });
+  const cap = found.k * fam.n, before = await inv();
+  for (const [what, add] of [['base + _reinforced + _fitted at ' + cap + ' each', { [fam.base]: cap, [fam.rf]: cap, [fam.ft]: cap }],
+                             ['the base at ' + cap + ' and one ' + fam.rf, { [fam.base]: cap, [fam.rf]: 1 }]]) {
+    const res = await M.HS.commitHuntSettle(ex, withItems(add));
+    if (!res || res.ok !== false || res.error !== 'value_over') problems.push('PLD-4 a seat with ' + found.k + ' kill(s) landing ' + what + ' answered ' + JSON.stringify(res).slice(0, 200));
+    if (await inv() !== before) problems.push('PLD-4 a refused family commit moved a bag');
+    EVIDENCE.push('PLD-4 ' + found.k + ' kill(s), ' + fam.base + ' count ' + fam.n + ': ' + what + ' -> ' + (res && (res.error || (res.ok && 'LANDED'))));
+  }
+  const ok = await M.HS.commitHuntSettle(ex, withItems({ [fam.ft]: 1 }));
+  if (!ok || ok.ok !== true) problems.push('PLD-4 the real window carrying one ' + fam.ft + ' (one unit of its family) answered ' + JSON.stringify(ok).slice(0, 200));
+  else {
+    const held = (await db.query('select coalesce(sum(qty), 0)::int as n from public.player_inventory where user_id = $1 and item_id = $2', [found.p.commit.members[found.i].user, fam.ft])).rows[0];
+    if (!held || held.n < 1) problems.push('PLD-4 the landed ' + fam.ft + ' is not in the seat\'s bag');
+  }
+  EVIDENCE.push('PLD-4 the real window plus one ' + fam.ft + ': ' + (ok && ok.ok === true ? 'landed' : 'REFUSED'));
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body or the chain end's rows (`sql`, run after the boot), or an edge defect planted
    on a copy of the edge */
 const MUTANTS = [
@@ -207,7 +265,15 @@ const MUTANTS = [
     find: "new.personal_loot := public.hr_flag_on('personal_loot');", repl: 'new.personal_loot := false;', want: /^PLD-2/, test: bothPaths },
   { name: 'the edge never hands the engine the rule', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '    ...(inst.personal_loot === true ? { personalLoot: true } : {}),\n', '']], want: /^PLD-2/, test: bothPaths },
   { name: 'the seat\'s item bound is off', fn: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
-    find: "       and (e.value #>> '{}')::numeric > v_kills * coalesce((", repl: "       and false and (e.value #>> '{}')::numeric > v_kills * coalesce((", want: /^PLD-3/, test: bounds },
+    find: "     where g.qty > v_kills * coalesce((", repl: "     where false and g.qty > v_kills * coalesce((", want: /^PLD-3/, test: bounds },
+  /* S-110's hole: each id read at its BASE's count, but never summed (every cut its own bound) */
+  { name: 'the family sum dropped (each id alone at its base\'s count)', fn: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
+    find: "       group by 1) g", repl: "       ) g", also: [["select coalesce(c.base_id, e.key) as fam, sum((e.value #>> '{}')::numeric) as qty", "select coalesce(c.base_id, e.key) as fam, (e.value #>> '{}')::numeric as qty"]],
+    want: /^PLD-4/, test: family },
+  /* the cut map dropped: each id read by itself, so a cut (absent from the base-only kill bounds) is refused however honest */
+  { name: 'the cut map dropped (each id read as itself)', fn: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
+    find: "select coalesce(c.base_id, e.key) as fam, sum((e.value #>> '{}')::numeric) as qty", repl: "select e.key as fam, sum((e.value #>> '{}')::numeric) as qty",
+    want: /^PLD-4/, test: family },
 ];
 
 async function main() {
@@ -219,7 +285,12 @@ async function main() {
         if (m.fn) {
           const def = await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn]);
           if (!def.replace(/\r/g, '').includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
-          await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
+          let src = def.replace(/\r/g, '').replace(m.find, () => m.repl);
+          for (const [f, r] of m.also || []) {
+            if (!src.includes(f)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(f.slice(0, 60)));
+            src = src.replace(f, () => r);
+          }
+          await b.db.exec(src);
         }
         if (m.sql) await b.db.exec(m.sql);
         return b;
@@ -239,7 +310,7 @@ async function main() {
   const boot = () => bootReplay();
   /* one case's replays at a time (an unclosed replay is ~300 MB) */
   const problems = [];
-  for (const c of [live, frozen, bothPaths, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [live, frozen, bothPaths, bounds, family]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'personal-loot-db: ' + problems.length + ' FAILED' : 'personal-loot-db: green (live as applied: a four and a lone hero both paths; dark and frozen, each seat\'s own bag both paths, the per-seat bound through the real commit)');

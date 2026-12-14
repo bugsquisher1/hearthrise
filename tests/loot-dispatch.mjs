@@ -356,6 +356,9 @@ const ARMS = {
       await db.exec('alter table public.hr_road_grounds add column if not exists party boolean not null default false, add column if not exists solo_from integer');
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1186-keep-going.sql'), 'utf8').replace(/\r\n/g, '\n'));
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1219-one-hunt-road-pick.sql'), 'utf8').replace(/\r\n/g, '\n'));
+      /* 1239-road-pick-never-down.sql restated hr_road_pick after 1219 (lane/ladder-10-30): laying 1219 again puts 1219's pick back, so
+         1239 is laid after it, as a retry of the staged tail does (without it the arm reads 1219's older pick as "a body moved"). */
+      await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', '1239-road-pick-never-down.sql'), 'utf8').replace(/\r\n/g, '\n'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     return before === after ? [] : ['a second apply moved the schema, a body or a baseline row'];

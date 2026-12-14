@@ -153,7 +153,7 @@ async function pure(base) {
     const st = {};
     const words = (...h) => { const w = W.regearWords(st, h); return w.busy + ' | ' + w.msg; };
     is('QX-REGEAR', [words(out(12), out(34)), words(out(null), home), words(home, home), words(out(null), out(null))],
-      ['Coming home… | Home in 34 s · Then equips and goes back in', 'Coming home… | Coming home · Then equips and goes back in', 'Going back in… | Home · Equipping and going back in', 'Going back in… | Home · Equipping and going back in'],
+      ['Coming home… | Home in 34 s · Keep this page open', 'Coming home… | Coming home · Keep this page open', 'Going back in… | Equipping and going back in · Keep this page open', 'Going back in… | Equipping and going back in · Keep this page open'],
       'the leave counted down, one home, all home, and back out');
   }
 

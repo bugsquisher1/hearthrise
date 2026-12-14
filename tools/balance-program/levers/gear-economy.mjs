@@ -91,6 +91,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-2 the tier and wear ahead']], testReads: ['GEAR_STEPS', 'tierLevel'],
     perturb: NP('not-built', 'the power step (R9) reads it; no engine path does yet'),
     ev: 'STATED (04 section 1 worked value; wearAhead JUDGMENT, half a tier)' }),
+  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts: how far a cut moves a plain piece, and how often a drop lands as one', {
+    at: [at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 150, dropPm: 250 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 150, dropPm: 250 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 150, dropPm: 250 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 150, dropPm: 250 }),")],
+    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts leave (src/data/gear-cuts.js cutOfDrop)',
+    range: 'pm 0 to about 250 (30-gear-cuts.md section 4: a cut is a sidegrade, never a tier); dropPm whole permille, the cuts of one kind summing under 1000',
+    touches: 'which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'cutOfDrop'],
+    perturb: NP('not-built', 'the cut stat shift is read by the item rows; no engine path re-derives them from the dial'),
+    ev: 'JUDGMENT (30-gear-cuts.md section 4 starting values, not rulings)' }),
   L('gear.slot-weights', 'equipment', 'archetype', 'Gear slot weights', {
     at: [at(GS, 'weapon: 200, shield: 80, body: 120')],
     def: 'a worn piece of item Level iL adds iL x slotPm / 1000 steps to the gear part; the weights sum to 1000 so a whole kit at X is X; a two-handed weapon carries the shield\'s weight too',
@@ -270,6 +278,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/personal-loot.mjs', 'PL-1 to PL-5: no flood, the stated rate, p90 under 2x, the integral, both paths']], testReads: ['PERSONAL_LOOT'],
     perturb: NP('not-in-runs', 'lit by 1140-arm-personal-loot.sql; the matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it'),
     ev: 'MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)' }),
+
+  L('loot.first-rare', 'rare-drops', 'global', 'A new hero\'s first Rare: the pity it starts owed', {
+    at: [at('src/data/first-rare.js', 'export const FIRST_RARE = Object.freeze({ owedPm: 350 });')],
+    def: 'a hero made starts its Rare pity owedPm / 1000 finds owed (src/core/first-rare.js freshPity; the server seeds the same hero_pity row on insert, 1243-first-rare-pity.sql); its first find resets it to 0, so only the first Rare moves and the long-run rate (gear.rarity-hours) does not',
+    range: 'the first Rare 8 to 10 hunted hours from a fresh start on the newcomer path, x [0.75, 1.25] (the designer, 2026-12-13)',
+    touches: 'when a newcomer four sees its first Rare (its first evening)', out: GOLD, f: [],
+    tests: [['tests/first-rare.mjs', 'FR-1 the first Rare on the real engine, FR-2 the long run, FR-3 the server seed the twin']], testReads: ['FIRST_RARE'],
+    perturb: NP('not-in-runs', 'the matrix reads no Trait find; life.mjs --rares plays it (newHeroRoll)'),
+    ev: 'MEASURED (lane v0311-rare-rate 2026-12-13, tests/first-rare.mjs: 0 read the first Rare about 17 h from a fresh start, Levels 1-10 one Rare in 80 hero-hours; 350 reads about 9 h)' }),
 
   /* ── 16. IMBUEMENT EFFECTS ─────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {

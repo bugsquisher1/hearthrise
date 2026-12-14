@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-13",
+  "generated": "2026-12-14",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-13",
-  "replay_ms": 8372,
+  "replay_ms": 9681,
   "counts": {
-    "tracked_names": 1313,
-    "entries": 1110
+    "tracked_names": 1314,
+    "entries": 1111
   },
   "functions": [
     {
@@ -2211,10 +2211,12 @@
       "sig": "hr_boss_call_pays(p_delta jsonb, p_monster text)",
       "name": "hr_boss_call_pays",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1249-gear-cuts-family-bound.sql",
         "2027-03-12-boss-call.sql",
         "2027-04-24-boss-call-series.sql"
       ],
@@ -2225,11 +2227,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c5fbe8d940f3026565891ced5a7fda47",
-        "norm_len": 2598,
+        "md5": "75ab171978af10edf6aae396c919ab00",
+        "norm_len": 3067,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.11 release by 1249-gear-cuts-family-bound.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1249-gear-cuts-family-bound.sql."
     },
     {
       "sig": "hr_boss_call_plan(p_instance uuid, p_members jsonb, p_to timestamp with time zone)",
@@ -2502,6 +2505,7 @@
         "restate"
       ],
       "touched_by": [
+        "1249-gear-cuts-family-bound.sql",
         "2027-04-25-boss-daily.sql"
       ],
       "live": {
@@ -2511,11 +2515,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "840bd2d8fcb9a72d8b8f6b173037b82e",
-        "norm_len": 4656,
+        "md5": "685635d6109c37ed185e6d9fb742638a",
+        "norm_len": 4875,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.11 release by 1249-gear-cuts-family-bound.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1249-gear-cuts-family-bound.sql."
     },
     {
       "sig": "hr_boss_room(p_hunt text)",
@@ -6759,6 +6764,25 @@
       "agree": true
     },
     {
+      "sig": "hr_first_rare_pity()",
+      "name": "hr_first_rare_pity",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1243-first-rare-pity.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5431bbd46facbb90d8d667f185d99e3a",
+        "norm_len": 612,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.11 release by 1243-first-rare-pity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1243-first-rare-pity.sql."
+    },
+    {
       "sig": "hr_flag_on(p_key text)",
       "name": "hr_flag_on",
       "tracked_by": [
@@ -10034,6 +10058,7 @@
         "1062-store-step.sql",
         "1097-charge-sheaf.sql",
         "1129-carry-horizon.sql",
+        "1249-gear-cuts-family-bound.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -10063,11 +10088,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8f827194986bbf50f2f7a42ffd1a3389",
-        "norm_len": 44765,
+        "md5": "161a6da0f1f6e2e0787c5e46b20f32e8",
+        "norm_len": 45505,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.11 release by 1005-lever-horizon.sql, 1053-hunt-report.sql, 1056-danger-scale.sql, 1062-store-step.sql, 1097-charge-sheaf.sql, 1129-carry-horizon.sql, 1249-gear-cuts-family-bound.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1249-gear-cuts-family-bound.sql."
     },
     {
       "sig": "hr_hunt_bag_fuse()",

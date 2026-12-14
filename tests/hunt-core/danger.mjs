@@ -556,7 +556,7 @@ const CASES = {
       const top = M.hunts.HUNT_INDEX[id].band[1], two = top + 2 * GEAR_STEPS.tierSteps, at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L);
       if (!(at(two) < 1)) return id + ' at Depth 20 pays a Level ' + two + ' x' + at(two) + ' of the table, two tiers past its band';
       for (let L = top; L < top + 60; L++) {
-        if (!(at(L + 1) < at(L) || at(L) === PAY.floor)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less than a Level ' + L;
+        if (!(at(L + 1) < at(L) || Math.abs(at(L) - PAY.floor) < 1e-9)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less than a Level ' + L; /* 1e-9 as the arms above: at() divides the floor back out of the Level share (owner's yes, 2026-12-14) */
         if (!(D.coinDepthRatio(gid, row.topStep, L + 1) < D.coinDepthRatio(gid, row.topStep, L) || D.coinDepthRatio(gid, row.topStep, L) === PAY.coinFloor)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less coin';
       }
       outgrown++;

@@ -68,6 +68,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
+import { pieceSuits } from '../../piece-suits.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry } from './slot-doors.js';
 
@@ -189,6 +190,19 @@ function wearPieceIn(st, repaint, slot, id) {
   sc.sellPiece = null;
   sc.wearing = { slots: [slot], items: [] };
   send(st, repaint, async () => { try { return await wearPiece(st.account, st.cs, p, slot); } finally { sc.wearing = null; } }, t('bag.equipping'), null, 'slot');
+}
+
+/** EQUIP ON THE HERO IT SUITS (doll.js pieceSuitWords): the same ONE hr_piece_wear, sent for that hero of the account, who must be in town as
+    for any wear; the server's refusal is said as its own. The viewed hero's row answers. */
+function wearPieceOn(st, repaint, id) {
+  const sc = st.sc, p = freePiece(st, id);
+  const suit = p && st.account && typeof st.account.characters === 'function' ? pieceSuits(st.account.characters(), p, st.cs) : null;
+  if (sc.pending || !suit || suit.mine) return;
+  const slot = pieceSlotOf(p);
+  const why = huntGear(suit.cs) ? t('bag.piece_suit_hunting', { name: suit.name }) : wearBlock(suit.cs, p.base, slot);
+  if (why) { say(st, repaint, why, 'slot'); return; }
+  sc.sellPiece = null;
+  send(st, repaint, () => wearPiece(st.account, suit.cs, p, slot), t('bag.equipping'), () => t('bag.piece_worn_on', { name: suit.name }), 'slot');
 }
 
 /** Sell a free piece to the store: the first press says the server's price, the second sends ONE hr_piece_sell at it (a Rare is never
@@ -491,6 +505,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   if (action === 'wear' && sc.slot) { wear(st, repaint, sc.slot, el.getAttribute('data-item'), 'slot'); return true; }
   if (action === 'unequip' && sc.slot && st.eq[sc.slot]) { wear(st, repaint, sc.slot, null, 'slot'); return true; }
   if (action === 'wear-piece' && sc.slot) { wearPieceIn(st, repaint, sc.slot, el.getAttribute('data-piece')); return true; }
+  if (action === 'wear-piece-on' && sc.slot) { wearPieceOn(st, repaint, el.getAttribute('data-piece')); return true; }
   if (action === 'sell-piece' && sc.slot) { sellPieceAt(st, repaint, el.getAttribute('data-piece')); return true; }
   if (action === 'imbue' && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
   if (action.startsWith('carry-') && sc.slot) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
@@ -503,7 +518,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'sell-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
+const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;

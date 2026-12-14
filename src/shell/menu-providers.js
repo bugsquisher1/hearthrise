@@ -26,6 +26,7 @@ import { t as say } from '../render/player-text.js';
 import { monsterName } from './widgets/bits.js';
 import { partyMembershipOf, partyPeopleOf, friendRoomOf, bringable } from '../session/party-sections.js';
 import { inviteOwn, invitePlayer, afterLeave } from '../session/party-intents.js';
+import { homeThenInvite } from '../session/party-home.js';
 import { andWords } from '../data/party-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -108,8 +109,10 @@ function partyEntries(ctx, cs) {
           const r = await inviteOwn(account, cs, tg.slot);
           return r.ok ? { done: r.pending ? say('party.joins_later', { name: tg.name }) : tg.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
         }
-        const r = tg.id && UUID.test(tg.id) ? await invitePlayer(account, cs, tg.id, Number.isInteger(tg.slot) ? tg.slot : null) : await cs.inviteByName(tg.name);
+        /* from a hunt too: a hero the server refuses `hunt_open` comes home first, then the same invite goes (party-home.js homeThenInvite) */
+        const r = await homeThenInvite(cs, () => (tg.id && UUID.test(tg.id) ? invitePlayer(account, cs, tg.id, Number.isInteger(tg.slot) ? tg.slot : null) : cs.inviteByName(tg.name)));
         if (!r.ok) return { say: refusalText({ ...r, verb: 'party_invite' }) };
+        if (r.cameHome) return { done: say('party.invite_from_hunt', { name: tg.name }) };
         const room = friendRoomOf(account, cs).names;
         return { done: room.length ? say(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: tg.name, room: andWords(room) }) : 'Invite sent to ' + tg.name + '.' };
       },

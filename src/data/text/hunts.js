@@ -231,6 +231,9 @@ export const HUNTS_TEXT = Object.freeze({
   seat_away: '{names} is away',
   seats_away: '{names} are away',
   go_without: 'Go without {names}',
+  /* a Carry on sends this account's heroes only: the friend in the party it would leave in town (go-ask.js friendsLeftOf) */
+  stay_town: '{names} stays in town',
+  stay_town_many: '{names} stay in town',
   wait: 'Wait',
   party_left: '{names}: away, seat kept',
   setting_off: 'Setting off for {ground}…',

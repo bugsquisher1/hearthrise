@@ -23,7 +23,7 @@
 // hunt ends) and Hunt prep (no supplies in the Shop beside it, the readiness line, carry in, the bar whole under Close and
 // Save); pure: the Hunts page's facts (AW-25 .. AW-29) and the Hunt prep builder (AW-85 .. AW-92).
 //
-//   AW-7  THE SHOP SELLS NO SUPPLIES (Tyler 2026-10-20): the Shop has Buy, Sell and Services (2026-10-25)
+//   AW-7  THE SHOP SELLS NO SUPPLIES (Tyler 2026-10-20): the Shop has Buy, Sell, Wardrobe (the shop looks, 2026-12-14) and Services (2026-10-25)
 //         only (no Refill), Buy lists the tools and never a food, drink or ammo
 //         offer even when a server still sends one, Hunt prep has no refill
 //         button and the hunt summary no Restock
@@ -562,7 +562,7 @@ async function checks(overrides, shots, opts) {
           lines: Array.from(document.querySelectorAll('.hw-shop [data-pane="buy"] .hw-line')).map((l) => l.getAttribute('data-item')),
           refill: !!document.querySelector('.hw-shop [data-hs-act="refill"]') }));
         /* Buy, Sell, and Services (stamina and Blessings, Tyler 2026-10-25): no supply refill anywhere */
-        if (shop.tabs.join() !== 'buy,sell,services' || shop.refill) fails.push('AW-7 the Shop\'s tabs are ' + JSON.stringify(shop) + ', want Buy, Sell and Services and no refill'
+        if (shop.tabs.join() !== 'buy,sell,wardrobe,services' || shop.refill) fails.push('AW-7 the Shop\'s tabs are ' + JSON.stringify(shop) + ', want Buy, Sell, Wardrobe and Services and no refill'
           + ' [' + (await page.evaluate(() => { const w = document.querySelector('[data-hs-win="shop"]'); return w ? w.outerHTML.slice(0, 400) : 'no shop'; })) + '] ' + errors.slice(0, 2).join(' | '));
         if (shop.lines.join() !== 'leather_gloves,bronze_axe') fails.push('AW-7 the Shop offers ' + JSON.stringify(shop.lines) + ', not the gear then the tools alone');
         /* AW-96 (first-30 play 2026-11-12): a row never says "0 in the bag"; it wrapped a new hero's every row to three lines */

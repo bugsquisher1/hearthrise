@@ -65,7 +65,7 @@ const give = (db, uid, slot, piece, to, toSlot, key = idem()) =>
 const section = (db, uid) => one(db, 'select public.hr_trait_pieces_view($1::uuid, 0)', [uid]);
 const rowOf = async (db, uid, piece) => ((await section(db, uid)) || { pieces: [] }).pieces.find((p) => p.id === piece) || null;
 const nameOf = (db, uid, slot) => one(db, 'select public.hr_character_name($1::uuid, $2)', [uid, slot]);
-const seatsOf = async (db, piece) => (await db.query('select user_id::text || \':\' || slot as s from public.trait_piece_seats where piece_id = $1 order by 1', [piece])).rows.map((r) => r.s);
+const seatsOf = async (db, piece) => (await db.query('select to_user::text || \':\' || to_slot as s from public.trait_piece_seats where piece_id = $1 order by 1', [piece])).rows.map((r) => r.s);
 const ownerOf = (db, piece) => one(db, "select user_id::text || ':' || found_slot || ':' || coalesce(worn_slot::text, '-') from public.trait_pieces where id = $1", [piece]);
 const journal = async (db) => (await db.query("select user_id::text || ':' || slot || ':' || intent as j from public.player_ledger where kind = 'trait' and (intent like 'piece_give:%' or intent like 'piece_got:%') order by 1")).rows.map((r) => r.j);
 const versionOf = async (db, uid, slot) => Number(await one(db, 'select version from public.player_state where user_id = $1 and slot = $2', [uid, slot]));
@@ -227,7 +227,7 @@ async function door(boot, which, edgeRoot) {
   const inst = (await db.query('select id, refusals from public.hunt_instances where hunt_id = $1', [MUSTER])).rows[0];
   const seat = new Map((await db.query('select user_id, seat from public.hunt_sessions where instance_id = $1', [inst.id])).rows.map((r) => [r.user_id, r.seat]));
   const pieces = (await db.query(`select p.id, p.user_id, p.at_ms::text as at, p.kill_unit,
-      coalesce((select array_agg(s.user_id::text order by s.user_id) from public.trait_piece_seats s where s.piece_id = p.id), '{}') as seats
+      coalesce((select array_agg(s.to_user::text order by s.to_user) from public.trait_piece_seats s where s.piece_id = p.id), '{}') as seats
       from public.trait_pieces p where p.instance_id = $1 and p.rarity = 'rare' order by p.at_ms, p.kill_unit, p.user_id`, [inst.id])).rows;
   return { db, inst, seat, pieces, users: run.users };
 }
@@ -274,17 +274,17 @@ const MUTANTS = [
   { name: 'the give asks no seat', fn: GIVE, find: '  if v_seat.piece_id is null then', repl: '  if false then', want: /^PG-1 C, who hunted elsewhere/, test: giveCase },
   { name: 'the give has no deadline', fn: GIVE, find: '  if v_seat.until_at <= now() then', repl: '  if false then', want: /^PG-1 a give past 48 h/, test: giveCase },
   { name: 'a piece is given twice', fn: GIVE, find: '  if exists (select 1 from public.trait_piece_gifts g where g.piece_id = v_p.id) then', repl: '  if false then', want: /^PG-1 the given piece was given again/, test: giveCase },
-  { name: 'the give keeps the seats', fn: GIVE, find: '  delete from public.trait_piece_seats where piece_id = v_p.id;', repl: '', want: /^PG-1 the given piece keeps its seats/, test: giveCase },
+  { name: 'the give keeps the seats', fn: GIVE, find: '  delete from public.trait_piece_seats where user_id = v_uid and piece_id = v_p.id;', repl: '', want: /^PG-1 the given piece keeps its seats/, test: giveCase },
   { name: 'the give has no day fuse', fn: GIVE, find: '  if v_max is null or v_n >= v_max then', repl: '  if false then', want: /^PG-1 the fourth give of a day/, test: giveCase },
   { name: 'the give asks no friendship', fn: GIVE, find: '  if not exists (select 1 from public.friend_links f where f.user_lo = least(v_uid, p_to_user)', repl: '  if false and not exists (select 1 from public.friend_links f where f.user_lo = least(v_uid, p_to_user)', want: /^PG-1 a give to a hero no longer a friend's/, test: giveCase },
   { name: 'the give moves a worn piece', fn: GIVE, find: '  if v_p.worn_slot is not null then', repl: '  if false then', want: /^PG-1 a worn piece/, test: giveCase },
   { name: 'the give moves a Signature', fn: GIVE, find: "  if v_p.rarity not in ('rare', 'very_rare') then", repl: '  if false then', want: /^PG-1 a Signature/, test: giveCase },
   { name: 'the receiver is not journalled', fn: GIVE, find: "    (p_to_user, p_to_slot, 'trait', 'piece_got:' || v_p.id, v_p.base,", repl: "    (v_uid, p_slot, 'trait', 'piece_got:' || v_p.id, v_p.base,", want: /^PG-1 the journal holds/, test: giveCase },
-  { name: 'the section reads friendship (friend_links on the envelope)', fn: VIEW, find: '               where s.finder = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n',
-    repl: '               where s.finder = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n                 and exists (select 1 from public.friend_links f where f.user_lo = least(p_user, s.user_id) and f.user_hi = greatest(p_user, s.user_id))\n',
+  { name: 'the section reads friendship (friend_links on the envelope)', fn: VIEW, find: '               where s.user_id = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n',
+    repl: '               where s.user_id = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n                 and exists (select 1 from public.friend_links f where f.user_lo = least(p_user, s.user_id) and f.user_hi = greatest(p_user, s.user_id))\n',
     want: /^PG-1 the section hides a seat by friendship/, test: giveCase },
   { name: 'the section counts no gives', fn: VIEW, find: "- (select count(*) from public.trait_piece_gifts g where g.from_user = p_user", repl: "- 0 * (select count(*) from public.trait_piece_gifts g where g.from_user = p_user", want: /^PG-1 give_left after three/, test: giveCase },
-  { name: 'the trigger seats nobody in a settle', fn: NOTE, find: '  insert into public.trait_piece_seats (piece_id, finder, user_id, slot, until_at)', repl: '  insert into public.trait_piece_seats (piece_id, finder, user_id, slot, until_at) select * from (', want: /^PG-2 .*seats/, test: pathsCase,
+  { name: 'the trigger seats nobody in a settle', fn: NOTE, find: '  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at)', repl: '  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at) select * from (', want: /^PG-2 .*seats/, test: pathsCase,
     /* the planted body must still compile: the select becomes a subquery that yields nothing */
     post: (def) => def.replace('    on conflict do nothing;\n  return null;', '    ) z where false\n    on conflict do nothing;\n  return null;') },
 ];

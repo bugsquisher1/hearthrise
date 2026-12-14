@@ -26,10 +26,10 @@
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
 -- TABLE trait_piece_seats (server only: RLS on, no policy, every client role revoked): who a piece may go to.
---   piece_id -> trait_pieces (on delete cascade: a sold piece takes its seats) · finder (the account the piece dropped for) · user_id,
---   slot -> player_state (on delete cascade) (a hero of ANOTHER account in the piece's instance at the drop) · until_at (the drop +
---   window_h). PK (piece_id, user_id, slot). Written ONLY by the trigger below; a give empties its piece's rows; the finder's rows past
---   until_at go at the finder's next drop. hunt_sessions keeps each hero's last ~20 sessions only (hr_hunt_open_session RETENTION), so
+--   piece_id -> trait_pieces (on delete cascade: a sold piece takes its seats) · user_id (the OWNER: the account the piece dropped for,
+--   its finder) · to_user, to_slot -> player_state (on delete cascade) (a hero of ANOTHER account in the piece's instance at the drop) ·
+--   until_at (the drop + window_h). PK (piece_id, to_user, to_slot). Written ONLY by the trigger below; a give empties its piece's rows
+--   (bound to the caller, the owner); the finder's rows past until_at go at the finder's next drop (bound to the new row's owner). hunt_sessions keeps each hero's last ~20 sessions only (hr_hunt_open_session RETENTION), so
 --   who was there is recorded when the piece lands, never read back from sessions at the give.
 -- TABLE trait_piece_gifts (server only, APPEND-ONLY: no function updates or deletes a row): one row a give, piece_id the PRIMARY KEY (a
 --   piece is given once, ever) · from_user, from_slot · to_user, to_slot · at. NO foreign key to the piece: a piece sold after its give
@@ -132,16 +132,16 @@ end $mig$;
 -- ── §1 THE TWO TABLES (server only) ──────────────────────────────────────────
 create table if not exists public.trait_piece_seats (
   piece_id uuid not null references public.trait_pieces (id) on delete cascade,
-  finder   uuid not null references auth.users (id) on delete cascade,
-  user_id  uuid not null,
-  slot     int  not null check (slot >= 0),
+  user_id  uuid not null references auth.users (id) on delete cascade,
+  to_user  uuid not null,
+  to_slot  int  not null check (to_slot >= 0),
   until_at timestamptz not null,
-  primary key (piece_id, user_id, slot),
-  constraint trait_piece_seats_hero_fk foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade,
-  constraint trait_piece_seats_other check (user_id <> finder)
+  primary key (piece_id, to_user, to_slot),
+  constraint trait_piece_seats_hero_fk foreign key (to_user, to_slot) references public.player_state (user_id, slot) on delete cascade,
+  constraint trait_piece_seats_other check (to_user <> user_id)
 );
-create index if not exists trait_piece_seats_by_finder on public.trait_piece_seats (finder, until_at);
-create index if not exists trait_piece_seats_by_hero on public.trait_piece_seats (user_id, slot);
+create index if not exists trait_piece_seats_by_finder on public.trait_piece_seats (user_id, until_at);
+create index if not exists trait_piece_seats_by_hero on public.trait_piece_seats (to_user, to_slot);
 comment on table public.trait_piece_seats is '1250-piece-give.sql: the heroes of OTHER accounts that sat in a Rare''s or Very Rare''s hunt instance when it dropped (the give''s receivers), until the drop + 48 h. Written only by the trigger hr_piece_seats_note at the drop; a give empties its piece''s rows. Server only; no client read.';
 
 create table if not exists public.trait_piece_gifts (
@@ -186,8 +186,8 @@ begin
   -- that had entered by the drop and had not ended before it may receive it until the drop + window_h. The instance's sessions are read
   -- NOW, inside the land, because hunt_sessions keeps only a hero's last ~20. The finder's seats past their time go first (pruning).
   select r.window_h into v_h from public.hr_piece_give_rules() r;
-  delete from public.trait_piece_seats s where s.finder = new.user_id and s.until_at < now();
-  insert into public.trait_piece_seats (piece_id, finder, user_id, slot, until_at)
+  delete from public.trait_piece_seats s where s.user_id = new.user_id and s.until_at < now();
+  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at)
     select distinct new.id, new.user_id, h.user_id, h.slot, v_at + make_interval(hours => v_h)
       from public.hunt_sessions h
      where h.instance_id = new.instance_id and h.user_id <> new.user_id
@@ -228,16 +228,16 @@ begin
     select jsonb_object_agg(t.piece_id::text, t.give) into v_give from (
       select x.piece_id, jsonb_build_object(
                'until_ms', floor(extract(epoch from min(x.until_at)) * 1000)::bigint,
-               'to', jsonb_agg(jsonb_build_object('user', x.user_id, 'slot', x.slot, 'name', public.hr_character_name(x.user_id, x.slot))
-                               order by x.slot, x.user_id)) as give
-        from (select distinct on (s.piece_id, s.user_id) s.piece_id, s.user_id, s.slot, s.until_at
+               'to', jsonb_agg(jsonb_build_object('user', x.to_user, 'slot', x.to_slot, 'name', public.hr_character_name(x.to_user, x.to_slot))
+                               order by x.to_slot, x.to_user)) as give
+        from (select distinct on (s.piece_id, s.to_user) s.piece_id, s.to_user, s.to_slot, s.until_at
                 from public.trait_piece_seats s
                 join public.trait_pieces p on p.id = s.piece_id and p.user_id = p_user
-               where s.finder = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null
+               where s.user_id = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null
                  and not exists (select 1 from public.trait_pieces q
-                                  where q.instance_id = p.instance_id and q.user_id = s.user_id and q.found_slot = s.slot
+                                  where q.instance_id = p.instance_id and q.user_id = s.to_user and q.found_slot = s.to_slot
                                     and q.at_ms = p.at_ms and q.kill_unit = p.kill_unit)
-               order by s.piece_id, s.user_id, s.slot) x
+               order by s.piece_id, s.to_user, s.to_slot) x
        group by x.piece_id) t;
     -- WHO GAVE THIS ACCOUNT A PIECE IT STILL HOLDS (trait_piece_gifts_by_receiver)
     select jsonb_object_agg(g.piece_id::text, jsonb_build_object('by', public.hr_character_name(g.from_user, g.from_slot),
@@ -307,7 +307,7 @@ begin
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'piece_given')); end if;
   -- THE SEAT: that hero sat in the piece's instance at the drop, and the piece dropped for this account (the trigger's row)
   select * into v_seat from public.trait_piece_seats s
-   where s.piece_id = v_p.id and s.user_id = p_to_user and s.slot = p_to_slot and s.finder = v_uid;
+   where s.piece_id = v_p.id and s.to_user = p_to_user and s.to_slot = p_to_slot and s.user_id = v_uid;
   if v_seat.piece_id is null then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'not_shared')); end if;
   if v_seat.until_at <= now() then
@@ -331,7 +331,7 @@ begin
   exception when unique_violation then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'piece_twin'));
   end;
-  delete from public.trait_piece_seats where piece_id = v_p.id;
+  delete from public.trait_piece_seats where user_id = v_uid and piece_id = v_p.id;
   insert into public.trait_piece_gifts (piece_id, from_user, from_slot, to_user, to_slot) values (v_p.id, v_uid, p_slot, p_to_user, p_to_slot);
   insert into public.player_ledger (user_id, slot, kind, intent, item_id, meta) values
     (v_uid, p_slot, 'trait', v_verb, v_p.base,
@@ -426,7 +426,7 @@ begin
 
     -- (a) who was there: at the first drops only the friend's hero 0 (hero 1 had left)
     execute ins into v_p using v_u, 0, v_base, 'rare', '[{"id": "first_rank", "rank": 1}]', null::text, v_hunt, v_ins, 1, v_drop;
-    if (select string_agg(s.user_id::text || ':' || s.slot, ',' order by s.user_id, s.slot) from public.trait_piece_seats s where s.piece_id = v_p)
+    if (select string_agg(s.to_user::text || ':' || s.to_slot, ',' order by s.to_user, s.to_slot) from public.trait_piece_seats s where s.piece_id = v_p)
        is distinct from v_o::text || ':0' then
       raise exception 'VERIFY(a): the Rare''s seats are % (want only the friend''s hero 0: hero 1 had left before the drop)',
         (select jsonb_agg(s) from public.trait_piece_seats s where s.piece_id = v_p); end if;
@@ -437,8 +437,8 @@ begin
     execute ins into v_late using v_u, 0, v_base, 'rare', '[{"id": "first_rank", "rank": 1}]', null::text, v_hunt, v_ins, 7, v_drop;
     execute ins into v_twin using v_u, 0, v_base, 'rare', '[{"id": "first_rank", "rank": 1}]', null::text, v_hunt, v_ins, 2, v_drop2;
     if (select count(*) from public.trait_piece_seats s where s.piece_id = v_late) <> 1
-       or (select count(*) from public.trait_piece_seats s where s.piece_id = v_twin and s.user_id = v_o) <> 2
-       or exists (select 1 from public.trait_piece_seats s where s.piece_id = v_twin and s.user_id in (v_u, v_x)) then
+       or (select count(*) from public.trait_piece_seats s where s.piece_id = v_twin and s.to_user = v_o) <> 2
+       or exists (select 1 from public.trait_piece_seats s where s.piece_id = v_twin and s.to_user in (v_u, v_x)) then
       raise exception 'VERIFY(a): the later Rares'' seats are %', (select jsonb_agg(s) from public.trait_piece_seats s where s.piece_id in (v_late, v_twin)); end if;
     execute ins into v_sig using v_u, 0, v_base, 'signature', '[]', 'cairn_belt', v_hunt, v_ins, 3, v_drop;
     execute ins into v_q using v_x, 0, v_base, 'rare', '[{"id": "first_rank", "rank": 1}]', null::text, v_hunt, v_alt, 4, v_drop;
@@ -488,10 +488,10 @@ begin
           is distinct from v_o::text then
       raise exception 'VERIFY(c): a give to a hero no longer a friend''s, or the section hid the seat by friendship'; end if;
     insert into public.friend_links (user_lo, user_hi) values (least(v_u, v_o), greatest(v_u, v_o));
-    update public.trait_piece_seats set until_at = now() - interval '1 second' where piece_id = v_p;
+    update public.trait_piece_seats set until_at = now() - interval '1 second' where user_id = v_u and piece_id = v_p;
     if public.hr_piece_give(0, v_p, v_o, 0, gen_random_uuid())->>'error' is distinct from 'give_expired' then
       raise exception 'VERIFY(c): a give past its 48 h answered otherwise'; end if;
-    update public.trait_piece_seats set until_at = to_timestamp(v_drop / 1000.0) + interval '48 hours' where piece_id = v_p;
+    update public.trait_piece_seats set until_at = to_timestamp(v_drop / 1000.0) + interval '48 hours' where user_id = v_u and piece_id = v_p;
     if exists (select 1 from public.trait_piece_gifts g where g.from_user = v_u)
        or exists (select 1 from public.player_ledger l where l.user_id in (v_u, v_o) and l.kind = 'trait' and l.intent like 'piece_g%') then
       raise exception 'VERIFY(c): a refusal moved something'; end if;
@@ -565,7 +565,7 @@ begin
     raise exception 'VERIFY(e): the client surface does not name the verb'; end if;
   perform public.hr_assert_grant_hygiene(true);
   if exists (select 1 from public.player_state where user_id in (v_u, v_o, v_x)) or exists (select 1 from public.trait_pieces where user_id in (v_u, v_o, v_x))
-     or exists (select 1 from public.trait_piece_seats where finder in (v_u, v_o, v_x)) or exists (select 1 from public.trait_piece_gifts where from_user in (v_u, v_o, v_x))
+     or exists (select 1 from public.trait_piece_seats where user_id in (v_u, v_o, v_x)) or exists (select 1 from public.trait_piece_gifts where from_user in (v_u, v_o, v_x))
      or exists (select 1 from public.player_ledger where user_id in (v_u, v_o, v_x)) or exists (select 1 from public.hunt_instances where id in (v_ins, v_alt)) then
     raise exception 'VERIFY(e): §7 LEAKED a probe row'; end if;
   if (select jsonb_object_agg(key, enabled) from public.hr_flags where key in ('trait_pieces', 'signatures', 'trait_drops')) is distinct from v_flags then

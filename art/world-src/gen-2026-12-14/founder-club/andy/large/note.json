@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "andy-large": {
+   "job": "f6c01986-1caf-4468-aa81-63973df3cfd7",
+   "description": "a single large heroic founder paladin filling the whole frame from top to bottom, standing facing the viewer, high top-down game view, bright gold-and-charcoal heavy plate armor with thin ember-orange light glowing in the seams, a crested helm with gold wings at its sides, a long pure-white cape lined in gold, holding a heavy square-headed warhammer whose head glows orange like a hearth coal in his right hand and a big kite shield bearing a glowing gold flame crest on his left arm, broad and heavy, pixel art, crisp single color black outline, nothing else in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "founder-club/andy/P/0.png",
+   "balance_before": 5800,
+   "balance_after_submit": 5800,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 5763
+}

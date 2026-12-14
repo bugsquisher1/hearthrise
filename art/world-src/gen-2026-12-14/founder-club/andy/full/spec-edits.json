@@ -1,0 +1,18 @@
+{
+ "conc": 4,
+ "jobs": {
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "twohand/edit",
+   "body": {
+    "image": {
+     "$file": "founder-club/andy/full/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the Founder Paladin with no shield and no sword, now holding a huge two-handed square-headed great hammer whose head glows orange like a hearth coal lowered at his side in both hands, the same armor, helm, cape, colours, size, build and standing pose, few big bold shapes for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

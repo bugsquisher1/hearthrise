@@ -1,0 +1,47 @@
+{
+ "conc": 3,
+ "jobs": {
+  "sword-idle-fix-north-west": {
+   "path": "/objects/38d93e7d-f602-40d7-b51a-6a521051d1dd/animations",
+   "max": 2,
+   "out": "sword/idle-fix/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the heavy square-headed warhammer held lowered head-down at his side and the kite shield on his arm the whole time, it keeps facing the same way the whole time, the same colours throughout, the hammer stays low at his side, never raised",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sword-walk-fix-north-west": {
+   "path": "/objects/38d93e7d-f602-40d7-b51a-6a521051d1dd/animations",
+   "max": 2,
+   "out": "sword/walk-fix/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the heavy square-headed warhammer held lowered head-down at his side and the kite shield on his arm the whole time, it keeps facing the same way the whole time, the same colours throughout, the hammer stays low at his side, never raised above the waist",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack-fix-north": {
+   "path": "/objects/08f0fcaf-add2-45e1-8ce6-7cc48ce85bfb/animations",
+   "max": 2,
+   "out": "twohand/attack-fix/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings the great hammer up over his head with both hands and smashes it down hard in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout, seen from behind with his back to the viewer the whole time, he never turns around",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

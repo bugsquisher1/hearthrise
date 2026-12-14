@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "andy-P": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "P",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a founder paladin: bright gold-and-charcoal heavy plate armor with thin ember-orange light glowing in the seams, a crested helm with gold wings at its sides, a long pure-white cape lined in gold, holding a heavy square-headed warhammer whose head glows orange like a hearth coal in his right hand and a big kite shield bearing a gold flame crest on his left arm, the same size, build and standing pose, broad and heavy, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "andy-B": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "B",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a founder barbarian-knight: half plate armor over brown fur, heavy gold pauldrons, an open horned iron helm, a thick braided red-brown beard, bare muscular forearms with gold bands, a red cape, holding a huge two-handed maul bound in gold lowered at his side in both hands, the same size, build and standing pose, broad and heavy, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

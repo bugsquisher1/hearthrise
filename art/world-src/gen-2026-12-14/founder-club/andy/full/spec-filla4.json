@@ -1,0 +1,19 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sword-walk-filla4": {
+   "path": "/objects/38d93e7d-f602-40d7-b51a-6a521051d1dd/animations",
+   "max": 2,
+   "out": "sword/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the heavy square-headed warhammer held lowered head-down at his side and the kite shield on his arm the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

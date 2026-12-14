@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "andy-a": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "a",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a burly bearded paladin warlord: an open-faced charcoal helm with small gold wings at the sides, a big braided red-brown beard, charcoal heavy plate armor with gold edging and thin ember-orange light in the seams, huge round gold-trimmed pauldrons, a dark fur collar, a long deep hearth-red cape lined in gold, holding a heavy two-headed war hammer with gold bands in his right hand and a big kite shield with a glowing gold hearth-flame crest on his left arm, the same size, build and standing pose, broad and heavy, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "andy-b": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "b",
+   "body": {
+    "image": {
+     "$file": "founder-club/hearthfounder/shield/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same armored hero redrawn as a burly bearded paladin warlord: an open-faced charcoal helm with small gold wings at the sides, a big braided red-brown beard, charcoal heavy plate armor with gold edging and thin ember-orange light in the seams, huge round gold-trimmed pauldrons, a dark fur collar, a long deep hearth-red cape lined in gold, holding a heavy two-headed war hammer with gold bands in his right hand and a big kite shield with a glowing gold hearth-flame crest on his left arm, the same size, build and standing pose, broad and heavy, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

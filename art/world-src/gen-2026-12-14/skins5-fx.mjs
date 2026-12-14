@@ -36,6 +36,11 @@ export const FXS = {
     anchor: 'mushrooms = teal/cyan pixels on the figure; spores start 1 px above the top-most teal pixels, rise 1 px every frame with a 1 px sideways drift, live 8 frames',
     fx: (im, t) => { const o = [], k = t % 12, T = opq(im).filter(([, , p]) => isTeal(p)); if (k < 4) for (const [x, y] of T) o.push([x, y, k === 1 || k === 2 ? '#bff7ea' : '#6fe0c8']);
       if (k < 4) o.push(...ring(im, T, '#2f8f86').filter((_, i) => i % 2 === 0)); const tops = T.slice().sort((a, c) => a[1] - c[1]).slice(0, 6); for (let s = 0; s < 4; s++) { if (!tops.length) break; const age = (t + s * 3) % 9, seed = tops[hash(s, Math.floor((t + s * 3) / 9)) % tops.length]; const x = seed[0] + Math.round(Math.sin((age + s) * 0.9) * 2), y = seed[1] - 1 - age; if (age < 8 && free(im, x, y)) o.push([x, y, age < 4 ? '#bff7ea' : '#6fe0c8']); } return o; } },
+
+  andy_paladin: { effect: 'hearth glow: the hammer head, the armor seams and the shield crest breathe from ember orange to bright gold on a slow 12-frame pulse, and the hammer head carries a 1 px ember halo at the peak', loop: 12,
+    anchor: 'glow pixels = saturated orange on the figure; the hammer head = the largest connected glow cluster (halo drawn around it only, on empty pixels)',
+    fx: (im, t) => { const o = [], k = t % 12, G = opq(im).filter(([, , p]) => isOrange(p)); if (!G.length) return o; const col = k >= 4 && k <= 7 ? (k === 5 || k === 6 ? '#ffe9a8' : '#ffd060') : k === 3 || k === 8 ? '#ffb347' : null; if (col) for (const [x, y] of G) o.push([x, y, col]);
+      if (k >= 4 && k <= 7) { const set = new Set(G.map(([x, y]) => x + ',' + y)), seen = new Set(); let best = []; for (const [x, y] of G) { const key = x + ',' + y; if (seen.has(key)) continue; const c = [], st = [[x, y]]; seen.add(key); while (st.length) { const [a, b] = st.pop(); c.push([a, b]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const kk = (a + dx) + ',' + (b + dy); if (set.has(kk) && !seen.has(kk)) { seen.add(kk); st.push([a + dx, b + dy]); } } } if (c.length > best.length) best = c; } o.push(...ring(im, best, '#c2452d')); } return o; } },
 };
 function hash(x, y) { return ((x * 73856093) ^ (y * 19349663)) >>> 0; }
 const _h = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;

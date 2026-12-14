@@ -1,0 +1,69 @@
+{
+ "calls": {
+  "andy-a": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "34db325d-8916-4ff0-affc-dbe7ef32bba9"
+    ]
+   ],
+   "balance_before": 5872,
+   "balance_after_submit": 5872,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5857
+  },
+  "andy-b": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "708e9a50-c74c-4c3d-9db0-341c0eb31aa3"
+    ]
+   ],
+   "balance_before": 5872,
+   "balance_after_submit": 5872,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5857
+  },
+  "andy-B": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "477ad973-ff6a-46c3-8243-783fd3aef236"
+    ]
+   ],
+   "balance_before": 5856,
+   "balance_after_submit": 5856,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5846
+  },
+  "andy-P": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "788e7748-8b43-4046-989a-921e1d97804f"
+    ]
+   ],
+   "balance_before": 5856,
+   "balance_after_submit": 5856,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5846
+  }
+ },
+ "balance_after_all": 5846
+}

@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "twohand-attack-fix2-north": {
+   "path": "/objects/08f0fcaf-add2-45e1-8ce6-7cc48ce85bfb/animations",
+   "max": 2,
+   "out": "twohand/attack-fix2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man, seen from behind with his back and white cape to the viewer the whole time, raises the great hammer high above his head with both hands so the glowing hammer head shows above him, and smashes it down hard on the ground ahead of him, away from the viewer, then lowers it again, he never turns around, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

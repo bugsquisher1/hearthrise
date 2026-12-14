@@ -5638,6 +5638,86 @@
    "frames": 8,
    "verdict": "pass",
    "reason": "bow carried low; 8 frames (shipped walk has 6, aiming): the import may drop 2; replaces the aiming walk"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/south.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/east.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/north.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/west.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/south-east.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/south-west.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/north-east.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "weak: the bow rises only a little; one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/raise/north-west.png",
+   "frames": 1,
+   "verdict": "pass",
+   "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
   }
  ]
 }

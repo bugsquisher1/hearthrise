@@ -191,6 +191,9 @@ export const HUNTS_TEXT = Object.freeze({
   /* under the ground's entry: the same without the pay (company-pane.js) */
   stance_under_careful: 'Backs off early · No deaths',
   stance_under_bold: 'Pushes deeper · Can die',
+  /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
+  stance_top_bold: 'Top Depth held · Goes no deeper · Can die',
+  bold_no_deeper: 'Bold goes no deeper',
   stance_saved: 'Risk saved: {stance} (from next hunt)',
   stance_saved_now: 'Risk saved: {stance}',
   stance_next_is: 'Next hunt: {stance}',

@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "raise-south": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/still/south.png",
+   "description": "the same ranger, same face, hair, clothes, quiver, size and facing, both feet in the same place, now halfway through raising his bow: the bow lifted to waist height and coming up in front of him, the right hand reaching for the string, no arrow drawn yet, he keeps facing the same way, single color black outline, nothing else appears in the frame",
+   "job": "18d5da04-15e3-431c-9644-265492d59c4d",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8604,
+   "balance_after": 8559
+  }
+ }
+}

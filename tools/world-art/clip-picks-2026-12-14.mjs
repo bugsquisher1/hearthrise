@@ -17,3 +17,8 @@ export const R14_PICKS = Object.freeze([
   ['glade', 'glade_poacher', 'hit', 'nw', F + 'glade_poacher-hit-north-west/t1', [0, 1, 2, 3, 4]],
   ['glade', 'goblin_sluicer', 'hit', 'sw', F + 'goblin_sluicer-hit-south-west/t1', [0, 1, 2, 3, 4]],
 ]);
+/** The ranger's swings from his rest stance (import-ranger-rest-2026-12-14.mjs composes them: raise, the shipped loose, raise). They
+    replace the shipped facings, which began and ended at full aim. */
+const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
+export const R14_REPLACE = Object.freeze(Object.keys(NAME).map((f) =>
+  ['farheroes', 'outfit_ranger', 'attack', f, `../../gen-2026-12-14/ranger-rest/attack/${NAME[f]}`, [0, 1, 2, 3, 4, 5]]));

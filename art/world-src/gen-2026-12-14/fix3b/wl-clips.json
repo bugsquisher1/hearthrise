@@ -1,0 +1,102 @@
+{
+ "conc": 2,
+ "jobs": {
+  "idle": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 16,
+   "out": "idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch stands in place, both feet planted and never lifting, only breathing, it keeps facing the same way the whole time and never turns, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "walk": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 16,
+   "out": "walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch walks forward at a steady pace, both feet lift in turn, the robe sways, it keeps facing the same way the whole time and never turns, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "attack": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 16,
+   "out": "attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the witch points the wand forward with a quick flick of the wrist, then lowers it, both feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hit": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 16,
+   "out": "hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead",
+   "body": {
+    "image": {
+     "$file": "fix3b/wl/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same witch has fallen down and lies horizontally across the bottom of the frame on her back, limp, her hat and wand dropped beside her, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

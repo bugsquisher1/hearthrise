@@ -1,0 +1,53 @@
+{
+ "calls": {
+  "glade-stones-r2": {
+   "path": "/generate-image-v2",
+   "jobs": [
+    [
+     "one",
+     "a6cde436-3d3d-4280-8134-6eec1b5a40be"
+    ]
+   ],
+   "balance_before": 9531,
+   "balance_after_submit": 9531,
+   "usage": 10,
+   "status": "completed",
+   "frames": 4,
+   "done": true,
+   "balance_after": 9511
+  },
+  "witch-dark-south": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "3e03a42a-d803-4961-ac0f-ba16a28ba02b"
+    ]
+   ],
+   "balance_before": 9531,
+   "balance_after_submit": 9531,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9521
+  },
+  "brute-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "fcdec3fb-b898-472f-8b08-fd4cff8acfda"
+    ]
+   ],
+   "balance_before": 9531,
+   "balance_after_submit": 9531,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9526
+  }
+ },
+ "balance_after_all": 9511
+}

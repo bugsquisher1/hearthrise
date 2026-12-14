@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "hask-idle-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "idle",
+   "body": {
+    "first_frame": {
+     "$file": "fix3/hask/south-full.png"
+    },
+    "action": "the captain stands in place, alert, only breathing, the sword held close and still, feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

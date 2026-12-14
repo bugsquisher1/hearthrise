@@ -1,0 +1,31 @@
+{
+ "calls": {
+  "hask-plume": {
+   "tool": "edit-image-pro-flash",
+   "src": "fix3/hask/south-pad.png",
+   "description": "the same captain exactly as he is, with the top of his helmet and its plume drawn whole inside the frame, nothing cut off at the top; the same armour, cloak, sword, colours and size; nothing else changes and nothing else appears in the frame",
+   "job": "0e8e5f2d-4a3c-499c-8364-65f18ebdbf91",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 9537,
+   "balance_after": 9532
+  },
+  "hask-idle-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "781bc760-edc8-42ce-8fa8-f1ebc7f1ad4f"
+    ]
+   ],
+   "balance_before": 9532,
+   "balance_after_submit": 9532,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9531
+  }
+ },
+ "balance_after_all": 9531
+}

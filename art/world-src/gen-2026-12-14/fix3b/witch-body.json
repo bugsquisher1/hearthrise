@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "witch-light": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "witch-light",
+   "body": {
+    "first_frame": {
+     "$file": "fix3b/witch-variant/south-edit/0.png"
+    },
+    "description": "a witch in a pale moss-green robe and pointed hat with an ochre band, bone-white collar and cuffs, a wand in hand, standing",
+    "name": "outfit witch light",
+    "n_directions": 8
+   }
+  }
+ }
+}

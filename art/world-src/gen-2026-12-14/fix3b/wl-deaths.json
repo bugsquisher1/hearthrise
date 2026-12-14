@@ -1,0 +1,141 @@
+{
+ "conc": 8,
+ "jobs": {
+  "death-south": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-south-west": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-north-west": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-north-east": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  },
+  "death-south-east": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "max": 4,
+   "out": "death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto her back and lies flat and still, her hat and wand dropped beside her, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "fix3b/wl-clips/dead/0.png"
+    }
+   }
+  }
+ }
+}

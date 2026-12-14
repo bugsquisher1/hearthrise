@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "walk": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "jobs": [
+    [
+     "south",
+     "3d8a188d-9a47-4ded-bd7d-e2eca73fb8a4"
+    ],
+    [
+     "south-west",
+     "1408da2e-2ece-415a-903c-55a342e6508d"
+    ],
+    [
+     "west",
+     "3fc5b66c-6ba9-4c01-8858-1ad7aa1d293f"
+    ],
+    [
+     "north-west",
+     "f0b8e1be-0683-4fd6-83a6-f18b2dc7d940"
+    ],
+    [
+     "north",
+     "d8731816-8d22-4f4a-9772-4cbdfaa7c124"
+    ],
+    [
+     "north-east",
+     "64343163-a055-44d9-a795-60a078ba32ce"
+    ],
+    [
+     "east",
+     "cd04055d-41e8-43ad-a1cb-47e095663542"
+    ],
+    [
+     "south-east",
+     "fd439b32-d44c-4ce0-a1cf-658f8384edde"
+    ]
+   ],
+   "object": "e8a1b58a-4c63-4d45-9763-e8701c27bef4",
+   "group": "be357c39-ce3b-4c1f-b9da-ac9f0a71b81f",
+   "balance_before": 9510,
+   "balance_after_submit": 9510,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9494
+  },
+  "idle": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "jobs": [
+    [
+     "south",
+     "c1332d7d-c5d6-4578-ae33-e81bfe846a9d"
+    ],
+    [
+     "south-west",
+     "c941e70f-9732-4827-8f75-4eed0a3fce39"
+    ],
+    [
+     "west",
+     "cf4f06d7-eedb-4dcd-a52a-cb69eadf1e8f"
+    ],
+    [
+     "north-west",
+     "d9a1ac7f-2dc4-4471-bb27-7e737296633c"
+    ],
+    [
+     "north",
+     "59003196-90fa-4db6-beda-61e2571827ad"
+    ],
+    [
+     "north-east",
+     "f7c072b2-5192-4aa9-bdd4-d637b3eb9b10"
+    ],
+    [
+     "east",
+     "9eea1eac-a1c3-463d-92e9-2a27db0dcae0"
+    ],
+    [
+     "south-east",
+     "3047d9bf-ed05-4ac6-afae-a330c9907f55"
+    ]
+   ],
+   "object": "e8a1b58a-4c63-4d45-9763-e8701c27bef4",
+   "group": "3725319b-3444-4d1f-8498-c15e507cc35d",
+   "balance_before": 9510,
+   "balance_after_submit": 9510,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9494
+  },
+  "attack": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "jobs": [
+    [
+     "south",
+     "b671264a-4106-410a-a415-390082e2618c"
+    ],
+    [
+     "south-west",
+     "17dab48f-7536-4b82-ab64-63def66d53a9"
+    ],
+    [
+     "west",
+     "9b3a56ed-5e17-4a17-ab35-47fa0df0f5a6"
+    ],
+    [
+     "north-west",
+     "431afd29-1429-4b84-8ea6-77a45810cbec"
+    ],
+    [
+     "north",
+     "f13a104f-ca3b-4460-9a5f-66f6de844e92"
+    ],
+    [
+     "north-east",
+     "8e74266f-0a7f-4761-8879-e2afd4b7c722"
+    ],
+    [
+     "east",
+     "b3f5eeaf-4911-4756-b061-bd0c032f5980"
+    ],
+    [
+     "south-east",
+     "589cb7c2-6366-4c59-b073-b1f5c217c138"
+    ]
+   ],
+   "object": "e8a1b58a-4c63-4d45-9763-e8701c27bef4",
+   "group": "693a6bf7-099e-45fa-ad74-a5d4900dd7de",
+   "balance_before": 9494,
+   "balance_after_submit": 9494,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 9478
+  },
+  "hit": {
+   "path": "/objects/e8a1b58a-4c63-4d45-9763-e8701c27bef4/animations",
+   "jobs": [
+    [
+     "south",
+     "4f08e3e5-e97a-4139-8fc3-c25d29b6e160"
+    ],
+    [
+     "south-west",
+     "381e51f9-8d5f-4a81-8ea9-e558f31a04a8"
+    ],
+    [
+     "west",
+     "03dfbee2-d9b4-468f-87e8-97baace95b1e"
+    ],
+    [
+     "north-west",
+     "6b58cb7f-4a30-4315-bfd3-62c324695bc4"
+    ],
+    [
+     "north",
+     "f7ed4932-0b1f-48ad-b110-fa81df71c982"
+    ],
+    [
+     "north-east",
+     "c788cd74-ecdf-4bbc-b3e8-4016fd79a05c"
+    ],
+    [
+     "east",
+     "fb30ec99-5ea6-4a86-b9bf-6c748a96219e"
+    ],
+    [
+     "south-east",
+     "c30077fc-2367-4518-8bbd-4dac6e53b9a8"
+    ]
+   ],
+   "object": "e8a1b58a-4c63-4d45-9763-e8701c27bef4",
+   "group": "4d8ab776-81ed-4658-9aeb-73c76fdc308a",
+   "balance_before": 9494,
+   "balance_after_submit": 9494,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 9478
+  },
+  "dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "1d26d63a-e158-489d-a31a-c8d337c5a1b0"
+    ]
+   ],
+   "balance_before": 9478,
+   "balance_after_submit": 9478,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9473
+  }
+ },
+ "balance_after_all": 9473
+}

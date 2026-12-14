@@ -1,0 +1,341 @@
+{
+ "conc": 8,
+ "jobs": {
+  "brute-attack-east-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-attack-east/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-attack-north-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-attack-north/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-attack-south-east-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-attack-south-east/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "witch-attack-east-t1": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 4,
+   "out": "witch-attack-east/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "points the wand forward with a quick flick of the wrist, then lowers it, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-attack-north-east-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-attack-north-east/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-attack-south-west-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-attack-south-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "orchard_boar-hit-south-east-t1": {
+   "path": "/objects/c7328683-df1f-492e-8526-761fcd184f45/animations",
+   "max": 4,
+   "out": "orchard_boar-hit-south-east/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "glade_poacher-hit-north-west-t1": {
+   "path": "/objects/3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a/animations",
+   "max": 4,
+   "out": "glade_poacher-hit-north-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "goblin_sluicer-hit-south-west-t1": {
+   "path": "/objects/41214f2a-4343-4c41-bfd6-fafbecafcb36/animations",
+   "max": 4,
+   "out": "goblin_sluicer-hit-south-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "carrion_crow-idle-north-west-t1": {
+   "path": "/objects/3920ce88-0ce9-4434-8ca1-f0e8c56aef4f/animations",
+   "max": 4,
+   "out": "carrion_crow-idle-north-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the crow stands on the ground with its wings folded tight against its body, only breathing, its wings never open, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_knight-idle-south-t1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight-idle-south/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "stands in place, alert, only breathing, the weapon held close to the body and still, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "captain_hask-idle-south-t1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask-idle-south/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "stands in place, alert, only breathing, the weapon held close to the body and still, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-attack-east-t2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-attack-east/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-attack-north-t2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-attack-north/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-attack-south-east-t2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute-attack-south-east/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "witch-attack-east-t2": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "max": 4,
+   "out": "witch-attack-east/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "points the wand forward with a quick flick of the wrist, then lowers it, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-attack-north-east-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-attack-north-east/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dawnward-attack-south-west-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward-attack-south-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "orchard_boar-hit-south-east-t2": {
+   "path": "/objects/c7328683-df1f-492e-8526-761fcd184f45/animations",
+   "max": 4,
+   "out": "orchard_boar-hit-south-east/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "glade_poacher-hit-north-west-t2": {
+   "path": "/objects/3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a/animations",
+   "max": 4,
+   "out": "glade_poacher-hit-north-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "goblin_sluicer-hit-south-west-t2": {
+   "path": "/objects/41214f2a-4343-4c41-bfd6-fafbecafcb36/animations",
+   "max": 4,
+   "out": "goblin_sluicer-hit-south-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "carrion_crow-idle-north-west-t2": {
+   "path": "/objects/3920ce88-0ce9-4434-8ca1-f0e8c56aef4f/animations",
+   "max": 4,
+   "out": "carrion_crow-idle-north-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the crow stands on the ground with its wings folded tight against its body, only breathing, its wings never open, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_knight-idle-south-t2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight-idle-south/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "stands in place, alert, only breathing, the weapon held close to the body and still, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "captain_hask-idle-south-t2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask-idle-south/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "stands in place, alert, only breathing, the weapon held close to the body and still, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

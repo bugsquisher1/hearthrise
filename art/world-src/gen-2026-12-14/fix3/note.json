@@ -1,0 +1,437 @@
+{
+ "calls": {
+  "witch-attack-east-t1": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "jobs": [
+    [
+     "east",
+     "f85d2665-a20b-428d-8588-26de0909e3b2"
+    ]
+   ],
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "group": "6fe8bfc7-3a05-4bca-b83a-7f2da54eaaf2",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9554
+  },
+  "brute-attack-north-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "north",
+     "fd42fd22-cee2-41d7-914f-a8fb91b44c52"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "5ea6af00-9fa5-41dd-a03b-40e24df7e2fc",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9558
+  },
+  "brute-attack-east-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "east",
+     "3588fced-be53-4607-a8a2-9e199417810f"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "ad779945-f266-4f68-a065-3a1878582a6d",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9557
+  },
+  "glade_poacher-hit-north-west-t1": {
+   "path": "/objects/3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a/animations",
+   "jobs": [
+    [
+     "north-west",
+     "7ef1bf69-5fb9-4334-8ccb-ceba5c8c5691"
+    ]
+   ],
+   "object": "3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a",
+   "group": "b019a49b-063e-4f3e-a7c8-3f4f94cf0897",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9556
+  },
+  "dawnward-attack-south-west-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "south-west",
+     "4970a021-c9f0-420d-ba72-fa38bee01d55"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "093ef634-3539-491c-84b0-b50cf29d3c62",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9558
+  },
+  "dawnward-attack-north-east-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "north-east",
+     "264850f8-f168-4292-8022-fa62d661ca68"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "718181c3-a612-4ef8-a413-8034655629c0",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9558
+  },
+  "orchard_boar-hit-south-east-t1": {
+   "path": "/objects/c7328683-df1f-492e-8526-761fcd184f45/animations",
+   "jobs": [
+    [
+     "south-east",
+     "d0bebb9e-9b5f-49af-ac0a-12e923eaabe3"
+    ]
+   ],
+   "object": "c7328683-df1f-492e-8526-761fcd184f45",
+   "group": "fe0c02b1-143b-43e0-b4a2-6ba59715041e",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9554
+  },
+  "brute-attack-south-east-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "south-east",
+     "bb81c156-48fa-469f-ace0-a27df6fed796"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "b5acb59c-74d4-4b6c-9d5e-58351ab4592b",
+   "balance_before": 9561,
+   "balance_after_submit": 9561,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9554
+  },
+  "barrow_knight-idle-south-t1": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "jobs": [
+    [
+     "south",
+     "7a69db08-7a78-4731-84df-dff11ad30841"
+    ]
+   ],
+   "object": "95e3ea23-fbf4-4bbd-b467-fa6beec1a011",
+   "group": "7512264f-4861-42c0-8ed5-ff08ab9dd386",
+   "balance_before": 9558,
+   "balance_after_submit": 9558,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9552
+  },
+  "goblin_sluicer-hit-south-west-t1": {
+   "path": "/objects/41214f2a-4343-4c41-bfd6-fafbecafcb36/animations",
+   "jobs": [
+    [
+     "south-west",
+     "60c2d526-ad30-4aa8-892f-176dff98a22b"
+    ]
+   ],
+   "object": "41214f2a-4343-4c41-bfd6-fafbecafcb36",
+   "group": "b367459c-06c6-4bb2-ab86-5efe20de5d2d",
+   "balance_before": 9558,
+   "balance_after_submit": 9558,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9551
+  },
+  "carrion_crow-idle-north-west-t1": {
+   "path": "/objects/3920ce88-0ce9-4434-8ca1-f0e8c56aef4f/animations",
+   "jobs": [
+    [
+     "north-west",
+     "958b4f55-1e54-47c6-8a92-472d8966c95c"
+    ]
+   ],
+   "object": "3920ce88-0ce9-4434-8ca1-f0e8c56aef4f",
+   "group": "cdc0aaf1-d0d5-45ca-8050-a24f6aefb364",
+   "balance_before": 9558,
+   "balance_after_submit": 9558,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9544
+  },
+  "captain_hask-idle-south-t1": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "jobs": [
+    [
+     "south",
+     "092d0496-c86d-4d0c-ac8d-42adddc19798"
+    ]
+   ],
+   "object": "3de1b017-1ac7-4bb6-9976-553fc6a51e27",
+   "group": "b7de6bff-3125-4597-920a-51b8b960d3d5",
+   "balance_before": 9557,
+   "balance_after_submit": 9557,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9552
+  },
+  "brute-attack-east-t2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "east",
+     "28ea8ab0-76f9-4f04-ad3a-63e0069260dc"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "7201f0a0-2969-483d-83e4-3ab64548f532",
+   "balance_before": 9556,
+   "balance_after_submit": 9556,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9548
+  },
+  "brute-attack-north-t2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "north",
+     "a35105b9-495d-469e-b5f1-6669f1295122"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "1ddd3367-c511-4aa0-8fd7-b994b41eb7f3",
+   "balance_before": 9554,
+   "balance_after_submit": 9554,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9548
+  },
+  "brute-attack-south-east-t2": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "south-east",
+     "20321ea6-4dbd-4c98-886d-99ac0a8ec82a"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "40f59cf7-cc97-4c57-8414-353e7cb4ca65",
+   "balance_before": 9554,
+   "balance_after_submit": 9554,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9540
+  },
+  "witch-attack-east-t2": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "jobs": [
+    [
+     "east",
+     "73564a8c-1557-4260-bd22-df643c1e22a8"
+    ]
+   ],
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "group": "2d645d27-2a79-4f2e-8f6c-2a1b6e4bcc87",
+   "balance_before": 9554,
+   "balance_after_submit": 9554,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9545
+  },
+  "dawnward-attack-south-west-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "south-west",
+     "4cd605b9-5cea-4843-accd-9a2f0a368537"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "d7e6c0a8-5fd4-4b7c-b910-2f86bdbde9de",
+   "balance_before": 9552,
+   "balance_after_submit": 9552,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9545
+  },
+  "dawnward-attack-north-east-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "north-east",
+     "de16c475-e3cb-4818-b0d4-8ddc172c5e5f"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "b9d6c96d-2fc5-4cd7-b4b1-b45e4ad5e235",
+   "balance_before": 9552,
+   "balance_after_submit": 9552,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9545
+  },
+  "orchard_boar-hit-south-east-t2": {
+   "path": "/objects/c7328683-df1f-492e-8526-761fcd184f45/animations",
+   "jobs": [
+    [
+     "south-east",
+     "e99bc2a7-778d-410f-88bf-887acbc26aa5"
+    ]
+   ],
+   "object": "c7328683-df1f-492e-8526-761fcd184f45",
+   "group": "08c9d460-eeaa-41bb-82af-a9ce41422249",
+   "balance_before": 9551,
+   "balance_after_submit": 9551,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9541
+  },
+  "glade_poacher-hit-north-west-t2": {
+   "path": "/objects/3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a/animations",
+   "jobs": [
+    [
+     "north-west",
+     "5f1b0530-4632-4c17-9189-69d1421f2340"
+    ]
+   ],
+   "object": "3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a",
+   "group": "40744c04-1863-4d46-99c0-943b8e7b60ec",
+   "balance_before": 9548,
+   "balance_after_submit": 9548,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9541
+  },
+  "goblin_sluicer-hit-south-west-t2": {
+   "path": "/objects/41214f2a-4343-4c41-bfd6-fafbecafcb36/animations",
+   "jobs": [
+    [
+     "south-west",
+     "ad393d05-ba28-44f4-a605-3661b28151c7"
+    ]
+   ],
+   "object": "41214f2a-4343-4c41-bfd6-fafbecafcb36",
+   "group": "bb1fc22e-af8d-4ef3-ba38-d0b2e70177aa",
+   "balance_before": 9548,
+   "balance_after_submit": 9548,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 9541
+  },
+  "carrion_crow-idle-north-west-t2": {
+   "path": "/objects/3920ce88-0ce9-4434-8ca1-f0e8c56aef4f/animations",
+   "jobs": [
+    [
+     "north-west",
+     "c99c0421-5cef-49e2-97c1-2fa05b704d8e"
+    ]
+   ],
+   "object": "3920ce88-0ce9-4434-8ca1-f0e8c56aef4f",
+   "group": "f47d3336-7246-4701-8028-1c57197b2504",
+   "balance_before": 9545,
+   "balance_after_submit": 9545,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9538
+  },
+  "barrow_knight-idle-south-t2": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "jobs": [
+    [
+     "south",
+     "233bd812-d2d6-40c8-a4b2-f18a9434a267"
+    ]
+   ],
+   "object": "95e3ea23-fbf4-4bbd-b467-fa6beec1a011",
+   "group": "00e66b6d-b2e8-4103-b8f3-281040afb880",
+   "balance_before": 9545,
+   "balance_after_submit": 9545,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9538
+  },
+  "captain_hask-idle-south-t2": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "jobs": [
+    [
+     "south",
+     "d0565d2c-a2fe-44a7-9ab0-0d77049062e3"
+    ]
+   ],
+   "object": "3de1b017-1ac7-4bb6-9976-553fc6a51e27",
+   "group": "efb8e734-f836-4ecf-a0d1-b8d1c3217c38",
+   "balance_before": 9545,
+   "balance_after_submit": 9545,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9538
+  }
+ },
+ "balance_after_all": 9538
+}

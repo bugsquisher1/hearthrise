@@ -2691,6 +2691,564 @@
    "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/brills_crossbow.png",
    "verdict": "pass",
    "reason": "part icon, one family"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_brute",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3c/brute-attack-east/t1",
+   "verdict": "reject",
+   "reason": "both rolls turn to face the viewer"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_brute",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3-script/brute/attack/east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited strike pose (maul raised overhead in profile)"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_brute",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3c/brute-attack-north/t1",
+   "verdict": "pass",
+   "reason": "holds the back view, the maul swings"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_brute",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3c/brute-attack-south-east/t1",
+   "verdict": "pass",
+   "reason": "holds, maul raised and down"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_witch",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3c/witch-attack-east/t1",
+   "verdict": "pass",
+   "reason": "wand flick, holds profile"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_dawnward",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3c/dawnward-attack-north-east/t1",
+   "verdict": "pass",
+   "reason": "mace blow, shield stays"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_dawnward",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3c/dawnward-attack-south-west/t1",
+   "verdict": "pass",
+   "reason": "mace blow, shield stays"
+  },
+  {
+   "set": "wickstead",
+   "id": "orchard_boar",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3c/orchard_boar-hit-south-east/t1",
+   "verdict": "pass",
+   "reason": "small flinch, holds"
+  },
+  {
+   "set": "glade",
+   "id": "glade_poacher",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3c/glade_poacher-hit-north-west/t1",
+   "verdict": "pass",
+   "reason": "holds"
+  },
+  {
+   "set": "glade",
+   "id": "goblin_sluicer",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3c/goblin_sluicer-hit-south-west/t1",
+   "verdict": "pass",
+   "reason": "holds (t2 rejected: the face turns)"
+  },
+  {
+   "set": "glade",
+   "id": "carrion_crow",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3c/carrion_crow-idle-north-west/t1",
+   "verdict": "pass",
+   "reason": "wings folded, union box 5..41 x 7..40 inside the 48 frame: no edge cut"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_knight",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3c/barrow_knight-idle-south/t1",
+   "verdict": "pass",
+   "reason": "union box 15..48 x 4..58 inside the 64 frame"
+  },
+  {
+   "set": "muster",
+   "id": "captain_hask",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3c/hask-idle",
+   "verdict": "pass",
+   "reason": "the 56 px object cut the plume at y 0: the south still was redrawn on a 64 canvas with the plume whole (fix3/hask/south-full.png, 5 gens), idle from it; the importer must take the 64 px still"
+  },
+  {
+   "set": "glade",
+   "id": "mosslight_stones",
+   "clip": "landmark",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/fix3b/glade-stones",
+   "verdict": "pass",
+   "reason": "pick 0 after matte: pale lit faces, moss shadow low on the right, no dark mass"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/south.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/east.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/north.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/west.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "the witch re-coloured to read on dark grounds: pale moss-green robe, ochre band, bone collar and cuffs; same pose, hat and wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/west",
+   "verdict": "reject",
+   "reason": "a white arc off the wand"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/south-west",
+   "verdict": "reject",
+   "reason": "the wand swings in a flinch"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-clean/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x1 only: holds, nothing new; read at x2 on import"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/south",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/east",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/north",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/west",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
+  },
+  {
+   "set": "wardrobe (candidate)",
+   "id": "outfit_witch_light",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fix3b/wl-deaths/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to her dead pose, hat and wand dropped"
   }
  ]
 }

@@ -1,0 +1,25 @@
+{
+ "calls": {
+  "witch-light": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a07631ad-43b0-46c0-af55-fbab7055a91c"
+    ]
+   ],
+   "object": "e8a1b58a-4c63-4d45-9763-e8701c27bef4",
+   "balance_before": 9511,
+   "balance_after_submit": 9511,
+   "usage": 1,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 9510
+  }
+ },
+ "balance_after_all": 9510,
+ "refused_free": [
+  "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\"],\"msg\":\"Value error, image_size and style settings only apply to text creation. Omit them when reusing a first direction.\",\"input\":{\"first_frame\":{\"type\":\"base64\",\"base64\":\"iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFA0lEQVR4nO1YfUxbVRT/vba0QKGsDBil"
+ ]
+}

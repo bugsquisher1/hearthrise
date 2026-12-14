@@ -1,0 +1,117 @@
+{
+ "conc": 3,
+ "jobs": {
+  "brute-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/brute-east",
+   "body": {
+    "image": {
+     "$file": "refs/brute-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man in strict side profile facing right exactly as now, the maul raised high overhead in both hands ready to smash down, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "glade-stones-r2": {
+   "path": "/generate-image-v2",
+   "max": 40,
+   "out": "glade-stones",
+   "body": {
+    "description": "pixel art game map landmark, a ring of five leaning standing stones grown over with moss in a forest glade, small pale mushrooms at their feet; the stones are pale grey with the light on their upper left faces and soft moss shadow only low on their right sides, no dark mass on any lit face, front view, seen straight on from the south, high top-down, single color black outline, no painted shadow, muted colours, nothing else appears in the frame",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "no_background": true,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_options": {
+     "color_palette": false
+    },
+    "style_image": {
+     "image": {
+      "$file": "../../../art/world/cottage/neighbour_cottage.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 138
+     }
+    }
+   }
+  },
+  "witch-dark-south": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "witch-variant/south-edit",
+   "body": {
+    "image": {
+     "$file": "refs/witch-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same witch, same pose, hat shape, wand and size, but her robe, hat and cloak are re-coloured to read clearly on a dark ground: a pale moss-green robe, a warm ochre hat band and a bone-white collar and cuffs, a light rim along her outline; nothing else changes and nothing else appears in the frame"
+   }
+  }
+ }
+}

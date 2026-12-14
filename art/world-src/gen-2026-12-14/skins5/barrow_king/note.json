@@ -199,7 +199,1185 @@
    "frames": 8,
    "done": true,
    "balance_after": 6634
+  },
+  "sword-walk": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "a9548761-72d8-4911-b8bf-dbe88288e261"
+    ],
+    [
+     "south-west",
+     "e9648c7c-d692-448f-881b-5817290113fb"
+    ],
+    [
+     "west",
+     "7c890dd8-b368-4a25-b27b-8a2a8ebbdd78"
+    ],
+    [
+     "north-west",
+     "809f4a26-f3d9-4340-bd2f-a52f3a96063e"
+    ],
+    [
+     "north",
+     "c3a37a85-5549-48af-b222-073f7840c665"
+    ],
+    [
+     "north-east",
+     "598284e2-00e8-4736-bd3a-fd66e6aa255d"
+    ],
+    [
+     "east",
+     "39c7fc41-a456-45ee-bc13-affe325d7832"
+    ],
+    [
+     "south-east",
+     "b9c39bf6-25ff-44b1-a497-fd759f954ccc"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "85da3f26-eb58-4973-840f-2d260f2d9fcc",
+   "balance_before": 6634,
+   "balance_after_submit": 6634,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6618
+  },
+  "sword-idle": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "c9122354-1ecb-4364-be04-b5923102dd6b"
+    ],
+    [
+     "south-west",
+     "b7fb76be-2028-41dc-bf02-5fc56542f6f3"
+    ],
+    [
+     "west",
+     "093a3b75-176a-470f-849f-0f573b7227b6"
+    ],
+    [
+     "north-west",
+     "6116a85b-42ad-4273-811e-ac093df95136"
+    ],
+    [
+     "north",
+     "cc92b2fb-111c-47e7-8ee7-e10e07e3442a"
+    ],
+    [
+     "north-east",
+     "bbdf52ba-7a25-4fda-9fe3-31141fc0bd48"
+    ],
+    [
+     "east",
+     "b985c0e1-5932-4318-84b6-21c79408d7f2"
+    ],
+    [
+     "south-east",
+     "97801b21-d710-41ea-a211-8f7e20f72116"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "920116ed-4444-47cc-b746-20c0de153c70",
+   "balance_before": 6634,
+   "balance_after_submit": 6634,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6618
+  },
+  "sword-attack": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "0a6ff068-cbf6-4785-8b3d-7882ccdece0b"
+    ],
+    [
+     "south-west",
+     "c9b154cf-cf79-4b5f-a964-6635d81bba00"
+    ],
+    [
+     "west",
+     "7056ef24-42ae-48ad-95ad-6d6c2d4019fb"
+    ],
+    [
+     "north-west",
+     "fa45f968-b790-4021-81ff-a43fcd653d7a"
+    ],
+    [
+     "north",
+     "b8a2c097-8f2f-4d56-b696-d8b0b7ed7a06"
+    ],
+    [
+     "north-east",
+     "ddfdc8e8-7577-486c-967b-20b62a2879d9"
+    ],
+    [
+     "east",
+     "da4bb4f9-b715-4792-bedc-ebf66699ba5f"
+    ],
+    [
+     "south-east",
+     "92a68ea7-216a-49cb-a3b7-d8ab91114293"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "c3f13cab-0428-4de4-9025-fd4de04353c3",
+   "balance_before": 6618,
+   "balance_after_submit": 6618,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6602
+  },
+  "sword-hit": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "b4ecaafd-b17d-4044-833a-2916aecd432d"
+    ],
+    [
+     "south-west",
+     "87c5643b-2e59-454f-8864-b6f7f9f81df8"
+    ],
+    [
+     "west",
+     "50aa1121-cb6d-4ef8-8f14-4716791990d2"
+    ],
+    [
+     "north-west",
+     "dd6b6fc0-7d08-40eb-8b76-112526ff513c"
+    ],
+    [
+     "north",
+     "f04109cf-ac1f-45ed-99a8-d41ba42aa08a"
+    ],
+    [
+     "north-east",
+     "bfcea083-2134-4427-ac18-956958cfd4bc"
+    ],
+    [
+     "east",
+     "a995192d-afd3-4efa-8028-a6026627f94a"
+    ],
+    [
+     "south-east",
+     "4478d01b-f521-4f4c-8176-753423e6b676"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "5d1d9426-9991-45a6-a322-67fcfeb4b4aa",
+   "balance_before": 6618,
+   "balance_after_submit": 6618,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 6602
+  },
+  "sword-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "73851567-ac7d-4412-a0d8-4aeecb2ceff0"
+    ]
+   ],
+   "balance_before": 6602,
+   "balance_after_submit": 6602,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6597
+  },
+  "twohand-idle": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "south",
+     "4928eedc-4685-4188-ad17-1d4a39d50d56"
+    ],
+    [
+     "south-west",
+     "3768500a-3273-4f6f-b720-cc5dbeb73a0f"
+    ],
+    [
+     "west",
+     "07cfbe14-6f12-4e3f-a807-284c71ee1641"
+    ],
+    [
+     "north-west",
+     "bac89338-3e3b-46e1-82bd-d2cfd38a6d60"
+    ],
+    [
+     "north",
+     "33ad71cf-4f31-4095-a466-2d811f52c995"
+    ],
+    [
+     "north-east",
+     "bad1f079-8365-42ec-92d0-fa406a15ffab"
+    ],
+    [
+     "east",
+     "d20e5122-74f9-4d6c-b034-43572b295694"
+    ],
+    [
+     "south-east",
+     "b4a09124-c002-4f7f-aa1d-ec3bbdb66b7e"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "521f1cf6-4748-42ea-b1e8-9e0aaf43a55e",
+   "balance_before": 6602,
+   "balance_after_submit": 6602,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6583
+  },
+  "twohand-walk": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "south",
+     "849668f7-d582-403f-95c8-c8cc526d1eaf"
+    ],
+    [
+     "south-west",
+     "aaca3a90-8a7a-4f6b-b9db-09b0fcca2ec8"
+    ],
+    [
+     "west",
+     "decc4305-f80f-41db-9c2a-554e9ca6077d"
+    ],
+    [
+     "north-west",
+     "fcac5266-2ae0-4877-a7d2-039feb7b18f2"
+    ],
+    [
+     "north",
+     "caf21010-dcb8-47fe-85a2-bf696783e300"
+    ],
+    [
+     "north-east",
+     "01d4948e-e018-4b81-971f-8e8574b53dda"
+    ],
+    [
+     "east",
+     "1e8cdcb1-0664-4dec-9c8c-da61684e8c34"
+    ],
+    [
+     "south-east",
+     "0af2c276-304b-4d71-bee8-de16c1c0a25d"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "00941489-89df-4c10-886a-2e7da784f0d8",
+   "balance_before": 6597,
+   "balance_after_submit": 6597,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6581
+  },
+  "twohand-attack": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "south",
+     "7f46a77c-c410-41ee-bc20-fcdda15ea120"
+    ],
+    [
+     "south-west",
+     "6bbb83a0-3b10-4d77-a2b9-9b4da36ac828"
+    ],
+    [
+     "west",
+     "3588a675-cc27-4681-a45e-0624129cc4e5"
+    ],
+    [
+     "north-west",
+     "35cf0da2-d4e0-4f73-baa2-c43f6e433d8c"
+    ],
+    [
+     "north",
+     "7a56d6d7-1461-41b1-b456-3c19302ced2b"
+    ],
+    [
+     "north-east",
+     "94174ee6-45c5-4345-8118-f2f2509e3ba6"
+    ],
+    [
+     "east",
+     "5d98391a-0752-4221-a309-28c9dad23c77"
+    ],
+    [
+     "south-east",
+     "fffc3339-27bd-421a-898d-fa989fe949dd"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "b00d9375-4e95-4e9b-9e67-4e68b39fc5a4",
+   "balance_before": 6583,
+   "balance_after_submit": 6583,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6567
+  },
+  "twohand-hit": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "south",
+     "438d958b-e590-4d2d-a633-ade84b32c7b6"
+    ],
+    [
+     "south-west",
+     "7a414f44-893b-449d-8590-f0178c97b17f"
+    ],
+    [
+     "west",
+     "adb29b7f-27f9-40e8-a382-bd8dd32981fb"
+    ],
+    [
+     "north-west",
+     "8710af20-e149-4339-a834-95991f2f9ba5"
+    ],
+    [
+     "north",
+     "70a7323a-bb98-4180-a715-4443133a123c"
+    ],
+    [
+     "north-east",
+     "1a98633e-05a3-44b0-a450-a505cd7b2b62"
+    ],
+    [
+     "east",
+     "aba40ef9-5079-43ef-9e13-31e97c3e67b4"
+    ],
+    [
+     "south-east",
+     "fb54eb9f-aa4c-4f05-8ccd-9c274a449b73"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "11737fd5-c61c-49d2-93f8-8c5fe55b3207",
+   "balance_before": 6581,
+   "balance_after_submit": 6581,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 6565
+  },
+  "twohand-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "15c115cc-d5b7-4d4b-a74c-d2e6b508ab5b"
+    ]
+   ],
+   "balance_before": 6567,
+   "balance_after_submit": 6567,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6560
+  },
+  "bow-idle": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "south",
+     "1b092127-2ab0-4530-8873-fe10874d90e0"
+    ],
+    [
+     "south-west",
+     "5749e347-9862-4c27-af01-39177d58fbe6"
+    ],
+    [
+     "west",
+     "ecfb0a73-082c-4918-a85d-7f2e56034715"
+    ],
+    [
+     "north-west",
+     "c7ddb1c6-be9c-446d-bb4d-9f446211e976"
+    ],
+    [
+     "north",
+     "224b756b-bcc0-40ff-9ffc-3dc4064d2e74"
+    ],
+    [
+     "north-east",
+     "39ef6951-68d8-47d9-ab19-397e322dedb0"
+    ],
+    [
+     "east",
+     "cb768e19-3604-43d4-acdd-8062af888631"
+    ],
+    [
+     "south-east",
+     "abfa4da4-4f05-4a3f-988b-fd37bd363bad"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "ae15a688-588a-444c-aee6-56d4ee9f0acf",
+   "balance_before": 6565,
+   "balance_after_submit": 6565,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6546
+  },
+  "bow-walk": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "south",
+     "9014a7f2-a78f-4efb-a16f-0b822e309651"
+    ],
+    [
+     "south-west",
+     "a1ea08ba-6183-4b0a-9b6b-af8aa57c557e"
+    ],
+    [
+     "west",
+     "2db7ef41-89ab-4744-be3e-cf826e6394bc"
+    ],
+    [
+     "north-west",
+     "16cffb96-8e0d-4e83-8e56-21cebee70191"
+    ],
+    [
+     "north",
+     "bd1f3694-68d7-4c52-834c-750896dff625"
+    ],
+    [
+     "north-east",
+     "b8e90c13-6d3f-49a4-9464-d106972e11fc"
+    ],
+    [
+     "east",
+     "53e104b8-4c08-448a-842e-5db76495558b"
+    ],
+    [
+     "south-east",
+     "8a2ba647-4832-48ab-a21f-3c8f3226d24d"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "3de3d8e3-23d8-44c4-b58c-8a9dd5eca806",
+   "balance_before": 6560,
+   "balance_after_submit": 6560,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6544
+  },
+  "bow-attack": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "south",
+     "12894417-e9f8-4607-9771-34afa7f6e749"
+    ],
+    [
+     "south-west",
+     "76a03b28-0083-4051-ac7e-bb2bd0c1b5b5"
+    ],
+    [
+     "west",
+     "62537c6e-0d56-41d4-b711-4b7485588b1e"
+    ],
+    [
+     "north-west",
+     "c2701904-73ce-420c-be3f-d9d84ca234bf"
+    ],
+    [
+     "north",
+     "70933f22-2ca0-4152-bdd3-a7a54df5f269"
+    ],
+    [
+     "north-east",
+     "005bc4b9-afca-41ce-a1d3-b303ecb6dec8"
+    ],
+    [
+     "east",
+     "b54ffd6f-0741-4c48-bb25-9abf9c6f70e7"
+    ],
+    [
+     "south-east",
+     "df01f82e-c9fc-44b4-b0b0-093ff67f6e87"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "c156a40b-f053-447b-8238-c1b618a7a43d",
+   "balance_before": 6546,
+   "balance_after_submit": 6546,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6528
+  },
+  "bow-hit": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "south",
+     "90f647f1-11da-4187-9395-9d851e4d2a8a"
+    ],
+    [
+     "south-west",
+     "9755ce69-c848-4893-8eb6-2cbd9a5ab4c3"
+    ],
+    [
+     "west",
+     "93349572-b8d9-49e1-8476-91ec954e15a5"
+    ],
+    [
+     "north-west",
+     "2fdfd166-1417-4d7b-a24b-9583dbac3b6f"
+    ],
+    [
+     "north",
+     "0faab745-4e3c-4d6c-bfd8-f15fb1f624b3"
+    ],
+    [
+     "north-east",
+     "be10d5ae-542d-4a48-a87f-d97d786d1c85"
+    ],
+    [
+     "east",
+     "fb3fa6ce-44be-40c9-b52b-436d4e2583fe"
+    ],
+    [
+     "south-east",
+     "1e7460bb-e9c7-41ca-ad00-9b996c780351"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "a6860251-e3d7-409f-a2f2-a3e67023da78",
+   "balance_before": 6544,
+   "balance_after_submit": 6544,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 6529
+  },
+  "bow-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "0c783fe7-afcf-41ef-8c35-f2922377a830"
+    ]
+   ],
+   "balance_before": 6529,
+   "balance_after_submit": 6529,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6523
+  },
+  "staff-idle": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "south",
+     "d1af5597-8bf9-40dc-9bce-e738dd2b3565"
+    ],
+    [
+     "south-west",
+     "4eec7e69-67ea-4369-ad50-7dd2a08cb78a"
+    ],
+    [
+     "west",
+     "210fb289-e9a0-4218-bd22-62fd56eafa1d"
+    ],
+    [
+     "north-west",
+     "5e6d7133-3eda-418f-9020-d9014af0144d"
+    ],
+    [
+     "north",
+     "99fc9f7f-4a8a-48ed-9068-20187c3afd54"
+    ],
+    [
+     "north-east",
+     "d2e74861-cab5-4103-8573-22127246cddc"
+    ],
+    [
+     "east",
+     "8d80fbb9-f329-4156-93cb-2e599bd9e3b8"
+    ],
+    [
+     "south-east",
+     "70636dc3-9318-4e45-a3eb-019fb0912bd1"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "31937769-28fb-460e-b855-4dbf1a54bed8",
+   "balance_before": 6528,
+   "balance_after_submit": 6528,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6507
+  },
+  "staff-walk": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "south",
+     "57a0d3a9-b7bb-4d55-be9e-f35882ad546c"
+    ],
+    [
+     "south-west",
+     "2b7fe5b8-66f3-4b20-9b7d-d8567ac5807a"
+    ],
+    [
+     "west",
+     "4646720a-bdc5-4cde-8be8-061515f5db61"
+    ],
+    [
+     "north-west",
+     "940022c8-4966-44ea-a08f-653e3a4814e9"
+    ],
+    [
+     "north",
+     "8d936ee0-21e2-47f3-8c71-6b57893ae4c1"
+    ],
+    [
+     "north-east",
+     "78db98a6-cdae-49d3-bc00-84ec695c6beb"
+    ],
+    [
+     "east",
+     "6c5a2e06-8cfb-4e7c-b708-199d388b4cd8"
+    ],
+    [
+     "south-east",
+     "f1538556-41e3-470e-9b04-7b4d58e8ebd9"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "72c7c33f-220a-4c9a-801d-1cc5c55a2e26",
+   "balance_before": 6523,
+   "balance_after_submit": 6523,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6508
+  },
+  "staff-attack": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "south",
+     "9f06c008-e141-4904-a6e6-5b5b34d25a1c"
+    ],
+    [
+     "south-west",
+     "fc60b14d-2b06-4eee-9150-94bd00966008"
+    ],
+    [
+     "west",
+     "86b84d22-04a8-4ea6-a09f-1f01829a3958"
+    ],
+    [
+     "north-west",
+     "60c73d85-1056-43f6-a699-11097dda0c11"
+    ],
+    [
+     "north",
+     "e55c2407-8fa8-4537-b7ce-9bece96af4f9"
+    ],
+    [
+     "north-east",
+     "3f982076-f0b8-4917-b9ca-83ce20f8b69f"
+    ],
+    [
+     "east",
+     "5278bc64-609f-42d6-bb2b-ae085a7d3896"
+    ],
+    [
+     "south-east",
+     "862e3e92-087b-4695-8eff-e577406047e3"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "9f85ea65-85ae-4fed-b6ea-97b64490245b",
+   "balance_before": 6508,
+   "balance_after_submit": 6508,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6491
+  },
+  "staff-hit": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "south",
+     "dcf19bfe-8109-4189-b7af-3966f27e59b6"
+    ],
+    [
+     "south-west",
+     "b716c4b4-0780-4bba-9491-33eefdc65b39"
+    ],
+    [
+     "west",
+     "71fe9c68-105d-4653-bb42-4feefa4841ee"
+    ],
+    [
+     "north-west",
+     "c2c167ae-d7ea-49a2-abb6-5aba900df92b"
+    ],
+    [
+     "north",
+     "1f5fe078-be0e-4403-a98e-06b1d99c84dd"
+    ],
+    [
+     "north-east",
+     "bb35125a-7a9e-4a54-ab8b-048e31427018"
+    ],
+    [
+     "east",
+     "41a83451-4965-48ca-95e1-538fa2d3f458"
+    ],
+    [
+     "south-east",
+     "956ba771-bedd-4a09-9704-90a8995409d4"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "2bfbd9fd-7a55-4ea7-a6d8-3dbbf7c61696",
+   "balance_before": 6507,
+   "balance_after_submit": 6507,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 6494
+  },
+  "staff-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "50534e8c-6b32-4bd9-9035-a7274737eace"
+    ]
+   ],
+   "balance_before": 6494,
+   "balance_after_submit": 6494,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6486
+  },
+  "sword-death-west": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "west",
+     "bab82871-a46b-4f42-84e1-0eb6acb67e1c"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "a181be64-6887-4e43-b6d2-c2262688e694",
+   "balance_before": 6486,
+   "balance_after_submit": 6486,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6484
+  },
+  "sword-death-north": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "north",
+     "7efac05f-e372-4ada-880b-a4d71861be01"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "e53b49f2-8c68-4bf0-acf4-9c14c6d61946",
+   "balance_before": 6486,
+   "balance_after_submit": 6486,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6485
+  },
+  "sword-death-east": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "east",
+     "f603baf5-39cf-436e-8954-1ded84f05e5b"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "106be9d2-1a77-462c-a322-b84cc8bd6f29",
+   "balance_before": 6486,
+   "balance_after_submit": 6486,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6480
+  },
+  "sword-death-south": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "a7dc58e3-f199-4f00-b6e9-d8edef61b0ae"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "6099de36-f794-4833-ad98-e56c2d402db2",
+   "balance_before": 6486,
+   "balance_after_submit": 6486,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6485
+  },
+  "twohand-death-south": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "south",
+     "89b8cb81-2543-4235-ad63-7a089e44f73f"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "25011466-4e6b-4463-b0c9-938dc7a811e6",
+   "balance_before": 6485,
+   "balance_after_submit": 6485,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6480
+  },
+  "twohand-death-west": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "west",
+     "fe66845f-e5a7-4737-ba82-bf3ca636d780"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "7f20be45-d542-49ec-a64a-3ef8c74964c4",
+   "balance_before": 6485,
+   "balance_after_submit": 6485,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6480
+  },
+  "twohand-death-north": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "north",
+     "915105dc-af31-4c17-a9f6-02187d6f0901"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "125ae3a2-511c-45cc-8abe-14a0b2b12701",
+   "balance_before": 6484,
+   "balance_after_submit": 6484,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6480
+  },
+  "twohand-death-east": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "east",
+     "2373edd9-6010-4341-b79f-7865451ae18f"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "9836e3cb-0068-4ae5-8a97-3c40c548ce2f",
+   "balance_before": 6480,
+   "balance_after_submit": 6480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6478
+  },
+  "bow-death-west": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "west",
+     "da2a00c2-cd33-4286-8af9-4462506947cf"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "7d6db6c0-da53-424f-892a-39557c227bee",
+   "balance_before": 6480,
+   "balance_after_submit": 6480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6477
+  },
+  "bow-death-south": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "south",
+     "630e3a9d-0160-4ee4-b21d-621c1036e884"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "abe26fcb-5265-4f28-ae7a-77954cf0280b",
+   "balance_before": 6480,
+   "balance_after_submit": 6480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6477
+  },
+  "bow-death-north": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "north",
+     "c923718e-aef9-4004-9457-42b6e10f7f0f"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "d2a75cf3-7158-4250-b050-4a6b8e54a881",
+   "balance_before": 6480,
+   "balance_after_submit": 6480,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6474
+  },
+  "bow-death-east": {
+   "path": "/objects/5f15dfac-1aba-4ce4-a0d8-fceb6079edee/animations",
+   "jobs": [
+    [
+     "east",
+     "b7d6379e-e70b-4045-8b29-496157e9c846"
+    ]
+   ],
+   "object": "5f15dfac-1aba-4ce4-a0d8-fceb6079edee",
+   "group": "46bd0c75-28e6-4989-9559-c41a97ec36ad",
+   "balance_before": 6478,
+   "balance_after_submit": 6478,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6476
+  },
+  "staff-death-south": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "south",
+     "73d3db8c-ac17-4fcd-9343-bace8fb27345"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "7d38965c-db6f-46f6-bd97-7418dfec6676",
+   "balance_before": 6477,
+   "balance_after_submit": 6477,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6473
+  },
+  "staff-death-west": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "west",
+     "3fcc183a-541f-4206-a3a3-3ee08afbe591"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "d2c3c739-bed9-476a-a037-7a8bdf1c5465",
+   "balance_before": 6476,
+   "balance_after_submit": 6476,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6473
+  },
+  "staff-death-north": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "north",
+     "422f897c-dfcc-4386-9cba-251f6039e4d3"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "65829518-a809-42c3-be62-45556731d580",
+   "balance_before": 6476,
+   "balance_after_submit": 6476,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6472
+  },
+  "staff-death-east": {
+   "path": "/objects/aa89793b-8e7f-41bc-ae3f-65bf91070db5/animations",
+   "jobs": [
+    [
+     "east",
+     "90db9c95-4b71-48e3-b268-6c361c0f2ac4"
+    ]
+   ],
+   "object": "aa89793b-8e7f-41bc-ae3f-65bf91070db5",
+   "group": "4cc1fd26-d749-46fa-af5c-f848ec8cee5d",
+   "balance_before": 6474,
+   "balance_after_submit": 6474,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6471
+  },
+  "twohand-attack-r2-s": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "jobs": [
+    [
+     "south",
+     "0c915cb5-6405-4487-9f5b-5639581a8a2f"
+    ]
+   ],
+   "object": "3acd68f1-3da0-40c9-b53e-e395582b7dae",
+   "group": "bbe6648c-bc8e-4127-bb84-79c62bd050f8",
+   "balance_before": 6470,
+   "balance_after_submit": 6470,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6469
+  },
+  "sword-attack-r2-ne": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "north-east",
+     "4374950d-6259-4f00-99bf-75538de5cf3b"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "e5b781a2-979c-4c5a-a03e-a1ae667a3141",
+   "balance_before": 6470,
+   "balance_after_submit": 6470,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6467
+  },
+  "sword-attack-r2-s": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "1c73c728-6013-4e1b-88c9-ed2472687071"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "8af898b9-cb02-437e-a2c1-d7e8ace0f492",
+   "balance_before": 6470,
+   "balance_after_submit": 6470,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6469
+  },
+  "sword-attack-r3-s": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "south",
+     "a216b926-0cba-442f-bcb3-683b741b6d17"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "0606260d-3888-4112-9165-84b3b1c97926",
+   "balance_before": 6467,
+   "balance_after_submit": 6467,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6467
+  },
+  "sword-attack-r3-ne": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "jobs": [
+    [
+     "north-east",
+     "1f46b7c1-543f-4b5d-be12-3e4bef8b0da0"
+    ]
+   ],
+   "object": "5cbb7212-576e-410d-8d60-0cfba62ff083",
+   "group": "8fdfd3a0-f898-42dc-a881-077beeb9a204",
+   "balance_before": 6467,
+   "balance_after_submit": 6467,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6465
   }
  },
- "balance_after_all": 6634
+ "balance_after_all": 6465
 }

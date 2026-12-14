@@ -14092,6 +14092,1446 @@
    "verdict": "pass",
    "reason": "falls back and lies still",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack-fix/south/",
+   "verdict": "pass",
+   "reason": "re-rolled once (no flash); frame 3 white flash replaced by frame 2 by hand",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack-fix/north-east/",
+   "verdict": "pass",
+   "reason": "re-rolled once: first roll turned to face the viewer",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_sword",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/sword/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack-fix/south/",
+   "verdict": "weak",
+   "reason": "re-rolled once to drop a fire burst; the swing still smears the hammer",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_twohand",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/twohand/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_bow",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/bow/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_barrow_king_staff",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/barrow_king/clean/staff/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
   }
  ]
 }

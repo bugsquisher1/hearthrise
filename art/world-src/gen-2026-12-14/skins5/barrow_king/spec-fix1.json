@@ -1,0 +1,47 @@
+{
+ "conc": 3,
+ "jobs": {
+  "sword-attack-r2-ne": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "max": 16,
+   "out": "sword/attack-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man, seen from behind and to the right with his back to the viewer the whole time, raises the longsword and slashes hard in front of him, then lowers it point-down again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sword-attack-r2-s": {
+   "path": "/objects/5cbb7212-576e-410d-8d60-0cfba62ff083/animations",
+   "max": 16,
+   "out": "sword/attack-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man raises the longsword and slashes hard in front of him, then lowers it point-down again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout, no glow, no flash, no magic, the plain bone-white sword only",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack-r2-s": {
+   "path": "/objects/3acd68f1-3da0-40c9-b53e-e395582b7dae/animations",
+   "max": 16,
+   "out": "twohand/attack-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man raises the two-handed weapon high with both hands and smashes it down hard in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout, no glow, no flash, no fire, no magic, the plain hammer only",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

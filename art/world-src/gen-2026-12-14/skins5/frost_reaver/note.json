@@ -1,0 +1,103 @@
+{
+ "calls": {
+  "bow-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "2ed80583-6c54-47c3-af25-dcdb2aee90d6"
+    ]
+   ],
+   "balance_before": 4963,
+   "balance_after_submit": 4963,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 4948
+  },
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "eddb8aaf-c89b-44f4-85a0-1963c4c38fe8"
+    ]
+   ],
+   "balance_before": 4963,
+   "balance_after_submit": 4963,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 4948
+  },
+  "staff-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "70f57ec2-7e80-484f-b8c3-4a3ece5ebd00"
+    ]
+   ],
+   "balance_before": 4963,
+   "balance_after_submit": 4963,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 4948
+  },
+  "bow-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "1c1bedb0-e6ab-4002-9e25-4ff9e2d2d223"
+    ]
+   ],
+   "object": "25577403-5e69-4b8f-8351-ff1ae5a6038a",
+   "balance_before": 4948,
+   "balance_after_submit": 4948,
+   "usage": 0
+  },
+  "staff-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "59f73984-8350-47d1-a7d1-167e6855e3e1"
+    ]
+   ],
+   "object": "468d13eb-be4e-439a-a03a-765a554ef8bf",
+   "balance_before": 4948,
+   "balance_after_submit": 4948,
+   "usage": 0
+  },
+  "sword-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7639bfaf-64b0-4b94-85fe-ccfafd69521c"
+    ]
+   ],
+   "object": "1e85f33f-2131-4be1-8413-8b9e390048dd",
+   "balance_before": 4948,
+   "balance_after_submit": 4948,
+   "usage": 0
+  },
+  "twohand-body": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "e690124c-6601-472c-9470-18002042b188"
+    ]
+   ],
+   "object": "9a33a1ec-3f23-474c-bd49-a75c26ce6113",
+   "balance_before": 4948,
+   "balance_after_submit": 4948,
+   "usage": 6,
+   "status": "completed",
+   "frame

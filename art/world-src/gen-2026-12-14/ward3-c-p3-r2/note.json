@@ -1,0 +1,95 @@
+{
+ "calls": {
+  "hold_captain-attack-north": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "north",
+     "d1910eb7-35b9-4c32-9140-98db0c4f4920"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "1d613a41-dacd-4dca-9223-ab9400b79e11",
+   "balance_before": 7192,
+   "balance_after_submit": 7192,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7177
+  },
+  "hold_captain-attack-north-east": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "north-east",
+     "0e617875-e10b-4b97-97fd-f4b5c83fb522"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "e8211370-b6fc-4b15-8e9d-88d519360b37",
+   "balance_before": 7106,
+   "balance_after_submit": 7106,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7105
+  },
+  "barrow_graveknight-attack-east": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "jobs": [
+    [
+     "east",
+     "5db97a14-35a9-47ff-b2b8-0bff6ad374fc"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "group": "f4b80fd5-4c80-4847-aaea-db02ede84c61",
+   "balance_before": 7192,
+   "balance_after_submit": 7192,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7181
+  },
+  "hold_captain-attack-south-west": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "south-west",
+     "fbe9bedf-b4b1-477e-8b65-f487d97f7f19"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "7f6403ad-7792-4633-a728-10fd146823aa",
+   "balance_before": 7192,
+   "balance_after_submit": 7192,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7181
+  },
+  "barrow_graveknight-attack-north": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "jobs": [
+    [
+     "north",
+     "29ccb457-c1f4-41dd-8bfa-4244dd6d8c09"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "group": "e0ad34d4-09e6-42b6-ad65-8d74501a42a8",
+   "balance_before": 7192,
+   "balance_after_submit": 7192,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7167
+  }
+ },
+ "balance_after_all": 7105
+}

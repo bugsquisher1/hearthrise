@@ -1,0 +1,149 @@
+{
+ "calls": {
+  "hearth_flamewarden-attack-north-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "jobs": [
+    [
+     "north-east",
+     "d9448013-30e8-454a-a885-9efe30a67492"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "group": "3d19f35b-227a-4f39-bafc-37821e55f98e",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7101
+  },
+  "hearth_flamewarden-attack-south": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "jobs": [
+    [
+     "south",
+     "2a4d0a54-9a23-40bc-953f-159d7a30e499"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "group": "9a16ab1e-8995-40f4-89c0-8589c4c36daf",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7103
+  },
+  "slake_corsair-attack-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "jobs": [
+    [
+     "east",
+     "b5ed7b20-569d-41c9-976f-be290ff1cd03"
+    ]
+   ],
+   "object": "625b658d-537a-477c-9445-86b5ef2cf4eb",
+   "group": "b696d5f9-29b9-4b16-a62c-429c3986f076",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7100
+  },
+  "hearth_flamewarden-attack-south-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "jobs": [
+    [
+     "south-west",
+     "23fdf209-97af-4bd1-ba17-8c4157aea881"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "group": "3eac4f38-49ba-4171-8de6-e0817885c1b0",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7103
+  },
+  "hearth_flamewarden-attack-south-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "jobs": [
+    [
+     "south-east",
+     "4f5503f6-f1c6-49a1-b420-a02d36cc3737"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "group": "ee47f7f6-7004-4d2e-bb79-a094052ea2eb",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7099
+  },
+  "hearth_flamewarden-attack-north": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "jobs": [
+    [
+     "north",
+     "55774c4e-5a21-4abe-8d6d-5509977bdbeb"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "group": "2be7e52e-86b1-4382-ab57-ac4c8905d2ed",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7101
+  },
+  "slake_corsair-attack-south-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "jobs": [
+    [
+     "south-east",
+     "6852f717-e2ba-4fcd-bc66-9ce2de0d9e84"
+    ]
+   ],
+   "object": "625b658d-537a-477c-9445-86b5ef2cf4eb",
+   "group": "3609c14b-6a87-4822-a6f8-be9f9f385548",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7099
+  },
+  "slake_corsair-attack-west": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "jobs": [
+    [
+     "west",
+     "e391df50-a68b-4ce3-adc1-674a8a5396ef"
+    ]
+   ],
+   "object": "625b658d-537a-477c-9445-86b5ef2cf4eb",
+   "group": "daf8d6a4-5fdc-4e78-a921-043678573723",
+   "balance_before": 7105,
+   "balance_after_submit": 7105,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7099
+  }
+ },
+ "balance_after_all": 7098
+}

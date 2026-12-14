@@ -1,0 +1,41 @@
+{
+ "calls": {
+  "hold_captain-attack-north-west": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "north-west",
+     "828186e0-ad69-492f-b3d6-e365ac4b176d"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "f00ff5e1-971d-4c26-a5e4-e929baa3a22a",
+   "balance_before": 7097,
+   "balance_after_submit": 7097,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7096
+  },
+  "barrow_graveknight-attack-west": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "jobs": [
+    [
+     "west",
+     "6f0aefb6-2ae7-4205-a1ab-8fe45eba6460"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "group": "1049bbe9-779b-4616-abb6-efa696f7ca82",
+   "balance_before": 7097,
+   "balance_after_submit": 7097,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7095
+  }
+ },
+ "balance_after_all": 7095
+}

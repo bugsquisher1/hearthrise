@@ -1,0 +1,33 @@
+{
+ "conc": 2,
+ "jobs": {
+  "hold_captain-attack-north-west": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "max": 16,
+   "out": "hold_captain/attack-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the black-armored captain with the long black cape raises the longsword and slashes hard in front of him, then lowers it point-down again, he keeps his back or side to the viewer as at the start and never turns around, the cape stays on, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-attack-west": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bone-white armored knight with the crowned helm swings the sword hard in front of him, then lowers it again, he keeps facing the same way as at the start and never turns toward the viewer, the helm, the bone-white armour and the grey cape stay on, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "conc": 8,
+ "jobs": {
+  "slake_corsair-attack-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the corsair in the long dark blue coat and wide plumed hat lunges forward and slashes with the steel cutlass, then lowers it to his side again, the coat stays on and closed, he holds nothing in the other hand, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-attack-west": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the corsair in the long dark blue coat and wide plumed hat lunges forward and slashes with the steel cutlass, then lowers it to his side again, the coat stays on and closed, he holds nothing in the other hand, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-attack-south-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the corsair in the long dark blue coat and wide plumed hat lunges forward and slashes with the steel cutlass, then lowers it to his side again, the coat stays on and closed, he holds nothing in the other hand, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-attack-south": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden in long red and gold robes swings the tall dark iron staff around and strikes forward with its empty dark iron basket end, then plants the staff upright again, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-attack-north": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/attack-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden in long red and gold robes swings the tall dark iron staff around and strikes forward with its empty dark iron basket end, then plants the staff upright again, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-attack-south-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden in long red and gold robes swings the tall dark iron staff around and strikes forward with its empty dark iron basket end, then plants the staff upright again, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-attack-south-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/attack-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden in long red and gold robes swings the tall dark iron staff around and strikes forward with its empty dark iron basket end, then plants the staff upright again, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hearth_flamewarden-attack-north-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/attack-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden in long red and gold robes swings the tall dark iron staff around and strikes forward with its empty dark iron basket end, then plants the staff upright again, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -111,10 +111,15 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
     (`wear`: [{ slot, piece }]), each the server's to judge; the first refusal is the answer and stops the rest. */
 export async function wearPlan(account, cs, ops, wear) {
   let r = { ok: true };
-  if (ops && Object.keys(ops).length) r = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });
+  if (ops && Object.keys(ops).length) {
+    const a = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });
+    if (!a || !a.ok) return a;
+    r = a;
+  }
   for (const w of wear || []) {
-    if (!r || !r.ok) break;
-    r = await wearPiece(account, cs, { id: w.piece }, w.slot);
+    const b = await wearPiece(account, cs, { id: w.piece }, w.slot);
+    if (!b || !b.ok) return b;
+    r = b;
   }
   return r;
 }

@@ -9,7 +9,8 @@
 // ./away-recap.js; the heroes' own sections). Pure: nothing here counts a number the server did not say.
 //   resultsOf(list)            the table: { rows: [{ slot, key, name, from, to, gold }], total: { gold } | null }
 //   jobsOf(list)               the jobs table: [{ slot, key, name, job, result, xp }], a hero at a job a row, its cells' words
-//   bestOf(list, piecesOf)     the best find of the absence over every hero (a Trait piece first, else the dearest), { id, piece, a } or null
+//   bestOf(list, piecesOf, useOf)  the best find of the absence over every hero (a Trait piece first, else what a hero can use, else what
+//                              sells high), { id, piece, a, use } or null
 //   endedLineOf(list, heroOf)  what ended and why, once: "Your party ran out of stamina", "Marlow died", "Your party is still hunting"
 //   nextOf(list, heroOf)       can they hunt now and for how long: { text, rest } (`rest`: every hero is out of stamina)
 //   storeBillOf(list)          the gold the store took for supplies, two heroes or more (one hero's row says its own gold), and the hero
@@ -27,6 +28,7 @@ import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { tallyTask } from '../data/tally-tasks.js';
+import { kindOf } from './bag-model.js';
 
 /* THE SHORTEST STAMINA THE CARD CALLS A HUNT: under it a hero is out and rests (a return hours after the hunting day ended finds the heroes rested,
    ready again, which the card says plainly). */
@@ -66,18 +68,41 @@ export function jobsOf(list) {
 const RARITY_RANK = Object.freeze({ rare: 1, very_rare: 2, signature: 3 });
 const pieceWorth = (p) => (RARITY_RANK[p.rarity] || 0) * 1000 + (p.traits || []).reduce((n, tr) => n + tr.rank, 0);
 
-/** THE BEST FIND of the absence, with the line of the hero who found it: { id, piece, a } or null. A Trait piece the absence found leads
+/* What a hero can do with a plain find, best first (../loot-for.js lootFor's verdicts), and a valuable that sells high (the bag's Valuables:
+   bag-model.js kindOf 'rare', a drop kept from every bulk sale) after them */
+const USE_RANK = Object.freeze({ upgrade: 0, sidegrade: 1, later: 2 });
+const SELLS_HIGH = 3;
+
+/** THE BEST FIND of the absence, with the line of the hero who found it: { id, piece, a, use } or null. A Trait piece the absence found leads
     (blind newcomer audit v0.3.10: a Rare never reached "Best find", a stack of Iron Ore did), the rarest with the most Trait ranks;
-    `piecesOf(a)` answers a line's pieces (session/piece-sections.js piecesFoundIn). With none, each hero's own best (its line's `best`), the
-    dearest at its book value, else the first. Pure.
+    `piecesOf(a)` answers a line's pieces (session/piece-sections.js piecesFoundIn). With none and `useOf` given (../loot-for.js lootFor over
+    the account's heroes: { verdict, name } or null), the find a hero can use (an upgrade first, then a sidegrade, then one it grows into),
+    else a valuable that sells high, the dearest of its rank, each line's finds (`finds`, best first) read; else NO line (blind playthrough
+    2026-12-13, C1-F6, C2-F12: "Best find: Bronze Platebody" when every hero wore one). Without `useOf`, each hero's own best (its line's
+    `best`), the dearest at its book value. Pure.
     @param {any[]} list
-    @param {(a: any) => any[]} [piecesOf] */
-export function bestOf(list, piecesOf = () => []) {
+    @param {(a: any) => any[]} [piecesOf]
+    @param {((id: string) => any)|null} [useOf] */
+export function bestOf(list, piecesOf = () => [], useOf = null) {
   const lines = toldLines(list);
   let top = null;
   for (const a of lines) for (const p of piecesOf(a) || []) if (top === null || pieceWorth(p) > pieceWorth(top.piece)) top = { id: p.base, piece: p, a };
   if (top) return top;
   const worth = (id) => (ITEMS[id] && Number.isFinite(ITEMS[id].v) ? ITEMS[id].v : 0);
+  if (typeof useOf === 'function') {
+    let rank = Infinity;
+    for (const a of lines) {
+      for (const id of Array.isArray(a.facts.finds) ? a.facts.finds : a.facts.best ? [a.facts.best] : []) {
+        if (typeof id !== 'string' || !id) continue;
+        const use = useOf(id) || null;
+        const r = use && Object.hasOwn(USE_RANK, use.verdict) ? USE_RANK[use.verdict] : kindOf(id) === 'rare' ? SELLS_HIGH : null;
+        if (r === null || r > rank || (r === rank && worth(id) <= worth(top.id))) continue;
+        rank = r;
+        top = { id, piece: null, a, use: r === SELLS_HIGH ? null : use };
+      }
+    }
+    return top;
+  }
   for (const a of lines) {
     const id = a.facts.best;
     if (typeof id === 'string' && id && (top === null || worth(id) > worth(top.id))) top = { id, piece: null, a };

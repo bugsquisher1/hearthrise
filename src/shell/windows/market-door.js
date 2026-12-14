@@ -19,6 +19,19 @@ export function offerForSale(ctx, id, source) {
   ctx.refresh('market');
 }
 
+/* TRADING OFF (blind playthrough 2026-12-13, C2-F3: "List on market" opened a Weighhouse that read "Trading paused" on every row): the
+   server's last market answer for a hero, its rules' `enabled` (hr_market_rules) or a market_closed refusal. Until one is read the bag
+   offers the press as before. CharacterSession -> true while trading is off. Display only: the server judges every listing. */
+const SHUT = new WeakMap();
+
+/** What the server's market answer said for this hero: `open` false is trading off. */
+export function noteTrading(cs, open) {
+  if (cs && typeof cs === 'object') SHUT.set(cs, open === false);
+}
+
+/** Is trading off for this hero, by the server's last market answer? Pure read. */
+export const tradingShut = (cs) => !!cs && SHUT.get(cs) === true;
+
 /** The stack asked for, or null; asked once. */
 export function takeStack(cs) {
   const s = STACK.get(cs) || null;

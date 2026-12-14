@@ -23,6 +23,9 @@
 //   CC-3  OFF UNTIL THE SERVER CONFIRMS (src/shell/windows/inventory/carry.js carryOffWhy): while the ask is out, after a refusal, for the
 //         piece's own word, the base's refusal, the day's carries spent, the town day short, the purse short, a hunt running, each with its
 //         words; on for a quote the server said may go
+//   CC-4  THE PANEL SAYS WHAT MOVES TO WHAT AND WHAT IT COSTS (carry.js carrySubWords; blind playthrough 2026-12-13, C1-F22, C2-F17: "Work: 1 h
+//         of 10 h left today" read as one hour left): "Moves its Traits onto a plain piece from bag or Storage · Destroys: <base> · Costs 1 h of
+//         Work · 10 h left today"; with no town day said, no Work words
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -132,6 +135,11 @@ async function pure(base) {
   gold = 100;
   if (!why(fresh, good)) out.push('CC-3 a purse short of the fee leaves Carry over on');
   if (!/Muster Barrows/.test(why(fresh, fresh.targets.find((x) => x.base === 'rune_platebody').quote))) out.push('CC-3 parts short does not name the ground');
+  /* CC-4 */
+  const sub = typeof CA.carrySubWords === 'function' ? CA.carrySubWords({ base: 'steel_platebody', traits: [] }, { work: { needMs: 3600000, leftMs: 36000000 } }) : '';
+  if (sub !== 'Moves its Traits onto a plain piece from bag or Storage · Destroys: Steel Platebody · Costs 1 h of Work · 10 h left today') out.push('CC-4 the panel\'s line reads ' + JSON.stringify(sub));
+  const noDay = typeof CA.carrySubWords === 'function' ? CA.carrySubWords({ base: 'steel_platebody', traits: [] }, { work: { needMs: null, leftMs: null } }) : '';
+  if (/Work/.test(noDay) || !/^Moves its Traits/.test(noDay)) out.push('CC-4 (CONTROL) with no town day said the line reads ' + JSON.stringify(noDay));
   return out;
 }
 
@@ -153,6 +161,7 @@ const MUTANTS = [
   ['on past the town day', 'src/shell/windows/inventory/carry.js', "if (c.work.needMs !== null && c.work.leftMs !== null && c.work.leftMs < c.work.needMs) return refusalWords('work_cap');", ''],
   ['on with the purse short', 'src/shell/windows/inventory/carry.js', 'if (purseShort(st.cs, q.fee)) return needGoldWords(q.fee);', ''],
   ['on in a hunt', 'src/shell/windows/inventory/carry.js', 'if (o.locked) return o.lockWhy;', ''],
+  ['the line never says what moves', 'src/shell/windows/inventory/carry.js', "return [t('bag.carry_moves'), ", 'return [, '],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/carry-over-client.mjs', pure, mutants: MUTANTS,

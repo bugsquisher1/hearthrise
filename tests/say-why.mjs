@@ -22,6 +22,8 @@
 //        spawn-gated hunt reads its own words, never the fallback. (Its fuel arms, Big
 //        Bones above the old Inner Flame skill, left with the Hearth's fuel runs:
 //        lane/cloud-retire-flame-skill, 2026-12-05.)
+//   SW-5 TRADING OFF IS SAID IN THE BAG (pure; blind playthrough 2026-12-13, C2-F3): while the server's last market answer says trading
+//        is off (windows/market-door.js tradingShut), the item menu's List on market is ONE off line, "Trading opens with the Market"
 //   SW-4 ON SCREEN (play.html, stubbed server): the item menu offers no Burn all (no
 //        fuel run is left); the loot plan's Sell on a starting-kit item is off WITH its
 //        visible line; a Shop buy short of gold says how much more.
@@ -556,6 +558,21 @@ async function pure(base = ROOT) {
   const { refusalOf } = await imp('src/session/refusal.js');
   const gate = refusalText(refusalOf({ ok: false, body: { ok: false, error: 'activity_locked', id: 'mosslight_glade', spawn_gate: true } }));
   if (!gate || /did not go through/.test(gate)) fails.push('SW-3 a spawn-gated hunt reads the fallback: ' + JSON.stringify(gate));
+  /* SW-5 TRADING OFF IS SAID IN THE BAG (blind playthrough 2026-12-13, C2-F3: "List on market" opened a Weighhouse reading "Trading paused" on
+     every row): while the server's last market answer says trading is off, the item menu's entry is ONE off line in its own words, never a
+     press into the paused window; with trading on (or before any answer) it is List on market (CONTROL) */
+  const MD = await imp('src/shell/windows/market-door.js'), MN = await imp('src/shell/windows/inventory/menu.js'), IST = await imp('src/shell/windows/inventory/state.js');
+  const hero = { slot: 0, read: () => null };
+  const st = { cs: hero, sc: IST.scratchOf(hero), qty: new Map([['copper_ore', 5]]), eq: {}, bar: null, shop: null, rules: { locked: new Set(), loot: {} } };
+  const entry = () => (MN.menuHtml({ account: null }, st, 'copper_ore').match(/<button[^>]*data-hs-act="m-market"[^>]*>[^<]*<\/button>/) || [''])[0];
+  const note = typeof MD.noteTrading === 'function' ? MD.noteTrading : () => {};
+  const before = entry();
+  note(hero, true);
+  const on = entry();
+  note(hero, false);
+  const off = entry();
+  if (!/>List on market</.test(before) || / disabled>/.test(before) || !/>List on market</.test(on) || / disabled>/.test(on)) fails.push('SW-5 (CONTROL) trading on, the bag\'s entry reads ' + JSON.stringify([before, on]));
+  if (!/ disabled>Trading opens with the Market</.test(off)) fails.push('SW-5 trading off, the bag\'s entry reads ' + JSON.stringify(off));
   return fails;
 }
 
@@ -704,6 +721,8 @@ const MUTANTS = [
   ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "(job ? t('work.jobs_one') : ", '('],
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],
+  ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
+  ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
 ];
 
 async function main() {

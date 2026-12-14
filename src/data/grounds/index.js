@@ -17,6 +17,7 @@ import pack_krells_hold from './krells_hold/pack.js';
 import pack_muster_barrows from './muster_barrows/pack.js';
 import pack_ox_road from './ox_road/pack.js';
 import pack_pyre_field from './pyre_field/pack.js';
+import pack_the_saltings from './the_saltings/pack.js';
 import pack_the_slake from './the_slake/pack.js';
 import pack_unmarked_catacombs from './unmarked_catacombs/pack.js';
 import pack_wyvern_roost from './wyvern_roost/pack.js';
@@ -31,6 +32,7 @@ export const GROUND_PACKS = Object.freeze([
   pack_muster_barrows,
   pack_ox_road,
   pack_pyre_field,
+  pack_the_saltings,
   pack_the_slake,
   pack_unmarked_catacombs,
   pack_wyvern_roost,

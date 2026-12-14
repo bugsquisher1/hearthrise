@@ -19,6 +19,7 @@ import map_krells_hold from './krells_hold/map.js';
 import map_muster_barrows from './muster_barrows/map.js';
 import map_ox_road from './ox_road/map.js';
 import map_pyre_field from './pyre_field/map.js';
+import map_the_saltings from './the_saltings/map.js';
 import map_the_slake from './the_slake/map.js';
 import map_unmarked_catacombs from './unmarked_catacombs/map.js';
 import map_wyvern_roost from './wyvern_roost/map.js';
@@ -33,6 +34,7 @@ export const PACK_MAPS = Object.freeze({
   muster_barrows: map_muster_barrows,
   ox_road: map_ox_road,
   pyre_field: map_pyre_field,
+  the_saltings: map_the_saltings,
   the_slake: map_the_slake,
   unmarked_catacombs: map_unmarked_catacombs,
   wyvern_roost: map_wyvern_roost,

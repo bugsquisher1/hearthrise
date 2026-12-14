@@ -50,6 +50,10 @@
 //            the Warlord's Necklace off Hobb; the crew starts at first light) and Bailey Stand from Krell's Hold (the shield; the camp's
 //            stockade), two seats (melee and tank). The Ox Road keeps Banked Coals and Bolting Team (mage, melee), Krell's Hold Raised
 //            Colors and Lookout's Promise (melee, ranger)
+//            THE SALTINGS (the designer, 2026-12-14): the rune caster's ground at 77-88 takes File Breaker from the Muster Barrows (a
+//            weapon; the priests' spirits break a file of men) and Goaded from Hask's Ford (the legs; the boilers are driven at the
+//            pans), two seats (mage and melee). The Muster keeps Long Rite and Captain's Due (healer, melee), the Ford Carter's Flight
+//            and Hask's Bargain (healer, melee)
 // TRAITS ROLL IN v0.3.0 (lane/traits-live): the rows homed on an open ground roll as Rares (src/core/trait-roll.js); no drop table names
 // them. The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a
 // hero the server's read hands one (tests/hunt-core/trait-rules.mjs live); the Lab and the tests do too. tests/gear-steps.mjs GS-6 holds
@@ -70,7 +74,7 @@ const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.
 /* In the candidates doc's order (its numbers in the comments). */
 export const TRAITS = Object.freeze({
   /* weapon */
-  file_breaker: T({ n: 1, name: 'File Breaker', slot: 'weapon', raises: 'offense', move: 'area', key: 'crowd', source: 'muster_barrows', seat: 'mage',
+  file_breaker: T({ n: 1, name: 'File Breaker', slot: 'weapon', raises: 'offense', move: 'area', key: 'crowd', source: 'the_saltings', seat: 'mage',
     when: W('enemies_in_aoe', 'gte', 3), tip: '+{pct}% area damage when hitting 3+ enemies',
     fixedOn: Object.freeze({ millwrights_mallet: 1, quarry_maul: 2, passing_bell_hammer: 3, hearth_masons_maul: 3,
       orchard_keepers_crossbow: 1, drovers_crossbow: 2, lychgate_crossbow: 3, flue_watch_crossbow: 3,
@@ -106,7 +110,7 @@ export const TRAITS = Object.freeze({
     when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
   slack_water: T({ n: 13, name: 'Slack Water', slot: 'pants', raises: 'offense', key: 'unhurt', source: 'the_slake', seat: 'ranger',
     when: W('party_hp_pct', 'gt', 95), tip: '+{pct}% damage while the party is above 95% health' }),
-  goaded: T({ n: 14, name: 'Goaded', slot: 'pants', raises: 'offense', key: 'rally', source: 'hasks_ford', seat: 'melee_dps',
+  goaded: T({ n: 14, name: 'Goaded', slot: 'pants', raises: 'offense', key: 'rally', source: 'the_saltings', seat: 'melee_dps',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% damage while 2+ party members are below 70% health' }),
   /* helmet */
   keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'mill_cellar', seat: 'healer',

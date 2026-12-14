@@ -9,6 +9,7 @@ export const GEAR_STATS = f({
   "adept_gloves": f({ iL: 20, defB: 1, atkB: -1, rangeAtkB: -1, magicAtkB: 2 }),
   "adept_helmet": f({ iL: 20, defB: 2, atkB: -2, rangeAtkB: -1, magicAtkB: 4, magicStrB: 1 }),
   "adept_pants": f({ iL: 20, defB: 3, atkB: -3, rangeAtkB: -2, magicAtkB: 6, magicStrB: 1 }),
+  "ancels_censer": f({ iL: 80, magicAtkB: 37, magicStrB: 40 }),
   "apprentice_belt": f({ iL: 0, defB: 1, magicAtkB: 1 }),
   "apprentice_body": f({ iL: 0, defB: 2, atkB: -1, rangeAtkB: -1, magicAtkB: 3, magicStrB: 1 }),
   "apprentice_boots": f({ iL: 0, defB: 1, magicAtkB: 1 }),

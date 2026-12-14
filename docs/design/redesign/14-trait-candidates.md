@@ -18,7 +18,7 @@ Pick the ones you like. 5 already exist in the data (marked ✓). Nothing is liv
 
 ## Weapon
 
-**1. File Breaker ✓** · Muster Barrows
+**1. File Breaker ✓** · The Saltings
 +1.5 / 2.5 / 3.5% area damage when hitting 3+ enemies
 Best for: Mage
 Note: Useless vs bosses.
@@ -87,7 +87,7 @@ Best for: Healer
 Best for: Ranger, Mage
 Note: Always on at easy depths. Similar to #19.
 
-**14. Goaded** · Hask's Ford
+**14. Goaded** · The Saltings
 +1.5 / 2.5 / 3.5% damage while 2+ party members are below 70% health
 Best for: Melee
 Note: Similar to #39.
@@ -261,6 +261,8 @@ Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, m
 Re-homed 2026-12-13 (the designer, Bellstone Cut; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
 
 Re-homed 2026-12-14 (the designer, Hobb's Fell): the new mithril ground at 62-72 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
+
+Re-homed 2026-12-14 (the designer, The Saltings): the new rune ground at 77-88 takes 1 File Breaker from Muster Barrows (a weapon) and 14 Goaded from Hask's Ford (the legs), two seats. Muster keeps 26 Long Rite and 27 Captain's Due, the Ford 20 Carter's Flight and 37 Hask's Bargain, two seats each.
 
 Re-homed 2026-11-23 (the designer, lane/designer-reads-1123; 29-tuning-pass.md 7.8): the Slake joins the scale with no Trait, so 13 Slack Water (the river goes slack at the Slake) and 25 Numbed (its cold bilge water) move there from Hask's Ford. The Slake drops both slots and serves two seats; the Ford keeps three on two seats.
 

@@ -17,7 +17,7 @@
 --   THE JOB SLICE (lane/k1-job-slice, 2026-11-26; 09 sections 4.9 and 6):
 --   hr_trade_recipes  127 recipes a job may run (src/core/trades.js jobRecipes: the named kit recipes and the imbuement jobs): kind,
 --                     trade, band, rung, opening Level, face, and inputs as whole goods a set. A recipe not here is refused bad_recipe.
---   hr_trade_ground_bands  18 Danger scale grounds and their band (gearLevel / tierSteps): a depth record there opens its band.
+--   hr_trade_ground_bands  19 Danger scale grounds and their band (gearLevel / tierSteps): a depth record there opens its band.
 --   twins (internal)  hr_trade_band_rung (bandRung), hr_trade_mulberry (src/core/rng.js mulberry32's draw) and hr_trade_roll (settleJob, line
 --                     for line), pinned EXACTLY at 521 jobs, so the server settles a job from its stored seed itself.
 -- READERS: 1073-k1-job-slice.sql (hr_trade_job_start, its settle and the `trade_jobs` section). The live town work (hr_activities, the old
@@ -303,7 +303,7 @@ insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, f
 on conflict (recipe) do update set kind = excluded.kind, trade = excluded.trade, band = excluded.band, rung = excluded.rung,
   r_level = excluded.r_level, face = excluded.face, name = excluded.name, inputs = excluded.inputs, imbue = excluded.imbue, out = excluded.out;
 delete from public.hr_trade_kinds where kind <> all (array['ore', 'rune_stone', 'log', 'fish', 'grain', 'herb', 'bar', 'shaft', 'cut_stone', 'meal', 'drink', 'honing_stone', 'arrowhead', 'arrow', 'bolt', 'ward_charm', 'imbuement', 'draught', 'camp_pot', 'temper_kit', 'haft', 'rune_earth', 'rune_water', 'rune_fire', 'rune_ice', 'rune_poison', 'rune_rupture', 'tool_pick', 'tool_axe', 'tool_rod', 'tool_hoe', 'tool_knife', 'tool_hammer', 'tool_saw', 'tool_chisel', 'tool_graver', 'tool_mortar']);
-delete from public.hr_trade_ground_bands where hunt_id <> all (array['bellstone_cut', 'carters_rest', 'catacomb_bone_wing', 'catacomb_flooded_wing', 'coppercap_warrens', 'hasks_ford', 'hobbs_fell', 'krells_hold', 'meadowbrook_thicket', 'mill_cellar', 'millrace_sewer', 'mosslight_glade', 'muster_barrows', 'ox_road', 'pyre_field', 'the_slake', 'wickstead', 'wyvern_roost']);
+delete from public.hr_trade_ground_bands where hunt_id <> all (array['bellstone_cut', 'carters_rest', 'catacomb_bone_wing', 'catacomb_flooded_wing', 'coppercap_warrens', 'hasks_ford', 'hobbs_fell', 'krells_hold', 'meadowbrook_thicket', 'mill_cellar', 'millrace_sewer', 'mosslight_glade', 'muster_barrows', 'ox_road', 'pyre_field', 'the_saltings', 'the_slake', 'wickstead', 'wyvern_roost']);
 insert into public.hr_trade_ground_bands (hunt_id, band) values
   ('bellstone_cut', 1),
   ('carters_rest', 5),
@@ -320,6 +320,7 @@ insert into public.hr_trade_ground_bands (hunt_id, band) values
   ('muster_barrows', 3),
   ('ox_road', 6),
   ('pyre_field', 4),
+  ('the_saltings', 4),
   ('the_slake', 2),
   ('wickstead', 0),
   ('wyvern_roost', 7)
@@ -1731,9 +1732,9 @@ begin
       raise exception 'VERIFY(h): the bound admits % on rung % at Level %', v_r.k, v_r.rung, v_r.l; end if;
   end loop;
   -- (i) THE JOB SLICE'S ROWS: every recipe the data's, inputs as whole goods; every ground's band
-  if (select count(*) from public.hr_trade_recipes) <> 127 or (select count(*) from public.hr_trade_ground_bands) <> 18 then
+  if (select count(*) from public.hr_trade_recipes) <> 127 or (select count(*) from public.hr_trade_ground_bands) <> 19 then
     raise exception 'VERIFY(i): % recipes and % ground bands, not % and %', (select count(*) from public.hr_trade_recipes),
-      (select count(*) from public.hr_trade_ground_bands), 127, 18; end if;
+      (select count(*) from public.hr_trade_ground_bands), 127, 19; end if;
   for v_r in select * from (values
     ('ore_b0', 'ore', 'mining', 0, 1, 1, 'copper_ore', '{}'::jsonb, 1),
     ('meal_b0', 'meal', 'cooking', 0, 1, 1, 'cooked_shrimp', '{"shrimp":146}'::jsonb, 146),
@@ -1882,6 +1883,7 @@ begin
     ('muster_barrows', 3),
     ('ox_road', 6),
     ('pyre_field', 4),
+    ('the_saltings', 4),
     ('the_slake', 2),
     ('wickstead', 0),
     ('wyvern_roost', 7)) p(id, band) loop

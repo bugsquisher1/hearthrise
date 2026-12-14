@@ -7,7 +7,7 @@
 --
 -- WHAT (lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6): what 1144-carry-over.sql states the
 -- rule with, so none is typed twice: hr_carry_terms (one row: tier_steps 20, tier_min 0, day_max 60), hr_carry_slots
--- (13 rows), hr_carry_parts (83 parts of 18 home grounds), rewritten whole; hr_carry_need(traits) and
+-- (13 rows), hr_carry_parts (88 parts of 19 home grounds), rewritten whole; hr_carry_need(traits) and
 -- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 122 quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- ORDER: 1143 in its name, before 1144-carry-over.sql (its reader); after 1071 (hr_piece_traits, each Trait's home) and 1069
@@ -86,10 +86,11 @@ delete from public.hr_carry_parts p where (p.hunt_id, p.item_id) not in (values
   ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'), ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'),
   ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'), ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'),
   ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'), ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'),
-  ('pyre_field', 'warrant_seal'), ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'),
-  ('the_slake', 'mudlark_hook'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'loft_web'),
-  ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'), ('wyvern_roost', 'fire_gland'),
-  ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur'));
+  ('pyre_field', 'warrant_seal'), ('the_saltings', 'ancels_ladle'), ('the_saltings', 'boilers_rake'), ('the_saltings', 'brine_crust'),
+  ('the_saltings', 'gull_quill'), ('the_saltings', 'scald_salt'), ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'),
+  ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'),
+  ('wickstead', 'loft_web'), ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'),
+  ('wyvern_roost', 'fire_gland'), ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur'));
 insert into public.hr_carry_parts (hunt_id, item_id) values
   ('bellstone_cut', 'bowmans_fletching'), ('bellstone_cut', 'brills_tally'), ('bellstone_cut', 'deserters_buckle'), ('bellstone_cut', 'jackdaw_hoard'),
   ('bellstone_cut', 'pit_silt'), ('carters_rest', 'cellar_tally'), ('carters_rest', 'coal_tongs'), ('carters_rest', 'pewter_spoon'),
@@ -108,10 +109,11 @@ insert into public.hr_carry_parts (hunt_id, item_id) values
   ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'), ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'),
   ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'), ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'),
   ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'), ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'),
-  ('pyre_field', 'warrant_seal'), ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'),
-  ('the_slake', 'mudlark_hook'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'loft_web'),
-  ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'), ('wyvern_roost', 'fire_gland'),
-  ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur')
+  ('pyre_field', 'warrant_seal'), ('the_saltings', 'ancels_ladle'), ('the_saltings', 'boilers_rake'), ('the_saltings', 'brine_crust'),
+  ('the_saltings', 'gull_quill'), ('the_saltings', 'scald_salt'), ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'),
+  ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'),
+  ('wickstead', 'loft_web'), ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'),
+  ('wyvern_roost', 'fire_gland'), ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur')
 on conflict (hunt_id, item_id) do nothing;
 
 -- ── §2b THE TWINS (internal; plpgsql, so a call is plan-cached) ──────────────
@@ -155,7 +157,7 @@ do $mig$
 declare v_r record;
 begin
   if (select count(*) from public.hr_carry_terms) <> 1 or (select count(*) from public.hr_carry_slots) <> 13
-     or (select count(*) from public.hr_carry_parts) <> 83 then
+     or (select count(*) from public.hr_carry_parts) <> 88 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   /* every Trait's home has a part to pay its carry, and every Trait slot fits an equip slot */
   if exists (select 1 from public.hr_piece_traits t where not exists (select 1 from public.hr_carry_parts p where p.hunt_id = t.source))
@@ -180,12 +182,12 @@ begin
   ('[{"id":"dunns_warning","rank":1}]'::jsonb, '{"catacomb_bone_wing":3}'::jsonb, 4), ('[{"id":"dunns_warning","rank":2}]'::jsonb, '{"catacomb_bone_wing":4}'::jsonb, 7), ('[{"id":"dunns_warning","rank":3}]'::jsonb, '{"catacomb_bone_wing":5}'::jsonb, 10),
   ('[{"id":"early_start","rank":1}]'::jsonb, '{"hobbs_fell":3}'::jsonb, 4), ('[{"id":"early_start","rank":2}]'::jsonb, '{"hobbs_fell":4}'::jsonb, 7), ('[{"id":"early_start","rank":3}]'::jsonb, '{"hobbs_fell":5}'::jsonb, 10),
   ('[{"id":"empty_wagon","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"empty_wagon","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"empty_wagon","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
-  ('[{"id":"file_breaker","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"file_breaker","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"file_breaker","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
+  ('[{"id":"file_breaker","rank":1}]'::jsonb, '{"the_saltings":3}'::jsonb, 4), ('[{"id":"file_breaker","rank":2}]'::jsonb, '{"the_saltings":4}'::jsonb, 7), ('[{"id":"file_breaker","rank":3}]'::jsonb, '{"the_saltings":5}'::jsonb, 10),
   ('[{"id":"first_rank","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"first_rank","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"first_rank","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
   ('[{"id":"floodmark","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"floodmark","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"floodmark","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
   ('[{"id":"full_cellar","rank":1}]'::jsonb, '{"carters_rest":3}'::jsonb, 4), ('[{"id":"full_cellar","rank":2}]'::jsonb, '{"carters_rest":4}'::jsonb, 7), ('[{"id":"full_cellar","rank":3}]'::jsonb, '{"carters_rest":5}'::jsonb, 10),
   ('[{"id":"full_wick","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"full_wick","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"full_wick","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
-  ('[{"id":"goaded","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"goaded","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"goaded","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
+  ('[{"id":"goaded","rank":1}]'::jsonb, '{"the_saltings":3}'::jsonb, 4), ('[{"id":"goaded","rank":2}]'::jsonb, '{"the_saltings":4}'::jsonb, 7), ('[{"id":"goaded","rank":3}]'::jsonb, '{"the_saltings":5}'::jsonb, 10),
   ('[{"id":"hasks_bargain","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"hasks_bargain","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"hasks_bargain","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
   ('[{"id":"keepers_carry","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"keepers_carry","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"keepers_carry","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
   ('[{"id":"last_file","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 4), ('[{"id":"last_file","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 7), ('[{"id":"last_file","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 10),
@@ -216,5 +218,5 @@ begin
      or public.hr_carry_need('[{"id": "file_breaker", "rank": 9}]'::jsonb) is not null or public.hr_carry_need('[{"id": "file_breaker", "rank": "1.5"}]'::jsonb) is not null
      or public.hr_carry_steps('[{"id": "file_breaker", "rank": 0}]'::jsonb) is not null then
     raise exception 'VERIFY(c): a list that is no Trait list was priced'; end if;
-  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes; all green', 13, 83, 18, 122;
+  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes; all green', 13, 88, 19, 122;
 end $mig$;

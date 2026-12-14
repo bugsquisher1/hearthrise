@@ -376,6 +376,28 @@
     "tools/balance-program/redesign/grounds/hobbs_fell-top.json",
     "tools/balance-program/redesign/grounds/hobbs_fell-floor.json"
    ]
+  },
+  "the_saltings": {
+   "refStep": 90,
+   "floorStep": 45,
+   "topStep": 140,
+   "refKillsHead": 130,
+   "refHeld": 85,
+   "coinPm": 4400,
+   "print": "51c6498603441862",
+   "verdict": "OPEN",
+   "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured",
+   "levels": {
+    "entry": 77,
+    "top": 88,
+    "mid": 82
+   },
+   "measured": "2026-12-14",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/the_saltings-ref.json",
+    "tools/balance-program/redesign/grounds/the_saltings-top.json",
+    "tools/balance-program/redesign/grounds/the_saltings-floor.json"
+   ]
   }
  }
 }

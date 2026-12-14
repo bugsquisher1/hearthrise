@@ -1,0 +1,104 @@
+ART LIST: THE SALTINGS (the_saltings, Levels 77-88). A skeleton cut from the ground's rows by
+  node tools/pack.mjs art the_saltings. The art director writes the words, references and accept lines into it.
+Region kit: NONE (see TILES).
+Owed: 11 of 95 pieces, about 184-240 generations by the tool prices (an estimate; read get_balance before and after).
+Law: style 1 only, never beside older art; one grid, one palette, one high top-down view (docs/ART_DIRECTION.md).
+  ONE SAMPLE A KIND, read at x2 on its ground, before any batch (CLAUDE.md §10). Free first for a fix to shipped art (WORKFLOW §4b).
+
+THE DESIGNER'S WORDS (2026-12-14; pack header: src/data/grounds/the_saltings/pack.js). Budget about 300-380 generations.
+  WHAT IT IS. A salt works on a high flat under Krell's Hold, Levels 77-88, between the Pyre Field and the Hold. Krell's priests boil
+  brine in iron pans over coals raked off the Pyre Field, and spirits of brine and fire walk the pans. It must read as its own place
+  from one screenshot: the first bright, pale ground in the March. White and gray salt crust, slate-blue brine, rust-black iron, and
+  small hot orange coal glows. Never snow (it is salt: crusted, cracked, in square pans), never the Pyre Field's ash gray.
+  TILES (about 80-100, 3-4 chained pro tilesets, a new family `salt` in the barrow_march kit, chained to the hold family's gravel so the
+  Hold road meets it): salt crust (cracked white-gray, the base), brine pan (still slate-blue water in square stone-kerbed pans),
+  wet mud (dark gray-brown between pans), plank walk (boards over the mud). Keep the crust's median luminance down so a lifted body
+  reads 3:1 on it: a dim salt, not a white page.
+  SIGNATURE PIECES (2, about 30-50): the boiling shed (an open-sided timber shed over a wide iron pan on a brick firebox, steam) and the
+  brine well (a stone well-head with a wooden pump arm and a trough to the pans). Front-on like the shipped buildings.
+  PROPS (10, sample of 5 first, about 40-60): salt_cone (a drying heap), salt_sacks (Krell's mark), salt_rake, brine_bucket_pair,
+  coal_barrow (from the Pyre Field), iron_pan_cracked, drying_rack_baskets, chapel_lectern (Ancel's), gull_post (a post with a gull
+  perch), salt_cart (loaded, for the road to Hobb's Fell).
+  BODIES (about 160):
+    brine_spirit     body_object, 38-42 px. Brine standing up out of a pan in a rough body shape, slate-blue, crusted white at the
+                     edges, cold mist. The common body: it must read clearly at x1 among eight on pale crust (dark core, white rim).
+                     Attack: a slap that leaves frost. Death: it slumps back into a puddle and a salt ring.
+    pan_fire         body_object, 34-38 px. A walking fire of coals in an iron pan's shape, orange core, black iron rim, spits.
+                     Attack: a spit of boiling salt (the blow, no projectile sprite). Death: it goes out to black coals.
+    salt_boiler      body_character, 40 px. One of Krell's men, scalded red forearms, leather apron, long salt rake. Attack: a rake swing.
+    pan_priest_ancel body_character, 42-44 px. A Pyre Priest (the Hold's priest family's robe and cord) with a swinging brass censer
+                     on a chain, salt-stained hem. Attack: a censer swing with a puff of smoke.
+    pan_gull         a re-pour of the Glade's carrion crow / the Cut's jackdaw (scripted, 0-20 gens): white and gray gull colors.
+  HEADS (5, one icons call, 10-15) and PART ICONS (6, one icons call, 10-15): brine_crust (a cold white salt plate), gull_quill,
+    scald_salt (glowing hot salt grains), boilers_rake (iron rake head), ancels_ladle (brass ladle), ancels_censer (a brass censer on
+    a chain, the wand slot). They replace the re-dyed placeholders of tools/world-art/hobbs-fell-part-icons.mjs.
+  REJECT ON SIGHT: snow or ice scenery; a bright white page under the bodies; anything undead; the Pyre Field's ash; generic blue
+    "water elemental" blobs with faces; smooth or blurred pixels.
+  AFTER IMPORT: the grid is still the Ford's walk (grid.js). The map is redrawn on the new family by the import lane, pockets
+  unchanged in order: Cold Pans, Boiling Shed, the Crust, the Spring, Coal Stack, Ancel's Chapel.
+
+TILES (1 owed of 2)
+  OWED  the_saltings               no region kit claims this ground: add it to src/data/world/region-kits.js (its family, its one or two signature pieces) before any art
+  have  hasks_ford_ground          painted floor, set ford
+
+PROPS (0 owed of 55)
+  have  alder (NOT IN THE KIT) barrel_broken (NOT IN THE KIT) barrels (NOT IN THE KIT) bone_pile (NOT IN THE KIT)
+        bones (NOT IN THE KIT) cart_wheel (NOT IN THE KIT) coins_scattered (NOT IN THE KIT)
+        hf_arrow_cart_side (NOT IN THE KIT) hf_banded_shield (NOT IN THE KIT) hf_barrel_raft (NOT IN THE KIT)
+        hf_broken_pike (NOT IN THE KIT) hf_driftwood_pile (NOT IN THE KIT) hf_dropped_goods (NOT IN THE KIT)
+        hf_ferry_bell (NOT IN THE KIT) hf_fish_weir (NOT IN THE KIT) hf_ford_marker (NOT IN THE KIT)
+        hf_hask_campfire (NOT IN THE KIT) hf_helm_heap (NOT IN THE KIT) hf_kerb_ring (NOT IN THE KIT)
+        hf_looted_trunk (NOT IN THE KIT) hf_palisade_broken (NOT IN THE KIT) hf_palisade_stake (NOT IN THE KIT)
+        hf_pay_ledger (NOT IN THE KIT) hf_pike_stakes (NOT IN THE KIT) hf_pikes_fallen (NOT IN THE KIT)
+        hf_pyre_unlit (NOT IN THE KIT) hf_river_net (NOT IN THE KIT) hf_rope_post (NOT IN THE KIT)
+        hf_rowboat_sunk (NOT IN THE KIT) hf_soaked_boots (NOT IN THE KIT) hf_soldier_pack_bank (NOT IN THE KIT)
+        hf_spilled_crates (NOT IN THE KIT) hf_standing_stone (NOT IN THE KIT)
+        hf_standing_stone_leaning (NOT IN THE KIT) hf_stone_cairn_marker (NOT IN THE KIT)
+        hf_stores_heap (NOT IN THE KIT) hf_sunk_cart (NOT IN THE KIT) hf_tally_sticks (NOT IN THE KIT)
+        hf_tent_torn (NOT IN THE KIT) hf_toll_chest (NOT IN THE KIT) hf_toll_stone (NOT IN THE KIT)
+        hf_toll_table (NOT IN THE KIT) hf_wagon_tipped (NOT IN THE KIT) hf_washed_cart (NOT IN THE KIT)
+        mb_fallen_log (NOT IN THE KIT) mb_fern (NOT IN THE KIT) mb_leaf_litter (NOT IN THE KIT)
+        mb_reeds (NOT IN THE KIT) mb_stepping_stones (NOT IN THE KIT) sack_pile (NOT IN THE KIT)
+        skull (NOT IN THE KIT) square_decal_moss_b (NOT IN THE KIT) square_decal_puddle_a (NOT IN THE KIT)
+        square_decal_tuft_a (NOT IN THE KIT) square_decal_tuft_b (NOT IN THE KIT)
+
+CREATURE BODIES AND CLIPS (5 owed of 5)
+  OWED  brine_spirit               Brine Spirit: a creature  -> body_object
+  OWED  pan_fire                   Pan Fire: a creature  -> body_object
+  OWED  pan_gull                   Pan Gull: a creature  -> body_object
+  OWED  pan_priest_ancel           Ancel: a person  -> body_character
+  OWED  salt_boiler                Salt Boiler: a person  -> body_character
+
+ICONS (5 owed of 33)
+  OWED  head brine_spirit          the monster's face in Hunts and the bestiary  -> icons
+  OWED  head pan_fire              the monster's face in Hunts and the bestiary  -> icons
+  OWED  head pan_gull              the monster's face in Hunts and the bestiary  -> icons
+  OWED  head pan_priest_ancel      the monster's face in Hunts and the bestiary  -> icons
+  OWED  head salt_boiler           the monster's face in Hunts and the bestiary  -> icons
+  have  ancels_censer ancels_ladle big_bones boilers_rake bone_chips bones brine_crust coal gull_quill magic_essence
+        rune_belt rune_gauntlets rune_hatchets rune_platebody rune_platelegs scald_salt sorcerer_belt sorcerer_body
+        sorcerer_gloves sorcerer_pants wyvernhide_belt wyvernhide_body wyvernhide_gloves wyvernhide_pants
+        yew_crossbow yew_spellbook yew_staff yew_wand
+
+HOW EACH IS MADE (docs/PIXELLAB_WORKFLOW.md §1, §5b, §7)
+  body_object: create_object_pro_flash, then animate_object v3, 38-40 gens
+    call   first frame n_directions: 1 (5; read it before paying for more), rotations from first_frame_url (1), v3 walk 8 and attack 8, idle frame_count 8 keeping 2 (8), an edited dead pose (5) as end_frame for the fall of the cardinals (3). Canvas 40 gives a 34-38 px body. v3 clips take no palette (animate_object pro does, at 10-25 a facing against 1: not worth it), so its ramps are named at import
+    words  <art director: the prompt, the references, what to reject on sight>
+    accept <art director: measured on the locked pixels, and the x2 read on the ground>
+    import node tools/world-art/port-pixellab.mjs unit --set <set> --id <id> --class <class> --dir <dir> --object <object id> --ramps <its ramps> [--lift 1], then idle --clip <dir>
+  body_character: create_character, then animate_character v3, 30-55 gens, PALETTE
+    call   view: "high top-down", size 40, a straight-south reference of a kit body for identity; mode: "pro" takes the palette (untested by us on a character: ONE sample first, WORKFLOW §7), v3 does not. Clips: v3 custom action_description, one direction a call, the same words every facing: idle (8, keep 2), walk 8, attack 8, death in the cardinals
+    words  <art director: the prompt, the references, what to reject on sight>
+    accept <art director: measured on the locked pixels, and the x2 read on the ground>
+    import node tools/world-art/port-pixellab.mjs unit --set <set> --id <id> --class character --dir <dir> --object <character id> --ramps <its ramps>
+  icons: create_1_direction_object, 10 gens, PALETTE
+    call   size 32, style_images: shipped icons of the same family, item_descriptions: each owed line three or four times; a 32 px call bills 10 for 64 slots whatever fills them, so one call carries about 16 lines
+    words  <art director: the prompt, the references, what to reject on sight>
+    accept <art director: measured on the locked pixels, and the x2 read on the ground>
+    import assets/icons-bundle/pixel/items/<id>.png and pixel/heads/<monster>.png, then node tests/pixel-icons.mjs
+
+PALETTE (every call marked PALETTE; the import then declares `native` and the lock does not grade it):
+  palette_name: "hr-world-56-v2", palette: ["#0b0a0c","#17141a","#231d1f","#2f2723","#3a3a3e","#4f4e52","#6a6865","#8a867d","#aaa49a","#2a1c14","#3d2a1d","#553a26","#6e4c30","#8a6440","#a88457","#c49a5c","#16241a","#1f3322","#2c4a2c","#3d6234","#557a3e","#73944c","#4a5a2a","#6b7a38","#c9bfa0","#e6dcbc","#1a2c44","#2b4a6a","#3e1216","#5e1a1f","#b5835f","#dcae86","#f2a03a","#ffd36a","#8e1f1f","#c23a2a","#4fa8e8","#a8e4ff","#7ccf4a","#e8c547","#4a2e18","#7a4f26","#a8743a","#cfa25c","#2c2e33","#4a4d54","#6e727a","#969aa1","#3a4652","#5c6c7a","#8a9aa8","#c4ccd2","#2e4a52","#4f7a80","#86b4b4","#c8e6e0"]
+
+AFTER THE IMPORT: node tools/world-art/build.mjs --set <set>, node tests/world-assets.mjs (exit 0), the set's row in
+  src/data/world/atlas-sets.js, the pieces off `pending` in region-kits.js, then this command again: it must owe nothing.

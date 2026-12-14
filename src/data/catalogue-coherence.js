@@ -138,6 +138,8 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
   'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt',
+  /* the Saltings' five (the designer, 2026-12-14), the same promise */
+  'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',
@@ -243,6 +245,8 @@ export const UNREACHABLE = Object.freeze({
     /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items, Hobb's Crosscut and the Warlord's
        Necklace (it was `later`, no door: Hobb wears it) */
     'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut', 'warlords_torc',
+    /* THE SALTINGS, staged until its art lands (the designer, 2026-12-14): five imbuement items and Ancel's Censer */
+    'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle', 'ancels_censer',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.
        Wyvern Roost: the Crag Wyvern's Burnt Crag Leg Plates. The Catacomb wings: the Bone Wall's Limewashed Plate, the Shrouded Pauper's
        Shroud and Watchman's Sword, Keeper Dunn's Leg Plates and Mallet */

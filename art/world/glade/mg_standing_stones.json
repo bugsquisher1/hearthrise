@@ -16,6 +16,7 @@
     4,
     2
   ],
+  "shadow": "cast",
   "anims": [
     {
       "name": "idle",

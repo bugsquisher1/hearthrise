@@ -1,0 +1,21 @@
+{
+ "calls": {
+  "walk-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "46399352-4760-4d67-8781-e7585a31c25f"
+    ]
+   ],
+   "balance_before": 9393,
+   "balance_after_submit": 9393,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9391
+  }
+ },
+ "balance_after_all": 9391
+}

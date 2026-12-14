@@ -1,0 +1,213 @@
+{
+ "conc": 8,
+ "jobs": {
+  "idle-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/south",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/south.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/south",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/south.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/east",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/east.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/east",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/east.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/north",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/north",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/west",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/west.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/west",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/west.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/south-east.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/south-east.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/south-west.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/south-west.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north-east.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north-east.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "idle-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/idle/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north-west.png"
+    },
+    "action": "the pony stands quietly and breathes, the knight sits still in the saddle and breathes, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "walk-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north-west.png"
+    },
+    "action": "the pony walks forward at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle and moves with the pony, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

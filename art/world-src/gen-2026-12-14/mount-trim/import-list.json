@@ -1,0 +1,230 @@
+{
+ "about": "the trimmed hill pony and its rider (owner: the pony had too much hair). Same format as ../import-list.json; candidates for the wardrobe, not wired.",
+ "rows": [
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/south.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/east.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/north.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/west.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/south-east.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/south-west.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/north-east.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/rider/north-west.png",
+   "verdict": "pass",
+   "reason": "the d7 rider re-edited trim: short neat mane, no forelock, shorter tidy tail, smooth short dun coat; same pony size, saddle, blue cloth; the knight unchanged"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/south",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/east",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/north",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/west",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/south-east",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/south-west",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/north-east",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/idle/north-west",
+   "verdict": "pass",
+   "reason": "use frames 0 and 4-7 only as the loop: frames 1-3 carry a puff or streak off the sword on most facings"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/south",
+   "verdict": "pass",
+   "reason": "clean after clearing marks above the head (clip-above.mjs) and detached ones (keep-main.mjs)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/east",
+   "verdict": "pass",
+   "reason": "clean after clearing marks above the head (clip-above.mjs) and detached ones (keep-main.mjs)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/west",
+   "verdict": "pass",
+   "reason": "clean after clearing marks above the head (clip-above.mjs) and detached ones (keep-main.mjs)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/south-east",
+   "verdict": "pass",
+   "reason": "clean after clearing marks above the head (clip-above.mjs) and detached ones (keep-main.mjs)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/south-west",
+   "verdict": "pass",
+   "reason": "clean after clearing marks above the head (clip-above.mjs) and detached ones (keep-main.mjs)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/north-east",
+   "verdict": "pass",
+   "reason": "clean after clearing marks above the head (clip-above.mjs) and detached ones (keep-main.mjs)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/north-west",
+   "verdict": "pass",
+   "reason": "weak: a short white stub on the sword tip on frames 1-5"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/north",
+   "verdict": "reject",
+   "reason": "a second shape rises off the plume; clearing it cut the helmet"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony_trim",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount-trim/final/walk/north-r2",
+   "verdict": "pass",
+   "reason": "second roll, clean"
+  }
+ ]
+}

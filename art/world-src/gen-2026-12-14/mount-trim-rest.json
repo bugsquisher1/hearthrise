@@ -1,0 +1,83 @@
+{
+ "conc": 6,
+ "jobs": {
+  "north": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/north",
+   "body": {
+    "image": {
+     "$file": "mount/rider/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/west",
+   "body": {
+    "image": {
+     "$file": "mount/rider/west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "south-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/south-east",
+   "body": {
+    "image": {
+     "$file": "mount/rider/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "south-west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/south-west",
+   "body": {
+    "image": {
+     "$file": "mount/rider/south-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "north-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/north-east",
+   "body": {
+    "image": {
+     "$file": "mount/rider/north-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "north-west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/north-west",
+   "body": {
+    "image": {
+     "$file": "mount/rider/north-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  }
+ }
+}

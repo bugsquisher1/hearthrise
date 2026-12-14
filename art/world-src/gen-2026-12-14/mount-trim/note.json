@@ -1,0 +1,5 @@
+{
+ "lane": "lane/art-gen-2026-12-14: the trimmed pony. Route: edit-image-pro-flash on each seated rider still (5 a facing, sample S and E read first), so the knight stays byte-close and only the pony is groomed; idle and walk by animate-with-text-v3 (1 a clip); marks cleared by script",
+ "gens": "about 66 (8 edits 40, 16 clips 16, walk N re-roll 1, balance 9,465 -> 9,391 with the 8-gen tail of step 3 before it)",
+ "previews": "art/review/gen-2026-12-14/mount-trim: preview-ground-x3.png and -x1 (standing knight, old shaggy rider, trimmed rider, south), preview-ground-east-x3.png (the same in profile, where the mane and tail show), rider-8-facings-x2.png, walk-8-x2.png, idle-8-x2.png, walk-east-x3.gif, walk-south-x3.gif"
+}

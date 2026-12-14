@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "walk-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "clips/walk/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "mount-trim/rider/north.png"
+    },
+    "action": "seen from behind, the pony walks away at a steady walk, each hoof lifting in turn, the knight sits upright in the saddle, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true,
+    "seed": 909
+   }
+  }
+ }
+}

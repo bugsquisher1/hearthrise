@@ -1,0 +1,32 @@
+{
+ "conc": 2,
+ "jobs": {
+  "south": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/south",
+   "body": {
+    "image": {
+     "$file": "mount/rider/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stills/east",
+   "body": {
+    "image": {
+     "$file": "mount/rider/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+   }
+  }
+ },
+ "T": "the same knight on the same pony, but the pony is groomed and trim: a short neat mane, no long forelock over its face, a shorter tidy tail, a smooth short dun coat with no shaggy fetlocks and no belly fringe; the pony keeps the same dun colour, body size, build, saddle and blue saddle cloth; the knight stays exactly the same, his armour, red plume, shield on his left and size unchanged; nothing else changes and nothing else appears in the frame"
+}

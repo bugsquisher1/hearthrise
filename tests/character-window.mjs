@@ -39,7 +39,8 @@
 //         sends exactly ONE hr_outfit_set naming it, the worn mark stays on the
 //         server's outfit until the re-read; a premium outfit not owned can be
 //         tried on and never saved; CW-4c a bundle outfit (the Key Warden) has no
-//         card until the server's owned list names it
+//         card until the server's owned list names it; CW-4d a look with no version for the server's role is greyed,
+//         says "No Sword version" and Equip stays off, one with a version is equippable
 //   CW-5  THE DEATH LOG is the server's rows: who killed the hero, where, the XP
 //   CW-7  the sheet lays out from the window's own width: every vital row whole, none over the identity
 //   CW-8  THE TAB MATCHES THE HUD (r09: Level 4 on the tab, 11 on the HUD): the
@@ -312,6 +313,24 @@ async function checks(overrides, shots) {
         await page.waitForTimeout(150);
         const witch = await page.evaluate(() => ({ off: document.querySelector('[data-hs-act="of-save"]').disabled, name: document.querySelector('.hw-of-name').textContent }));
         if (!witch.off || !/Premium, not owned/.test(witch.name)) fails.push('CW-4 a premium outfit not owned can be saved, or is not marked: ' + JSON.stringify(witch));
+        /* CW-4d A LOOK DRAWN WITH ANOTHER WEAPON (owner 2026-12-14; src/data/hunt-outfits.js OUTFIT_VERSIONS): this hero holds a sword (the
+           server's `role`: melee_dps), so a staff look owned through Premium is listed greyed, says "No Sword version" on its card and its
+           name, and Equip stays off; a look with a Melee version is equippable */
+        const owned0 = s.env.outfit;
+        s.env.outfit = Object.assign({}, owned0, { owned: owned0.owned.concat(['grave_warden', 'muster_warlord']) });
+        await push(page, s);
+        await wait(page, () => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="grave_warden"]'), null, 4000);
+        await page.click('[data-hs-act="of-pick"][data-outfit="grave_warden"]');
+        await page.waitForTimeout(150);
+        const staffLook = await page.evaluate(() => { const c = document.querySelector('[data-hs-act="of-pick"][data-outfit="grave_warden"]');
+          return { off: document.querySelector('[data-hs-act="of-save"]').disabled, name: document.querySelector('.hw-of-name').textContent, locked: c.classList.contains('is-locked'), mark: c.querySelector('.hw-of-mark').textContent }; });
+        if (!staffLook.off || !staffLook.locked || staffLook.mark !== 'No Sword version' || !/No Sword version/.test(staffLook.name)) fails.push('CW-4d a staff look on a sword hero: ' + JSON.stringify(staffLook));
+        await page.click('[data-hs-act="of-pick"][data-outfit="muster_warlord"]');
+        await page.waitForTimeout(150);
+        const axeLook = await page.evaluate(() => ({ off: document.querySelector('[data-hs-act="of-save"]').disabled, name: document.querySelector('.hw-of-name').textContent }));
+        if (axeLook.off || /version/.test(axeLook.name)) fails.push('CW-4d a Melee look the hero owns is not equippable: ' + JSON.stringify(axeLook));
+        s.env.outfit = owned0;
+        await push(page, s);
         /* CW-4c A BUNDLE OUTFIT IS A FIND (src/data/outfits.js `bundle`, the Key Warden): no card while the server's owned list lacks it,
            its card once the server says the hero owns it. */
         const coatCard = () => page.evaluate(() => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="sweeps_coat"]'));

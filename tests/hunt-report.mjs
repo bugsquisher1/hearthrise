@@ -12,6 +12,7 @@
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
 //
+//   HR-ORDER     CRITIC 2 F24: the end card shows its loot and the steps home before the risk block (a 900 px screen opened on numbers)
 //   HR-FACTS     one server report, its death row and its end: the word, the lowest health with monster and blow, the close calls, what
 //                ran dry and how far in, each death's Level XP with what Blessings saved, each bar slot's uses, share of the damage or the
 //                healing, and why a slot never fired (a blocking wait: the gold reserve, none left, the skill; else its most frequent wait; else
@@ -56,7 +57,7 @@ async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
-    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
+    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'),
     HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
 }
 
@@ -96,6 +97,14 @@ const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 
 const CAUSE = `Held Depth ${D632} of 20 (Steady) · Deepest Depth ${D650} of 20 · Fell back 2 times (last Bran at 23%, Giant Rat)`;
 
 const ARMS = {
+  /* CRITIC 2 F24 (2026-12-13): the end card's risk block stood over Top loot and Back in town, so a 900 px screen opened on numbers. The
+     result, the loot and the steps home come first; the report's risk block follows them, with the details. */
+  'HR-ORDER': async (X) => {
+    const html = X.SUMW.renderHuntSummary();
+    const at = (c) => html.indexOf(c);
+    const [risk, loot, town] = [at('hsum-report-risk'), at('hsum-h-loot'), at('hsum-town')];
+    return risk > 0 && loot > 0 && town > 0 && risk > loot && risk > town ? [] : ['the risk block stands before the loot or the steps home ' + JSON.stringify({ risk, loot, town })];
+  },
   'HR-FACTS': async (X) => {
     const out = [];
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });

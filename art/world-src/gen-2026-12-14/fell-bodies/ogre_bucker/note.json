@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "ogre_bucker": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f446bace-ece0-47a5-862d-466d71d0ccbe"
+    ]
+   ],
+   "object": "d462382c-2c2e-4880-9e28-d347bc01fa93",
+   "balance_before": 9034,
+   "balance_after_submit": 9034,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 9028
+  }
+ },
+ "balance_after_all": 9028
+}

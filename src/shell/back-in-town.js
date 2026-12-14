@@ -99,7 +99,7 @@ function crewOf(cs) {
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
- *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number,
+ *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean,
  *           spare?: {lines:{item:string,qty:number}[]}|null }} o
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
@@ -109,6 +109,7 @@ function crewOf(cs) {
  *        outgrown: the hunt ended `outgrown` (hunt-grounds.js endsAtLevel), so it has no Hunt again and the next ground is the press;
  *        party: the account still has heroes to make when a ground is outgrown (the Path's first_level_5, designer D-1): Build your party is
  *        the press, and the next ground stays as the second, "Go on alone";
+ *        led: the hero sits in a party it does not lead (its leader picks the hunt);
  *        crew: the seats of the hero's party as the server holds it (party-sections.js partyMembershipOf), 1 alone. A hero already in a party
  *        of two or more is offered no recruits and never told to go on alone (audit 2026-11-29 R-12: four one-hero accounts in one party
  *        each read "Recruit your party" and "Go on alone to The Sewer")
@@ -215,6 +216,9 @@ export function townSteps(o) {
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */
   if (party) return { steps: out, primary: 'party' };
+  /* ...but a seat its leader moves (`led`) cannot go there itself (friends playthrough 2026-12-13 F6: a gold "Go to Meadowbrook Thicket" over "Party:
+     Bramwell picks the hunt"): the next ground stays a row, never the press */
+  if (o && o.outgrown && o.led) return { steps: out, primary: first ? first.id : 'again' };
   if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };
   return { steps: out, primary: first ? first.id : 'again' };
 }
@@ -226,7 +230,7 @@ export function townStepsOf(cs, did, sold) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h),
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs) });
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 
 /**

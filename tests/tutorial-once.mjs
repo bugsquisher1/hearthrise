@@ -17,6 +17,7 @@
 //   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit shows it (QA pass 16 B)
 //   TO-9  Hunt together on a recruit's tab names the first hero out hunting too (it joins at the next Start), passes a hero planned in (the
 //         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
+//   TO-PARTY the Cellar's second trip and the Sewer's party card are passed by while the party cannot or should not go there (friends F6)
 //   TO-10 a party's first Sewer hunt teaches its lessons in order on the hunt's own clock, naming the party's real heroes from the server's
 //         seats; a lone hero, and a hero on its own Target, are not taught what is untrue for them (Tyler 2026-12-06, lane/teach-first-hunt)
 //   TO-11 a lone hero's hunt in the Thicket opens on the recruits card, ahead of Depth; a Got it keeps the card it raises quiet until something
@@ -178,6 +179,26 @@ export async function rules(base) {
     const S = await imp('src/session/tutorial-sections.js');
     const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
+  }
+  /* TO-PARTY (friends playthrough 2026-12-13 F6: the first shared hunt gave two friends opposite advice): "Back for Level 5 · Press the Mill Cellar"
+     is passed by while a seat of the hero's party has outgrown the Cellar (its Enter is off for them all), and "Into the sewer, together" while
+     the Hunts list recommends the party another ground; each still stands where the party can do what it says */
+  {
+    const row = (id) => T.HUNT_TUTORIAL.find((r) => r.id === id);
+    const down = (partyTop) => T.currentCard({ charLevel: 4, levelXp: 50, huntId: null, self: 0, inParty: partyTop !== null, partyTop,
+      tally: { held: 0, paid: 1, weight: false, tasks: {}, paidTasks: ['cellar_giant_rats'] } }, [row('back_down'), row('into_the_thicket')]);
+    const ids = [down(null), down(4), down(5)].map((c) => (c ? c.id : null));
+    if (ids[0] !== 'back_down' || ids[1] !== 'back_down' || ids[2] === 'back_down') fails.push('TO-PARTY Back to the Cellar alone, beside a Level 4, beside a Level 5 reads ' + JSON.stringify(ids));
+    const below = (advised) => T.currentCard({ charLevel: 6, levelXp: 50, huntId: null, self: 0, inParty: true, partyTop: 6, advised }, [row('go_below')]);
+    const sewer = [below(null), below('millrace_sewer'), below('wickstead')].map((c) => (c ? c.id : null));
+    if (JSON.stringify(sewer) !== JSON.stringify(['go_below', 'go_below', null])) fails.push('TO-PARTY Into the sewer with no advice, the Sewer advised, Wickstead advised reads ' + JSON.stringify(sewer));
+    /* ...the facts carry the party's highest Level, the server's seats (a friend's included), and none out of a party */
+    const S = await imp('src/session/tutorial-sections.js');
+    const csP = hero(0, null);
+    csP.record.data.party = { id: '00000000-0000-4000-8000-000000000011', self_seat: 1, leader_seat: 0, hunt: null, max: 4,
+      members: [{ seat: 0, name: 'Bramwell', weapon: 'club', level: 5 }, { seat: 1, name: 'Annika', weapon: 'staff', level: 1 }] };
+    const tops = [S.tutorialFactsOf(csP, {}).partyTop, S.tutorialFactsOf(hero(0, null), {}).partyTop];
+    if (tops[0] !== 5 || tops[1] !== null) fails.push('TO-PARTY the facts read the party\'s top Level as ' + JSON.stringify(tops));
   }
   /* TO-10 (Tyler 2026-12-06: the first Sewer hunt was stand-and-watch; lane/teach-first-hunt): a party's first Sewer hunt plays its lessons in
      order on the hunt's own clock, each Got it once, naming the party's real heroes, and the one press the next card rings (a healer's tab);

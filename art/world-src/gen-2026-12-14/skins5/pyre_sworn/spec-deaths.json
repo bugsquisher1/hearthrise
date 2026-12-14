@@ -1,76 +1,8 @@
 {
  "conc": 4,
  "jobs": {
-  "sword-death-south": {
-   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
-   "max": 4,
-   "out": "sword/death/south",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "south"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/sword/dead/0.png"
-    }
-   }
-  },
-  "sword-death-west": {
-   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
-   "max": 4,
-   "out": "sword/death/west",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "west"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/sword/dead/0.png"
-    }
-   }
-  },
-  "sword-death-north": {
-   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
-   "max": 4,
-   "out": "sword/death/north",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "north"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/sword/dead/0.png"
-    }
-   }
-  },
-  "sword-death-east": {
-   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
-   "max": 4,
-   "out": "sword/death/east",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "east"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/sword/dead/0.png"
-    }
-   }
-  },
-  "twohand-death-south": {
-   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+  "twohand-death-south-r2": {
+   "path": "/objects/9c119517-b990-4046-a413-254ea89f24ae/animations",
    "max": 4,
    "out": "twohand/death/south",
    "body": {
@@ -86,8 +18,8 @@
     }
    }
   },
-  "twohand-death-west": {
-   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+  "twohand-death-west-r2": {
+   "path": "/objects/9c119517-b990-4046-a413-254ea89f24ae/animations",
    "max": 4,
    "out": "twohand/death/west",
    "body": {
@@ -103,8 +35,8 @@
     }
    }
   },
-  "twohand-death-north": {
-   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+  "twohand-death-north-r2": {
+   "path": "/objects/9c119517-b990-4046-a413-254ea89f24ae/animations",
    "max": 4,
    "out": "twohand/death/north",
    "body": {
@@ -120,8 +52,8 @@
     }
    }
   },
-  "twohand-death-east": {
-   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+  "twohand-death-east-r2": {
+   "path": "/objects/9c119517-b990-4046-a413-254ea89f24ae/animations",
    "max": 4,
    "out": "twohand/death/east",
    "body": {
@@ -137,8 +69,8 @@
     }
    }
   },
-  "bow-death-south": {
-   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+  "bow-death-south-r2": {
+   "path": "/objects/fbc0e935-f7e3-4803-b449-0555c7a71777/animations",
    "max": 4,
    "out": "bow/death/south",
    "body": {
@@ -154,8 +86,8 @@
     }
    }
   },
-  "bow-death-west": {
-   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+  "bow-death-west-r2": {
+   "path": "/objects/fbc0e935-f7e3-4803-b449-0555c7a71777/animations",
    "max": 4,
    "out": "bow/death/west",
    "body": {
@@ -171,8 +103,8 @@
     }
    }
   },
-  "bow-death-north": {
-   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+  "bow-death-north-r2": {
+   "path": "/objects/fbc0e935-f7e3-4803-b449-0555c7a71777/animations",
    "max": 4,
    "out": "bow/death/north",
    "body": {
@@ -188,8 +120,8 @@
     }
    }
   },
-  "bow-death-east": {
-   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+  "bow-death-east-r2": {
+   "path": "/objects/fbc0e935-f7e3-4803-b449-0555c7a71777/animations",
    "max": 4,
    "out": "bow/death/east",
    "body": {
@@ -202,74 +134,6 @@
     "keep_first_frame": true,
     "end_frame": {
      "$file": "skins5/pyre_sworn/bow/dead/0.png"
-    }
-   }
-  },
-  "staff-death-south": {
-   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
-   "max": 4,
-   "out": "staff/death/south",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "south"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/staff/dead/0.png"
-    }
-   }
-  },
-  "staff-death-west": {
-   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
-   "max": 4,
-   "out": "staff/death/west",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "west"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/staff/dead/0.png"
-    }
-   }
-  },
-  "staff-death-north": {
-   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
-   "max": 4,
-   "out": "staff/death/north",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "north"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/staff/dead/0.png"
-    }
-   }
-  },
-  "staff-death-east": {
-   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
-   "max": 4,
-   "out": "staff/death/east",
-   "body": {
-    "mode": "v3",
-    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
-    "directions": [
-     "east"
-    ],
-    "frame_count": 8,
-    "keep_first_frame": true,
-    "end_frame": {
-     "$file": "skins5/pyre_sworn/staff/dead/0.png"
     }
    }
   }

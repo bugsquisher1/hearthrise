@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "braids": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "final/braids",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/helm_spread-w/sword/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie, now with a few long red braids hanging from under the winged helm down over the front of her shoulders onto her chest, the sword now plain dark-grey steel, everything else the same: ivory and gold armor, sky-blue tabard, pure-white half-spread wings, round shield, the same size, build and standing pose, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

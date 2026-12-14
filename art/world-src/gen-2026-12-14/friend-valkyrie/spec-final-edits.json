@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "spear-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "final/spear/edit",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/final/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a long two-handed spear with a dark wooden shaft and a plain dark-grey steel spearhead upright at her side in both hands, the same armor, winged helm, red braids, sky-blue tabard, pure-white wings and colours, the same size, build and standing pose, single color black outline, nothing else appears in the frame"
+   }
+  },
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "final/twohand/edit",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/final/sword/edit/0.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same valkyrie with no sword and no shield, now holding a two-handed great axe with a dark wooden haft and a plain dark-grey steel axe head lowered at her side in both hands, the same armor, winged helm, red braids, sky-blue tabard, pure-white wings and colours, the same size, build and standing pose, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "sword-attack-fix2-north-west": {
+   "path": "/objects/39b927ce-903e-42dc-ad8d-c31a9506ab0d/animations",
+   "max": 2,
+   "out": "sword/attack-fix2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man, facing up and to the left, away from the viewer, with his back and the back of his bell helm to the viewer the whole time, swings the longsword in a hard slash ahead of him and lowers it again, he never turns toward the viewer, no flash, no glow, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

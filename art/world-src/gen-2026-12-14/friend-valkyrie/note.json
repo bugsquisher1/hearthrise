@@ -127,7 +127,55 @@
    "frames": 1,
    "done": true,
    "balance_after": 5974
+  },
+  "braids": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "37d432c6-e7a7-478a-a8d0-7ab0c988274e"
+    ]
+   ],
+   "balance_before": 5288,
+   "balance_after_submit": 5288,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5273
+  },
+  "spear-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4789cc30-e071-4808-af88-1e4d3a7d7882"
+    ]
+   ],
+   "balance_before": 5273,
+   "balance_after_submit": 5273,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5261
+  },
+  "twohand-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f54e0a9b-c52a-4c0e-9511-eb99c993e724"
+    ]
+   ],
+   "balance_before": 5273,
+   "balance_after_submit": 5273,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 5261
   }
  },
- "balance_after_all": 5974
+ "balance_after_all": 5261
 }

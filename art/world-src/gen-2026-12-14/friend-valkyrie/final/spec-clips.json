@@ -1,0 +1,296 @@
+{
+ "conc": 1,
+ "jobs": {
+  "sword-idle": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 16,
+   "out": "sword/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman stands in place, alert, feet planted, only breathing, a short plain steel longsword (not a spear) held point-down at her side and the round shield on her arm the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sword-walk": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 16,
+   "out": "sword/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman walks forward at a steady pace, a short plain steel longsword (not a spear) held point-down at her side and the round shield on her arm the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sword-attack": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 16,
+   "out": "sword/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the longsword and slashes hard in front of her, then lowers it point-down again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sword-hit": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 16,
+   "out": "sword/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "sword-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sword/dead",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/final/sword/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same woman has fallen and lies on her back across the bottom of the frame, limp, the weapon dropped beside her, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "spear-idle": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 16,
+   "out": "spear/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman stands in place, alert, feet planted, only breathing, the long spear held upright at her side in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spear-walk": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 16,
+   "out": "spear/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman walks forward at a steady pace, the long spear held upright at her side in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spear-attack": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 16,
+   "out": "spear/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman levels the spear with both hands and thrusts it hard straight ahead, then brings it back upright at her side, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spear-hit": {
+   "path": "/objects/94af2641-2de0-4c42-a155-df0d56288d73/animations",
+   "max": 16,
+   "out": "spear/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spear-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "spear/dead",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/final/spear/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same woman has fallen and lies on her back across the bottom of the frame, limp, the weapon dropped beside her, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "twohand-idle": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 16,
+   "out": "twohand/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman stands in place, alert, feet planted, only breathing, the great axe held lowered at her side in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-walk": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 16,
+   "out": "twohand/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman walks forward at a steady pace, the great axe held lowered at her side in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 16,
+   "out": "twohand/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the great axe high with both hands and chops it down hard in front of her, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-hit": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 16,
+   "out": "twohand/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "twohand/dead",
+   "body": {
+    "image": {
+     "$file": "friend-valkyrie/final/twohand/rot/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same woman has fallen and lies on her back across the bottom of the frame, limp, the weapon dropped beside her, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

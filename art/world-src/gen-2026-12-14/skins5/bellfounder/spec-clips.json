@@ -1,5 +1,5 @@
 {
- "conc": 4,
+ "conc": 2,
  "jobs": {
   "sword-idle": {
    "path": "/objects/39b927ce-903e-42dc-ad8d-c31a9506ab0d/animations",
@@ -95,7 +95,7 @@
     },
     "method": "text",
     "no_background": true,
-    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the weapon dropped beside him, the same colours and size, nothing else appears in the frame"
    }
   },
   "twohand-idle": {
@@ -192,11 +192,11 @@
     },
     "method": "text",
     "no_background": true,
-    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the weapon dropped beside him, the same colours and size, nothing else appears in the frame"
    }
   },
   "bow-idle": {
-   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
    "max": 16,
    "out": "bow/idle",
    "body": {
@@ -217,7 +217,7 @@
    }
   },
   "bow-walk": {
-   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
    "max": 16,
    "out": "bow/walk",
    "body": {
@@ -238,7 +238,7 @@
    }
   },
   "bow-attack": {
-   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
    "max": 16,
    "out": "bow/attack",
    "body": {
@@ -259,7 +259,7 @@
    }
   },
   "bow-hit": {
-   "path": "/objects/4a3b64b9-aac0-468e-b4af-a8cb74ab8888/animations",
+   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
    "max": 16,
    "out": "bow/hit",
    "body": {
@@ -289,7 +289,7 @@
     },
     "method": "text",
     "no_background": true,
-    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the weapon dropped beside him, the same colours and size, nothing else appears in the frame"
    }
   },
   "staff-idle": {
@@ -386,7 +386,7 @@
     },
     "method": "text",
     "no_background": true,
-    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, his weapon dropped beside him, the same colours and size, nothing else appears in the frame"
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the weapon dropped beside him, the same colours and size, nothing else appears in the frame"
    }
   }
  }

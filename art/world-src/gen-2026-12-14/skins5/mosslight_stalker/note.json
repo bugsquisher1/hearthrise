@@ -1438,7 +1438,169 @@
    "frames": 1,
    "done": true,
    "balance_after": 5390
+  },
+  "twohand-death-south-fillr2": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "jobs": [
+    [
+     "south",
+     "358a8770-28b2-4210-9d8c-c6c1940fa0d2"
+    ]
+   ],
+   "object": "249984e0-6f33-4fba-a554-a1fb99f901aa",
+   "group": "c93a2838-0de3-4c96-ac17-67ca314e7206",
+   "balance_before": 5353,
+   "balance_after_submit": 5353,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5351
+  },
+  "twohand-death-west-fillr2": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "jobs": [
+    [
+     "west",
+     "8ef6a3b0-7e84-4d1d-b3be-2a6d7d38452c"
+    ]
+   ],
+   "object": "249984e0-6f33-4fba-a554-a1fb99f901aa",
+   "group": "f9b02aee-827b-4859-8686-3213c1dee28b",
+   "balance_before": 5353,
+   "balance_after_submit": 5353,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5352
+  },
+  "twohand-death-north-fillr2": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "jobs": [
+    [
+     "north",
+     "5cad83fe-07a3-4e47-8e56-eb95b0a83023"
+    ]
+   ],
+   "object": "249984e0-6f33-4fba-a554-a1fb99f901aa",
+   "group": "2b979ce7-5874-4733-b7d8-025bda678138",
+   "balance_before": 5352,
+   "balance_after_submit": 5352,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5350
+  },
+  "twohand-death-east-fillr2": {
+   "path": "/objects/249984e0-6f33-4fba-a554-a1fb99f901aa/animations",
+   "jobs": [
+    [
+     "east",
+     "052ff09a-7596-4550-b96d-90dbd951242c"
+    ]
+   ],
+   "object": "249984e0-6f33-4fba-a554-a1fb99f901aa",
+   "group": "c33453a8-a6fd-4446-8d51-f23e42af893f",
+   "balance_before": 5351,
+   "balance_after_submit": 5351,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5349
+  },
+  "staff-death-south-fillr2": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "jobs": [
+    [
+     "south",
+     "341cce90-e9ca-42d3-a407-711b940c6899"
+    ]
+   ],
+   "object": "b49885af-3d54-4f8c-af30-bdb936ed1e2c",
+   "group": "b01e067a-43ce-4e4c-8188-dda7ee520ea2",
+   "balance_before": 5350,
+   "balance_after_submit": 5350,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5348
+  },
+  "staff-death-west-fillr2": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "jobs": [
+    [
+     "west",
+     "73fd2f4b-5de8-4d25-b35c-4997e8b08fa6"
+    ]
+   ],
+   "object": "b49885af-3d54-4f8c-af30-bdb936ed1e2c",
+   "group": "408209ec-8698-45f5-a81a-d032be40d131",
+   "balance_before": 5349,
+   "balance_after_submit": 5349,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5348
+  },
+  "staff-death-north-fillr2": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "jobs": [
+    [
+     "north",
+     "cb7636f2-fd77-48e4-be55-0aa4ebbdc994"
+    ]
+   ],
+   "object": "b49885af-3d54-4f8c-af30-bdb936ed1e2c",
+   "group": "3c08259f-ce1c-4c47-a091-ba0b1b8bb752",
+   "balance_before": 5348,
+   "balance_after_submit": 5348,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5345
+  },
+  "staff-death-east-fillr2": {
+   "path": "/objects/b49885af-3d54-4f8c-af30-bdb936ed1e2c/animations",
+   "jobs": [
+    [
+     "east",
+     "c028da95-1169-421f-b11b-0a4fd62e2223"
+    ]
+   ],
+   "object": "b49885af-3d54-4f8c-af30-bdb936ed1e2c",
+   "group": "942d0336-63b8-498d-a5c4-25b47e26584a",
+   "balance_before": 5347,
+   "balance_after_submit": 5347,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5347
+  },
+  "bow-attack-fix1-north-east": {
+   "path": "/objects/78d4a692-1567-484e-890f-1176acbf6386/animations",
+   "jobs": [
+    [
+     "north-east",
+     "8d352ebd-f583-4f93-ad14-4ea81ccdde67"
+    ]
+   ],
+   "object": "78d4a692-1567-484e-890f-1176acbf6386",
+   "group": "6d1d30e4-e861-4922-9070-dc7f32faf42b",
+   "balance_before": 5322,
+   "balance_after_submit": 5322,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 5300
   }
  },
- "balance_after_all": 5389
+ "balance_after_all": 5300
 }

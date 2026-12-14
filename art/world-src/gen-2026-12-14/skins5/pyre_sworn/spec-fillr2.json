@@ -1,0 +1,277 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sword-death-south-fillr2": {
+   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
+   "max": 4,
+   "out": "sword/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-west-fillr2": {
+   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
+   "max": 4,
+   "out": "sword/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-north-fillr2": {
+   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
+   "max": 4,
+   "out": "sword/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/sword/dead/0.png"
+    }
+   }
+  },
+  "sword-death-east-fillr2": {
+   "path": "/objects/cb57f4b0-b15b-4c04-ab1e-a9290b890bf9/animations",
+   "max": 4,
+   "out": "sword/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/sword/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-south-fillr2": {
+   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+   "max": 4,
+   "out": "twohand/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-west-fillr2": {
+   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+   "max": 4,
+   "out": "twohand/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-north-fillr2": {
+   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+   "max": 4,
+   "out": "twohand/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-east-fillr2": {
+   "path": "/objects/ab38bbe9-d16f-448e-ab0d-586a98ed8f0e/animations",
+   "max": 4,
+   "out": "twohand/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/twohand/dead/0.png"
+    }
+   }
+  },
+  "bow-death-south-fillr2": {
+   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+   "max": 4,
+   "out": "bow/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-west-fillr2": {
+   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+   "max": 4,
+   "out": "bow/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-north-fillr2": {
+   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+   "max": 4,
+   "out": "bow/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/bow/dead/0.png"
+    }
+   }
+  },
+  "bow-death-east-fillr2": {
+   "path": "/objects/fa4b4699-cb1d-4e1b-9f28-6a5253db0fc7/animations",
+   "max": 4,
+   "out": "bow/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/bow/dead/0.png"
+    }
+   }
+  },
+  "staff-death-south-fillr2": {
+   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
+   "max": 4,
+   "out": "staff/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-west-fillr2": {
+   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
+   "max": 4,
+   "out": "staff/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-north-fillr2": {
+   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
+   "max": 4,
+   "out": "staff/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/staff/dead/0.png"
+    }
+   }
+  },
+  "staff-death-east-fillr2": {
+   "path": "/objects/a3e44a46-6c6e-48fa-96fd-8736c857ea63/animations",
+   "max": 4,
+   "out": "staff/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/pyre_sworn/staff/dead/0.png"
+    }
+   }
+  }
+ }
+}

@@ -597,7 +597,297 @@
    "frames": 9,
    "done": true,
    "balance_after": 7887
+  },
+  "bellstone_quarryman-idle": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "south",
+     "b6d14143-f664-47aa-9a7c-ef891eef8669"
+    ],
+    [
+     "south-west",
+     "37863954-ffdf-4175-9f3f-af1db2c5cbdb"
+    ],
+    [
+     "west",
+     "045c3f19-667a-4469-955b-67829844aa04"
+    ],
+    [
+     "north-west",
+     "a495ea95-b05c-4cc8-8b7f-6323c70a7f80"
+    ],
+    [
+     "north",
+     "9173893c-1e76-4a43-bb54-a73389619835"
+    ],
+    [
+     "north-east",
+     "38f433cb-b517-4319-ae31-b3d73abf8f86"
+    ],
+    [
+     "east",
+     "fdd3f62e-0e11-4dfa-b1e1-1e7d576138ed"
+    ],
+    [
+     "south-east",
+     "1dbf7398-0797-412b-88f6-1247f66a4742"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "224001a0-8c69-4938-bf99-be29b4d6ce4e",
+   "balance_before": 7880,
+   "balance_after_submit": 7880,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7867
+  },
+  "bellstone_quarryman-walk": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "south",
+     "9d417367-2fcc-4d7b-afca-bdd389de42a7"
+    ],
+    [
+     "south-west",
+     "6745eb75-e452-486c-b5bb-d0cc963dc972"
+    ],
+    [
+     "west",
+     "065a3dc0-ce42-4ecc-9b65-4ec4fc195856"
+    ],
+    [
+     "north-west",
+     "22f5c80e-0709-4604-b5d7-09593b954265"
+    ],
+    [
+     "north",
+     "df7977e9-2a76-4c4c-83fa-a2ecc54476f5"
+    ],
+    [
+     "north-east",
+     "659dc392-226c-4499-b8d4-75a3aee48044"
+    ],
+    [
+     "east",
+     "f9363698-e6b7-40d0-9c5f-187888505fe2"
+    ],
+    [
+     "south-east",
+     "f5e943ff-e087-47b2-bbab-3edfb63a2759"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "b4a73745-050a-4b27-859f-5144c08e138d",
+   "balance_before": 7867,
+   "balance_after_submit": 7866,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7853
+  },
+  "bellstone_quarryman-attack": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "south",
+     "6430a786-36b5-4fd6-8f9c-a44cea20782e"
+    ],
+    [
+     "south-west",
+     "c7b0384c-bf66-419f-97f7-419418cc09e8"
+    ],
+    [
+     "west",
+     "6bf54145-70fb-4cd7-b9bd-f3c2b28e7143"
+    ],
+    [
+     "north-west",
+     "b87aa606-9074-439e-99df-ca888973e0ec"
+    ],
+    [
+     "north",
+     "b24be95f-947c-4b8b-bc3b-7e05cdebd524"
+    ],
+    [
+     "north-east",
+     "0c3c782e-c5aa-40ad-92ed-42eadbc695f1"
+    ],
+    [
+     "east",
+     "9d4fb845-395e-4ee6-addb-715519682d99"
+    ],
+    [
+     "south-east",
+     "03b5fa76-7268-4e7a-9569-aca3abb26930"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "0948fadf-fc34-40f8-a890-ec71b6093e5c",
+   "balance_before": 7853,
+   "balance_after_submit": 7853,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7834
+  },
+  "bellstone_quarryman-hit": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "south",
+     "a163b880-8a5d-43d5-9915-444cdf50557d"
+    ],
+    [
+     "south-west",
+     "25d3c0e9-92a3-4707-9127-f65bc7e0146b"
+    ],
+    [
+     "west",
+     "bfcd9ae1-2394-4ed2-a9fe-a13598efebca"
+    ],
+    [
+     "north-west",
+     "5373cb43-df2b-4766-8b01-4a0eb049a6a9"
+    ],
+    [
+     "north",
+     "e5002300-cc46-48c4-88a9-0715c59e86aa"
+    ],
+    [
+     "north-east",
+     "48dfcbd6-0619-4880-a149-4ad853b145b0"
+    ],
+    [
+     "east",
+     "0ac5745d-c715-41e7-bc52-47ba1257b9e1"
+    ],
+    [
+     "south-east",
+     "9d887ae2-e9e3-4059-a35e-8200629b2775"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "1587d73b-c27a-4a1b-9128-3be0e980b6be",
+   "balance_before": 7834,
+   "balance_after_submit": 7834,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 7819
+  },
+  "bellstone_quarryman-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6be4d470-6acf-4126-98f7-faffc2328a59"
+    ]
+   ],
+   "balance_before": 7819,
+   "balance_after_submit": 7819,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 7813
+  },
+  "quarry-death-west": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "west",
+     "bf24a981-70bc-4155-b570-eabf5c3b1e86"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "84952435-3c16-40d7-a23f-072bf9c42205",
+   "balance_before": 7813,
+   "balance_after_submit": 7813,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7802
+  },
+  "quarry-death-east": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "east",
+     "102afed3-e277-4211-b555-20d0e59789b1"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "c481a31e-47cf-4433-ba59-4e122d57d606",
+   "balance_before": 7813,
+   "balance_after_submit": 7813,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7808
+  },
+  "quarry-death-north": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "north",
+     "2cc3cdbe-8bfe-4d3b-b4e2-d050e1e5198b"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "ce552dbf-4e08-45a5-9ba7-3dfc7ca468df",
+   "balance_before": 7813,
+   "balance_after_submit": 7813,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7808
+  },
+  "quarry-death-south": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "south",
+     "1575e422-1bd1-442d-8d6e-fce46c090eac"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "97d843cc-aceb-4284-a918-0e3720ddb320",
+   "balance_before": 7813,
+   "balance_after_submit": 7813,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7801
+  },
+  "quarry-attack-south-r2": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "jobs": [
+    [
+     "south",
+     "1681529c-93a3-4c1b-8a8a-c6edccf5c0b1"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "group": "f51f9bba-62cb-4762-9857-57f09f9deb87",
+   "balance_before": 7796,
+   "balance_after_submit": 7796,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7795
   }
  },
- "balance_after_all": 7887
+ "balance_after_all": 7795
 }

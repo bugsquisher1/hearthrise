@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pyre_stoker-idle": {
+   "path": "/objects/12d6f16f-54b3-4c15-8594-53052801bcdc/animations",
+   "max": 16,
+   "out": "pyre_stoker/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pyre_stoker-walk": {
+   "path": "/objects/12d6f16f-54b3-4c15-8594-53052801bcdc/animations",
+   "max": 16,
+   "out": "pyre_stoker/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pyre_stoker-attack": {
+   "path": "/objects/12d6f16f-54b3-4c15-8594-53052801bcdc/animations",
+   "max": 16,
+   "out": "pyre_stoker/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man jabs the long iron poker forward hard in front of him, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pyre_stoker-hit": {
+   "path": "/objects/12d6f16f-54b3-4c15-8594-53052801bcdc/animations",
+   "max": 16,
+   "out": "pyre_stoker/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "pyre_stoker-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "pyre_stoker/dead",
+   "body": {
+    "image": {
+     "$file": "ward-new/pyre_stoker/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the poker dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

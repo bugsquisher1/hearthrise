@@ -10233,6 +10233,670 @@
    "source": "art/world-src/gen-2026-12-14/ward-new/salt_boiler_garb/rot64",
    "verdict": "pass",
    "reason": "8 facings, 1st roll: gray cap, leather apron and gloves, upright salt rake; 35 px, hero size"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "still",
+   "source": "art/world-src/gen-2026-12-14/ward-new/bellstone_quarryman/rot64",
+   "verdict": "pass",
+   "reason": "8 facings, 1st roll: leather skullcap, rust-red tunic, knee pads, stone hammer at the boot; 34 px"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack-r2/south",
+   "verdict": "pass",
+   "reason": "2nd roll: lifts the hammer overhead and slams it (1st barely moved it)"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/north",
+   "verdict": "weak",
+   "reason": "a small lift, seen from behind"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/south-west-cut",
+   "verdict": "pass",
+   "reason": "a dust-puff frame replaced by its neighbour"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/south",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/east",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/north",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_bellstone_quarryman",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/west",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "still",
+   "source": "art/world-src/gen-2026-12-14/ward-new/pyre_stoker/rot64",
+   "verdict": "pass",
+   "reason": "8 facings, 1st roll: soot cowl and mask, scorched apron, gauntlets, hooked iron poker; 36 px; dark on grass, the outline holds"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/north-west-cut",
+   "verdict": "pass",
+   "reason": "a white arc frame replaced by its neighbour"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/east-flinch",
+   "verdict": "pass",
+   "reason": "scripted flinch (the roll dropped the hood and showed a face)"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/south",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/east",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/north",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pyre_stoker",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/west",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
   }
  ]
 }

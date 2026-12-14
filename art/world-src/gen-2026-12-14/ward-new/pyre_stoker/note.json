@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "pyre_stoker": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "bcdd044c-230e-43b7-9aa6-b35a2907c9ba"
+    ]
+   ],
+   "object": "12d6f16f-54b3-4c15-8594-53052801bcdc",
+   "balance_before": 7880,
+   "balance_after_submit": 7880,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7866
+  }
+ },
+ "balance_after_all": 7866
+}

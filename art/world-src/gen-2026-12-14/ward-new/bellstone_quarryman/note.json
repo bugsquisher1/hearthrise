@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "bellstone_quarryman": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ebc39887-b3b6-49d1-aa5e-a9f28899d5a1"
+    ]
+   ],
+   "object": "81748bdb-f00e-4596-9bb1-db5a36669eca",
+   "balance_before": 7886,
+   "balance_after_submit": 7886,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7880
+  }
+ },
+ "balance_after_all": 7880
+}

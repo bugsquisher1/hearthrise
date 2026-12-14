@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "quarry-attack-south-r2": {
+   "path": "/objects/81748bdb-f00e-4596-9bb1-db5a36669eca/animations",
+   "max": 4,
+   "out": "bellstone_quarryman/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man grips the stone hammer in both hands, raises it high over his head, then slams it down hard to the ground in front of him, then returns to his stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

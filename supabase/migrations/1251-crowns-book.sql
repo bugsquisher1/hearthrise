@@ -37,8 +37,9 @@
 --   hr_feature_switches 'crowns'  NEW ROW, scope off. The store's door, the server's alone (no client constant): moved only by a
 --       Coordinator-applied migration (off | accounts | testers | everyone), so the Steam lane can open it for QA accounts first.
 --   hr_crown_store_offers() -> setof (item, kind, look, crowns, ordinal)  internal: the store rows a player can buy NOW, the ONE list the
---       section and the verb read: a catalogue row whose look is a premium hr_outfits row with no bundle and no pieces (a look no hero
---       can wear is never sold; the wardrobe lane lands the 16 outfit rows, until then the list is empty).
+--       section and the verb read: a catalogue row whose look is a premium hr_outfits row (a look no hero can wear is never sold; the
+--       wardrobe lane lands the 16 outfit rows, until then the list is empty). A premium row is never a bundle's or a faction look:
+--       hr_outfits_bundle_shape and hr_outfits_pieces_shape refuse it, and §0 pins both.
 --   hr_outfit_owned(user, slot)  RESTATED (1068-faction-company.sql's image + ONE door): a look in account_looks for the user is owned by
 --       every slot. Every other door exactly as before.
 --   THE SECTION `crowns` (hr_state_sections -> hr_crowns_view(user, slot)), the same on every hero of the account:
@@ -106,6 +107,12 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_outfits' and column_name = 'pieces')
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_outfits' and column_name = 'bundle') then
     raise exception 'PRECONDITION: hr_outfits.bundle and hr_outfits.pieces (2027-04-30-sweeps-coat.sql, 2027-05-19-faction-outfit-path.sql)'; end if;
+  -- The store sells premium rows only and trusts the TABLE to keep a bundle's look and a faction look off them: both CHECKs must stand.
+  if not exists (select 1 from pg_constraint where conrelid = 'public.hr_outfits'::regclass and conname = 'hr_outfits_bundle_shape'
+                    and pg_get_constraintdef(oid) like '%NOT premium%')
+     or not exists (select 1 from pg_constraint where conrelid = 'public.hr_outfits'::regclass and conname = 'hr_outfits_pieces_shape'
+                    and pg_get_constraintdef(oid) like '%NOT premium%') then
+    raise exception 'PRECONDITION: hr_outfits_bundle_shape and hr_outfits_pieces_shape keep a bundle and a faction look off premium rows'; end if;
   if to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null or to_regprocedure('public.hr_intent_replay(uuid,integer,uuid,text)') is null
      or to_regprocedure('public.hr_rpc_gate(text)') is null or to_regprocedure('public.hr_note_rejection(text,integer,jsonb)') is null
      or to_regprocedure('public.hr_state_of(uuid,integer)') is null or to_regprocedure('public.hr_feature_on(text,uuid)') is null
@@ -201,12 +208,13 @@ language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
 begin
   -- CROWNS-BOOK (1251-crowns-book.sql): the store rows a player can buy NOW, the one list the section and the verb read. A catalogue row
-  -- is sold only while its look is a premium outfit row with no bundle and no pieces: a look no hero can wear is never sold.
+  -- is sold only while its look is a premium outfit row (the table keeps bundles and faction looks off those, §0): a look no hero can
+  -- wear is never sold.
   return query
     select c.item, c.kind, c.look, c.crowns, c.ordinal
       from public.hr_crown_store_items c
       join public.hr_outfits o on o.outfit_id = c.look
-     where o.premium and o.bundle is null and o.pieces is null
+     where o.premium
      order by c.ordinal;
 end $fn$;
 

@@ -328,6 +328,8 @@ export const REASONS = Object.freeze({
     { cond: 'o.locked || short', words: 'short ? need.text : o && o.locked ? o.lockWhy', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, or that Rares go on in town (a hunt) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
     { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
+    /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
+    { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || sw.press)', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
   ],
   /* lane/imbue-live: an imbuement row's Imbue (hr_imbue_apply): off mid-hunt, on a bare slot, under its band (the server's `wearable`) or short of
      the fee, and the need line under its name says which */

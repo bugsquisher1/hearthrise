@@ -175,6 +175,9 @@ async function pure(base) {
         'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.'],
       ['capped', false, false, { held: [held(50, 50, 'wickstead_turncoats', 'wickstead', 'turncoat', true), wolves(140)], paid_today: 3 },
         'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.'],
+      /* a named quarry's label carries its own article (critic 2026-12-13-fable: "Bring the The Rat King back tomorrow") */
+      ['capped-named', false, false, { held: [held(5, 5, 'sewer_rat_king', 'millrace_sewer', 'rat_king', true)], paid_today: 3 },
+        'That\'s three today, and three\'s all I pay for. Bring the Rat King back tomorrow.'],
     ];
     for (const [name, hunting, justPaid, section, want] of cases) {
       const tally = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), section) }));

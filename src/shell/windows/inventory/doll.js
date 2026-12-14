@@ -39,6 +39,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
+import { pieceSuits } from '../../piece-suits.js';
 /* the Imbue block and the Carry over panel load when a line can show them (slot-doors.js) */
 import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine } from './slot-doors.js';
 
@@ -283,6 +284,7 @@ export function pieceFitHtml(glyphs, p) {
     + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small><small class="hw-fit-from"></small></span>'
     + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
+    + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
     + '</span></li>';
 }
@@ -293,6 +295,15 @@ export function pieceFitLines(p, need, o) {
   const short = !!need && need.short;
   const why = short ? need.text : o && o.locked ? o.lockWhy || '' : '';
   return { need: why, from: why ? '' : foundWords(p) };
+}
+
+/** WHO A FREE RARE SUITS, ON ITS ROW (../../piece-suits.js; blind playthrough 2026-12-13: a healer's Rare was sold off the archer's screen): `line`
+    "Suits Wenna" before where it was found; `press` "Equip on Wenna", only when that is another hero, off with the reason while she hunts;
+    `ask` the Sell press's second words, her name first. `suit`: pieceSuits' answer or null; `away`: that hero is out hunting. Pure. */
+export function pieceSuitWords(suit, sellGold, away) {
+  if (!suit || !suit.name) return { line: '', press: '', off: null, ask: t('bag.piece_sell_ask', { gold: sellGold }) };
+  return { line: t('bag.piece_suits', { name: suit.name }), press: suit.mine ? '' : t('bag.piece_wear_on', { name: suit.name }),
+    off: !suit.mine && away ? t('bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
 }
 
 function patchPieceFits(line, st, ctx, o) {
@@ -310,7 +321,16 @@ function patchPieceFits(line, st, ctx, o) {
       /* the Level it asks, or (a hunt, the yard) that it goes on in town, in the need's red; else where it was found, plain (pieceFitLines) */
       const fit = pieceFitLines(p, need, o);
       text(li.querySelector('.hw-fit-need'), fit.need);
-      text(li.querySelector('.hw-fit-from'), fit.from);
+      /* who of the account it suits: said first on the found line, with the press that puts it on them (pieceSuitWords) */
+      const suit = pieceSuits(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], p, st.cs);
+      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!suit && !suit.mine && huntGear(suit.cs));
+      text(li.querySelector('.hw-fit-from'), [sw.line, fit.from].filter(Boolean).join(' · '));
+      const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
+      prop(onB, 'hidden', !sw.press);
+      text(onB, sw.off || sw.press);   // off, the press itself reads why ("Wenna is hunting")
+      cls(onB, 'is-primary', !!sw.press && !sw.off);
+      prop(onB, 'disabled', sc.pending || !!sw.off);
+      attr(onB, 'data-off-why', sw.off);
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || o.locked || short);
       attr(wearB, 'data-off-why', short ? need.text : o.locked ? o.lockWhy : null);
@@ -318,7 +338,7 @@ function patchPieceFits(line, st, ctx, o) {
       const asking = sc.sellPiece === p.id;
       /* off for a rule, the button says which (say-why SW-2): the store buys none, or the day's sales are spent */
       const why = p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null;
-      text(sellB, why ? why : asking ? t('bag.piece_sell_ask', { gold: gold(p.sell) }) : t('controls.sell') + ' · ' + gold(p.sell));
+      text(sellB, why ? why : asking ? sw.ask : t('controls.sell') + ' · ' + gold(p.sell));
       cls(sellB, 'is-primary', asking && !why);
       prop(sellB, 'disabled', sc.pending || !!why);
       attr(sellB, 'data-off-why', why);

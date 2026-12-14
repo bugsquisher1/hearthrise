@@ -35,6 +35,8 @@ export const PARTY_TEXT = Object.freeze({
      makes room for the friend's share (display only: the server steps out the newest seats at the Join). */
   join_hunting: '{name} is still out hunting · Try Join again in a moment',
   join_coming_home: 'Coming home to join…',
+  /* an Invite pressed from a hunt: the hero came home for it (party-home.js homeThenInvite) */
+  invite_from_hunt: 'Left the hunt · Invite sent to {name}',
   room_hunt: 'Pick a hunt',
   invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
   invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',

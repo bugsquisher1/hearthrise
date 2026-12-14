@@ -404,7 +404,9 @@
 .hw-piece-fits .hw-fit, .hw-carry-to .hw-fit { flex-wrap: wrap; row-gap: 4px; padding: 4px 0; }
 .hw-piece-fits .hw-fit-name, .hw-carry-to .hw-fit-name { flex: 1 1 170px; }
 .hw-fit-acts { display: flex; gap: 6px; margin-left: auto; }
-/* a Rare's Give presses (inventory/piece-give.js) stand with the row's others */
+/* a Rare's Give presses (inventory/piece-give.js) stand with the row's others, and the row's presses wrap rather than widen the
+   column (four presses and a Give ran past its edge and scrolled the line sideways) */
+.hw-piece-fits .hw-fit-acts { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 .hw-fit-give { display: contents; }
 .hw-carry { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .hw-carry[hidden] { display: none; }

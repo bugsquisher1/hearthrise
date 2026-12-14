@@ -139,6 +139,9 @@ declare
     'company_flame', 'hero_temper', 'hero_worn_imbue', 'hero_pity',
     /* the account's Trait and Signature pieces (1071-trait-pieces.sql): found by heroes the wipe clears; a wiped account starts with none */
     'trait_pieces',
+    /* who may be given each Rare and the gives made (1250-piece-give.sql): of pieces the wipe clears; both key on trait_pieces' rows or
+       their finders, so they go in the same TRUNCATE */
+    'trait_piece_seats', 'trait_piece_gifts',
     /* each hunt's frozen flame luck and the Remains its settles burned (1074-inner-flame-luck.sql): a hunt of heroes the wipe clears;
        hunt_flame keys on hunt_sessions, so it goes in the same TRUNCATE */
     'hunt_flame',

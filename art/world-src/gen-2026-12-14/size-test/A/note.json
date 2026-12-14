@@ -1,0 +1,10 @@
+{
+ "calls": {
+  "drakehide_A": {
+   "error": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\"],\"msg\":\"Value error, Pro Flash first_direction requires width and height in multiples of 4 pixels. Choose dimensions such as 44x68 or 116x84.\",\"input\":{\"description\":\"a Wyvern Roost knight in armor of overlapping deep green drakehide scales, a closed gr",
+   "status_code": 422,
+   "balance_before": 7645
+  }
+ },
+ "balance_after_all": 7645
+}

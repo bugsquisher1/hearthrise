@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "drake_A2-idle": {
+   "path": "/objects/5925729c-4d88-4898-bdeb-9babc5dbd6e4/animations",
+   "max": 16,
+   "out": "drake_A2/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "drake_A2-walk": {
+   "path": "/objects/5925729c-4d88-4898-bdeb-9babc5dbd6e4/animations",
+   "max": 16,
+   "out": "drake_A2/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "drake_A2-attack": {
+   "path": "/objects/5925729c-4d88-4898-bdeb-9babc5dbd6e4/animations",
+   "max": 16,
+   "out": "drake_A2/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings a short sword in a hard slash in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "drake_A2-hit": {
+   "path": "/objects/5925729c-4d88-4898-bdeb-9babc5dbd6e4/animations",
+   "max": 16,
+   "out": "drake_A2/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "drake_A2-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "drake_A2/dead",
+   "body": {
+    "image": {
+     "$file": "size-test/A2/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the leathery wings crumpled under him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

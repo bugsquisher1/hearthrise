@@ -1,0 +1,73 @@
+{
+ "conc": 4,
+ "jobs": {
+  "death-south": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 4,
+   "out": "drake_B3/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the knight staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "size-test/clips-B/drake_B3/dead/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 4,
+   "out": "drake_B3/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the knight staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "size-test/clips-B/drake_B3/dead/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 4,
+   "out": "drake_B3/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the knight staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "size-test/clips-B/drake_B3/dead/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 4,
+   "out": "drake_B3/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the knight staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "size-test/clips-B/drake_B3/dead/0.png"
+    }
+   }
+  }
+ }
+}

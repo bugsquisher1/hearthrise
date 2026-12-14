@@ -1,0 +1,89 @@
+{
+ "conc": 6,
+ "jobs": {
+  "r2-idle-south-east": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 16,
+   "out": "drake_B3/idle-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "r2-attack-south": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 16,
+   "out": "drake_B3/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings a short sword in a hard slash in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "r2-attack-north": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 16,
+   "out": "drake_B3/attack-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings a short sword in a hard slash in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "r2-attack-south-east": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 16,
+   "out": "drake_B3/attack-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings a short sword in a hard slash in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "r2-attack-south-west": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 16,
+   "out": "drake_B3/attack-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings a short sword in a hard slash in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "r2-attack-north-west": {
+   "path": "/objects/f280ee79-9706-4453-90f3-63ca0e64b45a/animations",
+   "max": 16,
+   "out": "drake_B3/attack-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings a short sword in a hard slash in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

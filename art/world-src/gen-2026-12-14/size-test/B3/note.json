@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "drakehide_B": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6fd2a0fd-0682-43b3-8feb-4466b4fdb296"
+    ]
+   ],
+   "object": "f280ee79-9706-4453-90f3-63ca0e64b45a",
+   "balance_before": 7633,
+   "balance_after_submit": 7633,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7627
+  }
+ },
+ "balance_after_all": 7627
+}

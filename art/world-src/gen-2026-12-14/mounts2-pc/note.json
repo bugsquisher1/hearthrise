@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "pony-idle": {
+   "path": "/objects/4f887351-369a-4827-ae21-95118f9d86b1/animations",
+   "jobs": [
+    [
+     "south",
+     "e62221f0-a900-4638-bfa6-2b401ffa0a5e"
+    ],
+    [
+     "south-west",
+     "2ef5acf1-dc33-438a-bfec-b9c094654370"
+    ],
+    [
+     "west",
+     "56856dca-e4a4-4ca6-8021-a7e1a0ed3d9c"
+    ],
+    [
+     "north-west",
+     "d70f33c3-54dc-4600-a36d-7c75c80aad79"
+    ],
+    [
+     "north",
+     "a5cfaae0-3b64-4b68-985c-84032a8b2391"
+    ],
+    [
+     "north-east",
+     "10c12549-87ca-46e6-8e55-36c2edf5965f"
+    ],
+    [
+     "east",
+     "34936a40-ebbf-41f9-99bf-d3ae690356ad"
+    ],
+    [
+     "south-east",
+     "ae054298-d4b2-4299-a7e8-1b9f05a927e2"
+    ]
+   ],
+   "object": "4f887351-369a-4827-ae21-95118f9d86b1",
+   "group": "9e03a117-5ebf-4e00-902a-b6cc7a5ce468",
+   "balance_before": 6927,
+   "balance_after_submit": 6927,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6919
+  },
+  "pony-walk": {
+   "path": "/objects/4f887351-369a-4827-ae21-95118f9d86b1/animations",
+   "jobs": [
+    [
+     "south",
+     "1b4f4ce4-d27c-49ac-ae0f-abaca27cc5bf"
+    ],
+    [
+     "south-west",
+     "cf4ea736-b648-4db8-985a-00a0c23d3bfd"
+    ],
+    [
+     "west",
+     "5fd9ad67-522d-4734-bb87-23f8c2b1b8a3"
+    ],
+    [
+     "north-west",
+     "fa0a5409-59ea-4667-ba36-67a27734f319"
+    ],
+    [
+     "north",
+     "0452ec1d-01fb-4b12-b31a-721d3fc5963f"
+    ],
+    [
+     "north-east",
+     "2346202c-cdd4-443e-9383-09d84b61835d"
+    ],
+    [
+     "east",
+     "0059d124-ec8d-4de7-9d72-55262d9f7fc7"
+    ],
+    [
+     "south-east",
+     "d5adc72d-3a7e-4f86-b785-c86c7551eaae"
+    ]
+   ],
+   "object": "4f887351-369a-4827-ae21-95118f9d86b1",
+   "group": "7e1a951b-3465-4bac-b206-4b92f69bae6a",
+   "balance_before": 6919,
+   "balance_after_submit": 6919,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 6911
+  }
+ },
+ "balance_after_all": 6911
+}

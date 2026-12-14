@@ -1,0 +1,47 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pony-idle": {
+   "path": "/objects/4f887351-369a-4827-ae21-95118f9d86b1/animations",
+   "max": 16,
+   "out": "pony_trim/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the pony stands quietly and breathes, shifting its weight a little, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pony-walk": {
+   "path": "/objects/4f887351-369a-4827-ae21-95118f9d86b1/animations",
+   "max": 16,
+   "out": "pony_trim/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the pony walks forward at a steady walk, each hoof lifting in turn, its back bobbing gently, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

@@ -102,11 +102,11 @@
     "n_directions": 8,
     "style_image": {
      "image": {
-      "$file": "d5-sx/stills/outfit_knight/south.png"
+      "$file": "mounts2/refs/knight-crop48.png"
      },
      "size": {
-      "width": 64,
-      "height": 64
+      "width": 48,
+      "height": 48
      },
      "usage_description": "this exact knight: his armour, plume, shield, colours, size and proportions"
     },

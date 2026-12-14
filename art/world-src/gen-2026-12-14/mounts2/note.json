@@ -228,11 +228,6 @@
    "done": true,
    "balance_after": 7013
   },
-  "knight_seated": {
-   "error": "{\"detail\":\"1 validation error for RequestObjectProFlash\\nfirst_direction\\n  Value error, style_image is 64x64, larger than the 48x48 canvas. Pass a crop of at most 48x48 that shows the style — a crop keeps the pixel grid, resizing would not, or a canvas of at least 64x64 (multiples of 4). [type=valu",
-   "status_code": 422,
-   "balance_before": 7013
-  },
   "pony_trim": {
    "path": "/create-object-pro-flash",
    "jobs": [
@@ -346,7 +341,24 @@
    "frames": 1,
    "done": true,
    "balance_after": 6933
+  },
+  "knight_seated": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ad0426b1-cf18-4a2d-89fc-42d79aa61fe1"
+    ]
+   ],
+   "object": "542670fe-5ce3-4839-b2e6-cd291aa219d7",
+   "balance_before": 6933,
+   "balance_after_submit": 6933,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 6927
   }
  },
- "balance_after_all": 6933
+ "balance_after_all": 6927
 }

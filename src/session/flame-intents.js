@@ -63,18 +63,22 @@ export function burnRemains(account, cs, item, count) {
   });
 }
 
-/** Set the stoke rule's target. Resolves { ok: true, keep } or the refusal. */
-export function setStoke(account, cs, keep) {
-  if (!usable(account, cs) || !STOKE_KEEPS.includes(keep)) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
-  const f = flameOf(cs);
-  const rule = { ...((f && f.stoke) || {}), keep };
+/* THE ONE STOKE PRESS (hr_flame_stoke_set): the rule as the section holds it, with one part changed; `said` is the answer's own field */
+function sendRule(account, cs, rule, said) {
   return askVia(cs, STOKE_VERB, async () => {
     const ans = await account.server.rpc('hr_flame_stoke_set', { p_rule: rule, p_slot: cs.slot, p_idem: newIdem() });
     const b = ans && isObj(ans.body) ? ans.body : {};
     if (!(ans && ans.ok && b.ok === true)) return refused(cs, ans, STOKE_VERB);
     await landed(account, cs, b);
-    return { ok: true, verb: STOKE_VERB, keep };
+    return { ok: true, verb: STOKE_VERB, ...said };
   });
+}
+
+/** Set the stoke rule's target. Resolves { ok: true, keep } or the refusal. */
+export function setStoke(account, cs, keep) {
+  if (!usable(account, cs) || !STOKE_KEEPS.includes(keep)) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
+  const f = flameOf(cs);
+  return sendRule(account, cs, { ...((f && f.stoke) || {}), keep }, { keep });
 }
 
 /** Turn the stoke rule's "Sell the rest" on or off (1250-flame-sell-rest.sql: the settle sells the Remains the fire did not take, at the
@@ -82,12 +86,5 @@ export function setStoke(account, cs, keep) {
 export function setSellRest(account, cs, on) {
   const f = flameOf(cs);
   if (!usable(account, cs) || typeof on !== 'boolean' || !f || !f.keep) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
-  const rule = { ...(f.stoke || {}), keep: f.keep, sell_rest: on };
-  return askVia(cs, STOKE_VERB, async () => {
-    const ans = await account.server.rpc('hr_flame_stoke_set', { p_rule: rule, p_slot: cs.slot, p_idem: newIdem() });
-    const b = ans && isObj(ans.body) ? ans.body : {};
-    if (!(ans && ans.ok && b.ok === true)) return refused(cs, ans, STOKE_VERB);
-    await landed(account, cs, b);
-    return { ok: true, verb: STOKE_VERB, sellRest: on };
-  });
+  return sendRule(account, cs, { ...(f.stoke || {}), keep: f.keep, sell_rest: on }, { sellRest: on });
 }

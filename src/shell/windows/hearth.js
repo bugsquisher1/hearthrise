@@ -93,7 +93,8 @@ renderHearth.patch = function patchHearth(body, ctx) {
   }
   const sell = root.querySelector('[data-hs-act="flame-sell-rest"]');
   attr(sell, 'aria-pressed', String(m.sellRest.on));
-  prop(sell, 'disabled', !m.sellRest.can);
+  /* off only while a press is in flight, as the stoke targets (act reads sellRest.can) */
+  prop(sell, 'disabled', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 

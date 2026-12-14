@@ -17,7 +17,7 @@
 //              marks a tip's control while it owns the box (ringCoach, rowRing; it comes back after the answer); a press on "Up to
 //              2 a day" goes through the coach's act, every button is off while the answer is out and a second press sends nothing;
 //              the answer lands, the server holds the rule, the card is gone, and A RELOAD (a new CharacterSession) shows none; a
-//              choice the server did not offer is never sent
+//              choice the server did not offer is never sent; with the House deed covered its words name the House first (C1-F26)
 //   OC-NOT-NOW Not now on another account: the card goes, no rule is set, and a reload with a fuller purse the same day does not offer it
 //   OC-AGAIN   THE CARD AGAIN (12-targets 26.5 SG-2, 1174-block-card-again.sql): after Not now at P nothing inside the week (3P) and a
 //              forged answer is offer_answered; 8 server days on it comes back at 3P, not at 1.5P, reading as it did; "Up to 1 a day"
@@ -105,6 +105,8 @@ const ARMS = {
     const html = card.offerCardHtml(c.cs);
     const buttons = [...html.matchAll(/data-hs-act="time-offer" data-n="(\d+)"/g)].map((m) => Number(m[1]));
     if (js(buttons) !== js([1, 2, 0]) || !/Up to 2 a day/.test(html) || !/Not now/.test(html)) p.push('the offered card reads ' + html.slice(0, 200));
+    /* critic 2026-12-13 C1-F26: the purse covers the House (gold alone, the server's home section), so the card names it before the block */
+    if (!/Your purse covers the House\. Gold can also buy extra hunting time every day\./.test(html) || /filling up/.test(html)) p.push('the card pushes the block over the House: ' + html.slice(0, 300));
     if (!coach.pointerFor(c.ctx).includes('data-tutorial="time_offer"')) p.push('the coach box shows a tip, not the offer: ' + coach.pointerFor(c.ctx).slice(0, 120));
     /* while the offer owns the coach's box no ring marks a tip's control: neither the icon row's (rowRing) nor the shell's (ringCoach) */
     const tip = HUNT_TUTORIAL.find((k) => k.id === 'to_the_cellar');
@@ -255,6 +257,7 @@ const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (actTimeOffer(ctx, el, action, ev)) return true;\n', '') },
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
   { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
+  { arm: 'OC-PLAY', why: 'the card pushes the block over a covered House (C1-F26)', over: () => swap(CARD, "goldFirstWords(cs) || t('coach.offer')", "t('coach.offer')") },
   { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(ctx, Number(b.getAttribute(\'data-n\'))', 'if (b && b.getAttribute(\'data-n\') !== \'0\') answerOffer(ctx, Number(b.getAttribute(\'data-n\'))') },
   /* THE CARD AGAIN, planted in the live bodies of 1174-block-card-again.sql */
   { arm: 'OC-AGAIN', why: 'the card comes back inside the week', sql: { fn: 'public.hr_time_offer_of(uuid)', find: '>= c_again_days, false);', repl: '>= 0, false);' } },

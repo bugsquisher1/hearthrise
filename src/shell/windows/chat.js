@@ -141,12 +141,22 @@ function logOf(body, tab) {
   return list;
 }
 
+/** THE TAB CHAT SHOWS (friends playthrough 2026-12-13 F13: inside a party it opened on "Message everyone..."): the Party tab once each party the server
+    names for the viewed hero (`social.chat.party`; a hero joined or switched to), else the tab on screen, the last one picked, then Global. Pure but
+    for the party it marks seen on `social`. */
+export function openTabOf(tabs, social, current) {
+  const has = (id) => tabs.some((t) => t.id === id), party = social.chat.party || null;
+  if (party !== (social.chatParty || null)) { social.chatParty = party; if (party && has('party')) return 'party'; }
+  if (has(current)) return current;
+  return social.chatTab && has(social.chatTab) ? social.chatTab : has('party') ? 'party' : 'global';
+}
+
 renderChat.patch = function patchChat(body, ctx) {
   const st = stateOf(body);
   const social = socialOf(ctx);
-  if (social && social.wanted) { st.tab = social.wanted; social.wanted = null; }
   const tabs = tabsOf(social);
-  if (!tabs.some((t) => t.id === st.tab)) st.tab = social ? (social.chatTab && tabs.some((t) => t.id === social.chatTab) ? social.chatTab : 'global') : 'combat';
+  st.tab = social ? openTabOf(tabs, social, st.tab) : tabs.some((t) => t.id === st.tab) ? st.tab : 'combat';
+  if (social && social.wanted) { st.tab = social.wanted; social.wanted = null; }
   if (social) social.chatTab = st.tab;
   const tab = st.tab;
   rows(body.querySelector('.hc-tabs'), tabs, {

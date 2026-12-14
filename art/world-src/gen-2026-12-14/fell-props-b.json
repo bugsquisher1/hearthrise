@@ -1,0 +1,20 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing flat on one ground line, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "fell-props-b": {
+   "slots": 15,
+   "styles": [
+    "../../../art/world/march/hf_wagon_tipped.png",
+    "../../../art/world/march/hf_stores_heap.png",
+    "../../../art/world/pyre/ma_log_stack.png"
+   ],
+   "items": {
+    "fell_stump_old": "an old grey weathered pine stump, cracked, its cut top dark and split",
+    "fell_log_single": "one long cut pine log lying on its side, pale round end",
+    "fell_wedge_maul": "a fresh pine stump with an iron splitting wedge and a heavy wooden maul stuck in its top",
+    "fell_chain_dog_post": "a short thick wooden post with a heavy iron chain coiled at its foot",
+    "fell_wood_cart": "a heavy two-wheeled wooden cart loaded high with cut pine logs"
+   }
+  }
+ }
+}

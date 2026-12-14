@@ -1,0 +1,22 @@
+{
+ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "fell-parts": {
+   "slots": 16,
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/lurchers_collar.png",
+    "../../../assets/icons-bundle/pixel/items/den_knot.png",
+    "../../../assets/icons-bundle/pixel/items/warlords_torc.png",
+    "../../../assets/icons-bundle/pixel/items/pithwood.png"
+   ],
+   "items": {
+    "buckers_wedge": "an iron splitting wedge with a flat battered top",
+    "pitch_knot": "a resin soaked pine knot, dark amber and glossy",
+    "hound_collar": "a spiked iron dog collar",
+    "hurlers_splinter": "a long pale pine splinter",
+    "hobbs_salt": "a small tied sack with white salt spilling out, a black crown mark on it",
+    "hobbs_crosscut": "a sword made from a crosscut saw, saw teeth along the blade, a wooden saw handle"
+   }
+  }
+ }
+}

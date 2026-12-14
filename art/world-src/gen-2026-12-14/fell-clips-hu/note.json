@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "ogre_hurler-idle": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south",
+     "98f8aec0-b229-4bba-a28f-1d8c18f2e590"
+    ],
+    [
+     "south-west",
+     "22f26f8b-9a98-4377-ad30-cda7957ffa52"
+    ],
+    [
+     "west",
+     "6c4a64b6-ad7a-41f1-aeed-3522de912eec"
+    ],
+    [
+     "north-west",
+     "d97b6603-4e7f-45c8-8569-09432ecf8752"
+    ],
+    [
+     "north",
+     "dfac2205-4021-4a82-91db-05183069ecb0"
+    ],
+    [
+     "north-east",
+     "2016442f-9f36-4c6a-aaaa-449912e16169"
+    ],
+    [
+     "east",
+     "6770277a-1669-41a3-865b-bb5a813854f5"
+    ],
+    [
+     "south-east",
+     "bdbdb340-abac-420f-be4e-f9b3816596c2"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "985d4f42-07ee-4ef8-ab9e-7ec0dad6eeb7",
+   "balance_before": 8961,
+   "balance_after_submit": 8961,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8946
+  },
+  "ogre_hurler-walk": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south",
+     "89f6e277-a57e-4a38-8fa3-cee9ba0f66ad"
+    ],
+    [
+     "south-west",
+     "5a3fea1b-7621-4396-8052-2607ab1116ef"
+    ],
+    [
+     "west",
+     "8da4a0a0-99c8-43b3-a0b7-5fea3bfc91a1"
+    ],
+    [
+     "north-west",
+     "48527c1b-9d25-47c3-996f-7bd50018adde"
+    ],
+    [
+     "north",
+     "a1921a86-383c-458c-bd72-c7b724422e96"
+    ],
+    [
+     "north-east",
+     "2c6c2596-275e-4a34-b7d6-085c7c03a346"
+    ],
+    [
+     "east",
+     "f4010e14-6c2f-49d6-a8d9-1a9f66802abc"
+    ],
+    [
+     "south-east",
+     "be42ea6f-a382-4618-b601-6e66e5f791e7"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "c6049ccf-7dcd-4706-8841-38d3a9ed40f5",
+   "balance_before": 8946,
+   "balance_after_submit": 8946,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8931
+  },
+  "ogre_hurler-attack": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south",
+     "a84e0563-5ce0-4532-8400-6edd0d141e6a"
+    ],
+    [
+     "south-west",
+     "ac6e787d-acae-4e79-97cd-f5f7e261a97d"
+    ],
+    [
+     "west",
+     "7d124a47-6410-4dae-bf7b-09eecd8f93c8"
+    ],
+    [
+     "north-west",
+     "fec874fe-5938-4e12-be02-4f5df22c5955"
+    ],
+    [
+     "north",
+     "f3cedba1-04c5-46fb-8016-fb0a2166e565"
+    ],
+    [
+     "north-east",
+     "fd11cd34-7430-4618-ad66-5e4c3ffb04f0"
+    ],
+    [
+     "east",
+     "c15699a4-ee96-4bce-a3ed-b416863948c7"
+    ],
+    [
+     "south-east",
+     "7ea42378-0abb-4d64-9d0c-5b5022772461"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "215c552f-e5ee-43ca-ac29-a78bf66052dd",
+   "balance_before": 8931,
+   "balance_after_submit": 8930,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8913
+  },
+  "ogre_hurler-hit": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south",
+     "83fa1a9a-0011-4ab3-ae6e-939339d2030c"
+    ],
+    [
+     "south-west",
+     "7542f68e-d819-476d-88a2-9df80bb4d863"
+    ],
+    [
+     "west",
+     "79b072ef-8759-4945-be82-9605d94097ba"
+    ],
+    [
+     "north-west",
+     "78512a71-c593-4357-9954-303907404cfc"
+    ],
+    [
+     "north",
+     "7b70650c-a44c-47b1-8400-3b44a717edb3"
+    ],
+    [
+     "north-east",
+     "41d2fd1d-1651-4a19-9ad0-a4a94b1b0fda"
+    ],
+    [
+     "east",
+     "9a231bc4-dbd0-493b-a27e-ce23f60111f3"
+    ],
+    [
+     "south-east",
+     "d9373e5b-fbbb-4b77-8007-ec599af08638"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "c761f798-bda3-4443-8f7a-e8746cd3fdcb",
+   "balance_before": 8913,
+   "balance_after_submit": 8913,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8899
+  },
+  "ogre_hurler-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "caf8d164-6240-47a1-bb0d-600d3cafb16f"
+    ]
+   ],
+   "balance_before": 8899,
+   "balance_after_submit": 8898,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8893
+  }
+ },
+ "balance_after_all": 8893
+}

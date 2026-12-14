@@ -1,0 +1,29 @@
+{
+ "calls": {
+  "fell-heads": {
+   "slots_n": 15,
+   "job": "57ed4446-6e9b-43c1-abe5-dd26d957b017",
+   "object": "fbb7e759-31ae-4a01-9dbe-3f6ffa8571db",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/hobgoblin_foreman.png",
+    "../../../assets/icons-bundle/pixel/heads/captain_hask.png",
+    "../../../assets/icons-bundle/pixel/heads/dire_gray.png",
+    "../../../assets/icons-bundle/pixel/heads/grayjaw.png"
+   ],
+   "ids": [
+    "ogre_bucker",
+    "ogre_hurler",
+    "foreman_hobb",
+    "pitch_pine",
+    "fell_hound"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 8705,
+   "balance_after_submit": 8705,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8675
+}

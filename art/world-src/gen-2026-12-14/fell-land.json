@@ -1,0 +1,30 @@
+{
+ "calls": {
+  "log-flume": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a log flume: a raised wooden plank chute on tall timber trestles running diagonally downhill, two pine logs lying in the chute, ront view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame, no ground and no water painted under it"
+  },
+  "sawpit": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a logging sawpit: a big pine log laid across two heavy wooden trestles over a dark rectangular pit, a long two-man saw standing upright in a cut in the log, sawdust heaped beside, ront view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame, no ground and no water painted under it"
+  }
+ }
+}

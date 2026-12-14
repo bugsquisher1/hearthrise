@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "ogre_bucker-idle": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south",
+     "2dcfca6b-4368-4b89-a08f-4426bf6b2d19"
+    ],
+    [
+     "south-west",
+     "79b18f71-fde8-4783-896c-a2f90a433834"
+    ],
+    [
+     "west",
+     "81549c49-9be5-4f41-a4f0-c5c137e798c2"
+    ],
+    [
+     "north-west",
+     "138746c7-ded0-4694-9b37-621081f05729"
+    ],
+    [
+     "north",
+     "05a14f06-532c-4238-a517-5ce16d410283"
+    ],
+    [
+     "north-east",
+     "955abd61-7768-470f-beae-f14fbc45b0dd"
+    ],
+    [
+     "east",
+     "629dd748-8b8c-4be8-b0b1-383af34c3eb7"
+    ],
+    [
+     "south-east",
+     "72f6b412-0601-4fd7-a4cc-e69e6cf618a8"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "b78859ba-f1dc-48b5-b39d-24da7f43c5f4",
+   "balance_before": 9016,
+   "balance_after_submit": 9016,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8997
+  },
+  "ogre_bucker-walk": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south",
+     "ae2a7c49-1899-42c6-8116-ca2af421c823"
+    ],
+    [
+     "south-west",
+     "fe6ede6b-a310-48a2-b75f-1b18f6e8e681"
+    ],
+    [
+     "west",
+     "7e636605-de4e-4654-b04a-266f9cfb7908"
+    ],
+    [
+     "north-west",
+     "f8f3dbaa-bac7-4bc5-b01e-a62dcca4d4c9"
+    ],
+    [
+     "north",
+     "b5eb2bb1-c682-4189-8420-13f20c6035d1"
+    ],
+    [
+     "north-east",
+     "9d26c7d5-cdd6-4794-8707-99df2b3f58d9"
+    ],
+    [
+     "east",
+     "c2be5db6-7417-419a-a4b0-9f3741a45922"
+    ],
+    [
+     "south-east",
+     "3c85cc45-a4b4-4d4e-944e-1c79ed665d1f"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "3d081d05-4334-4dbc-9064-4c4e6126b5f5",
+   "balance_before": 8997,
+   "balance_after_submit": 8996,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8989
+  },
+  "ogre_bucker-attack": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south",
+     "21fe5b7f-6569-411d-9527-ff0f66b34c84"
+    ],
+    [
+     "south-west",
+     "7837872f-b3a9-4828-be90-488ec30c164b"
+    ],
+    [
+     "west",
+     "f66c296d-120e-4a6a-8907-53eb604963d8"
+    ],
+    [
+     "north-west",
+     "a65af731-14c6-41c2-a81b-10f9fb4ec4b5"
+    ],
+    [
+     "north",
+     "0a4f409a-c08a-40a6-92ab-e6fbd6ccc618"
+    ],
+    [
+     "north-east",
+     "7e53abd9-9324-44cb-a34d-309a933f7b55"
+    ],
+    [
+     "east",
+     "5cda62eb-ebcb-4c01-8249-32f3c9603e54"
+    ],
+    [
+     "south-east",
+     "c4c4c425-0281-4f41-8307-08819523ef09"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "f8c9b38c-cfab-4589-929f-1c78d88d77dd",
+   "balance_before": 8989,
+   "balance_after_submit": 8988,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8981
+  },
+  "ogre_bucker-hit": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south",
+     "13720e98-6844-4547-874a-0aa8f88ea119"
+    ],
+    [
+     "south-west",
+     "c6d897e0-4d1f-433f-a6e5-8cf29da345db"
+    ],
+    [
+     "west",
+     "95ee7140-e084-496e-8607-723feb038aa2"
+    ],
+    [
+     "north-west",
+     "50311a10-cb89-46bb-bfdd-6fbec1497b9a"
+    ],
+    [
+     "north",
+     "a7877943-12db-4b3e-a6ef-f41d4334f379"
+    ],
+    [
+     "north-east",
+     "55e0f97e-44e7-4828-9a9e-6accfb8e2037"
+    ],
+    [
+     "east",
+     "c7536ef9-acd2-4058-83ea-811b9de3c8f6"
+    ],
+    [
+     "south-east",
+     "440959e6-835c-4ac4-9086-6479883cd653"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "a4ab1928-2876-4ad3-b9c1-949f9780ee95",
+   "balance_before": 8980,
+   "balance_after_submit": 8980,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8972
+  },
+  "ogre_bucker-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f9313842-1ac7-46ec-b99c-fef1a4386363"
+    ]
+   ],
+   "balance_before": 8972,
+   "balance_after_submit": 8972,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8967
+  }
+ },
+ "balance_after_all": 8967
+}

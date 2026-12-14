@@ -1,0 +1,437 @@
+{
+ "calls": {
+  "ogre_hurler-death-north-east": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "north-east",
+     "213d876b-1920-4d5a-8e1b-765893fdebe3"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "7dd13126-db49-413d-aa7c-46d4a9944846",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8820
+  },
+  "ogre_hurler-death-north-west": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "north-west",
+     "af7fc59d-e04f-4fb5-a566-1cb9d409cc52"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "c67fd337-9f41-4bba-b294-30b05a82a134",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8831
+  },
+  "ogre_bucker-death-south": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south",
+     "a75e91e7-b4df-422c-b886-eb35a0a172d8"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "c9eb6bdf-08fc-499b-b2a2-8a4d29896d32",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8826
+  },
+  "ogre_bucker-death-north": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "north",
+     "69a97348-ae2d-4618-8c4e-35fd4b4577d9"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "22cb0de9-69aa-4d15-9400-17202b562b24",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8829
+  },
+  "ogre_bucker-death-east": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "east",
+     "cbfe6c3c-2349-45bf-b197-e723d8d7a499"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "0da3901f-58ae-42a2-80d6-b6e6087da4ab",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8826
+  },
+  "ogre_bucker-death-south-east": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south-east",
+     "7479756c-3c8a-4290-a5fc-06008b212b85"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "985c7066-ead2-465b-a18c-20ff15eb62e9",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8829
+  },
+  "ogre_bucker-death-north-east": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "north-east",
+     "4aeb82c9-ef98-4c09-83e6-44b15e08928f"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "6a632d8c-a3b2-4c3c-9588-80367a34c18f",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8866
+  },
+  "ogre_bucker-death-west": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "west",
+     "ccbcea36-fa9e-4276-a64a-df062a5f0dcc"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "0e9012b2-d35b-48e0-ba14-a64db73bdf01",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8833
+  },
+  "ogre_hurler-death-south-west": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south-west",
+     "fbf2337c-c55f-44bb-a0d5-03295abbbfc0"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "daa41e87-8204-4c89-a4eb-850af6be580e",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8866
+  },
+  "ogre_hurler-death-north": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "north",
+     "fdcb397a-059e-4b0c-82e5-d2a513a60b96"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "e33164c2-624e-4fb3-aa80-4be3c2a06fcd",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8831
+  },
+  "ogre_bucker-death-north-west": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "north-west",
+     "557c2826-4dad-4a97-bb6c-74ccfffcf907"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "97cd1e21-fa63-4dba-8922-7389cd56785c",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8831
+  },
+  "ogre_hurler-death-west": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "west",
+     "e97a0b9a-0197-49d9-825c-afae3006665d"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "621d6c56-e70c-46a6-a818-772b95fbae1e",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8850
+  },
+  "ogre_hurler-death-south": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south",
+     "7664d4ad-5b88-4c5d-8379-489d2a68048b"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "bd7b3077-7619-4c3e-a4e2-10d96e476658",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8820
+  },
+  "ogre_bucker-death-south-west": {
+   "path": "/objects/6df98419-8a23-4ce9-85dc-831a46f1234e/animations",
+   "jobs": [
+    [
+     "south-west",
+     "dee8a363-f3cf-46cc-b9c5-9a0b664f8a36"
+    ]
+   ],
+   "object": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+   "group": "42919275-270c-4291-bdc6-3cd8e7120df4",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8816
+  },
+  "ogre_hurler-death-east": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "east",
+     "4527397b-d257-40b4-ab16-736a8501cbea"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "9decb811-0f92-49af-99ac-07e89e724b40",
+   "balance_before": 8866,
+   "balance_after_submit": 8866,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8812
+  },
+  "ogre_hurler-death-south-east": {
+   "path": "/objects/b659bd13-27d8-41bd-9c72-9045a70e8bda/animations",
+   "jobs": [
+    [
+     "south-east",
+     "13780c1c-728f-4ea7-9b56-be885f0dd60d"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "group": "8ffedf3d-16c6-433f-afa2-6d1a5fd9be7c",
+   "balance_before": 8866,
+   "balance_after_submit": 8866,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8821
+  },
+  "foreman_hobb-death-south": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "south",
+     "b31ed89e-60a5-4677-ad2b-8f5174439af1"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "96e74f15-a8f7-4b6a-b488-51518981cf3f",
+   "balance_before": 8850,
+   "balance_after_submit": 8849,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8823
+  },
+  "foreman_hobb-death-south-west": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "south-west",
+     "4b34c594-4418-468b-9a30-64e30dbc9339"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "8202e7f9-b46b-492d-a1d6-27e7b15abb48",
+   "balance_before": 8833,
+   "balance_after_submit": 8833,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8823
+  },
+  "foreman_hobb-death-north-west": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "north-west",
+     "463ee4e5-be8a-464b-9bc7-11be8ed26c07"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "9515b732-25cc-46f7-ae6f-106929b0aede",
+   "balance_before": 8831,
+   "balance_after_submit": 8830,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8817
+  },
+  "foreman_hobb-death-north": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "north",
+     "7065a13f-3997-4d01-ac94-2b222446efb5"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "16893909-5471-4246-b7a7-e8fc11b0d4f5",
+   "balance_before": 8831,
+   "balance_after_submit": 8830,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8821
+  },
+  "foreman_hobb-death-west": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "west",
+     "6f346237-df82-4412-a020-0c56011e8b8d"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "1ed0618c-ed2c-4c57-af7e-94276ebc8ac6",
+   "balance_before": 8831,
+   "balance_after_submit": 8829,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8819
+  },
+  "foreman_hobb-death-east": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "east",
+     "0d761ee3-b1ab-4155-a58b-447eb600dfb6"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "aa73f6b3-eae4-405c-aaaa-a73b37bcef67",
+   "balance_before": 8829,
+   "balance_after_submit": 8829,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8813
+  },
+  "foreman_hobb-death-north-east": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "north-east",
+     "23740cc4-6e69-4a39-863e-2f7cc04862e8"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "1dfaaebf-cc33-43d6-92e3-7c7a5ad0d32d",
+   "balance_before": 8829,
+   "balance_after_submit": 8829,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8814
+  },
+  "foreman_hobb-death-south-east": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "south-east",
+     "d0a4d5e3-128f-41be-a0f5-190408ba60ca"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "871b200a-d206-4315-a1b1-c59ba96befb1",
+   "balance_before": 8826,
+   "balance_after_submit": 8826,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8817
+  }
+ },
+ "balance_after_all": 8812
+}

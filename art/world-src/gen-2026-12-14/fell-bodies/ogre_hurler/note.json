@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "ogre_hurler": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "8760625b-18bd-4711-991c-e0339e2c788b"
+    ]
+   ],
+   "object": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+   "balance_before": 9016,
+   "balance_after_submit": 9016,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8998
+  }
+ },
+ "balance_after_all": 8998
+}

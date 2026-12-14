@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "pitch_pine-idle": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south",
+     "7dde7d7c-5d3a-472d-843c-ff155e09791b"
+    ],
+    [
+     "south-west",
+     "d95b4240-1645-41de-9818-be55c86b2563"
+    ],
+    [
+     "west",
+     "922f331d-0cca-4516-b85b-4594b6c55963"
+    ],
+    [
+     "north-west",
+     "ce30c094-465b-4aca-a27e-def01f7b0792"
+    ],
+    [
+     "north",
+     "716e89ca-8d14-42ab-b6c6-6961dfb43e6c"
+    ],
+    [
+     "north-east",
+     "1daa23ea-7cdc-4a99-874f-c66300d40150"
+    ],
+    [
+     "east",
+     "43040551-fdff-4ecb-8538-7f1a4588c673"
+    ],
+    [
+     "south-east",
+     "58b39de4-7fb1-429c-b399-945030838441"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "75763cf4-fd63-4c1d-b8c3-e03a3407c87e",
+   "balance_before": 8812,
+   "balance_after_submit": 8812,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8774
+  },
+  "pitch_pine-walk": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south",
+     "77f6ee3c-30f0-4b0b-bd75-62dc7c77328e"
+    ],
+    [
+     "south-west",
+     "6df7471c-1590-4569-b0f0-41db46a49c15"
+    ],
+    [
+     "west",
+     "82eda143-32ca-44e7-9ca3-ae4156a3d539"
+    ],
+    [
+     "north-west",
+     "52251713-1dad-4522-9ba9-88263487aa09"
+    ],
+    [
+     "north",
+     "3b97237a-3104-46ea-b752-8f895e07293c"
+    ],
+    [
+     "north-east",
+     "0625c841-d5b9-4eeb-a064-faaae77b6890"
+    ],
+    [
+     "east",
+     "37a7aa48-b980-4b7f-a328-d9f02a975874"
+    ],
+    [
+     "south-east",
+     "bdf816ac-fd12-472b-962d-f42c5ceaf9c7"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "f7c519d3-5ae0-4e48-af89-a033d43339e2",
+   "balance_before": 8774,
+   "balance_after_submit": 8774,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8766
+  },
+  "pitch_pine-attack": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south",
+     "0ec50ed1-0de2-4d57-90fb-0c015c4bafca"
+    ],
+    [
+     "south-west",
+     "b9ceb573-13f8-402c-8ad3-1cc62fe58a4b"
+    ],
+    [
+     "west",
+     "2c8fe710-a64e-4d1d-b291-466ad1b55685"
+    ],
+    [
+     "north-west",
+     "639dd44d-e7d5-4ec0-a1bd-11a981320f3f"
+    ],
+    [
+     "north",
+     "2620dbd5-d94c-4d7a-b1f9-cc17bfe7e6db"
+    ],
+    [
+     "north-east",
+     "3c32ba6c-6707-4f52-b8a7-8d28b5163ecf"
+    ],
+    [
+     "east",
+     "7e2d9934-59ed-4adf-8381-2db3d2a989e7"
+    ],
+    [
+     "south-east",
+     "69cf42ba-2ffd-451d-a9a7-8054639b8739"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "357fd199-75d4-424b-bab1-544871ae49c7",
+   "balance_before": 8766,
+   "balance_after_submit": 8766,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8758
+  },
+  "pitch_pine-hit": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south",
+     "b02315f6-836f-4179-8613-21d4e8b21302"
+    ],
+    [
+     "south-west",
+     "85d9a3ba-76fe-4545-8d29-fb4c38f6d656"
+    ],
+    [
+     "west",
+     "ece4246c-494d-4fde-8068-408abef4ab32"
+    ],
+    [
+     "north-west",
+     "e4ae2dfc-2e88-4f82-a5d0-f7580e0c5db3"
+    ],
+    [
+     "north",
+     "b597c2b1-5e1b-455b-bdf3-f32d4187cf7e"
+    ],
+    [
+     "north-east",
+     "fafa8022-6c6d-4608-88ae-539edab8390e"
+    ],
+    [
+     "east",
+     "995051bb-a74f-41b4-b072-581cf707893c"
+    ],
+    [
+     "south-east",
+     "38542bd1-151c-4b3a-8dca-335e35b3b690"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "9d23e40b-3cb9-4526-8c54-4b904ac53c1a",
+   "balance_before": 8758,
+   "balance_after_submit": 8758,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8750
+  },
+  "pitch_pine-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ec7bc90f-c122-43db-b3af-07dc4a44f8c8"
+    ]
+   ],
+   "balance_before": 8750,
+   "balance_after_submit": 8750,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8745
+  }
+ },
+ "balance_after_all": 8745
+}

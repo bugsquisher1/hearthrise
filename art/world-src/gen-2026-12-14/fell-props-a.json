@@ -1,0 +1,20 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing flat on one ground line, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "fell-props-a": {
+   "styles": [
+    "../../../art/world/march/hf_wagon_tipped.png",
+    "../../../art/world/march/hf_stores_heap.png",
+    "../../../art/world/pyre/ma_log_stack.png"
+   ],
+   "items": {
+    "fell_stump": "a fresh cut pine stump with a pale yellow cut ring on top and dark bark",
+    "fell_log_stack": "a neat stack of cut pine logs with pale round ends",
+    "fell_pitch_pot": "a short tapped pine trunk with a small tin cup nailed on and black sticky pitch dripping into it",
+    "fell_salt_sacks": "three tied burlap sacks of salt, each marked with a black painted crown sign, white salt spilling from one",
+    "fell_bunk_tent": "a big rough lean-to shelter of pine poles and hides, open at the front, large enough for an ogre"
+   },
+   "slots": 15
+  }
+ }
+}

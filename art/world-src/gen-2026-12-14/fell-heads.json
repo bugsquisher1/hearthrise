@@ -1,0 +1,21 @@
+{
+ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "fell-heads": {
+   "slots": 15,
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/hobgoblin_foreman.png",
+    "../../../assets/icons-bundle/pixel/heads/captain_hask.png",
+    "../../../assets/icons-bundle/pixel/heads/dire_gray.png",
+    "../../../assets/icons-bundle/pixel/heads/grayjaw.png"
+   ],
+   "items": {
+    "ogre_bucker": "the head of a young hill ogre with pale gray-green skin, a broad flat face and small tusks, brown leather apron strap",
+    "ogre_hurler": "the head of an older grizzled hill ogre with pale gray-green skin, small tusks and a scarred brow",
+    "foreman_hobb": "the head of an old gray hill ogre with a gray beard, small tusks and a torc of big teeth around the neck",
+    "pitch_pine": "the top of a walking pine tree, dark scaly bark scored with cuts, black pitch running down, a ragged crown of dark green needles",
+    "fell_hound": "the head of a heavy brindle brown hound with a spiked iron collar"
+   }
+  }
+ }
+}

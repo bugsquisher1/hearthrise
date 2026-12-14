@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "fell-props-a": {
+   "slots_n": 15,
+   "job": "8f1c6e6d-b50d-4d98-b8eb-b04a6927160e",
+   "object": "100b9659-91f6-4e01-9639-1024ee0cab31",
+   "styles": [
+    "../../../art/world/march/hf_wagon_tipped.png",
+    "../../../art/world/march/hf_stores_heap.png",
+    "../../../art/world/pyre/ma_log_stack.png"
+   ],
+   "ids": [
+    "fell_stump",
+    "fell_log_stack",
+    "fell_pitch_pot",
+    "fell_salt_sacks",
+    "fell_bunk_tent"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 8715,
+   "balance_after_submit": 8715,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "fell-props-b": {
+   "slots_n": 15,
+   "job": "b3837233-d152-4b61-ac1c-438ed5a0f5cc",
+   "object": "6da45869-c8b3-424c-b251-5e052224eecc",
+   "styles": [
+    "../../../art/world/march/hf_wagon_tipped.png",
+    "../../../art/world/march/hf_stores_heap.png",
+    "../../../art/world/pyre/ma_log_stack.png"
+   ],
+   "ids": [
+    "fell_stump_old",
+    "fell_log_single",
+    "fell_wedge_maul",
+    "fell_chain_dog_post",
+    "fell_wood_cart"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 8705,
+   "balance_after_submit": 8705,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8695
+}

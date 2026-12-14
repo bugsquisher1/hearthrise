@@ -1,0 +1,30 @@
+{
+ "calls": {
+  "fell-parts": {
+   "slots_n": 16,
+   "job": "fb863918-69cb-48d9-91dc-3c8c328a1cee",
+   "object": "7136b9d0-16ba-4ef7-8e8c-e25fc213183f",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/lurchers_collar.png",
+    "../../../assets/icons-bundle/pixel/items/den_knot.png",
+    "../../../assets/icons-bundle/pixel/items/warlords_torc.png",
+    "../../../assets/icons-bundle/pixel/items/pithwood.png"
+   ],
+   "ids": [
+    "buckers_wedge",
+    "pitch_knot",
+    "hound_collar",
+    "hurlers_splinter",
+    "hobbs_salt",
+    "hobbs_crosscut"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 12, rest from the description",
+   "balance_before": 8705,
+   "balance_after_submit": 8705,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8685
+}

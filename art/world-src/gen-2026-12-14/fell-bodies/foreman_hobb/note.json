@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "foreman_hobb": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "08fae620-af4d-4118-a6b7-18cbc8e947fb"
+    ]
+   ],
+   "object": "682f1dc7-25a5-4ff9-8bc9-bc43146915b3",
+   "balance_before": 9016,
+   "balance_after_submit": 9016,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8997
+  }
+ },
+ "balance_after_all": 8997
+}

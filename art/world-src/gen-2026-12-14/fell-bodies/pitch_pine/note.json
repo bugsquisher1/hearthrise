@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "pitch_pine": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "17bab8b7-4ded-4d3a-97e1-ecb9ef9b4e8c"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8825
+  }
+ },
+ "balance_after_all": 8825
+}

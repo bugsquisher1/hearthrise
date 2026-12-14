@@ -1,0 +1,185 @@
+{
+ "calls": {
+  "pine-death-north": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "north",
+     "b8d91ac4-304a-4a9d-9d9f-5b057a1c8144"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "82a2058c-ded3-437a-a51d-345caf9cd5ac",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8743
+  },
+  "hobb-attack-nw-t2": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "north-west",
+     "c5b4ed6d-fb91-4b01-8600-729b968f3ff9"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "bad40630-2447-47d8-a51b-6767a6c672cd",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8743
+  },
+  "pine-death-south-west": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south-west",
+     "bd73f46a-5811-454d-b167-303ff3c329a7"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "934ec2a0-9e38-40f9-90dd-72400db77f29",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8741
+  },
+  "pine-death-west": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "west",
+     "b224eeaa-d5a4-4c21-bb4e-3f1442ed01a6"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "fd807bbb-0297-4baf-a95a-241e173fbb5f",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8741
+  },
+  "pine-death-north-east": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "north-east",
+     "1a41d2ed-5b9e-4cbd-bd77-432b1b6b8ad5"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "e0e2d9d1-3367-405c-8b10-536c9e0ce110",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8738
+  },
+  "pine-death-south-east": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south-east",
+     "b0641a73-b2e8-4a72-864c-7bdad8bfff50"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "f822cdde-6449-40f1-9322-d679c25dc32d",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8727
+  },
+  "pine-death-south": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "south",
+     "9d6141a7-bbc0-4684-ac0b-d0d370bd52bd"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "cc19aead-278d-4eeb-b9cd-cb6d06699ccd",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8716
+  },
+  "pine-death-east": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "east",
+     "e934747f-a657-4244-9bef-ae403ed42225"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "ed9a9bfb-496d-4a06-985d-f950bff53806",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8743
+  },
+  "pine-death-north-west": {
+   "path": "/objects/2fad2097-6c58-43fe-8d5e-3d5d21f842ac/animations",
+   "jobs": [
+    [
+     "north-west",
+     "ea19a0a5-6f27-406c-b502-d869006e0207"
+    ]
+   ],
+   "object": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac",
+   "group": "16c694ad-ae3d-40c3-a43f-2f7be5d93c23",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8738
+  },
+  "hobb-attack-nw-t1": {
+   "path": "/objects/31abe797-7826-4823-a894-105f4c50600b/animations",
+   "jobs": [
+    [
+     "north-west",
+     "0999a55b-5c48-42d5-8b7e-cb9d1632f1a9"
+    ]
+   ],
+   "object": "31abe797-7826-4823-a894-105f4c50600b",
+   "group": "4816a4fb-9542-4159-8ab9-d7800409b06f",
+   "balance_before": 8745,
+   "balance_after_submit": 8745,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 8741
+  }
+ },
+ "balance_after_all": 8716
+}

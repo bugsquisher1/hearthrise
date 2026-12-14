@@ -1,0 +1,105 @@
+{
+ "conc": 2,
+ "jobs": {
+  "hold_charger-idle-r": {
+   "path": "/objects/b88bbba3-b346-40b0-b392-ecb61aaa821e/animations",
+   "max": 16,
+   "out": "hold_charger/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warhorse stands still on all four hooves and breathes, its head and tail shifting a little, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hold_charger-walk-r": {
+   "path": "/objects/b88bbba3-b346-40b0-b392-ecb61aaa821e/animations",
+   "max": 16,
+   "out": "hold_charger/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warhorse walks forward at a steady walk, each hoof lifting in turn, its back bobbing gently, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_elk-idle-r": {
+   "path": "/objects/9a5bcc6e-655a-4b03-91cf-8d5ccb42eb07/animations",
+   "max": 16,
+   "out": "glade_elk/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the elk stands still on all four hooves and breathes, its head and tail shifting a little, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_elk-walk-r": {
+   "path": "/objects/9a5bcc6e-655a-4b03-91cf-8d5ccb42eb07/animations",
+   "max": 16,
+   "out": "glade_elk/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the elk walks forward at a steady walk, each hoof lifting in turn, its back bobbing gently, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "war_bull-idle-r": {
+   "path": "/objects/c4754926-0d4d-4ef3-a641-0783f5b6e0c7/animations",
+   "max": 16,
+   "out": "war_bull/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the war bull stands still on all four hooves and breathes, its head and tail shifting a little, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "war_bull-walk-r": {
+   "path": "/objects/c4754926-0d4d-4ef3-a641-0783f5b6e0c7/animations",
+   "max": 16,
+   "out": "war_bull/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the war bull walks forward at a steady walk, each hoof lifting in turn, its back bobbing gently, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

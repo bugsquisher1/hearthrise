@@ -1,0 +1,47 @@
+{
+ "conc": 2,
+ "jobs": {
+  "ram72-idle": {
+   "path": "/objects/1dda5ae2-7068-43e0-ba67-faed0088c101/animations",
+   "max": 16,
+   "out": "bellstone_ram72/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ram stands still on all four hooves and breathes, its head and tail shifting a little, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ram72-walk": {
+   "path": "/objects/1dda5ae2-7068-43e0-ba67-faed0088c101/animations",
+   "max": 16,
+   "out": "bellstone_ram72/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ram walks forward at a steady walk, each hoof lifting in turn, its back bobbing gently, it keeps facing the same way, the empty saddle stays on its back, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

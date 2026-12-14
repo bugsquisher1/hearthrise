@@ -435,8 +435,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1222-wickstead-from-ten-hunt-sessions-catalogue (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12): 1200 is APPLIED history and this
    forward file carries it whole. Wickstead opens at Level 10 and its five formula monster rows are re-written for that floor (atk, aim, XP, coin). */
 /* 1245-gear-cuts-hunt-sessions-catalogue (thread "Add real sell-or-use loot choices", 2026-12-13; 30-gear-cuts.md): 1222 is APPLIED history and
-   this forward file carries it whole. A plain piece's row lands it or one of its cuts (src/data/gear-cuts.js landsAs), so hr_hunt_kill_bounds and
-   the drop needs gain each cut's id at its base's count, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
+   this forward file carries it whole. A plain piece's row lands it or one of its cuts (src/data/gear-cuts.js landsAs); hr_hunt_kill_bounds and
+   the drop needs name the BASE id only (S-110, security GO-WITH-CHANGES: the settle sums the family against it, 1249-gear-cuts-family-bound.sql),
+   the shop's bid check covers each cut, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
    moves. EDGE: the hr-accrue carrying the same src/core/drops.js and catalogue.js right after the apply (it lands the cuts). */
 export const OUT_NAME = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
@@ -522,7 +523,8 @@ export function dropNeeds(grounds, monsters) {
     for (const m of mons) {
       const per = {};
       /* the ground's own rows ride every kill's table on it (hunt-grounds.js `drops`, combat-sim.js huntPlayOf: the Catacombs' wings) */
-      for (const d of ((monsters[m] || {}).drops || []).concat(g.drops || [])) if (d && d.id && ID.test(d.id)) for (const x of landsAs(d.id)) per[x] = (per[x] || 0) + 1;
+      /* a plain piece's row lands as it or one of its cuts, and the settle bounds the family at the BASE id's count (S-110: hr_item_cuts) */
+      for (const d of ((monsters[m] || {}).drops || []).concat(g.drops || [])) if (d && d.id && ID.test(d.id)) per[d.id] = (per[d.id] || 0) + 1;
       for (const [item, k] of Object.entries(per)) {
         const key = g.hunt + '\u0000' + item;
         need.set(key, Math.max(need.get(key) || 0, k));
@@ -771,8 +773,10 @@ export function catalogueRows(src = {}) {
     const m = S.monsters[id];
     if (!ID.test(id)) throw new Error(`monster id ${id} is not [a-z0-9_]{1,64}`);
     const drops = {};
-    /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js): each id is bound one unit a row, as the piece is */
-    for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) for (const x of landsAs(d.id)) drops[x] = (drops[x] || 0) + 1;
+    /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js), and only the BASE id carries the row's count: the settle
+       sums a base and its cuts as one family against it (S-110, security GO-WITH-CHANGES 2026-12-13: hr_item_cuts, the 1249 restatement), so a
+       forged window can never land a row's count once per cut */
+    for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) drops[d.id] = (drops[d.id] || 0) + 1;
     const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[1]) || 0));
     /* A CALLED ROW PAYS NO XP OR COIN (boss-calls.js): its bound says so, and no blow on it teaches anything. A called boss's drops are his win's (Tyler 2026-11-14). */
     const xp = m.called === true ? 0 : Math.ceil(Math.max(1, Number(m.hp) || 1) * xpPerHp + Math.max(0, Number(m.xp) || 0));
@@ -2173,9 +2177,11 @@ ${r.abilities.filter((a) => a.area).map((a) => `    (${sq(a.id)}, ${sq(a.lane)},
                  or exists (select 1 from public.hr_hunt_roster o where o.monster_id = c.monster_id)
                  or exists (select 1 from public.hr_hunt_ground_spawns s where s.monster_id = c.monster_id and s.hunt_id <> c.hunt_id)) then
     raise exception 'a called room pays, or its row reaches a normal hunt'; end if;
-  -- WHAT THE PAGE SAYS A WIN CAN DROP IS WHAT THE SETTLE LETS IT DROP: each call's listed ids are exactly its kill bound's, each with whole odds.
+  -- WHAT THE PAGE SAYS A WIN CAN DROP IS WHAT THE SETTLE LETS IT DROP: each call's listed ids, a cut read as its base (hr_item_cuts, S-110:
+  -- the kill bound names the base and the settle sums the family against it), are exactly its kill bound's, each with whole odds.
   if exists (select 1 from public.hr_boss_calls c join public.hr_hunt_kill_bounds b on b.monster_id = c.monster_id
-              where (select coalesce(jsonb_agg(d.value->>'item' order by d.value->>'item'), '[]'::jsonb) from jsonb_array_elements(c.drops) d)
+              where (select coalesce(jsonb_agg(distinct coalesce(ic.base_id, d.value->>'item') order by coalesce(ic.base_id, d.value->>'item')), '[]'::jsonb)
+                       from jsonb_array_elements(c.drops) d left join public.hr_item_cuts ic on ic.cut_id = d.value->>'item')
                     is distinct from (select coalesce(jsonb_agg(k order by k), '[]'::jsonb) from jsonb_object_keys(b.drops) k)
                  or exists (select 1 from jsonb_array_elements(c.drops) d
                              where jsonb_typeof(d.value->'ppm') is distinct from 'number' or (d.value->>'ppm') !~ '^[0-9]{1,7}$' or (d.value->>'ppm')::int not between 1 and 1000000)) then
@@ -2284,7 +2290,7 @@ ${r.drops.map((d) => `    (${sq(d.hunt)}, ${sq(d.item)}, ${d.need})`).join(',\n'
                 and v.unit * 5 > i.value) then
     raise exception 'a refined good is bid above a fifth of its book value'; end if;
 ${r.drops.length ? `  select d.item_id into v_t from (values
-${[...new Set(r.drops.map((d) => d.item))].filter((id) => S_BID(id) > 0).map((id) => `    (${sq(id)})`).join(',\n')}
+${[...new Set(r.drops.flatMap((d) => landsAs(d.item)))].filter((id) => S_BID(id) > 0).map((id) => `    (${sq(id)})`).join(',\n')}
   ) d (item_id)
    where not exists (select 1 from public.hr_hunt_vendor_value v where v.item_id = d.item_id and v.unit >= 1) order by 1 limit 1;
   if v_t is not null then raise exception 'a ground drops % and the shop lost its bid', v_t; end if;` : ''}

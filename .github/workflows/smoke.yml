@@ -6136,6 +6136,12 @@ jobs:
         run: |
           node tests/piece-client.mjs
           node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
+      # tests/piece-give-client.mjs
+      - name: Give a Rare in the browser - the section's heroes, the press asks then gives, ids only, the gift said once
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/piece-give-client.mjs
+          node tools/mutant-gate.mjs node tests/piece-give-client.mjs --mutate
       # tests/play-gate-words.mjs
       - name: The play gate's words - the party block's ask names who is not covered, a stopped job, one Blessed
         if: ${{ !cancelled() }}
@@ -6924,6 +6930,12 @@ jobs:
         run: |
           node tests/lost-answers-db.mjs
           node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
+      # tests/piece-give-db.mjs
+      - name: Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1250)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/piece-give-db.mjs
+          node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate
       # tests/players-online-db.mjs
       - name: Players online - the accounts of the heroes counted, from the one row (1114, OP-1)
         if: ${{ !cancelled() }}

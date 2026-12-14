@@ -1,0 +1,349 @@
+{
+ "calls": {
+  "pan_gull-idle": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south",
+     "bd8ab1a7-f4c5-46cf-9a5b-1e1f3127f13a"
+    ],
+    [
+     "south-west",
+     "e9900771-5bed-4a80-965f-b7efd338ad48"
+    ],
+    [
+     "west",
+     "abbd5925-480e-4c7e-b446-ce7bc1ca6c09"
+    ],
+    [
+     "north-west",
+     "c497f7f1-dcf0-4861-81eb-d1d891fee228"
+    ],
+    [
+     "north",
+     "881025bb-c1e4-4428-bfba-88dd2fe97bdf"
+    ],
+    [
+     "north-east",
+     "7ccccb9d-79de-4ea1-bb57-de5bb23793b8"
+    ],
+    [
+     "east",
+     "8aacaa5a-2421-4a39-8170-3a06671ea852"
+    ],
+    [
+     "south-east",
+     "fe6a450e-bf4c-48bb-8387-7aa688b80b55"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "4a45d474-48fc-4007-9ca0-f28c17b992e5",
+   "balance_before": 7981,
+   "balance_after_submit": 7981,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7973
+  },
+  "pan_gull-walk": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south",
+     "d979b86e-dbf9-48e4-8f29-9da85a90cfde"
+    ],
+    [
+     "south-west",
+     "ece15348-857d-4344-ac07-4b63e93875fd"
+    ],
+    [
+     "west",
+     "6dd8cfa1-eaa2-4065-a49f-927219d74917"
+    ],
+    [
+     "north-west",
+     "0dd14e43-432b-4c95-8d8f-0241e1ab71d7"
+    ],
+    [
+     "north",
+     "d7afaa38-bf3c-4532-8b7e-3ad5cec0a744"
+    ],
+    [
+     "north-east",
+     "c0514d2c-2395-475d-a605-d202a889db1b"
+    ],
+    [
+     "east",
+     "ca5afdef-fc57-4d00-9143-35f3addabd57"
+    ],
+    [
+     "south-east",
+     "e947bc73-9572-476d-8a71-65e98e836401"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "fe267089-bcbe-482b-8881-6dad84c1623d",
+   "balance_before": 7973,
+   "balance_after_submit": 7973,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7965
+  },
+  "pan_gull-attack": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south",
+     "5f55ccc1-d831-4f1f-87ee-ee87d9bfa54a"
+    ],
+    [
+     "south-west",
+     "53c3e3c9-e740-4840-a264-9a6a6e42f4b4"
+    ],
+    [
+     "west",
+     "3dd79459-9b59-4d9e-a92d-0ec037e184ce"
+    ],
+    [
+     "north-west",
+     "12b44b67-b68e-478a-ad4d-4a5bae921caf"
+    ],
+    [
+     "north",
+     "bca64183-a28d-46fc-a30d-261d018ab0be"
+    ],
+    [
+     "north-east",
+     "9de91b77-df1f-499e-930f-4cf3a262d2a1"
+    ],
+    [
+     "east",
+     "3c7bc43f-74dd-4d93-ae1d-fe30b0a6bfa4"
+    ],
+    [
+     "south-east",
+     "1b698a34-074c-41d3-97a2-a2b3db568b28"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "b6419e53-421a-4347-a5b7-2f5ed9cafbc5",
+   "balance_before": 7965,
+   "balance_after_submit": 7965,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7957
+  },
+  "pan_gull-hit": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south",
+     "49e1c8d5-f943-4ae5-ba4c-3652b3a777d8"
+    ],
+    [
+     "south-west",
+     "d123725f-456c-4b1d-a83c-d1635bc3efd3"
+    ],
+    [
+     "west",
+     "a2494465-7213-4402-b244-f30a0b408e7f"
+    ],
+    [
+     "north-west",
+     "d4d8588e-037d-4aed-9cec-5e65456bd3bc"
+    ],
+    [
+     "north",
+     "e334c922-0696-448b-82ae-4b0ddb96721c"
+    ],
+    [
+     "north-east",
+     "5192c781-0df7-4a1a-bb95-501eee6bb3de"
+    ],
+    [
+     "east",
+     "db09cbc3-40f8-4200-9b63-4ef968bdec80"
+    ],
+    [
+     "south-east",
+     "e71aab05-da92-41a6-a3eb-ea327a4eea39"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "569b2394-75a9-4e20-b2be-f281ec5d5bb9",
+   "balance_before": 7957,
+   "balance_after_submit": 7957,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 7949
+  },
+  "pan_gull-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "9a80eb5b-d6b8-420c-90ce-d3d9f98135fa"
+    ]
+   ],
+   "balance_before": 7949,
+   "balance_after_submit": 7949,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 7944
+  },
+  "gull-death-west": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "west",
+     "5ad16759-addd-4a0f-98bf-fbad94b28218"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "78602b92-9e2c-4b3d-bc97-0845d2ba9987",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7939
+  },
+  "gull-death-south-east": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south-east",
+     "a131cba9-4c4a-475a-b9c7-2e74b945728c"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "d009626e-10ad-4e7c-8c69-9206d5ba6971",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7940
+  },
+  "gull-death-north": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "north",
+     "151d7b5f-9f11-4aab-855c-658d9b9bb7bb"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "e32d045a-2938-4ad6-8717-0eaca2630638",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7943
+  },
+  "gull-death-south": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south",
+     "ae6fff49-f0d2-41b0-b802-ea6b09fc4546"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "06ae6261-c846-4394-8528-c39ebc7a83c4",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7943
+  },
+  "gull-death-east": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "east",
+     "5f945f83-1745-4583-94a6-fc4c2bae1411"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "ef25cf7c-1630-4ce8-bab8-6b0a3a34e6f3",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7937
+  },
+  "gull-death-south-west": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "south-west",
+     "c8719568-17e2-46dd-8745-af456f446568"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "7500b8a4-930f-4b17-9aec-7594e183ab13",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7939
+  },
+  "gull-death-north-west": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "north-west",
+     "af0e411a-72dd-42e5-9925-f988f8b39e20"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "a08b4533-bddf-4b83-aa5a-bc53fad22fbd",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7940
+  },
+  "gull-death-north-east": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "jobs": [
+    [
+     "north-east",
+     "b54b4c21-0a42-4737-bf79-380d55fac8ad"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "group": "78647fdc-847f-4790-bc5c-3a12b3012f1c",
+   "balance_before": 7944,
+   "balance_after_submit": 7944,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7936
+  }
+ },
+ "balance_after_all": 7936
+}

@@ -1,0 +1,141 @@
+{
+ "conc": 8,
+ "jobs": {
+  "gull-death-south": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-south-west": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-west": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-north-west": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-north": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-north-east": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-east": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  },
+  "gull-death-south-east": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 4,
+   "out": "pan_gull/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird is struck, folds its wings and drops to the ground, lying limp on its side, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-r2/gull-clips/pan_gull/dead/0.png"
+    }
+   }
+  }
+ }
+}

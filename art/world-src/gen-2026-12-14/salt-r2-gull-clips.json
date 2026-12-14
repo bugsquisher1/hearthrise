@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pan_gull-idle": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 16,
+   "out": "pan_gull/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird hovers in place, the wings flap slowly, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pan_gull-walk": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 16,
+   "out": "pan_gull/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird flies forward, the wings beat steadily up and down, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pan_gull-attack": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 16,
+   "out": "pan_gull/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird dives forward and stabs down hard with its yellow beak, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pan_gull-hit": {
+   "path": "/objects/f528e3dc-38c6-46e6-be9c-d9cec8fa40c4/animations",
+   "max": 16,
+   "out": "pan_gull/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bird leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "pan_gull-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "pan_gull/dead",
+   "body": {
+    "image": {
+     "$file": "salt-r2/gull/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same bird lies dead on its side on the ground, wings folded, limp, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

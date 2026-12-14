@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "collar-south-east": {
+   "tool": "edit-image-pro-flash",
+   "src": "fell-r2/hound-cut/idle/south-east/0.png",
+   "description": "the same hound, same brindle brown coat, same size, pose and facing, now wearing a heavy black iron collar with short pale steel spikes around its neck, the collar clearly visible, nothing else changed, single color black outline, nothing else appears in the frame",
+   "job": "d3c3d5b6-016c-46f7-b9b2-a2d5253d00f8",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8027,
+   "balance_after": 7987
+  }
+ }
+}

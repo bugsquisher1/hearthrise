@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "salt-crust-plank": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "50ae9e74-7263-4a79-aa7b-ed0082951556"
+    ]
+   ],
+   "tileset": "4bc6117b-a1f8-4159-b2af-5206c58d7463",
+   "balance_before": 8133,
+   "balance_after_submit": 8133,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8090
+  }
+ },
+ "balance_after_all": 8090
+}

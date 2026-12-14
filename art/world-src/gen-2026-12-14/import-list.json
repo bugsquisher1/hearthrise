@@ -9210,6 +9210,697 @@
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/bargeman_oilskins/attack/north-west/t4",
    "verdict": "weak",
    "reason": "4th roll: a clean jab, no streaks; the hook head is a bright yellow (t3 split the hook in two)"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/foreman_hobb/attack/north-west",
+   "verdict": "pass",
+   "reason": "laid by script from one edited strike pose (5 gens): stance 2, swing 4, stance 2; the saw-sword in hand in every frame",
+   "replaces": "row 736"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "fell_hound",
+   "clip": "all",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/fell_hound/fell_hound.png",
+   "verdict": "pass",
+   "reason": "spiked iron collar edited onto the 8 idle stills (40 gens), then laid through every frame by script (collar-carry.mjs, silhouette match around the neck); lying death frames and corpses left bare",
+   "replaces": "row 797"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "fell_log_flume",
+   "clip": "landmark",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/landmarks/fell_log_flume.png",
+   "verdict": "pass",
+   "reason": "front-on, the chute runs straight across on trestles, nothing painted under it",
+   "replaces": "row 808"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "hobbs_crosscut",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/parts/hobbs_crosscut.png",
+   "verdict": "weak",
+   "reason": "a long two-handed sword now; the saw teeth on the back edge are small at 1x",
+   "replaces": "row 816"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/south",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 689"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/east",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 690"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/north",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 691"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/west",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 692"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/south-east",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 693"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/south-west",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 694"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/north-east",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 695"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/ogre_hurler/attack/north-west",
+   "verdict": "pass",
+   "reason": "the log leaves his hands on the blow frame and is gone after; hands end empty",
+   "replaces": "row 696"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "fell_stump",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/props/fell_stump.png",
+   "verdict": "pass",
+   "reason": "grass tufts stripped by script (strip-green.mjs, 0 gens)",
+   "replaces": "row 804"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "fell_pitch_pot",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/props/fell_pitch_pot.png",
+   "verdict": "pass",
+   "reason": "grass tufts stripped by script (strip-green.mjs, 0 gens)",
+   "replaces": "row 802"
+  },
+  {
+   "set": "hobbs_fell (candidate, r2)",
+   "id": "fell_wedge_maul",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-r2/props/fell_wedge_maul.png",
+   "verdict": "pass",
+   "reason": "grass tufts stripped by script (strip-green.mjs, 0 gens)",
+   "replaces": "row 806"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "pan_gull",
+   "clip": "all",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/pan_gull",
+   "verdict": "pass",
+   "reason": "its own bird (create-object, crow-sized 44x25 in a 48 frame): white body, slate back, black wingtips, yellow beak; idle, walk (flying), attack, hit, death in 8 facings + corpse; attack S/W had a sparkle frame cut; hits fold the wings (weak)",
+   "replaces": "row 984"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "salt_crust_plank",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/tiles-pick/crust-plank-dim2",
+   "verdict": "pass",
+   "reason": "salt-bleached gray boards with white crust in the gaps, no mud; crust half dimmed like the shipping crust",
+   "replaces": "row 1010"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/heads/brine_spirit.png",
+   "verdict": "pass",
+   "reason": "a smooth slate-blue dome with white crust, no face",
+   "replaces": "row 997"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "pan_fire",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/heads/pan_fire.png",
+   "verdict": "pass",
+   "reason": "a round iron basin of coals and low flame, no handle",
+   "replaces": "row 998"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "salt_boiler",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/heads/salt_boiler.png",
+   "verdict": "pass",
+   "reason": "gray cap, stubble, plain skin, no red marks",
+   "replaces": "row 1001"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/south",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 920"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/south",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 928"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/east",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 921"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/east",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 929"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/north",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 922"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/north",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 930"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/west",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 923"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/west",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 931"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/south-east",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 924"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/south-east",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 932"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/south-west",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 925"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/south-west",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 933"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/north-east",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 926"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/north-east",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 934"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/attack/north-west",
+   "verdict": "pass",
+   "reason": "a big rearing slap at body size (30x40 rising to 45 tall); W/NW show a water arc on the blow",
+   "replaces": "row 927"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-r2/brine_spirit/hit/north-west",
+   "verdict": "pass",
+   "reason": "the whole body sloshes back and settles, at body size",
+   "replaces": "row 935"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "salt_crust_brine",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/salt-tiles/crust-brine2-dim2",
+   "verdict": "pass",
+   "reason": "the dimmed copy is the one that ships (zones designer, 12-14)",
+   "replaces": "row 1008"
+  },
+  {
+   "set": "the_saltings (candidate, r2)",
+   "id": "salt_crust_mud",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/salt-tiles/crust-mud2-dim2",
+   "verdict": "pass",
+   "reason": "the dimmed copy is the one that ships (zones designer, 12-14)",
+   "replaces": "row 1009"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/south-west-sb",
+   "verdict": "pass",
+   "reason": "white swing arc stripped by script"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/north-west-sb",
+   "verdict": "pass",
+   "reason": "white swing arc stripped by script"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/south",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/north",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/south",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/east",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/north",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
+  },
+  {
+   "set": "wardrobe (candidate, wave 2)",
+   "id": "outfit_pine_feller",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/west",
+   "verdict": "pass",
+   "reason": "falls back and lies still"
   }
  ]
 }

@@ -1,0 +1,229 @@
+{
+ "conc": 8,
+ "jobs": {
+  "spirit-attack-south": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-south": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-south-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-south-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-north-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-north-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-north": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-north": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-north-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-north-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-attack-south-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/attack/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit rears up tall and swings one huge dripping arm down hard in front of it in a big heavy slap, the whole body leans into the blow, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "spirit-hit-south-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/hit/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit is knocked back, its whole watery body sloshes and sways backwards and then settles, it keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

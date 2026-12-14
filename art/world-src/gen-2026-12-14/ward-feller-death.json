@@ -1,0 +1,73 @@
+{
+ "conc": 4,
+ "jobs": {
+  "feller-death-south": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 4,
+   "out": "pine_feller/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward-clips/pine_feller/dead/0.png"
+    }
+   }
+  },
+  "feller-death-west": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 4,
+   "out": "pine_feller/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward-clips/pine_feller/dead/0.png"
+    }
+   }
+  },
+  "feller-death-north": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 4,
+   "out": "pine_feller/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward-clips/pine_feller/dead/0.png"
+    }
+   }
+  },
+  "feller-death-east": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 4,
+   "out": "pine_feller/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward-clips/pine_feller/dead/0.png"
+    }
+   }
+  }
+ }
+}

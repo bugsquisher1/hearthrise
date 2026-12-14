@@ -1,0 +1,17 @@
+{
+ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "fell-r2-crosscut": {
+   "slots": 16,
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/warlords_torc.png",
+    "../../../assets/icons-bundle/pixel/items/pithwood.png",
+    "../../../assets/icons-bundle/pixel/items/lurchers_collar.png",
+    "../../../assets/icons-bundle/pixel/items/den_knot.png"
+   ],
+   "items": {
+    "hobbs_crosscut": "a long two-handed sword with a straight steel blade, a row of saw teeth along the back edge of the blade, a long wooden grip, diagonal"
+   }
+  }
+ }
+}

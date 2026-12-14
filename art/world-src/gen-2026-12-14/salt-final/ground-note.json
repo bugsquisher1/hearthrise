@@ -5,17 +5,25 @@
   "salt_crust_brine": {
    "id": "f809fce7-da15-4d7d-9d1f-7bcccbbcc056",
    "verdict": "pass",
-   "note": "r2: crust as cracked polygons (r1 read as cobbles); brine water weak, its ripples repeat; crust median luminance 202, bodies on it read 3.4-4.9:1; a script-dimmed copy is in salt-tiles/crust-brine2-dim2"
+   "note": "r2: crust as cracked polygons (r1 read as cobbles); brine water weak, its ripples repeat; crust median luminance 202, bodies on it read 3.4-4.9:1; a script-dimmed copy is in salt-tiles/crust-brine2-dim2; the dimmed copy is the pick (zones designer, 12-14)",
+   "pick": "salt-tiles/crust-brine2-dim2"
   },
   "salt_crust_mud": {
    "id": "ebbd297f-f2a2-4f53-9087-955e7c691b99",
    "verdict": "pass",
-   "note": "r2; dimmed copy crust-mud2-dim2"
+   "note": "r2; dimmed copy crust-mud2-dim2; the dimmed copy is the pick (zones designer, 12-14)",
+   "pick": "salt-tiles/crust-mud2-dim2"
   },
   "salt_mud_plank": {
    "id": "471f6392-ec39-4797-b7f7-f940f3d17da0",
-   "verdict": "weak",
-   "note": "the boards pass; its mud is orange-brown and does not match the crust-mud tileset's dark mud"
+   "verdict": "replaced",
+   "note": "the boards pass; its mud is orange-brown and does not match the crust-mud tileset's dark mud; replaced by salt_crust_plank (salt-r2)"
+  },
+  "salt_crust_plank": {
+   "id": "4bc6117b-a1f8-4159-b2af-5206c58d7463",
+   "verdict": "pass",
+   "pick": "salt-r2/tiles-pick/crust-plank-dim2",
+   "note": "r2 of the plank walk: salt-bleached gray boards, white crust in the gaps, crust lower terrain dimmed to match the shipping crust"
   }
  },
  "landmarks": {
@@ -34,7 +42,8 @@
   "salt_boiler": "fba6fb0f-be3b-4c0b-a351-d4402eba3041",
   "pan_priest_ancel": "c8469022-46d2-4d44-91ce-c6657053ca57",
   "brine_spirit": "9a4deb7a-2c6f-4ac2-88df-472ca6fc8456",
-  "pan_fire": "4004092f-beef-450f-9d56-a19059bb1f3e"
+  "pan_fire": "4004092f-beef-450f-9d56-a19059bb1f3e",
+  "pan_gull": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4"
  },
  "measured": {
   "salt_boiler": "S 26x43, E 19x47 with the rake; feet at y61, lift 3 to the anchor",

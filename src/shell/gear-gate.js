@@ -145,7 +145,8 @@ export function huntPlan(cs, plan) {
     const next = Object.assign({}, ops, { [k]: plan.ops[k] });
     if (!huntSwapRefusal(base, next, pending)) ops[k] = plan.ops[k];
   }
-  return Object.assign({}, plan, { ops, picks: plan.picks.filter((p) => ops[p.slot] === p.id) });
+  /* a free Rare goes on in town only (hr_piece_wear refuses a hunt): none is in a hunt's plan */
+  return Object.assign({}, plan, { ops, picks: plan.picks.filter((p) => !p.piece && ops[p.slot] === p.id), wear: [] });
 }
 
 /** The hero's requirement for `id` in words against the server's numbers: { text, short }, or null (none). */

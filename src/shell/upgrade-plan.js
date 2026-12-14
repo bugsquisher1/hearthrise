@@ -81,7 +81,7 @@ import { JEWEL_PERKS } from '../data/jewelry.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
 import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf, weightOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
-import { traitWords } from './piece-words.js';
+import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName } from './bag-model.js';
@@ -141,17 +141,28 @@ const traitGains = (id, was) => { const w = traitWords(id); return w && w !== tr
 
 /**
  * What "Equip upgrades" would put on: src/core/upgrade-pick.js's pick, with each pick's gains (and a move's costs) in words.
- * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null }} o
- *        `pieces`: the Trait pieces the hero wears (piece-sections.js wornPiecesOf), weighed in steps by the core's pick
- * @returns {{ ops: object, picks: {slot:string, id:string, replaces:string|null, gains:{label:string,text:string}[], costs?:{label:string,text:string}[], ends?:number}[],
- *             choices: {slot:string, ids:string[]}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do); `costs`: what a move to the chosen weight gives up
+ * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
+ *        `pieces`: the Trait pieces the hero wears (piece-sections.js wornPiecesOf), weighed in steps by the core's pick; `free`: the
+ *        account's free Rares this hero may put on (upgrade-line.js freeFor)
+ * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string}[], costs?:{label:string,text:string}[], ends?:number}[],
+ *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[]}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do);
+ *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {
   const p = pickUpgrades(o);
+  /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
+  const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
+  const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
   return {
     ops: p.ops,
-    picks: p.picks.map((k) => ({ slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(traitGains(k.id, k.replaces)),
-      ...(k.moved ? { costs: gainsOf(k.before, k.after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) })),
+    picks: p.picks.map((k) => {
+      const pc = k.piece ? freeOf(k.piece) : null;
+      return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces)),
+        ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
+        ...(k.moved ? { costs: gainsOf(k.before, k.after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
+    }),
+    /* the free Rares it puts on, each its own hr_piece_wear (upgrade-line.js wearPlan): never part of `ops` */
+    wear: p.picks.filter((k) => k.piece).map((k) => ({ slot: k.slot, piece: k.piece })),
     /* a resistance trade's line names what the plain piece adds */
     choices: p.choices.map(({ gainFrom, gainTo, ...c }) => (gainFrom ? { ...c, gain: (gainsOf(gainFrom, gainTo)[0] || { text: '' }).text } : c)),
   };
@@ -181,14 +192,15 @@ export function upgradeWords(plan, names = 2, gains = 1) {
     return t(weights ? 'shop.upgrade_tie_weights' : 'shop.upgrade_tie', { ties: ties.join('. ') });
   }
   const byId = new Map();
-  for (const p of plan.picks) { const g = byId.get(p.id); if (g) g.n++; else byId.set(p.id, { p, n: 1 }); }
+  /* a free Rare is one piece of its own (its `piece` id), never grouped with its plain base */
+  for (const p of plan.picks) { const k = p.piece || p.id, g = byId.get(k); if (g) g.n++; else byId.set(k, { p, n: 1 }); }
   const groups = Array.from(byId.values());
   /* a perk the piece's own name already says ("Banded Signet (Follow-through)") is not said twice; the tooltip holds its sentence */
   /* a move to the chosen weight says what it gives up beside what it adds ("Bronze Gauntlets (+11 health, -1 Melee accuracy)") */
   const said = (p) => p.gains.filter((g) => !(g.perk && itemName(p.id).includes(g.label))).slice(0, gains).concat((p.costs || []).slice(0, gains));
   /* the gains follow the name in a bracket, "Leather Hood (+2 Defense)"; a catalogue name with its own bracket takes a comma, "Banded Signet (Keen), +2 Defense" */
   const named = groups.slice(0, names).map(({ p, n }) => {
-    const name = itemName(p.id) + (n > 1 ? ' ×' + n : '');
+    const name = (p.name || itemName(p.id)) + (n > 1 ? ' ×' + n : '');
     return said(p).length ? name + (name.includes('(') ? ', ' : ' (') + said(p).map((g) => g.text).join(', ') + (n > 1 ? ' each' : '') + (name.includes('(') ? '' : ')') : name;
   });
   const more = groups.length - named.length;

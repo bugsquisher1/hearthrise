@@ -53,10 +53,12 @@ import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
 
-/* The category row, in reading order. `all` first; the rest are kinds. */
+/* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
+   kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
+   C1-F17: the Grate-Iron Sliver sat under Rare and read "Sell it at the shop"). */
 export const BAG_CATS = Object.freeze([
   ['all', 'All'], ['gear', 'Gear'], ['food', 'Food'], ['drink', 'Drinks'], ['ammo', 'Ammo & runes'],
-  ['junk', 'Junk'], ['material', 'Materials'], ['rare', 'Rare'], ['other', 'Other'],
+  ['junk', 'Junk'], ['material', 'Materials'], ['rare', 'Valuables'], ['other', 'Other'],
 ]);
 export const BAG_SORTS = Object.freeze([['type', 'Type'], ['value', 'Value'], ['newest', 'Newest'], ['count', 'Count'], ['name', 'Name']]);
 /* A non-gear item at these rungs, or a trophy / cosmetic / quest piece, files under Rare (it is kept, not spent). */
@@ -309,7 +311,7 @@ function aboveWorn(id, worn) {
 }
 
 /** What Equip upgrades would put on (src/shell/upgrade-plan.js: its picks and every choice's pieces): no bulk sale or selection takes one. Pure. */
-export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).map((p) => p.id), ...((up && up.choices) || []).flatMap((c) => c.ids)]);
+export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter((p) => !p.piece).map((p) => p.id), ...((up && up.choices) || []).flatMap((c) => c.ids)]);
 
 /**
  * GEAR THE HERO HAS OUTGROWN, of any weight or weapon family: never what Equip upgrades would put on (`o.wanted`: upgradeWanted), an empty slot's

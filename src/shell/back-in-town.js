@@ -126,7 +126,9 @@ export function townSteps(o) {
   const plan = o && o.plan;
   const picks = plan && Array.isArray(plan.picks) ? plan.picks : [];
   add({ id: 'equip', count: picks.length, title: t('summary.equip_n', { count: picks.length }), words: picks.length ? upgradeWords(plan) : '',
-    verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {} });
+    verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {},
+    /* a free Rare its seat suits goes on by its own verb (upgrade-line.js wearPlan) */
+    wear: plan && Array.isArray(plan.wear) ? plan.wear.slice() : [] });
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the
      House's next step names, `needs`), at the shop's bids (a stack with no bid is not sold: nothing could show what it brings), one sale's worth
      of lines. No junk is named before the server's plans are read: a locked stack is the plan section's to say. */

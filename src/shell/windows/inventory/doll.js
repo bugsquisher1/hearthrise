@@ -128,9 +128,19 @@ export function slotLineHtml() {
     /* the imbuement the slot wears and the ones the account holds for it, each with Imbue (imbue-line.js; dark until the server sends
        `imbues`), under the line its answers and its replace question are said on, so the question stands right over the press */
     + imbueLineHtml()
-    + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p>'
-    /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price */
-    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml() + '</div>';
+    /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
+       bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
+    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml()
+    + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p></div>';
+}
+
+/** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"
+    for the very piece worn there (blind playthrough 2026-12-13, C1-F18: a copy of the worn piece read only Equip), else "No change". A Rare's
+    row (`traits`: its Traits' words) says the same change and then its Traits (C1-F19: a Rare row named its Trait and no stat). Pure. */
+export function fitDeltaHtml(delta, same, traits) {
+  const moves = delta.map((d) => '<span class="' + (d.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(d.text + ' ' + d.label) + '</span>').join(', ');
+  if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);
+  return moves || esc(t(same ? 'bag.same_as_worn' : 'bag.no_change'));
 }
 
 /* Bag stacks that fit an equip slot, best first by the change against what is worn (bag-model.js sortFits: a weapon by its gain in the
@@ -216,11 +226,8 @@ export function patchSlotLine(root, st, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="wear" data-item="' + esc(f.id) + '">' + t('controls.equip') + '</button></li>'),
     patch: (li, f) => {
       const dl = li.querySelector('.hw-fit-delta');
-      const sig = f.delta.map((d) => d.text + d.label).join('|');
-      if (dl.getAttribute('data-sig') !== sig) {
-        attr(dl, 'data-sig', sig);
-        dl.innerHTML = f.delta.length ? f.delta.map((d) => '<span class="' + (d.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(d.text + ' ' + d.label) + '</span>').join(', ') : 'No change';
-      }
+      const html = fitDeltaHtml(f.delta, f.id === worn, '');
+      if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       /* a requirement the server's numbers say is unmet: the row says it, and its Equip is off */
       const need = needOf(f.id, skills, lv ? lv.level : null);
       const short = !!need && need.short;
@@ -233,7 +240,7 @@ export function patchSlotLine(root, st, ctx) {
     },
   });
   /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */
-  const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null });
+  const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null, eq });
   patchCarry(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces });
   cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
   patchImbueLine(line, st, ctx);
@@ -315,7 +322,10 @@ function patchPieceFits(line, st, ctx, o) {
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p));
-      text(li.querySelector('.hw-fit-delta'), traitWords(p));
+      /* its base's change against the worn piece, as a plain row says it, then its Traits (fitDeltaHtml) */
+      const worn = o.eq[sc.slot] || null;
+      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null), p.base === worn, traitWords(p));
+      if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
       /* the Level it asks, or (a hunt, the yard) that it goes on in town, in the need's red; else where it was found, plain (pieceFitLines) */

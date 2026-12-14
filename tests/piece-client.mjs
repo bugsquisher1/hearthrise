@@ -11,7 +11,7 @@
 // ci-run: node tests/piece-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js src/shell/widgets/bits.js src/shell/upgrade-plan.js
+// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js src/shell/widgets/bits.js src/shell/upgrade-plan.js src/shell/gear-gate.js src/shell/windows/inventory/state.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PC-1  THE READERS (src/session/piece-sections.js): dark (no section) reads null and nothing; lit, a row reads as the server sent it, a
@@ -52,6 +52,12 @@
 //         plain twin and over a Rare of fewer steps, never over better numbers, a plain weapon of better numbers and fewer steps is the
 //         player's call, and a piece on such a base counts both Traits (hr_worn_traits_of); the line names the Trait it goes on for
 //         at its twin's numbers ("Upgrade: Palisade Sword (adds Worrier I)", src/shell/upgrade-plan.js)
+//   PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7; upgrade-line.js freeFor, core pickUpgrades `free`): Equip
+//         upgrades offers the account's free Rare whose Trait suits the hero's seat at its base's numbers, its Trait the gain, over its plain
+//         twin, by its own hr_piece_wear and never in the `equip` delta; another seat is offered nothing and a plain piece of more steps still
+//         wins (CONTROLS); a hunt's plan holds none; the press sends the delta then the wear; the slot line lists the Rares first
+//   PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (doll.js fitDeltaHtml, state.js sameAsWorn; C1-F18, C1-F19): a Rare's row its stats
+//         then its Traits, "Same stats" at the worn base; a copy of the worn piece "Same as worn" and Sell, never Equip; a second ring is Equip
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -357,6 +363,55 @@ async function pure(base) {
     if (tw !== 'Weapon: ' + BT.itemName('bierguard_sword') + ', Rare') out.push('PC-11 a worn Tower weapon\'s slot reads ' + JSON.stringify(tw));
     if (body !== 'Body: ' + BT.itemName('steel_platebody')) out.push('PC-11 (CONTROL) a worn plain body\'s slot reads ' + JSON.stringify(body));
   }
+
+  /* PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait, was
+     never offered by Equip better pieces, and sat under seven Practice weapons): Ram's Head is sized on the melee seat, so a melee hero in a
+     plain Steel Sword is offered the account's free Rare Steel Sword, its Trait the gain, put on by its own hr_piece_wear and never in the
+     `equip` delta; it beats its plain twin in the bag; a tank is offered nothing (CONTROL); a plain sword of more steps still wins (CONTROL);
+     in a hunt it waits for town; the press sends the delta, then the wear; the slot line lists the Rares over the bag's stacks */
+  {
+    const RH = [{ id: 'rams_head', rank: 1 }];
+    const freeEnv = (role, bag) => Object.assign(heroEnv(bag, []), { role: { id: role, weapon: 'sword' },
+      pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH })], sell_left: 20 } });
+    const planOf = (e) => UL.upgradeOf(Object.assign(csOf(e), { slot: 0 }));
+    const wantWear = JSON.stringify([{ slot: 'weapon', piece: F }]);
+    const fits = planOf(freeEnv('melee_dps', {}));
+    if ('weapon' in fits.ops || JSON.stringify(fits.wear) !== wantWear || !fits.picks.some((k) => k.piece === F)) out.push('PC-13 a melee hero\'s plan for its seat\'s free Rare reads ' + JSON.stringify({ ops: fits.ops, wear: fits.wear }));
+    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Ram\'s Head I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
+    const twinBag = planOf(freeEnv('melee_dps', { steel_sword: 1 }));
+    if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
+    const tank = planOf(freeEnv('tank', {}));
+    if (tank.picks.length || (tank.wear || []).length) out.push('PC-13 (CONTROL) a tank is offered the melee seat\'s Rare: ' + JSON.stringify(tank.wear));
+    const more = planOf(freeEnv('melee_dps', { rune_sword: 1 }));
+    if (more.ops.weapon !== 'rune_sword' || (more.wear || []).length) out.push('PC-13 (CONTROL) a plain sword of more steps reads ' + JSON.stringify({ ops: more.ops, wear: more.wear }));
+    const GG = await u('src/shell/gear-gate.js');
+    const inHunt = GG.huntPlan(Object.assign(csOf(Object.assign(freeEnv('melee_dps', {}), { hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' } })), { slot: 0 }), fits);
+    if ((inHunt.wear || []).length || inHunt.picks.some((k) => k.piece)) out.push('PC-13 a hunt\'s plan puts the Rare on: ' + JSON.stringify(inHunt.wear));
+    const calls = [];
+    const pcs = { slot: 0, status: 'ready', edgeIntent: async (v, body) => { calls.push(v + ':' + JSON.stringify(body)); return { ok: true }; }, load: async () => true, resync: async () => true };
+    const pr = typeof UL.wearPlan !== 'function' ? { ok: false } : await UL.wearPlan({ server: { rpc: async (n, a) => { calls.push(n + ':' + a.p_piece + ':' + a.p_equip_slot); return { ok: true, body: { ok: true } }; } } }, pcs, { helmet: 'rune_helm' }, fits.wear);
+    if (!pr.ok || calls.join() !== 'equip:{"equip":{"helmet":"rune_helm"}},hr_piece_wear:' + F + ':weapon') out.push('PC-13 the press sent ' + JSON.stringify(calls));
+    const line = DL.slotLineHtml();
+    if (!(line.indexOf('hw-piece-fits') >= 0 && line.indexOf('hw-piece-fits') < line.indexOf('<ul class="hw-fits">'))) out.push('PC-13 the slot line lists the bag\'s stacks over the Rares');
+  }
+
+  /* PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (blind playthrough 2026-12-13): a Rare's row says the stats it moves, as a plain row
+     does, then its Traits (C1-F19: it named only the Trait), "Same stats" at its worn base's numbers; a copy of the worn piece reads "Same as
+     worn" (C1-F18) and the bag's press for it is Sell, never an Equip that changes nothing; a second ring beside the first is still Equip
+     (CONTROL) */
+  {
+    const BM = await u('src/shell/bag-model.js'), ST = await u('src/shell/windows/inventory/state.js');
+    const fd = typeof DL.fitDeltaHtml === 'function' ? DL.fitDeltaHtml : () => '';
+    const up = fd(BM.compare('mithril_sword', 'steel_sword', null), false, 'Ram\'s Head I');
+    if (!/class="is-gain"/.test(up) || !/ · Ram&#39;s Head I$/.test(up)) out.push('PC-14 a Rare a tier up reads ' + JSON.stringify(up));
+    const twinRow = fd(BM.compare('steel_sword', 'steel_sword', null), true, 'Ram\'s Head I');
+    if (twinRow !== 'Same stats · Ram&#39;s Head I') out.push('PC-14 a Rare of the worn base reads ' + JSON.stringify(twinRow));
+    if (fd([], true, '') !== 'Same as worn' || fd([], false, '') !== 'No change') out.push('PC-14 a copy of the worn piece reads ' + JSON.stringify(fd([], true, '')));
+    const stOf = (eq) => { const c = csOf({}); return { cs: c, sc: ST.scratchOf(c), qty: new Map([['steel_sword', 1], ['banded_signet', 1]]), eq, bar: null, shop: { bids: new Map([['steel_sword', 40], ['banded_signet', 9]]) }, rules: null }; };
+    const copy = ST.primaryOf(stOf({ weapon: 'steel_sword' }), 'steel_sword'), ring = ST.primaryOf(stOf({ ring1: 'banded_signet' }), 'banded_signet');
+    if (String(copy) !== 'sell,Sell' || typeof ST.sameAsWorn !== 'function' || !ST.sameAsWorn(stOf({ weapon: 'steel_sword' }), 'steel_sword')) out.push('PC-14 a copy of the worn sword offers ' + JSON.stringify(copy));
+    if (String(ring && ring[0]) !== 'equip') out.push('PC-14 (CONTROL) a second ring beside the first offers ' + JSON.stringify(ring));
+  }
   return out;
 }
 
@@ -410,6 +465,14 @@ const MUTANTS = [
   ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "const where = !p.ground ? ''"],
   /* (lane/tower-trait-reads) a worn Tower weapon's slot says no step */
   ['a worn named piece\'s slot says no step', 'src/shell/windows/inventory/doll.js', "const step = piece ? standingWord(piece) : id ? standingWord(id) : '';", "const step = piece ? standingWord(piece) : '';"],
+  /* (lane/nc-loot, blind playthrough 2026-12-13) a free Rare its seat suits (PC-13), a fit row's change (PC-14) */
+  ['a free Rare is never weighed', 'src/core/upgrade-pick.js', 'free: freeInput(o && o.free), used: new Set(),', 'free: [], used: new Set(),'],
+  ['a free Rare rides the equip delta', 'src/core/upgrade-pick.js', 'ctx.pieces[slot] = b.piece; continue; }', 'ctx.pieces[slot] = b.piece; }'],
+  ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat))', 'freePiecesOf(cs)'],
+  ['a hunt\'s plan keeps the Rare', 'src/shell/gear-gate.js', 'ops[p.slot] === p.id), wear: [] });', 'ops[p.slot] === p.id) });'],
+  ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'r = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'r = { ok: true };'],
+  ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
+  ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,

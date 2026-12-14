@@ -2028,6 +2028,16 @@ async function runTests(mods) {
       ok(/<dt>Coins<\/dt><dd data-stat="gold">/.test(html) && !/<dt>Gold<\/dt><dd data-stat="gold">/.test(html), 'the coins row is labelled Coins');
       ok(/<dt>Coins and loot value per hour<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is coins and loot');
     });
+
+    t('R11 an own supply says how long it lasts at the hunt\'s rate, once the server rates it (critic 2026-12-13 C1-F28)', () => {
+      const hero = { rated: true, supplies: [{ item: 'cooked_shrimp', source: 'own', count: 60 }, { item: 'raw_meat', source: 'store', count: 9 },
+        { item: 'small_potion', source: 'own', count: 0 }] };
+      const bag = [{ id: 'cooked_shrimp', qty: 83 }, { id: 'raw_meat', qty: 5 }, { id: 'small_potion', qty: 4 }];
+      const got = AN.ownSuppliesLast(hero, bag, 60 * MIN);
+      eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1 h, 83 left: 1 h 23 m; a store line and an unused one say nothing');
+      eq(AN.ownSuppliesLast(Object.assign({}, hero, { rated: false }), bag, 60 * MIN).size, 0, 'before the server rates the hunt: no forecast');
+      eq(AN.ownSuppliesLast(hero, [], 60 * MIN).size, 0, 'none left in the bag: no line');
+    });
   }
 
   await Promise.all(later);
@@ -2078,6 +2088,9 @@ async function load(base) {
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  /* critic 2026-12-13 C1-F28 */
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (!hero || !hero.rated || !(sessionMs > 0)", to: "if (!hero || !(sessionMs > 0)" },
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count > 0)", to: "if (!(x.count > 0)" },
   /* live audit 2026-12-07 (lane/audit-ui-1208) */
   { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
   { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },

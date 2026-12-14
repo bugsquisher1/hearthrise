@@ -30,9 +30,9 @@
 // never steps back; display only, the next envelope replaces it. The view, tab
 // and folds are display scratch on the panel.
 // ════════════════════════════════════════════════════════════════════════
-import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
+import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { whole, gold, clock, hoursMinutes } from '../../render/format.js';
+import { whole, gold, clock, hoursMinutes, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { panelHtml, itemIconHtml, itemName, monsterName, abilityName, elementName, skillName } from './bits.js';
 import { rowNeed } from '../gear-gate.js';
@@ -188,7 +188,22 @@ function patchList(ul, items, key, fill, ctx) {
   cls(ul.nextElementSibling, 'is-on', !items.length);
 }
 
-function patchView(root, v, ctx, premium) {
+/** HOW LONG THE HERO'S OWN SUPPLIES LAST (critic 2026-12-13 C1-F28: out of Cooked Shrimp at 1 h 23 m of a 2 h absence, then the store's):
+    each own line the hero has eaten from, its count left in the hunt bag at the rate this hunt used it, item -> ms. Every input is the
+    server's (the analyzer's own counts and hunt time, the bag's `left`); the division is display only, an "about", and the next envelope
+    replaces it. Only once the server rates the hunt (`rated`, its 10 min window), so a first bite is no forecast. Pure. */
+export function ownSuppliesLast(hero, bag, sessionMs) {
+  const out = new Map();
+  if (!hero || !hero.rated || !(sessionMs > 0) || !Array.isArray(bag) || !Array.isArray(hero.supplies)) return out;
+  const held = new Map(bag.map((l) => [l.id, l.qty]));
+  for (const x of hero.supplies) {
+    if (x.source !== 'own' || !(x.count > 0) || !held.has(x.item)) continue;
+    out.set(x.item, Math.floor((held.get(x.item) * sessionMs) / x.count));
+  }
+  return out;
+}
+
+function patchView(root, v, ctx, premium, lasts = new Map()) {
   for (const s of SECTIONS) {
     const sec = root.querySelector('[data-sec="' + s.id + '"]');
     /* A free character's premium sections hold nothing: written empty, so a hero that lost premium keeps no old figure. */
@@ -224,6 +239,7 @@ function patchView(root, v, ctx, premium) {
         text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + (it.source === 'own' ? ' (own)' : ' (store)'));
         text(li.querySelector('.ha-count'), it.source === 'paid' ? '' : '×' + whole(it.count));
         text(li.querySelector('.ha-val'), it.source === 'own' ? t('hud.an_from_bag') : orBlank(it.gold));
+        text(li.querySelector('.ha-eta'), it.source === 'own' && lasts.has(it.item) ? t('hud.an_lasts', { time: hoursWords(lasts.get(it.item)) }) : '');
       }, ctx);
     } else if (s.list === 'loot') {
       patchList(sec.querySelector('.ha-list'), v.loot, (it) => it.item, (li, it) => {
@@ -303,7 +319,7 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   const view = scope === 'party' ? a.party : heroNow(ctx.character, a.hero);
   patchHero(panel, view, premium);
   patchFolds(panel, ctx.character);
-  patchView(panel, view, ctx, premium);
+  patchView(panel, view, ctx, premium, scope === 'hero' && !a.ended ? ownSuppliesLast(a.hero, huntBagOf(ctx.character), a.sessionMs) : undefined);
   snapRows(panel);
 };
 

@@ -11295,9 +11295,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/south",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/south",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11305,9 +11305,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/east",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11317,7 +11317,7 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/north",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "1st roll kept: the 2nd darkened the wings mid-swing; no streak on the blade",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11325,9 +11325,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/west",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11335,9 +11335,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/south-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/south-east",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11345,9 +11345,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/south-west",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11355,9 +11355,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/north-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/north-east",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -11365,9 +11365,9 @@
    "id": "outfit_roost_drakehide",
    "clip": "attack",
    "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/north-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack-r2/north-west-cut",
    "verdict": "pass",
-   "reason": "reads at x2",
+   "reason": "2nd roll for a plain steel sword (the 1st painted a pale streak or bone blur on the blade); one smeared frame replaced by its neighbour",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -12412,9 +12412,9 @@
    "id": "outfit_glade_staghunter",
    "clip": "attack",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/glade_staghunter/attack/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/glade_staghunter/attack/east-antler",
    "verdict": "pass",
-   "reason": "2nd roll (the 1st was refused at the job cap); a clean draw and shot",
+   "reason": "2nd roll (the 1st was refused at the job cap); the near antler was lost once he crouched, carried from frame 0 by script",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {

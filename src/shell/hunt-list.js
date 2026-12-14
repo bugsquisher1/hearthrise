@@ -108,7 +108,7 @@ export function bandWords(r, level) {
    real engine (tests/hunt-core/first-week-bands.mjs above-your-level-words), so a balance change that makes one false turns it red. */
 export const ABOVE_LEVEL_WORDS = t('hunts.above_level');
 /* FAR under a floor: the words and the list line lean harder. Display only. */
-const FAR_UNDER_LEVELS = 10;
+export const FAR_UNDER_LEVELS = 10;
 const FAR_WORDS = t('hunts.far_above_level');
 /* A FAR GROUND LOSES GOLD (QA pass 11 F2, and pass 12: one rule of Levels under was wrong on ground after ground, a Level 30 on Steady at the Barrows
    read "loses gold" and made it). EACH GROUND'S OWN LINES, MEASURED on the real engine at 13 steps (12-targets section 22: a lone hammer, bow, mage and

@@ -1,7 +1,10 @@
 # Handoffs
 
-### 2026-12-14 · BACKEND (lane/k9778z-give) → COORDINATOR, SECURITY · hand a Rare to a friend who was in the hunt (IN FLIGHT)
-Base `origin/set/v0.3.11` e978d7e5ff. Design: critic-audit 2026-12-13 fixes.md "handing a piece to a friend". Migration `1250-piece-give.sql` (STAGED, in progress): `hr_piece_give`, the seats a piece dropped among (recorded at the drop), the `pieces` section's `give`. Entry rewritten at the end.
+### 2026-12-14 · BACKEND (lane/k9778z-give) → COORDINATOR, SECURITY · hand a Rare to a friend who was in the hunt
+Base `origin/set/v0.3.11` e978d7e5ff. Design: critic-audit 2026-12-13 fixes.md "handing a piece to a friend". Played on the local world (two accounts from the sign-in screen, friends, one party hunt, a Rare landed in it): "Give to Wenna", "Give to Wenna?", "Wenna has it now"; Wenna's open page said "Rare from Bramwell for Wenna" live and never again on reload.
+1. **For the COORDINATOR (apply, Lane C):** `1250-piece-give.sql` STAGED (sidecar note). NEW `hr_piece_give` (authenticated, on the baseline), NEW tables `trait_piece_seats` / `trait_piece_gifts`, NEW trigger `hr_piece_seats_note` on `trait_pieces`, `hr_trait_pieces_view` restated (1072's md5 pinned). EDGE: none; the client half shows a press only once the section sends `give`, so either order is safe. `live-hash-drift` wants the four functions after the apply; `restore-census` and `schema-drift` re-pinned here; the declared wipe lists both tables. Visual gate: Inventory CSS moved (a Rare row's presses wrap).
+2. **For SECURITY (pre-EA list):** row S-112. One piece row changes owner across accounts, no gold. RULE ON: no receive cap (a main with three alt friends in one party can take up to 9 Rares a day by gift); a receive cap under a second key, taken after the giver's, adds no lock cycle if wanted.
+3. **Tests:** `tests/piece-give-db.mjs` (a party of four across two accounts plus a stranger; both doors; 14 mutants) and `tests/piece-give-client.mjs` (18 mutants).
 
 ### 2026-12-13 · SYSTEMS (claude/project-thread-pkj7c7, friends flow) → COORDINATOR, SECURITY · one invite and one Join group two friends' fours
 Base `origin/set/v0.3.10` 37556e1af. Played first on the local world with two accounts at Level 5 (each a recruited four): the friend's Invite read "Party full", the Join "Already in a party", grouping 2+2 took about twelve presses in three windows, and Bring could not regroup a company after.

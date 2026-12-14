@@ -5718,6 +5718,3480 @@
    "frames": 1,
    "verdict": "pass",
    "reason": "one bow-raise frame laid in front of the shipped attack (rest -> raise -> attack frame 0); feet line y58"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/south",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/east",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/north",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/west",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/south-east",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/south-west",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/north-east",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/attack/north-west",
+   "verdict": "weak",
+   "reason": "weak: chops from the shoulder, never fully overhead"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/south",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/east",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/north",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/west",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/south-east",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/south-west",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/north-east",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/attack/north-west",
+   "verdict": "weak",
+   "reason": "weak in S/W/SE/SW: the log is set down or vanishes on the last frames"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/south",
+   "verdict": "reject",
+   "reason": "REJECT (log vanishes, a blue belt appears): use hit/south-flinch (scripted)"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/south",
+   "verdict": "pass",
+   "reason": "frames 3-4 had yellow blobs: use death/south-sb (strip-bright)"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/attack/north-west",
+   "verdict": "reject",
+   "reason": "REJECT: the saw-sword turns into a pale blob; 2 re-rolls lose the sword. OPEN"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/north",
+   "verdict": "reject",
+   "reason": "REJECT (sword vanishes): use hit/north-flinch"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/north-west",
+   "verdict": "reject",
+   "reason": "REJECT (sword vanishes): use hit/north-west-flinch"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/south",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/east",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/north",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/west",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/south-east",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/south-west",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/north-east",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/death/north-west",
+   "verdict": "weak",
+   "reason": "weak in N/SE: the blade goes pale cyan"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/pitch_pine/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/hit/south-flinch",
+   "verdict": "pass",
+   "reason": "scripted flinch from the still, 0 gens"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/north-flinch",
+   "verdict": "pass",
+   "reason": "scripted flinch from the still, 0 gens"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/fell-final/foreman_hobb/hit/north-west-flinch",
+   "verdict": "pass",
+   "reason": "scripted flinch from the still, 0 gens"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_hurler/death/south-sb",
+   "verdict": "pass",
+   "reason": "bright blobs stripped by script"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_hound",
+   "clip": "all",
+   "source": "art/world-src/gen-2026-12-14/fell-final/fell_hound/fell_hound.png",
+   "verdict": "weak",
+   "reason": "the Pyre Field lurcher sheet re-poured brindle brown by script (0 gens); the spiked collar is not drawn"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_bunk_tent",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_bunk_tent.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the duff"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_chain_dog_post",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_chain_dog_post.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the duff"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_log_single",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_log_single.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the duff"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_log_stack",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_log_stack.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the duff"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_pitch_pot",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_pitch_pot.png",
+   "verdict": "weak",
+   "reason": "a small grass tuft at the base"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_salt_sacks",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_salt_sacks.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the duff"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_stump",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_stump.png",
+   "verdict": "weak",
+   "reason": "a small grass tuft at the base"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_stump_old",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_stump_old.png",
+   "verdict": "weak",
+   "reason": "a small grass tuft at the base"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_wedge_maul",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_wedge_maul.png",
+   "verdict": "weak",
+   "reason": "a small grass tuft at the base"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_wood_cart",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/fell-final/props/fell_wood_cart.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the duff"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_log_flume",
+   "clip": "landmark",
+   "source": "art/world-src/gen-2026-12-14/fell-final/landmarks/fell_log_flume.png",
+   "verdict": "pass",
+   "reason": "front-on, no ground or water baked"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_sawpit",
+   "clip": "landmark",
+   "source": "art/world-src/gen-2026-12-14/fell-final/landmarks/fell_sawpit.png",
+   "verdict": "pass",
+   "reason": "front-on, no ground or water baked"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_hound",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/fell-final/heads/fell_hound.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "foreman_hobb",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/fell-final/heads/foreman_hobb.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_bucker",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/fell-final/heads/ogre_bucker.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "ogre_hurler",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/fell-final/heads/ogre_hurler.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_pine",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/fell-final/heads/pitch_pine.png",
+   "verdict": "weak",
+   "reason": "reads as a treetop, no face"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "buckers_wedge",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-final/parts/buckers_wedge.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "hobbs_crosscut",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-final/parts/hobbs_crosscut.png",
+   "verdict": "weak",
+   "reason": "reads as a hand saw more than a sword"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "hobbs_salt",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-final/parts/hobbs_salt.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "hound_collar",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-final/parts/hound_collar.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "hurlers_splinter",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-final/parts/hurlers_splinter.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "pitch_knot",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/fell-final/parts/pitch_knot.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_duff_sawdust",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/fell-tiles",
+   "tileset": "561ea2d8-0ca9-4f59-9116-86bfeffe706b",
+   "verdict": "pass",
+   "reason": "pine duff base (lower) to pale sawdust (upper)"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_duff_rock",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/fell-tiles",
+   "tileset": "9fc58670-9a4a-47ac-9a5e-f89783ee38b9",
+   "verdict": "pass",
+   "reason": "r2: natural bedrock; r1 rejected (read as paving)"
+  },
+  {
+   "set": "hobbs_fell (candidate)",
+   "id": "fell_duff_skid",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/fell-tiles",
+   "tileset": "f24f6752-aab3-4cfc-9691-3bb247ccfc84",
+   "verdict": "weak",
+   "reason": "r2: ruts repeat on a diagonal across the road; r1 rejected for the same; the painted map should lay the road by hand"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/salt_boiler/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/west-sb",
+   "verdict": "pass",
+   "reason": "a pale wisp above the head stripped by script"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/south-east-sb",
+   "verdict": "pass",
+   "reason": "a white arc stripped by script"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/hit/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_priest_ancel/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/idle/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/south",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/east",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/north",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/west",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/south-east",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/south-west",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/north-east",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/attack/north-west",
+   "verdict": "weak",
+   "reason": "weak: the slap is small"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/south-sb",
+   "verdict": "pass",
+   "reason": "a cyan glow at the base stripped by script"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/east",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/north",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/west",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/south-east",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/south-west",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/north-east",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/hit/north-west",
+   "verdict": "weak",
+   "reason": "weak: small movement"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/brine_spirit/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/east-cut",
+   "verdict": "weak",
+   "reason": "frames 1-4 flash pale: cut to 0,5-8"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/south-west-cut",
+   "verdict": "weak",
+   "reason": "frames 1-3 flash: cut"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/idle/north-west-cut",
+   "verdict": "weak",
+   "reason": "frames 1-4 flash: cut"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/walk/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/south-cut",
+   "verdict": "weak",
+   "reason": "frames 3-4 grew a face: cut"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/south-west-cut",
+   "verdict": "weak",
+   "reason": "frames 3-5 white with a face: cut"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/attack/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/south",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/hit/north-west-flinch",
+   "verdict": "pass",
+   "reason": "REJECTED roll grew eyes: scripted flinch"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/south",
+   "verdict": "weak",
+   "reason": "frames 2-3 flash bright"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/north",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/south-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/south-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/north-east",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_fire/death/north-west",
+   "verdict": "pass",
+   "reason": "read at x2: holds"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_gull",
+   "clip": "all",
+   "source": "art/world-src/gen-2026-12-14/salt-final/pan_gull/pan_gull.png",
+   "verdict": "weak",
+   "reason": "the Glade carrion crow re-poured white and gray by script (0 gens); the beak stays dark; low contrast on pale crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_bucket_pair",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/brine_bucket_pair.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "chapel_lectern",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/chapel_lectern.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "coal_barrow",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/coal_barrow.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "drying_rack_baskets",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/drying_rack_baskets.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "gull_post",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/gull_post.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "iron_pan_cracked",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/iron_pan_cracked.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_cart",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/salt_cart.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_cone",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/salt_cone.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_rake",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/salt_rake.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_sacks",
+   "clip": "prop",
+   "source": "art/world-src/gen-2026-12-14/salt-final/props/salt_sacks.png",
+   "verdict": "pass",
+   "reason": "read at x2 on the crust"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiling_shed",
+   "clip": "landmark",
+   "source": "art/world-src/gen-2026-12-14/salt-final/landmarks/salt_boiling_shed.png",
+   "verdict": "pass",
+   "reason": "front-on, no ground or water baked"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_brine_well",
+   "clip": "landmark",
+   "source": "art/world-src/gen-2026-12-14/salt-final/landmarks/salt_brine_well.png",
+   "verdict": "pass",
+   "reason": "front-on, no ground or water baked"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_spirit",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-final/heads/brine_spirit.png",
+   "verdict": "weak",
+   "reason": "weak: the dark hollow reads a little like a face"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_fire",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-final/heads/pan_fire.png",
+   "verdict": "weak",
+   "reason": "weak: reads as a skillet with a handle"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_gull",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-final/heads/pan_gull.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "pan_priest_ancel",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-final/heads/pan_priest_ancel.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_boiler",
+   "clip": "head",
+   "source": "art/world-src/gen-2026-12-14/salt-final/heads/salt_boiler.png",
+   "verdict": "weak",
+   "reason": "weak: the scald streaks read a little like blood"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "ancels_censer",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/salt-final/parts/ancels_censer.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "ancels_ladle",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/salt-final/parts/ancels_ladle.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "boilers_rake",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/salt-final/parts/boilers_rake.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "brine_crust",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/salt-final/parts/brine_crust.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "gull_quill",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/salt-final/parts/gull_quill.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "scald_salt",
+   "clip": "part icon",
+   "source": "art/world-src/gen-2026-12-14/salt-final/parts/scald_salt.png",
+   "verdict": "pass",
+   "reason": "read at x3"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_crust_brine",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/salt-tiles",
+   "tileset": "f809fce7-da15-4d7d-9d1f-7bcccbbcc056",
+   "verdict": "pass",
+   "reason": "r2: crust as cracked polygons (r1 read as cobbles); brine water weak, its ripples repeat; crust median luminance 202, bodies on it read 3.4-4.9:1; a script-dimmed copy is in salt-tiles/crust-brine2-dim2"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_crust_mud",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/salt-tiles",
+   "tileset": "ebbd297f-f2a2-4f53-9087-955e7c691b99",
+   "verdict": "pass",
+   "reason": "r2; dimmed copy crust-mud2-dim2"
+  },
+  {
+   "set": "the_saltings (candidate)",
+   "id": "salt_mud_plank",
+   "clip": "tileset",
+   "source": "art/world-src/gen-2026-12-14/salt-tiles",
+   "tileset": "471f6392-ec39-4797-b7f7-f940f3d17da0",
+   "verdict": "weak",
+   "reason": "the boards pass; its mud is orange-brown and does not match the crust-mud tileset's dark mud"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/south",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/east",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/north",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/west",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/south-east",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/south-west",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/north-east",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/north-west",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/south",
+   "frames": 7,
+   "verdict": "pass",
+   "reason": "from the rest still; frames 1-2 had a light flash and were cut; ends flat with the bow beside him"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/east",
+   "frames": 7,
+   "verdict": "pass",
+   "reason": "from the rest still; frames 1-2 had a light flash and were cut; ends flat with the bow beside him"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/north",
+   "frames": 7,
+   "verdict": "pass",
+   "reason": "from the rest still; frames 1-2 had a light flash and were cut; ends flat with the bow beside him"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "reason": "2nd roll (the 1st raised and drew the bow); staggers, drops the bow, ends flat"
   }
  ]
 }

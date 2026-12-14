@@ -292,7 +292,9 @@ async function makeServer(second = 'melee_dps') {
   const mis = [LIVE_H.memberOf(LM, UID, 0, 'tank', 14), LIVE_H.memberOf(LM, UID, 1, second, 14)];
   mis[1].key = UID + ':1'; mis[1].slot = 1;
   for (const m of mis) { m.huntId = HUNT; m.hero = Object.assign({}, m.hero, { density: 8 }); }
-  const srv = LIVE_H.server(LM, mis, { hunt: HUNT });
+  /* endsOut: the fallen tank's session is over, as on the edge (hunt-live.mjs server o.endsOut); before, the harness seated it again and the
+     scene's end waited on a SECOND death, 10 to 62 s past the kill by where it fell in the pull (run 49356626670 perf: 68 s) */
+  const srv = LIVE_H.server(LM, mis, { hunt: HUNT, endsOut: true });
   /* THE DEADLY CASE, BUILT FROM DATA (lane/b-ground-formula-fix): from the kill on, every Sewer monster's blow reaches DEATH.share
      of the tank's max HP and hits it DEATH.hit of the time (tests/hunt-live.mjs deadlyRows, the engine's own pricing), on this
      server's rows AND the page's (the monsters.js probe), so the prediction plays what the server settles. Before, the scene

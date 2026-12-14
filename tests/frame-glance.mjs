@@ -31,7 +31,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
-import { bootReplay, ROOT, LAST_PATCHED } from './schema-replay.mjs';
+import { bootReplay, ROOT, LAST_PATCHED, manifest } from './schema-replay.mjs';
 import { FIXTURES, measure } from './per-player-cost.mjs';
 import { HARNESS as H } from './hunt-sessions-settle.mjs';
 import { applyEnvelope, glanceOf } from '../src/session/envelope.js';
@@ -41,6 +41,7 @@ import { purseOf } from '../src/session/item-sections.js';
 
 const OWN = '1184-frame-slim.sql';
 export const FG_BYTES_MAX = 0.1;
+const CHAIN_END = (await manifest()).order.at(-1);
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 
 const canon = (v) => (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']'
@@ -168,7 +169,10 @@ async function newsAndSwitch(db, fx) {
 }
 
 export async function run({ patches } = {}) {
-  const { db } = await bootReplay(patches ? { patches, upTo: LAST_PATCHED } : undefined);
+  /* a CASE mutant drives the settle on today's engine and src/data, so it stands on the WHOLE chain: the catalogues bounding the engine's
+     drops (1244's gear cuts: on a chain cut at 1184 every settle was refused unknown_item, CI 49335375864). No file after 1184 restates
+     or pins a body its mutants plant in. */
+  const { db } = await bootReplay(patches ? { patches, upTo: CHAIN_END } : undefined);
   await H.pinDice(db);
   const M = await H.loadEdge(H.ROOT);
   await db.exec(STUB);

@@ -33,7 +33,7 @@
 //   node tests/say-why.mjs --mutate          every planted defect must turn a NAMED rule RED; a throw, a plant that does not parse or a
 //                                            line with no SW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/shell/windows/shop.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/services.js src/shell/windows/work-jobs.js src/styles/windows.css
+// mutant-anchors: src/shell/windows/shop.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/menu.js src/shell/windows/inventory/bury.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/services.js src/shell/windows/work-jobs.js src/styles/windows.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -305,7 +305,7 @@ export const REASONS = Object.freeze({
     { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
     { cond: 'v.off || !!g', words: "No answer, safe to press again", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
-  'src/shell/windows/inventory/actions.js': [
+  'src/shell/windows/inventory/menu.js': [
     { cond: 'on && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'every item-menu entry that is off: its own line under it (Cook all, Equip, Sell, Lock, Put on the bar, Link in chat)' },
   ],
   'src/shell/windows/inventory/grid.js': [
@@ -687,9 +687,9 @@ async function checks(over, withScreens) {
 const MUTANTS = [
   ['a Shop buy drops its refusal (runIntent swapped for a bare call)', 'src/shell/windows/shop.js',
     "runIntent(sc, repaint, () => cs.edgeIntent('shop_buy'", "void ((...a) => a[2]())(sc, repaint, () => cs.edgeIntent('shop_buy'"],
-  ['the item menu greys Cook all with no words (the 10-25 bug)', 'src/shell/windows/inventory/actions.js',
+  ['the item menu greys Cook all with no words (the 10-25 bug)', 'src/shell/windows/inventory/menu.js',
     "    + (!on && why ? '<small class=\"hw-mi-why\" data-why=\"' + act + '\">' + esc(why) + '</small>' : '');", "    + '';", true],
-  ['the loot plan greys Sell on a starting-kit item with a hover title only', 'src/shell/windows/inventory/actions.js',
+  ['the loot plan greys Sell on a starting-kit item with a hover title only', 'src/shell/windows/inventory/menu.js',
     "' data-rule=\"' + v + '\" aria-pressed=\"' + (rule === v) + '\"', why);", "' data-rule=\"' + v + '\" aria-pressed=\"' + (rule === v) + '\" title=\"' + esc(why) + '\"');", true],
   ['a Shop buy short of gold is greyed with no words', 'src/shell/windows/shop.js',
     "          + (short ? ', need ' + gold(short) + ' more' : ''));", "          + '');", true],

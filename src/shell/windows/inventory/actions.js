@@ -36,13 +36,12 @@
 // open doll slot and the "new" marks. No key here is a walk key: selling is
 // Delete, so W, A, S and D always reach the World (Tyler 10-18).
 // ════════════════════════════════════════════════════════════════════════
-import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, cookOf, saleMoved } from '../../bag-model.js';
-import { assignToBar, barKind, barIndexOf, barKeyLabel, tidyBarAfterSwap } from '../../bar-assign.js';
+import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, saleMoved } from '../../bag-model.js';
+import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold } from '../../../render/format.js';
 import { moveStorageMany, lockItems } from '../../../session/storage-intents.js';
 import { storeAwayWords } from '../../storage-model.js';
@@ -51,9 +50,10 @@ import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
 import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey, foodToBar } from './state.js';
-import { LOOT_CHOICES, planBlock, dispatchWords } from '../../loot-dispatch.js';
+import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
+import { menuHtml } from './menu.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
@@ -346,57 +346,13 @@ function openMenu(ctx, body, st, id, at, repaint) {
   const sc = st.sc;
   sc.cursor = id;
   sc.menu = { id };
-  const k = kindOf(id);
-  const locked = !!(st.rules && st.rules.locked.has(id));
-  const bi = barIndexOf(st.cs, id);
-  const off = (on) => (on && !sc.pending ? '' : ' disabled');
-  /* An entry that is off says why on its own visible line under it (Tyler 10-25: "if I try to do something and can't,
-     tell me why"; a title is not enough on a phone). A press in flight says nothing: the window's line shows it. */
-  const item = (act, label, on, extra, why) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"' + (extra || '') + off(on) + '>' + esc(label) + '</button>'
-    + (!on && why ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
-  let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
-  /* ammo a weapon looses loads into the quiver (state.js primaryOf) */
-  const loads = barKind(id) === 'ammo' && st.eq.ammo !== id;
-  const block = k === 'gear' || loads ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : itemName(id) + ' does not go in any slot.') : '';
-  if (k === 'gear' || loads) h += item('m-equip', t('controls.equip'), !block, '', block);
-  const eatWhy = k === 'food' ? eatBlock(st.cs, id) : '';
-  if (k === 'food') h += item('m-eat', 'Eat', !eatWhy, '', eatWhy);
-  const nf = namedFuelOf(id);
-  const nfWhy = nf ? namedBlock(st.cs, id) : '';
-  if (nf) h += item('m-hearth', 'Burn', !nfWhy, '', nfWhy);
-  /* an outfit's bundle: Use owns the outfit for this hero (off, with why, once the server says it owns it already) */
-  const ubWhy = bundleOutfitOf(id) ? bundleUseBlock(st.cs, id) : '';
-  if (bundleOutfitOf(id)) h += item('m-use', t('controls.use'), !ubWhy, '', ubWhy);
-  /* a raw food: Cook opens its Cooking job in the Work window (goCook, through the window manager's one door: goto.js) */
-  const ck = cookOf(id);
-  if (ck) h += item('m-cook', ck.name, true);
-  if (barKind(id)) h += item('m-bar', bi >= 0 ? 'On the bar (key ' + barKeyLabel(bi) + ')' : 'Put on the bar', !!st.bar && bi < 0, '', st.bar ? '' : 'Loading the bar…');
-  const sellWhy = locked ? '' : !st.shop ? 'Loading the shop…' : st.shop.bids.has(id) ? '' : 'Shop won\'t buy this';
-  /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
-  h += item('m-sell', t('controls.sell_now'), !locked && !sellWhy, '', locked ? 'Locked · Unlock first' : sellWhy);
-  h += item('m-market', t('controls.list_on_market'), !locked, '', locked ? 'Locked · Unlock first' : '');
-  h += item('m-lock', locked ? t('controls.unlock') : t('controls.lock'), !!st.rules);
-  h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
-  h += item('m-link', 'Link in chat', !!(ctx.account && ctx.account.social));
-  /* The loot plan (what Dispatch loot does with it), then the pickup filter: the current one pressed, a plan the
-     server would refuse for this item off with its reason on its own visible line (loot-dispatch.js planBlock). */
-  const rule = st.rules ? (st.rules.loot[id] || 'keep') : null;
-  const bids = st.shop ? st.shop.bids : null;
-  const choice = ([v, w]) => {
-    const why = planBlock(id, v, bids) || (st.rules ? '' : 'Loading loot plans…');
-    return item('m-rule', w, !!st.rules && !why, ' data-rule="' + v + '" aria-pressed="' + (rule === v) + '"', why);
-  };
-  for (const [group, words] of [['plan', 'Loot plan'], ['pickup', 'On pickup']]) {
-    h += '<span class="hw-menu-sub">' + words + '</span><span class="hw-menu-rules" role="group" aria-label="' + words + '">'
-      + LOOT_CHOICES.filter((c) => c[2] === group).map(choice).join('') + '</span>';
-  }
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {
     onAct: (action, e, b) => actInventory(ctx, body, action, e, b, repaint),
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
-  openFloatMenu(ctx.doc, h, at, sc.menuOwner);
+  openFloatMenu(ctx.doc, menuHtml(ctx, st, id), at, sc.menuOwner);
   repaint();
 }
 

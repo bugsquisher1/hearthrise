@@ -8,6 +8,20 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const BAG_TEXT = Object.freeze({
+  /* the item's context menu (src/shell/windows/inventory/menu.js): its entries and the reason an entry is off */
+  no_slot: '{item} does not go in any slot.',
+  eat: 'Eat',
+  burn: 'Burn',
+  on_bar: 'On the bar (key {key})',
+  put_on_bar: 'Put on the bar',
+  bar_loading: 'Loading the bar…',
+  shop_loading: 'Loading the shop…',
+  shop_wont: 'Shop won\'t buy this',
+  locked_first: 'Locked · Unlock first',
+  link: 'Link in chat',
+  plans_loading: 'Loading loot plans…',
+  loot_plan: 'Loot plan',
+  on_pickup: 'On pickup',
   /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
   fuel_burned: 'Burned in the Great Hearth',
   fuel_burned_flame: 'Burned in the Great Hearth · luck rises',

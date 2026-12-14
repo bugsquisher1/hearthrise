@@ -314,8 +314,10 @@ export const DANGER_GROUNDS = Object.freeze({
      Hounds over Pitch Pines), its kill rate is read at that ceiling and its reference at the first cut's 670 (the MID four held 670-680 over
      three cuts). It pays 1.14x the Muster's XP and 1.18x its gold a head at 62-65. Top 70, fading past it at 20 a Level (2026-12-14
      playtest: at Bellstone's 14 the Fell's pay rows, measured at 71, told a four back at its hold 880 against the Pyre Field's 947, under
-     MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+) */
-  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 725, refKillsHead: 121, coinPm: 18300, fadeSteps: 20, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+     MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+).
+     topStep 770 (was 725, 2026-12-14): a geared four (bis kits, tank/healer/bow/club) sat at Depth 20 of 20 and earned 0.99x the Muster's
+     XP; at 770 it holds 725-770 and earns 1.06-1.12x. The mid four holds under 725, so its pay and C7 do not move */
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, coinPm: 18300, fadeSteps: 20, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */
@@ -325,9 +327,14 @@ export const DANGER_GROUNDS = Object.freeze({
   /* refKillsHead 130 and coinPm 4400 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3), not new-ground's 145 and 2700. On the C7
      four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) the measured cut paid 0.99x the Pyre Field's XP and 0.72x its gold at
      77-80, so moving up paid nothing. At 130 it pays 1.10-1.13x the Pyre's XP at 77-80 and Krell's Hold still pays 1.09-1.12x its XP at 85-88;
-     4400 puts its gold a head (net of supplies) at 1.1x the Pyre's at 77 */
-  the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 140, refKillsHead: 130, refHeld: 85, coinPm: 4400, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
-  pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),
+     4400 puts its gold a head (net of supplies) at 1.1x the Pyre's at 77.
+     2026-12-14 playtest: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; now 1.20) with the Pyre Field
+     cooled the same way (140 -> 148) so the ladder holds (the mid four 1.08x the Pyre's XP at 77, 1.10-1.16x at 80-88); topStep 140 -> 175
+     so a geared four is not capped at Depth 20 of 20 (it held 131-140 and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x) */
+  the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 175, refKillsHead: 139, refHeld: 85, coinPm: 4400, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
+  /* refKillsHead 140 -> 148 (2026-12-14, with the Saltings' 139): the Pyre read 1.19x the hours table at 77 and 1.30x at 70, so a next ground
+     1.10x over it could not stay inside C7's 1.2. The Fell's four at 71 is still paid 1.16x by it, Krell's Hold pays 1.13x the Saltings */
+  pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 148, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),
   krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor

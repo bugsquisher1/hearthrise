@@ -56,8 +56,10 @@
 --   receiver's open heroes are nudged to read themselves (hr_hero_nudge, a courtesy: no state in it). The answer is hr_state_of of the
 --   giver's hero (rule 11): the piece gone from its section.
 -- THE SECTION `pieces` (hr_trait_pieces_view, RESTATED WHOLE from 1072's image, lines PIECE-GIVE): each piece also carries
---   `give` { until_ms, to: [{ user, slot, name }] } while it can be given NOW (free, a live seat, a friend, no twin; one hero an
---     account, its lowest seated slot), else null; the press renders only what this lists;
+--   `give` { until_ms, to: [{ user, slot, name }] } while it can be given NOW (free, a live seat, no twin; one hero an account, its
+--     lowest seated slot), else null; the press renders only what this lists AND only for an account the client's friend list (the
+--     server's hr_social_state, src/social/friends.js) names, failing safe to none. Friendship is NOT read here: friend_links stays off
+--     the envelope, so the friend verbs keep answering their own result (rule 11, tests/write-answers-state.mjs); the verb re-reads it;
 --   `given` { by, at_ms } on a piece this account received (the giver hero's name, the server clock), else null;
 --   and the section `give_left` (gives the account has left today). Every number the screen acts on is the server's.
 --
@@ -94,7 +96,7 @@
 --   pieces a day, ~1.5 MB a day of seats at most, pruned to the last 48 h of drops a finder (~3 MB live). Gifts: at most 3 an account a
 --   day, ~100 B, append-only (~0.6 MB a day at the worst; a real friend pair gives far fewer). Ledger: two rows a give, never a tick.
 -- The section: one index range read of the account's live seats (finder, until_at) and one of its received gifts (to_user) a read, both
---   empty for an account that hunts alone; per target one primary-key probe of friend_links and of the kill index; ~120 B a giveable
+--   empty for an account that hunts alone; per target one probe of the kill index; ~120 B a giveable
 --   piece in the envelope. The verb: the hero lock, one advisory key, one piece row, a handful of primary-key reads and five writes.
 --
 -- EDGE: none (the engine proposes the same pieces; the trigger records the seats). CLIENT: src/session/piece-sections.js (give, given,
@@ -212,8 +214,9 @@ begin
   -- PIECE-VERBS (1072-piece-verbs.sql): RESTATED WHOLE. Each piece also carries `sell`, what the store pays for it now (hr_piece_store_bid,
   -- null where it buys none: the Sell press sends exactly this back), and the section `sell_left`, the sales the account has left today.
   -- PIECE-GIVE (1250-piece-give.sql): RESTATED WHOLE. Each piece also carries `give` { until_ms, to: [{ user, slot, name }] } while it
-  -- can be given now (free, a live seat of a friend's hero, no piece of the same kill on that hero; one hero an account, its lowest
-  -- seated slot), else null, and `given` { by, at_ms } on a piece this account received; the section `give_left`, the gives left today.
+  -- can be given now (free, a live seat of another account's hero, no piece of the same kill on that hero; one hero an account, its
+  -- lowest seated slot), else null, and `given` { by, at_ms } on a piece this account received; the section `give_left`, the gives left
+  -- today. Friendship is the verb's to check and the client's friend list's to show (friend_links stays off the envelope: rule 11).
   if not public.hr_flag_on('trait_pieces') then return null; end if;
   if exists (select 1 from public.trait_pieces p where p.user_id = p_user) then
     v_left := greatest(0, coalesce((select r.sell_day from public.hr_piece_value_rules r where r.id), 0)
@@ -221,7 +224,7 @@ begin
           where l.user_id = p_user and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'piece_sell:%')::int);
     v_give_left := greatest(0, (select r.day_max from public.hr_piece_give_rules() r)
       - (select count(*) from public.trait_piece_gifts g where g.from_user = p_user and g.at >= public.hr_utc_day_start(now()))::int);
-    -- WHO EACH PIECE CAN GO TO NOW: the account's live seats (trait_piece_seats_by_finder), a friend's hero, no twin on it
+    -- WHO EACH PIECE CAN GO TO NOW: the account's live seats (trait_piece_seats_by_finder), no twin on the hero
     select jsonb_object_agg(t.piece_id::text, t.give) into v_give from (
       select x.piece_id, jsonb_build_object(
                'until_ms', floor(extract(epoch from min(x.until_at)) * 1000)::bigint,
@@ -231,7 +234,6 @@ begin
                 from public.trait_piece_seats s
                 join public.trait_pieces p on p.id = s.piece_id and p.user_id = p_user
                where s.finder = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null
-                 and exists (select 1 from public.friend_links f where f.user_lo = least(p_user, s.user_id) and f.user_hi = greatest(p_user, s.user_id))
                  and not exists (select 1 from public.trait_pieces q
                                   where q.instance_id = p.instance_id and q.user_id = s.user_id and q.found_slot = s.slot
                                     and q.at_ms = p.at_ms and q.kill_unit = p.kill_unit)
@@ -377,7 +379,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 -- (b) THE SECTION: the Rare's `give` names the friend's lowest seated hero once, by name, with the deadline; give_left is day_max; dark,
 --     the section is null and the verb answers pieces_dark.
 -- (c) THE REFUSALS, each moving nothing: bad_target (own account), unknown_piece, not_giftable, piece_worn, piece_escrowed, not_shared (the
---     stranger), not_friend, give_expired, piece_twin.
+--     stranger), not_friend (the section still naming the seat: friendship stays off the envelope, rule 11), give_expired, piece_twin.
 -- (d) THE GIVE: the piece is the friend's, found by the receiving hero, unworn; its seats are gone; one gift row; one `trait` ledger row
 --     on each side; the giver's version moved and its envelope no longer lists the piece; the receiver's section says who gave it; a
 --     replayed key moves nothing; the receiver giving it back (or on) is piece_given; the fourth give of a day is give_day_cap.
@@ -479,9 +481,12 @@ begin
        or public.hr_piece_give(0, v_twin, v_o, 0, gen_random_uuid())->>'error' is distinct from 'piece_twin' then
       raise exception 'VERIFY(c): a refusal answered otherwise'; end if;
     delete from public.friend_links where user_lo = least(v_u, v_o) and user_hi = greatest(v_u, v_o);
+    -- refused by the verb; the section still names the seat (friendship is the client's friend list's to show: friend_links stays off
+    -- the envelope, rule 11)
     if public.hr_piece_give(0, v_p, v_o, 0, gen_random_uuid())->>'error' is distinct from 'not_friend'
-       or (select p->'give' from jsonb_array_elements(public.hr_trait_pieces_view(v_u, 0)->'pieces') p where p->>'id' = v_p::text) <> 'null'::jsonb then
-      raise exception 'VERIFY(c): a give to a hero no longer a friend''s'; end if;
+       or (select p->'give'->'to'->0->>'user' from jsonb_array_elements(public.hr_trait_pieces_view(v_u, 0)->'pieces') p where p->>'id' = v_p::text)
+          is distinct from v_o::text then
+      raise exception 'VERIFY(c): a give to a hero no longer a friend''s, or the section hid the seat by friendship'; end if;
     insert into public.friend_links (user_lo, user_hi) values (least(v_u, v_o), greatest(v_u, v_o));
     update public.trait_piece_seats set until_at = now() - interval '1 second' where piece_id = v_p;
     if public.hr_piece_give(0, v_p, v_o, 0, gen_random_uuid())->>'error' is distinct from 'give_expired' then

@@ -16,7 +16,8 @@
 //        is B's, found by B1, unworn; its seats are gone; one `trait` journal row on each account; the answer is A1's envelope, the piece
 //        gone from it; B's section says A1 gave it. Refused, each moving nothing: C (not in the instance), a piece of a drop before B
 //        entered, a give after 48 h, the same piece again (back from B), a worn piece, a Signature, the fourth give of a UTC day, a hero
-//        no longer a friend's (hr_friend_remove), the switch off; a replayed key answers the envelope and moves nothing.
+//        no longer a friend's (hr_friend_remove: the section still names the seat, friendship is the client's friend list's to show, so
+//        friend_links stays off the envelope, rule 11), the switch off; a replayed key answers the envelope and moves nothing.
 //   PG-2 BOTH PATHS: a real drop through the settle, browser closed (the world tick, `fire`) and hunt viewed (`viewed`), on an edge whose
 //        Rare hours are planted short (trait-pieces-db's plant): every window lands (none refused with the seats' trigger in the land),
 //        every Rare seats exactly the other three accounts' heroes, the two doors record the same seats, and a real dropped Rare is
@@ -177,11 +178,14 @@ async function giveCase(boot) {
   const cap = await give(db, A, 0, fourth, B, 0);
   if (!cap || cap.error !== 'give_day_cap' || cap.given !== 3 || await ownerOf(db, fourth) !== A + ':0:-') problems.push('PG-1 the fourth give of a day answered ' + short(cap));
 
-  /* no longer friends: no target listed, the give refused */
+  /* no longer friends: the give is refused. The section still names the seat: friendship is the verb's to check and the client's
+     friend list's to show (src/social/friends.js), so friend_links stays off the envelope and the friend verbs answer their own result
+     (rule 11, tests/write-answers-state.mjs) */
   const lone = await drop();
   const rm = await asClient(db, A, 'select public.hr_friend_remove($1)', [B]);
   if (!rm || rm.ok !== true) problems.push('PG-1 CONTROL: the unfriend refused ' + short(rm));
-  if ((await rowOf(db, A, lone)).give !== null) problems.push('PG-1 a piece offers a hero no longer a friend\'s');
+  const seatLeft = (await rowOf(db, A, lone)).give;
+  if (!seatLeft || !seatLeft.to.some((x) => x.user === B && x.slot === 0)) problems.push('PG-1 the section hides a seat by friendship (friend_links on the envelope, rule 11): ' + JSON.stringify(seatLeft));
   await db.query("delete from public.trait_piece_gifts where from_user = $1", [A]);   // the fuse out of the way: this asks the friend rule alone
   const nf = await give(db, A, 0, lone, B, 0);
   if (!nf || nf.error !== 'not_friend') problems.push('PG-1 a give to a hero no longer a friend\'s answered ' + short(nf));
@@ -276,7 +280,9 @@ const MUTANTS = [
   { name: 'the give moves a worn piece', fn: GIVE, find: '  if v_p.worn_slot is not null then', repl: '  if false then', want: /^PG-1 a worn piece/, test: giveCase },
   { name: 'the give moves a Signature', fn: GIVE, find: "  if v_p.rarity not in ('rare', 'very_rare') then", repl: '  if false then', want: /^PG-1 a Signature/, test: giveCase },
   { name: 'the receiver is not journalled', fn: GIVE, find: "    (p_to_user, p_to_slot, 'trait', 'piece_got:' || v_p.id, v_p.base,", repl: "    (v_uid, p_slot, 'trait', 'piece_got:' || v_p.id, v_p.base,", want: /^PG-1 the journal holds/, test: giveCase },
-  { name: 'the section offers a hero no longer a friend\'s', fn: VIEW, find: '                 and exists (select 1 from public.friend_links f', repl: '                 and true or exists (select 1 from public.friend_links f', want: /^PG-1 a piece offers a hero no longer a friend's/, test: giveCase },
+  { name: 'the section reads friendship (friend_links on the envelope)', fn: VIEW, find: '               where s.finder = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n',
+    repl: '               where s.finder = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n                 and exists (select 1 from public.friend_links f where f.user_lo = least(p_user, s.user_id) and f.user_hi = greatest(p_user, s.user_id))\n',
+    want: /^PG-1 the section hides a seat by friendship/, test: giveCase },
   { name: 'the section counts no gives', fn: VIEW, find: "- (select count(*) from public.trait_piece_gifts g where g.from_user = p_user", repl: "- 0 * (select count(*) from public.trait_piece_gifts g where g.from_user = p_user", want: /^PG-1 give_left after three/, test: giveCase },
   { name: 'the trigger seats nobody in a settle', fn: NOTE, find: '  insert into public.trait_piece_seats (piece_id, finder, user_id, slot, until_at)', repl: '  insert into public.trait_piece_seats (piece_id, finder, user_id, slot, until_at) select * from (', want: /^PG-2 .*seats/, test: pathsCase,
     /* the planted body must still compile: the select becomes a subquery that yields nothing */

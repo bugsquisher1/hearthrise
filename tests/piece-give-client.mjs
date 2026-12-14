@@ -18,11 +18,13 @@
 //         one dropped; none left reads no give at all), `given` reads who gave it and when, the section's gives left read as sent and a
 //         section that sends none reads 0 (no press is on); a piece the server names nobody for reads no give
 //   PG-C2 THE PRESS (src/shell/windows/inventory/piece-give.js, doll.js pieceFitHtml): a free Rare's row holds the presses' place; one
-//         "Give to <name>" a hero the section names, none for a piece it names nobody for; once asked it reads "Give to <name>?";
-//         off while an answer is out, and off saying why once the day's gives are spent
+//         "Give to <name>" a hero the section names whose account is on the friend list the server sent (src/social/friends.js), none
+//         for a seated stranger, none while that list is unread, none for a piece the section names nobody for; once asked it reads
+//         "Give to <name>?"; off while an answer is out, and off saying why once the day's gives are spent
 //   PG-C3 ONE INTENT, ONLY TO A HERO THE SERVER NAMED (piece-give.js actGive, piece-intents.js givePiece): the first press asks and sends
 //         nothing; the second sends ONE hr_piece_give with the slot, the piece's id, the hero's account and slot and a fresh key, nothing
-//         else; a press naming a hero the section does not list sends nothing; nothing is sent with the day's gives spent; a malformed
+//         else; a press naming a hero the section does not list, or one of an account off the friend list, sends nothing; nothing is
+//         sent with the day's gives spent; a malformed
 //         hero is never sent; an ok answer IS the character (rule 11); a refusal re-reads once
 //   PG-C4 THE GIFT IS NEWS ONCE (src/shell/piece-words.js pieceNewsOf): a piece a friend just gave this hero raises one `rare` line
 //         naming the giver, never for another hero's, never twice, never once it is old; it is never said as this hero's find
@@ -32,11 +34,14 @@ import { join } from 'node:path';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333';
-const FRIEND = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const FRIEND = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', STRANGER = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+/* the account's friend list as src/social/friends.js holds it (hr_social_state): FRIEND only; `read` false until the server answered */
+const SOCIAL = (read = true) => ({ friends: { read, isFriend: (id) => id === FRIEND } });
 const NOW = 1_800_000_000_000;
 const row = (id, o) => Object.assign({ id, base: 'steel_platebody', slot: 'body', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }], signature: null, il: 60,
   ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: NOW - 60000, worn: null, escrow: null, sell: 26184, give: null, given: null }, o);
-const GIVE = { until_ms: NOW + 47 * 3600000, to: [{ user: FRIEND, slot: 1, name: 'Wenna' }, { user: 'not-a-uuid', slot: 0, name: 'X' }, { user: OTHER, slot: 9, name: 'Y' }] };
+const GIVE = { until_ms: NOW + 47 * 3600000, to: [{ user: FRIEND, slot: 1, name: 'Wenna' }, { user: 'not-a-uuid', slot: 0, name: 'X' }, { user: OTHER, slot: 9, name: 'Y' },
+  { user: STRANGER, slot: 0, name: 'Hob' }] };
 const SECTION = {
   pieces: [
     row(A, { give: GIVE }),                                                                      // this account's find, one friend's hero may have it
@@ -77,7 +82,7 @@ async function pure(base) {
   /* PG-C1 */
   const sec = PS.piecesOf(lit);
   const a = sec && sec.pieces.find((p) => p.id === A), b = sec && sec.pieces.find((p) => p.id === B), c = sec && sec.pieces.find((p) => p.id === C);
-  if (!a || !a.give || a.give.untilMs !== GIVE.until_ms || JSON.stringify(a.give.to) !== JSON.stringify([{ user: FRIEND, slot: 1, name: 'Wenna' }])) out.push('PG-C1 a piece\'s give reads ' + JSON.stringify(a && a.give));
+  if (!a || !a.give || a.give.untilMs !== GIVE.until_ms || JSON.stringify(a.give.to) !== JSON.stringify([{ user: FRIEND, slot: 1, name: 'Wenna' }, { user: STRANGER, slot: 0, name: 'Hob' }])) out.push('PG-C1 a piece\'s give reads ' + JSON.stringify(a && a.give));
   if (!b || b.give !== null) out.push('PG-C1 a give naming nobody well-formed reads ' + JSON.stringify(b && b.give));
   if (!c || c.give !== null || !c.given || c.given.by !== 'Bram' || c.given.atMs !== NOW - 30000) out.push('PG-C1 a given piece reads ' + JSON.stringify(c && { give: c.give, given: c.given }));
   if (!a || a.given !== null) out.push('PG-C1 a found piece reads as given: ' + JSON.stringify(a && a.given));
@@ -90,23 +95,29 @@ async function pure(base) {
   const html = DL.pieceFitHtml({}, { id: A, base: 'steel_platebody', rarity: 'rare', signature: null, traits: [] });
   if (!/class="hw-fit-acts"[\s\S]*class="hw-fit-give"/.test(html)) out.push('PG-C2 a free Rare\'s row has no place for its Give presses: ' + html.slice(0, 300));
   const sc = { pending: false, givePiece: null, sellPiece: null };
+  const isFriend = GV.friendsOf({ social: SOCIAL() });
   const li = rowLi();
-  GV.patchGive(li, a, sc, 2, DOC);
+  GV.patchGive(li, a, sc, 2, DOC, isFriend);
   const btn = li.host.kids[0] || fakeEl('button');   // none drawn: PG-C2's own line says so below, never a throw
   if (li.host.kids.length !== 1 || !btn || btn.textContent !== 'Give to Wenna' || btn.getAttribute('data-hs-act') !== 'give-piece' || btn.getAttribute('data-to') !== FRIEND + ':1'
       || btn.disabled || btn.hasAttribute('data-off-why')) out.push('PG-C2 the row\'s presses read ' + JSON.stringify(li.host.kids.map((k) => [k.textContent, k.attrs, k.disabled])));
   sc.givePiece = GV.giveKey(a, T);
-  GV.patchGive(li, a, sc, 2, DOC);
+  GV.patchGive(li, a, sc, 2, DOC, isFriend);
   if (btn.textContent !== 'Give to Wenna?' || !btn.classList.contains('is-primary')) out.push('PG-C2 an asked press reads ' + JSON.stringify([btn.textContent, btn.classList.contains('is-primary')]));
   sc.givePiece = null; sc.pending = true;
-  GV.patchGive(li, a, sc, 2, DOC);
+  GV.patchGive(li, a, sc, 2, DOC, isFriend);
   if (!btn.disabled) out.push('PG-C2 the press is on while an answer is out');
   sc.pending = false;
-  GV.patchGive(li, a, sc, 0, DOC);
+  GV.patchGive(li, a, sc, 0, DOC, isFriend);
   if (!btn.disabled || btn.textContent !== 'No gifts left today' || btn.getAttribute('data-off-why') !== 'No gifts left today') out.push('PG-C2 with the day\'s gives spent the press reads ' + JSON.stringify([btn.textContent, btn.disabled, btn.getAttribute('data-off-why')]));
   const none = rowLi();
-  GV.patchGive(none, b, sc, 2, DOC);
+  GV.patchGive(none, b, sc, 2, DOC, isFriend);
   if (none.host.kids.length) out.push('PG-C2 a piece the server names nobody for offers ' + none.host.kids.length + ' press(es)');
+  /* the seats are the server's; whose account is a friend's is the friend list's (rule 11 keeps friendship off the envelope) */
+  const unread = rowLi();
+  GV.patchGive(unread, a, sc, 2, DOC, GV.friendsOf({ social: SOCIAL(false) }));
+  if (unread.host.kids.length) out.push('PG-C2 a press stands before the friend list was read: ' + unread.host.kids.map((k) => k.textContent).join(', '));
+  if (GV.friendsOf(null)(FRIEND) || GV.friendsOf({ social: null })(FRIEND)) out.push('PG-C2 an account with no friend list reads a friend');
 
   /* PG-C3 */
   const sent = [];
@@ -115,7 +126,7 @@ async function pure(base) {
   const server = (ans) => ({ rpc: async (name, args) => { sent.push([name, args]); return ans; } });
   const hero = (ans) => Object.assign(csOf({ pieces: SECTION }, 2), { load: async (held) => { loaded = held === undefined ? 'read' : held; return true; }, resync: async () => { resynced++; return true; } });
   const press = (to) => ({ getAttribute: (k) => (k === 'data-piece' ? A : k === 'data-to' ? to : null) });
-  const st = (ans, s = { pending: false, givePiece: null, sellPiece: null }) => ({ sc: s, cs: hero(ans), account: { server: server(ans) } });
+  const st = (ans, s = { pending: false, givePiece: null, sellPiece: null }) => ({ sc: s, cs: hero(ans), account: { server: server(ans), social: SOCIAL() } });
   let jobs = [];
   const send = (fn) => { jobs.push(fn()); };
   const s1 = st({ ok: true, body: env });
@@ -128,7 +139,7 @@ async function pure(base) {
       || ga.p_slot !== 2 || ga.p_piece !== A || ga.p_to_user !== FRIEND || ga.p_to_slot !== 1 || !/^[0-9a-f-]{36}$/.test(String(ga.p_idem))) out.push('PG-C3 the give sent ' + JSON.stringify(sent));
   if (!r1[0] || !r1[0].ok || loaded !== env) out.push('PG-C3 an ok give did not take its answer as the character (' + JSON.stringify(loaded) + ')');
   sent.length = 0; jobs = [];
-  for (const to of [OTHER + ':0', FRIEND + ':0']) {
+  for (const to of [OTHER + ':0', FRIEND + ':0', STRANGER + ':0']) {
     const s2 = st({ ok: true, body: env });
     GV.actGive(s2, press(to), () => {}, send); GV.actGive(s2, press(to), () => {}, send);
     await Promise.all(jobs);
@@ -175,8 +186,10 @@ const MUTANTS = [
   ['an asked press reads its first words', 'src/shell/windows/inventory/piece-give.js', "t(asking ? 'bag.piece_give_ask' : 'bag.piece_give_to', { name })", "t('bag.piece_give_to', { name })"],
   ['the first press gives', 'src/shell/windows/inventory/piece-give.js', '  if (sc.givePiece !== key) { sc.givePiece = key; repaint(); return true; }\n', ''],
   ['the press trusts the button\'s hero', 'src/shell/windows/inventory/piece-give.js',
-    "const to = p && p.give ? p.give.to.find((x) => x.user + ':' + x.slot === el.getAttribute('data-to')) || null : null;",
+    "const to = targetsOf(p, friendsOf(st.account)).find((x) => x.user + ':' + x.slot === el.getAttribute('data-to')) || null;",
     "const to = p ? (([user, slot]) => ({ user, slot: Number(slot), name: '' }))(String(el.getAttribute('data-to')).split(':')) : null;"],
+  ['a seated stranger is offered', 'src/shell/windows/inventory/piece-give.js', 'p.give.to.filter((x) => isFriend(x.user))', 'p.give.to'],
+  ['the friend list counts before it is read', 'src/shell/windows/inventory/piece-give.js', '!!f && f.read === true && typeof f.isFriend', '!!f && typeof f.isFriend'],
   ['the press gives past the day\'s three', 'src/shell/windows/inventory/piece-give.js', ' || !sec || !(sec.giveLeft > 0)) return true;', ' || !sec) return true;'],
   ['the give sends the giver\'s slot as the receiver\'s', 'src/session/piece-intents.js', 'p_to_slot: to.slot,', 'p_to_slot: cs.slot,'],
   ['the give sends a malformed hero', 'src/session/piece-intents.js', '|| !to || !ID.test(String(to.user)) || !Number.isInteger(to.slot)', '|| !to || !Number.isInteger(to.slot)'],

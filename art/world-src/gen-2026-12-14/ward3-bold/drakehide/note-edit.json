@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "drake-bold-south": {
+   "tool": "edit-image-pro-flash",
+   "src": "size-test/A2/rot/south.png",
+   "description": "the same knight, same size and pose, redrawn bolder for a small game sprite: the armor in brighter mid and light greens with a clear lit side on the left, a dark outline; one big bone-white wyvern skull worn on his left shoulder, about a quarter of his height; behind him two clear spread bat-like wings in light tan with three dark finger ribs each, wider than his body; a green helm with a pair of short pale horns; nothing else changed, single color black outline, nothing else appears in the frame",
+   "job": "86ad8f98-c075-47dc-89c2-1dfc7cb6fda5",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7539,
+   "balance_after": 7534
+  }
+ }
+}

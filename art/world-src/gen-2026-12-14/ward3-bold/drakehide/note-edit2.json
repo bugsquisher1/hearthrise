@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "drake-bold-south2": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bold/drakehide/south-edit.png",
+   "description": "the same knight, nothing else changed, now with one big bone-white horned wyvern skull worn as a shoulder guard on his right shoulder (the left side of the picture), pale white bone with dark eye holes, clearly visible, about as wide as his head, single color black outline, nothing else appears in the frame",
+   "job": "2933b836-986e-4885-bf85-0fc2860a410f",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7534,
+   "balance_after": 7529
+  }
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "calls": {
+  "hold_captain-idle": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "south",
+     "83f68471-9fcd-42b0-895d-c1a92d53a66c"
+    ],
+    [
+     "south-west",
+     "d21290a0-24b1-4d75-9516-cdc621def9c2"
+    ],
+    [
+     "west",
+     "7735dc05-2c79-403b-b8fb-b0bc2b4ff80e"
+    ],
+    [
+     "north-west",
+     "3d217829-e4db-4c7e-83f9-bae369413c38"
+    ],
+    [
+     "north",
+     "e82de653-a2e4-476d-9034-8e0ca73dd644"
+    ],
+    [
+     "north-east",
+     "8773ba99-e7db-45f5-bc7a-cec360ed05ec"
+    ],
+    [
+     "east",
+     "84170636-1409-4f62-8b32-6be8218b9564"
+    ],
+    [
+     "south-east",
+     "1c700e49-d947-49c4-81fc-5a03a9d9b87a"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "0efb81df-8ac6-411e-a965-30e676e762b8",
+   "balance_before": 7277,
+   "balance_after_submit": 7277,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7260
+  },
+  "hold_captain-walk": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "south",
+     "a1026f8e-e004-4d44-a666-3c12d61c79bc"
+    ],
+    [
+     "south-west",
+     "b1de098f-5acb-4900-87cd-c2c80ef8f4df"
+    ],
+    [
+     "west",
+     "3776087b-12a9-4bbb-9c4d-f00e2c9eae66"
+    ],
+    [
+     "north-west",
+     "4875fa94-a414-4f3d-a0bb-bec13589373e"
+    ],
+    [
+     "north",
+     "af458950-9a0e-449d-8869-046be44a7584"
+    ],
+    [
+     "north-east",
+     "0e09028c-7d86-4f94-aab7-8251f909295d"
+    ],
+    [
+     "east",
+     "fbe0233a-2e50-4db2-873f-307a816a062e"
+    ],
+    [
+     "south-east",
+     "28055e77-ace1-41e7-a5df-1131f0c1a202"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "29e102cd-cf7d-42b5-9e8e-b990bbc5f214",
+   "balance_before": 7260,
+   "balance_after_submit": 7260,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7243
+  },
+  "hold_captain-attack": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "south",
+     "06c3ec78-553d-4dfb-b8c2-a367739ee56c"
+    ],
+    [
+     "south-west",
+     "9fad55b3-39f7-4921-9e7f-4a9a015aaff5"
+    ],
+    [
+     "west",
+     "40273f36-b990-4bf3-8e28-bdd9d41f98ea"
+    ],
+    [
+     "north-west",
+     "8335ccd9-901b-4523-b38c-a30344313897"
+    ],
+    [
+     "north",
+     "64ef7ab6-e866-403d-95c5-734e7ab10791"
+    ],
+    [
+     "north-east",
+     "d429d82b-5c98-40e7-8df8-a2c91f55f4d1"
+    ],
+    [
+     "east",
+     "22a0c466-4947-4833-8b5f-e49e9711c49e"
+    ],
+    [
+     "south-east",
+     "1ac04fc7-02bb-41c3-8d52-4e66c5af01bf"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "f01cf77d-dae6-4da4-b51d-1b90f0263c86",
+   "balance_before": 7243,
+   "balance_after_submit": 7243,
+   "usage": 2,
+   "status": "completed",
+   "frames": 18
+  }
+ }
+}

@@ -183,7 +183,100 @@
    "group": "0fd5ad54-de5a-4c11-b1a4-0e5cf00f7e37",
    "balance_before": 7311,
    "balance_after_submit": 7311,
-   "usage": 0
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 7295
+  },
+  "glade_staghunter-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6866dc1b-33ba-444d-b2a6-3b07afe0027f"
+    ]
+   ],
+   "balance_before": 7295,
+   "balance_after_submit": 7295,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 7285
+  },
+  "death-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "east",
+     "2c471793-4fbd-488f-92fd-391634f11d97"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "ed62cfe3-8ff2-41c4-adfa-6fce6a009333",
+   "balance_before": 7285,
+   "balance_after_submit": 7285,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7278
+  },
+  "death-west": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "west",
+     "788b7ca3-7e5a-4a3a-8996-d0faad3bd9d0"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "6dee7ea0-6f74-45d7-84da-44c93b2d9637",
+   "balance_before": 7285,
+   "balance_after_submit": 7285,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7282
+  },
+  "death-north": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "north",
+     "f18958e1-bb03-4d28-833b-73833898181e"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "bd8ce095-108e-4093-9805-a88f4db52842",
+   "balance_before": 7285,
+   "balance_after_submit": 7285,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7278
+  },
+  "death-south": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "south",
+     "a9ab0b8d-db21-48e5-b053-9104f6349e8d"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "4644be58-866a-4747-95c9-c36fe762d3d8",
+   "balance_before": 7285,
+   "balance_after_submit": 7285,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7282
   }
- }
+ },
+ "balance_after_all": 7278
 }

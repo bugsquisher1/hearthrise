@@ -1,0 +1,140 @@
+{
+ "calls": {
+  "barrow_graveknight-idle": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "jobs": [
+    [
+     "south",
+     "9f4dce3a-5a35-443f-b737-a0e9e6f56709"
+    ],
+    [
+     "south-west",
+     "7ea00eb4-0d5c-4a35-ac56-0dc1f95aa78e"
+    ],
+    [
+     "west",
+     "675f7081-99c6-4e34-b239-58d5f9c2ffd5"
+    ],
+    [
+     "north-west",
+     "de373d11-b32c-4dcf-a339-937f655dec5a"
+    ],
+    [
+     "north",
+     "a4d86968-051d-47e8-9294-c574500a665b"
+    ],
+    [
+     "north-east",
+     "dac0a03f-d27d-4cf3-9d37-69ba8afb67ea"
+    ],
+    [
+     "east",
+     "c91a0f76-7987-40fe-a559-5d8b40ce0fa2"
+    ],
+    [
+     "south-east",
+     "ab4f8316-0f77-4591-b31c-908b0a57b6bb"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "group": "54e761a8-7170-4aa6-93dd-72e2f0d1ea94",
+   "balance_before": 7277,
+   "balance_after_submit": 7277,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7260
+  },
+  "barrow_graveknight-walk": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "jobs": [
+    [
+     "south",
+     "b91ba20c-65c0-4a3d-969b-c623816d8da2"
+    ],
+    [
+     "south-west",
+     "591e3230-3679-4fd4-a9b5-d6d2d6bc8530"
+    ],
+    [
+     "west",
+     "4e8e086a-3fab-4a9a-9d6a-7640a94071b2"
+    ],
+    [
+     "north-west",
+     "c6e34240-04a5-4902-910b-c192e7fe9c0d"
+    ],
+    [
+     "north",
+     "03540cda-4740-43df-af71-74bf2eb8c647"
+    ],
+    [
+     "north-east",
+     "a63e5c12-bf01-46ec-86c2-c1e83ba4c235"
+    ],
+    [
+     "east",
+     "475a91e9-9ef4-44ec-bc9e-093f317b919d"
+    ],
+    [
+     "south-east",
+     "8021321e-78c4-4682-bd90-8d94e353959f"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "group": "2a8052ab-f603-46ad-9e44-4649c5c2890b",
+   "balance_before": 7260,
+   "balance_after_submit": 7260,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7245
+  },
+  "barrow_graveknight-attack": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "jobs": [
+    [
+     "south",
+     "a4d86aa7-cd7e-4b74-8aa4-9d61140dd2e7"
+    ],
+    [
+     "south-west",
+     "9f1bdae4-6dad-4196-abff-f9ae92cad8bf"
+    ],
+    [
+     "west",
+     "3f66239a-b78f-4967-9410-6b6d9137264d"
+    ],
+    [
+     "north-west",
+     "968630ee-12bb-4466-a30e-ed897e696a57"
+    ],
+    [
+     "north",
+     "2730883c-ec06-4e7e-afe5-8754f079131c"
+    ],
+    [
+     "north-east",
+     "7ec4205c-3223-4763-8c6d-0a13b7c15b40"
+    ],
+    [
+     "east",
+     "03405f3f-379f-4fbe-a3eb-5e3419099033"
+    ],
+    [
+     "south-east",
+     "4830855d-c81c-4721-845f-bf3351caa91f"
+    ]
+   ],
+   "object": "c6e450f4-bf5a-4d12-948c-8e58651ca86d",
+   "group": "e37fe832-0912-4e1b-9551-a3fcda925542",
+   "balance_before": 7245,
+   "balance_after_submit": 7244,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  }
+ }
+}

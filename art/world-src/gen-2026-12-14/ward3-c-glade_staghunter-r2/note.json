@@ -1,0 +1,59 @@
+{
+ "calls": {
+  "stag-attack-north-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "north-east",
+     "31092c6a-876a-4461-b76c-688ac24c95bb"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "37084aa8-f288-4770-b693-b7f79d86a54b",
+   "balance_before": 7277,
+   "balance_after_submit": 7277,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7268
+  },
+  "stag-attack-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "east",
+     "78e845eb-f2ce-4587-b11f-6b9b0b741c1f"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "fffe0892-09c4-4fe9-b7c0-47757878332b",
+   "balance_before": 7268,
+   "balance_after_submit": 7268,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7260
+  },
+  "stag-attack-south-east": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "jobs": [
+    [
+     "south-east",
+     "572253cc-2183-46df-80fa-5701b6e22439"
+    ]
+   ],
+   "object": "85a537c2-da45-4742-aa22-a5fca7ba413d",
+   "group": "c068a0c2-9313-4375-be0a-01283054a57f",
+   "balance_before": 7260,
+   "balance_after_submit": 7259,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 7239
+  }
+ },
+ "balance_after_all": 7238
+}

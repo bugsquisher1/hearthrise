@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "raise-north-east": {
+   "tool": "edit-image-pro-flash",
+   "src": "ranger-rest/still/north-east.png",
+   "description": "the same ranger, same face, hair, clothes, quiver, size and facing, both feet in the same place, now halfway through raising his bow: the bow lifted to waist height and coming up in front of him, the right hand reaching for the string, no arrow drawn yet, he keeps facing the same way, single color black outline, nothing else appears in the frame",
+   "job": "66c07970-19e7-4aea-8ff7-0b445ac0e04c",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8559,
+   "balance_after": 8524
+  }
+ }
+}

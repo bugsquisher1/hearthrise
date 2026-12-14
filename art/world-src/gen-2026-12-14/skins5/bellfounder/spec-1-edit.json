@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "bellfounder-sword-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sword/edit",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a Bellfounder of Bellstone Cut: polished bright bell-bronze plate armor, a wide bell-shaped bronze helm, a small bronze bell hanging from each shoulder, a deep blue sash across the chest, holding a longsword point-down in his right hand and a shield matching the armor on his left arm, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

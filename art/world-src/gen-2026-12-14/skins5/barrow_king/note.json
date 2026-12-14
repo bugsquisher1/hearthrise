@@ -1,0 +1,21 @@
+{
+ "calls": {
+  "barrow_king-sword-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "2f3ad674-c32d-4b8a-9f91-67150fb4d04c"
+    ]
+   ],
+   "balance_before": 6722,
+   "balance_after_submit": 6722,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6697
+  }
+ },
+ "balance_after_all": 6697
+}

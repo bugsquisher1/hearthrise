@@ -1,0 +1,21 @@
+{
+ "calls": {
+  "bellfounder-sword-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "8f1a1048-43e5-4823-8644-1d438b3b01eb"
+    ]
+   ],
+   "balance_before": 6722,
+   "balance_after_submit": 6722,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6697
+  }
+ },
+ "balance_after_all": 6697
+}

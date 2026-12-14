@@ -1,0 +1,21 @@
+{
+ "calls": {
+  "pyre_sworn-sword-edit": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "b1709251-5b6c-4ade-81b9-5f41066396af"
+    ]
+   ],
+   "balance_before": 6722,
+   "balance_after_submit": 6722,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 6697
+  }
+ },
+ "balance_after_all": 6697
+}

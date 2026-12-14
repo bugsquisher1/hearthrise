@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pyre_sworn-sword-edit": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sword/edit",
+   "body": {
+    "image": {
+     "$file": "mounts2/refs/knight-crop48.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same hero redrawn as a Pyre-sworn of Pyre Field: soot-black plate armor split by bright orange glowing ember cracks, a short charcoal cloak whose ragged hem glows orange, holding a longsword point-down in his right hand and a shield matching the armor on his left arm, the same size, build, proportions and standing pose, few big bold shapes and clear values for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

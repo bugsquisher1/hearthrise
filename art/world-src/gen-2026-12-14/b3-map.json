@@ -1,0 +1,16 @@
+{
+ "calls": {
+  "thicket-map": {
+   "description": "pixel art game map seen from straight above, high top-down: a dark forest clearing in deep shade, the ground a carpet of brown and rust fallen leaves over damp dark earth, a winding dirt path through it, a few sparse brown tree roots, the canopies of dark green oaks and pines crowding the edges, a small stream, muted colours, no buildings, no characters, no text",
+   "size": {
+    "width": 960,
+    "height": 640
+   },
+   "style": "styles/thicket128.png",
+   "style_size": {
+    "width": 128,
+    "height": 128
+   }
+  }
+ }
+}

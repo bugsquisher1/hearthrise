@@ -1,0 +1,10 @@
+{
+ "calls": {
+  "thicket-map": {
+   "error": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"image_size\",\"width\"],\"msg\":\"Input should be less than or equal to 792\",\"input\":960,\"ctx\":{\"le\":792}}]}",
+   "before": 9078,
+   "after": 9078
+  }
+ },
+ "balance_after_all": 9078
+}

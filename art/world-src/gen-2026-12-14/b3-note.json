@@ -1,0 +1,12 @@
+{
+ "lane": "lane/art-gen-2026-12-14 batch 3 (coordinator brief 12-14 03:10)",
+ "balance_before": 9160,
+ "balance_after": 9048,
+ "gens": 112,
+ "parts": {
+  "A": "0: every staged ground owes nothing except Wyvern Roost, whose 11 owed pieces exist as 12-05 candidates (d3-b50, d3-heads, roost floor); what blocks it is the region kit and a painted map",
+  "B": "50: 4 key art calls (1 image each at 192x108), 1 crest call (16)",
+  "C": "~32: 3 brute edits, 6 rolls",
+  "D": "~30: two tileset rounds; the painted map call was refused for size (free)"
+ }
+}

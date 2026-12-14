@@ -1,0 +1,47 @@
+{
+ "calls": {
+  "keyart1": {
+   "job": "d71be680-26b8-4274-a6b0-64c238e070c1",
+   "description": "pixel art key art scene, high top-down three-quarter view: four adventurers seen from behind walk along a dirt road at dusk toward a walled stone town: a knight in silver plate with a tall red plume and a blue and gold shield, a fair-haired ranger in a cream tunic with a crossbow, a grey-bearded sorcerer in a dark grey robe and tall pointed grey hat with a staff tipped by a pale blue crystal, a druid in a green hooded cloak with a leafy wooden staff; the town gate ahead and a great hall fire glowing warm gold inside the walls, a deep charcoal blue dusk sky, dark hills, muted colours with warm gold light, single color black outline on the figures, no text, no letters, no border",
+   "size": {
+    "width": 192,
+    "height": 108
+   },
+   "style": "styles/keyart-ref.png",
+   "balance_before": 9130,
+   "balance_after_submit": 9130,
+   "status": "completed",
+   "usage": 10,
+   "images": 1
+  },
+  "keyart2": {
+   "job": "39a6193e-fe6e-4a9e-81e1-9cd3c32bf61e",
+   "description": "pixel art key art scene, high top-down three-quarter view: four adventurers seen from behind walk along a dirt road at dusk toward a walled stone town: a knight in silver plate with a tall red plume and a blue and gold shield, a fair-haired ranger in a cream tunic with a crossbow, a grey-bearded sorcerer in a dark grey robe and tall pointed grey hat with a staff tipped by a pale blue crystal, a druid in a green hooded cloak with a leafy wooden staff; the town gate ahead and a great hall fire glowing warm gold inside the walls, a deep charcoal blue dusk sky, dark hills, muted colours with warm gold light, single color black outline on the figures, no text, no letters, no border",
+   "size": {
+    "width": 192,
+    "height": 108
+   },
+   "style": "styles/keyart-ref.png",
+   "balance_before": 9130,
+   "balance_after_submit": 9130,
+   "status": "completed",
+   "usage": 10,
+   "images": 1
+  },
+  "keyart3": {
+   "job": "2d2813bb-02a1-43a7-8981-c938a7cd52b4",
+   "description": "pixel art key art scene, high top-down three-quarter view: four adventurers seen from behind walk along a dirt road at dusk toward a walled stone town: a knight in silver plate with a tall red plume and a blue and gold shield, a fair-haired ranger in a cream tunic with a crossbow, a grey-bearded sorcerer in a dark grey robe and tall pointed grey hat with a staff tipped by a pale blue crystal, a druid in a green hooded cloak with a leafy wooden staff; the town gate ahead and a great hall fire glowing warm gold inside the walls, a deep charcoal blue dusk sky, dark hills, muted colours with warm gold light, single color black outline on the figures, no text, no letters, no border",
+   "size": {
+    "width": 192,
+    "height": 108
+   },
+   "style": "styles/keyart-ref.png",
+   "balance_before": 9130,
+   "balance_after_submit": 9130,
+   "status": "completed",
+   "usage": 10,
+   "images": 1
+  }
+ },
+ "balance_after_all": 9100
+}

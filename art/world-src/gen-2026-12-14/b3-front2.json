@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "keyart1": {
+   "description": "pixel art key art scene, high top-down three-quarter view: four adventurers seen from behind walk along a dirt road at dusk toward a walled stone town: a knight in silver plate with a tall red plume and a blue and gold shield, a fair-haired ranger in a cream tunic with a crossbow, a grey-bearded sorcerer in a dark grey robe and tall pointed grey hat with a staff tipped by a pale blue crystal, a druid in a green hooded cloak with a leafy wooden staff; the town gate ahead and a great hall fire glowing warm gold inside the walls, a deep charcoal blue dusk sky, dark hills, muted colours with warm gold light, single color black outline on the figures, no text, no letters, no border",
+   "size": {
+    "width": 192,
+    "height": 108
+   },
+   "style": "styles/keyart-ref.png"
+  },
+  "keyart2": {
+   "description": "pixel art key art scene, high top-down three-quarter view: four adventurers seen from behind walk along a dirt road at dusk toward a walled stone town: a knight in silver plate with a tall red plume and a blue and gold shield, a fair-haired ranger in a cream tunic with a crossbow, a grey-bearded sorcerer in a dark grey robe and tall pointed grey hat with a staff tipped by a pale blue crystal, a druid in a green hooded cloak with a leafy wooden staff; the town gate ahead and a great hall fire glowing warm gold inside the walls, a deep charcoal blue dusk sky, dark hills, muted colours with warm gold light, single color black outline on the figures, no text, no letters, no border",
+   "size": {
+    "width": 192,
+    "height": 108
+   },
+   "style": "styles/keyart-ref.png"
+  },
+  "keyart3": {
+   "description": "pixel art key art scene, high top-down three-quarter view: four adventurers seen from behind walk along a dirt road at dusk toward a walled stone town: a knight in silver plate with a tall red plume and a blue and gold shield, a fair-haired ranger in a cream tunic with a crossbow, a grey-bearded sorcerer in a dark grey robe and tall pointed grey hat with a staff tipped by a pale blue crystal, a druid in a green hooded cloak with a leafy wooden staff; the town gate ahead and a great hall fire glowing warm gold inside the walls, a deep charcoal blue dusk sky, dark hills, muted colours with warm gold light, single color black outline on the figures, no text, no letters, no border",
+   "size": {
+    "width": 192,
+    "height": 108
+   },
+   "style": "styles/keyart-ref.png"
+  }
+ }
+}

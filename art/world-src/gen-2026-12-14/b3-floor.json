@@ -1,0 +1,27 @@
+{
+ "conc": 1,
+ "jobs": {
+  "thicket-r3": {
+   "path": "/tilesets",
+   "max": 25,
+   "out": "thicket-r3",
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "a dark forest floor in deep shade: a thick even carpet of brown and rust fallen leaves over damp dark earth, small twigs, low contrast, seen from straight above",
+    "upper_description": "the same brown leaf litter with a few sparse thin brown tree roots lying across it here and there, mostly leaves, the roots are bark brown, seen from straight above",
+    "style_image": {
+     "$file": "styles/thicket128.png"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "conc": 5,
+ "jobs": {
+  "brute-e-roll": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "max": 4,
+   "out": "brute/east-roll",
+   "body": {
+    "mode": "v3",
+    "animation_description": "seen strictly from the side, he lifts the one maul from the ground up over his head and smashes it down in front of him, he stays in profile facing right in every frame and never turns toward the viewer, both feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "brute-e-mid": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "brute/mid",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/outfit_brute/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man seen strictly from his right side in profile facing right, he holds the maul with both hands across his chest, the maul head lifted off the ground in front of his hip, there is only one maul and nothing lies on the ground at his feet, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "brute-e-over": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "brute/over",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/outfit_brute/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man seen strictly from his right side in profile facing right, he holds the maul with both hands raised high over his head ready to strike, the maul head behind his head, there is only one maul and nothing lies on the ground at his feet, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "brute-e-smash": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "brute/smash",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/outfit_brute/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man seen strictly from his right side in profile facing right, he has swung the maul down with both hands, his body bent forward, the maul head striking the ground in front of his feet, there is only one maul and nothing lies on the ground at his feet, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "dg-n": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "max": 4,
+   "out": "dire/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "seen from behind, the wolf lunges a short step away from the viewer and snaps at something ahead, then returns, its back stays to the viewer the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "hf-se": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "max": 4,
+   "out": "foreman/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the hobgoblin swings the mining pick down in front of it with both hands, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dw-north-east-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward/north-east/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the big round mace head stays large and clearly visible away from the body in every frame, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dw-south-west-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward/south-west/t1",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the big round mace head stays large and clearly visible away from the body in every frame, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dw-north-east-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward/north-east/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the big round mace head stays large and clearly visible away from the body in every frame, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dw-south-west-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "max": 4,
+   "out": "dawnward/south-west/t2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short overhand blow with the mace, the big round mace head stays large and clearly visible away from the body in every frame, the shield stays on the other arm in every frame, it keeps facing the same way the whole time and never turns, both feet planted, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

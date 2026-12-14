@@ -1,0 +1,179 @@
+{
+ "calls": {
+  "brute-e-mid": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "65badbfd-9b0b-4250-91a5-234c619bfe95"
+    ]
+   ],
+   "balance_before": 9100,
+   "balance_after_submit": 9100,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9095
+  },
+  "brute-e-roll": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "east",
+     "13ebc616-692b-49a4-8bf3-8326abd79eb4"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "7a9e668b-3110-4f0b-8768-5f2ee5437c77",
+   "balance_before": 9100,
+   "balance_after_submit": 9100,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9084
+  },
+  "brute-e-smash": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "29372fc7-9bed-473b-9de9-f74149776622"
+    ]
+   ],
+   "balance_before": 9100,
+   "balance_after_submit": 9100,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9085
+  },
+  "dg-n": {
+   "path": "/objects/ea46dbc9-532b-4298-9a85-c59fe981809a/animations",
+   "jobs": [
+    [
+     "north",
+     "641aba27-69ad-436b-a15c-275b8be09479"
+    ]
+   ],
+   "object": "ea46dbc9-532b-4298-9a85-c59fe981809a",
+   "group": "8428a316-90f1-414d-841e-30bfbdea390b",
+   "balance_before": 9100,
+   "balance_after_submit": 9100,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9084
+  },
+  "brute-e-over": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7b448edb-e3be-410c-9c8a-19ee17214626"
+    ]
+   ],
+   "balance_before": 9100,
+   "balance_after_submit": 9100,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9085
+  },
+  "hf-se": {
+   "path": "/objects/67eb13a3-c0c4-4438-9daa-06d77d87e33f/animations",
+   "jobs": [
+    [
+     "south-east",
+     "b0c75877-c697-4d9c-851e-185d20e276da"
+    ]
+   ],
+   "object": "67eb13a3-c0c4-4438-9daa-06d77d87e33f",
+   "group": "3d86359e-90a7-4751-8e9a-ea509c503ef9",
+   "balance_before": 9095,
+   "balance_after_submit": 9085,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9082
+  },
+  "dw-north-east-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "north-east",
+     "a87d5262-5e96-4255-a667-697ee6977ece"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "507ddf68-239c-400e-85f7-12a8fb6d73d0",
+   "balance_before": 9085,
+   "balance_after_submit": 9085,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9078
+  },
+  "dw-south-west-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "south-west",
+     "09f87e58-2d9d-40ae-9cc0-d1ba96973931"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "7e17c45d-a1ba-447b-bdf5-629e70472353",
+   "balance_before": 9085,
+   "balance_after_submit": 9085,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9082
+  },
+  "dw-north-east-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "north-east",
+     "18a0594f-b0f9-4f39-a9a6-83b068e47245"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "386e89de-5881-464d-bfb4-508a09977065",
+   "balance_before": 9084,
+   "balance_after_submit": 9084,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9081
+  },
+  "dw-south-west-t2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "south-west",
+     "aabd75c5-f723-4fbe-9c17-7ca4f58386ca"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "e5b5386b-5bbc-43f6-a9e2-fea91cf2b1cc",
+   "balance_before": 9084,
+   "balance_after_submit": 9084,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9079
+  }
+ },
+ "balance_after_all": 9078
+}

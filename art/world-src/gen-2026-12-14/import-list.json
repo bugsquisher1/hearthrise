@@ -4650,6 +4650,168 @@
    "source": "art/world-src/gen-2026-12-14/b2-floors/slake-r2",
    "verdict": "pass",
    "reason": "dark wet clay with a faint sheen and ochre reed flats; differs at a glance from the Ford gravel and the Barrows turf. The reeds are brighter than the shipped Slake mood"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "key art",
+   "clip": "scene",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front/keyart-0.png",
+   "verdict": "reject",
+   "reason": "strong scene, but the ranger and druid are swapped from the shipped looks (a green-hood ranger, a brown druid) and the sorcerer is a generic blue wizard"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "key art",
+   "clip": "scene",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front2/keyart1-0.png",
+   "verdict": "pass",
+   "reason": "best: the four shipped heroes from behind, read as our sprites, a dusk road to a lit walled town; 192x108, shows at x5 or x10"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "key art",
+   "clip": "scene",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front2/keyart2-0.png",
+   "verdict": "pass",
+   "reason": "the same party on a darker grey road; the town is a generic castle, not the Great Hearth"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "key art",
+   "clip": "scene",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front2/keyart3-0.png",
+   "verdict": "reject",
+   "reason": "the heroes are tiny and the gate fire is the loudest thing"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "crest",
+   "clip": "emblem",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front/crest-6.png",
+   "verdict": "pass",
+   "reason": "reads at 32 px (sheet b3-crest-at-32-x2): flame rising out of a sun over a green hill, iron ring: closest to the brief"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "crest",
+   "clip": "emblem",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front/crest-0.png",
+   "verdict": "pass",
+   "reason": "reads at 32 px (sheet b3-crest-at-32-x2): flame over dark hills in an iron ring"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "crest",
+   "clip": "emblem",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front/crest-11.png",
+   "verdict": "pass",
+   "reason": "reads at 32 px (sheet b3-crest-at-32-x2): flame over a green hill in a green ring"
+  },
+  {
+   "set": "front door (candidate)",
+   "id": "crest",
+   "clip": "emblem",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-front/crest-*.png",
+   "verdict": "reject",
+   "reason": "the other 13: sun only with no flame, or flame only, or the ring muddy at 32 px"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_brute",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b3-fix/brute/east-roll",
+   "verdict": "reject",
+   "reason": "third roll: the maul never rises, it stays a ball at his chest"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_brute",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/b3-script/brute/attack/east",
+   "verdict": "pass",
+   "reason": "scripted from three edited poses (maul at the hip, overhead, smashed to the ground in front), one maul only: the still's maul head at his foot lifts into the hip pose, nothing left on the ground; replaces fix3-script/brute/attack/east"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_dawnward",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b3-fixc/dawnward/north-east/t1",
+   "verdict": "reject",
+   "reason": "a white flash block beside the mace on frames 5-6"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_dawnward",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/b3-fixc/dawnward/north-east/t2",
+   "verdict": "pass",
+   "reason": "the mace head stays large and clear of the body in every frame"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_dawnward",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/b3-fixc/dawnward/south-west/t1",
+   "verdict": "pass",
+   "reason": "the mace head stays large and clear in every frame (t2 the same, t1 kept)"
+  },
+  {
+   "set": "thicket (redraw)",
+   "id": "dire_gray",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/b3-fixc/dire/north",
+   "verdict": "reject",
+   "reason": "third roll: the head turns side-on on frames 3-5; keep the second roll (b2-final/dire_gray/attack/north)"
+  },
+  {
+   "set": "warrens (redraw)",
+   "id": "hobgoblin_foreman",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/b3-fixc/foreman/south-east-s",
+   "verdict": "pass",
+   "reason": "new roll, pale arcs stripped by script: the pick swings over and down, clean"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "thicket floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-floor/thicket-r3",
+   "verdict": "reject",
+   "reason": "the style image pulled it back to green grass"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "thicket floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/b3-floor2/thicket-r4",
+   "verdict": "reject",
+   "reason": "palette, no style image: the shade litter (lower) is right, but the upper is bright orange autumn leaves with roots on a hard diagonal repeat"
+  },
+  {
+   "set": "grounds (candidate)",
+   "id": "thicket painted map",
+   "clip": "map",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/-",
+   "verdict": "reject",
+   "reason": "not made: the Pro image route caps width at 792 px and 1920x1280 has no integer scale from that (480x320 at x4 is four times coarser than the shipped maps). Painted maps stay with the painting scripts; the leaf litter of b2-floors/thicket-r2 (lower) is the material to hand them"
   }
  ]
 }

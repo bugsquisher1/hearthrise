@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "thicket-r4": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "6a4b52ee-7120-4c4f-a287-45275ee66bb1"
+    ]
+   ],
+   "tileset": "324c6a02-5b6f-4404-9ef5-4f9a266494fa",
+   "balance_before": 9063,
+   "balance_after_submit": 9063,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 9048
+  }
+ },
+ "balance_after_all": 9048
+}

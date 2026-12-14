@@ -7,10 +7,10 @@
 -- STATUS: supabase/migration-notes/1249-bellstone-ladder-ground-pay.generated.sql.json (STAGED until the Coordinator applies it).
 -- WHAT (lane/qa12-advice, designer, 2026-12-03; docs/design/redesign/12-targets.md 22.5, RC-1 to RC-4): the Hunts window's Level XP and gold an hour, and
 -- the number every recommendation picks by, for THIS company: its heroes, its lowest Level, the bar it plays, and the step the server would open its hunt at.
---   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (11 grounds x 7 shapes), flat: the floor Level, the floor step, then eight
+--   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (13 grounds x 7 shapes), flat: the floor Level, the floor step, then eight
 --                                                      numbers a measured Level; <shape> own: seven a Level, what a recorded player's bar adds
 --   hr_ground_pay(hunt, size, role, level, open, own)  internal, the twin of payPm and of estimate's pay: { xp, gold, net, sure, pay } permille of a reference hour, or
---                                                      null where nobody measured. Pinned at 389 values (§3)
+--                                                      null where nobody measured. Pinned at 461 values (§3)
 --   SECTION `gold_estimate` (hr_gold_estimate_view, RESTATED from 1060): { level, grounds: { <hunt>: { open, pay, xp, gold } } }: the step the hunt would
 --                                                      open at (hr_danger_freeze's own rule: the least over the seats), the pick's permille, and about
 --                                                      the Level XP and the gold before supplies an hour a head, two figures, null on a
@@ -77,6 +77,20 @@ begin
     when 'hasks_ford mage own' then '{45,50,-50,-30,-70,-210,-90,60,20,-120,-100,-60,-290,-220,110,190,130,140,180,140,180}'::int[]
     when 'hasks_ford healer' then '{40,555,45,680,740,670,770,880,790,640,50,680,730,670,780,860,790,640,60,600,570,530,690,690,630,640,110,410,290,270,380,280,260,640}'::int[]
     when 'hasks_ford healer own' then '{45,60,100,0,70,40,-60,110,20,10,-70,30,-20,-120}'::int[]
+    when 'hobbs_fell four' then '{62,625,62,970,1040,860,1040,1180,980,681,70,940,930,780,970,1060,900,705,71,840,780,620,900,960,780,696,85,510,400,240,460,350,160,696,110,530,360,230,480,320,170,705}'::int[]
+    when 'hobbs_fell four own' then '{62,260,260,250,320,340,320,70,280,260,240,380,280,250,71,190,190,180,240,220,210,85,110,70,60,120,90,90,110,110,70,50,110,80,70}'::int[]
+    when 'hobbs_fell pair' then '{62,625,62,770,830,780,920,1000,930,705,70,760,760,720,910,940,890,705,71,660,650,620,790,840,790,705,85,430,340,310,390,310,270,705,110,450,340,320,410,290,260,705}'::int[]
+    when 'hobbs_fell pair own' then '{62,210,240,190,200,190,140,85,70,50,0,90,60,20,110,70,50,10,90,70,30}'::int[]
+    when 'hobbs_fell tank' then '{62,625,62,660,880,360,910,1140,570,705,70,640,750,310,900,1070,600,705,71,550,610,190,790,950,500,705,85,360,350,10,390,330,-20,705,110,380,330,50,420,340,40,705}'::int[]
+    when 'hobbs_fell tank own' then '{62,80,150,410,190,170,470,70,220,280,530,240,290,550,71,130,180,400,170,190,440,85,80,70,250,90,80,250,110,100,40,240,90,50,260}'::int[]
+    when 'hobbs_fell melee_dps' then '{62,625,62,770,1040,530,840,1170,570,667,70,780,960,450,910,1190,590,693,71,670,810,300,930,1170,600,691,85,510,480,70,530,440,-10,705,110,540,470,110,570,460,80,705}'::int[]
+    when 'hobbs_fell melee_dps own' then '{62,-130,-270,70,-210,-390,30,70,-180,-350,40,-310,-570,-100,71,-150,-250,140,-410,-620,-160,85,-20,60,360,-30,90,440,110,-30,-10,300,-60,0,330}'::int[]
+    when 'hobbs_fell ranger' then '{62,625,62,670,910,410,840,1200,610,680,70,730,900,430,1000,1220,670,696,71,600,720,250,860,1020,470,702,85,440,410,-90,440,370,-170,705,110,460,370,-130,530,400,-110,705}'::int[]
+    when 'hobbs_fell ranger own' then '{62,-50,-160,-30,-220,-450,-230,70,-140,-300,-150,-410,-610,-390,71,-90,-180,-30,-350,-480,-250,85,60,130,250,60,170,330,110,60,130,330,-10,90,310}'::int[]
+    when 'hobbs_fell mage' then '{62,625,62,690,880,430,730,980,480,647,70,660,780,390,720,920,480,655,71,580,590,210,650,770,320,665,85,440,410,40,420,410,-30,695,110,460,410,0,560,450,50,705}'::int[]
+    when 'hobbs_fell mage own' then '{62,120,80,150,90,-10,100,70,110,60,110,60,-80,20,85,210,260,350,240,260,420,110,220,210,360,120,170,310}'::int[]
+    when 'hobbs_fell healer' then '{62,625,62,630,840,760,800,980,880,697,70,680,810,760,850,1020,960,705,71,600,720,670,810,990,930,705,85,360,320,270,390,350,290,696,110,390,340,300,430,320,280,705}'::int[]
+    when 'hobbs_fell healer own' then '{62,280,320,220,390,500,420,70,260,320,220,350,400,320,71,220,210,110,230,250,160,85,120,130,40,110,90,10,110,100,70,-30,120,100,10}'::int[]
     when 'krells_hold four' then '{85,0,85,1040,1120,900,1150,1260,990,66,110,840,730,540,1020,820,540,110}'::int[]
     when 'krells_hold four own' then '{85,230,290,320,290,370,430,110,170,190,230,200,230,320}'::int[]
     when 'krells_hold pair' then '{85,0,85,680,730,700,790,830,750,75,110,540,490,460,640,620,570,83}'::int[]
@@ -175,6 +189,20 @@ begin
     when 'pyre_field mage own' then '{70,-10,-200,40,-110,-380,0,85,-70,-290,-50,-170,-490,-160,110,50,-110,120,0,-180,130}'::int[]
     when 'pyre_field healer' then '{70,0,70,720,910,850,770,1010,940,90,110,470,460,420,530,640,590,90}'::int[]
     when 'pyre_field healer own' then '{70,50,80,-10,50,90,0,85,50,100,20,60,160,70,110,40,50,-40,40,-10,-110}'::int[]
+    when 'the_saltings four' then '{77,45,77,1080,940,750,1130,950,730,105,88,950,760,560,1030,820,580,112,110,760,540,370,820,600,400,120}'::int[]
+    when 'the_saltings four own' then '{77,220,190,220,240,210,260,110,160,130,150,160,110,160}'::int[]
+    when 'the_saltings pair' then '{77,45,77,830,750,700,970,800,720,120,85,770,670,620,930,790,720,120,89,730,580,540,890,730,660,120,110,620,440,410,720,520,490,120}'::int[]
+    when 'the_saltings pair own' then '{77,200,180,140,190,200,180,110,90,50,20,110,50,20}'::int[]
+    when 'the_saltings tank' then '{77,45,77,580,630,250,650,650,150,120,110,420,350,50,460,420,50,120}'::int[]
+    when 'the_saltings tank own' then '{77,120,150,370,130,190,500,110,80,80,310,80,70,350}'::int[]
+    when 'the_saltings melee_dps' then '{77,45,77,830,890,410,900,1020,450,120,85,780,860,390,860,880,350,120,88,750,770,320,820,840,320,120,89,740,790,360,820,840,320,120,110,590,510,120,650,610,170,120}'::int[]
+    when 'the_saltings melee_dps own' then '{77,-180,-120,290,-250,-250,250,89,-180,-300,80,-250,-340,110,110,-90,-20,350,-140,-110,300}'::int[]
+    when 'the_saltings ranger' then '{77,45,77,710,770,180,800,850,170,120,88,640,640,20,720,720,40,120,89,620,600,10,720,760,80,118,110,520,450,-140,560,490,-170,120}'::int[]
+    when 'the_saltings ranger own' then '{77,-70,-60,180,-160,-140,180,89,-80,-110,90,-180,-270,20,110,-20,50,320,-60,0,350}'::int[]
+    when 'the_saltings mage' then '{77,45,77,890,940,510,960,1010,460,116,85,800,810,420,900,870,370,116,88,790,770,350,880,880,380,119,89,740,750,400,830,830,390,114,110,630,540,150,680,590,120,120}'::int[]
+    when 'the_saltings mage own' then '{77,-80,-40,160,-150,-110,210,89,-50,-80,70,-140,-160,80,110,0,100,300,-50,50,330}'::int[]
+    when 'the_saltings healer' then '{77,45,77,720,810,760,780,850,790,120,88,650,620,570,710,700,640,120,110,540,460,420,560,480,440,120}'::int[]
+    when 'the_saltings healer own' then '{77,50,50,-10,60,20,-40,110,10,0,-60,30,50,-10}'::int[]
     when 'the_slake four' then '{50,45,50,980,870,700,1040,1040,850,113,55,920,780,580,1020,770,530,124,70,820,570,420,900,650,480,125,85,690,420,270,750,440,260,125,110,590,290,140,550,240,60,125}'::int[]
     when 'the_slake four own' then '{50,200,280,280,220,100,110,55,180,250,260,200,260,290,70,200,160,130,230,120,110,110,140,60,50,130,50,60}'::int[]
     when 'the_slake pair' then '{50,45,50,750,670,620,910,710,640,125,60,680,530,480,860,650,580,125,85,530,350,320,660,400,360,125,110,470,250,240,480,200,180,125}'::int[]
@@ -392,6 +420,42 @@ begin
     ('hasks_ford', 1, 'healer', 77, 633, 0, '{580,544,499,1,542}'::int[]),
     ('hasks_ford', 1, 'healer', 110, 4000, 1, '{395,270,200,1,297}'::int[]),
     ('hasks_ford', 1, 'healer', 111, 4000, 1, null::int[]),
+    ('hobbs_fell', 4, null, 61, 0, 0, null::int[]),
+    ('hobbs_fell', 4, null, 62, 625, 0, '{970,1040,860,1,962}'::int[]),
+    ('hobbs_fell', 4, null, 86, 674, 0, '{476,365,185,1,320}'::int[]),
+    ('hobbs_fell', 4, null, 110, 4000, 3, '{521,350,196,1,358}'::int[]),
+    ('hobbs_fell', 4, null, 111, 4000, 3, null::int[]),
+    ('hobbs_fell', 2, null, 61, 0, 1, null::int[]),
+    ('hobbs_fell', 2, null, 62, 625, 1, '{822,890,827,1,896}'::int[]),
+    ('hobbs_fell', 2, null, 86, 698, 1, '{416,327,278,1,345}'::int[]),
+    ('hobbs_fell', 2, null, 110, 4000, 1, '{432,307,267,1,349}'::int[]),
+    ('hobbs_fell', 2, null, 111, 4000, 1, null::int[]),
+    ('hobbs_fell', 3, null, 86, 698, 2, '{461,355,235,1,347}'::int[]),
+    ('hobbs_fell', 1, 'tank', 61, 0, 0, null::int[]),
+    ('hobbs_fell', 1, 'tank', 62, 625, 0, '{660,880,360,1,625}'::int[]),
+    ('hobbs_fell', 1, 'tank', 86, 698, 0, '{388,332,-15,1,186}'::int[]),
+    ('hobbs_fell', 1, 'tank', 110, 4000, 1, '{465,365,170,1,317}'::int[]),
+    ('hobbs_fell', 1, 'tank', 111, 4000, 1, null::int[]),
+    ('hobbs_fell', 1, 'melee_dps', 61, 0, 0, null::int[]),
+    ('hobbs_fell', 1, 'melee_dps', 62, 625, 0, '{770,1040,530,1,677}'::int[]),
+    ('hobbs_fell', 1, 'melee_dps', 86, 660, 0, '{519,463,37,1,270}'::int[]),
+    ('hobbs_fell', 1, 'melee_dps', 110, 4000, 1, '{540,460,245,1,392}'::int[]),
+    ('hobbs_fell', 1, 'melee_dps', 111, 4000, 1, null::int[]),
+    ('hobbs_fell', 1, 'ranger', 61, 0, 0, null::int[]),
+    ('hobbs_fell', 1, 'ranger', 62, 625, 0, '{670,910,410,1,632}'::int[]),
+    ('hobbs_fell', 1, 'ranger', 86, 673, 0, '{441,387,-137,1,144}'::int[]),
+    ('hobbs_fell', 1, 'ranger', 110, 4000, 1, '{525,445,45,1,285}'::int[]),
+    ('hobbs_fell', 1, 'ranger', 111, 4000, 1, null::int[]),
+    ('hobbs_fell', 1, 'mage', 61, 0, 0, null::int[]),
+    ('hobbs_fell', 1, 'mage', 62, 625, 0, '{690,880,430,1,582}'::int[]),
+    ('hobbs_fell', 1, 'mage', 86, 640, 0, '{437,410,25,1,215}'::int[]),
+    ('hobbs_fell', 1, 'mage', 110, 4000, 1, '{620,535,205,1,412}'::int[]),
+    ('hobbs_fell', 1, 'mage', 111, 4000, 1, null::int[]),
+    ('hobbs_fell', 1, 'healer', 61, 0, 0, null::int[]),
+    ('hobbs_fell', 1, 'healer', 62, 625, 0, '{630,840,760,1,767}'::int[]),
+    ('hobbs_fell', 1, 'healer', 86, 690, 0, '{388,346,288,1,339}'::int[]),
+    ('hobbs_fell', 1, 'healer', 110, 4000, 1, '{490,370,285,1,387}'::int[]),
+    ('hobbs_fell', 1, 'healer', 111, 4000, 1, null::int[]),
     ('krells_hold', 4, null, 84, 0, 0, null::int[]),
     ('krells_hold', 4, null, 85, 0, 0, '{1040,1120,900,1,1020}'::int[]),
     ('krells_hold', 4, null, 97, 59, 0, '{1041,1011,759,1,915}'::int[]),
@@ -637,6 +701,42 @@ begin
     ('pyre_field', 1, 'healer', 90, 83, 0, '{645,814,754,1,703}'::int[]),
     ('pyre_field', 1, 'healer', 110, 4000, 1, '{550,635,535,1,542}'::int[]),
     ('pyre_field', 1, 'healer', 111, 4000, 1, null::int[]),
+    ('the_saltings', 4, null, 76, 0, 0, null::int[]),
+    ('the_saltings', 4, null, 77, 45, 0, '{1080,940,750,1,922}'::int[]),
+    ('the_saltings', 4, null, 93, 98, 0, '{966,756,534,1,755}'::int[]),
+    ('the_saltings', 4, null, 110, 4000, 3, '{880,641,460,1,670}'::int[]),
+    ('the_saltings', 4, null, 111, 4000, 3, null::int[]),
+    ('the_saltings', 2, null, 76, 0, 1, null::int[]),
+    ('the_saltings', 2, null, 77, 45, 1, '{880,795,735,1,849}'::int[]),
+    ('the_saltings', 2, null, 93, 113, 1, '{881,708,642,1,768}'::int[]),
+    ('the_saltings', 2, null, 110, 4000, 1, '{747,532,495,1,621}'::int[]),
+    ('the_saltings', 2, null, 111, 4000, 1, null::int[]),
+    ('the_saltings', 3, null, 93, 113, 2, '{972,771,630,1,804}'::int[]),
+    ('the_saltings', 1, 'tank', 76, 0, 0, null::int[]),
+    ('the_saltings', 1, 'tank', 77, 45, 0, '{580,630,250,1,407}'::int[]),
+    ('the_saltings', 1, 'tank', 93, 113, 0, '{552,534,107,1,329}'::int[]),
+    ('the_saltings', 1, 'tank', 110, 4000, 1, '{500,455,225,1,362}'::int[]),
+    ('the_saltings', 1, 'tank', 111, 4000, 1, null::int[]),
+    ('the_saltings', 1, 'melee_dps', 76, 0, 0, null::int[]),
+    ('the_saltings', 1, 'melee_dps', 77, 45, 0, '{830,890,410,1,647}'::int[]),
+    ('the_saltings', 1, 'melee_dps', 93, 113, 0, '{780,791,295,1,538}'::int[]),
+    ('the_saltings', 1, 'melee_dps', 110, 4000, 1, '{580,555,320,1,450}'::int[]),
+    ('the_saltings', 1, 'melee_dps', 111, 4000, 1, null::int[]),
+    ('the_saltings', 1, 'ranger', 76, 0, 0, null::int[]),
+    ('the_saltings', 1, 'ranger', 77, 45, 0, '{710,770,180,1,465}'::int[]),
+    ('the_saltings', 1, 'ranger', 93, 113, 0, '{683,699,29,1,358}'::int[]),
+    ('the_saltings', 1, 'ranger', 110, 4000, 1, '{530,490,5,1,267}'::int[]),
+    ('the_saltings', 1, 'ranger', 111, 4000, 1, null::int[]),
+    ('the_saltings', 1, 'mage', 76, 0, 0, null::int[]),
+    ('the_saltings', 1, 'mage', 77, 45, 0, '{890,940,510,1,705}'::int[]),
+    ('the_saltings', 1, 'mage', 93, 109, 0, '{794,778,341,1,569}'::int[]),
+    ('the_saltings', 1, 'mage', 110, 4000, 1, '{655,615,285,1,470}'::int[]),
+    ('the_saltings', 1, 'mage', 111, 4000, 1, null::int[]),
+    ('the_saltings', 1, 'healer', 76, 0, 0, null::int[]),
+    ('the_saltings', 1, 'healer', 77, 45, 0, '{720,810,760,1,762}'::int[]),
+    ('the_saltings', 1, 'healer', 93, 113, 0, '{671,643,589,1,632}'::int[]),
+    ('the_saltings', 1, 'healer', 110, 4000, 1, '{575,505,435,1,505}'::int[]),
+    ('the_saltings', 1, 'healer', 111, 4000, 1, null::int[]),
     ('the_slake', 4, null, 49, 0, 0, null::int[]),
     ('the_slake', 4, null, 50, 45, 0, '{980,870,700,1,892}'::int[]),
     ('the_slake', 4, null, 80, 106, 0, '{784,500,330,1,562}'::int[]),
@@ -752,5 +852,5 @@ begin
     if sqlerrm <> 'ROLLBACK_PROBE' then raise; end if;
   end;
   if exists (select 1 from auth.users where id = v_u) then raise exception 'VERIFY(i): the probe stayed'; end if;
-  raise notice 'gen-gold-estimate: % rows, % pins; all green', 77, 389;
+  raise notice 'gen-gold-estimate: % rows, % pins; all green', 91, 461;
 end $mig$;

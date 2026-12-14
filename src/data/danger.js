@@ -312,9 +312,10 @@ export const DANGER_GROUNDS = Object.freeze({
      and 14900. On the C7 four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) the first cut paid 1.02x the Muster's XP at
      62-65, so moving up paid nothing. A kill can't pay more than PAY.refKillsHead's share (CC-1), so the Fell got quicker bodies (Buckers and
      Hounds over Pitch Pines), its kill rate is read at that ceiling and its reference at the first cut's 670 (the MID four held 670-680 over
-     three cuts). It pays 1.14x the Muster's XP and 1.18x its gold a head at 62-65. Top 70, fading past it at Bellstone's 14: the Pyre Field
-     pays 1.07x the Fell's XP at 70 and 1.16x at 71 */
-  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 725, refKillsHead: 121, coinPm: 18300, fadeSteps: 14, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+     three cuts). It pays 1.14x the Muster's XP and 1.18x its gold a head at 62-65. Top 70, fading past it at 20 a Level (2026-12-14
+     playtest: at Bellstone's 14 the Fell's pay rows, measured at 71, told a four back at its hold 880 against the Pyre Field's 947, under
+     MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+) */
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 725, refKillsHead: 121, coinPm: 18300, fadeSteps: 20, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */

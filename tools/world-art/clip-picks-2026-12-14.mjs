@@ -20,5 +20,12 @@ export const R14_PICKS = Object.freeze([
 /** The ranger's swings from his rest stance (import-ranger-rest-2026-12-14.mjs composes them: raise, the shipped loose, raise). They
     replace the shipped facings, which began and ended at full aim. */
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
-export const R14_REPLACE = Object.freeze(Object.keys(NAME).map((f) =>
-  ['farheroes', 'outfit_ranger', 'attack', f, `../../gen-2026-12-14/ranger-rest/attack/${NAME[f]}`, [0, 1, 2, 3, 4, 5]]));
+const REST = '../../gen-2026-12-14/ranger-rest/';
+/* his flinch (a scripted 1 px flinch of the rest still, the bow stays low) and his fall (he drops the bow; the frames that flashed are
+   left out, the west roll is nine frames) start from the rest stance too */
+const REST_FALL = { s: [0, 2, 3, 4, 5, 6], e: [0, 1, 3, 4, 5, 6], n: [0, 1, 3, 4, 5, 6], w: [0, 3, 5, 6, 7, 8] };
+export const R14_REPLACE = Object.freeze([
+  ...Object.keys(NAME).map((f) => ['farheroes', 'outfit_ranger', 'attack', f, `${REST}attack/${NAME[f]}`, [0, 1, 2, 3, 4, 5]]),
+  ...Object.keys(NAME).map((f) => ['farheroes', 'outfit_ranger', 'hit', f, `${REST}final/hit/${NAME[f]}`, [0, 1, 2, 3, 4]]),
+  ...Object.entries(REST_FALL).map(([f, lay]) => ['farheroes', 'outfit_ranger', 'death', f, `${REST}final/death/${NAME[f]}`, lay]),
+]);

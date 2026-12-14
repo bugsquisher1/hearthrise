@@ -1,0 +1,73 @@
+{
+ "conc": 2,
+ "jobs": {
+  "twohand-death-south-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "max": 4,
+   "out": "twohand/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-west-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "max": 4,
+   "out": "twohand/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-north-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "max": 4,
+   "out": "twohand/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  },
+  "twohand-death-east-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "max": 4,
+   "out": "twohand/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
+    }
+   }
+  }
+ }
+}

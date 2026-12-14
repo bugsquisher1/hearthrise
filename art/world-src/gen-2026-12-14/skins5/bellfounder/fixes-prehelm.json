@@ -1,1 +1,9 @@
-{"sword/attack/south":"sword/attack-ff/south","bow/attack/north-west":"bow/attack-ff/north-west","sword/attack/north-west":"sword/attack-fix2/north-west"}
+{
+ "sword/attack/south": "sword/attack-ff/south",
+ "bow/attack/north-west": "bow/attack-ff/north-west",
+ "sword/attack/north-west": "sword/attack-fix2/north-west",
+ "twohand/attack/west": "twohand/attack-ff/west",
+ "twohand/attack/north-east": "twohand/attack-ff/north-east",
+ "twohand/attack/east": "twohand/attack-ff/east",
+ "twohand/attack/south-east": "twohand/attack-ff/south-east"
+}

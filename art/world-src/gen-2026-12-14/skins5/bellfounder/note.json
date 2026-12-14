@@ -1856,9 +1856,11 @@
    "group": "d5e21615-6907-4b5e-a990-f5b6015659f5",
    "balance_before": 4991,
    "balance_after_submit": 4990,
-   "usage": 7,
+   "usage": 8,
    "status": "completed",
-   "frames": 63
+   "frames": 72,
+   "done": true,
+   "balance_after": 4967
   },
   "twohand-hit-r3": {
    "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
@@ -1920,4 +1922,80 @@
    "status": "completed",
    "frames": 1,
    "done": true,
-   "balance_after"
+   "balance_after": 4968
+  },
+  "twohand-death-west-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "jobs": [
+    [
+     "west",
+     "9b9c3d64-185b-4f1e-bfd8-de8f751bd4d7"
+    ]
+   ],
+   "object": "79b52500-0384-42cc-81e9-c869fa16898d",
+   "group": "721b2f61-9179-44f2-8b13-b5106e615906",
+   "balance_before": 4967,
+   "balance_after_submit": 4967,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4966
+  },
+  "twohand-death-south-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "jobs": [
+    [
+     "south",
+     "8a3debe2-f43d-4f38-a998-8b6d6816ba99"
+    ]
+   ],
+   "object": "79b52500-0384-42cc-81e9-c869fa16898d",
+   "group": "295a456c-b59e-4759-b843-b9e8e7ec7895",
+   "balance_before": 4967,
+   "balance_after_submit": 4967,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4965
+  },
+  "twohand-death-north-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "jobs": [
+    [
+     "north",
+     "8a6e3079-9b4e-4be9-bd9f-8d7b0a3a8add"
+    ]
+   ],
+   "object": "79b52500-0384-42cc-81e9-c869fa16898d",
+   "group": "0362a101-93dd-4f25-a5d3-f518d174ec3b",
+   "balance_before": 4966,
+   "balance_after_submit": 4966,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4964
+  },
+  "twohand-death-east-r3-fillt1": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
+   "jobs": [
+    [
+     "east",
+     "682fa753-b5bf-44b1-86bc-a38f79274087"
+    ]
+   ],
+   "object": "79b52500-0384-42cc-81e9-c869fa16898d",
+   "group": "ea5a4bb0-9feb-4e6e-a1c6-ec8666257567",
+   "balance_before": 4965,
+   "balance_after_submit": 4965,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4963
+  }
+ },
+ "balance_after_all": 4963
+}

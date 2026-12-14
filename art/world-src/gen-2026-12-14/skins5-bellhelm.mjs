@@ -21,7 +21,7 @@ export function roundHelm(im) { const W = im.width, H = im.height, o = { width: 
   const tk = Math.max(1, hw - 2), ty = y - 4; if (ty >= 0) for (let x = m - tk; x <= m + tk + 1; x++) put(x, ty, OUT);
   return { o, n }; }
 if ((process.argv[1] || '').endsWith('skins5-bellhelm.mjs')) { let frames = 0, skipped = 0, changed = 0;
-  for (const v of ['sword', 'twohand', 'bow', 'staff']) for (const c of ['idle', 'walk', 'attack', 'hit', 'death']) for (const d of readdirSync(`${D}/clean/${v}/${c}`)) {
+  for (const v of ['sword', 'twohand', 'bow', 'staff'].filter((v) => !(process.env.NOHELM || '').split(',').includes(v))) for (const c of ['idle', 'walk', 'attack', 'hit', 'death']) for (const d of readdirSync(`${D}/clean/${v}/${c}`)) {
     const key = `${v}/${c}/${d}`, src = `${D}/clean/${BASE[key] || key}`; if (!existsSync(`${src}/0.png`)) continue; const dst = `${D}/clean/${v}/${c}-helm/${d}`; mkdirSync(dst, { recursive: true });
     for (const f of readdirSync(src).filter((f) => f.endsWith('.png'))) { const { o, n } = roundHelm(decodePNG(readFileSync(`${src}/${f}`))); frames++; if (n < 0) skipped++; else if (n > 0) changed++; writeFileSync(`${dst}/${f}`, encodePNG(o)); }
     FX[key] = `${v}/${c}-helm/${d}`; }

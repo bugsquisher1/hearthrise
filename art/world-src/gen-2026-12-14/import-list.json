@@ -20218,7 +20218,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/south/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/south/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20228,7 +20228,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/south-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/south-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20238,7 +20238,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20248,7 +20248,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/north-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/north-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20258,7 +20258,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/north/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/north/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20268,7 +20268,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/north-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/north-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20278,7 +20278,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20288,7 +20288,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "idle",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle-helm/south-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/idle/south-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20298,7 +20298,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/south/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/south/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20308,7 +20308,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/south-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/south-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20318,7 +20318,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20328,7 +20328,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/north-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/north-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20338,7 +20338,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/north/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/north/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20348,7 +20348,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/north-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/north-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20358,7 +20358,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20368,7 +20368,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "walk",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk-helm/south-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/walk/south-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20378,7 +20378,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/south/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/south/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20388,7 +20388,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/south-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/south-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20398,7 +20398,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20408,7 +20408,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/north-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/north-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20418,7 +20418,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/north/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack/north/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20428,7 +20428,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/north-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/north-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20438,7 +20438,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20448,7 +20448,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "attack",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-helm/south-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/attack-ff/south-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20458,7 +20458,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/south/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/south/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20468,7 +20468,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/south-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/south-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20478,7 +20478,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20488,7 +20488,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/north-west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/north-west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20498,7 +20498,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/north/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/north/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20508,7 +20508,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/north-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/north-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20518,7 +20518,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20528,7 +20528,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "hit",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit-helm/south-east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/hit/south-east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20538,7 +20538,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "death",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/south/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/south/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20548,7 +20548,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "death",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/west/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/west/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20558,7 +20558,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "death",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/north/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/north/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"
@@ -20568,7 +20568,7 @@
    "id": "skin_bellfounder_twohand",
    "clip": "death",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death-helm/east/",
+   "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/twohand/death/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"

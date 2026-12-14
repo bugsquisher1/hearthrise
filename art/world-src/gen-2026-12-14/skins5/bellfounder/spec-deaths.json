@@ -1,10 +1,10 @@
 {
  "conc": 4,
  "jobs": {
-  "bow-death-south-r2": {
-   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
+  "twohand-death-south-r3": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
    "max": 4,
-   "out": "bow/death/south",
+   "out": "twohand/death/south",
    "body": {
     "mode": "v3",
     "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
@@ -14,14 +14,14 @@
     "frame_count": 8,
     "keep_first_frame": true,
     "end_frame": {
-     "$file": "skins5/bellfounder/bow/dead/0.png"
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
     }
    }
   },
-  "bow-death-west-r2": {
-   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
+  "twohand-death-west-r3": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
    "max": 4,
-   "out": "bow/death/west",
+   "out": "twohand/death/west",
    "body": {
     "mode": "v3",
     "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
@@ -31,14 +31,14 @@
     "frame_count": 8,
     "keep_first_frame": true,
     "end_frame": {
-     "$file": "skins5/bellfounder/bow/dead/0.png"
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
     }
    }
   },
-  "bow-death-north-r2": {
-   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
+  "twohand-death-north-r3": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
    "max": 4,
-   "out": "bow/death/north",
+   "out": "twohand/death/north",
    "body": {
     "mode": "v3",
     "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
@@ -48,14 +48,14 @@
     "frame_count": 8,
     "keep_first_frame": true,
     "end_frame": {
-     "$file": "skins5/bellfounder/bow/dead/0.png"
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
     }
    }
   },
-  "bow-death-east-r2": {
-   "path": "/objects/b16533c1-b301-4484-ae6d-0cc3dc33059b/animations",
+  "twohand-death-east-r3": {
+   "path": "/objects/79b52500-0384-42cc-81e9-c869fa16898d/animations",
    "max": 4,
-   "out": "bow/death/east",
+   "out": "twohand/death/east",
    "body": {
     "mode": "v3",
     "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
@@ -65,7 +65,7 @@
     "frame_count": 8,
     "keep_first_frame": true,
     "end_frame": {
-     "$file": "skins5/bellfounder/bow/dead/0.png"
+     "$file": "skins5/bellfounder/twohand/dead/0.png"
     }
    }
   }

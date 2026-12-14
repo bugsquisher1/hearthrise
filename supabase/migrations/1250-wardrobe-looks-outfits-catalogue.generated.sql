@@ -9,7 +9,7 @@
 -- kept, no bundle, no pieces). THE FACTION LOOKS (lane/c-faction-outfit-path, 2026-11-18) stay: each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
 -- alone and with one of their add-ons each, owned only by a hero holding every piece; the two outfits with their factionwear sheets' regions,
 -- the four add-on looks staged, no sheet and no regions yet). STAGED,
--- NOT APPLIED. ORDER: after 2027-05-19-faction-outfit-path.sql (and its catalogue file), which adds the column and makes hr_outfit_owned read the claims;
+-- NOT APPLIED. ORDER: after 1068-faction-company.sql (and 2027-05-19-faction-outfit-path.sql), which add the column and make hr_outfit_owned read the company's claims;
 -- §0 refuses before it, because under the old body every hero would own every faction look.
 -- Rows are UPSERTED (player_outfits references hr_outfits); a removed row is
 -- deleted. No begin/commit (CLAUDE.md §2).
@@ -22,9 +22,9 @@ begin
      or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'player_cosmetics') = 0 then
     raise exception 'PRECONDITION: apply 2027-04-30-sweeps-coat.sql first (hr_outfits.bundle, and hr_outfit_owned owning a bundle outfit only for the hero that used its bundle: before it, every hero would own one)'; end if;
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_outfits' and column_name = 'pieces')
-     or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'hr_faction_claims') = 0
+     or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'hr_faction_company_claims') = 0
      or to_regclass('public.hr_faction_outfits') is null then
-    raise exception 'PRECONDITION: apply 2027-05-19-faction-outfit-path.sql first (hr_outfits.pieces, and hr_outfit_owned owning a faction look only for the hero holding every piece: before it, every hero would own one)'; end if;
+    raise exception 'PRECONDITION: apply 1068-faction-company.sql first (hr_outfits.pieces, and hr_outfit_owned owning a faction look only for a company holding every piece: before it, every hero would own one)'; end if;
 end $mig$;
 
 create table if not exists public.hr_outfits (

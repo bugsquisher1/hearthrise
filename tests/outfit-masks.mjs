@@ -23,7 +23,7 @@
 //   OM-6 armed     every outfit is armed (its <sprite>_weapon, the weapon the hero holds painted WEAPON_KEY, in the weapon set of its
 //                  hero set: atlas-hunt-weapons) or unarmed with a reason (weapon-masks.mjs NO_WEAPON), never both; the weapon sheets
 //                  follow OM-2 (aligned), OM-3 (the one key colour) and OM-4 (a fresh run), and keep a weapon in some frame
-//   OM-5 on need   every hero set (src/data/world/atlas-sets.js HERO_SETS) has its MASK_SETS row, every row masks a hero
+//   OM-5 on need   every hero set (src/data/world/atlas-sets.js HERO_SETS) has its MASK_SETS row unless it is a PLAIN_HERO_SETS set (drawn colors, no dye), every row masks a hero
 //                  set, and no mask set is in a list the world loads at first open (ATLAS_SETS, LOADED_SETS, GRID_SETS):
 //                  the game's first load does not grow
 //
@@ -47,7 +47,7 @@ import { decodePNG, encodePNG, pixelHash, cloneImage } from '../tools/world-art/
 import { spriteFromAtlas } from '../tools/world-art/build.mjs';
 import { OUTFIT_MASKS, HELD, ROOT } from '../tools/world-art/outfit-masks.mjs';
 import { WEAPON_MASKS, NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
-import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../src/data/world/atlas-sets.js';
+import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS, PLAIN_HERO_SETS } from '../src/data/world/atlas-sets.js';
 import { atlasPaths } from '../src/data/world/art-budget.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { MASK_COLOURS, WEAPON_KEY } from '../src/data/outfits.js';
@@ -87,7 +87,7 @@ export function readTree() {
     armed: Object.keys(WEAPON_MASKS), unarmed: { ...NO_WEAPON },
     wpairs: Object.keys(WEAPON_SETS).map((set) => ({ set, base: WEAPON_SETS[set], maskAtlas: atlasOf(set), baseAtlas: atlasOf(WEAPON_SETS[set]) })),
     runs: [run(), run()], committed: committed(),
-    sets: { atlas: [...ATLAS_SETS], loaded: [...LOADED_SETS], grid: Object.values(GRID_SETS).flat(), masks: { ...MASK_SETS }, weapons: { ...WEAPON_SETS }, heroes: [...HERO_SETS] },
+    sets: { atlas: [...ATLAS_SETS], loaded: [...LOADED_SETS], grid: Object.values(GRID_SETS).flat(), masks: { ...MASK_SETS }, weapons: { ...WEAPON_SETS }, heroes: [...HERO_SETS], plain: [...PLAIN_HERO_SETS] },
   };
 }
 
@@ -198,8 +198,9 @@ function repeat(t) {
 function onNeed(t) {
   const out = [];
   const rows = Object.entries(t.sets.masks);
-  for (const h of t.sets.heroes) if (rows.filter(([, base]) => base === h).length !== 1) out.push(`OM-5 MASK_SETS has no single row masking hero set ${h}`);
+  for (const h of t.sets.heroes) if (!t.sets.plain.includes(h) && rows.filter(([, base]) => base === h).length !== 1) out.push(`OM-5 MASK_SETS has no single row masking hero set ${h}`);
   for (const [mask, base] of rows) {
+    if (t.sets.plain.includes(base)) out.push(`OM-5 MASK_SETS row ${mask} masks ${base}, a plain set (drawn colors, no dye)`);
     if (!t.sets.heroes.includes(base)) out.push(`OM-5 MASK_SETS row ${mask} masks ${base}, no hero set`);
     for (const [list, sets] of [['ATLAS_SETS', t.sets.atlas], ['LOADED_SETS', t.sets.loaded], ['GRID_SETS', t.sets.grid]]) if (sets.includes(mask)) out.push(`OM-5 ${mask} is in ${list}: it would load on the first open, not on need`);
   }
@@ -270,6 +271,7 @@ export const SELFTEST_MUTANTS = [
   ['the weapon set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.wpairs[0].set]) } })],
   ['the mask set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.pairs[0].set]) } })],
   ['the mask set unregistered', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: {} } })],
+  ['a plain hero set that has a mask row', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, plain: t.sets.plain.concat(['factionwear']) } })],
   ['a hero set with no mask set', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: Object.fromEntries(Object.entries(t.sets.masks).filter(([, b]) => b !== 'factionwear')) } })],
 ];
 

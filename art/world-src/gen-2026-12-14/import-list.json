@@ -13718,9 +13718,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/south-pp",
-   "verdict": "weak",
-   "reason": "a pale glow crept in late; frames 0-5 laid ping-pong by script",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/south",
+   "verdict": "pass",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level; its ping-pong cut is superseded)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13728,9 +13728,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/east",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13738,9 +13738,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/north",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/north",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13748,9 +13748,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/west",
-   "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/west",
+   "verdict": "weak",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack); the staff doubles into two lines late in the loop",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13758,9 +13758,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/south-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/south-east",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13768,9 +13768,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/south-west",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13778,9 +13778,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/north-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/north-east",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13788,9 +13788,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "idle",
    "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle/north-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/idle-r2/north-west",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: staff planted upright the whole time (the 1st swung it level across his waist, which read as an attack)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13798,9 +13798,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "walk",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/south",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk-r2/south",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: the staff carried upright as a walking staff so the brazier flame can ride it (the 1st carried it level like a spear)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13808,9 +13808,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "walk",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/east",
-   "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk-r2/east",
+   "verdict": "weak",
+   "reason": "2nd roll: the staff carried upright as a walking staff so the brazier flame can ride it (the 1st carried it level like a spear); the staff slips behind him in the second half of the loop",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13818,9 +13818,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "walk",
    "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/north",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk-r2/north",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: the staff carried upright as a walking staff so the brazier flame can ride it (the 1st carried it level like a spear)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13830,7 +13830,7 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/west",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "weapon lowered at rest; reads at x2; kept over the 2nd roll, which lost the staff behind the body",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13838,9 +13838,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "walk",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/south-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk-r2/south-east",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: the staff carried upright as a walking staff so the brazier flame can ride it (the 1st carried it level like a spear)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13848,9 +13848,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "walk",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk-r2/south-west",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: the staff carried upright as a walking staff so the brazier flame can ride it (the 1st carried it level like a spear)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13858,9 +13858,9 @@
    "id": "outfit_hearth_flamewarden",
    "clip": "walk",
    "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/north-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk-r2/north-east",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "2nd roll: the staff carried upright as a walking staff so the brazier flame can ride it (the 1st carried it level like a spear)",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {
@@ -13870,7 +13870,7 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward3-clean/hearth_flamewarden/walk/north-west",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
+   "reason": "weapon lowered at rest; reads at x2; kept over the 2nd roll, which lost the staff behind the body",
    "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   },
   {

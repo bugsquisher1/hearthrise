@@ -1,0 +1,117 @@
+{
+ "calls": {
+  "flame-11": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2d30c035-7c4e-4766-80da-49cc7c7e3561"
+    ]
+   ],
+   "balance_before": 6997,
+   "balance_after_submit": 6997,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6993
+  },
+  "flame-3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "40ce9768-40b4-4c59-bf49-5d1a273e2a52"
+    ]
+   ],
+   "balance_before": 6997,
+   "balance_after_submit": 6997,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6993
+  },
+  "flame-34": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3b3c1a1b-a08e-4279-b4fc-436a021b2faf"
+    ]
+   ],
+   "balance_before": 6997,
+   "balance_after_submit": 6997,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6993
+  },
+  "flame-49": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "49190d85-b951-402c-a30e-f5b51f18da5a"
+    ]
+   ],
+   "balance_before": 6997,
+   "balance_after_submit": 6997,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6993
+  },
+  "f16-1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b9074dc9-a1ca-47a8-ad0a-451de5a0446d"
+    ]
+   ],
+   "balance_before": 6983,
+   "balance_after_submit": 6983,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6980
+  },
+  "f16-21": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c0139e8f-4e96-4c77-8b84-48b486e4230c"
+    ]
+   ],
+   "balance_before": 6983,
+   "balance_after_submit": 6983,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6981
+  },
+  "f16-5": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "63e5dda4-c26e-4b8f-85bf-7d46a539b1ab"
+    ]
+   ],
+   "balance_before": 6983,
+   "balance_after_submit": 6983,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6981
+  }
+ },
+ "balance_after_all": 6980
+}

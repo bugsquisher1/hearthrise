@@ -1,0 +1,23 @@
+{
+ "calls": {
+  "wd-idle-south": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "jobs": [
+    [
+     "south",
+     "949c433b-0e1f-4a1f-b4b7-e9fefa7185ee"
+    ]
+   ],
+   "object": "4e84e78c-b022-4113-b606-8e8378130e6f",
+   "group": "40924d88-fd15-4e2f-9dd0-0d2173cc1371",
+   "balance_before": 6973,
+   "balance_after_submit": 6973,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6973
+  }
+ },
+ "balance_after_all": 6973
+}

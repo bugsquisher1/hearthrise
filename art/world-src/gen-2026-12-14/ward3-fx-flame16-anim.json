@@ -1,0 +1,44 @@
+{
+ "conc": 3,
+ "jobs": {
+  "f16-1": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim16/flame-1",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame16/flame-1.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one single ember pixel rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "f16-5": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim16/flame-5",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame16/flame-5.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one single ember pixel rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "f16-21": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim16/flame-21",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame16/flame-21.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one single ember pixel rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

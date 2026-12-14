@@ -1,0 +1,57 @@
+{
+ "conc": 4,
+ "jobs": {
+  "flame-3": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim/flame-3",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame/flame-3.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one or two single ember pixels rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "flame-11": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim/flame-11",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame/flame-11.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one or two single ember pixels rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "flame-34": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim/flame-34",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame/flame-34.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one or two single ember pixels rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "flame-49": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "anim/flame-49",
+   "body": {
+    "first_frame": {
+     "$file": "ward3-fx/flame/flame-49.png"
+    },
+    "action": "the fire flame flickers and dances in place in a seamless loop, the tip licks up and sways side to side, one or two single ember pixels rise from the tip and vanish, the flame stays the same size and in the same place, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

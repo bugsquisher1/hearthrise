@@ -1,0 +1,103 @@
+{
+ "conc": 7,
+ "jobs": {
+  "wd-idle-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "wd-idle-north": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "wd-idle-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "wd-idle-south-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "wd-idle-south-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "wd-idle-north-east": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "wd-idle-north-west": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

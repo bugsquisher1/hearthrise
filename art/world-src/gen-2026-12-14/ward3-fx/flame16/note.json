@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "flame": {
+   "job": "e45b53b3-adfc-4638-a5d9-29d7d32de65e",
+   "description": "pixel art game effect sprite: one small brazier fire flame on its own, no brazier and no stick, a teardrop flame about 8 pixels wide and 12 pixels tall, filling the frame with a deep red-orange outer edge, an orange body and a bright yellow core, one single ember pixel rising above the tip, hard-edged whole pixels, flat colours, no blur, no glow haze, no outline, transparent background, nothing else appears in the frame",
+   "size": {
+    "width": 16,
+    "height": 16
+   },
+   "style": null,
+   "balance_before": 6993,
+   "balance_after_submit": 6993,
+   "status": "completed",
+   "usage": 10,
+   "images": 64
+  }
+ },
+ "balance_after_all": 6983
+}

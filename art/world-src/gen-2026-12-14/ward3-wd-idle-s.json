@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "wd-idle-south": {
+   "path": "/objects/4e84e78c-b022-4113-b606-8e8378130e6f/animations",
+   "max": 16,
+   "out": "hearth_flamewarden/idle-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the warden stands still and breathes slowly, the tall iron staff stays planted upright on the ground at his side in his hand the whole time, it never moves, swings or tilts, he keeps facing the same way, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

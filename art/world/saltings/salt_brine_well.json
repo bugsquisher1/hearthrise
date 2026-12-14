@@ -1,0 +1,35 @@
+{
+  "id": "salt_brine_well",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "salt_brine_well.png",
+  "frame": [
+    96,
+    94
+  ],
+  "anchor_px": [
+    48,
+    93
+  ],
+  "footprint": [
+    3,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "3e66d6a6-002d-49d1-8a8c-22ba06508ffa",
+    "name": "TS Brine Well"
+  },
+  "notes": "Ported from PixelLab object 3e66d6a6-002d-49d1-8a8c-22ba06508ffa (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

@@ -185,6 +185,22 @@ export const REGION_KITS = Object.freeze({
           473b8931-ad81-48ae-b5c5-3b2996b995c2`),
         maps: ids(''),
       }),
+      /* THE FELL FAMILY (Hobb's Fell, lane/art-gen-2026-12-14 batch 4, fell-tiles): pine duff, the sawpit's sawdust and the fell's bare rock.
+         The two pairs are not chained (each rolled its own duff), so the floor is painted cell by cell from one fill each and every border
+         is redrawn from the fills' own pixels (tools/world-art/zone-grounds-2026-12-14.mjs), never from a pair's transition tiles. */
+      fell: Object.freeze({
+        terrains: Object.freeze({ duff: '76ca9885-18ba-4cf8-beb1-48477735b548', sawdust: 'b050359d-ed20-4ecd-b8da-7187670f30e3', rock: '651a18d4-b529-45c5-94b0-60d08be1e1a7' }),
+        tilesets: ids('561ea2d8-0ca9-4f59-9116-86bfeffe706b 9fc58670-9a4a-47ac-9a5e-f89783ee38b9'),
+        maps: ids(''),
+      }),
+      /* THE SALT FAMILY (the Saltings, batch 5 and r2, the script-dimmed copies so a body reads 3:1 on the crust): salt crust, standing
+         brine, the marsh's black mud and the bleached plank walk, painted the same way. */
+      salt: Object.freeze({
+        terrains: Object.freeze({ crust: '9d25367a-2f6e-4441-bafa-e0315e0612b8', brine: 'cdb90af6-d433-4fe4-9d88-6c0b699a2c9e', mud: 'b8d9c2a0-03d7-4353-83ef-18a9e3b33ad4',
+          plank: 'a0269c29-d3f5-4c32-ae31-d441f53f462a' }),
+        tilesets: ids('f809fce7-da15-4d7d-9d1f-7bcccbbcc056 ebbd297f-f2a2-4f53-9087-955e7c691b99 4bc6117b-a1f8-4159-b2af-5206c58d7463'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
@@ -219,8 +235,9 @@ export const REGION_KITS = Object.freeze({
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant
       charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell
       ogre_bucker ogre_hurler foreman_hobb pitch_pine fell_hound salt_boiler pan_priest_ancel brine_spirit pan_fire pan_gull`),
-    /* fellfolk, saltfolk: Hobb's Fell's and the Saltings' bodies (tools/world-art/import-zones-2026-12-14.mjs), staged with their grounds */
-    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk'),
+    /* fellfolk, saltfolk: Hobb's Fell's and the Saltings' bodies (tools/world-art/import-zones-2026-12-14.mjs); fell, saltings: their painted floors and
+       signature pieces (zone-grounds-2026-12-14.mjs). Staged with their grounds */
+    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
       muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
@@ -229,6 +246,10 @@ export const REGION_KITS = Object.freeze({
       pyre_field: Object.freeze({ family: 'ash', signature: ids('pf_great_pyre pf_burnt_pyre') }),
       /* the gatehouse stands over the cart gate (class gate, open: its towers on the map's rock either side of a three-tile passage) */
       krells_hold: Object.freeze({ family: 'hold', signature: ids('kh_gatehouse kh_hall_fire') }),
+      /* STAGED (src/data/grounds/hobbs_fell): the sawpit beside the yard and the log flume on the north rock */
+      hobbs_fell: Object.freeze({ family: 'fell', signature: ids('fell_sawpit fell_log_flume') }),
+      /* STAGED (src/data/grounds/the_saltings): the boiling shed over the pan walk and the brine well */
+      the_saltings: Object.freeze({ family: 'salt', signature: ids('salt_boiling_shed salt_brine_well') }),
     }),
     /* art/briefs/gen-2026-11-07/: the Slake's two signature pieces (03, 04), its one new body (01), the three re-poured
        bodies (scripted from banded_pikeman, fordsunk and bannerman: new names, new pixels, no generation) and the river

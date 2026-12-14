@@ -177,7 +177,8 @@ async function roll(boot, o = {}) {
   const problems = [];
   const edge = fastEdge(o.edits || []);
   try {
-    const closed = await door((await boot()).db, 'fire', { flags: CHAIN, edgeRoot: edge.root });
+    const mark = {};
+    const closed = await door((await boot()).db, 'fire', { flags: CHAIN, edgeRoot: edge.root, mark });
     const viewed = await door((await boot()).db, 'viewed', { flags: CHAIN, edgeRoot: edge.root });
     /* (lane/traits-live, lane/signatures-drop) THE SWITCHES AS SHIPPED: the chain lights both Trait switches (1136-arm-traits.sql) and
        the Signatures (1158-arm-signatures.sql) */
@@ -200,7 +201,11 @@ async function roll(boot, o = {}) {
     if (canon(a) !== canon(b)) problems.push('TP-2 the doors stored different pieces:\n      closed ' + canon(a).slice(0, 300) + '\n      viewed ' + canon(b).slice(0, 300));
     const pa = await pityOf(closed.db), pb = await pityOf(viewed.db);
     if (JSON.stringify(pa) !== JSON.stringify(pb)) problems.push('TP-2 the doors stored different pity: ' + JSON.stringify(pa) + ' / ' + JSON.stringify(pb));
-    if (!pa.some((x) => Number(x.misses) > 0)) problems.push('TP-2 CONTROL: no hero holds a missed roll (' + JSON.stringify(pa) + ')');
+    /* the roll banked pity: a hero is born owed a part of a Rare (1243-first-rare-pity.sql), so a row that stands is no proof; a row the
+       hunt moved since Enter is (the edge carried it back and the server held it) */
+    const atEnter = new Set(mark.pity || []), nowRows = await pityRows(closed.db);
+    if (!Array.isArray(mark.pity)) problems.push('TP-2 HARNESS: the fixture marked no pity before Enter');
+    else if (!nowRows.some((x) => x.includes('/rare=') && !atEnter.has(x))) problems.push('TP-2 CONTROL: no hero\'s Rare pity moved since Enter (' + JSON.stringify(pa) + ')');
     for (const p of a) {
       const bad = [p.hunt_id !== MUSTER && 'ground', p.item_level !== 60 && 'item Level', !p.known_base && 'base', !p.home_trait && 'first Trait',
         p.traits.some((t) => t.rank !== 1) && 'rank', p.depth !== p.server_depth && 'depth', !p.own_session && 'session', p.found_slot !== 0 && 'hero',

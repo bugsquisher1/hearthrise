@@ -26,8 +26,8 @@
 // and legs hourly, so the two mithril grounds split mithril the way the Slake and the Ford split steel. Each body drops its own part
 // (imbuements.js rule). HOBB'S CROSSCUT, a named mithril sword with Bane: Undead, is the sword's answer at the Pyre Field, as Brill's
 // Crossbow is the bow's at the Ford. Hobb's Rares also carry the Warlord's Necklace, which no ground dropped.
-// TRAIT HOMES (traits.js): Early Start from the Ox Road (the necklace; the crew starts at first light) and Bailey Stand from Krell's
-// Hold (the shield; the camp's stockade), two seats (melee and tank). The Ox Road keeps two seats, Krell's Hold two.
+// TRAIT HOMES (traits.js; the list is its header): one from the Ox Road on the necklace (the crew starts at first light) and one from
+// Krell's Hold on the shield (the camp's stockade), two seats (melee and tank). The Ox Road keeps two seats, Krell's Hold two.
 // STAGED until its art lands (the pine-slope tileset, the flume and the sawpit, four new bodies: art/briefs/ground-hobbs_fell.txt).
 // The grid is the Ford's walk under the Fell's names until the art lane draws the slope.
 import { definePack, box } from '../shape.js';

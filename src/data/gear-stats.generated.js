@@ -148,6 +148,7 @@ export const GEAR_STATS = f({
   "grayjaws_ruff": f({ iL: 0 }),
   "graypelt_cloak": f({ iL: 0 }),
   "heartgarnet_maul": f({ iL: 42, atkB: 10, strB: 21 }),
+  "hobbs_crosscut": f({ iL: 60, atkB: 27, strB: 22 }),
   "houndskin_cloak": f({ iL: 20 }),
   "hunter_necklace": f({ iL: 1, atkB: 1, strB: 1, rangeAtkB: 1, rangeStrB: 1, magicAtkB: 1, magicStrB: 1 }),
   "iron_belt": f({ iL: 20, defB: 5, rangeAtkB: -1, magicAtkB: -2 }),

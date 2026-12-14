@@ -50,7 +50,7 @@ Note: Doesn't stack with another copy in the party.
 Best for: Tank
 Note: The tank holding the Challenge falls back at 15% on Steady, so it sits under 40% often. Re-measure once the holder line lands. Rarely triggers for other seats on Steady.
 
-**7. Bailey Stand** · Krell's Hold
+**7. Bailey Stand** · Hobb's Fell
 −1.5 / 2.5 / 3.5% damage taken vs bosses
 Best for: Tank
 Note: Could become a must-have for boss tanks.
@@ -187,7 +187,7 @@ Note: Sickness counts as poisoned, so a Healer keeps it nearly always on.
 Best for: Healer
 Note: Works on its home (the Bone Wall's Bone Slide, the Night Carter's Lime Sack). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
-**32. Early Start** · Ox Road
+**32. Early Start** · Hobb's Fell
 +1.5 / 2.5 / 3.5% damage above 90% health
 Best for: Melee, Ranger
 Note: Rangers rarely get hit, so it may be always on. Needs testing.
@@ -259,6 +259,8 @@ Re-homed 2026-11-22 (the designer, lane/band-floor; 24-content-pipeline.md G4 an
 Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, measured on the census of 8.2): six "when"s that were the strong four's resting state. 10 First Rank and 32 Early Start read the target's health over 70% (was the hero's own over 90%), 19 Ledge Footing reads nobody under 90% (was 70%), 13 Slack Water the party over 95% (was 90%), 37 Hask's Bargain holds below 90% health (was above), 12 Empty Wagon below 15% mana (was 30%). No rank's size moved. The cards below keep their first wording; `src/data/traits.js` is the row of record.
 
 Re-homed 2026-12-13 (the designer, Bellstone Cut; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
+
+Re-homed 2026-12-14 (the designer, Hobb's Fell): the new mithril ground at 62-72 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
 
 Re-homed 2026-11-23 (the designer, lane/designer-reads-1123; 29-tuning-pass.md 7.8): the Slake joins the scale with no Trait, so 13 Slack Water (the river goes slack at the Slake) and 25 Numbed (its cold bilge water) move there from Hask's Ford. The Slake drops both slots and serves two seats; the Ford keeps three on two seats.
 

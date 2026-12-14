@@ -136,6 +136,8 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
   'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
+  /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
+  'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',
@@ -238,6 +240,9 @@ export const UNREACHABLE = Object.freeze({
     'owing_tag', 'leech_jaw', 'lime_mortar', 'carters_hook', 'candle_snuffer', 'live_leech',
     /* BELLSTONE CUT, staged until its art lands (the designer, 2026-12-13): five imbuement items and Sergeant Brill's named crossbow */
     'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally', 'brills_crossbow',
+    /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items, Hobb's Crosscut and the Warlord's
+       Necklace (it was `later`, no door: Hobb wears it) */
+    'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut', 'warlords_torc',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.
        Wyvern Roost: the Crag Wyvern's Burnt Crag Leg Plates. The Catacomb wings: the Bone Wall's Limewashed Plate, the Shrouded Pauper's
        Shroud and Watchman's Sword, Keeper Dunn's Leg Plates and Mallet */
@@ -270,7 +275,7 @@ export const UNREACHABLE = Object.freeze({
   /* Tier 4+ ladder rungs, the old roster's uniques, and the dragon, undead, demon, troll and void materials
      with the late recipes they feed (Cooking 25 panther and 70+, the company flame's Remains, Crafting 60 keystones). */
   later: Object.freeze([
-    'wraithglass_drops', 'shadowsilk_cape', 'warlords_torc', 'lazlos_maul',
+    'wraithglass_drops', 'shadowsilk_cape', 'lazlos_maul',
     'void_censer', 'barrowking_mantle', 'jarls_rimetorc', 'chitinweave_cloak',
     /* lucky finds that took the cut pieces' rows (lane/named-pieces 2026-11-23): the Panther's Ruby Signet, Elder Cinder's Dawnlit Mantle, Draconia's Dawnbound Amulet, the Mountain Troll's Rubyfire Studs */
     'ruby_signet', 'dawnlit_mantle', 'dawnbound_amulet', 'rubyfire_studs',
@@ -307,8 +312,9 @@ export const UNREACHABLE = Object.freeze({
    49 -> 68 (lane/bench-cut-data-guards, 2026-11-28): the sixteen Trait bases (`traitBase`, ruled in 09-crafting.md 4.13 to 4.16; `staged` until the cut) and the three
    gathering trophies (`jobFind`, the nodes' until the cut) are counted here. The cut had both outside the ceiling
    under lists that filled themselves, so a new unsourced trophy or ring passed. Not a precedent: the list only shrinks from 68.
-   68 -> 64 (lane/bench-cut-rulings, 2026-11-28): the Ancient Fragment, the Cracked Spellstone, the Void Core and Raw Panther Meat left ITEMS. */
-export const UNREACHABLE_CEILING = 64;
+   68 -> 64 (lane/bench-cut-rulings, 2026-11-28): the Ancient Fragment, the Cracked Spellstone, the Void Core and Raw Panther Meat left ITEMS.
+   64 -> 63 (Hobb's Fell, 2026-12-14): the Warlord's Necklace leaves `later` for `staged` (Hobb wears it). */
+export const UNREACHABLE_CEILING = 63;
 
 /** THE DEEPEST BAND THESE GROUNDS OPEN: a job at band b needs a depth record on a ground of band b or deeper (hr_trade_band_open,
     1073-k1-job-slice.sql), and band 0 is open to all. The bench cut left every band 5 to 8 good reading "made by a job" with no open ground

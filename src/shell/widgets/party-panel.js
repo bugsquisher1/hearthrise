@@ -81,7 +81,7 @@ function patchMember(el, m, party, glyphs) {
   const lead = el.querySelector('.hp-lead');
   cls(lead, 'is-on', m.seat === party.leaderSeat);
   prop(lead, 'hidden', m.seat !== party.leaderSeat);
-  text(el.querySelector('.hp-state'), stateWords(m));
+  text(el.querySelector('.hp-state'), seatWords(m, !!party.offline && party.offline(m.seat)));
   /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
   attr(el.querySelector('.hp-state'), 'title', stateWords(m) === 'Targeted' ? t('party.targeted_why') : null);
   text(el.querySelector('.hp-turn'), m.turn || '');
@@ -107,6 +107,19 @@ export function seatPlayer(people, m, selfSeat) {
   if (m.seat === selfSeat) return null;
   const p = people && people.get(m.seat);
   return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };
+}
+
+/** A SEAT'S WORDS WITH ITS PLAYER'S PRESENCE (friends playthrough 2026-12-13 F20: no online or offline mark for a friend): stateWords, then "Offline"
+    for a seat whose player the friends list says is offline (`off`). An away seat says it already. Pure. */
+export function seatWords(m, off) {
+  const w = stateWords(m);
+  return off && !m.away ? [w, t('party.offline')].filter(Boolean).join(' · ') : w;
+}
+/** Is the player in `seat` offline, by the account's friends list (the server's presence; social/friends.js)? Only a friend's presence is known: false else. */
+export function seatOffline(people, social, seat) {
+  const p = people && people.get(seat), list = social && social.friends && typeof social.friends.friends === 'function' ? social.friends.friends() : [];
+  const f = p ? list.find((x) => x.id === p.id) : null;
+  return !!f && f.online === false;
 }
 
 /* "Away, seat kept 7 min" (the server's seat_ms, whole minutes up); else what the hunt says it is doing. Exported for tests/party-ui.mjs (PR-4). */
@@ -281,7 +294,8 @@ export function renderPartyPanel() {
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const r = liveRoster(ctx.character, rosterOf(ctx.character));
   const sc = scOf(el);
-  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people: partyPeopleOf(ctx.character) };
+  const people = partyPeopleOf(ctx.character), social = ctx.account && ctx.account.social;
+  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people, offline: (seat) => seatOffline(people, social, seat) };
   cls(el.querySelector('.hp-party'), 'is-empty', !r.members.length);
   prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);   // ...and "Not in a party" is said to nobody beside seats
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */

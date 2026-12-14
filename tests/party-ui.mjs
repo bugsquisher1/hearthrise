@@ -21,6 +21,7 @@
 //         every colour a token; a party member's rare raises no line (so no Share); no other kind has a card
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
+//   UI-PRESENCE (friends playthrough F20) a friend's seat reads Offline while the friends list says its player is
 //   UI-LEAVE-ASK (friends playthrough F9) Leave party asks first, as Disband and Remove do: the second press sends
 //   UI-LEAVE-OWN (newcomer audit v0.3.10) one press on the party board, armed then sent, leaves every own hero out in the party (never a friend's)
 //   AL-BOLD (friends playthrough F5) a friend's Bold pick is said on the member's own screen, with Blessings while it holds none
@@ -1139,6 +1140,25 @@ async function pureRules(M, base) {
     if (M.PS.bringable(kip, viewer)) return 'Bring offers a hero seated with a friend';
     if (M.HGO.freeHeroes(viewer, [viewer, pell]).map((x) => x.slot).join() !== '2') return 'Bring all lists ' + JSON.stringify(M.HGO.freeHeroes(viewer, [viewer, pell]));
     return true;
+  });
+
+  /* UI-PRESENCE (friends playthrough 2026-12-13 F20: no online or offline mark for a friend): a friend's seat reads Offline while the friends list
+     says its player is (the server's presence, already on the client); online, an own seat and a player who is no friend read as before. */
+  await t('UI-PRESENCE', async () => {
+    const PID = '66666666-0000-4000-8000-000000000031', FRIEND = '99999999-0000-4000-8000-000000000031';
+    const people = [{ seat: 0, user: UID, slot: 0, name: 'Bramwell' }, { seat: 1, user: FRIEND, slot: 0, name: 'Annika' }];
+    const hero = { slot: 0, status: 'open', read: (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: 0, leader_seat: 0, hold_seat: null,
+      members: [0, 1].map((n) => ({ seat: n, hunting: true, name: people[n].name, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) }
+      : k === 'party_people' ? people : k === 'name' ? 'Bramwell' : undefined) };
+    const board = (online) => {
+      const dom = fakeDom();
+      const social = online === null ? null : { friends: { friends: () => [{ id: FRIEND, name: 'Annika', online }] } };
+      M.PP.renderPartyPanel.patch(dom.el, { character: hero, account: { userId: UID, characters: () => [hero], social }, doc: dom.doc, glyphs: {} });
+      return dom.el.querySelector('.hp-members').kids.map((li) => li.querySelector('.hp-state').textContent).join('|');
+    };
+    const got = [board(false), board(true), board(null)];
+    if (JSON.stringify(got) !== JSON.stringify(['|Offline', '|', '|'])) return 'the board reads offline, online, no friends list as ' + JSON.stringify(got);
+    return M.PP.seatWords({ away: true, seatMs: 60000 }, true) === 'Away, seat kept 1 min' || 'an away seat reads ' + M.PP.seatWords({ away: true, seatMs: 60000 }, true);
   });
 
   /* UI-LEAVE-ASK (friends playthrough 2026-12-13 F9: "Leave party" was one press with no question, as Disband and Remove are not): the first press

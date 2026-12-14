@@ -57,6 +57,8 @@ export const PARTY_TEXT = Object.freeze({
   leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
+  /* a friend's seat whose player is offline (the friends list's presence; widgets/party-panel.js seatWords) */
+  offline: 'Offline',
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */
   seat_removed: 'Removed by {name}',
   seat_died: 'Died',

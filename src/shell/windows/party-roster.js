@@ -29,7 +29,7 @@ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation, advisedHunt } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
-import { rosterOf, stateWords, leaveOrDisband, disbandWord, leaveWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
+import { rosterOf, stateWords, seatOffline, leaveOrDisband, disbandWord, leaveWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
 import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { markPlayer } from '../context-menu.js';
@@ -71,8 +71,10 @@ function seatFacts(m) {
 }
 
 /** Where a seat is, in words: away (its seat kept), hunting, or in town. */
-function seatWhere(m) {
-  return stateWords(m) || (m.hunting ? 'Hunting' : 'In town');
+function seatWhere(m, off) {
+  const w = stateWords(m) || (m.hunting ? 'Hunting' : 'In town');
+  /* ...and Offline where the friends list says its player is (friends playthrough 2026-12-13 F20; an away seat says it already) */
+  return off && !m.away ? w + ' · ' + t('party.offline') : w;
 }
 
 const listed = (names) => (names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]);
@@ -157,7 +159,7 @@ export function patchRoster(root, ctx, sc, p) {
       text(li.querySelector('.hw-seat-name'), m.name + (m.seat === r.selfSeat ? ' (you)' : ''));
       prop(li.querySelector('.hw-seat-lead'), 'hidden', m.seat !== r.leaderSeat);
       text(li.querySelector('small'), seatFacts(m));
-      text(li.querySelector('.hw-seat-state'), seatWhere(m));
+      text(li.querySelector('.hw-seat-state'), seatWhere(m, seatOffline(people, ctx.account && ctx.account.social, m.seat)));
       cls(li, 'is-away', m.away);
       const pin = li.querySelector('.hw-seat-leadpin'), press = leadPressOf(r, m, company, own);
       prop(pin, 'hidden', !press);

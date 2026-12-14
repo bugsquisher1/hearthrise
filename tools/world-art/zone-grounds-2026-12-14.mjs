@@ -11,9 +11,12 @@
 //
 //   HOBB'S FELL (set fell, the fell family: lane/art-gen-2026-12-14 batch 4, fell-tiles)
 //     '.' walked ground  D  pine duff (duff-sawdust lower, 561ea2d8)
-//     ':' the sawpit yard S  sawdust (duff-sawdust upper): the felled timber is cut here, the ground's middle
+//     ':' the sawpit yard S  sawdust (duff-sawdust upper): the felled timber is cut here, the ground's middle. Its fill as rolled is
+//                           skin, torch and bone light, the brightest thing on screen (playtest 2026-12-14), so it is DIMMED on the
+//                           palette (SAWDUST_DIM: each colour to a darker one of the earth ramp, as the Saltings' dim2 copies were)
 //     '#' and '~'        R  the fell's bare rock (duff-rock2 upper, 9fc58670), a raised mass: a fell is a rocky hill, so what the Ford
-//                           drew as thicket and river is outcrop, its face toward the walk
+//                           drew as thicket and river is outcrop, its face toward the walk: a tall face (12 px) and a deep cast shadow
+//                           (5 px) so the outcrop stands up off the duff instead of reading as a flat grey floor (playtest 2026-12-14)
 //   THE SALTINGS (set saltings, the salt family: batch 5 and r2, the dimmed copies the designer picked)
 //     '.' walked ground  C  salt crust (crust-brine2-dim2 lower, f809fce7)
 //     ':' the pan walk   P  the bleached plank walk (crust-plank-dim2 upper, 4bc6117b, r2): the boardwalk over the pans' middle
@@ -37,15 +40,35 @@ const T = 32;
 const rd = (p) => decodePNG(readFileSync(join(ROOT, p)));
 const tile = (dir, terrain) => rd(`${G14}/${dir}/wang_${terrain}.png`);
 
+/* The Fell's sawdust, dimmed on the palette: every colour of the rolled fill to an earth-ramp colour a step or two darker, so the
+   yard still reads as pale cut wood against the black duff but no longer outshines the bodies on it. Palette to palette only. */
+export const SAWDUST_DIM = Object.freeze({
+  '#dcae86': '#a88457', '#cfa25c': '#c49a5c', '#ffd36a': '#c49a5c', '#e6dcbc': '#c49a5c', '#c49a5c': '#8a6440', '#a88457': '#6e4c30',
+  '#8a6440': '#6e4c30', '#a8743a': '#8a6440', '#7a4f26': '#553a26',
+});
+/** `img` with each colour of `table` swapped (alpha kept); a colour the table does not name is refused, so a re-rolled fill is read again. */
+export function remap(img, table) {
+  const out = { width: img.width, height: img.height, data: Uint8Array.from(img.data) };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  for (let i = 0; i < out.data.length; i += 4) {
+    if (out.data[i + 3] === 0) continue;
+    const k = '#' + [0, 1, 2].map((c) => out.data[i + c].toString(16).padStart(2, '0')).join('');
+    if (!table[k]) throw new Error('remap: ' + k + ' is not in the table');
+    const [r, g, b] = rgb(table[k]);
+    out.data[i] = r; out.data[i + 1] = g; out.data[i + 2] = b;
+  }
+  return out;
+}
+
 export const ZONE_GROUNDS = Object.freeze({
   hobbs_fell: Object.freeze({
     set: 'fell', id: 'hobbs_fell_ground', map: FELL, seed: 62,
     legend: { '.': 'D', ':': 'S', '#': 'R', '~': 'R' },
-    fills: () => ({ D: tile('fell-tiles/duff-sawdust', '76ca9885-18ba-4cf8-beb1-48477735b548'), S: tile('fell-tiles/duff-sawdust', 'b050359d-ed20-4ecd-b8da-7187670f30e3'),
+    fills: () => ({ D: tile('fell-tiles/duff-sawdust', '76ca9885-18ba-4cf8-beb1-48477735b548'), S: remap(tile('fell-tiles/duff-sawdust', 'b050359d-ed20-4ecd-b8da-7187670f30e3'), SAWDUST_DIM),
       R: tile('fell-tiles/duff-rock2', '651a18d4-b529-45c5-94b0-60d08be1e1a7') }),
     mats: { D: { z: 0 }, S: { z: 1 }, R: { z: 2 } },
-    pairs: [{ a: 'D', b: 'S', style: 'ragged', sweep: 12, warp: 10, scale: 24, mid: 3 }, { a: 'D', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28 },
-      { a: 'S', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28 }],
+    pairs: [{ a: 'D', b: 'S', style: 'ragged', sweep: 12, warp: 10, scale: 24, mid: 3 }, { a: 'D', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'S', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
     tilesets: ['561ea2d8-0ca9-4f59-9116-86bfeffe706b', '9fc58670-9a4a-47ac-9a5e-f89783ee38b9'],
   }),
   the_saltings: Object.freeze({

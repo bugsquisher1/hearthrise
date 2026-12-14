@@ -922,6 +922,17 @@ async function pureRules(M, base) {
     sec = party(false);
     mono += 10 * POLL;
     if (M.TP.settleAwaySeat(cs) || loads !== 2) return 'a party with no away seat was read again (' + loads + ')';
+    /* F21 (friends playthrough 2026-12-13: a friend came home and the leader's Hunts kept "still hunting" until reopened): a friend's seat hunting while
+       this hero is in town is read again too; this hero hunting (its answers flow) is not */
+    const hunts = (self) => { const x = party(false); x.members[1].hunting = true; x.members[0].hunting = self; return x; };
+    sec = hunts(false);
+    mono += 10 * POLL;
+    const town = M.TP.settleAwaySeat(cs);
+    await settled();
+    if (!town || loads !== 3) return 'a friend hunting while this hero stood in town asked no read (' + loads + ')';
+    sec = hunts(true);
+    mono += 10 * POLL;
+    if (M.TP.settleAwaySeat(cs) || loads !== 3) return 'a hero hunting with its party was read again (' + loads + ')';
     return true;
   });
 

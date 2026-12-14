@@ -3,7 +3,7 @@
 //
 // The re-reads the shell's display tick asks for an open hero (each answer is the whole character and REPLACES what is on screen, §6):
 //   settleDoneJob   a job whose end has passed on the server's clock (the sweep collects it and tells no one)
-//   settleAwaySeat  a party that holds an away seat
+//   settleAwaySeat  a party that holds an away seat, or hunts while this hero is in town
 // The fuel run's re-reads (watchTown, settleSpentBench, settleStaleTown: a town pointer the engine settled while the bag watched it) left
 // with the Great Hearth's fuel runs and the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): no town pointer is left.
 // Timing only: nothing here is read as owned or spent.
@@ -53,9 +53,12 @@ const JOB_WAIT_MAX_MS = 60000;
  * the viewed hero's party holds an away seat, the hero is re-read (one hr_load, no settle) at most every townPollMs since the later of its last ask
  * and its last applied answer, so a party that hunts (whose answers flow) asks nothing more. The answer REPLACES the record (§6). True when it asked.
  */
+/* ...AND SO IS A PARTY THAT HUNTS WHILE THIS HERO IS IN TOWN (friends playthrough 2026-12-13 F21: a friend came home and the leader's Hunts kept
+   "still hunting" until it was reopened): a hero in town gets no hunt answers, so its party's seats move only on a read. Same cadence, same rule. */
+const seatsMove = (p) => p.anyAway || (p.anyHunting && !p.seats.some((s) => s.seat === p.me && s.hunting));
 export function settleAwaySeat(cs) {
   const p = cs && typeof cs.read === 'function' && typeof cs.load === 'function' ? partyMembershipOf(cs) : null;
-  if (!p || !p.anyAway) return false;
+  if (!p || !seatsMove(p)) return false;
   let a = AWAY.get(cs);
   if (!a) { a = { at: null, busy: false }; AWAY.set(cs, a); }
   const now = typeof cs.now === 'function' ? cs.now() : Date.now();

@@ -1,0 +1,57 @@
+{
+ "conc": 4,
+ "jobs": {
+  "death-south": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "south",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/final/still-south.png"
+    },
+    "action": "facing the viewer, the ranger is struck, staggers, drops his bow and falls over backwards, ending lying flat and still on the ground with the bow beside him, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "death-east": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "east",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/final/still-east.png"
+    },
+    "action": "seen from the side facing right, the ranger is struck, staggers, drops his bow and falls over backwards, ending lying flat and still on the ground with the bow beside him, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "death-north": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "north",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/final/still-north.png"
+    },
+    "action": "seen from behind, the ranger is struck, staggers, drops his bow and falls over backwards, ending lying flat and still on the ground with the bow beside him, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "death-west": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "west",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/final/still-west.png"
+    },
+    "action": "seen from the side facing left, the ranger is struck, staggers, drops his bow and falls over backwards, ending lying flat and still on the ground with the bow beside him, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

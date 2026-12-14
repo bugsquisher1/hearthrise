@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "death-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "ranger-rest/final/still-west.png"
+    },
+    "action": "seen from the side facing left, the ranger staggers backwards, the bow slips out of his hand, he sinks down and falls flat on his back, ending lying still on the ground with the bow beside him, he never raises the bow, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

@@ -9072,6 +9072,126 @@
    "tileset": "471f6392-ec39-4797-b7f7-f940f3d17da0",
    "verdict": "weak",
    "reason": "the boards pass; its mud is orange-brown and does not match the crust-mud tileset's dark mud"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/south",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/east",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/north",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/west",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/south-east",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/south-west",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/north-east",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/hit/north-west",
+   "frames": 6,
+   "verdict": "pass",
+   "reason": "scripted flinch from the rest still (0 gens): bow stays low, facing held"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/south",
+   "frames": 7,
+   "verdict": "pass",
+   "reason": "from the rest still; frames 1-2 had a light flash and were cut; ends flat with the bow beside him"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/east",
+   "frames": 7,
+   "verdict": "pass",
+   "reason": "from the rest still; frames 1-2 had a light flash and were cut; ends flat with the bow beside him"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/north",
+   "frames": 7,
+   "verdict": "pass",
+   "reason": "from the rest still; frames 1-2 had a light flash and were cut; ends flat with the bow beside him"
+  },
+  {
+   "set": "farheroes (candidate, ranger rest stance)",
+   "id": "outfit_ranger",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ranger-rest/final/death/west",
+   "frames": 9,
+   "verdict": "pass",
+   "reason": "2nd roll (the 1st raised and drew the bow); staggers, drops the bow, ends flat"
   }
  ]
 }

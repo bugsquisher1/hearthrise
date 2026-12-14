@@ -16,6 +16,7 @@
 //   node tools/world-art/weapon-masks.mjs --review <out.png> <outfit> <anim> <frames> <dirs> [k]   the sheet with the key over the art
 // ════════════════════════════════════════════════════════════════════════
 import { materialOf } from './material.mjs';
+import { WARDROBE_WEAPONS } from './wardrobe-weapons.mjs';
 
 const OUTLINE = (v) => ['outline', { v: [0, v] }];
 export const SEG = (x0, y0, x1, y1, r = 1) => ['seg', x0, y0, x1, y1, r];
@@ -29,7 +30,9 @@ export const NO_WEAPON = Object.freeze({
   emberkeeper: 'the Emberkeeper is drawn unarmed: plate and a hood',
 });
 
+/* the shipped heroes' keys, then the sixteen wardrobe looks' (wardrobe-weapons.mjs) */
 export const WEAPON_MASKS = Object.freeze({
+  ...WARDROBE_WEAPONS,
   knight: {
     materials: [OUTLINE(0.14), ['gold', { h: [22, 50], s: [0.4, 1] }], ['steel', { s: [0, 0.3] }]],
     use: ['steel', 'gold'],

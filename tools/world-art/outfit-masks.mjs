@@ -69,6 +69,7 @@ import { BASE_REGIONS, MASK_COLOURS, WEAPON_KEY, BASE_DEFAULT_COLORS } from '../
 import { isMain } from '../../tests/_is-main.mjs';
 import { hsv, materialOf } from './material.mjs';
 import { WEAPON_MASKS, NO_WEAPON, weaponFrame } from './weapon-masks.mjs';
+import { WARDROBE_LOOKS } from './wardrobe-looks.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Hero set -> its mask set (src/data/world/atlas-sets.js MASK_SETS, read the other way). */
@@ -169,8 +170,10 @@ export const OUTFIT_MASKS = Object.freeze({
   },
 });
 
-/* ── HELD: no mask ships; each needs a hand touch-up (not available in this lane) before it can. ──── */
+/* ── HELD: no mask ships. The druid needs a hand touch-up (not available in this lane) before it can; the sixteen wardrobe looks keep their drawn colors by design. ──── */
+const WARDROBE_HELD = 'a wardrobe look keeps its drawn colors (lane/wardrobe-art 2026-12-14): the shop\'s fixed art, its hero set a plain one (atlas-sets.js PLAIN_HERO_SETS), so no mask is drawn';
 export const HELD = Object.freeze({
+  ...Object.fromEntries(WARDROBE_LOOKS.map((l) => [l.id.slice('outfit_'.length), WARDROBE_HELD])),
   druid: 'the leafy staff is the robe\'s own greens and crosses the body: its leaves merge into the hood in the west walk and '
     + 'blink beside the hood in the south-west and north-east walks. Touch-up: paint the hood and robe keys by hand over the '
     + 'scripted ones on those three walks (18 frames), leaving the staff and its leaves out.',
@@ -369,15 +372,15 @@ export function weaponSheet(sheet, sc, outfit) {
 
 /** Every shipped mask: [{ outfit, sprite, id, base, set, sidecar, image }] from the tree's sources (`base` the hero set, `set` its mask set). */
 export function buildMasks(root = ROOT) {
-  const side = (outfit) => {
+  const side = (outfit, dyed = false) => {
     const sprite = OUTFITS[outfit];
     const base = heroSetOf(root, sprite);
-    if (!base || !MASK_SET_OF[base]) throw new Error('outfit-masks: ' + sprite + ' is in no hero set with a mask set (src/data/world/atlas-sets.js HERO_SETS, MASK_SETS)');
+    if (!base || (dyed && !MASK_SET_OF[base])) throw new Error('outfit-masks: ' + sprite + ' is in no hero set' + (dyed ? ' with a mask set' : '') + ' (src/data/world/atlas-sets.js HERO_SETS, MASK_SETS)');
     const sc = sidecarOf(root, base, sprite);
     return { sprite, base, sc, sheet: decodePNG(readFileSync(join(root, dirOf(base), sc.source))) };
   };
   const dyes = Object.entries(OUTFIT_MASKS).map(([outfit, spec]) => {
-    const { sprite, base, sc, sheet } = side(outfit);
+    const { sprite, base, sc, sheet } = side(outfit, true);
     const image = maskSheet(sheet, sc, spec);
     const id = sprite + '_mask';
     const sidecar = { id, class: sc.class, mask_of: sprite, source: id + '.png', anchor_px: sc.anchor_px, footprint: sc.footprint, anims: sc.anims,

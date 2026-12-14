@@ -2,7 +2,7 @@
 // and three hue swaps (rose, gold, sky). Cloth = pixels in the skin's cloth hue band (CLOTH below). Prints per weapon version how
 // many cloth pixels its S/E/N stills carry and how many of them sit on the weapon side (stray = cloth hue found outside the body core).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { blit, ground, bbox } from './ward3-fx-lib.mjs'; import { encodePNG, decodePNG } from './plx.mjs';
-export const CLOTH = { barrow_king: [40, 60, 0.08, 0.35, 0.7], bellfounder: [205, 250, 0.35, 1, 0.2], salt_saint: [178, 200, 0.3, 1, 0.25], pyre_sworn: [200, 235, 0.1, 0.5, 0.2], mosslight_stalker: [70, 140, 0.3, 1, 0.15] };
+export const CLOTH = { barrow_king: [40, 60, 0.08, 0.35, 0.7], bellfounder: [205, 250, 0.35, 1, 0.2], frost_reaver: [0, 360, 0, 0.12, 0.72], pyre_sworn: [200, 235, 0.1, 0.5, 0.2], mosslight_stalker: [70, 140, 0.3, 1, 0.15] };
 const hsv = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; let h = 0; if (d) h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, M ? d / M : 0, M]; };
 const rgb = (h, s, v) => { const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r + m, g + m, b + m].map((u) => Math.round(u * 255)); };
 export const isCloth = (k, p) => { const [h0, h1, s0, s1, v0] = CLOTH[k], [h, s, v] = hsv(p[0], p[1], p[2]); return p[3] > 0 && h >= h0 && h <= h1 && s >= s0 && s <= s1 && v >= v0; };

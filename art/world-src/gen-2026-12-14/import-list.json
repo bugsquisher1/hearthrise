@@ -15535,1446 +15535,6 @@
   },
   {
    "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack-ff/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack-ff/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack-fix/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack-ff/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_sword",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/sword/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack-ff/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack-ff/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack-ff/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_twohand",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/twohand/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_bow",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/bow/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "idle",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/idle/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "walk",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/walk/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack-fix/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "attack",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/attack/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/south-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "nw",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/north-west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "ne",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/north-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "hit",
-   "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/hit/south-east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "death",
-   "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/death/south/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "death",
-   "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/death/west/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "death",
-   "facing": "n",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/death/north/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
-   "id": "skin_salt_saint_staff",
-   "clip": "death",
-   "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/skins5/salt_saint/clean/staff/death/east/",
-   "verdict": "pass",
-   "reason": "",
-   "use": "candidate only, not wired"
-  },
-  {
-   "set": "skins5 (candidate)",
    "id": "skin_pyre_sworn_sword",
    "clip": "idle",
    "facing": "s",
@@ -21289,6 +19849,1446 @@
    "clip": "death",
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/skins5/bellfounder/clean/staff/death-helm/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack-ff/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack-ff/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack-ff/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_sword",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/sword/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack-ff/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack-ff/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack-ff/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack-ff/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack-ff/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_twohand",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/twohand/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_bow",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/bow/death/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/idle/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/walk/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/attack/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/south-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/north-west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/north-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/hit/south-east/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/death/south/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/death/west/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/death/north/",
+   "verdict": "pass",
+   "reason": "",
+   "use": "candidate only, not wired"
+  },
+  {
+   "set": "skins5 (candidate)",
+   "id": "skin_frost_reaver_staff",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/skins5/frost_reaver/clean/staff/death/east/",
    "verdict": "pass",
    "reason": "",
    "use": "candidate only, not wired"

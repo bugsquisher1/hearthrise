@@ -9,6 +9,7 @@ export const R = {
   barrow_king: [['body', [0, 360, 0, 0.25, 0.42, 1]], ['head', [28, 55, 0.3, 1, 0.3, 1]]],
   bellfounder: [['legs', [195, 240, 0.3, 1, 0.2, 1]], ['body', [15, 52, 0.35, 1, 0.22, 1]]],
   pyre_sworn: [['head', [345, 15, 0.55, 1, 0.3, 1]], ['legs', [195, 250, 0.18, 1, 0.18, 0.6]], ['body', [0, 360, 0, 0.18, 0.13, 0.42]]],
+  frost_reaver: [['legs', [0, 360, 0, 0.12, 0.72, 1]], ['body', [190, 240, 0.15, 0.7, 0.13, 0.62]]],
   mosslight_stalker: [['legs', [60, 160, 0.22, 1, 0.15, 0.8]], ['body', [8, 45, 0.3, 1, 0.15, 0.8]]],
 };
 const KEY = { head: MASK_COLOURS[0], body: MASK_COLOURS[1], legs: MASK_COLOURS[2] };

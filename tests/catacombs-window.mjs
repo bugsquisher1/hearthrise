@@ -52,6 +52,7 @@ import { join, resolve } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { FALL_HOLD } from '../src/session/fall-hold.js';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -461,6 +462,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"].is-on')))) fails.push('CT-5 Descend again opened no Catacombs tab');
       }
+      /* A DEATH POPUP MAY COME LATE: on a hunt the screen was showing, death-popup.js followDeaths holds the card for the hero's fall
+         (session/fall-hold.js, up to FALL_HOLD.MAX_MS from the end's first look). Read only with the summary card, a popup still on its hold
+         read as "none" (run 49356626670 in-page-39: the CT-5 popup mutant escaped on the runner). Watch the whole hold and a margin. */
+      if (!card.death && await wait(page, () => !!document.querySelector('[data-hs-win="death"]'), null, FALL_HOLD.MAX_MS + 1500)) fails.push('CT-5 the death popup opened for a descent (after the fall hold)');
       const falls = await page.evaluate(async () => {
         const src = Array.from(document.querySelectorAll('script[type="module"]')).map((e) => e.src).find((u) => u.includes('?v=')) || '';
         const v = src ? '?v=' + src.split('?v=')[1] : '';

@@ -30,10 +30,19 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
+import { pityStep } from '../tools/gen-trait-pieces.mjs';
+import * as DR from '../src/core/drop-rate.js';
+import * as DH from '../src/data/drop-hours.js';
+import * as PARTY from '../src/data/party.js';
+import * as FLAME from '../src/data/inner-flame.js';
+import * as DANGER from '../src/data/danger.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const CELLAR = 'mill_cellar';
 const MUSTER = 'muster_barrows';
-const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
+/* the hunt starts minutes ago (settle-cost's compare anchor), the SAME instant for both doors: a seat lives 48 h from its drop, so a
+   fixed calendar anchor would hand seats already past their time */
+const ANCHOR = Math.floor((Date.now() - (4 + 3) * 90000) / 1000) * 1000;
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' });
 const UID = Object.freeze({ A: '0000000a-0000-4000-a000-000000001250', B: '0000000b-0000-4000-a000-000000001250', C: '0000000c-0000-4000-a000-000000001250' });
 const idem = () => crypto.randomUUID();
@@ -131,7 +140,7 @@ async function giveCase(boot) {
     ['a piece of a drop before B entered', async () => give(db, A, 0, await drop({ at: new Date(P.a0.entered_at).getTime() - 60000 }), B, 0), 'not_shared'],
     ['a Signature', async () => give(db, A, 0, await drop({ rarity: 'signature', signature: 'cairn_belt' }), B, 0), 'not_giftable'],
     ['a worn piece', async () => { const w = await drop(); await db.query("update public.trait_pieces set worn_slot = 1, worn_equip_slot = 'body', worn_at = now() where id = $1", [w]); return give(db, A, 0, w, B, 0); }, 'piece_worn'],
-    ['B\'s piece by A', async () => give(db, A, 0, await drop({ uid: B, slot: 0 }), A, 0), 'unknown_piece'],
+    ['B\'s piece by A', async () => give(db, A, 0, await drop({ uid: B, slot: 0 }), B, 0), 'unknown_piece'],
     ['a give past 48 h', async () => { const x = await drop(); await db.query("update public.trait_piece_seats set until_at = now() - interval '1 second' where piece_id = $1", [x]); return give(db, A, 0, x, B, 0); }, 'give_expired'],
   ];
   for (const [what, call, code] of refusals) {
@@ -185,10 +194,15 @@ async function giveCase(boot) {
   return problems;
 }
 
-/* PG-2: the hunt (trait-pieces-db's planted Rare hours) on both doors, the four of four accounts tools/settle-cost.mjs makes */
+/* PG-2: the hunt (trait-pieces-db's planted Rare hours) on both doors, the four of four accounts tools/settle-cost.mjs makes. The server's
+   pity step is planted at the same hours (the settle bounds the pity by it: tools/gen-trait-pieces.mjs pityStep, the catalogue's formula) */
+const PLANTED_RARE = 0.005;
+const PLANTED_STEP = pityStep({ dr: DR, party: PARTY, flame: FLAME, danger: DANGER,
+  dh: { ...DH, DROP_HOURS: { ...DH.DROP_HOURS, rarity: { ...DH.DROP_HOURS.rarity, rare: { ...DH.DROP_HOURS.rarity.rare, everyHours: PLANTED_RARE } } } } },
+  HUNT_GROUNDS[MUSTER], 'rare');
 function fastEdge() {
   return plant([
-    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, valueHours: 40, band'],
+    ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 15, valueHours: 40, band', 'rare: Object.freeze({ everyHours: ' + PLANTED_RARE + ', valueHours: 40, band'],
     ['src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45, band', 'signature: Object.freeze({ everyHours: 1e12, band'],
   ], ['supabase/functions/hr-accrue']);
 }
@@ -199,6 +213,7 @@ const steady = async ({ db, uids, asUser, one: q, idem: id }) => {
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
   if (!r || r.ok !== true) throw new Error('HARNESS: the stance was refused: ' + JSON.stringify(r).slice(0, 200));
+  await db.query('update public.hr_piece_grounds set pity_step_rare = $2 where hunt_id = $1', [MUSTER, PLANTED_STEP]);
 };
 async function door(boot, which, edgeRoot) {
   const { db } = await boot();
@@ -248,7 +263,9 @@ const GIVE = 'public.hr_piece_give(integer,uuid,uuid,integer,uuid)';
 const NOTE = 'public.hr_piece_seats_note()';
 const VIEW = 'public.hr_trait_pieces_view(uuid,integer)';
 const MUTANTS = [
-  { name: 'the seats take the finder\'s own heroes', fn: NOTE, find: 'h.instance_id = new.instance_id and h.user_id <> new.user_id', repl: 'h.instance_id = new.instance_id', want: /^PG-1 a Rare of the four seats/, test: giveCase },
+  /* the table's own check (trait_piece_seats_other) refuses the row outright, so the mutant drops it with the filter: the defect is both */
+  { name: 'the seats take the finder\'s own heroes', fn: NOTE, find: 'h.instance_id = new.instance_id and h.user_id <> new.user_id', repl: 'h.instance_id = new.instance_id', want: /^PG-1 a Rare of the four seats/, test: giveCase,
+    also: 'alter table public.trait_piece_seats drop constraint trait_piece_seats_other' },
   { name: 'the seats ignore when a hero entered', fn: NOTE, find: 'and h.entered_at <= v_at and', repl: 'and', want: /^PG-1 a piece of a drop before B entered/, test: giveCase },
   { name: 'the give asks no seat', fn: GIVE, find: '  if v_seat.piece_id is null then', repl: '  if false then', want: /^PG-1 C, who hunted elsewhere/, test: giveCase },
   { name: 'the give has no deadline', fn: GIVE, find: '  if v_seat.until_at <= now() then', repl: '  if false then', want: /^PG-1 a give past 48 h/, test: giveCase },
@@ -279,6 +296,7 @@ async function main() {
         let planted = def.replace(m.find, () => m.repl);
         if (m.post) planted = m.post(planted);
         await b.db.exec(planted);
+        if (m.also) await b.db.exec(m.also);
         return b;
       };
       let got = [];

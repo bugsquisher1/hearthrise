@@ -21,6 +21,9 @@
 // C7  the House as the server sells it: a room held whole (homestead-tiers.js HELD_HOME_ROOMS) is no sink, and the build rule asks a
 //     ladder's rung only once the one under it is bought (the server refuses a skipped rung `rung_skipped`); the shelf's gold-alone
 //     rungs (next-buy.js: the bag's next rung, the dummy's next skill) are bought the cheaper first, a day's spend kept back
+// C8  the late gold sinks (../chaos/spend.mjs, 2026-12-14): a piling Material is planned Deposit until Storage holds what the hall's builds
+//     ask, then Sell; a part, a stack under the pile and a plan already set are left alone; an imbuement is put on only when held, quoted,
+//     wearable and the slot's own is missing or nearly spent
 // Each check runs a planted twin that must FAIL it (the check bites), so a check that can't go red is caught here.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -37,6 +40,7 @@ import { nextAction, newMemory, RULE_IDS, PACE, stallWhy, wantsJobQuotes, TOWN_N
 import { jobHands } from './hands.mjs';
 import { newJournal, record, holdingsOf, stall, stopWhy, STUCK_LAG_MS } from './journal.mjs';
 import { verdicts, reportText } from './report.mjs';
+import { lootPlanOf, imbuesToApply, keepOf, PILE } from '../chaos/spend.mjs';
 
 export async function selftest() {
   const fails = [];
@@ -296,6 +300,25 @@ export async function selftest() {
   /* the report says which: a planned end is no harness failure */
   const endsAs = (st) => reportText(verdicts({ map, run: { ...run, stopped: { hour: 3, ...st } }, kills: {} })).split('\n').find((l) => /EARLY at 3 /.test(l)) || '';
   check('C6 the report reads a planned end as ENDED and a stuck world as STOPPED', /^ENDED EARLY/.test(endsAs(s3)) && /^STOPPED EARLY.*harness failure/.test(endsAs(s1)), [endsAs(s3), endsAs(s1)]);
+
+  // ── C8 the late gold sinks ──
+  const keepS = keepOf(map);
+  const kb = keepS('big_bones');
+  check('C8 a Material the hall builds with keeps what its biggest build asks (at least 50)', kb >= 50 && keepS('bones') >= 50, kb);
+  check('C8 a pile with too little in Storage is planned Deposit', lootPlanOf({ bag: { big_bones: PILE }, storage: {} }, {}, keepS).big_bones === 'deposit');
+  check('C8 a pile with Storage full enough is planned Sell', lootPlanOf({ bag: { big_bones: PILE }, storage: { big_bones: kb } }, {}, keepS).big_bones === 'sell');
+  check('C8 (twin) under the pile, nothing', !('big_bones' in lootPlanOf({ bag: { big_bones: PILE - 1 - kb }, storage: { big_bones: kb } }, {}, keepS)));
+  check('C8 (twin) a plan already set is not sent again', !('big_bones' in lootPlanOf({ bag: { big_bones: PILE }, storage: { big_bones: kb } }, { big_bones: 'sell' }, keepS)));
+  check('C8 (twin) an imbuement part never sells', !('rake_tine' in lootPlanOf({ bag: { rake_tine: PILE * 5 }, storage: { rake_tine: PILE * 5 } }, {}, keepS)));
+  const imEnv = (worn, _n, wearable = true) => ({ imbues: { fees: { fire_edge: 1234 }, wearable: { fire_edge: wearable }, worn } });
+  const imV = (n) => ({ bag: n ? { imbue_fire_edge: n } : {}, storage: {} });
+  const im1 = imbuesToApply(imEnv({}), imV(1));
+  check('C8 a held, quoted, wearable imbuement goes on its slot at the quoted fee', im1.length === 1 && im1[0].slot === 'weapon' && im1[0].fee === 1234 && im1[0].imbue === 'fire_edge', im1);
+  check('C8 (twin) none held, none put on', imbuesToApply(imEnv({}), imV(0)).length === 0);
+  check('C8 (twin) a band it cannot wear, none put on', imbuesToApply(imEnv({}, 1, false), imV(1)).length === 0);
+  check('C8 (twin) a worn one with hours left is kept; one nearly spent is renewed',
+    imbuesToApply(imEnv({ weapon: { imbue: 'fire_edge', ms_left: 10 * 3600e3, band: 1 } }), imV(1)).length === 0
+    && imbuesToApply(imEnv({ weapon: { imbue: 'fire_edge', ms_left: 60e3, band: 1 } }), imV(1)).length === 1);
 
   return fails;
 }

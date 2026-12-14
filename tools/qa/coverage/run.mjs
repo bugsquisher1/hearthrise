@@ -9,7 +9,8 @@
 //                                                    run 1/4..4/4 in parallel, then --merge reads every run-*.json in --out
 //   node tools/qa/coverage/run.mjs --merge [--out DIR]
 //   node tools/qa/coverage/run.mjs --quick           the tank's four and the crafter, 2 in-game hours (a look before a long run)
-//     options: --hours N  --ways tank,mage|all|none  --no-crafter  --no-page  --out DIR (default out/)
+//     options: --hours N  --ways tank,mage|all|none  --no-crafter  --no-page  --no-sinks  --out DIR (default out/)
+//              --no-sinks  no late gold sinks in town (glow, Temper, imbuements, works, loot plan and Dispatch, stoke; ../chaos/spend.mjs)
 //              --wall-min N   end the play after N wall minutes with its report (a CI job's budget; journal.mjs stopWhy)
 //   A run also ends itself, with its report, when the world cannot settle an open hunt (exit 2) or when the server forfeits a hunt on the
 //   store's day cap: a wait never moves the server's day, so a long run piles every buy on one day key (exit 0; journal.mjs stopWhy).
@@ -54,6 +55,7 @@ import { viewOf, packOf, roleOfSet, sameFamily } from './view.mjs';
 import { newJournal, holdingsOf, record, stall, sample, huntOutcome, mergeJournals, stopWhy } from './journal.mjs';
 import { buildReport, verdicts, reportText, nextCostsOf } from './report.mjs';
 import { whole, short } from '../../../src/render/format.js';
+import { accountSinks, heroSinks, keepOf, newTally, addTally } from '../chaos/spend.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -61,6 +63,8 @@ const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1
 const has = (n) => args.includes(n);
 const LOOK_MIN = 15;           // a running hunt is looked at this often (the Cellar's Level 5 comes in about a quarter hour)
 const PAGE_EVERY_H = 4;        // the page check's cadence, besides every hunt's end
+const SINK_EVERY_MIN = 60;     // a town visit plays the late gold sinks at most this often (a party member rests 5 minutes at a time)
+const SINK_RESERVE = 2;        // the purse keeps this many times a sink's price after the buy
 
 /** The ways to fight, from data: one hero per STARTER_SETS row (src/data/start-kit.js). */
 export function waysFromData() {
@@ -71,7 +75,7 @@ export function waysFromData() {
  * Play `heroes` (each { name, way }) for `hours` of in-game time on one world clock.
  * @returns {Promise<{journal, wallMs, gameHours}>}
  */
-export async function play({ world, map, heroes, hours, log = console.log, pageCheck = true, openAccount, wallBudgetMs = 0 }) {
+export async function play({ world, map, heroes, hours, log = console.log, pageCheck = true, openAccount, wallBudgetMs = 0, sinks = true }) {
   const j = newJournal();
   const t0 = performance.now(); /* the real clock: day turns move Date.now() */
   /* the hunts the server forfeited since the last step, with their ledger code (stopWhy reads them) */
@@ -96,6 +100,20 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     c.level = v.level;
     c.env = r.body;   // the stand-in session of the job hands reads its sections (hands.mjs jobHands)
     return v;
+  };
+  /* THE LATE GOLD SINKS an engaged player uses in town (../chaos/spend.mjs, 2026-12-14): the coach card, the hall's next work, the stoke
+     rule (Keep full, sell the rest), the weapon glow, Temper, an imbuement held, the loot plan and Dispatch. Each hero is its own account
+     (slot 0), so the account's steps run for each. Their presses go in the journal's `sinks` tally (the report's gold reading). */
+  const keep = keepOf(map);
+  j.sinks = newTally();
+  const playSinks = async (c) => {
+    if (!sinks || clock - (c.sinkAt ?? -Infinity) < SINK_EVERY_MIN) return;
+    c.sinkAt = clock;
+    const h = { slot: 0, rpc: (fn, a) => c.acct.rpc(fn, a), env: () => c.env, reload: () => look(c), purse: async () => viewOf(c.env || {}, clock).gold };
+    if (!c.env) await look(c);
+    if (viewOf(c.env, clock).hunting) return;
+    addTally(j.sinks, await accountSinks(h, { reserve: SINK_RESERVE }));
+    addTally(j.sinks, await heroSinks(h, { reserve: SINK_RESERVE, keep }));
   };
   /* THE FIRST CHOICE a player makes: wear the way's starter set (the practice kit is in every new bag). */
   for (const c of crew) {
@@ -130,6 +148,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     for (const c of crew) {
       if (c.busyUntil > clock) continue;
       if (c.doing) await finish(c);
+      await playSinks(c);
       /* instant steps first, until the hero starts something that takes time. The same step twice in one visit is a
          loop (the server took it and nothing changed, or refused it with no key): a finding, cooled, never a spin */
       const seen = new Set();
@@ -509,7 +528,8 @@ if (isMain(import.meta.url)) {
   try {
     /* --wall-min: the play's own wall budget, so a CI job ends with its report before the runner's limit (journal.mjs stopWhy) */
     const wallBudgetMs = Math.max(0, Number(opt('--wall-min', 0)) || 0) * 60000;
-    const run = await play({ world, map, heroes, hours, openAccount, pageCheck: !has('--no-page'), wallBudgetMs });
+    const run = await play({ world, map, heroes, hours, openAccount, pageCheck: !has('--no-page'), wallBudgetMs, sinks: !has('--no-sinks') });
+    if (run.journal.sinks) console.log('coverage: late gold sinks pressed ' + JSON.stringify(run.journal.sinks));
     run.bootMs = bootMs;
     const R = await buildReport({ world, map, run, finals: run.finals });
     if (shard) writeRun(out, shard.join('of'), run, Object.fromEntries(R.monsters.map((m) => [m.id, m.kills])));

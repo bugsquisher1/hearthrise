@@ -399,7 +399,7 @@ const MUTANTS = [
   /* THE WAY (PLP-6, PLP-7) */
   ['the roll never reads the roller\'s way (the bug)', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id), lootFitOf(m.worn))', 'rollDropTable(rolled, own, ctx.lootRngOf(id))'],
   ['every roller reads the first seat\'s way', 'src/core/hunt-rewards.js', 'ctx.lootRngOf(id), lootFitOf(m.worn))', 'ctx.lootRngOf(id), lootFitOf(present[0].worn))'],
-  ['a refused row draws no die (the stream moves with the gear)', 'src/core/drops.js', 'if (!rng.chance(effectiveDropChance(d, mods)) || (fit && fit(d) !== true)) continue;', 'if ((fit && fit(d) !== true) || !rng.chance(effectiveDropChance(d, mods))) continue;'],
+  ['a refused row draws no die (the stream moves with the gear)', 'src/core/drops.js', '    const u = landed(p, rng);\n    if (u === null || (fit && fit(d) !== true)) continue;', '    const u = fit && fit(d) !== true ? null : landed(p, rng);\n    if (u === null) continue;'],
   ['armor of any weight fits', 'src/core/prize-fit.js', '  return w ? w === way.weight : true;\n}', '  return true;\n}'],
   ['a weapon of any way fits', 'src/core/prize-fit.js', "if (it.type === 'weapon' || it.slot === 'weapon') return weaponDiscipline(it) === way.discipline;", "if (it.type === 'weapon' || it.slot === 'weapon') return true;"],
   ['a shield fits a hero who wears none', 'src/core/prize-fit.js', 'return isShield(it) ? way.shield === true :', 'return isShield(it) ? true :'],

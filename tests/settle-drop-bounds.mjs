@@ -116,10 +116,10 @@ const MUTANTS = [
       ['src/data/hunt-grounds.js', "['walking_vine', 'brook_bear'], ['carrion_crow', 'walking_vine', 'glade_poacher', 'carrion_crow', 'carrion_crow', 'walking_vine']",
         "['walking_vine', 'carrion_crow'], ['brook_bear', 'walking_vine', 'glade_poacher', 'carrion_crow', 'carrion_crow', 'walking_vine']"]] },
   { name: 'a kill bound that forgets the Uncommon band', want: /^item-bound: .* \(1 a kill\), the settle's bound is 0/,
-    edits: [['tools/gen-hunt-sessions.mjs', "for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) drops[d.id]",
-      "for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id) && d.band !== 'uncommon') drops[d.id]"]] },
+    edits: [['tools/gen-hunt-sessions.mjs', "for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id)) for (const x of landsAs(d.id))",
+      "for (const d of (m.drops || [])) if (d && d.id && ID.test(d.id) && d.band !== 'uncommon') for (const x of landsAs(d.id))"]] },
   { name: 'a kill bound of one unit whatever the rows', want: /^item-bound: .*\(2 a kill\), the settle's bound is 1/,
-    edits: [['tools/gen-hunt-sessions.mjs', 'drops[d.id] = (drops[d.id] || 0) + 1;', 'drops[d.id] = 1;'],
+    edits: [['tools/gen-hunt-sessions.mjs', 'drops[x] = (drops[x] || 0) + 1;', 'drops[x] = 1;'],
       ['src/data/monsters.js', "{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.514, band: 'common' },", "{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.514, band: 'common' }, { id: 'raw_bear_meat', everyHours: 1, ch: 0.171, band: 'common' },"]] },
   /* a folded pack's spawn row lost by the whole file that empties the table after it (the pack's own earlier file still names it, and
      must not hide the loss: the tables are read as the settle reads them, last writer first) */

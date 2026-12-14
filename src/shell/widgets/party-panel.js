@@ -187,7 +187,11 @@ export function liveRoster(cs, r) {
  */
 export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   /* from a friend's party this account's heroes leave together and stay grouped (party-intents.js leaveParty, 1232) */
-  if (action === 'leave') runIntent(sc, repaint, () => leaveParty(ctx.account, cs), 'Leaving…', () => 'Left the party');
+  /* ...and asks first, as Disband and Remove do (friends playthrough 2026-12-13 F9: one press, no question, the hero out of a friend's party) */
+  if (action === 'leave') {
+    if (asksFirst(sc, { key: LEAVE_ASK, words: t('party.leave_ask') })) { repaint(); return true; }
+    runIntent(sc, repaint, () => leaveParty(ctx.account, cs), 'Leaving…', () => 'Left the party');
+  }
   else if (action === 'disband') {
     /* It asks twice, on every screen (panels 2026-11-01: one press, no question, party gone): the first press arms it, and its words say so. */
     if (!sc.disbandArmed) {
@@ -202,6 +206,9 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   } else return false;
   return true;
 }
+/* Leave party's ask (armed-ask.js), and its word: "Sure?" while a first press has asked */
+export const LEAVE_ASK = 'leave-party';
+export const leaveWord = (sc) => t(askStands(sc, LEAVE_ASK) ? 'controls.sure' : 'controls.leave_party');
 /* Sure? stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
 export const DISBAND_ARMED_MS = ASK_STANDS_MS;
 /** Disband's word: "Sure?" while a first press has armed it. */
@@ -296,6 +303,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   prop(leave, 'hidden', !r.inParty);
   prop(disband, 'hidden', !(r.inParty && r.isLeader));
   patchOff(leave, leaveOff(r), sc.pending);
+  text(leave, leaveWord(sc));
   patchOff(disband, disbandOff(r), sc.pending);
   text(disband, disbandWord(sc));
   cls(el.querySelector('.hp-acts'), 'is-off', !r.inParty);

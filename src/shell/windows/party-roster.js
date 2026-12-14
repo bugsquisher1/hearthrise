@@ -29,7 +29,7 @@ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation, advisedHunt } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
-import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
+import { rosterOf, stateWords, leaveOrDisband, disbandWord, leaveWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
 import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { markPlayer } from '../context-menu.js';
@@ -187,6 +187,7 @@ export function patchRoster(root, ctx, sc, p) {
   prop(root.querySelector('[data-hs-act="disband"]'), 'hidden', !r.isLeader);
   text(root.querySelector('[data-hs-act="disband"]'), disbandWord(sc));
   patchOff(root.querySelector('[data-hs-act="leave"]'), leaveOff(r), sc.pending);
+  text(root.querySelector('[data-hs-act="leave"]'), leaveWord(sc));
   patchOff(root.querySelector('[data-hs-act="disband"]'), disbandOff(r), sc.pending);
   patchOff(hunts, rejoinOff(back), sc.pending);
   patchRule(root, ruleView(r), sc.pending);

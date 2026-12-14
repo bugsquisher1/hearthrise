@@ -21,6 +21,7 @@
 //         every colour a token; a party member's rare raises no line (so no Share); no other kind has a card
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
+//   UI-LEAVE-ASK (friends playthrough F9) Leave party asks first, as Disband and Remove do: the second press sends
 //   UI-LEAVE-OWN (newcomer audit v0.3.10) one press on the party board, armed then sent, leaves every own hero out in the party (never a friend's)
 //   AL-BOLD (friends playthrough F5) a friend's Bold pick is said on the member's own screen, with Blessings while it holds none
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
@@ -1127,6 +1128,24 @@ async function pureRules(M, base) {
     if (M.PS.bringable(kip, viewer)) return 'Bring offers a hero seated with a friend';
     if (M.HGO.freeHeroes(viewer, [viewer, pell]).map((x) => x.slot).join() !== '2') return 'Bring all lists ' + JSON.stringify(M.HGO.freeHeroes(viewer, [viewer, pell]));
     return true;
+  });
+
+  /* UI-LEAVE-ASK (friends playthrough 2026-12-13 F9: "Leave party" was one press with no question, as Disband and Remove are not): the first press
+     asks ("Leave the party?", the button reads Sure?) and sends nothing; the second sends ONE hr_hunt_party_leave for this slot. */
+  await t('UI-LEAVE-ASK', async () => {
+    const srv = fakeServer();
+    const acc = account(M, srv), cs = (await acc.open(0)).session;
+    const sc = { pending: false, msg: '' };
+    const leaves = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_leave').length;
+    const before = leaves();
+    M.PP.leaveOrDisband({ account: acc }, cs, sc, () => {}, 'leave');
+    await new Promise((r) => setTimeout(r, 20));
+    if (leaves() !== before || sc.msg !== 'Leave the party?' || M.PP.leaveWord(sc) !== 'Sure?') return 'the first press reads ' + JSON.stringify([leaves() - before, sc.msg, M.PP.leaveWord(sc)]);
+    M.PP.leaveOrDisband({ account: acc }, cs, sc, () => {}, 'leave');
+    for (let i = 0; i < 50 && sc.pending !== false; i++) await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 20));
+    const sent = srv.calls.filter((c) => c[0] === 'hr_hunt_party_leave').slice(before);
+    return (sent.length === 1 && sent[0][1].p_slot === 0 && M.PP.leaveWord(sc) === 'Leave party') || 'the second press sent ' + JSON.stringify(sent.map((c) => c[1])) + ', the button reads ' + M.PP.leaveWord(sc);
   });
 
   /* UI-LEAVE-OWN (newcomer audit v0.3.10: "the leader's Leave brought only the leader home, the other three kept hunting"; PRIORITY_BOARD
@@ -2761,6 +2780,10 @@ async function pageRules(overrides, shots) {
           }
           await shot('party-town');
           const lv = sent(s, 'hr_hunt_party_leave').length;
+          /* it asks first (UI-LEAVE-ASK): the first press reads Sure? and sends nothing */
+          const asked = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.textContent; }, P);
+          await page.waitForTimeout(200);
+          if (asked !== 'Sure?' || sent(s, 'hr_hunt_party_leave').length !== lv) fails.push('UI-9 [' + tag + '] Leave party\'s first press reads ' + JSON.stringify(asked) + ' and sent ' + (sent(s, 'hr_hunt_party_leave').length - lv));
           const off = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.disabled; }, P);
           await page.waitForTimeout(700);
           const l = sent(s, 'hr_hunt_party_leave').slice(lv);

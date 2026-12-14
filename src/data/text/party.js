@@ -19,6 +19,8 @@ export const PARTY_TEXT = Object.freeze({
   recruit_ready: 'Recruit · Ready in town',
   lead_words: 'Leader: {name} (walks in front, picks the hunt)',
   kick_ask: 'Remove {name} from the party?',
+  /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */
+  leave_ask: 'Leave the party?',
   kicked: '{name} removed from the party',
   lead_pin: 'Lead',
   lead_unpin: 'Let the front lead',

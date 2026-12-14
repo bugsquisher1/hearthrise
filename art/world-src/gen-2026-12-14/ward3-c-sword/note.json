@@ -1,0 +1,113 @@
+{
+ "calls": {
+  "bellstone_champion-w": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "jobs": [
+    [
+     "west",
+     "a94706ac-6dec-4ad6-94da-4f276487ecf6"
+    ]
+   ],
+   "object": "6bdf3cce-afcf-443b-8d43-97c73987bcf5",
+   "group": "3096a3f1-a7c2-4571-9de3-79e124787fe9",
+   "balance_before": 6728,
+   "balance_after_submit": 6728,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6728
+  },
+  "hold_captain-se": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "south-east",
+     "0bb1568f-a960-4f27-8465-79dc89a63827"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "be392166-6c2d-441f-94d9-dd07fb48da27",
+   "balance_before": 6728,
+   "balance_after_submit": 6728,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6725
+  },
+  "bellstone_champion-sw": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "jobs": [
+    [
+     "south-west",
+     "9ff8ca01-485a-4cd7-b17d-407c0ac98150"
+    ]
+   ],
+   "object": "6bdf3cce-afcf-443b-8d43-97c73987bcf5",
+   "group": "6c20e240-2559-400b-a92d-565b7d145100",
+   "balance_before": 6728,
+   "balance_after_submit": 6728,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6722
+  },
+  "bellstone_champion-e": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "jobs": [
+    [
+     "east",
+     "dd36fba5-4609-4ec8-9385-7884aebae3f7"
+    ]
+   ],
+   "object": "6bdf3cce-afcf-443b-8d43-97c73987bcf5",
+   "group": "22354f7d-dee5-4d0e-a43a-11e8a78cbbcb",
+   "balance_before": 6728,
+   "balance_after_submit": 6728,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6725
+  },
+  "hold_captain-sw": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "south-west",
+     "a7362770-14d1-40c3-a79e-3209244e2639"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "2dded82d-0361-4342-93af-34e153a0550c",
+   "balance_before": 6728,
+   "balance_after_submit": 6728,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6725
+  },
+  "hold_captain-e": {
+   "path": "/objects/874a9320-d601-4425-b177-939b218e9dd3/animations",
+   "jobs": [
+    [
+     "east",
+     "650fcf3c-22c6-4a6d-8fcf-767bf97b4052"
+    ]
+   ],
+   "object": "874a9320-d601-4425-b177-939b218e9dd3",
+   "group": "c7f93bc2-e8e0-43f0-9fe3-89692e16f04b",
+   "balance_before": 6728,
+   "balance_after_submit": 6728,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 6722
+  }
+ },
+ "balance_after_all": 6722
+}

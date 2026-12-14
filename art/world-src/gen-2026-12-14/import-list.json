@@ -11504,20 +11504,22 @@
    "id": "outfit_bellstone_champion",
    "clip": "idle",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-pp",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle-rigid/south/",
    "verdict": "weak",
-   "reason": "the roll raised the greatsword level; frames 0-2 laid ping-pong by script",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "the roll raised the greatsword level; frames 0-2 laid ping-pong by script | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-pp"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_bellstone_champion",
    "clip": "idle",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle-rigid/east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -11534,30 +11536,33 @@
    "id": "outfit_bellstone_champion",
    "clip": "idle",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle-rigid/west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_bellstone_champion",
    "clip": "idle",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-east-pp",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle-rigid/south-east/",
    "verdict": "weak",
-   "reason": "the roll swung the greatsword up; frames 0-2 laid ping-pong by script",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "the roll swung the greatsword up; frames 0-2 laid ping-pong by script | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-east-pp"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_bellstone_champion",
    "clip": "idle",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle-rigid/south-west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -11584,20 +11589,22 @@
    "id": "outfit_bellstone_champion",
    "clip": "walk",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk-rigid/south/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_bellstone_champion",
    "clip": "walk",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk-rigid/east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -11614,30 +11621,33 @@
    "id": "outfit_bellstone_champion",
    "clip": "walk",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk-rigid/west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_bellstone_champion",
    "clip": "walk",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk-rigid/south-east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south-east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_bellstone_champion",
    "clip": "walk",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk-rigid/south-west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south-west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -12611,20 +12621,22 @@
    "id": "outfit_hold_captain",
    "clip": "idle",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/south",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle-rigid/south/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/south"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_hold_captain",
    "clip": "idle",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle-rigid/east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -12641,30 +12653,33 @@
    "id": "outfit_hold_captain",
    "clip": "idle",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle-rigid/west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_hold_captain",
    "clip": "idle",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/south-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle-rigid/south-east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/south-east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_hold_captain",
    "clip": "idle",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle-rigid/south-west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/idle/south-west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -12691,20 +12706,22 @@
    "id": "outfit_hold_captain",
    "clip": "walk",
    "facing": "s",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/south",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk-rigid/south/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/south"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_hold_captain",
    "clip": "walk",
    "facing": "e",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk-rigid/east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
@@ -12721,30 +12738,33 @@
    "id": "outfit_hold_captain",
    "clip": "walk",
    "facing": "w",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk-rigid/west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/west"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_hold_captain",
    "clip": "walk",
    "facing": "se",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/south-east",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk-rigid/south-east/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/south-east"
   },
   {
    "set": "wardrobe (candidate, prestige)",
    "id": "outfit_hold_captain",
    "clip": "walk",
    "facing": "sw",
-   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/south-west",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk-rigid/south-west/",
    "verdict": "pass",
-   "reason": "weapon lowered at rest; reads at x2",
-   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+   "reason": "weapon lowered at rest; reads at x2 | sword made rigid by script (ward3-sword)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)",
+   "source_prev": "art/world-src/gen-2026-12-14/ward3-clean/hold_captain/walk/south-west"
   },
   {
    "set": "wardrobe (candidate, prestige)",

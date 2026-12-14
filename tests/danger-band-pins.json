@@ -359,15 +359,15 @@
   "hobbs_fell": {
    "refStep": 670,
    "floorStep": 625,
-   "topStep": 710,
-   "refKillsHead": 110,
-   "coinPm": 18700,
-   "print": "bdfc89ac6bf51975",
+   "topStep": 725,
+   "refKillsHead": 121,
+   "coinPm": 18300,
+   "print": "98c86df98ebe63b8",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-14 (Hobb's Fell lane): refKillsHead 110 and coinPm 18700, not the measured 120 and 9900. On the C7 four the Fell paid 1.02x the Muster's XP and 0.61x its gold at 62-65, so moving up paid nothing; at 110 it pays 1.11x the Muster's XP and the Pyre Field still pays 1.10x+ the Fell's at 70-73, and 18700 puts its gold over the Muster's. The band's steps stand as measured",
+   "hand": "the designer 2026-12-14 (Hobb's Fell lane): refKillsHead 121 and coinPm 18300, not the measured 125 and 15500. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling (1.10x the Muster's XP at 62), and 18300 puts its gold a head over the Muster's. The band's steps stand as measured",
    "levels": {
     "entry": 62,
-    "top": 73,
+    "top": 72,
     "mid": 67
    },
    "measured": "2026-12-14",

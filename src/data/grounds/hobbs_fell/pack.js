@@ -43,7 +43,7 @@ export default definePack({
   hunt: {
     region: 'barrow_march',
     name: 'Hobb\'s Fell', theme: 'Hill ogres cut pine here for Lord Krell\'s pyres, and the trees they tapped for pitch walk.',
-    band: [62, 73],
+    band: [62, 72],
     spawns: [{ monster: BK, w: 9, rarity: 'common' }, { monster: FH, w: 5, rarity: 'common' }, { monster: HU, w: 5, rarity: 'uncommon' },
       { monster: PP, w: 4, rarity: 'uncommon' }, { monster: HB, w: 1, rarity: 'rare' }],
     family: 'Humanoid', art: BK, travelS: 0, pull: 4, respawnMs: 60000,
@@ -57,15 +57,15 @@ export default definePack({
       /* P0 the Skid Road: the buckers cut the logs to length where the road comes in */
       box([3, 25, 18, 37], [10, 31], [BK, BK], [FH, BK, HU, BK, FH, BK]),
       /* P1 the Sawpit: the long saw over the pit, and the hounds that sleep in the sawdust */
-      box([19, 25, 37, 35], [28, 30], [FH, BK], [BK, FH, BK, HU, PP, BK]),
+      box([19, 25, 37, 35], [28, 30], [FH, BK], [BK, FH, BK, HU, FH, BK]),
       /* P2 the Flume: the log chute down to the carts */
-      box([40, 23, 56, 37], [49, 29], [HU, BK], [PP, FH, HU, BK, PP, BK]),
+      box([40, 23, 56, 37], [49, 29], [HU, BK], [FH, BK, HU, BK, PP, BK]),
       /* P3 the Pitch Kilns: the tapped pines walk out of the smoke */
-      box([22, 3, 38, 15], [29, 9], [PP, PP], [BK, FH, BK, HU, PP, FH]),
+      box([22, 3, 38, 15], [29, 9], [PP, BK], [BK, FH, PP, HU, BK, FH]),
       /* P4 the Stacks: the hurlers throw split logs down off the stacks */
-      box([40, 3, 57, 11], [48, 7], [HU, HU], [BK, FH, BK, PP, HU, BK]),
+      box([40, 3, 57, 11], [48, 7], [HU, HU], [BK, FH, BK, BK, HU, FH]),
       /* P5 Hobb's Bunkhouse: the foreman, at the top of the slope */
-      box([6, 4, 20, 11], [15, 8], [HB, BK, HU], [BK, FH, BK, PP, HU]),
+      box([6, 4, 20, 11], [15, 8], [HB, BK, HU], [BK, FH, BK, FH, HU]),
     ],
     route: [0, 1, 2, 3, 4, 5],
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
@@ -78,41 +78,41 @@ export default definePack({
       name: 'Ogre Bucker', icon: '🪓', tier: 4, level: 62, cls: 'humanoid', family: 'Humanoid', speed: 3400,
       /* the common majority: a young hill ogre with a felling axe who cuts the logs to length. The axes and swords, and the shield */
       role: 'swarm',
-      drops: [{ id: 'big_bones', everyHours: 0.03, ch: 0.727, band: 'common' }, { id: 'buckers_wedge', everyHours: 0.2, ch: 0.109, band: 'uncommon' },
-        { id: 'mithril_hatchets', everyHours: 1, ch: 0.0218, band: 'scarce' }, { id: 'mithril_sword', everyHours: 1, ch: 0.0218, band: 'scarce' }, { id: 'mithril_faced_shield', everyHours: 1, ch: 0.0218, band: 'scarce' },
-        { id: 'mithril_helm', everyHours: 1.5, ch: 0.0145, band: 'scarce' }, { id: 'snakeskin_helmet', everyHours: 1.5, ch: 0.0145, band: 'scarce' }, { id: 'warlock_helmet', everyHours: 1.5, ch: 0.0145, band: 'scarce' }],
+      drops: [{ id: 'big_bones', everyHours: 0.03, ch: 0.601, band: 'common' }, { id: 'buckers_wedge', everyHours: 0.2, ch: 0.0902, band: 'uncommon' },
+        { id: 'mithril_hatchets', everyHours: 1, ch: 0.018, band: 'scarce' }, { id: 'mithril_sword', everyHours: 1, ch: 0.018, band: 'scarce' }, { id: 'mithril_faced_shield', everyHours: 1, ch: 0.018, band: 'scarce' },
+        { id: 'mithril_helm', everyHours: 1.5, ch: 0.012, band: 'scarce' }, { id: 'snakeskin_helmet', everyHours: 1.5, ch: 0.012, band: 'scarce' }, { id: 'warlock_helmet', everyHours: 1.5, ch: 0.012, band: 'scarce' }],
       hp: 91, atk: 36, aim: 69, evasion: 24, def: 2, xp: 681, gp: [13, 41], formula: true },
     pitch_pine: {
       name: 'Pitch Pine', icon: '🌲', tier: 4, level: 64, cls: 'plant', family: 'Plant', speed: 2400,
       /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The staves, wands and books */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 0.909, band: 'common' }, { id: 'pitch_knot', everyHours: 0.5, ch: 0.109, band: 'uncommon' },
-        { id: 'maple_staff', everyHours: 1, ch: 0.0545, band: 'scarce' }, { id: 'maple_wand', everyHours: 1, ch: 0.0545, band: 'scarce' }, { id: 'maple_spellbook', everyHours: 1, ch: 0.0545, band: 'scarce' }],
+      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'pitch_knot', everyHours: 0.5, ch: 0.264, band: 'uncommon' },
+        { id: 'maple_staff', everyHours: 1, ch: 0.132, band: 'scarce' }, { id: 'maple_wand', everyHours: 1, ch: 0.132, band: 'scarce' }, { id: 'maple_spellbook', everyHours: 1, ch: 0.132, band: 'scarce' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
     fell_hound: {
       name: 'Fell Hound', icon: '🐕', tier: 4, level: 66, cls: 'mammal', family: 'Mammal', speed: 4400,
       /* the swarm that runs: the ogres' heavy camp dogs, quick enough to run down a kiter. The boots, chewed off whoever came up the road */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'hound_collar', everyHours: 0.25, ch: 0.194, band: 'uncommon' },
-        { id: 'mithril_boots', everyHours: 1.5, ch: 0.0323, band: 'scarce' }, { id: 'snakeskin_boots', everyHours: 1.5, ch: 0.0323, band: 'scarce' }, { id: 'warlock_boots', everyHours: 1.5, ch: 0.0323, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'hound_collar', everyHours: 0.25, ch: 0.132, band: 'uncommon' },
+        { id: 'mithril_boots', everyHours: 1.5, ch: 0.022, band: 'scarce' }, { id: 'snakeskin_boots', everyHours: 1.5, ch: 0.022, band: 'scarce' }, { id: 'warlock_boots', everyHours: 1.5, ch: 0.022, band: 'scarce' }],
       hp: 97, atk: 38, aim: 73, evasion: 26, def: 3, xp: 744, gp: [14, 43], formula: true },
     ogre_hurler: {
       name: 'Ogre Hurler', icon: '🪵', tier: 4, level: 68, cls: 'humanoid', family: 'Humanoid', speed: 3400,
       /* the glass: throws split logs down off the stacks and goes down fast once reached. The bows, crossbows and warhammer */
       role: 'shooter',
-      drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.545, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.109, band: 'uncommon' },
-        { id: 'maple_bow', everyHours: 1, ch: 0.0436, band: 'scarce' }, { id: 'maple_crossbow', everyHours: 1, ch: 0.0436, band: 'scarce' }, { id: 'mithril_warhammer', everyHours: 1, ch: 0.0436, band: 'scarce' }],
+      drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.496, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.0992, band: 'uncommon' },
+        { id: 'maple_bow', everyHours: 1, ch: 0.0397, band: 'scarce' }, { id: 'maple_crossbow', everyHours: 1, ch: 0.0397, band: 'scarce' }, { id: 'mithril_warhammer', everyHours: 1, ch: 0.0397, band: 'scarce' }],
       hp: 93, atk: 50, aim: 102, evasion: 27, def: 3, xp: 867, gp: [14, 41], formula: true },
     foreman_hobb: {
       name: 'Hobb', icon: '🪚', tier: 5, level: 73, cls: 'humanoid', family: 'Humanoid', speed: 3000,
       /* the warder and the rare carrier: the old ogre who runs the camp for Krell's salt. His crew rallies to him. Kill him first.
          The gloves and belts, the Warlord's Necklace he wears, and his own crosscut saw */
       role: 'warder',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'hobbs_salt', everyHours: 2, ch: 0.218, band: 'uncommon' },
-        { id: 'mithril_gauntlets', everyHours: 20, ch: 0.0218, band: 'rare' }, { id: 'snakeskin_gloves', everyHours: 20, ch: 0.0218, band: 'rare' }, { id: 'warlock_gloves', everyHours: 20, ch: 0.0218, band: 'rare' },
-        { id: 'mithril_belt', everyHours: 20, ch: 0.0218, band: 'rare' }, { id: 'snakeskin_belt', everyHours: 20, ch: 0.0218, band: 'rare' }, { id: 'warlock_belt', everyHours: 20, ch: 0.0218, band: 'rare' },
-        { id: 'hobbs_crosscut', everyHours: 15, ch: 0.0291, band: 'rare' },
-        { id: 'warlords_torc', everyHours: 20, ch: 0.0218, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'hobbs_salt', everyHours: 2, ch: 0.198, band: 'uncommon' },
+        { id: 'mithril_gauntlets', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'snakeskin_gloves', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'warlock_gloves', everyHours: 20, ch: 0.0198, band: 'rare' },
+        { id: 'mithril_belt', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'snakeskin_belt', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'warlock_belt', everyHours: 20, ch: 0.0198, band: 'rare' },
+        { id: 'hobbs_crosscut', everyHours: 15, ch: 0.0264, band: 'rare' },
+        { id: 'warlords_torc', everyHours: 20, ch: 0.0198, band: 'rare' }],
       hp: 213, atk: 65, aim: 89, evasion: 49, def: 23, xp: 1957, gp: [31, 94], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

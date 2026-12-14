@@ -308,11 +308,13 @@ export const DANGER_GROUNDS = Object.freeze({
   /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-73, between the Muster Barrows and the Pyre Field. Mithril (item
      Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on
      the Steady four */
-  /* refKillsHead 110 and coinPm 18700 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3): new-ground's kill rate (120, 115 measured)
-     and coin (9900) paid the C7 four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) 1.02x the Muster's XP and 0.61x its gold
-     at 62-65, so moving up paid nothing. At 110 the Fell pays 1.10x+ the Muster's XP at 62-65 and the Pyre Field still pays 1.10x+ the Fell's
-     at 70-73 (the window is 1.08 to 1.12 of new-ground's rate); 18700 puts its gold a head (net of supplies) at 1.1x the Muster's at 62 */
-  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 710, refKillsHead: 110, coinPm: 18700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+  /* refKillsHead 121 and coinPm 18300 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3), not new-ground's 125 and 15500. On the C7
+     four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) the first cut paid 1.02x the Muster's XP at 62-65, so moving up paid
+     nothing. A kill can't pay more than PAY.refKillsHead's share (CC-1), so the Fell got quicker bodies (fewer Pitch Pines, more Buckers and
+     Hounds: 125 kills a head where the Muster's four makes 121) and its kill rate is read at the ceiling, 121. 18300 puts its gold a head (net
+     of supplies) at 1.1x the Muster's at 62. Top 72, fading past it at Bellstone's 14: the Pyre Field pays 1.10x the Fell's XP at 70, 1.01-1.08x at
+     72 (the Pyre's own seeds swing 447k-477k there) and 1.29x at 74, and about the Fell's gold to 72 */
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 725, refKillsHead: 121, coinPm: 18300, fadeSteps: 14, topLevel: 72, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */

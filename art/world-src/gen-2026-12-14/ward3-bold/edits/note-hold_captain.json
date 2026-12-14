@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-hold_captain": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/hold_captain/rot/south.png",
+   "description": "the same captain: black plate with bright gold trim on every edge, a big pale gray-white fur collar across both shoulders, a tall black crest on the helm, a long black cape with a lighter gray lit edge, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "9d866c69-e2f2-4fd4-aa20-9e2734df797b",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7493
+  }
+ }
+}

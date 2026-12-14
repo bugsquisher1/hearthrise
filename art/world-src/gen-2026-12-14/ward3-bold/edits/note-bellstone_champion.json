@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-bellstone_champion": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/bellstone_champion/rot/south.png",
+   "description": "the same knight: bright polished silver plate with white highlights, a big tall plume in red and white on the helm, the tabard in big clear halves of bright red and bone white, a greatsword held point-down in front, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "7d899ca2-354a-454c-96e7-afd894892a3a",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7498
+  }
+ }
+}

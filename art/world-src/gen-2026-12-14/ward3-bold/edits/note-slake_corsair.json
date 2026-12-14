@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-slake_corsair": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/slake_corsair/rot/south.png",
+   "description": "the same corsair: a big wide dark blue hat with one long bright red feather plume, the long coat in a brighter navy blue with gold buttons, a wide bright red sash, a cutlass held low, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "73e933f8-dee5-4bfd-8ff6-8079ae2c01f0",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7498
+  }
+ }
+}

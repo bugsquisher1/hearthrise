@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-hearth_flamewarden": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/hearth_flamewarden/rot/south.png",
+   "description": "the same warden: robes in bright deep red with wide gold bands and a gold stole, a dark iron helm, a tall dark iron staff topped by a small empty open iron basket, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "a66306f1-0735-4ac9-831d-2b977ad425a6",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7498
+  }
+ }
+}

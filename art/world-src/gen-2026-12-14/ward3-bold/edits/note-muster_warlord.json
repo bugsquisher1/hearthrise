@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-muster_warlord": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/muster_warlord/rot/south.png",
+   "description": "the same warrior: a big pale gray-white wolf pelt with the wolf head over one shoulder as one large shape, lighter steel mail, two big curved bone-white horns on the helm, a great axe with a big pale steel head held down at the side, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "4fcf93d6-30f9-4681-8318-abda20bb5783",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7498
+  }
+ }
+}

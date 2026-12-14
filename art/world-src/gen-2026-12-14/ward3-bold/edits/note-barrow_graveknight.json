@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-barrow_graveknight": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/barrow_graveknight/rot/south.png",
+   "description": "the same knight: bone-white plate with light warm highlights and gray shading, a big dark iron crown with tall spikes on the helm, a gray shroud hanging from the shoulders in a few big tattered folds, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "bc6a6075-24bf-4e08-8db9-3bd89f1df36b",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7498
+  }
+ }
+}

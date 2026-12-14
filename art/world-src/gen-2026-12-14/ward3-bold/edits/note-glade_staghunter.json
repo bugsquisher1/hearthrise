@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "bold-glade_staghunter": {
+   "tool": "edit-image-pro-flash",
+   "src": "ward3-bodies/glade_staghunter/rot/south.png",
+   "description": "the same hunter: brighter moss-green cloak with a light green lit side, big pale bone-white antlers rising from the hood, a pale bone longbow held low at his side, brown leather, nothing else changed, same size and pose, redrawn bolder for a small game sprite with a clear lit side on the left, single color black outline, nothing else appears in the frame",
+   "job": "7ae07cdd-46fa-4ea4-a91f-76e5d673c401",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 7523,
+   "balance_after": 7488
+  }
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "conc": 7,
+ "jobs": {
+  "east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/east",
+   "body": {
+    "image": {
+     "$file": "mount/base/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "north": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/north",
+   "body": {
+    "image": {
+     "$file": "mount/base/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/west",
+   "body": {
+    "image": {
+     "$file": "mount/base/west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "south-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/south-east",
+   "body": {
+    "image": {
+     "$file": "mount/base/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "south-west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/south-west",
+   "body": {
+    "image": {
+     "$file": "mount/base/south-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "north-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/north-east",
+   "body": {
+    "image": {
+     "$file": "mount/base/north-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  },
+  "north-west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "edit/north-west",
+   "body": {
+    "image": {
+     "$file": "mount/base/north-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size and keeps facing the same way; nothing else changes and nothing else appears in the frame"
+   }
+  }
+ }
+}

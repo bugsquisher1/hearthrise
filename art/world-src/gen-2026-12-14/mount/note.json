@@ -1,0 +1,521 @@
+{
+ "calls": {
+  "south-r1": {
+   "tool": "edit-image-pro-flash",
+   "src": "mount/base/south.png",
+   "description": "the armoured knight is riding the pony: he sits astride the saddle with one leg down each side of the pony, upright, his shield on his left arm and sword in his right hand; the knight keeps exactly his own armour, red plume, colours and size, the pony keeps exactly its own dun coat, long dark mane, saddle and size; nothing else changes and nothing else appears in the frame",
+   "job": "670de1a5-05e3-421b-b329-0fd6f47ba6ef",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 10002,
+   "balance_after": 9997
+  },
+  "north": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "c4bcf1d0-b28f-459b-b581-dccc66a221dd"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "east": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f1a3d256-2109-4a89-8a4f-2b10e74b156d"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "west": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "fc9e6217-8a58-42a5-9a99-a4223016d1d9"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "south-east": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "82383a06-6621-4faf-b094-9397d101979e"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "south-west": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "37859d6c-b50d-425c-a697-5941d2296812"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "north-west": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a4f36789-bd4c-4e0f-8798-fc72f8b38fe7"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "north-east": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7646125e-0a92-4b0a-9d7d-4e7836a471cf"
+    ]
+   ],
+   "balance_before": 9997,
+   "balance_after_submit": 9997,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9962
+  },
+  "walk-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ced62229-d1b0-4af1-9691-a49be77793ca"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9942
+  },
+  "walk-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d847349a-9ec4-435b-b47b-edd854af9845"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9948
+  },
+  "walk-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b49c65e7-bca6-42fd-8859-bcc78d1d1df9"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9950
+  },
+  "idle-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1021249c-0f90-4d07-84cb-1b1cfbc6a1d5"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9960
+  },
+  "idle-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7e5afc55-abda-434a-ae1d-23bbaca1d71b"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9950
+  },
+  "idle-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "131b204c-4a68-41cc-99f4-a4a326f8630e"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9956
+  },
+  "idle-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1738d6d9-e725-40da-be22-218cf643dc26"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9950
+  },
+  "walk-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "43a2f778-7c0b-4b9a-81bd-46c6af7b098a"
+    ]
+   ],
+   "balance_before": 9962,
+   "balance_after_submit": 9962,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9958
+  },
+  "idle-south-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3b1a7120-aea3-4881-bd3b-12728c31aaae"
+    ]
+   ],
+   "balance_before": 9960,
+   "balance_after_submit": 9960,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9942
+  },
+  "walk-south-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2603f2ef-8ce8-47ee-a498-148031cc67aa"
+    ]
+   ],
+   "balance_before": 9958,
+   "balance_after_submit": 9958,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9938
+  },
+  "idle-south-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cbdb3b3d-61f5-43fa-838f-93818ff651af"
+    ]
+   ],
+   "balance_before": 9956,
+   "balance_after_submit": 9956,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9938
+  },
+  "idle-north-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "33c160eb-c6e5-446d-84f8-c2a45a2a6414"
+    ]
+   ],
+   "balance_before": 9950,
+   "balance_after_submit": 9950,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9942
+  },
+  "walk-south-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6b7af44f-b190-4cb7-ba99-eb054b6c8db5"
+    ]
+   ],
+   "balance_before": 9950,
+   "balance_after_submit": 9950,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9934
+  },
+  "walk-north-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0ff34f52-5b9c-4a33-9fc1-aa276b44faa5"
+    ]
+   ],
+   "balance_before": 9950,
+   "balance_after_submit": 9950,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9936
+  },
+  "idle-north-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "50270ef3-8e42-4cb2-a7da-1115e811e79a"
+    ]
+   ],
+   "balance_before": 9948,
+   "balance_after_submit": 9948,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9930
+  },
+  "walk-north-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1f7dd4d6-eef1-4fb5-aee1-56bad8bc969c"
+    ]
+   ],
+   "balance_before": 9942,
+   "balance_after_submit": 9942,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9932
+  },
+  "idle-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2d484f59-099a-4b62-a7ef-77eda936ea6f"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9918
+  },
+  "walk-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d2643f74-8324-4a65-ab13-0bc357ed7658"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9924
+  },
+  "walk-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f04d6f7f-9657-41b1-a733-94a4dbba6d66"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9918
+  },
+  "idle-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "244f3509-abff-4dfb-995c-754440c24347"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9914
+  },
+  "idle-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "26d7ff10-28fd-45ea-a45f-033054633fe7"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9916
+  },
+  "walk-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4b694664-fdfe-4a43-923b-2122eefcc0c0"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9916
+  },
+  "walk-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "98d542d7-2901-49b2-87e3-92ade7e845a1"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9924
+  },
+  "idle-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b5791dc8-74f7-4232-a600-4eec8c3ec7eb"
+    ]
+   ],
+   "balance_before": 9930,
+   "balance_after_submit": 9930,
+   "usage": 2,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9918
+  }
+ },
+ "lane": "lane/art-gen-2026-12-14 (2026-12-13): the corrected mount. The knight is laid on the d7 hill pony (refs/pony, the pony's own rotations) on a 96x96 canvas, then seated by edit-image-pro-flash, so the mount is the same animal",
+ "sample": {
+  "south-r1": "PASS: the same dun pony with its long dark mane under the knight, the knight at his standing size seated astride; a blue saddle cloth was added (in the knight's colours) and the sword is raised"
+ },
+ "balance_after_all": 9914,
+ "method": "base = the d7 pony rotation (56 px) on a 96x96 canvas with the shipped knight still laid over the saddle at his own size; edit-image-pro-flash seats him (5 a facing); idle and walk by animate-with-text-v3 from each seated still (1 a clip); keep-main.mjs drops detached marks the still route adds (0 gens)",
+ "read": {
+  "stills": "all 8 PASS: same pony as the standalone, knight at standing size (37 px body, as shipped), shield on his left",
+  "clips": "see import-list.json: every facing now has a clean idle and walk; first-roll idle E N and walk N carried white arcs, sparks or smoke and were re-rolled"
+ },
+ "previews": "art/review/gen-2026-12-14/mount: preview-ground-x1.png and -x3.png (rider beside the standing knight on Havora grass, feet on one line), walk-<facing>-x3.gif ×8"
+}

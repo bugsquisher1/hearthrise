@@ -1,0 +1,257 @@
+{
+ "about": "gen 2026-12-14: one row per clip facing or sprite, read at x2; pass = every frame holds its facing and nothing new appears. Unlisted means unread. Mount rows are candidates for the wardrobe, not wired.",
+ "rows": [
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/south.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/east.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/north.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/west.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/south-east.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/south-west.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/north-east.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/mount/rider/north-west.png",
+   "verdict": "pass",
+   "reason": "the knight at his standing size seated on the same hill pony (dun coat, long dark mane, saddle); a blue saddle cloth in his colours"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/idle/south",
+   "verdict": "pass",
+   "reason": "clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/idle/south-east",
+   "verdict": "pass",
+   "reason": "clean after dropping a detached mark"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/idle/south-west",
+   "verdict": "pass",
+   "reason": "clean after dropping a floating plume piece"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/idle/west",
+   "verdict": "pass",
+   "reason": "clean after dropping a speck"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/idle/north-east",
+   "verdict": "pass",
+   "reason": "clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/idle/north-west",
+   "verdict": "pass",
+   "reason": "clean after dropping a floating plume piece"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount/clean2/idle/east/r2",
+   "verdict": "pass",
+   "reason": "use frames 0 and 3-5 only as the ping-pong (a wisp off the sword on 1-2)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount/clean2/idle/north/r1",
+   "verdict": "pass",
+   "reason": "use frames 0 and 3-5 only as the ping-pong (a puff on 1-2)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/walk/south",
+   "verdict": "pass",
+   "reason": "clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/walk/west",
+   "verdict": "pass",
+   "reason": "clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/walk/south-west",
+   "verdict": "pass",
+   "reason": "clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/walk/north-east",
+   "verdict": "pass",
+   "reason": "clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/walk/south-east",
+   "verdict": "pass",
+   "reason": "clean after dropping a detached mark"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/mount/clean/walk/north-west",
+   "verdict": "pass",
+   "reason": "clean after dropping detached arcs"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount/clean2/walk/east/r1",
+   "verdict": "pass",
+   "reason": "second roll, clean"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount/clean2/walk/north/r1",
+   "verdict": "pass",
+   "reason": "second roll: a pale hoof flicker on some frames, no smoke"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount/clips/idle/east",
+   "verdict": "reject",
+   "reason": "a white arc or sparks over the knight (first roll)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/mount/clips/walk/east",
+   "verdict": "reject",
+   "reason": "a white arc or sparks over the knight (first roll)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount/clips/idle/north",
+   "verdict": "reject",
+   "reason": "a white arc or sparks over the knight (first roll)"
+  },
+  {
+   "set": "mount (candidate)",
+   "id": "ride_knight_hill_pony",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/mount/clips/walk/north",
+   "verdict": "reject",
+   "reason": "smoke rises off the plume"
+  }
+ ]
+}

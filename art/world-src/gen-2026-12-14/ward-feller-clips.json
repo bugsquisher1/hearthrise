@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pine_feller-idle": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 16,
+   "out": "pine_feller/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pine_feller-walk": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 16,
+   "out": "pine_feller/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pine_feller-attack": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 16,
+   "out": "pine_feller/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings the felling axe down from his shoulder in a chop in front of him, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pine_feller-hit": {
+   "path": "/objects/012bfc7a-333d-4001-a9f6-7f326c853e86/animations",
+   "max": 16,
+   "out": "pine_feller/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "pine_feller-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "pine_feller/dead",
+   "body": {
+    "image": {
+     "$file": "ward-new/pine_feller2/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the axe dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

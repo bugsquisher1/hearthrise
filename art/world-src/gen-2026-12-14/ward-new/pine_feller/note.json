@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "pine_feller": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "35e8e3d3-282a-4f22-8f1f-e14a768b1b67"
+    ]
+   ],
+   "object": "f60f14a1-48e2-4c49-bbba-4ce415943d67",
+   "balance_before": 8168,
+   "balance_after_submit": 8168,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8159
+  }
+ },
+ "balance_after_all": 8159
+}

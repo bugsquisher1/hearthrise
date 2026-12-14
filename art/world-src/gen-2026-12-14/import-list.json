@@ -9192,6 +9192,24 @@
    "frames": 9,
    "verdict": "pass",
    "reason": "2nd roll (the 1st raised and drew the bow); staggers, drops the bow, ends flat"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_copper_delver",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/copper_delver/attack/west/t4",
+   "verdict": "weak",
+   "reason": "4th roll holds profile; the chop is small and the pick hard to see (t3 barely moves)"
+  },
+  {
+   "set": "wardrobe (candidate, batch 7 of 12-05)",
+   "id": "outfit_bargeman_oilskins",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/b3-ward/rr/bargeman_oilskins/attack/north-west/t4",
+   "verdict": "weak",
+   "reason": "4th roll: a clean jab, no streaks; the hook head is a bright yellow (t3 split the hook in two)"
   }
  ]
 }

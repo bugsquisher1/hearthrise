@@ -1,0 +1,61 @@
+{
+ "conc": 4,
+ "jobs": {
+  "cd-attack-w-t3": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/attack/west/t3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "seen strictly from the side facing left, the delver chops down with the short pick in front of him, he stays in profile facing left in every frame and never turns toward the viewer, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cd-attack-w-t4": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 4,
+   "out": "copper_delver/attack/west/t4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "seen strictly from the side facing left, the delver chops down with the short pick in front of him, he stays in profile facing left in every frame and never turns toward the viewer, feet planted, the same colours throughout, a short chop",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bo-attack-nw-t3": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/attack/north-west/t3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bargeman jabs forward with the boat hook, it keeps facing the same way the whole time, feet planted, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bo-attack-nw-t4": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 4,
+   "out": "bargeman_oilskins/attack/north-west/t4",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bargeman jabs forward with the boat hook, a short jab, it keeps facing the same way the whole time, feet planted, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

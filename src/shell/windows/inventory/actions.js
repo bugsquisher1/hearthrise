@@ -71,6 +71,7 @@ import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry } from './slot-doors.js';
+import { actGive } from './piece-give.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -187,7 +188,7 @@ function wearPieceIn(st, repaint, slot, id) {
   if (sc.pending || !p) return;
   const why = huntGear(st.cs) ? t('bag.hunt_rares_town') : wearBlock(st.cs, p.base, slot);   // a Rare is the account's: town only
   if (why) { say(st, repaint, why, 'slot'); return; }
-  sc.sellPiece = null;
+  sc.sellPiece = null; sc.givePiece = null;
   sc.wearing = { slots: [slot], items: [] };
   send(st, repaint, async () => { try { return await wearPiece(st.account, st.cs, p, slot); } finally { sc.wearing = null; } }, t('bag.equipping'), null, 'slot');
 }
@@ -201,7 +202,7 @@ function wearPieceOn(st, repaint, id) {
   const slot = pieceSlotOf(p);
   const why = huntGear(suit.cs) ? t('bag.piece_suit_hunting', { name: suit.name }) : wearBlock(suit.cs, p.base, slot);
   if (why) { say(st, repaint, why, 'slot'); return; }
-  sc.sellPiece = null;
+  sc.sellPiece = null; sc.givePiece = null;
   send(st, repaint, () => wearPiece(st.account, suit.cs, p, slot), t('bag.equipping'), () => t('bag.piece_worn_on', { name: suit.name }), 'slot');
 }
 
@@ -210,6 +211,7 @@ function wearPieceOn(st, repaint, id) {
 function sellPieceAt(st, repaint, id) {
   const sc = st.sc, p = freePiece(st, id);
   if (sc.pending || !p || p.sell === null) return;
+  sc.givePiece = null;
   if (sc.sellPiece !== p.id) { sc.sellPiece = p.id; repaint(); return; }
   sc.sellPiece = null;
   send(st, repaint, () => sellPiece(st.account, st.cs, p), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(p.sell) }), 'slot');
@@ -463,18 +465,19 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   if (action === 'wear-piece' && sc.slot) { wearPieceIn(st, repaint, sc.slot, el.getAttribute('data-piece')); return true; }
   if (action === 'wear-piece-on' && sc.slot) { wearPieceOn(st, repaint, el.getAttribute('data-piece')); return true; }
   if (action === 'sell-piece' && sc.slot) { sellPieceAt(st, repaint, el.getAttribute('data-piece')); return true; }
+  if (action === 'give-piece' && sc.slot) return actGive(st, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   if (action === 'imbue' && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
   if (action.startsWith('carry-') && sc.slot) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
-    if (s) { sc.slot = s; sc.sellPiece = null; sc.msg = ''; sc.msgAt = null; repaint(); }
+    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.msg = ''; sc.msgAt = null; repaint(); }
     return true;
   }
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
+const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'wear-piece-on', 'sell-piece', 'give-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;

@@ -2,7 +2,7 @@
 // src/session/piece-sections.js — THE ACCOUNT'S TRAIT PIECES, AS THE SERVER SENDS THEM (the `pieces` section, 1071-trait-pieces.sql
 //   hr_trait_pieces_view, restated by 1072-piece-verbs.sql; and a settle answer's `hunt_settle.found`, the drop moment).
 //
-//   piecesOf(cs)              { pieces, sellLeft } or null (no section: the trait_pieces switch is off, so nothing shows)
+//   piecesOf(cs)              { pieces, sellLeft, giveLeft } or null (no section: the trait_pieces switch is off, so nothing shows)
 //   wornPieceOf(cs, k)        the piece this hero wears in equip slot k (its base is the item the slot holds), or null
 //   wornPiecesOf(cs)          every piece this hero wears, { equip slot: piece } (Equip upgrades weighs them: src/core/upgrade-pick.js)
 // The list is the ACCOUNT's newest any open hero was told (item-sections.js accountSection), so one hero's wear or sale shows on the others.
@@ -11,8 +11,11 @@
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
 // A PIECE is { id, base, slot, rarity, traits: [{ id, rank }], signature, il, ground, depth, foundBy, session, atMs, worn: { slot,
-//   equipSlot } | null, escrow, sell }: `sell` is what the store pays for it now (the server's price, sent back as is by the Sell press),
-//   null where it buys none. The shape src/shell/item-standing.js standingOf reads (base, rarity, traits, signature).
+//   equipSlot } | null, escrow, sell, give, given }: `sell` is what the store pays for it now (the server's price, sent back as is by the Sell
+//   press), null where it buys none. `give` (1250-piece-give.sql) { untilMs, to: [{ user, slot, name }] }: the friends' heroes that sat in
+//   the hunt it dropped in and may have it now, until untilMs; null when it can go to nobody. `given` { by, atMs }: a piece a friend gave
+//   this account (by: the giver's hero's name), else null. The shape src/shell/item-standing.js standingOf reads (base, rarity, traits,
+//   signature).
 // A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6). Nothing here computes a number.
 // ════════════════════════════════════════════════════════════════════════
 import { equipmentOf, accountSection } from './item-sections.js';
@@ -22,6 +25,15 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const NAME = /^[a-z0-9_]{1,64}$/;
 const RARITIES = new Set(['rare', 'very_rare', 'signature']);
 const whole = (n) => Number.isSafeInteger(n) && n >= 0;
+
+/* `give`: who the server says may have it now, each a hero of another account by its name; null for none */
+function giveOf(g) {
+  if (!isObj(g) || !whole(g.until_ms) || !Array.isArray(g.to)) return null;
+  const to = g.to.filter((x) => isObj(x) && typeof x.user === 'string' && ID.test(x.user) && Number.isInteger(x.slot) && x.slot >= 0 && x.slot <= 5)
+    .map((x) => Object.freeze({ user: x.user, slot: x.slot, name: typeof x.name === 'string' ? x.name : '' }));
+  return to.length ? Object.freeze({ untilMs: g.until_ms, to: Object.freeze(to) }) : null;
+}
+const givenOf = (g) => (isObj(g) && whole(g.at_ms) ? Object.freeze({ by: typeof g.by === 'string' ? g.by : '', atMs: g.at_ms }) : null);
 
 /* One server row as the client reads it, or null for a row that is not one. */
 function pieceOf(r) {
@@ -35,6 +47,7 @@ function pieceOf(r) {
     il: whole(r.il) ? r.il : null, ground: typeof r.ground === 'string' ? r.ground : null, depth: whole(r.depth) ? r.depth : null,
     foundBy: Number.isInteger(r.found_by) ? r.found_by : null, session: typeof r.session === 'string' ? r.session : null,
     atMs: whole(r.at_ms) ? r.at_ms : null, worn, escrow: typeof r.escrow === 'string' ? r.escrow : null, sell: whole(r.sell) ? r.sell : null,
+    give: giveOf(r.give), given: givenOf(r.given),
   });
 }
 
@@ -43,7 +56,7 @@ export function piecesOf(cs) {
   /* the account's newest list any open hero was told (item-sections.js accountSection): a wear or a sale on another hero moves it here */
   const raw = cs && typeof cs.read === 'function' ? accountSection(cs, 'pieces') : undefined;
   if (!isObj(raw) || !Array.isArray(raw.pieces)) return null;
-  return { pieces: raw.pieces.map(pieceOf).filter(Boolean), sellLeft: whole(raw.sell_left) ? raw.sell_left : 0 };
+  return { pieces: raw.pieces.map(pieceOf).filter(Boolean), sellLeft: whole(raw.sell_left) ? raw.sell_left : 0, giveLeft: whole(raw.give_left) ? raw.give_left : 0 };
 }
 
 /** The piece this hero wears in equip slot `k`, read only while the slot holds its base (the server's own rule: hr_worn_traits_of). */

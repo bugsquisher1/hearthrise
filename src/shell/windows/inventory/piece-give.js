@@ -1,0 +1,65 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/inventory/piece-give.js — GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (1250-piece-give.sql; critic audit 2026-12-13).
+//
+// A free Rare's fit row (doll.js pieceFitHtml) carries one "Give to <name>" press for each hero the server's `pieces` section names under
+// the piece's `give`: a friend's hero that sat in the hunt the Rare dropped in, until the drop + 48 h. The first press asks
+// "Give to <name>?", the second sends ONE hr_piece_give; the piece leaves this screen only with the answer's envelope. Off, the press
+// saying why, once the day's gives are spent. Who may have it is the server's list, and the server re-proves every rule on the press.
+//   giveHtml()                         the row's place for its presses
+//   giveKey(p, to)                     the ask's key: one piece to one hero
+//   giveWords(to, asking, left)        { text, off } of one press: its words, and why it is off (null: on). Pure.
+//   patchGive(li, p, sc, left, doc)    the row's presses, one a hero the section names
+//   actGive(st, el, repaint, send)     a press: the first asks, the second gives
+// Display and one intent only: nothing here decides who may receive a piece or counts the day's gives.
+// ════════════════════════════════════════════════════════════════════════
+import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
+import { escapeHtml as esc } from '../../../utils/dom.js';
+import { t } from '../../../render/player-text.js';
+import { freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
+import { givePiece } from '../../../session/piece-intents.js';
+
+/** The row's place for its Give presses (inside .hw-fit-acts). */
+export const giveHtml = () => '<span class="hw-fit-give"></span>';
+
+/** The ask's key, one piece to one hero. */
+export const giveKey = (p, to) => (p && to ? p.id + '>' + to.user + ':' + to.slot : '');
+
+/** One press's words: "Give to Wenna", "Give to Wenna?" once asked, or why it is off (the day's gives spent). Pure. */
+export function giveWords(to, asking, left) {
+  const name = to && to.name ? to.name : '';
+  if (!(left > 0)) return { text: t('bag.piece_gives_spent'), off: t('bag.piece_gives_spent') };
+  return { text: t(asking ? 'bag.piece_give_ask' : 'bag.piece_give_to', { name }), off: null };
+}
+
+/** The row's presses: one a hero the piece's `give` names, none when it names nobody. */
+export function patchGive(li, p, sc, left, doc) {
+  const to = p && p.give ? p.give.to : [];
+  rows(li.querySelector('.hw-fit-give'), to, {
+    key: (x) => x.user + ':' + x.slot,
+    build: (x) => element(doc, '<button type="button" class="hh-tool" data-hs-act="give-piece" data-piece="' + esc(p.id) + '" data-to="'
+      + esc(x.user + ':' + x.slot) + '"></button>'),
+    patch: (b, x) => {
+      const asking = sc.givePiece === giveKey(p, x);
+      const w = giveWords(x, asking, left);
+      text(b, w.text);
+      cls(b, 'is-primary', asking && !w.off);
+      prop(b, 'disabled', sc.pending || !!w.off);
+      attr(b, 'data-off-why', w.off);
+    },
+  });
+}
+
+/** A Give press: the first asks, the second sends ONE hr_piece_give to that hero (only one the section still names). */
+export function actGive(st, el, repaint, send) {
+  const sc = st.sc;
+  const p = freePiecesOf(st.cs).find((x) => x.id === el.getAttribute('data-piece')) || null;
+  const to = p && p.give ? p.give.to.find((x) => x.user + ':' + x.slot === el.getAttribute('data-to')) || null : null;
+  const sec = piecesOf(st.cs);
+  if (sc.pending || !to || !sec || !(sec.giveLeft > 0)) return true;
+  const key = giveKey(p, to);
+  sc.sellPiece = null;
+  if (sc.givePiece !== key) { sc.givePiece = key; repaint(); return true; }
+  sc.givePiece = null;
+  send(() => givePiece(st.account, st.cs, p, to), t('bag.giving'), () => t('bag.piece_given_to', { name: to.name }), 'slot');
+  return true;
+}

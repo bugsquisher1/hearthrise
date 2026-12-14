@@ -38,6 +38,7 @@ import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
+import { giveHtml, patchGive } from './piece-give.js';
 import { gold } from '../../../render/format.js';
 import { pieceSuits } from '../../piece-suits.js';
 /* the Imbue block and the Carry over panel load when a line can show them (slot-doors.js) */
@@ -286,7 +287,7 @@ export function pieceFitHtml(glyphs, p) {
     + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
-    + '</span></li>';
+    + giveHtml() + '</span></li>';
 }
 
 /** A piece fit row's two lines: `need`, an unmet need (the Level it asks, or that it goes on in town), the red why-line; `from`, where it was
@@ -346,6 +347,8 @@ function patchPieceFits(line, st, ctx, o) {
       attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
       /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
       prop(carryB, 'disabled', sc.pending);
+      /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js) */
+      patchGive(li, p, sc, sec.giveLeft, ctx.doc);
     },
   });
   return list;

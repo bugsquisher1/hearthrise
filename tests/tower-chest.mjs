@@ -256,6 +256,7 @@ async function mintArm(db, M) {
   const runs = {};
   for (const door of ['closed', 'viewed']) {
     const r = await H.inTx(db, async () => {
+      await pinOneWeek(db);
       /* a Level 55 tank in an iron kit, from checkpoint 30 (a best of 30 on record): its climb passes the Bronze Key's generated first landing (40)
          inside the span (a bare hero tops out near floor 15, a kitted Level 50 near 30, from floor 1 this one reaches 30-39 in the span:
          lane/tower-boss-formula) and holds its edge past the span's end */
@@ -267,7 +268,7 @@ async function mintArm(db, M) {
       try { await C.drive(db, M, door, h); } catch (e) { return { err: String(e.message).slice(0, 400) }; }
       const first = await state(db);
       /* still climbing: the hero leaves the player's way and the next windows settle it (one climb at a time) */
-      await db.query("select set_config('hr.test_now', (transaction_timestamp() + interval '40 minutes')::text, true)");
+      await db.query("select set_config('hr.test_now', (current_setting('hr.test_base')::timestamptz + interval '40 minutes')::text, true)");
       if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [UID])) {
         await call(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
         /* the leave lands at its close time on the test clock (40 min on), so the windows settle through it, not one span on: a climber
@@ -334,12 +335,25 @@ async function mintArm(db, M) {
   }
   return bad;
 }
+/* ONE UTC WEEK FOR BOTH CLIMBS. The mint arm's second climb runs 70 minutes after the first plus its span (about 1 h 50 m in all)
+   and proves the SAME week's landings mint again (no weekly earn cap). Started inside that reach of Monday 00:00 UTC, the second climb's
+   clock is in the next week, where a weekly cap would rightly mint again, so the "keys drop once a week" mutant read green: it ESCAPED on
+   run 49176289201 (db-replay-8, the arm started Sunday 23:23 UTC) and escapes again with the process clock moved to 2026-12-13T23:20Z.
+   The arm's server clock (hr.test_now, this transaction) starts at the transaction's time, or 3 hours back when that is within 3 hours
+   of the week's end, so both climbs sit in one week on any wall clock. Away from the boundary nothing moves: unpinned, now() is the
+   transaction's time already. */
+async function pinOneWeek(db) {
+  await db.query(`select set_config('hr.test_base', b::text, true), set_config('hr.test_now', b::text, true)
+    from (select case when date_trunc('week', transaction_timestamp() at time zone 'UTC') at time zone 'UTC' + interval '7 days'
+                           - transaction_timestamp() < interval '3 hours'
+                      then transaction_timestamp() - interval '3 hours' else transaction_timestamp() end as b) x`);
+}
 /* A SECOND CLIMB by the same hero, from floor 1 again (checkpoint 0: any checkpoint up to the best may be picked), 40 minutes on (the server clock pinned: hr.test_now, this transaction), so its
    windows follow the first climb's: the same session setup as tests/tower-climb.mjs climber, on the hero that already exists. */
 async function climbAgain(db) {
   /* 70 minutes on: the second climb starts 25 minutes back (45 on), after the first climb's leave landed (40 on), so its span spends no
      stamina the first already spent (stamina_ahead) */
-  await db.query("select set_config('hr.test_now', (transaction_timestamp() + interval '70 minutes')::text, true)");
+  await db.query("select set_config('hr.test_now', (current_setting('hr.test_base')::timestamptz + interval '70 minutes')::text, true)");
   /* one climb at a time: a leave lands at its close time, never at once, so the caller settles the first climb's leave before this
      (mintArm). A climb still open here is the harness's own slip, named, not a refused start */
   if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [UID])) throw new Error('HARNESS: the first climb is still open (settle its leave first)');

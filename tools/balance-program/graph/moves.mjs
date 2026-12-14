@@ -171,6 +171,9 @@ export const LEVER_MOVES = Object.freeze({
   /* (lane/f1-pay-gap) both ways by the hero's Level against the ground's refLevel: over it a kill pays less, under it more */
   'danger.pay-level': [['~kill.xp', 'from the entryLevel of a ground up each Level of a hero over refLevel takes levelSteps own steps off the gap its XP is paid by, each under adds them (danger.js levelGap)'],
     ['~kill.coin', 'the same on its share of the coin (dangerDial coinPm)']],
+  /* (lane/ladder-10-30) past a ground's band top, the row's fadeSteps replace levelSteps: raised, an outgrown ground pays less, inside the band nothing moves */
+  'danger.fade-past-band': [['-kill.xp', 'each Level of a hero over a ground\'s topLevel takes fadeSteps own steps (PAY.levelSteps where unset) off the gap its XP is paid by, floored at PAY.floor (danger.js fadeGap, inside levelGap)'],
+    ['-kill.coin', 'the same on its share of the coin, floored at PAY.coinFloor (dangerDial coinPm)']],
   'danger.coin-level': [['+kill.coin', 'a scale kill\'s coin is its roll x coinPm / 1000 (dangerDial coinPm, read by hunt-rewards.js payKill)']],
   'danger.coin-below': [['-kill.coin', 'under the reference a kill coin falls (1 + coinBelow)(1 + powerStep) a step, never under coinFloor (danger.js coinDepthRatio, read by dangerDial coinPm)']],
   'danger.party-pay': [['+kill.xp', 'two or more living heroes at a kill are each paid its own Level share / the heroes x partyPay (danger.js partyPayOf, read by xp-share.js depthSplit)']],

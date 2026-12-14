@@ -1,13 +1,13 @@
 {
  "conc": 4,
  "jobs": {
-  "bow-body-r2": {
+  "twohand-body-r3": {
    "path": "/create-object-pro-flash",
    "max": 30,
-   "out": "bow/rot-r2",
+   "out": "twohand/rot-r3",
    "body": {
-    "description": "the Bellfounder: polished bright bell-bronze plate armor, a wide bell-shaped bronze helm, a small bronze bell hanging from each shoulder, a deep blue sash across the chest, the bow held lowered at his side in one hand, a hero of the same size, build and proportions as the reference figure, standing, single color black outline, nothing else appears in the frame",
-    "name": "skin bellfounder bow",
+    "description": "the Bellfounder: polished bright bell-bronze plate armor, a low rounded bell-dome bronze helm with a wide brim (round top, not pointed), a small bronze bell hanging from each shoulder, a deep blue sash across the chest, the two-handed weapon held lowered at his side in both hands, a hero of the same size, build and proportions as the reference figure, standing, single color black outline, nothing else appears in the frame",
+    "name": "skin bellfounder twohand",
     "view": "high top-down",
     "image_size": {
      "width": 48,
@@ -77,7 +77,7 @@
     },
     "style_image": {
      "image": {
-      "$file": "skins5/bellfounder/bow/edit/0.png"
+      "$file": "skins5/bellfounder/twohand/edit/0.png"
      },
      "size": {
       "width": 48,

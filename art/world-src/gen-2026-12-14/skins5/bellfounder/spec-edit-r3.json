@@ -1,0 +1,18 @@
+{
+ "conc": 1,
+ "jobs": {
+  "twohand-edit-r3": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "twohand/edit",
+   "body": {
+    "image": {
+     "$file": "skins5/bellfounder/_v2/sword-dome.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the Bellfounder with the same low rounded bell-dome helm (round top, not pointed), the same height and slim build as the reference, with no shield and no sword, now holding a two-handed bronze bell-hammer lowered at his side in both hands, the same armor, helm, cape, colours, size, build and standing pose, few big bold shapes for a small game sprite, single color black outline, nothing else appears in the frame"
+   }
+  }
+ }
+}

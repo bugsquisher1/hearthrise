@@ -2,7 +2,8 @@
 // (<dir>/<version>/mask/<clip>/<facing>/<i>.png): ARMOR = body key (green), CLOTH = legs key (blue), HAIR/WINGS/CREST = head key
 // (red), WEAPON = WEAPON_KEY (magenta, never dyed); glow is not masked (the scripted effect owns its tint). Rules per skin below.
 // Weapon by position where it shares the armour colours: the largest glow cluster (hammer head) grown 3 px over armour colours.
-// Bleed check per clip frame: the weapon area is missing (no glow cluster), or its pixel count is off the clip median by >50%.
+// Frames: fixes-fin.json (the finished, baked frames) when the skin has one. Hair (valkyrie) = MASK_COLOURS[3]; it also holds the
+// red wing shadows, so a hair pick retints them (by design). Bleed check per clip frame: the weapon area is missing (no glow cluster), or its pixel count is off the clip median by >50%.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'; import { decodePNG, encodePNG } from './plx.mjs';
 import { MASK_COLOURS, WEAPON_KEY } from '../../../src/data/outfits.js';
 export const hsv = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; let h = 0; if (d) h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, M ? d / M : 0, M]; };
@@ -23,9 +24,10 @@ export function classify(skin, im) { const R = RULES[skin], W = im.width, cls = 
 export function maskOf(im, cls) { const o = { width: im.width, height: im.height, data: new Uint8Array(im.data.length) }; cls.forEach((c, i) => { if (c && KEY[c]) { o.data.set(KEY[c], i * 4); o.data[i * 4 + 3] = 255; } }); return o; }
 if ((process.argv[1] || '').endsWith('skin-masks.mjs')) { const skin = process.argv[2], R = RULES[skin], rep = {};
   for (const v of R.vers) { let frames = 0, bleed = 0; const per = {}; const base = `${R.dir}/clean/${v}`; if (!existsSync(base)) continue;
-    for (const c of readdirSync(base)) { if (!/^(idle|walk|attack|hit|death)$/.test(c)) continue; for (const d of readdirSync(`${base}/${c}`)) { const fs = readdirSync(`${base}/${c}/${d}`).filter((f) => f.endsWith('.png')); const ns = [];
+    const FIN = existsSync(`${R.dir}/fixes-fin.json`) ? JSON.parse(readFileSync(`${R.dir}/fixes-fin.json`, 'utf8')) : {};
+    for (const c of readdirSync(base)) { if (!/^(idle|walk|attack|hit|death)$/.test(c)) continue; for (const d of readdirSync(`${base}/${c}`)) { const sd = FIN[`${v}/${c}/${d}`] ? `${R.dir}/clean/${FIN[`${v}/${c}/${d}`]}` : `${base}/${c}/${d}`; const fs = readdirSync(sd).filter((f) => f.endsWith('.png')); const ns = [];
       const out = `${R.dir}/${v}/mask/${c}/${d}`; mkdirSync(out, { recursive: true });
-      for (const f of fs) { const im = decodePNG(readFileSync(`${base}/${c}/${d}/${f}`)); const { cls, weaponN } = classify(skin, im); writeFileSync(`${out}/${f}`, encodePNG(maskOf(im, cls))); ns.push(weaponN); }
+      for (const f of fs) { const im = decodePNG(readFileSync(`${sd}/${f}`)); const { cls, weaponN } = classify(skin, im); writeFileSync(`${out}/${f}`, encodePNG(maskOf(im, cls))); ns.push(weaponN); }
       const med = ns.slice().sort((a, b) => a - b)[ns.length >> 1]; const b = ns.filter((n) => n === 0 || Math.abs(n - med) > med * 0.5).length; frames += ns.length; bleed += b; if (['idle', 'walk', 'attack'].includes(c)) per[c] = (per[c] || 0) + b; } }
     rep[v] = { frames, bleed, ...per }; }
   console.log(skin, JSON.stringify(rep)); }

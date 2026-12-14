@@ -1,0 +1,75 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sword-attack-fix1-north": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 2,
+   "out": "sword/attack-fix/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the longsword and slashes hard in front of her, then lowers it point-down again, then returns to its stance, seen from behind with her back to the viewer the whole time, never turning around, the large white wings stay half spread on her back in every frame, the winged helm and long red hair stay on her head in every frame, no flash, no glow burst, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sword-attack-fix1-north-west": {
+   "path": "/objects/4f8bd963-99ec-4bf0-b5d1-bdb92c59b597/animations",
+   "max": 2,
+   "out": "sword/attack-fix/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the longsword and slashes hard in front of her, then lowers it point-down again, then returns to its stance, seen from behind with her back to the viewer the whole time, never turning around, the large white wings stay half spread on her back in every frame, the winged helm and long red hair stay on her head in every frame, no flash, no glow burst, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack-fix1-north": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 2,
+   "out": "twohand/attack-fix/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the great axe high with both hands and chops it down hard in front of her, then lowers it again, then returns to its stance, seen from behind with her back to the viewer the whole time, never turning around, the large white wings stay half spread on her back in every frame, the winged helm and long red hair stay on her head in every frame, no flash, no glow burst, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack-fix1-north-west": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 2,
+   "out": "twohand/attack-fix/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the great axe high with both hands and chops it down hard in front of her, then lowers it again, then returns to its stance, seen from behind with her back to the viewer the whole time, never turning around, the large white wings stay half spread on her back in every frame, the winged helm and long red hair stay on her head in every frame, no flash, no glow burst, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "twohand-attack-fix1-west": {
+   "path": "/objects/88dde531-9ecc-4348-9443-1d4831eb422f/animations",
+   "max": 2,
+   "out": "twohand/attack-fix/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the woman raises the great axe high with both hands and chops it down hard in front of her, then lowers it again, then returns to its stance, the large white wings stay half spread on her back in every frame, the winged helm and long red hair stay on her head in every frame, no flash, no glow burst, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

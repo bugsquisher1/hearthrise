@@ -295,11 +295,14 @@ function server(M, mis, o) {
     inst, drops, buys,
     live: (user, slot) => M.HS.huntLive(inst, mis, user, slot || 0),
     commit(to) {
+      /* `o.endsOut` (tests/perf-budget.mjs's death scene): a member whose hunt ENDED is out of the instance, as on the edge (an ended session is
+         settled no more), instead of being seated again with a fresh unit at the next commit (a died tank came back and had to die twice) */
+      const live = o && o.endsOut ? mis.filter((m) => !m.endedReason) : mis;
       /* the peers' keys at the window's start, read before it runs, as the edge's settleOnce reads them */
-      const peers = M.HS.huntPeerKeys(inst, mis);
+      const peers = M.HS.huntPeerKeys(inst, live);
       const r = M.AC.accrueHunt({ instance: { id: inst.id, nextSwingAtMs: inst.next_swing_at_ms, world: inst.world, worldSwing: inst.world_swing },
         window: { fromMs: inst.settled_to_ms, toMs: to }, secret: SECRET, ground: where.ground, grid: where.grid,
-        items: M.ITEMS, monsters: (o && o.monsters) || M.MONSTERS, members: mis });
+        items: M.ITEMS, monsters: (o && o.monsters) || M.MONSTERS, members: live });
       if (!r.accrued) return null;
       const tl = M.HT.huntTimeline(r.track, r.events, inst.settled_to_ms, r.settledTo, to, r.units);
       for (const p of r.members) {
@@ -308,6 +311,7 @@ function server(M, mis, o) {
         mi.huntSession = Object.assign({}, mi.huntSession, { swingIndex: h.swing_to, nextSwingAtMs: Date.parse(h.next_swing_at), staminaMs: h.stamina,
           bag: Object.fromEntries(Object.entries(mi.huntSession.bag).map(([id, l]) => [id, { ...l, left: (l.left ?? l.loaded) - (h.uses[id] || 0) }])) });
         mi.unitId = h.unit_id; mi.hp = p.delta.hp;
+        if (o && o.endsOut && h.ended) mi.endedReason = h.ended;
         for (const [k, v] of Object.entries(p.delta.xp || {})) mi.skills = { ...mi.skills, [k]: (mi.skills[k] || 0) + v };
         mi.levelXp += p.delta.level_xp || 0;
         mi.gold += p.delta.gold || 0;

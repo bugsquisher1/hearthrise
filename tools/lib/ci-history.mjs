@@ -78,6 +78,22 @@ const JUDGED = new Set(['success', 'failure', 'timed_out']);
 /* Sweeps read past a cancelled one with no verdict, newest first: one jobs call each. */
 const SWEEP_LOOKBACK = 4;
 
+/*
+ * Every job of one run, paged at 50. GitHub answers HTTP 502 for this run's jobs at per_page 80 or 100
+ * (run 49147919628, 2026-12-14: 97 jobs, 50 and 60 answered, 80 and 100 refused), which read as "the
+ * nightly could not be read" and put every release job in full. A stub with no total_count is one page.
+ */
+const JOB_PAGE = 50;
+export function runJobs(get, id) {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = get(`/actions/runs/${id}/jobs?per_page=${JOB_PAGE}&filter=latest&page=${page}`) || {};
+    const jobs = r.jobs || [];
+    all.push(...jobs);
+    if (jobs.length < JOB_PAGE || !Number.isFinite(r.total_count) || all.length >= r.total_count) break;
+  }
+  return all;
+}
 /**
  * The last completed sweep on main: { at, id, jobs: { job name: conclusion } }, or null. A red
  * run no job explains proves nothing, so its list is empty. A sweep CANCELLED before any job
@@ -94,7 +110,7 @@ export function readNightly(get) {
   let run = sweeps[0];
   let list = null;
   for (const r of sweeps.slice(0, SWEEP_LOOKBACK)) {
-    const jobs = get(`/actions/runs/${r.id}/jobs?per_page=100&filter=latest`).jobs || [];
+    const jobs = runJobs(get, r.id);
     if (r === sweeps[0]) list = jobs;
     if (r.conclusion === 'cancelled' && !jobs.some((j) => JUDGED.has(j.conclusion))) continue;
     run = r; list = jobs;
@@ -184,7 +200,7 @@ export function lastGreenRun({ job, ref, own, repo, isAncestor, get }, rules = B
   const shas = (list) => list.filter((r) => !NEVER_JUDGED.has(r.conclusion)).map((r) => r.head_sha);
   const pushes = isAncestor ? others.filter((r) => r.event === 'push' && r.status === 'completed').slice(0, LOOKBACK) : [];
   for (const run of pushes.filter((r) => JOBS_JUDGED.has(r.conclusion))) {
-    const mine = (get(`/actions/runs/${run.id}/jobs?per_page=100&filter=latest`).jobs || []).filter((j) => j.name === job);
+    const mine = runJobs(get, run.id).filter((j) => j.name === job);
     if (mine.length > 1) throw new Error(`GitHub answered ${mine.length} jobs named ${job} in run ${run.id}`);
     for (const j of mine) if (j.run_id !== run.id || j.head_sha !== run.head_sha) throw new Error(`GitHub answered another run's job for run ${run.id}`);
     if (!mine.some((j) => j.status === 'completed' && j.conclusion === 'success') || !isAncestor(run.head_sha)) continue;
@@ -219,7 +235,7 @@ export function lastFullGreen({ job, since, own, repo, get }) {
     .filter((r) => r.event === 'push' && r.status === 'completed' && BRANCH_RULES.every(([, ok]) => ok(r, { ref: r.head_branch, repo })))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, FULL_LOOKBACK);
   for (const run of runs) {
-    const seen = (get(`/actions/runs/${run.id}/jobs?per_page=100&filter=latest`).jobs || []).find((j) => j.name === job && j.run_id === run.id && j.head_sha === run.head_sha);
+    const seen = runJobs(get, run.id).find((j) => j.name === job && j.run_id === run.id && j.head_sha === run.head_sha);
     if (seen?.conclusion === 'success') return { id: run.id, sha: run.head_sha, at: run.created_at, branch: run.head_branch };
     if (seen?.conclusion === 'failure') return null;
   }

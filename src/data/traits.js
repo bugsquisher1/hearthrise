@@ -46,7 +46,7 @@
 //            Barrows' six, on the slots it drops: Last File (the shield; the deserters' last stand at the top of the cut), Banded Oath
 //            (the Banded Signet, the company's ring, off Sergeant Brill's hand) and Snuffed (a weapon; the pit's lamps went out when it
 //            flooded). Muster keeps File Breaker, Long Rite and Captain's Due, three seats
-//            HOBB'S FELL (the designer, 2026-12-14): the mithril weapon ground at 62-73 takes Early Start from the Ox Road (the necklace,
+//            HOBB'S FELL (the designer, 2026-12-14): the mithril weapon ground at 62-70 takes Early Start from the Ox Road (the necklace,
 //            the Warlord's Necklace off Hobb; the crew starts at first light) and Bailey Stand from Krell's Hold (the shield; the camp's
 //            stockade), two seats (melee and tank). The Ox Road keeps Banked Coals and Bolting Team (mage, melee), Krell's Hold Raised
 //            Colors and Lookout's Promise (melee, ranger)

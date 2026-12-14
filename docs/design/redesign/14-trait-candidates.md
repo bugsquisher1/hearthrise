@@ -260,7 +260,7 @@ Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, m
 
 Re-homed 2026-12-13 (the designer, Bellstone Cut; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
 
-Re-homed 2026-12-14 (the designer, Hobb's Fell): the new mithril ground at 62-72 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
+Re-homed 2026-12-14 (the designer, Hobb's Fell): the new mithril ground at 62-70 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
 
 Re-homed 2026-12-14 (the designer, The Saltings): the new rune ground at 77-88 takes 1 File Breaker from Muster Barrows (a weapon) and 14 Goaded from Hask's Ford (the legs), two seats. Muster keeps 26 Long Rite and 27 Captain's Due, the Ford 20 Carter's Flight and 37 Hask's Bargain, two seats each.
 

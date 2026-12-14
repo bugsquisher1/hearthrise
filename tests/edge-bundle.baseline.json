@@ -1093,6 +1093,11 @@
         "bytes": 3760682,
         "on": "2026-12-13",
         "why": "lane/ladder-10-30: the per-ground past-band fade (src/core/hunt/danger.js fadeStepsOf/fadeGap) and the topLevel/fadeSteps fields on the danger rows the engine reads"
+      },
+      {
+        "bytes": 3815635,
+        "on": "2026-12-14",
+        "why": "two staged ground packs (Hobb's Fell, The Saltings: pack rows, the Ford-walk grid and map each, about 27 KB a pack) ride src/data into hr-accrue; staged packs are folded like Bellstone Cut's"
       }
     ]
   }

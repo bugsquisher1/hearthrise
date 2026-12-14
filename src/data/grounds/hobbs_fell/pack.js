@@ -1,7 +1,7 @@
-// src/data/grounds/hobbs_fell/pack.js — HOBB'S FELL, Levels 62-73, the mithril weapon ground between the Muster Barrows and the Pyre
+// src/data/grounds/hobbs_fell/pack.js — HOBB'S FELL, Levels 62-70, the mithril weapon ground between the Muster Barrows and the Pyre
 // Field (the designer, 2026-12-14; /mnt/project-files/new-ground/one-hunt-ladder.md: a new ground every 5-10 Levels, each paying at
 // least 1.10x the one before, built and measured for the company's four). Shape: src/data/grounds/shape.js. Cut from Bellstone Cut by
-// `node tools/pack.mjs new hobbs_fell --like bellstone_cut --band 62,73`; the stat lines are the formula's
+// `node tools/pack.mjs new hobbs_fell --like bellstone_cut --band 62,73` (re-cut 62-70); the stat lines are the formula's
 // (`node tools/pack.mjs propose hobbs_fell --write`).
 //
 // WHY THIS GROUND. From Level 40 to 85 the March was four grounds of undead soldiers led by a pikeman (the Ford, the Slake, the Muster
@@ -39,13 +39,13 @@ export default definePack({
   id: 'hobbs_fell',
   status: 'staged',
   sql: null,
-  /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Buckers, 5 Hounds, 5 Hurlers, 4 Pines, Hobb */
+  /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Buckers, 5 Hounds, 4 Hurlers, 2 Pines, Hobb */
   hunt: {
     region: 'barrow_march',
     name: 'Hobb\'s Fell', theme: 'Hill ogres cut pine here for Lord Krell\'s pyres, and the trees they tapped for pitch walk.',
-    band: [62, 72],
-    spawns: [{ monster: BK, w: 9, rarity: 'common' }, { monster: FH, w: 5, rarity: 'common' }, { monster: HU, w: 5, rarity: 'uncommon' },
-      { monster: PP, w: 4, rarity: 'uncommon' }, { monster: HB, w: 1, rarity: 'rare' }],
+    band: [62, 70],
+    spawns: [{ monster: BK, w: 12, rarity: 'common' }, { monster: FH, w: 5, rarity: 'common' }, { monster: HU, w: 4, rarity: 'uncommon' },
+      { monster: PP, w: 2, rarity: 'uncommon' }, { monster: HB, w: 1, rarity: 'rare' }],
     family: 'Humanoid', art: BK, travelS: 0, pull: 4, respawnMs: 60000,
   },
   /* THE ROUTE: up the Skid Road to the Sawpit, east along the Flume, over to the Pitch Kilns where the tapped pines stand, up to the
@@ -59,7 +59,7 @@ export default definePack({
       /* P1 the Sawpit: the long saw over the pit, and the hounds that sleep in the sawdust */
       box([19, 25, 37, 35], [28, 30], [FH, BK], [BK, FH, BK, HU, FH, BK]),
       /* P2 the Flume: the log chute down to the carts */
-      box([40, 23, 56, 37], [49, 29], [HU, BK], [FH, BK, HU, BK, PP, BK]),
+      box([40, 23, 56, 37], [49, 29], [HU, BK], [PP, BK, HU, BK, FH, BK]),
       /* P3 the Pitch Kilns: the tapped pines walk out of the smoke */
       box([22, 3, 38, 15], [29, 9], [PP, BK], [BK, FH, PP, HU, BK, FH]),
       /* P4 the Stacks: the hurlers throw split logs down off the stacks */

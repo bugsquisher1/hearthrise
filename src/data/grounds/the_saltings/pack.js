@@ -38,13 +38,13 @@ export default definePack({
   id: 'the_saltings',
   status: 'staged',
   sql: null,
-  /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Brine Spirits, 5 Gulls, 5 Pan Fires, 4 Boilers, Ancel */
+  /* Weights are the pockets' head-count at density 4 (the first four of each box): 10 Brine Spirits, 6 Gulls, 4 Pan Fires, 3 Boilers, Ancel */
   hunt: {
     region: 'barrow_march',
     name: 'The Saltings', theme: 'Krell\'s priests boil salt here on the Pyre Field\'s coals, and the spirits in the pans woke up.',
     band: [77, 88],
-    spawns: [{ monster: BS, w: 9, rarity: 'common' }, { monster: PG, w: 5, rarity: 'common' }, { monster: PF, w: 5, rarity: 'uncommon' },
-      { monster: SB, w: 4, rarity: 'uncommon' }, { monster: AN, w: 1, rarity: 'rare' }],
+    spawns: [{ monster: BS, w: 10, rarity: 'common' }, { monster: PG, w: 6, rarity: 'common' }, { monster: PF, w: 4, rarity: 'uncommon' },
+      { monster: SB, w: 3, rarity: 'uncommon' }, { monster: AN, w: 1, rarity: 'rare' }],
     family: 'Elemental', art: BS, travelS: 0, pull: 4, respawnMs: 60000,
   },
   /* THE ROUTE: in off the Pyre road to the Cold Pans, east to the Boiling Shed, along the Crust where the gulls pick the drying salt,

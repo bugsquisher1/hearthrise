@@ -1,4 +1,4 @@
-ART LIST: HOBB'S FELL (hobbs_fell, Levels 62-72). A skeleton cut from the ground's rows by
+ART LIST: HOBB'S FELL (hobbs_fell, Levels 62-70). A skeleton cut from the ground's rows by
   node tools/pack.mjs art hobbs_fell. The art director writes the words, references and accept lines into it.
 Region kit: NONE (see TILES).
 Owed: 11 of 98 pieces, about 176-255 generations by the tool prices (an estimate; read get_balance before and after).
@@ -6,7 +6,7 @@ Law: style 1 only, never beside older art; one grid, one palette, one high top-d
   ONE SAMPLE A KIND, read at x2 on its ground, before any batch (CLAUDE.md §10). Free first for a fix to shipped art (WORKFLOW §4b).
 
 THE DESIGNER'S WORDS (2026-12-14; pack header: src/data/grounds/hobbs_fell/pack.js). Budget about 330-420 generations.
-  WHAT IT IS. A hill-ogre logging camp in the pines on the Barrow March's high edge, Levels 62-72, between the Muster Barrows and the
+  WHAT IT IS. A hill-ogre logging camp in the pines on the Barrow March's high edge, Levels 62-70, between the Muster Barrows and the
   Pyre Field. Lord Krell pays the ogres in salt to cut wood for his pyres. It must read as its own place from one screenshot: the
   only living-enemy ground from 40 to 85, and the only one that is not river, mud, barrows or ash. Cool dark pine greens, warm raw
   wood and sawdust, gray rock. No river. No bones in the paint.

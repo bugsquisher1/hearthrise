@@ -206,9 +206,10 @@ const CASES = {
       }
     }
     if (veryRares < 200) return 'CONTROL: only ' + veryRares + ' Very Rares on the Lab\'s rolls dial, so the pair rule was barely played';
-    /* every base of Muster's weapon cell lands (the base is drawn, not the first in the list) */
-    const mw = M.DR.traitBasesOf(M.grounds.HUNT_GROUNDS.muster_barrows, G.traitSlots, M.D.DANGER_GROUNDS.muster_barrows.gearLevel).weapon || [];
-    if (mw.length < 2 || mw.some((b) => !seenBase.has('muster_barrows:weapon:' + b))) return 'Muster\'s weapon bases landed ' + mw.filter((b) => seenBase.has('muster_barrows:weapon:' + b)).length + ' of ' + mw.length;
+    /* every base of a weapon cell lands (the base is drawn, not the first in the list): the Saltings', since File Breaker moved there from
+       Muster's (the designer, 2026-12-14; Muster homes no weapon Trait now) */
+    const mw = M.DR.traitBasesOf(M.grounds.HUNT_GROUNDS.the_saltings, G.traitSlots, M.D.DANGER_GROUNDS.the_saltings.gearLevel).weapon || [];
+    if (mw.length < 2 || mw.some((b) => !seenBase.has('the_saltings:weapon:' + b))) return 'the Saltings\' weapon bases landed ' + mw.filter((b) => seenBase.has('the_saltings:weapon:' + b)).length + ' of ' + mw.length;
     /* luck lifts the top rank, never past its cap */
     /* (lane loot-choices) on Carter's Rest, a rank-3 ground that still homes a Trait on a slot it drops (the wings' droppable ones moved early) */
     const wing = 'carters_rest', wrow = M.D.DANGER_GROUNDS[wing];

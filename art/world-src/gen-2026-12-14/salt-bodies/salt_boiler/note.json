@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "salt_boiler": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "dff12fdf-55f6-46f3-a4d3-b8923162ba5b"
+    ]
+   ],
+   "object": "df87bb12-ffb9-4cdc-8551-e298efdec80a",
+   "balance_before": 8524,
+   "balance_after_submit": 8524,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8518
+  }
+ },
+ "balance_after_all": 8518
+}

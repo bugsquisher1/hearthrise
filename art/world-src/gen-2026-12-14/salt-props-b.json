@@ -1,0 +1,20 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing flat on one ground line, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "salt-props-b": {
+   "slots": 15,
+   "styles": [
+    "../../../art/world/hold/kh_armor_stand.png",
+    "../../../art/world/pyre/pf_water_buckets.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "items": {
+    "iron_pan_cracked": "a wide shallow rust-black iron salt pan cracked across, lying flat, a crust of white salt in it",
+    "drying_rack_baskets": "a wooden drying rack with three wicker baskets of white salt on its shelves",
+    "chapel_lectern": "a plain wooden lectern with an open book, a red cord marker hanging from it",
+    "gull_post": "a tall weathered wooden post with a small cross perch on top streaked with white",
+    "salt_cart": "a heavy two-wheeled wooden cart loaded with sacks and blocks of salt"
+   }
+  }
+ }
+}

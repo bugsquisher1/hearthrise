@@ -1,0 +1,549 @@
+{
+ "conc": 14,
+ "jobs": {
+  "salt_boiler-death-south": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-south-west": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-west": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-north-west": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-north": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-north-east": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-east": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "salt_boiler-death-south-east": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "max": 4,
+   "out": "salt_boiler/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips/salt_boiler/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-south": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-south-west": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-west": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-north-west": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-north": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-north-east": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-east": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "pan_priest_ancel-death-south-east": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "max": 4,
+   "out": "pan_priest_ancel/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the priest staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-an/pan_priest_ancel/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-south": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-south-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-north-west": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-north": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-north-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "brine_spirit-death-south-east": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "max": 4,
+   "out": "brine_spirit/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the brine spirit slumps down and spreads into a flat puddle with a white salt ring, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-bs/brine_spirit/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-south": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-south-west": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-west": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-north-west": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-north": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-north-east": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-east": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  },
+  "pan_fire-death-south-east": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 4,
+   "out": "pan_fire/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the glow fades and it settles into a low heap of cold black coals, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "salt-clips-pf/pan_fire/dead/0.png"
+    }
+   }
+  }
+ }
+}

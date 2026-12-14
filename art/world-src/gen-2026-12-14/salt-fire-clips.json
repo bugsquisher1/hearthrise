@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pan_fire-idle": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 16,
+   "out": "pan_fire/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the creature stands in place, alert, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pan_fire-walk": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 16,
+   "out": "pan_fire/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the creature walks forward at a steady pace, the legs step in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pan_fire-attack": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 16,
+   "out": "pan_fire/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the creature lurches forward and spits a short burst of hot white salt grains out in front of it, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pan_fire-hit": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "max": 16,
+   "out": "pan_fire/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the creature leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "pan_fire-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "pan_fire/dead",
+   "body": {
+    "image": {
+     "$file": "salt-bodies/pan_fire/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same creature has gone out: a low heap of cold black coals in a black iron rim, no glow, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

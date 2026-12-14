@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "pan_priest_ancel-idle": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "jobs": [
+    [
+     "south",
+     "5483ae6f-666f-4777-b822-46b43b3a153c"
+    ],
+    [
+     "south-west",
+     "49367395-ffa6-4e3f-8895-c565ecdb68b9"
+    ],
+    [
+     "west",
+     "cb2fe7c9-1270-4dca-9dcd-e65ab0937681"
+    ],
+    [
+     "north-west",
+     "4894afc9-11d9-4c3a-96b5-9eefd60be975"
+    ],
+    [
+     "north",
+     "94f4c11b-8b7f-43db-9a31-c89aa13e0eb3"
+    ],
+    [
+     "north-east",
+     "665d22e9-938e-4a7b-95b8-e58686b68208"
+    ],
+    [
+     "east",
+     "295482b3-d3ec-4f39-8d1a-8354b873cdd5"
+    ],
+    [
+     "south-east",
+     "387d9c7a-dcc7-4012-82c4-5e8eede6b9a3"
+    ]
+   ],
+   "object": "c8469022-46d2-4d44-91ce-c6657053ca57",
+   "group": "55ce6f77-7b7e-4e88-bcce-ec30b9dd2370",
+   "balance_before": 8346,
+   "balance_after_submit": 8346,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8332
+  },
+  "pan_priest_ancel-walk": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "jobs": [
+    [
+     "south",
+     "c6043d32-5160-45d1-b617-e1605e219416"
+    ],
+    [
+     "south-west",
+     "309bf5d7-c795-4305-81d5-7326ed673dfa"
+    ],
+    [
+     "west",
+     "05ef4396-1d2f-4050-b654-b4781212e60a"
+    ],
+    [
+     "north-west",
+     "43e9fa3d-f073-409b-8707-152b31c062f7"
+    ],
+    [
+     "north",
+     "e190558e-f608-418f-96ae-a2e69148cc77"
+    ],
+    [
+     "north-east",
+     "ea687d9d-39f0-4a8c-bf6f-6e16977b4221"
+    ],
+    [
+     "east",
+     "1075dd0d-5531-4b5c-b336-bf417dbd57c8"
+    ],
+    [
+     "south-east",
+     "65880d58-09db-4858-be1a-739ba84acb09"
+    ]
+   ],
+   "object": "c8469022-46d2-4d44-91ce-c6657053ca57",
+   "group": "9822db65-356e-48ab-a914-fd0fda06e824",
+   "balance_before": 8332,
+   "balance_after_submit": 8332,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8290
+  },
+  "pan_priest_ancel-attack": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "jobs": [
+    [
+     "south",
+     "1c25b370-fd13-4906-81a9-c84260761620"
+    ],
+    [
+     "south-west",
+     "6985a1df-2385-4387-967a-e769d0fcb123"
+    ],
+    [
+     "west",
+     "a55ec88a-6955-4037-8288-50e06f78817c"
+    ],
+    [
+     "north-west",
+     "a74e23cf-8550-4144-9960-132e7753885d"
+    ],
+    [
+     "north",
+     "1593a6d1-d85b-487c-8ad8-b651e8634535"
+    ],
+    [
+     "north-east",
+     "ac75e76a-975d-4532-aaf5-fb8c348f8bf0"
+    ],
+    [
+     "east",
+     "050eb8c3-6e53-4873-9c09-fb40caaebf4e"
+    ],
+    [
+     "south-east",
+     "a53f57d1-535a-4366-8509-4d3dba13b012"
+    ]
+   ],
+   "object": "c8469022-46d2-4d44-91ce-c6657053ca57",
+   "group": "6acc5958-a049-4dae-8446-c8b0b7d15b80",
+   "balance_before": 8290,
+   "balance_after_submit": 8290,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8277
+  },
+  "pan_priest_ancel-hit": {
+   "path": "/objects/c8469022-46d2-4d44-91ce-c6657053ca57/animations",
+   "jobs": [
+    [
+     "south",
+     "89878cce-5bea-45ec-98b2-2e38c818ae61"
+    ],
+    [
+     "south-west",
+     "9c43db7b-976b-4bf5-88b9-59f3aba39f08"
+    ],
+    [
+     "west",
+     "668c0f34-9093-46fa-b737-6d397167b9d6"
+    ],
+    [
+     "north-west",
+     "607465f1-d351-4ee7-a08f-be89a9e0f8e0"
+    ],
+    [
+     "north",
+     "c959b1f7-d73f-44c1-a032-6cfdfc02f58e"
+    ],
+    [
+     "north-east",
+     "3a5f7ab2-eee1-42a5-b792-b5fdcc9bc9b7"
+    ],
+    [
+     "east",
+     "1e1a708c-8884-42e2-8bb4-66fe6e2ac3f2"
+    ],
+    [
+     "south-east",
+     "56078783-ec3c-48e9-b8cf-638d31d17793"
+    ]
+   ],
+   "object": "c8469022-46d2-4d44-91ce-c6657053ca57",
+   "group": "31623ab1-41fc-4586-bfaf-c4e5cf8de3d8",
+   "balance_before": 8277,
+   "balance_after_submit": 8277,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8265
+  },
+  "pan_priest_ancel-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ffb81f52-59cb-48f4-bec9-fd9dade3be46"
+    ]
+   ],
+   "balance_before": 8265,
+   "balance_after_submit": 8265,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8256
+  }
+ },
+ "balance_after_all": 8256
+}

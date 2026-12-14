@@ -1,0 +1,33 @@
+{
+ "calls": {
+  "boiling-shed": {
+   "job": "aaa8a0e3-d875-44b9-a845-940c60857ea8",
+   "description": "pixel art game map landmark, a salt boiling shed: an open-sided timber shed with a plank roof on four posts, under it a wide shallow iron pan on a low brick firebox with a small orange glow in its mouth, a little white steam rising, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame, no ground and no water painted under it",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "brine-well": {
+   "job": "3e66d6a6-002d-49d1-8a8c-22ba06508ffa",
+   "description": "pixel art game map landmark, a brine well: a round gray stone well-head with a wooden pump post and a long wooden pump arm, a short wooden trough leading off to one side, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame, no ground and no water painted under it",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 8448
+}

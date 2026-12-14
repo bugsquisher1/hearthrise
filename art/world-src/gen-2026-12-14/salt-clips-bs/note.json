@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "brine_spirit-idle": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "jobs": [
+    [
+     "south",
+     "11d87d69-f704-4317-b892-b3fb1443afa9"
+    ],
+    [
+     "south-west",
+     "830e213b-b1c1-4eb6-9bf1-11adffe4b5a7"
+    ],
+    [
+     "west",
+     "796327c7-289b-43ab-9bea-c2d5f6f2f118"
+    ],
+    [
+     "north-west",
+     "0a706368-aaa3-4e15-a66d-4e325c70fcbc"
+    ],
+    [
+     "north",
+     "f0d8d94c-5207-4e76-9aac-b95dffc3e476"
+    ],
+    [
+     "north-east",
+     "f81a223a-f14a-4151-b973-644ac8f57bf4"
+    ],
+    [
+     "east",
+     "64e08d0b-76ba-455b-b804-01e4450ef143"
+    ],
+    [
+     "south-east",
+     "51b7db5e-4154-49db-a16b-5b4473de610a"
+    ]
+   ],
+   "object": "9a4deb7a-2c6f-4ac2-88df-472ca6fc8456",
+   "group": "0bbe9d1d-b234-4ec3-90c9-c088cf5f652f",
+   "balance_before": 8346,
+   "balance_after_submit": 8346,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8328
+  },
+  "brine_spirit-walk": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "jobs": [
+    [
+     "south",
+     "a2bf3ce5-917c-4536-a5ce-0681f76dee94"
+    ],
+    [
+     "south-west",
+     "e80c480a-5109-4405-93d2-ee5add8dc9a8"
+    ],
+    [
+     "west",
+     "d0b37d01-60af-4616-9eff-823795fe0059"
+    ],
+    [
+     "north-west",
+     "b2c644f4-35ca-4493-9337-b108bc347aab"
+    ],
+    [
+     "north",
+     "bd2eec61-ef6f-4f7f-b051-1ac6a8950a24"
+    ],
+    [
+     "north-east",
+     "39f07161-9986-4f1c-bcc8-7182d806372a"
+    ],
+    [
+     "east",
+     "ece4982d-470c-4309-a238-4daa33898516"
+    ],
+    [
+     "south-east",
+     "99488c72-d607-41a2-abbd-ad99498a4f15"
+    ]
+   ],
+   "object": "9a4deb7a-2c6f-4ac2-88df-472ca6fc8456",
+   "group": "a6d3468f-e9ae-4560-ae45-afccfd0e2049",
+   "balance_before": 8327,
+   "balance_after_submit": 8327,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8276
+  },
+  "brine_spirit-attack": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "jobs": [
+    [
+     "south",
+     "a749829c-1257-407e-a628-6438203e014f"
+    ],
+    [
+     "south-west",
+     "0b40b013-b055-4423-ac5c-b74b5fcbb8c5"
+    ],
+    [
+     "west",
+     "a3024208-d02d-47c0-868f-c601087e5f00"
+    ],
+    [
+     "north-west",
+     "3f468d2c-7b5f-4832-b7e8-bd3e51639e80"
+    ],
+    [
+     "north",
+     "b79ef950-6820-4991-b149-b6b91ee23aab"
+    ],
+    [
+     "north-east",
+     "1cad6970-909b-4af4-aa20-f86e6ef80494"
+    ],
+    [
+     "east",
+     "ca4d2cb9-53df-47db-96a3-1000355996d5"
+    ],
+    [
+     "south-east",
+     "a98fc54b-cbb8-4725-bd27-12023abca3ad"
+    ]
+   ],
+   "object": "9a4deb7a-2c6f-4ac2-88df-472ca6fc8456",
+   "group": "13a0b37d-841b-476f-9fdd-b43ade98fc37",
+   "balance_before": 8276,
+   "balance_after_submit": 8276,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8256
+  },
+  "brine_spirit-hit": {
+   "path": "/objects/9a4deb7a-2c6f-4ac2-88df-472ca6fc8456/animations",
+   "jobs": [
+    [
+     "south",
+     "dd8e4856-dac7-4f84-8f6b-172f6011bdef"
+    ],
+    [
+     "south-west",
+     "d1c8d212-9098-4e32-bbc9-7d9c6deaaf66"
+    ],
+    [
+     "west",
+     "f51f425e-e098-40c1-b707-fea819eafe08"
+    ],
+    [
+     "north-west",
+     "3ddde91c-f0bf-4287-af62-d24629839b24"
+    ],
+    [
+     "north",
+     "fb8e4753-7a92-4dcc-be72-11698601e65b"
+    ],
+    [
+     "north-east",
+     "2808cad3-9305-48e0-b591-5336eb2d7ce3"
+    ],
+    [
+     "east",
+     "ad571462-8c02-417f-8f09-27dc36ee6f13"
+    ],
+    [
+     "south-east",
+     "98eed161-048b-4b2b-b1c4-5ee217c91429"
+    ]
+   ],
+   "object": "9a4deb7a-2c6f-4ac2-88df-472ca6fc8456",
+   "group": "12db01c1-9b63-4d42-919a-22156599c38c",
+   "balance_before": 8256,
+   "balance_after_submit": 8255,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8248
+  },
+  "brine_spirit-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "1a5ef751-888c-4597-a71c-2501e5f285a4"
+    ]
+   ],
+   "balance_before": 8248,
+   "balance_after_submit": 8247,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8242
+  }
+ },
+ "balance_after_all": 8242
+}

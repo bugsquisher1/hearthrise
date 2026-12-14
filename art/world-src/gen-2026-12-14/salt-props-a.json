@@ -1,0 +1,20 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing flat on one ground line, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "salt-props-a": {
+   "slots": 15,
+   "styles": [
+    "../../../art/world/hold/kh_armor_stand.png",
+    "../../../art/world/pyre/pf_water_buckets.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "items": {
+    "salt_cone": "a cone shaped heap of white drying salt, crusted and gray at the base",
+    "salt_sacks": "three tied burlap sacks of salt, each marked with a black painted crown sign",
+    "salt_rake": "a long wooden salt rake with a flat iron head leaning on a short post",
+    "brine_bucket_pair": "two wooden buckets of slate-blue brine on a yoke pole",
+    "coal_barrow": "a wooden wheelbarrow heaped with black coals, a few glowing orange"
+   }
+  }
+ }
+}

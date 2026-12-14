@@ -1,0 +1,30 @@
+{
+ "calls": {
+  "salt-parts": {
+   "slots_n": 16,
+   "job": "7ba46c40-6404-4ec6-85a2-bb98fa6759f1",
+   "object": "77d0f7e7-d3ba-46c3-9b43-c6de77e3216b",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/lurchers_collar.png",
+    "../../../assets/icons-bundle/pixel/items/den_knot.png",
+    "../../../assets/icons-bundle/pixel/items/warlords_torc.png",
+    "../../../assets/icons-bundle/pixel/items/pithwood.png"
+   ],
+   "ids": [
+    "brine_crust",
+    "gull_quill",
+    "scald_salt",
+    "boilers_rake",
+    "ancels_ladle",
+    "ancels_censer"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 12, rest from the description",
+   "balance_before": 8346,
+   "balance_after_submit": 8346,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8286
+}

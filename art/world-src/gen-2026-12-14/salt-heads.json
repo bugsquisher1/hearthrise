@@ -1,0 +1,21 @@
+{
+ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "salt-heads": {
+   "slots": 15,
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/gatekeeper.png",
+    "../../../assets/icons-bundle/pixel/heads/grave_guard.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/captain_hask.png"
+   ],
+   "items": {
+    "brine_spirit": "the head and shoulders of a brine spirit made of slate-blue salty water, crusted white salt at the edges, no face, only a darker blue hollow",
+    "pan_fire": "a round black iron pan rim full of glowing orange coals and low flame",
+    "salt_boiler": "the head of a salt works man with a gray cloth cap, a weathered red face and stubble",
+    "pan_priest_ancel": "the head of an old stern priest in a gray-white hood with a dark red cord",
+    "pan_gull": "the head of a white and gray gull with a yellow beak"
+   }
+  }
+ }
+}

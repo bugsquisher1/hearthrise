@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "pan_fire-idle": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "jobs": [
+    [
+     "south",
+     "10942291-c666-4fa0-b7b0-468af8373af4"
+    ],
+    [
+     "south-west",
+     "33020408-756d-4c82-b2da-c638ce9fc7f5"
+    ],
+    [
+     "west",
+     "7970cbee-7fd7-470e-8b65-3473ead93fb3"
+    ],
+    [
+     "north-west",
+     "d03e4665-e793-49bc-8962-35e311681547"
+    ],
+    [
+     "north",
+     "ee68015f-0a3a-441f-ae93-605af66f5bfe"
+    ],
+    [
+     "north-east",
+     "0ebc667a-3b32-4d49-a3cf-7d63dfcce90b"
+    ],
+    [
+     "east",
+     "fea29ac4-c076-48cb-94f2-9bac203ad74f"
+    ],
+    [
+     "south-east",
+     "0077c3e2-747b-4840-9d1e-b3cef6770afe"
+    ]
+   ],
+   "object": "4004092f-beef-450f-9d56-a19059bb1f3e",
+   "group": "2b9b56a9-dddd-4a93-8851-7782c65ace22",
+   "balance_before": 8242,
+   "balance_after_submit": 8242,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8234
+  },
+  "pan_fire-walk": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "jobs": [
+    [
+     "south",
+     "bad18627-714f-4051-9fac-55f79be0fb5a"
+    ],
+    [
+     "south-west",
+     "7a05bd39-990e-4e49-b77f-f31afe431933"
+    ],
+    [
+     "west",
+     "7e58b3b1-5509-4986-ae20-ea0a66e2f4ce"
+    ],
+    [
+     "north-west",
+     "098419e1-04df-4cf7-8fb9-782573613839"
+    ],
+    [
+     "north",
+     "984520b1-82d9-4247-9fef-6b3bdf8c3913"
+    ],
+    [
+     "north-east",
+     "f76439ee-0619-4f7a-812c-090dda043950"
+    ],
+    [
+     "east",
+     "2221806d-48d9-4a1c-a40f-52a920317c22"
+    ],
+    [
+     "south-east",
+     "f736a393-15b8-4636-b476-5ad0aea155f7"
+    ]
+   ],
+   "object": "4004092f-beef-450f-9d56-a19059bb1f3e",
+   "group": "6fbe0453-f13d-4df8-b5f2-09dd66812313",
+   "balance_before": 8234,
+   "balance_after_submit": 8234,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8226
+  },
+  "pan_fire-attack": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "jobs": [
+    [
+     "south",
+     "3f98ca1a-0e0f-49ba-9f0d-0cf1d0c7dac7"
+    ],
+    [
+     "south-west",
+     "6ed79b9e-ed8a-4833-bc7b-bebfa0294f31"
+    ],
+    [
+     "west",
+     "fd51b048-811d-4e90-ab83-49168d3d17cd"
+    ],
+    [
+     "north-west",
+     "fa6cac33-a3b6-4ed2-aef2-5ce0f3fd111e"
+    ],
+    [
+     "north",
+     "f2173baa-beb4-4a4a-9bcc-6d420bfd2be9"
+    ],
+    [
+     "north-east",
+     "2b5b6e44-09cf-4ca8-8021-80975a21854c"
+    ],
+    [
+     "east",
+     "2341a393-9d67-4a47-b66f-4c0be73545af"
+    ],
+    [
+     "south-east",
+     "cf3b9f66-b11d-4694-9fcf-6cbd303ef027"
+    ]
+   ],
+   "object": "4004092f-beef-450f-9d56-a19059bb1f3e",
+   "group": "26281760-b61a-482b-a6c9-7eccf9242480",
+   "balance_before": 8226,
+   "balance_after_submit": 8226,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8219
+  },
+  "pan_fire-hit": {
+   "path": "/objects/4004092f-beef-450f-9d56-a19059bb1f3e/animations",
+   "jobs": [
+    [
+     "south",
+     "996545db-a181-4605-b9f3-c271a02fae2a"
+    ],
+    [
+     "south-west",
+     "4a0216a3-f52b-450b-8c30-6fcda818480b"
+    ],
+    [
+     "west",
+     "e326822b-8a6f-4e46-880a-7d1bbe05398a"
+    ],
+    [
+     "north-west",
+     "6463d3fe-5f05-420a-948c-8dd3216611f0"
+    ],
+    [
+     "north",
+     "36524867-4e70-40d1-a46c-48235e6229cd"
+    ],
+    [
+     "north-east",
+     "8fa7e8e9-4f82-42cd-887a-01827d23e37e"
+    ],
+    [
+     "east",
+     "32c5c8a6-85ad-462b-8186-4efa0fca6db3"
+    ],
+    [
+     "south-east",
+     "6e48f64d-22c2-4956-b3e9-01d1d367b4ce"
+    ]
+   ],
+   "object": "4004092f-beef-450f-9d56-a19059bb1f3e",
+   "group": "cd8079da-ac41-4649-9e7f-67c5f98949ac",
+   "balance_before": 8219,
+   "balance_after_submit": 8218,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8211
+  },
+  "pan_fire-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "62980292-6185-4c86-a182-2724fa86dacd"
+    ]
+   ],
+   "balance_before": 8211,
+   "balance_after_submit": 8211,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8205
+  }
+ },
+ "balance_after_all": 8205
+}

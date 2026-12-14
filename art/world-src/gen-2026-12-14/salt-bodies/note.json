@@ -1,0 +1,56 @@
+{
+ "calls": {
+  "pan_fire": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6f9f9d90-4bd4-4921-a7fb-3fa55bd5c7a6"
+    ]
+   ],
+   "object": "4004092f-beef-450f-9d56-a19059bb1f3e",
+   "balance_before": 8404,
+   "balance_after_submit": 8404,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8392
+  },
+  "brine_spirit": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "272f4768-f2f1-4a52-8e2f-053d1f5a8460"
+    ]
+   ],
+   "object": "a82919f3-8b30-4d83-9577-dcbd83f600d4",
+   "balance_before": 8404,
+   "balance_after_submit": 8404,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8392
+  },
+  "pan_priest_ancel": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "8a5d323a-d5b9-472d-948b-3b51cc760bec"
+    ]
+   ],
+   "object": "c8469022-46d2-4d44-91ce-c6657053ca57",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8458
+  }
+ },
+ "balance_after_all": 8382
+}

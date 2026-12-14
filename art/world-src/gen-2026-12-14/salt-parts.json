@@ -1,0 +1,22 @@
+{
+ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "salt-parts": {
+   "slots": 16,
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/lurchers_collar.png",
+    "../../../assets/icons-bundle/pixel/items/den_knot.png",
+    "../../../assets/icons-bundle/pixel/items/warlords_torc.png",
+    "../../../assets/icons-bundle/pixel/items/pithwood.png"
+   ],
+   "items": {
+    "brine_crust": "a cold white salt crust plate, flat and cracked",
+    "gull_quill": "a long white and gray gull feather quill",
+    "scald_salt": "a small heap of glowing hot orange salt grains",
+    "boilers_rake": "an iron salt rake head with a short broken wooden haft",
+    "ancels_ladle": "a brass ladle with a long handle",
+    "ancels_censer": "a small brass censer on a chain with a little smoke"
+   }
+  }
+ }
+}

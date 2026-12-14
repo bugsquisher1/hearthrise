@@ -1,0 +1,205 @@
+{
+ "calls": {
+  "salt_boiler-idle": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "jobs": [
+    [
+     "south",
+     "fb6ad1c3-fe72-46d4-9142-ad6a9378ec6f"
+    ],
+    [
+     "south-west",
+     "b00787fc-674c-4b41-a3c4-2da1f6787958"
+    ],
+    [
+     "west",
+     "acf3d2b6-8837-4af4-80c9-e8c0ba982159"
+    ],
+    [
+     "north-west",
+     "e594deb3-bfd4-4e7a-bc79-110a81d1009c"
+    ],
+    [
+     "north",
+     "cefcf1db-1abf-4ec4-ae19-da23741fa267"
+    ],
+    [
+     "north-east",
+     "a18bf929-5508-45fc-9316-8c055aa053f5"
+    ],
+    [
+     "east",
+     "59127bab-4134-4696-aa81-069bb51c1008"
+    ],
+    [
+     "south-east",
+     "8afba5a0-318a-4545-a0fd-4550c497412c"
+    ]
+   ],
+   "object": "fba6fb0f-be3b-4c0b-a351-d4402eba3041",
+   "group": "826267ce-07b4-497a-8831-bed9b8dc505e",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8484
+  },
+  "salt_boiler-walk": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "jobs": [
+    [
+     "south",
+     "6180a6a1-329c-44cb-a106-968649ed0e19"
+    ],
+    [
+     "south-west",
+     "427ab5ef-7ed6-4b1a-ba02-a54a6db15aeb"
+    ],
+    [
+     "west",
+     "557fa3d4-7b65-4c80-ba4e-b56b721a1ae1"
+    ],
+    [
+     "north-west",
+     "681c67ea-121c-4bf2-98aa-6858da9de2bb"
+    ],
+    [
+     "north",
+     "0f3994ca-995b-4335-be19-124f66defa2a"
+    ],
+    [
+     "north-east",
+     "5544045e-bddd-4b3d-a05e-be46df9c92d6"
+    ],
+    [
+     "east",
+     "58ef4004-8b4c-4406-8586-394a948e7a8b"
+    ],
+    [
+     "south-east",
+     "175673b8-3fff-41e5-a2b5-2b4caeed3a78"
+    ]
+   ],
+   "object": "fba6fb0f-be3b-4c0b-a351-d4402eba3041",
+   "group": "a75a95a1-1caf-4ece-a739-c5774ab104ba",
+   "balance_before": 8484,
+   "balance_after_submit": 8484,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8425
+  },
+  "salt_boiler-attack": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "jobs": [
+    [
+     "south",
+     "28311d06-cb53-4f7e-82b5-124bce7b075e"
+    ],
+    [
+     "south-west",
+     "567b6833-bdd2-404b-90ba-b8f72d8ac2c2"
+    ],
+    [
+     "west",
+     "0478b58f-0aa2-4ed9-bfc8-55f3fa6d46b2"
+    ],
+    [
+     "north-west",
+     "297e5d55-c75e-4b51-bf9c-e0af748b64e3"
+    ],
+    [
+     "north",
+     "26657a63-2ce1-4b53-8231-2f3926242c77"
+    ],
+    [
+     "north-east",
+     "4f1cda40-3a1d-436c-9d98-8654123f1656"
+    ],
+    [
+     "east",
+     "edf1ff20-2ca1-4a63-a4cc-c9ebbdce1a07"
+    ],
+    [
+     "south-east",
+     "398d933c-a173-404d-bcaa-2a4e47870405"
+    ]
+   ],
+   "object": "fba6fb0f-be3b-4c0b-a351-d4402eba3041",
+   "group": "e2b9f28d-b954-422e-8373-b16c89364f17",
+   "balance_before": 8425,
+   "balance_after_submit": 8425,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 8417
+  },
+  "salt_boiler-hit": {
+   "path": "/objects/fba6fb0f-be3b-4c0b-a351-d4402eba3041/animations",
+   "jobs": [
+    [
+     "south",
+     "56950274-44a9-4b00-b67f-55d7b91b6432"
+    ],
+    [
+     "south-west",
+     "97b6a7d7-06ea-4e09-8945-d1f77c9ea2ff"
+    ],
+    [
+     "west",
+     "a21ae77f-ce02-4adb-8b25-1477088376e3"
+    ],
+    [
+     "north-west",
+     "81a97203-9b8c-42a8-8a0d-69ea824439c4"
+    ],
+    [
+     "north",
+     "59264aaa-e340-44c7-8f11-a7a6289fb62c"
+    ],
+    [
+     "north-east",
+     "ec8dbd96-161c-4462-ab49-e037ee1e400d"
+    ],
+    [
+     "east",
+     "cfb95d35-fec8-4bad-927a-1257701002ae"
+    ],
+    [
+     "south-east",
+     "ee62e931-6d64-44ad-9c97-7cd6706a7e98"
+    ]
+   ],
+   "object": "fba6fb0f-be3b-4c0b-a351-d4402eba3041",
+   "group": "dbb93dfc-48b0-4c85-b721-94a842e0af8e",
+   "balance_before": 8417,
+   "balance_after_submit": 8417,
+   "usage": 8,
+   "status": "completed",
+   "frames": 56,
+   "done": true,
+   "balance_after": 8409
+  },
+  "salt_boiler-dead": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "a5cced40-816a-47ac-9d71-b8512064ffc6"
+    ]
+   ],
+   "balance_before": 8409,
+   "balance_after_submit": 8409,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 8404
+  }
+ },
+ "balance_after_all": 8404
+}

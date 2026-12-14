@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "salt-props-a": {
+   "slots_n": 15,
+   "job": "e73bb2e8-ce71-4d88-abae-1e9786bc81d9",
+   "object": "7fc2dfc1-a833-4b64-82a5-b12d5d280bfc",
+   "styles": [
+    "../../../art/world/hold/kh_armor_stand.png",
+    "../../../art/world/pyre/pf_water_buckets.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "ids": [
+    "salt_cone",
+    "salt_sacks",
+    "salt_rake",
+    "brine_bucket_pair",
+    "coal_barrow"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 8404,
+   "balance_after_submit": 8404,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "salt-props-b": {
+   "slots_n": 15,
+   "job": "b7137b68-e9eb-4332-b023-74e84103520c",
+   "object": "1709e57b-cab7-4ff3-991b-ad3a687883a4",
+   "styles": [
+    "../../../art/world/hold/kh_armor_stand.png",
+    "../../../art/world/pyre/pf_water_buckets.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "ids": [
+    "iron_pan_cracked",
+    "drying_rack_baskets",
+    "chapel_lectern",
+    "gull_post",
+    "salt_cart"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 8346,
+   "balance_after_submit": 8346,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8301
+}

@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "brine_spirit": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6a666c59-ef22-4f83-a73e-860f5ffc12c9"
+    ]
+   ],
+   "object": "9a4deb7a-2c6f-4ac2-88df-472ca6fc8456",
+   "balance_before": 8352,
+   "balance_after_submit": 8352,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 8346
+  }
+ },
+ "balance_after_all": 8346
+}

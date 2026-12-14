@@ -327,7 +327,7 @@ function patchPieceFits(line, st, ctx, o) {
       text(li.querySelector('.hw-fit-from'), [sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);
-      text(onB, sw.press);
+      text(onB, sw.off || sw.press);   // off, the press itself reads why ("Wenna is hunting")
       cls(onB, 'is-primary', !!sw.press && !sw.off);
       prop(onB, 'disabled', sc.pending || !!sw.off);
       attr(onB, 'data-off-why', sw.off);

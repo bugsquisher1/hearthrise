@@ -1,0 +1,26 @@
+{
+ "conc": 1,
+ "jobs": {
+  "champ-attack-r2": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/attack-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the knight grips the long straight silver steel greatsword in both hands, swings the blade in a wide slash in front of him, then lowers it point-down again, the tall plume stays on his helm, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

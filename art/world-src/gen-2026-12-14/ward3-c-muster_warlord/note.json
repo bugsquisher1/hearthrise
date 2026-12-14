@@ -1,0 +1,186 @@
+{
+ "calls": {
+  "muster_warlord-idle": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "jobs": [
+    [
+     "south",
+     "7123b0a5-9ddf-4260-adcb-14ed862b2202"
+    ],
+    [
+     "south-west",
+     "06bc2ce1-6e67-4d22-ac8a-43644aab6a9c"
+    ],
+    [
+     "west",
+     "e88c3a78-8324-4d68-b38a-5c65c50084c6"
+    ],
+    [
+     "north-west",
+     "b44d6ead-1bef-466f-a010-cba49ec4ce86"
+    ],
+    [
+     "north",
+     "f8ce984f-795d-466d-8f96-4e9b8ff3b8af"
+    ],
+    [
+     "north-east",
+     "7dd0249b-8cfc-4f30-af40-c48e220bc5cb"
+    ],
+    [
+     "east",
+     "ba3ed80b-3719-4e73-951b-112b715a0b34"
+    ],
+    [
+     "south-east",
+     "470acbff-1dab-4572-aa70-23c2123ce136"
+    ]
+   ],
+   "object": "60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71",
+   "group": "78e4c95f-7112-44d0-9454-f869575c7f22",
+   "balance_before": 7368,
+   "balance_after_submit": 7368,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7353
+  },
+  "muster_warlord-walk": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "jobs": [
+    [
+     "south",
+     "6a16ae2a-6b93-4c5a-80ad-5d666281de41"
+    ],
+    [
+     "south-west",
+     "5449fd2d-b296-49aa-9a18-66cda5e38d8b"
+    ],
+    [
+     "west",
+     "f390dfa4-3b3e-4408-b611-ebe969bdad5d"
+    ],
+    [
+     "north-west",
+     "d722f5fe-5490-4584-bdc7-f80a535b123d"
+    ],
+    [
+     "north",
+     "abcdf719-bce5-4db3-9c60-b781a543e975"
+    ],
+    [
+     "north-east",
+     "235d7ece-e474-4368-83f5-9970a941ddd1"
+    ],
+    [
+     "east",
+     "435c53e8-4650-4248-9db1-855d9419ea4f"
+    ],
+    [
+     "south-east",
+     "91a7ae08-1434-40a0-860c-efdf74a52397"
+    ]
+   ],
+   "object": "60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71",
+   "group": "070a9294-4c09-43e8-adf6-5eb2b2494c1e",
+   "balance_before": 7353,
+   "balance_after_submit": 7352,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7335
+  },
+  "muster_warlord-attack": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "jobs": [
+    [
+     "south",
+     "2aaed43d-9f09-49e3-b071-8e26d68d9ed2"
+    ],
+    [
+     "south-west",
+     "a811f59e-133e-496b-9394-ff5023bdc784"
+    ],
+    [
+     "west",
+     "7d53b574-ac7b-4cca-a179-a3aad56e9ad1"
+    ],
+    [
+     "north-west",
+     "2c3bd628-a2a2-4d4a-9c60-036e7b64a05b"
+    ],
+    [
+     "north",
+     "a4202494-8571-4d28-878e-6f09755a004a"
+    ],
+    [
+     "north-east",
+     "52ef7e57-534f-4299-a378-ba0ac354f3f5"
+    ],
+    [
+     "east",
+     "72b8f079-2603-4106-9e6b-f2899cf7d112"
+    ],
+    [
+     "south-east",
+     "249276cd-1d1b-4edf-a39b-65983e7aa493"
+    ]
+   ],
+   "object": "60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71",
+   "group": "3063f87e-6b4a-4bb6-8e2d-1f918190135a",
+   "balance_before": 7335,
+   "balance_after_submit": 7335,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7313
+  },
+  "muster_warlord-hit": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "jobs": [
+    [
+     "south",
+     "bd2a1b5a-a93d-47e1-a205-b42cd05584e6"
+    ],
+    [
+     "south-west",
+     "4c0a5e41-8418-4286-a00e-6e0c0c7c3de5"
+    ],
+    [
+     "west",
+     "05622f32-37d8-4605-8915-88e5f8839039"
+    ],
+    [
+     "north-west",
+     "ea53fb17-68e6-43e4-b501-06f9a17a7664"
+    ],
+    [
+     "north",
+     "5aa30b4f-3085-4d2a-8500-26334f45e217"
+    ],
+    [
+     "north-east",
+     "3eb074c8-bab3-4999-a646-40d36925b582"
+    ],
+    [
+     "east",
+     "211c7af7-5314-4a8f-a353-1a06068fa4d6"
+    ],
+    [
+     "south-east",
+     "148a700d-aa85-45c4-907d-b24d34556880"
+    ]
+   ],
+   "object": "60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71",
+   "group": "0861b841-5d4f-453c-a269-58271e9fb814",
+   "balance_before": 7313,
+   "balance_after_submit": 7313,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7
+  }
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "barrow_graveknight-idle": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the sword held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-walk": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, the sword held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-attack": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man swings the sword hard in front of him with the shield held up, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-hit": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 16,
+   "out": "barrow_graveknight/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "barrow_graveknight-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "barrow_graveknight/dead",
+   "body": {
+    "image": {
+     "$file": "ward3-bold/obj/barrow_graveknight/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the sword dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

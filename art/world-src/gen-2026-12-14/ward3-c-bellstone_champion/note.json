@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "champ-attack-r2": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "jobs": [
+    [
+     "south",
+     "f59666d1-e9f4-491b-8784-dc7387ccb2d5"
+    ],
+    [
+     "south-west",
+     "8eaba3ce-3b1c-4e9a-a4f3-d884af3f0fd4"
+    ],
+    [
+     "west",
+     "cea5fd9d-73b3-49ba-ad9b-0b9144f3fafe"
+    ],
+    [
+     "north-west",
+     "60f7c0b1-2b8f-48a6-8ac3-1ea1ba17468d"
+    ],
+    [
+     "north",
+     "533851d5-6105-404d-a582-9199650f7ed1"
+    ],
+    [
+     "north-east",
+     "1f3d2750-246d-44cd-ac2c-e9237ec60dd6"
+    ],
+    [
+     "east",
+     "468f6eea-4fbf-42db-81d3-55b05ebf7667"
+    ],
+    [
+     "south-east",
+     "530bb919-a4ae-4b32-b0b5-16123d23dcd2"
+    ]
+   ],
+   "object": "6bdf3cce-afcf-443b-8d43-97c73987bcf5",
+   "group": "dae29746-8940-4e4d-b0e3-069a2437f0b6",
+   "balance_before": 7342,
+   "balance_after_submit": 7340,
+   "usage": 8,
+   "status": "completed",
+   "frames": 72,
+   "done": true,
+   "balance_after": 7313
+  }
+ },
+ "balance_after_all": 7313
+}

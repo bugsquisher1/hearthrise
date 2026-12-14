@@ -1,0 +1,73 @@
+{
+ "conc": 4,
+ "jobs": {
+  "death-south": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 4,
+   "out": "barrow_graveknight/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-barrow_graveknight/barrow_graveknight/dead/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 4,
+   "out": "barrow_graveknight/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-barrow_graveknight/barrow_graveknight/dead/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 4,
+   "out": "barrow_graveknight/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-barrow_graveknight/barrow_graveknight/dead/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/c6e450f4-bf5a-4d12-948c-8e58651ca86d/animations",
+   "max": 4,
+   "out": "barrow_graveknight/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-barrow_graveknight/barrow_graveknight/dead/0.png"
+    }
+   }
+  }
+ }
+}

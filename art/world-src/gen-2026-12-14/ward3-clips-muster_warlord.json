@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "muster_warlord-idle": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the great axe held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-walk": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, the great axe held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-attack": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man heaves the great axe up over his shoulder and chops it down hard in front of him, then lowers it head-down again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-hit": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 16,
+   "out": "muster_warlord/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "muster_warlord-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "muster_warlord/dead",
+   "body": {
+    "image": {
+     "$file": "ward3-bold/obj/muster_warlord/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the great axe dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

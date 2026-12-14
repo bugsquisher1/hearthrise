@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "bellstone_champion-idle": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the greatsword held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-walk": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, the greatsword held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-attack": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man lifts the greatsword in both hands and swings it down hard in front of him, then lowers it point-down again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-hit": {
+   "path": "/objects/6bdf3cce-afcf-443b-8d43-97c73987bcf5/animations",
+   "max": 16,
+   "out": "bellstone_champion/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "bellstone_champion-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "bellstone_champion/dead",
+   "body": {
+    "image": {
+     "$file": "ward3-bold/obj/bellstone_champion/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the greatsword dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

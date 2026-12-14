@@ -11120,6 +11120,744 @@
    "verdict": "pass",
    "reason": "falls back and lies still",
    "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "still",
+   "source": "art/world-src/gen-2026-12-14/ward3-bold/obj/roost_drakehide/rot64",
+   "verdict": "pass",
+   "reason": "bold redraw at hero size, 8 facings; weapon class matches the knight (sword swing)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/south",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/north",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/south-east-pp",
+   "verdict": "weak",
+   "reason": "the skull drifted off the shoulder after frame 3; frames 0-2 laid ping-pong by script",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/south-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/north-east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/idle/north-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/south",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/north",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/south-east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/south-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/north-east",
+   "verdict": "weak",
+   "reason": "the skull swings loose on the far side in later frames",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/walk/north-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/south",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/north",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/attack/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/south",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/north",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/hit/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/death/south",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/death/east",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/death/north",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_roost_drakehide",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/roost_drakehide/death/west",
+   "verdict": "pass",
+   "reason": "re-run in its own note: the first run shared a note with the champion and saved his frames here",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "still",
+   "source": "art/world-src/gen-2026-12-14/ward3-bold/obj/bellstone_champion/rot64",
+   "verdict": "pass",
+   "reason": "bold redraw at hero size, 8 facings; weapon class matches the knight (two-handed sword swing)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-pp",
+   "verdict": "weak",
+   "reason": "the roll raised the greatsword level; frames 0-2 laid ping-pong by script",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/north",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-east-pp",
+   "verdict": "weak",
+   "reason": "the roll swung the greatsword up; frames 0-2 laid ping-pong by script",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/south-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/north-east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/idle/north-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/north",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south-east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/south-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/north-east",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/walk/north-west",
+   "verdict": "pass",
+   "reason": "weapon lowered at rest; reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/south",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/east",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/north",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/west",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/south-east",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/south-west",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/north-east",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/north-west",
+   "verdict": "pass",
+   "reason": "2nd roll: a steel blade slash, plume stays on the helm (1st roll turned the plume into a red club on the blade)",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/south",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/north",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/south-east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/south-west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/north-east",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/north-west",
+   "verdict": "pass",
+   "reason": "reads at x2",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/death/south",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/death/east",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/death/north",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
+  },
+  {
+   "set": "wardrobe (candidate, prestige)",
+   "id": "outfit_bellstone_champion",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/death/west",
+   "verdict": "pass",
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look, prestige (owner, 2026-12-14: \"dude i love all of those!\"; hero size, bold redraw)"
   }
  ]
 }

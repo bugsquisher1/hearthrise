@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "roost_drakehide-idle": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the sword held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "roost_drakehide-walk": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, the sword held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "roost_drakehide-attack": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man draws his sword from his hip and slashes hard in front of him, then lowers it again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "roost_drakehide-hit": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "roost_drakehide-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "roost_drakehide/dead",
+   "body": {
+    "image": {
+     "$file": "ward3-bold/obj/roost_drakehide/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the sword dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

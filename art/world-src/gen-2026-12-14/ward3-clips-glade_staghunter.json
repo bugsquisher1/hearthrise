@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "glade_staghunter-idle": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the bow held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-walk": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, the bow held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-attack": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man raises the bone longbow, draws an arrow and shoots it forward, then lowers the bow to his side again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-hit": {
+   "path": "/objects/85a537c2-da45-4742-aa22-a5fca7ba413d/animations",
+   "max": 16,
+   "out": "glade_staghunter/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "glade_staghunter-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "glade_staghunter/dead",
+   "body": {
+    "image": {
+     "$file": "ward3-bold/obj/glade_staghunter/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the bow dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

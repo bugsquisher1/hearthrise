@@ -1,0 +1,102 @@
+{
+ "conc": 1,
+ "jobs": {
+  "slake_corsair-idle": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man stands in place, alert, feet planted, only breathing, the cutlass held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-walk": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man walks forward at a steady pace, the legs step in turn, the cutlass held lowered at his side the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-attack": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man lunges forward and slashes with the cutlass, then lowers it to his side again, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-hit": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 16,
+   "out": "slake_corsair/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the man leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "slake_corsair-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "slake_corsair/dead",
+   "body": {
+    "image": {
+     "$file": "ward3-bold/obj/slake_corsair/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same man has fallen and lies on his back across the bottom of the frame, limp, the cutlass dropped beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "conc": 4,
+ "jobs": {
+  "death-south": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 4,
+   "out": "muster_warlord/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-muster_warlord/muster_warlord/dead/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 4,
+   "out": "muster_warlord/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-muster_warlord/muster_warlord/dead/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 4,
+   "out": "muster_warlord/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-muster_warlord/muster_warlord/dead/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/60e1b4b1-b0ba-4ef4-9cac-ffe9c5246a71/animations",
+   "max": 4,
+   "out": "muster_warlord/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-muster_warlord/muster_warlord/dead/0.png"
+    }
+   }
+  }
+ }
+}

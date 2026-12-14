@@ -1,0 +1,73 @@
+{
+ "conc": 4,
+ "jobs": {
+  "death-south": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 4,
+   "out": "slake_corsair/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-slake_corsair/slake_corsair/dead/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 4,
+   "out": "slake_corsair/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-slake_corsair/slake_corsair/dead/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 4,
+   "out": "slake_corsair/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-slake_corsair/slake_corsair/dead/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/625b658d-537a-477c-9445-86b5ef2cf4eb/animations",
+   "max": 4,
+   "out": "slake_corsair/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "he staggers, falls over backwards and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "ward3-c-slake_corsair/slake_corsair/dead/0.png"
+    }
+   }
+  }
+ }
+}

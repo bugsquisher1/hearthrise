@@ -309,7 +309,7 @@ const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
  *        `bagGrow`: item-sections.js bagExpandOf; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
  *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep; `finds: false` skips step 4
  *        (the Shop's goal line names only what gold buys, shopGoals); `glow`: weaponGlowOf, `works`: hallWorksOf, `ring`: keyRingOf (the late shelf)
- * @returns {{ kind: string, title: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }|null}  `icon` an item's, else `glyph` (data/glyphs.js);
+ * @returns {{ kind: string, title: string, what?: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }|null}  `icon` an item's, else `glyph` (data/glyphs.js);
  *        `short`: the gold still needed, on a buy the purse does not cover yet
  */
 export function nextBuy(o) {

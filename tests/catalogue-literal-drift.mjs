@@ -245,6 +245,21 @@ const PRICE_ROW = (() => {
   return m[0];
 })();
 
+/* ...and every LATER file that pins the Iron Bar's price as its apply precondition (a hunt-sessions catalogue applied after its items
+   catalogue, 1245-gear-cuts: "hr_items.iron_bar is not 30"): the arm moves that copy with the seed, so the chain still rebuilds and the
+   migrations agree with each other and not with src/data, the finding's honest shape (the deep-seam reasoning under arm (a)). */
+const PIN_PATCHES = (() => {
+  const order = loadApplyOrder();
+  const list = order.order || order.files || Object.values(order).find(Array.isArray);
+  const out = [];
+  for (const f of list.slice(list.indexOf(CHAIN_END) + 1)) {
+    let t; try { t = readFileSync(new URL('../supabase/migrations/' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n'); } catch { continue; }
+    const m = t.match(/where i\.item_id = 'iron_bar'\) is distinct from (\d+) then/);
+    if (m) out.push([f, [[m[0], m[0].replace(/\d+ then$/, (Number(m[1]) + 60) + ' then')]]]);
+  }
+  return out;
+})();
+
 async function selftest() {
   const arms = [
     ['control (unmutated chain)', {}, false],
@@ -264,7 +279,7 @@ async function selftest() {
     ['(a) a price literal drifts in the chain-end seeding migration only', {
       /* The row is READ off the chain-end file (its column list grows: the core rebuild added
          armour_weight), so the arm moves the price and nothing else. */
-      patches: new Map([[CHAIN_END, [[PRICE_ROW, PRICE_ROW.replace(/(true,null,)(\d+),/, (_, a, v) => a + (Number(v) + 60) + ',')]]]]),
+      patches: new Map([[CHAIN_END, [[PRICE_ROW, PRICE_ROW.replace(/(true,null,)(\d+),/, (_, a, v) => a + (Number(v) + 60) + ',')]]], ...PIN_PATCHES]),
     }, true],
 
     // (b) the mirror image: src/data moves and no migration follows it.

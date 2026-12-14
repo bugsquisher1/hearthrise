@@ -1406,8 +1406,7 @@ function deedLine(f, offer) {
 }
 /* THE HALL'S GOLD GOAL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named the House deed or the
    works): the purse's next gold goal, gated by the server's hall_works section (`works`, hall-works-sections.js hallWorksOf). While the works
-   are shut, the deed they wait on when it asks gold alone (the House: 1228 opens them with it); once open, the next work at the server's quote.
-   Only once the purse covers it; with no section, nothing. { text, ids } or null. */
+   are shut, the deed they wait on when it asks gold alone (the House: 1228 opens them with it); once open, the next work at the server's quote. Only once the purse covers it; with no section, nothing. { text, ids } or null. */
 function hallLine(f) {
   const w = f.works, purse = Number.isSafeInteger(f.gold) ? f.gold : null;
   if (!w || purse === null) return null;

@@ -69,7 +69,9 @@ const pieceWorth = (p) => (RARITY_RANK[p.rarity] || 0) * 1000 + (p.traits || [])
 /** THE BEST FIND of the absence, with the line of the hero who found it: { id, piece, a } or null. A Trait piece the absence found leads
     (blind newcomer audit v0.3.10: a Rare never reached "Best find", a stack of Iron Ore did), the rarest with the most Trait ranks;
     `piecesOf(a)` answers a line's pieces (session/piece-sections.js piecesFoundIn). With none, each hero's own best (its line's `best`), the
-    dearest at its book value, else the first. Pure. */
+    dearest at its book value, else the first. Pure.
+    @param {any[]} list
+    @param {(a: any) => any[]} [piecesOf] */
 export function bestOf(list, piecesOf = () => []) {
   const lines = toldLines(list);
   let top = null;

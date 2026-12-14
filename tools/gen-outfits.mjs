@@ -43,10 +43,10 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* THE FORWARD FILE (lane/c-faction-outfit-path): 2027-04-30-sweeps-coat-outfits-catalogue.generated.sql is APPLIED history; this one
-   carries every row again plus the faction looks with the pieces each needs, and applies right after 2027-05-19-faction-outfit-path.sql
-   (its §0 refuses before it: under the reader before that file, every hero would own every faction look). */
-export const OUT_FILE = '2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql';
+/* THE FORWARD FILE (lane/wardrobe-art 2026-12-14): 2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql is APPLIED history; this one
+   carries every row again plus the sixteen wardrobe looks, and applies after it (its §0 still refuses before 2027-05-19-faction-outfit-path.sql:
+   under the reader before that file, every hero would own every faction look). */
+export const OUT_FILE = '1250-wardrobe-looks-outfits-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /** The dye colours from the token sheet, index by index. */
@@ -111,11 +111,12 @@ export function buildSql(O, dyes, palette, factionPieces) {
 --   Any hand edit FAILS \`node tools/gen-outfits.mjs --check\`.
 -- The outfit catalogue (hr_outfits) and the dyes (hr_outfit_dyes) the Character
 -- window's outfit save and hr_hero_colors_set are checked against. Cosmetic: nothing here moves value.
--- THE FORWARD FILE (lane/c-faction-outfit-path, 2026-11-18): 2027-04-30-sweeps-coat-outfits-catalogue.generated.sql is APPLIED history;
--- this carries every row again plus each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
+-- THE FORWARD FILE (lane/wardrobe-art, 2026-12-14): 2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql is APPLIED history;
+-- this carries every row again plus the sixteen WARDROBE LOOKS (the shop's place looks and showpieces: premium, no regions, their drawn colors
+-- kept, no bundle, no pieces). THE FACTION LOOKS (lane/c-faction-outfit-path, 2026-11-18) stay: each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
 -- alone and with one of their add-ons each, owned only by a hero holding every piece; the two outfits with their factionwear sheets' regions,
 -- the four add-on looks staged, no sheet and no regions yet). STAGED,
--- NOT APPLIED. ORDER: right after 2027-05-19-faction-outfit-path.sql, which adds the column and makes hr_outfit_owned read the claims;
+-- NOT APPLIED. ORDER: after 2027-05-19-faction-outfit-path.sql (and its catalogue file), which adds the column and makes hr_outfit_owned read the claims;
 -- §0 refuses before it, because under the old body every hero would own every faction look.
 -- Rows are UPSERTED (player_outfits references hr_outfits); a removed row is
 -- deleted. No begin/commit (CLAUDE.md §2).

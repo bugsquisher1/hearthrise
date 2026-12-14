@@ -179,8 +179,9 @@ const EDGE_REACH = 2;
  * @param {{width:number,height:number,data:Uint8ClampedArray}} still  the shipped still, on its frame
  * @param {object[]} frames  the clip as generated, frames[0] the start frame
  * @param {number|null} floorRow  a ground unit's anchor row; null for a flier (it hovers, and its bob is its motion)
+ * @param {number} [minMotion]  how far the loop's far frame must move from the still (MIN_MOTION; a near-static v3 roll takes less, by name, never by default)
  */
-export function idleFrames(still, frames, floorRow) {
+export function idleFrames(still, frames, floorRow, minMotion = MIN_MOTION) {
   const reg = registerOn(frames[0], still);
   const map = colourMap(frames[0], still, reg);
   const laid = frames.map((f, i) => (i ? holdBody(layFrame(f, still, reg, map, floorRow), still) : still));
@@ -195,7 +196,7 @@ export function idleFrames(still, frames, floorRow) {
   const pick = (minStep) => {
     let best = null;
     for (let a = 1; a < laid.length; a++) for (let b = 1; b < laid.length; b++) {
-      if (a === b || maskDiff(laid[b], still) < MIN_MOTION || maskDiff(laid[a], still) < minStep || maskDiff(laid[a], laid[b]) < minStep) continue;
+      if (a === b || maskDiff(laid[b], still) < minMotion || maskDiff(laid[a], still) < minStep || maskDiff(laid[a], laid[b]) < minStep) continue;
       if (floorRow !== null && (lifted(a) > MAX_LIFT || lifted(b) > MAX_LIFT)) continue;
       const cost = shimmer(0, a) + shimmer(a, b) + FOOT_WEIGHT * (feet(a) + feet(b)) + pop(0, a) + pop(a, b);
       if (!best || cost < best.cost) best = { a, b, cost };
@@ -203,7 +204,7 @@ export function idleFrames(still, frames, floorRow) {
     return best;
   };
   const best = pick(MIN_STEP) || pick(0);
-  if (!best) throw new Error('no frame of this clip moves ' + MIN_MOTION + ' px from the still');
+  if (!best) throw new Error('no frame of this clip moves ' + minMotion + ' px from the still');
   const picked = [0, best.a, best.b, best.a];
   const out = picked.map((c) => laid[c]);
   const audit = {

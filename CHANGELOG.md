@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.11 — 2026-12-14 (Choices)
+
+**Gear with choices.** Armor and weapons from hunts now drop in three shapes. Armor comes as standard, Reinforced (more armor) or Fitted (more aim). Weapons come as standard, True (more accuracy) or Heavy (more damage). Each shape is worth the same, so pick the one that suits the hero wearing it. Wear upgrades never swaps a shape on its own.
+
+**Your first Rare comes sooner.** A new hero now finds its first Rare after about 8 hours of hunting instead of about 17. After that, Rares still come about once every 15 hours.
+
+**Old grounds keep paying.** A ground you have outgrown now pays more as you level past it, so you can stay with friends on an easier ground. Hunting advice never sends you to a lower ground than the one you picked.
+
+**Friends and parties.** Joining a friend's party seats your whole company in one press. Invite takes one press too. Leave now asks once and takes all four heroes home together.
+
+**Clearer screens.** The town shows how close you are to your next gold goal. A Rare tells you which hero it suits. When you return mid-hunt, the game asks whether to carry on.
+
+**The ranger.** The ranger now lowers the bow when resting or walking and raises it to shoot.
+
 ## v0.3.10 — 2026-12-13 (One Road)
 
 **One kind of hunt.** Every hunting ground is open to any party size, and the game no longer labels grounds "solo" or "party". Hunting advice now picks whichever ground pays your company best. When two grounds pay about the same, it sends you to the one that pays a little more.

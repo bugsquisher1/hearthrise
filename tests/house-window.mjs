@@ -35,6 +35,8 @@
 //         both together cannot is short and off; the confirmation names each material's real source (QA pass 7: the bag, Storage, or the split)
 //   HW-8  A SHORTFALL IN THE SERVER'S NUMBERS: a build refused insufficient_item says
 //         the bag and Storage counts the server sent
+//   HW-10 THE DEED SAYS WHAT IT OPENED (critic 2026-12-13 C1-F13: buying the House changed nothing a player could see): the answer reads
+//         "Bought the House · Opens the Garden" from the server's rooms, never a held room; a room rung's answer is its name alone
 //   HW-9  A HELD ROOM IS NOT SOLD (src/data/homestead-tiers.js HELD_HOME_ROOMS: the Trophy
 //         Room hangs nothing): the server still lists its next rung, open and payable,
 //         and the window says nothing is to build, claims no perk and offers no purchase;
@@ -148,6 +150,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     return { t: li.textContent, short: [...li.querySelectorAll('.hw-mat.is-short')].map((m) => m.textContent), btn: b && b.classList.contains('is-on') ? (b.disabled ? 'off' : 'on') : 'none' };
   }), W + list);
   const idle = (page) => wait(page, () => !document.querySelector('[data-hs-win="house"] .hw-house.is-pending'), null, 4000);
+  { // HW-10, pure: the module's own answer words over the fixture's home
+    const H = await import(new URL('../src/shell/windows/house.js', import.meta.url).href);
+    const HS = await import(new URL('../src/session/home-sections.js', import.meta.url).href);
+    const home = HS.homeOf({ read: (k) => clone(SECTIONS)[k] });   // as the window reads it: the held rooms marked (HELD_HOME_ROOMS)
+    const said = [H.boughtWords(home, 'property.homestead', 'House'), H.boughtWords(home, 'room.garden.2', 'Garden: Herb Rows')];
+    if (JSON.stringify(said) !== JSON.stringify(['Bought the House · Opens the Garden', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
+  }
   try {
     {
       const { ctx, page, errors, s, opened } = await open(clone(SECTIONS));

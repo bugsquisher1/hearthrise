@@ -389,13 +389,20 @@ export function shopGoals(o) {
     icon: ahead.icon || null, glyph: ahead.glyph, place: ahead.place, short: ahead.gold - o.purse } : null;
   /* THE HALL'S GOAL (newcomer audit v0.3.10): the House deed or the next work the purse covers, when the buy above names something else */
   const h = hallRows(shelf)[0];
-  const hall = h && (!buy || buy.what !== h.what) ? Object.assign({}, h, { kind: 'hall', title: t('shop.goal_hall', { what: h.what }) }) : null;
+  const hall = h && (!buy || buy.what !== h.what) ? Object.assign({}, ready(h), { kind: 'hall' }, h.kind === 'deed' ? {} : { title: t('shop.goal_hall', { what: h.what }) }) : null;
   const q = o.block;
   const block = q && q.available === true && Number.isSafeInteger(q.price) && q.price > 0 && q.price <= o.purse
     ? { kind: 'block', title: t('shop.goal_block', { price: gold(q.price) }), words: t('summary.buy_refill_words', { time: hoursWords(q.blockMs) }),
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
-  /* at most three rows: a goal the purse covers stands before one it saves for */
-  return [buy, hall || save, block].filter(Boolean);
+  /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
+     as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
+  return [ready(buy), hall || save, block].filter(Boolean);
+}
+
+/* A deed the purse covers, its materials in hand: "Ready to buy: House (26,000 gp)" and where it is bought. Any other row as it is. */
+function ready(r) {
+  if (!r || r.kind !== 'deed' || r.waits || !r.what || Number.isSafeInteger(r.short)) return r;
+  return Object.assign({}, r, { title: t('shop.goal_ready', { what: r.what }), words: [t('shop.goal_where_house'), r.words].filter(Boolean).join(' · ') });
 }
 
 /** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */

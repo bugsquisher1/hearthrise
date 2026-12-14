@@ -30,7 +30,7 @@
 -- Inside hr_hunt_apply_instance under its hero locks, the purses locked before the flame row; one commit a window (the commit's own
 -- intent idempotency): a replayed window answers its stored result before this runs. create or replace: a second apply writes the same bodies.
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-111, a money surface) ──
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-112, a money surface) ──
 -- Gold is minted from Remains the server's own walk saw: every claim is re-proved (bad_flame, flame_when, flame_order, flame_over against
 --   the member's own delta, the per-kill fuel cap through v_burnable) before the walk, and the price is the catalogue's bid. A forged claim
 --   cannot sell more than the delta it is held to, and the same units never land: hr_flame_net takes them off. The rule itself is the

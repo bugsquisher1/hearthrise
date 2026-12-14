@@ -38,11 +38,10 @@ import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
-import { giveHtml, patchGive, friendsOf } from './piece-give.js';
 import { gold } from '../../../render/format.js';
 import { pieceSuits } from '../../piece-suits.js';
-/* the Imbue block and the Carry over panel load when a line can show them (slot-doors.js) */
-import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine } from './slot-doors.js';
+/* the Imbue block, the Carry over panel and a Rare's Give load when a line can show them (slot-doors.js) */
+import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -347,8 +346,8 @@ function patchPieceFits(line, st, ctx, o) {
       attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
       /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
       prop(carryB, 'disabled', sc.pending);
-      /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js) */
-      patchGive(li, p, sc, sec.giveLeft, ctx.doc, friendsOf(st.account));
+      /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js, through slot-doors.js) */
+      patchGive(li, p, st, ctx, sec.giveLeft);
     },
   });
   return list;

@@ -70,8 +70,7 @@ import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
-import { actImbue, actCarry } from './slot-doors.js';
-import { actGive } from './piece-give.js';
+import { actImbue, actCarry, actGive } from './slot-doors.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 

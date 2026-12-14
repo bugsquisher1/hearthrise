@@ -1,5 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/piece-give.js — GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (1250-piece-give.sql; critic audit 2026-12-13).
+// Off the town's boot path: ./slot-doors.js loads it on the first slot line that shows a piece the server says may be given; the row's
+// place for its presses is slot-doors.js giveHtml.
 //
 // A free Rare's fit row (doll.js pieceFitHtml) carries one "Give to <name>" press for each hero the server's `pieces` section names under
 // the piece's `give` (a hero of another account that sat in the hunt the Rare dropped in, until the drop + 48 h) whose account is on the
@@ -8,7 +10,6 @@
 // press asks "Give to <name>?", the second sends ONE hr_piece_give; the piece leaves this screen only with the answer's envelope. Off, the
 // press saying why, once the day's gives are spent. Who may have it is the server's word, and the server re-proves every rule on the press.
 //   friendsOf(account)                 (user) => is that account on the friend list the server sent; false while it is unread
-//   giveHtml()                         the row's place for its presses
 //   giveKey(p, to)                     the ask's key: one piece to one hero
 //   giveWords(to, asking, left)        { text, off } of one press: its words, and why it is off (null: on). Pure.
 //   patchGive(li, p, sc, left, doc, isFriend)   the row's presses, one a hero the section names of a friend's account
@@ -29,9 +30,6 @@ export function friendsOf(account) {
 
 /* the heroes the piece may go to that this account may press for: the server's seats of a friend's account */
 const targetsOf = (p, isFriend) => (p && p.give ? p.give.to.filter((x) => isFriend(x.user)) : []);
-
-/** The row's place for its Give presses (inside .hw-fit-acts). */
-export const giveHtml = () => '<span class="hw-fit-give"></span>';
 
 /** The ask's key, one piece to one hero. */
 export const giveKey = (p, to) => (p && to ? p.id + '>' + to.user + ':' + to.slot : '');

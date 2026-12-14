@@ -1,11 +1,13 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/inventory/slot-doors.js — THE SLOT LINE'S IMBUE BLOCK AND CARRY OVER PANEL, LOADED WHEN A LINE CAN SHOW THEM
+// src/shell/windows/inventory/slot-doors.js — THE SLOT LINE'S IMBUE BLOCK, CARRY OVER PANEL AND GIVE PRESS, LOADED WHEN A LINE CAN SHOW THEM
 // (lane/boot-path-cut, the town's boot path, tools/build-site.mjs SITE-10).
 //
 // The Imbue block (./imbue-line.js) and the Carry over panel (./carry.js) stand in the open slot's line (doll.js) only while the server
 // offers them, so a first town never carries their code. Same names and arguments as the two modules':
 //   Imbue      asked for the first time a line opens on a slot an imbuement sits on while the server sends `imbues`
 //   Carry over asked for the first time a line shows a free Trait piece (its Carry over press), drawn once a press opens it
+//   Give       (./piece-give.js, 1250-piece-give.sql) asked for the first time a line shows a free piece the server says may be given
+//              (its `give`); its presses are drawn once it has come, so none can be pressed before
 // Until a panel has come its place says so (../../body-loader.js, asked again after a lost fetch). Every number, gate and press is the
 // panel's own, unchanged: nothing here reads a price, holds a press or decides what is on.
 // ════════════════════════════════════════════════════════════════════════
@@ -18,6 +20,7 @@ import { imbueSlotOf } from '../../imbue-words.js';
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 const carry = bodyLoader(new URL('./carry.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const give = bodyLoader(new URL('./piece-give.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 
 /* A panel's place in the line, hidden while it shows nothing. */
 const place = (name) => '<div class="' + name + '" hidden><p class="hh-empty is-on" role="status"></p></div>';
@@ -25,6 +28,8 @@ const place = (name) => '<div class="' + name + '" hidden><p class="hh-empty is-
 export const imbueLineHtml = () => place('hw-imb-host');
 /** The Carry over panel's place (doll.js slotLineHtml). */
 export const carryLineHtml = () => place('hw-carry-host');
+/** A free piece's row's place for its Give presses (doll.js pieceFitHtml, inside .hw-fit-acts). */
+export const giveHtml = () => '<span class="hw-fit-give"></span>';
 
 const repaintOf = (ctx) => () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); };
 
@@ -82,4 +87,16 @@ export function actCarry(st, action, el, repaint, send) {
     repaint();
   }
   return true;
+}
+
+/** A free piece's Give presses (piece-give.js patchGive), once the press has come: asked for when the server says the piece may be given. */
+export function patchGive(li, p, st, ctx, left) {
+  if (!p || !p.give) { if (give.body) give.body.patchGive(li, p, st.sc, left, ctx.doc, give.body.friendsOf(st.account)); return; }
+  if (!give.body) { give.load(repaintOf(ctx)); return; }
+  give.body.patchGive(li, p, st.sc, left, ctx.doc, give.body.friendsOf(st.account));
+}
+
+/** A Give press (piece-give.js actGive); a press exists only once the module has come and drawn it. */
+export function actGive(st, el, repaint, send) {
+  return give.body ? give.body.actGive(st, el, repaint, send) : true;
 }

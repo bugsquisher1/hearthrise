@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "salt-mud-plank": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "608cb9cb-43db-42e2-b075-74b2dd19eaa6"
+    ]
+   ],
+   "tileset": "471f6392-ec39-4797-b7f7-f940f3d17da0",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8487
+  },
+  "salt-crust-brine": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "c61befa0-46af-4271-b847-e2f4bc16472c"
+    ]
+   ],
+   "tileset": "f4c02efb-120a-40c7-a3b5-c9828c380f80",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8468
+  },
+  "salt-crust-mud": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "820770d5-4fbe-43bd-b2e5-2ded4125988c"
+    ]
+   ],
+   "tileset": "a7b0b232-beba-4d12-b1ab-ce239c2be2d5",
+   "balance_before": 8512,
+   "balance_after_submit": 8512,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8428
+  },
+  "salt-crust-brine2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "c089cac5-8aa2-4526-9560-d86e9640dc29"
+    ]
+   ],
+   "tileset": "f809fce7-da15-4d7d-9d1f-7bcccbbcc056",
+   "balance_before": 8382,
+   "balance_after_submit": 8382,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8352
+  },
+  "salt-crust-mud2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "a5fa3ffa-7de5-460c-817d-3b02ff49d386"
+    ]
+   ],
+   "tileset": "ebbd297f-f2a2-4f53-9087-955e7c691b99",
+   "balance_before": 8382,
+   "balance_after_submit": 8382,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8367
+  }
+ },
+ "balance_after_all": 8352
+}

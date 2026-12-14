@@ -1,0 +1,22 @@
+{
+ "calls": {
+  "pan_gull": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f3b85bad-b691-4625-8c89-8484db02b502"
+    ]
+   ],
+   "object": "f528e3dc-38c6-46e6-be9c-d9cec8fa40c4",
+   "balance_before": 8027,
+   "balance_after_submit": 8027,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 7981
+  }
+ },
+ "balance_after_all": 7981
+}

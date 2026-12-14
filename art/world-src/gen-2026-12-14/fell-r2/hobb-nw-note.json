@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "hobb-nw-strike": {
+   "tool": "edit-image-pro-flash",
+   "src": "fell-final/foreman_hobb/idle/north-west/0.png",
+   "description": "the same old gray ogre with the same torc, apron and long saw-toothed sword, same size and facing, seen from behind and to the left, now mid-swing: both hands on the grip, the long saw-sword swept out to his left side at waist height, feet planted, single color black outline, nothing else appears in the frame",
+   "job": "1063093e-f961-403a-a43a-67e9fa469891",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8133,
+   "balance_after": 8124
+  }
+ }
+}

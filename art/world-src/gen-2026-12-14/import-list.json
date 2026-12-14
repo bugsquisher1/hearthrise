@@ -4820,7 +4820,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south",
    "verdict": "reject",
-   "reason": "a second lantern appears"
+   "reason": "a second lantern appears",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4829,7 +4830,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/grave_warden/attack/south/t1",
    "verdict": "pass",
-   "reason": "re-roll t1: one lantern on the pole throughout"
+   "reason": "re-roll t1: one lantern on the pole throughout",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4838,7 +4840,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4847,7 +4850,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4856,7 +4860,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4865,7 +4870,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4874,7 +4880,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4883,7 +4890,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4892,7 +4900,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/attack/north-west",
    "verdict": "reject",
-   "reason": "the lantern turns into an orange blob"
+   "reason": "the lantern turns into an orange blob",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4901,7 +4910,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/grave_warden/attack/north-west/t1",
    "verdict": "pass",
-   "reason": "re-roll t1: holds"
+   "reason": "re-roll t1: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4910,7 +4920,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4919,7 +4930,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4928,7 +4940,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4937,7 +4950,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4946,7 +4960,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4955,7 +4970,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4964,7 +4980,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4973,7 +4990,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/grave_warden/hit/north-west",
    "verdict": "reject",
-   "reason": "the staff and lantern vanish"
+   "reason": "the staff and lantern vanish",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4982,7 +5000,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/grave_warden/hit/north-west/t1",
    "verdict": "pass",
-   "reason": "re-roll t1 (t2 grew a lantern)"
+   "reason": "re-roll t1 (t2 grew a lantern)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -4991,7 +5010,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5000,7 +5020,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5009,7 +5030,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5018,7 +5040,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/west",
    "verdict": "reject",
-   "reason": "turns to face the viewer"
+   "reason": "turns to face the viewer",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5027,7 +5050,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/copper_delver/attack/west/t1",
    "verdict": "open",
-   "reason": "both re-rolls turn to the viewer again: OPEN, to lay by script from an edited pose when the wardrobe resumes"
+   "reason": "both re-rolls turn to the viewer again: OPEN, to lay by script from an edited pose when the wardrobe resumes",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5036,7 +5060,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5045,7 +5070,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5054,7 +5080,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5063,7 +5090,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/attack/north-west",
    "verdict": "reject",
-   "reason": "turns toward the viewer"
+   "reason": "turns toward the viewer",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5072,7 +5100,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/copper_delver/attack/north-west/t2",
    "verdict": "pass",
-   "reason": "re-roll t2: holds, weak (the pick is small)"
+   "reason": "re-roll t2: holds, weak (the pick is small)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5081,7 +5110,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5090,7 +5120,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5099,7 +5130,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5108,7 +5140,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5117,7 +5150,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5126,7 +5160,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5135,7 +5170,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5144,7 +5180,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/copper_delver/hit/north-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5153,7 +5190,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5162,7 +5200,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/east",
    "verdict": "reject",
-   "reason": "a white arc off the sickle"
+   "reason": "a white arc off the sickle",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5171,7 +5210,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/b3-ward/strip/harvest_reeve/attack/east",
    "verdict": "pass",
-   "reason": "arc stripped by script; weak, a short pale curve stays on frame 3"
+   "reason": "arc stripped by script; weak, a short pale curve stays on frame 3",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5180,7 +5220,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5189,7 +5230,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/west",
    "verdict": "reject",
-   "reason": "turns to face the viewer"
+   "reason": "turns to face the viewer",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5198,7 +5240,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/harvest_reeve/attack/west/t1",
    "verdict": "pass",
-   "reason": "re-roll t1: holds profile"
+   "reason": "re-roll t1: holds profile",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5207,7 +5250,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5216,7 +5260,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5225,7 +5270,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5234,7 +5280,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/attack/north-west",
    "verdict": "reject",
-   "reason": "a white arc off the sickle"
+   "reason": "a white arc off the sickle",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5243,7 +5290,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/b3-ward/strip/harvest_reeve/attack/north-west",
    "verdict": "pass",
-   "reason": "arc stripped by script"
+   "reason": "arc stripped by script",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5252,7 +5300,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5261,7 +5310,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5270,7 +5320,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5279,7 +5330,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5288,7 +5340,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5297,7 +5350,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5306,7 +5360,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5315,7 +5370,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/harvest_reeve/hit/north-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5324,7 +5380,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5333,7 +5390,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5342,7 +5400,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5351,7 +5410,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/west",
    "verdict": "reject",
-   "reason": "turns to face the viewer"
+   "reason": "turns to face the viewer",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5360,7 +5420,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/bargeman_oilskins/attack/west/t1",
    "verdict": "pass",
-   "reason": "re-roll t1: holds profile"
+   "reason": "re-roll t1: holds profile",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5369,7 +5430,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5378,7 +5440,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5387,7 +5450,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5396,7 +5460,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/attack/north-west",
    "verdict": "reject",
-   "reason": "white streaks on frames 6-8"
+   "reason": "white streaks on frames 6-8",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5405,7 +5470,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/b3-ward/strip/bargeman_oilskins/attack/north-west",
    "verdict": "open",
-   "reason": "the streaks sit on the body and survive the strip: OPEN, re-roll when the wardrobe resumes"
+   "reason": "the streaks sit on the body and survive the strip: OPEN, re-roll when the wardrobe resumes",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5414,7 +5480,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5423,7 +5490,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5432,7 +5500,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5441,7 +5510,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5450,7 +5520,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5459,7 +5530,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5468,7 +5540,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north-east",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -5477,7 +5550,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north-west",
    "verdict": "pass",
-   "reason": "read at x2 on 12-14: holds"
+   "reason": "read at x2 on 12-14: holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "farheroes (candidate, ranger rest stance)",
@@ -9200,7 +9274,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/copper_delver/attack/west/t4",
    "verdict": "weak",
-   "reason": "4th roll holds profile; the chop is small and the pick hard to see (t3 barely moves)"
+   "reason": "4th roll holds profile; the chop is small and the pick hard to see (t3 barely moves)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, batch 7 of 12-05)",
@@ -9209,7 +9284,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/b3-ward/rr/bargeman_oilskins/attack/north-west/t4",
    "verdict": "weak",
-   "reason": "4th roll: a clean jab, no streaks; the hook head is a bright yellow (t3 split the hook in two)"
+   "reason": "4th roll: a clean jab, no streaks; the hook head is a bright yellow (t3 split the hook in two)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "hobbs_fell (candidate, r2)",
@@ -9585,7 +9661,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9594,7 +9671,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9603,7 +9681,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9612,7 +9691,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9621,7 +9701,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9630,7 +9711,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9639,7 +9721,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9648,7 +9731,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/idle/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9657,7 +9741,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9666,7 +9751,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9675,7 +9761,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9684,7 +9771,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9693,7 +9781,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9702,7 +9791,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9711,7 +9801,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9720,7 +9811,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/walk/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9729,7 +9821,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9738,7 +9831,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9747,7 +9841,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9756,7 +9851,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9765,7 +9861,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9774,7 +9871,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/south-west-sb",
    "verdict": "pass",
-   "reason": "white swing arc stripped by script"
+   "reason": "white swing arc stripped by script",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9783,7 +9881,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9792,7 +9891,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/attack/north-west-sb",
    "verdict": "pass",
-   "reason": "white swing arc stripped by script"
+   "reason": "white swing arc stripped by script",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9801,7 +9901,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9810,7 +9911,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9819,7 +9921,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9828,7 +9931,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9837,7 +9941,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9846,7 +9951,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9855,7 +9961,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9864,7 +9971,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/hit/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9873,7 +9981,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/south",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9882,7 +9991,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/east",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9891,7 +10001,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/north",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9900,7 +10011,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pine_feller/death/west",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9909,7 +10021,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9918,7 +10031,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9927,7 +10041,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9936,7 +10051,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9945,7 +10061,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9954,7 +10071,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9963,7 +10081,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9972,7 +10091,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/idle/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9981,7 +10101,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9990,7 +10111,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -9999,7 +10121,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10008,7 +10131,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10017,7 +10141,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10026,7 +10151,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10035,7 +10161,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10044,7 +10171,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/walk/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10053,7 +10181,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/south-sb",
    "verdict": "pass",
-   "reason": "white swing arc stripped by script"
+   "reason": "white swing arc stripped by script",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10062,7 +10191,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack-r2/east",
    "verdict": "pass",
-   "reason": "2nd roll (1st left white marks on the rake)"
+   "reason": "2nd roll (1st left white marks on the rake)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10071,7 +10201,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10080,7 +10211,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/west-mirror",
    "verdict": "weak",
-   "reason": "laid as a mirror of the clean east roll (0 gens); the 1st roll left a pale slab, the 2nd turned to the viewer; the apron side swaps from the idle"
+   "reason": "laid as a mirror of the clean east roll (0 gens); the 1st roll left a pale slab, the 2nd turned to the viewer; the apron side swaps from the idle",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10089,7 +10221,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10098,7 +10231,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack-r2/south-west",
    "verdict": "pass",
-   "reason": "2nd roll (1st left a white crescent)"
+   "reason": "2nd roll (1st left a white crescent)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10107,7 +10241,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10116,7 +10251,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/attack/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10125,7 +10261,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10134,7 +10271,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10143,7 +10281,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10152,7 +10291,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/west-flinch",
    "verdict": "pass",
-   "reason": "scripted flinch from the west still (the roll grew a red shirt that read as blood)"
+   "reason": "scripted flinch from the west still (the roll grew a red shirt that read as blood)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10161,7 +10301,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10170,7 +10311,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10179,7 +10321,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10188,7 +10331,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/hit/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10197,7 +10341,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/south",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10206,7 +10351,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/east",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10215,7 +10361,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/north",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10224,7 +10371,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/salt_boiler_garb/death/west",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10232,7 +10380,8 @@
    "clip": "still",
    "source": "art/world-src/gen-2026-12-14/ward-new/salt_boiler_garb/rot64",
    "verdict": "pass",
-   "reason": "8 facings, 1st roll: gray cap, leather apron and gloves, upright salt rake; 35 px, hero size"
+   "reason": "8 facings, 1st roll: gray cap, leather apron and gloves, upright salt rake; 35 px, hero size",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10240,7 +10389,8 @@
    "clip": "still",
    "source": "art/world-src/gen-2026-12-14/ward-new/bellstone_quarryman/rot64",
    "verdict": "pass",
-   "reason": "8 facings, 1st roll: leather skullcap, rust-red tunic, knee pads, stone hammer at the boot; 34 px"
+   "reason": "8 facings, 1st roll: leather skullcap, rust-red tunic, knee pads, stone hammer at the boot; 34 px",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10249,7 +10399,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10258,7 +10409,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10267,7 +10419,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10276,7 +10429,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10285,7 +10439,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10294,7 +10449,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10303,7 +10459,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10312,7 +10469,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/idle/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10321,7 +10479,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10330,7 +10489,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10339,7 +10499,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10348,7 +10509,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10357,7 +10519,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10366,7 +10529,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10375,7 +10539,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10384,7 +10549,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/walk/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10393,7 +10559,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack-r2/south",
    "verdict": "pass",
-   "reason": "2nd roll: lifts the hammer overhead and slams it (1st barely moved it)"
+   "reason": "2nd roll: lifts the hammer overhead and slams it (1st barely moved it)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10402,7 +10569,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10411,7 +10579,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/north",
    "verdict": "weak",
-   "reason": "a small lift, seen from behind"
+   "reason": "a small lift, seen from behind",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10420,7 +10589,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10429,7 +10599,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10438,7 +10609,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/south-west-cut",
    "verdict": "pass",
-   "reason": "a dust-puff frame replaced by its neighbour"
+   "reason": "a dust-puff frame replaced by its neighbour",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10447,7 +10619,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10456,7 +10629,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/attack/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10465,7 +10639,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10474,7 +10649,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10483,7 +10659,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10492,7 +10669,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10501,7 +10679,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10510,7 +10689,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10519,7 +10699,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10528,7 +10709,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10537,7 +10719,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/south",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10546,7 +10729,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/east",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10555,7 +10739,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/north",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10564,7 +10749,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/bellstone_quarryman/death/west",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10572,7 +10758,8 @@
    "clip": "still",
    "source": "art/world-src/gen-2026-12-14/ward-new/pyre_stoker/rot64",
    "verdict": "pass",
-   "reason": "8 facings, 1st roll: soot cowl and mask, scorched apron, gauntlets, hooked iron poker; 36 px; dark on grass, the outline holds"
+   "reason": "8 facings, 1st roll: soot cowl and mask, scorched apron, gauntlets, hooked iron poker; 36 px; dark on grass, the outline holds",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10581,7 +10768,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10590,7 +10778,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10599,7 +10788,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10608,7 +10798,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10617,7 +10808,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10626,7 +10818,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10635,7 +10828,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10644,7 +10838,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/idle/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10653,7 +10848,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10662,7 +10858,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10671,7 +10868,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10680,7 +10878,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10689,7 +10888,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10698,7 +10898,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10707,7 +10908,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10716,7 +10918,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/walk/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10725,7 +10928,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10734,7 +10938,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10743,7 +10948,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10752,7 +10958,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10761,7 +10968,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10770,7 +10978,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10779,7 +10988,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10788,7 +10998,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/attack/north-west-cut",
    "verdict": "pass",
-   "reason": "a white arc frame replaced by its neighbour"
+   "reason": "a white arc frame replaced by its neighbour",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10797,7 +11008,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/south",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10806,7 +11018,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/east-flinch",
    "verdict": "pass",
-   "reason": "scripted flinch (the roll dropped the hood and showed a face)"
+   "reason": "scripted flinch (the roll dropped the hood and showed a face)",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10815,7 +11028,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/north",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10824,7 +11038,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10833,7 +11048,8 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/south-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10842,7 +11058,8 @@
    "facing": "sw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/south-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10851,7 +11068,8 @@
    "facing": "ne",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/north-east",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10860,7 +11078,8 @@
    "facing": "nw",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/hit/north-west",
    "verdict": "pass",
-   "reason": "reads at x2"
+   "reason": "reads at x2",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10869,7 +11088,8 @@
    "facing": "s",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/south",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10878,7 +11098,8 @@
    "facing": "e",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/east",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10887,7 +11108,8 @@
    "facing": "n",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/north",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   },
   {
    "set": "wardrobe (candidate, wave 2)",
@@ -10896,7 +11118,8 @@
    "facing": "w",
    "source": "art/world-src/gen-2026-12-14/ward-clean/pyre_stoker/death/west",
    "verdict": "pass",
-   "reason": "falls back and lies still"
+   "reason": "falls back and lies still",
+   "use": "shop wardrobe look (owner, 2026-12-14: keep them in the shop, some people like stuff like that)"
   }
  ]
 }

@@ -252,6 +252,2445 @@
    "source": "art/world-src/gen-2026-12-14/mount/clips/walk/north",
    "verdict": "reject",
    "reason": "smoke rises off the plume"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/banded_deserter/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/idle/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/walk/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/west",
+   "verdict": "reject",
+   "reason": "r1 turns to the viewer, r2 turns too: laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/banded_deserter/attack/west",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/attack/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/banded_deserter/hit/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/south",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/north",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "banded_deserter",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/banded_deserter/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/turncoat_bowman/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/south",
+   "verdict": "reject",
+   "reason": "smoke rises off the hood (r1 and r2): use frames 0-2 of r1 only"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/south",
+   "verdict": "pass",
+   "reason": "frames 0-2 only, as a ping-pong"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/south-east",
+   "verdict": "reject",
+   "reason": "draws the bow in its idle: scripted breathing instead"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/turncoat_bowman/idle/south-east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/north-east",
+   "verdict": "reject",
+   "reason": "draws the bow in its idle: scripted breathing instead"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/turncoat_bowman/idle/north-east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/idle/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/walk/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/east",
+   "verdict": "reject",
+   "reason": "r1 an arrow flies off: r2 passes"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-r2c/turncoat_bowman/attack-r2/east",
+   "verdict": "pass",
+   "reason": "second roll, holds (x2)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/attack/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/north-east",
+   "verdict": "reject",
+   "reason": "an arrow appears pointing up: scripted flinch instead"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/turncoat_bowman/hit/north-east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/turncoat_bowman/hit/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/south",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/north",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "turncoat_bowman",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/turncoat_bowman/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/pit_drowned/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/idle/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/walk/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/south",
+   "verdict": "reject",
+   "reason": "a green splatter (r1), a huge club grows (r2): laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/pit_drowned/attack/south",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/east",
+   "verdict": "reject",
+   "reason": "a stone ball appears in the hand: laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/pit_drowned/attack/east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn (weak: the raised fist barely shows from the east)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/south-east",
+   "verdict": "reject",
+   "reason": "a green cloud trail: laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/pit_drowned/attack/south-east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/south-west",
+   "verdict": "reject",
+   "reason": "a mace grows in the hand: laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/pit_drowned/attack/south-west",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/north-east",
+   "verdict": "reject",
+   "reason": "a stone ball appears: laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/pit_drowned/attack/north-east",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/attack/north-west",
+   "verdict": "reject",
+   "reason": "a weapon appears: laid by script"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-script/pit_drowned/attack/north-west",
+   "verdict": "pass",
+   "reason": "scripted: still + edited pose, nothing redrawn"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/pit_drowned/hit/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/south",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/north",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "pit_drowned",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/pit_drowned/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/sergeant_brill/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/idle/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/walk/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/south",
+   "verdict": "reject",
+   "reason": "r1 a big white slash arc: r2 passes"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-r2c/sergeant_brill/attack-r2/south",
+   "verdict": "pass",
+   "reason": "second roll, holds (x2)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/north",
+   "verdict": "reject",
+   "reason": "r1 white slash streaks: r2 passes"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-r2c/sergeant_brill/attack-r2/north",
+   "verdict": "pass",
+   "reason": "second roll, holds (x2)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/west",
+   "verdict": "reject",
+   "reason": "r1 a slash and a turn: r2 passes"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-r2c/sergeant_brill/attack-r2/west",
+   "verdict": "pass",
+   "reason": "second roll, holds (x2)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/attack/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/sergeant_brill/hit/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/south",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/north",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "sergeant_brill",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/sergeant_brill/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "still",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut_jackdaw/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "idle",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/idle/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "walk",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/walk/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/south-west",
+   "verdict": "reject",
+   "reason": "r1 a white and gold spark: r2 passes"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-r2/cut_jackdaw/attack-r2/south-west",
+   "verdict": "pass",
+   "reason": "second roll, holds (x2)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/attack/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/south",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/north",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/south-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/south-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/north-east",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-clean/cut_jackdaw/hit/north-west",
+   "verdict": "pass",
+   "reason": "holds its facing and gear, nothing new (x2; detached marks dropped by keep-main)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/south",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/north",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "cut_jackdaw",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-14/bellstone-deaths/cut_jackdaw/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its own dead pose and lies flat"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "bellstone_cut_floor",
+   "clip": "tileset",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/cut-floor",
+   "verdict": "pass",
+   "reason": "stone dust and cut-stone blocks; the blocks tile like masonry: run variety, break with props"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "bc_treadwheel",
+   "clip": "landmark",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/treadwheel/0-matte.png",
+   "verdict": "pass",
+   "reason": "signature 1: the treadwheel crane, front-on (flat ground cleared by matte.mjs)"
+  },
+  {
+   "set": "bellstone (new set)",
+   "id": "bc_weapon_wagon",
+   "clip": "landmark",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/weapon-wagon/0-matte.png",
+   "verdict": "pass",
+   "reason": "signature 2: the weapon wagon under red and bone canvas"
+  },
+  {
+   "set": "heads",
+   "id": "banded_deserter",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/banded_deserter.png",
+   "verdict": "pass",
+   "reason": "bust, row 0"
+  },
+  {
+   "set": "heads",
+   "id": "turncoat_bowman",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/turncoat_bowman.png",
+   "verdict": "pass",
+   "reason": "bust, row 0"
+  },
+  {
+   "set": "heads",
+   "id": "pit_drowned",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/pit_drowned.png",
+   "verdict": "pass",
+   "reason": "bust, row 0"
+  },
+  {
+   "set": "heads",
+   "id": "sergeant_brill",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/sergeant_brill.png",
+   "verdict": "pass",
+   "reason": "bust, row 0"
+  },
+  {
+   "set": "heads",
+   "id": "cut_jackdaw",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/cut_jackdaw.png",
+   "verdict": "pass",
+   "reason": "bust, row 0"
+  },
+  {
+   "set": "items",
+   "id": "deserters_buckle",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/deserters_buckle.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
+  },
+  {
+   "set": "items",
+   "id": "jackdaw_hoard",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/jackdaw_hoard.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
+  },
+  {
+   "set": "items",
+   "id": "bowmans_fletching",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/bowmans_fletching.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
+  },
+  {
+   "set": "items",
+   "id": "pit_silt",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/pit_silt.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
+  },
+  {
+   "set": "items",
+   "id": "brills_tally",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/brills_tally.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
+  },
+  {
+   "set": "items",
+   "id": "banded_signet",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/banded_signet.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
+  },
+  {
+   "set": "items",
+   "id": "brills_crossbow",
+   "clip": "icon",
+   "facing": "-",
+   "source": "art/world-src/gen-2026-12-14/bellstone/icons/picks/brills_crossbow.png",
+   "verdict": "pass",
+   "reason": "part icon, one family"
   }
  ]
 }

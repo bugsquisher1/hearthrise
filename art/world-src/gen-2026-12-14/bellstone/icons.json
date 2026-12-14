@@ -1,0 +1,37 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "bc-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "items": {
+    "banded_deserter": "a weary soldier in a dented steel cap, stubble, a red and bone striped collar",
+    "turncoat_bowman": "a lean archer, hood down, a bowstring across the chest, red and bone stripes at the collar",
+    "pit_drowned": "a bloated grey-green drowned face under a sagging steel cap, weed and black silt on it",
+    "sergeant_brill": "a broad scarred veteran sergeant, a steel cap with a red plume, a hard jaw",
+    "cut_jackdaw": "a jackdaw head, black and grey with a pale grey nape and pale eyes, a brass button in its beak"
+   }
+  },
+  "bc-parts": {
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "items": {
+    "deserters_buckle": "a dented iron belt buckle with a torn strip of red and bone striped cloth",
+    "jackdaw_hoard": "a small heap of stolen shiny things: brass buttons, a ring and a coin",
+    "bowmans_fletching": "a bundle of grey goose feathers tied with red thread for fletching arrows",
+    "pit_silt": "a lump of wet black pit silt in a scrap of cloth",
+    "brills_tally": "a notched wooden tally stick tied with a red cord",
+    "banded_signet": "a heavy iron signet ring with a red and bone striped seal",
+    "brills_crossbow": "a heavy army crossbow with a dark wood stock, an iron bow and a red cord"
+   }
+  }
+ }
+}

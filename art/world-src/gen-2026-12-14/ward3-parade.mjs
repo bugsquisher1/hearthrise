@@ -1,8 +1,8 @@
 // ward3-parade.mjs (0 gens): two preview GIFs from the finished prestige clips, sources read from import-list.json rows.
 // parade: the 8 looks facing east on grass, walk ~2 s then one attack, in step; idle-south: the shipped knight + the 8 idling south.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { decodePNG } from './plx.mjs'; import { encodeGIF } from './gif.mjs'; import { lift } from './ward3-fx-lib.mjs'; import { withFx } from './ward3-fx-preview.mjs'; import { anchors as wAnchors, wardenFrame } from './ward3-fx-compose.mjs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { decodePNG } from './plx.mjs'; import { encodeGIF } from './gif.mjs'; import { lift } from './ward3-fx-lib.mjs'; import { withFx2 } from './ward3-fx2-preview.mjs';
 const FXON = process.argv.includes('--fx'), SUF = FXON ? '' : '-plain';
-const fxf = (k, c, f, i, im, t) => !FXON ? im : k === 'hearth_flamewarden' ? wardenFrame(im, wAnchors(c, f)[i], t) : (c === 'idle' || c === 'walk') ? withFx(k, im, t, f) : im;
+const fxf = (k, c, f, i, im, t) => !FXON ? im : withFx2(k, im, t, f, { c, i, n: 8 }); // round-2 effects (ward3-fx2), all clips
 const L = JSON.parse(readFileSync('import-list.json', 'utf8')); const ROOT = '../../../';
 const KEYS = ['hold_captain', 'roost_drakehide', 'barrow_graveknight', 'hearth_flamewarden', 'glade_staghunter', 'slake_corsair', 'muster_warlord', 'bellstone_champion'];
 const clip = (k, c, f) => { const r = L.rows.find((r) => r.id === 'outfit_' + k && r.clip === c && r.facing === f); const d = ROOT + r.source;

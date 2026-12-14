@@ -1,0 +1,10 @@
+// ward3-fx2-warden.mjs (0 gens): the warden's brazier flame carried into hit and death. Anchors as round 1 (ward3-fx-compose), with
+// every gap the finder missed held at the last found basket point (hit: the staff stays in his hand, so the flame stays lit). Death:
+// the flame dies down over frames 0-3 (full, unlit, a 3x3 ember, one coal and a smoke wisp), only where the basket is still found.
+import { writeFileSync } from 'node:fs'; import { anchors, wardenFrame } from './ward3-fx-compose.mjs'; import { FAC } from './ward3-fx-lib.mjs';
+export function anchors2(c, f) { const a = anchors(c, f); let last = a.find(Boolean) || null; return a.map((p) => (p ? (last = p) : last)); }
+export function warden2(body, c, f, i, t) { if (c !== 'death') return wardenFrame(body, anchors2(c, f)[i], t); const a = anchors(c, f)[i]; if (!a || i > 3) return body; if (i < 2) return wardenFrame(body, a, t, { nolight: i > 0 });
+  const o = { width: 64, height: 64, data: new Uint8Array(body.data) }; const put = (x, y, h) => { if (x < 0 || y < 0 || x > 63 || y > 63) return; o.data.set([parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255], (y * 64 + x) * 4); };
+  const [x, y] = a; if (i === 2) { for (const [dx, dy, h] of [[0, 0, '#ffd36a'], [-1, 0, '#f2a03a'], [1, 0, '#f2a03a'], [0, -1, '#f2a03a'], [0, -2, '#c23a2a'], [-1, 1, '#c23a2a'], [1, 1, '#c23a2a'], [0, 1, '#f2a03a']]) put(x + dx, y + dy, h); } else { put(x, y, '#c23a2a'); put(x, y - 2, '#6a6865'); put(x + 1, y - 3, '#6a6865'); } return o; }
+if ((process.argv[1] || '').endsWith('ward3-fx2-warden.mjs')) { const out = {}; for (const c of ['idle', 'walk', 'attack', 'hit', 'death']) { out[c] = {}; for (const f in FAC) out[c][f] = anchors2(c, f); }
+  writeFileSync('ward3-fx2/hearth_flamewarden-anchors.json', JSON.stringify({ effect: 'brazier flame (ward3-fx/warden-flame 0-7), bottom-centre on basket top + 2, lit in idle, walk, attack and hit; in death: full flame frame 0, unlit frame 1, a 3x3 ember frame 2, a last coal and smoke frame 3, only where the basket is still found', anchors: out })); console.log('ok'); }

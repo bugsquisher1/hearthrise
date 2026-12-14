@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "lantern": {
+   "job": "7f34fa6c-b163-41bb-9ad0-d7ec8920de58",
+   "description": "pixel art game item sprite: one small hanging ship's lantern on its own, a short iron ring handle on top, a dark iron frame with glass panes, a bright yellow and orange candle flame glowing inside so the panes are bright yellow, about 7 pixels wide and 11 pixels tall, filling the frame, single color black outline, hard-edged whole pixels, flat colours, no blur, transparent background, nothing else appears in the frame",
+   "size": {
+    "width": 16,
+    "height": 16
+   },
+   "style": null,
+   "balance_before": 6911,
+   "balance_after_submit": 6911,
+   "status": "completed",
+   "usage": 10,
+   "images": 64
+  }
+ },
+ "balance_after_all": 6901
+}

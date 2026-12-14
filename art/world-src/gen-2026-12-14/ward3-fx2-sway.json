@@ -1,0 +1,117 @@
+{
+ "conc": 8,
+ "jobs": {
+  "dk-sway-south": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-south-west": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-west": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-north-west": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-north": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-north-east": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-east": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "dk-sway-south-east": {
+   "path": "/objects/4c1b8522-7ea1-4794-b975-06f13dcf9c7c/animations",
+   "max": 16,
+   "out": "roost_drakehide/idle-sway/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the green scale-armored knight stands still with his feet planted and breathes slowly, while the leathery wing cape on his back stirs and ripples in a breeze, the wing tips lifting and settling, his legs and sword stay still, the skull pauldron stays on his shoulder, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

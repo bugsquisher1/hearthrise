@@ -34,7 +34,7 @@ const S1 = '11111111-1111-4111-8111-111111111111', S2 = '22222222-2222-4222-8222
 const S4 = '44444444-4444-4444-8444-444444444444';
 const SECTION = { level: 7, points: 41000, height: 14200, room: 19660, luck_pm: 217, burn_ppm: 79000, stoke: { keep: 'full' }, fuel: { bones: 45 },
   hunts: [
-    { session: S1, slot: 0, luck_pm: 257, units: 41 },
+    { session: S1, slot: 0, luck_pm: 257, units: 41, sold_gold: 90 },
     { session: S2, slot: 1, luck_pm: 0, units: 12 },
     { session: S3, slot: 0, luck_pm: 200, units: 0 },
     { session: 'not-a-uuid', slot: 0, luck_pm: 300, units: 5 },
@@ -69,6 +69,12 @@ async function pure(base) {
   /* THE ABSENCE'S BURN (QA pass 11's class): what the hunt burned past its stamp, and nothing where it burned none since */
   const since = [block(lit, S1, { stamp: { s: S1, n: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 41 } }).flame];
   if (since.join('|') !== 'Hearth: burned 11 Remains · Luck +26%|Hearth: Luck +26%') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
+  /* FC-2 SELL THE REST (1250-flame-sell-rest.sql): the gold since a stamp that kept it; a stamp without it says no sale (it would be the hunt's) */
+  const sale = [block(lit, S1, { stamp: { s: S1, n: 41, sg: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 30, sg: 30 } }).flame,
+    block(lit, S1, { stamp: { s: S1, n: 41, sg: 90 } }).flame, block(lit, S2, { stamp: { s: S2, n: 12, sg: 0 } }).flame];
+  if (sale.join('|') !== 'Hearth: Luck +26% · Sold the rest for 60 gold|Hearth: burned 11 Remains · Luck +26% · Sold the rest for 60 gold|Hearth: Luck +26%|')
+    out.push('FC-2 the sale since the stamp reads ' + JSON.stringify(sale));
+  if (FS.flameHuntOf(lit, S1).soldGold !== 90 || FS.flameHuntOf(lit, S2).soldGold !== 0) out.push('FC-1 a hunt\'s sale reads ' + JSON.stringify(FS.flameHuntOf(lit, S1)));
 
   /* FC-3 THE HEARTH PANEL (src/shell/hearth-model.js): the section's numbers as sent, the Remains the bag holds best band first, Burn and
      the stoke rule off while a press is in flight, Burn off while the fire is full, nothing while dark */
@@ -94,6 +100,9 @@ async function pure(base) {
   const fullFire = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 19660 } })), bag, false);
   if (!fullFire.full || fullFire.remains.some((r) => r.canBurn) || !fullFire.keeps.some((k) => k.can)) out.push('FC-3 a full fire offers a burn, or holds the stoke');
   if (HM.hearthModel(FS.flameOf(dark), bag, false) !== null) out.push('FC-3 a dark section shows a panel');
+  /* FC-3 SELL THE REST (1250): the switch reads the server's rule, off while a press is in flight */
+  const sellOn = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, stoke: { keep: 'full', sell_rest: true } } })), bag, false);
+  if (!sellOn.sellRest.on || !sellOn.sellRest.can || m.sellRest.on || busy.sellRest.can || sellOn.sellRest.label !== 'Sell the rest') out.push('FC-3 the Sell the rest switch reads ' + JSON.stringify([sellOn.sellRest, m.sellRest, busy.sellRest]));
   const cold = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 0, luck_pm: 0 } })), [], false);
   if (cold.burns !== '' || cold.luck !== 'Luck +0% rare drops' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
   /* a fire a few Bones high burns under a tenth an hour: no "Burns 0 an hour" line (lane/sig-flame visual gate: 6 Big Bones, 60 milli-points) */
@@ -122,6 +131,13 @@ async function pure(base) {
   calls.length = 0; loaded.length = 0;
   r = await FI.setStoke(acct({ ok: true, body: { ok: false, error: 'hunt_open' } }), h0, 'full');
   if (r.ok || r.error !== 'hunt_open' || r.verb !== 'flame_stoke' || loaded.map((x) => x.join(':')).join(',') !== '0:resync') out.push('FC-4 a refused stoke reads ' + JSON.stringify(r) + ' ' + JSON.stringify(loaded));
+  calls.length = 0; loaded.length = 0;
+  /* FC-4 SELL THE REST (1250): the rule goes back whole with sell_rest changed, the target kept */
+  r = await FI.setSellRest(acct({ ok: true, body: { ok: true, envelope: ENV } }), h0, true);
+  const c2 = calls[0];
+  if (!r.ok || r.sellRest !== true || !c2 || c2[0] !== 'hr_flame_stoke_set' || JSON.stringify(c2[1].p_rule) !== JSON.stringify({ keep: 'full', own_first: false, buy_per_day: 3, sell_rest: true })) out.push('FC-4 Sell the rest sent ' + JSON.stringify(c2));
+  calls.length = 0;
+  if ((await FI.setSellRest(acct({}), h0, 'yes')).error !== 'bad_intent' || calls.length) out.push('FC-4 a malformed Sell the rest press reached the server');
   calls.length = 0;
   for (const bad of [() => FI.burnRemains(acct({}), h0, 'bones', 0), () => FI.burnRemains(acct({}), h0, 'Bones!', 3), () => FI.setStoke(acct({}), h0, 'half')]) {
     const x = await bad();

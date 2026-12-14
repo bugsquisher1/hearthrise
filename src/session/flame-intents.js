@@ -7,6 +7,7 @@
 //       the fuel's band and the company's top Level from its own catalogue, and journals the burn; this names only the item, how many
 //       the player asked to burn and a fresh key, never a height, a worth or a luck. Refusals: not_open, bad_item, bad_count, none_held,
 //       flame_full, rate_limited, no_character.
+//   setSellRest(account, cs, on)           ONE hr_flame_stoke_set: the rule whole with sell_rest on or off (1250-flame-sell-rest.sql)
 //   setStoke(account, cs, keep)            ONE hr_flame_stoke_set(p_rule, p_slot, p_idem): the stoke rule's target, Keep full, Keep 2/3 or
 //       Off (`keep`: 'full' | 'two_thirds' | 'off'), the rest of the rule sent back as the server holds it. Refused hunt_open while any
 //       hero of the account hunts (every commit of the account's hunts reads the rule: Security C-2), bad_rule, rate_limited.
@@ -73,5 +74,20 @@ export function setStoke(account, cs, keep) {
     if (!(ans && ans.ok && b.ok === true)) return refused(cs, ans, STOKE_VERB);
     await landed(account, cs, b);
     return { ok: true, verb: STOKE_VERB, keep };
+  });
+}
+
+/** Turn the stoke rule's "Sell the rest" on or off (1250-flame-sell-rest.sql: the settle sells the Remains the fire did not take, at the
+    vendor's bid). The rule goes back whole with that one part changed. Resolves { ok: true, sellRest } or the refusal. */
+export function setSellRest(account, cs, on) {
+  const f = flameOf(cs);
+  if (!usable(account, cs) || typeof on !== 'boolean' || !f || !f.keep) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
+  const rule = { ...(f.stoke || {}), keep: f.keep, sell_rest: on };
+  return askVia(cs, STOKE_VERB, async () => {
+    const ans = await account.server.rpc('hr_flame_stoke_set', { p_rule: rule, p_slot: cs.slot, p_idem: newIdem() });
+    const b = ans && isObj(ans.body) ? ans.body : {};
+    if (!(ans && ans.ok && b.ok === true)) return refused(cs, ans, STOKE_VERB);
+    await landed(account, cs, b);
+    return { ok: true, verb: STOKE_VERB, sellRest: on };
   });
 }

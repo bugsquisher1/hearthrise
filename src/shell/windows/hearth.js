@@ -5,14 +5,14 @@
 // One panel, a window on the desktop and a sheet on a phone (the shell's own frame). The account's one flame: its Level, its height
 // against the room, the Rare chance the height gives and what it burns an hour while heroes hunt; the Remains this hero's bag holds,
 // each with its Burn (ONE hr_flame_burn, src/session/flame-intents.js burnRemains: the whole stack offered, the server takes what fits
-// the room); the stoke rule, Keep full / Keep 2/3 / Off (ONE hr_flame_stoke_set). Every number is the server's `flame` section
+// the room); the stoke rule, Keep full / Keep 2/3 / Off and Sell the rest (ONE hr_flame_stoke_set each). Every number is the server's `flame` section
 // (../hearth-model.js), replaced by each envelope; nothing is predicted, every control is off while a press is in flight, and the answer's
 // envelope (or the server's refusal, in its own words) is what moves the panel. Shown only while the server sends the section
 // (src/data/shell-windows.js `section: 'flame'`): dark, the Hearth's stands open the bag as before.
 // ════════════════════════════════════════════════════════════════════════
 import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
 import { bagOf } from '../../session/item-sections.js';
-import { burnRemains, setStoke } from '../../session/flame-intents.js';
+import { burnRemains, setStoke, setSellRest } from '../../session/flame-intents.js';
 import { hearthModel } from '../hearth-model.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -47,7 +47,8 @@ export function renderHearth() {
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
     + '<ul class="hw-ledger hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
     + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
-    + segs + '</span></p><p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>'
+    + segs + '</span></p><p class="hs-note hfl-sell"><button type="button" class="hh-seg" data-hs-act="flame-sell-rest">' + esc(t('hearth.sell_rest')) + '</button></p>'
+    + '<p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
@@ -90,12 +91,15 @@ renderHearth.patch = function patchHearth(body, ctx) {
     /* the pressed target stays a live button that does nothing (aria-pressed says it is the rule; act reads k.can) */
     prop(b, 'disabled', sc.pending);
   }
+  const sell = root.querySelector('[data-hs-act="flame-sell-rest"]');
+  attr(sell, 'aria-pressed', String(m.sellRest.on));
+  prop(sell, 'disabled', !m.sellRest.can);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 
 renderHearth.act = function actHearth(ctx, body, action, ev, el) {
   const cs = ctx.character;
-  if (!cs || (action !== 'flame-burn' && action !== 'flame-keep')) return false;
+  if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest')) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('hearth');
   const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
@@ -105,6 +109,12 @@ renderHearth.act = function actHearth(ctx, body, action, ev, el) {
     if (!r || !r.canBurn) return true;
     runIntent(sc, repaint, () => burnRemains(ctx.account, cs, r.id, r.qty), t('hearth.burning'),
       (a) => (a.kept > 0 ? t('hearth.burned_kept', { n: whole(a.burned || 0), kept: whole(a.kept) }) : t('hearth.burned', { n: whole(a.burned || 0) })), cs);
+    return true;
+  }
+  if (action === 'flame-sell-rest') {
+    if (!m.sellRest.can) return true;
+    const on = !m.sellRest.on;
+    runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off'), cs);
     return true;
   }
   const k = m.keeps.find((x) => x.keep === el.getAttribute('data-keep'));

@@ -96,7 +96,7 @@ const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.
 const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
 /* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
    the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-const ownTown = (h, sc, id) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot));
+const ownTown = (h, sc, id) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id);
 const townOf = (ctx, cs, sc, id) => companyTown([cs, ...crewOf(ctx.peers(), cs)].map((h) => ({ slot: h.slot, name: nameOf(h) || '', town: ownTown(h, sc, id) })));
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it: a

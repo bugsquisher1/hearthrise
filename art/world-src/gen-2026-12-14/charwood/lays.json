@@ -95,5 +95,33 @@
   "from": "smolder/walk-r1/east",
   "stride": true,
   "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ },
+ "soot_devil": {
+  "post": [
+   "lift1",
+   "rim"
+  ],
+  "lay": "value lift: soot greys one warm-grey step up and a 1 px warm-grey rim on the lit edge, so the whirl separates from char earth (sparks kept)"
+ },
+ "reek": {
+  "post": [
+   "lift1",
+   "rim"
+  ],
+  "lay": "value lift: smoke greys one warm-grey step up and a 1 px lit-edge rim (red glints kept)"
+ },
+ "smolder": {
+  "post": [
+   "smoke",
+   "lift1",
+   "rim"
+  ],
+  "lay": "value lift: charcoal greys one warm-grey step up and a 1 px lit-edge rim (orange cracks kept); back-vent smoke curl to mid grey"
+ },
+ "char_oak": {
+  "post": [
+   "charbark"
+  ],
+  "lay": "bark remapped: brown to char greys, tan cracks to the palette oranges"
  }
 }

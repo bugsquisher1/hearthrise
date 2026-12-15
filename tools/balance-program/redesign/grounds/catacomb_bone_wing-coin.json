@@ -1,0 +1,43 @@
+{
+ "ground": "catacomb_bone_wing",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 175,
+ "seeds": 4,
+ "hours": 3,
+ "start": 510,
+ "refStep": 530,
+ "played": 4200,
+ "personalLoot": true,
+ "wage": 25900,
+ "cells": {
+  "base:steady": {
+   "L": 175,
+   "deaths": 0,
+   "held": {
+    "mean": 516.8,
+    "perSeed": [
+     520,
+     496,
+     517,
+     534
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 16238
+    },
+    "incomePerHeroH": {
+     "mean": 19025
+    },
+    "storePerHeroH": {
+     "mean": 3874
+    }
+   }
+  }
+ }
+}

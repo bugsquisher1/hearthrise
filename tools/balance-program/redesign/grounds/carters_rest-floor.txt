@@ -1,31 +1,31 @@
 
-V1 on carters_rest (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
-held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+V1 on carters_rest (3 seeds x 5 h, held step read from hour 2; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 2; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady        40.6 +- 3.7      2.1  81.2  97.6   10.4    0.6     0.3     73.9      0     0  0 (0/0/0)                       6  {"hold":2527,"climb":402,"fall":22}
+base:steady        86.9 +- 8.5     29.4  33.2  65.5     14    0.8     0.5     64.1      0     0  1 (0/0/1)                       3  {"hold":728,"climb":216,"fall":15}
 
-pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady       0.8507x  sd 0.0129  n 4  window 6 h  seeds 0.8662 0.8451 0.8553 0.8363
+pay from a held start (hour 2 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       0.6431x  sd 0.0444  n 3  window 3 h  seeds 0.6892 0.6007 0.6395
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L110  coin 13443 +- 347  income 17254 +- 451  store 1711  kit share 0.1 (meal 233, drink 904, charge 573, shot 0)  loot by band: common 596, uncommon 392, scarce 962, other 1860  n 4
+  base:steady       L110  coin 5806 +- 266  income 8468 +- 322  store 1913  kit share 0.23 (meal 385, drink 895, charge 633, shot 0)  loot by band: common 425, uncommon 271, scarce 318, other 1648  n 3
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.563  bow 0.115  mage 0.164  healer 0.158
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.745  bow 0.09  mage 0.074  healer 0.091
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 26 land 68.78% hit 62.11 (3655.25/h) | bow dps 27.33 land 91.57% hit 49.88 (926.25/h) | mage dps 37.92 land 85.3% hit 40.16 (1647.5/h) | healer dps 18.5 land 90.85% hit 50.25 (1268.25/h)
-                    troll_picker(swarm) 219.5/h 19 s 550 | stable_troll(brute) 97.6/h 23.7 s 714 | troll_brewer(caster) 73.2/h 29.1 s 2121 | slate_thrower(shooter) 109.5/h 25.6 s 488 | the_landlord(brute) 12.2/h 11.1 s 315
-                    broke off by: fall:troll_picker@0 17, fall:troll_brewer@0 2, fall:troll_brewer@3 1, fall:slate_thrower@2 1, fall:stable_troll@0 1
+  base:steady       tank dps 18.36 land 62.37% hit 48.12 (6310/h) | bow dps 29.18 land 96.87% hit 120.15 (305/h) | mage dps 38.95 land 97.93% hit 118.39 (253.67/h) | healer dps 19.25 land 97.97% hit 133.75 (277.67/h)
+                    troll_picker(swarm) 204.5/h 21.5 s 675 | stable_troll(brute) 87.1/h 27.8 s 887 | troll_brewer(caster) 62.9/h 23.8 s 2296 | slate_thrower(shooter) 94.2/h 29.2 s 446 | the_landlord(brute) 10.3/h 20.9 s 569
+                    broke off by: fall:troll_picker@0 10, fall:stable_troll@0 3, fall:troll_brewer@0 1, fall:the_landlord@0 1
 
 what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
-  base:steady       hammer dealt {"swarm":414,"brute":246,"shooter":208,"caster":131} taken {"none":856,"ember":144} | bow dealt {"swarm":315,"shooter":272,"caster":210,"brute":202} taken {"ember":708,"none":292} | mage dealt {"swarm":330,"shooter":278,"brute":218,"caster":174} taken {"none":551,"ember":449} | healer dealt {"swarm":322,"brute":273,"shooter":245,"caster":159} taken {"ember":513,"none":487}
+  base:steady       tank dealt {"swarm":364,"brute":300,"shooter":194,"caster":142} taken {"none":886,"ember":114} | bow dealt {"swarm":369,"shooter":266,"brute":198,"caster":167} taken {"ember":903,"none":97} | mage dealt {"swarm":345,"shooter":272,"brute":204,"caster":178} taken {"ember":967,"none":33} | healer dealt {"swarm":377,"brute":262,"shooter":211,"caster":151} taken {"ember":925,"none":75}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 98.9 (depth 7)  free 165  spell 806  food 29  taken 21.1 pm/s
+  base:steady       abs 95.5 (depth 5)  free 130  spell 825  food 45  taken 21.33 pm/s
 
-wall 111 s
+wall 22 s

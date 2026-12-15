@@ -266,7 +266,7 @@ export const DANGER_GROUNDS = Object.freeze({
      ON THE TANK FOUR (12-targets 35): its monsters keep the anchor they were fitted at (formulaStep 590, as Muster's), so the cut reads refStep from
      the tank four's hold, as every other ground's: kept at 590, the pay's reference would sit 70 steps under the four that sets it */
   hasks_ford: ground({ refStep: 660, floorStep: 620, topStep: 705, refHeld: 665, coinPm: 9800, rowsKillsHead: 235, formulaStep: 590, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
-  catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
+  catacomb_bone_wing: ground({ refStep: 530, floorStep: 435, topStep: 585, refKillsHead: 140, coinPm: 6000, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
      coin sat at 0.08 of the wage); evidence tools/balance-program/redesign/grounds. The Thicket re-cut on 29 7.5's own kit once iron took
@@ -338,7 +338,7 @@ export const DANGER_GROUNDS = Object.freeze({
      cooled the same way (140 -> 148, OPENING_MOVES: the day the Saltings opens) so the ladder holds (the mid four 1.08x the Pyre's XP at
      77, 1.10-1.16x at 80-88); topStep 140 -> 175
      so a geared four is not capped at Depth 20 of 20 (it held 131-140 and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x) */
-  the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 175, refKillsHead: 139, refHeld: 85, coinPm: 4400, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
+  the_saltings: ground({ refStep: 130, floorStep: 80, topStep: 190, refHeld: 135, coinPm: 6200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
   /* refKillsHead 140 as measured (the designer, 2026-12-14, lane/v0312-grounds-design): the Saltings' lane cooled it to 148 (the Pyre read 1.19x
      the hours table at 77 and 1.30x at 70, so a next ground 1.10x over it could not stay inside C7's 1.2). That cut is the Saltings' and
      rides its opening (OPENING_MOVES below): a staged ground takes no pay from a ground players hunt */
@@ -347,12 +347,12 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
-  carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
-  ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
-  wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
+  carters_rest: ground({ refStep: 210, floorStep: 65, topStep: 255, refHeld: 205, coinPm: 5600, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
+  ox_road: ground({ refStep: 120, floorStep: 15, topStep: 205, coinPm: 4200, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
+  wyvern_roost: ground({ refStep: 120, floorStep: 0, topStep: 220, refKillsHead: 125, refHeld: 125, coinPm: 3100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
-  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+  catacomb_flooded_wing: ground({ refStep: 510, floorStep: 425, topStep: 555, refKillsHead: 140, refHeld: 515, coinPm: 5100, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
 });
 
 /* OPENING MOVES (the designer, 2026-12-14, lane/v0312-grounds-design): the band numbers a STAGED ground moves on the grounds players hunt the

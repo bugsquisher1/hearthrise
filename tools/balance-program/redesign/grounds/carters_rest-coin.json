@@ -1,0 +1,43 @@
+{
+ "ground": "carters_rest",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 117,
+ "seeds": 4,
+ "hours": 3,
+ "start": 190,
+ "refStep": 210,
+ "played": 2100,
+ "personalLoot": true,
+ "wage": 20547,
+ "cells": {
+  "base:steady": {
+   "L": 117,
+   "deaths": 0,
+   "held": {
+    "mean": 195.8,
+    "perSeed": [
+     194,
+     200,
+     207,
+     182
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 7061
+    },
+    "incomePerHeroH": {
+     "mean": 8800
+    },
+    "storePerHeroH": {
+     "mean": 3220
+    }
+   }
+  }
+ }
+}

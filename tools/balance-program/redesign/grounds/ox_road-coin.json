@@ -1,0 +1,43 @@
+{
+ "ground": "ox_road",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 120,
+ "seeds": 4,
+ "hours": 3,
+ "start": 100,
+ "refStep": 120,
+ "played": 2400,
+ "personalLoot": true,
+ "wage": 20795,
+ "cells": {
+  "base:steady": {
+   "L": 120,
+   "deaths": 0,
+   "held": {
+    "mean": 126.3,
+    "perSeed": [
+     119,
+     121,
+     149,
+     116
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 11064
+    },
+    "incomePerHeroH": {
+     "mean": 12645
+    },
+    "storePerHeroH": {
+     "mean": 3244
+    }
+   }
+  }
+ }
+}

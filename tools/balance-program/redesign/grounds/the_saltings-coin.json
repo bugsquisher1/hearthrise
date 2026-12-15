@@ -1,0 +1,43 @@
+{
+ "ground": "the_saltings",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 82,
+ "seeds": 4,
+ "hours": 3,
+ "start": 110,
+ "refStep": 130,
+ "played": 4400,
+ "personalLoot": true,
+ "wage": 17868,
+ "cells": {
+  "base:steady": {
+   "L": 82,
+   "deaths": 0,
+   "held": {
+    "mean": 111.8,
+    "perSeed": [
+     113,
+     121,
+     110,
+     103
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 11951
+    },
+    "incomePerHeroH": {
+     "mean": 12906
+    },
+    "storePerHeroH": {
+     "mean": 2897
+    }
+   }
+  }
+ }
+}

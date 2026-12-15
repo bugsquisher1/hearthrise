@@ -1,0 +1,43 @@
+{
+ "ground": "wyvern_roost",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 140,
+ "seeds": 4,
+ "hours": 3,
+ "start": 100,
+ "refStep": 120,
+ "played": 2100,
+ "personalLoot": true,
+ "wage": 22523,
+ "cells": {
+  "base:steady": {
+   "L": 140,
+   "deaths": 0,
+   "held": {
+    "mean": 129,
+    "perSeed": [
+     145,
+     120,
+     132,
+     119
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 13360
+    },
+    "incomePerHeroH": {
+     "mean": 16055
+    },
+    "storePerHeroH": {
+     "mean": 4046
+    }
+   }
+  }
+ }
+}

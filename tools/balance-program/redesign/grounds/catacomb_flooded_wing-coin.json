@@ -1,0 +1,43 @@
+{
+ "ground": "catacomb_flooded_wing",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 160,
+ "seeds": 4,
+ "hours": 3,
+ "start": 490,
+ "refStep": 510,
+ "played": 3800,
+ "personalLoot": true,
+ "wage": 24395,
+ "cells": {
+  "base:steady": {
+   "L": 160,
+   "deaths": 0,
+   "held": {
+    "mean": 517.3,
+    "perSeed": [
+     537,
+     514,
+     499,
+     519
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 15758
+    },
+    "incomePerHeroH": {
+     "mean": 18894
+    },
+    "storePerHeroH": {
+     "mean": 4526
+    }
+   }
+  }
+ }
+}

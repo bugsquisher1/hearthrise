@@ -57,11 +57,17 @@
    "coinEvidence": "tools/balance-program/redesign/grounds/hasks_ford-coin.json"
   },
   "catacomb_bone_wing": {
-   "refStep": 500,
-   "floorStep": 405,
-   "topStep": 550,
+   "refStep": 530,
+   "floorStep": 435,
+   "topStep": 585,
    "refKillsHead": 140,
-   "coinPm": 4200,
+   "coinPm": 6000,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "add23be43d8ea656",
    "verdict": "OPEN",
    "levels": {
@@ -69,20 +75,27 @@
     "top": 185,
     "mid": 175
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-ref.json",
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-top.json",
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/catacomb_bone_wing-coin.json"
   },
   "catacomb_flooded_wing": {
-   "refStep": 470,
-   "floorStep": 385,
-   "topStep": 495,
-   "refKillsHead": 133,
-   "hand": "lane/d-props-dials 2026-12-09: solid props cut the held four's kills about 13% (C7 L170 0.76x); 140 -> 121 puts C7 at 0.98x/0.88x (held four, 3 seeds x 2 h). The band's steps stand as measured on 2026-12-06; lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 L160 at 1.29x (the held four killing 146 a head); 121 -> 133 puts it at 1.17x/0.88x",
-   "coinPm": 3800,
+   "refStep": 510,
+   "floorStep": 425,
+   "topStep": 555,
+   "refKillsHead": 140,
+   "refHeld": 515,
+   "coinPm": 5100,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "d47fe2de68d076f9",
    "verdict": "OPEN",
    "levels": {
@@ -90,12 +103,13 @@
     "top": 170,
     "mid": 160
    },
-   "measured": "2026-12-06",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-ref.json",
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-top.json",
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/catacomb_flooded_wing-coin.json"
   },
   "mill_cellar": {
    "refStep": 170,
@@ -312,12 +326,17 @@
    "coinEvidence": "tools/balance-program/redesign/grounds/wickstead-coin.json"
   },
   "carters_rest": {
-   "refStep": 160,
-   "floorStep": 25,
-   "topStep": 205,
-   "refKillsHead": 140,
-   "refHeld": 155,
-   "coinPm": 2100,
+   "refStep": 210,
+   "floorStep": 65,
+   "topStep": 255,
+   "refHeld": 205,
+   "coinPm": 5600,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "ddcaabb95b97356c",
    "verdict": "OPEN",
    "levels": {
@@ -325,33 +344,39 @@
     "top": 125,
     "mid": 117
    },
-   "measured": "2026-12-06",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/carters_rest-ref.json",
     "tools/balance-program/redesign/grounds/carters_rest-top.json",
     "tools/balance-program/redesign/grounds/carters_rest-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/carters_rest-coin.json"
   },
   "ox_road": {
-   "refStep": 100,
-   "floorStep": 0,
-   "topStep": 180,
-   "refKillsHead": 125,
-   "refHeld": 95,
-   "coinPm": 2400,
+   "refStep": 120,
+   "floorStep": 15,
+   "topStep": 205,
+   "coinPm": 4200,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "53b7c6cceb02ceea",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 112,
     "top": 130,
     "mid": 120
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/ox_road-ref.json",
     "tools/balance-program/redesign/grounds/ox_road-top.json",
     "tools/balance-program/redesign/grounds/ox_road-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/ox_road-coin.json"
   },
   "millrace_sewer": {
    "refStep": 50,
@@ -381,25 +406,32 @@
    "coinEvidence": "tools/balance-program/redesign/grounds/millrace_sewer-coin.json"
   },
   "wyvern_roost": {
-   "refStep": 110,
+   "refStep": 120,
    "floorStep": 0,
-   "topStep": 195,
-   "refKillsHead": 140,
-   "refHeld": 105,
-   "coinPm": 2100,
+   "topStep": 220,
+   "refKillsHead": 125,
+   "refHeld": 125,
+   "coinPm": 3100,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "b06db014dee685df",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 128,
     "top": 150,
     "mid": 140
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/wyvern_roost-ref.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-top.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/wyvern_roost-coin.json"
   },
   "bellstone_cut": {
    "refStep": 180,
@@ -455,26 +487,31 @@
    "coinEvidence": "tools/balance-program/redesign/grounds/hobbs_fell-coin.json"
   },
   "the_saltings": {
-   "refStep": 90,
-   "floorStep": 45,
-   "topStep": 175,
-   "refKillsHead": 139,
-   "refHeld": 85,
-   "coinPm": 4400,
+   "refStep": 130,
+   "floorStep": 80,
+   "topStep": 190,
+   "refHeld": 135,
+   "coinPm": 6200,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "51c6498603441862",
-   "verdict": "OPEN",
-   "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 77,
     "top": 88,
     "mid": 82
    },
-   "measured": "2026-12-14",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/the_saltings-ref.json",
     "tools/balance-program/redesign/grounds/the_saltings-top.json",
     "tools/balance-program/redesign/grounds/the_saltings-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/the_saltings-coin.json"
   }
  }
 }

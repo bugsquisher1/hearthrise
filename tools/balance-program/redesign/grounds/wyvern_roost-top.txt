@@ -1,28 +1,31 @@
 
-V1 on wyvern_roost (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
-held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+V1 on wyvern_roost (3 seeds x 5 h, held step read from hour 2; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 2; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady       194.5 +- 2.8     -0.3  63.7  93.9   10.7    0.8     0.8     60.7      0     0  0 (0/0/0)                       6  {"hold":1912,"climb":480,"fall":33}
+base:steady         222 +- 5.7     -3.1  54.7  88.9     14      2     0.8     54.7      0     0  3 (0/1/3)                       3  {"hold":561,"climb":232,"fall":26}
 
-pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady        1.46x  sd 0  n 4  window 6 h  seeds 1.46 1.46 1.45 1.46
+pay from a held start (hour 2 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.4466x  sd 0.0183  n 3  window 3 h  seeds 1.4337 1.4386 1.4676
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L150  coin 17910 +- 21  income 27060 +- 372  store 12279  kit share 0.45 (meal 159, drink 4379, charge 3664, shot 4077)  loot by band: common 907, uncommon 515, scarce 0, other 7728  n 4
+  base:steady       L150  coin 14865 +- 126  income 23359 +- 276  store 6505  kit share 0.28 (meal 168, drink 2030, charge 1847, shot 2459)  loot by band: common 1123, uncommon 639, scarce 0, other 6732  n 3
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.755  bow 0.16  mage 0.001  healer 0.084
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.989  bow 0.005  mage 0  healer 0.006
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 48.37 land 59.68% hit 95.21 (5087.75/h) | bow dps 47.47 land 85.93% hit 53.25 (1925.5/h) | mage dps 73.1 land 81.08% hit 25.08 (24.25/h) | healer dps 34.69 land 85.82% hit 50.12 (1075.75/h)
-                    wyvern_fledgling(swarm) 248.7/h 31.1 s 1437 | ledge_wyvern(shooter) 89.5/h 34.2 s 1224 | crag_wyvern(caster) 69.3/h 27.7 s 683 | bull_wyvern(brute) 59.8/h 39.1 s 1992 | brood_wyvern(brute) 9.9/h 17.3 s 833
-                    broke off by: fall:wyvern_fledgling@0 22, fall:bull_wyvern@0 6, fall:brood_wyvern@0 4, fall:ledge_wyvern@2 1
+  base:steady       tank dps 28.48 land 54.97% hit 72.28 (7874/h) | bow dps 49.07 land 85.8% hit 46.98 (57.33/h) | mage dps 75.71 land 84.3% hit 66.85 (3/h) | healer dps 35.62 land 89.17% hit 105.34 (33/h)
+                    wyvern_fledgling(swarm) 219.2/h 34.3 s 1545 | ledge_wyvern(shooter) 78.8/h 44.4 s 982 | crag_wyvern(caster) 60.9/h 36.6 s 944 | bull_wyvern(brute) 53/h 39.4 s 1786 | brood_wyvern(brute) 8.7/h 19.1 s 830
+                    broke off by: fall:wyvern_fledgling@0 15, fall:bull_wyvern@0 7, fall:crag_wyvern@0 2, fall:brood_wyvern@0 1, fall:ledge_wyvern@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"swarm":426,"brute":213,"shooter":206,"caster":155} taken {"none":956,"ember":44} | bow dealt {"swarm":396,"shooter":262,"caster":209,"brute":133} taken {"none":942,"ember":58} | mage dealt {"swarm":448,"shooter":222,"caster":175,"brute":155} taken {"none":1000} | healer dealt {"swarm":448,"shooter":217,"brute":176,"caster":159} taken {"ember":615,"none":385}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 160 (depth 20)  free 77  spell 915  food 9  taken 25.39 pm/s
+  base:steady       abs 166 (depth 20)  free 56  spell 929  food 15  taken 22.78 pm/s
 
-wall 55 s
+wall 25 s

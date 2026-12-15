@@ -1,28 +1,31 @@
 
-V1 on catacomb_bone_wing (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
-held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+V1 on catacomb_bone_wing (3 seeds x 5 h, held step read from hour 2; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 2; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady       501.3 +- 4.4     -0.5  65.9  94.9   14.8    1.1     1.3     76.8      0     0  0 (0/0/0)                       6  {"hold":2285,"climb":744,"fall":39}
+base:steady       529.9 +- 4.8     -0.3  64.3  88.2   18.2    2.7       1     81.2      0     0  0 (0/0/0)                       3  {"hold":792,"climb":389,"fall":34}
 
-pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady           1x  sd 0.03  n 4  window 6 h  seeds 0.98 1.04 1.01 0.99
+pay from a held start (hour 2 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.3269x  sd 0.0219  n 3  window 3 h  seeds 1.3509 1.3219 1.3079
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L175  coin 18909 +- 379  income 26354 +- 505  store 5481  kit share 0.21 (meal 226, drink 563, charge 1305, shot 3387)  loot by band: common 957, uncommon 757, scarce 0, other 5731  n 4
+  base:steady       L175  coin 19082 +- 316  income 27324 +- 310  store 3656  kit share 0.13 (meal 239, drink 413, charge 806, shot 2199)  loot by band: common 888, uncommon 845, scarce 0, other 6509  n 3
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.671  bow 0.143  mage 0.093  healer 0.093
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.759  bow 0.087  mage 0.062  healer 0.092
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 42.85 land 66.93% hit 83.05 (4255/h) | bow dps 44.39 land 92.83% hit 83.66 (900/h) | mage dps 58.39 land 90.13% hit 74.6 (655.5/h) | healer dps 26.32 land 97.07% hit 153.69 (321/h)
-                    shrouded_pauper(swarm) 349.1/h 16.4 s 623 | night_carter(caster) 69.5/h 27.6 s 2766 | bone_wall(brute) 96.8/h 25.4 s 985 | vault_leech(stalker) 46/h 32.6 s 472
-                    broke off by: fall:shrouded_pauper@0 25, fall:bone_wall@0 9, fall:night_carter@0 5
+  base:steady       tank dps 28.94 land 62.07% hit 72.33 (5765.33/h) | bow dps 48.63 land 95.73% hit 146.53 (328/h) | mage dps 65.67 land 99.13% hit 173.71 (195.67/h) | healer dps 28.14 land 96.23% hit 173.3 (292.33/h)
+                    shrouded_pauper(swarm) 363.4/h 20.1 s 737 | night_carter(caster) 49.7/h 31 s 3337 | bone_wall(brute) 91.3/h 28 s 1103 | vault_leech(stalker) 48.3/h 24.8 s 314
+                    broke off by: fall:shrouded_pauper@0 26, fall:bone_wall@0 6, fall:night_carter@0 2
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"swarm":584,"brute":241,"caster":97,"stalker":78} taken {"none":912,"poison":88} | bow dealt {"swarm":547,"brute":159,"caster":148,"stalker":146} taken {"poison":833,"none":167} | mage dealt {"swarm":596,"brute":169,"stalker":130,"caster":106} taken {"poison":986,"none":14} | healer dealt {"swarm":561,"brute":234,"caster":122,"stalker":84} taken {"poison":805,"none":195}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 164.1 (depth 11)  free 165  spell 821  food 13  taken 18.09 pm/s
+  base:steady       abs 174.3 (depth 16)  free 147  spell 832  food 20  taken 18.87 pm/s
 
-wall 56 s
+wall 23 s

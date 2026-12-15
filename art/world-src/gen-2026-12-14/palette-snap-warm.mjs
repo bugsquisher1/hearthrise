@@ -13,3 +13,7 @@ export function snapWarm(im) { let moved = 0, off = 0, blue = 0;
     if (!inPalette(im.data[i], im.data[i + 1], im.data[i + 2])) off++; if (isBlue(im.data[i], im.data[i + 1], im.data[i + 2])) blue++; }
   return { im, moved, off, blue }; }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) for (const file of process.argv.slice(2)) { const r = snapWarm(decodePNG(readFileSync(file))); writeFileSync(file, encodePNG(r.im)); console.log(file.split('/').pop(), 'moved', r.moved, 'off', r.off, 'blue', r.blue); }
+// cyanToGreen(im): turns cyan/blue pixels (hue 150-260, saturation > 0.08) into a cold green-white of the same value (hue 115,
+// saturation capped at 0.45), then snapWarm. For the Moss's marsh lights, which PixelLab draws ice-cyan where the brief asks green-white.
+const hsvRgb = (h, s, v) => { const f = (n) => { const k = (n + h / 60) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255); }; return [f(5), f(3), f(1)]; };
+export function cyanToGreen(im) { for (let i = 0; i < im.data.length; i += 4) { if (im.data[i + 3] < 128) continue; const [h, s, v] = hsv(im.data[i], im.data[i + 1], im.data[i + 2]); if (h > 150 && h < 260 && s > 0.08) im.data.set(hsvRgb(115, Math.min(0.45, s * 0.85), v), i); } return snapWarm(im); }

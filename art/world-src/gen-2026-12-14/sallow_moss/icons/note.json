@@ -1,0 +1,55 @@
+{
+ "calls": {
+  "sm-heads": {
+   "slots_n": 64,
+   "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+   "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "ids": [
+    "marsh_light",
+    "turf_imp",
+    "moss_hag",
+    "bog_soldier",
+    "peat_brute",
+    "old_sallow"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 3773,
+   "balance_after_submit": 3773,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "sm-parts": {
+   "slots_n": 64,
+   "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+   "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "wisp_glass",
+    "peat_brick",
+    "soldiers_badge",
+    "hag_spade_head",
+    "bog_oak_root",
+    "sallows_cotton",
+    "sallows_lantern"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 3773,
+   "balance_after_submit": 3773,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 3717
+}

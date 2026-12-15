@@ -28,6 +28,11 @@
 // stand), so the top is the strong four's hold, never the cap the last cut set (a capped climb reads a few steps under its cap, and the
 // top ratcheted down cut by cut). Its reports say so (`candidate: top-free`, tests/new-ground.mjs NG-9).
 //
+//   node tools/new-ground.mjs <ground> --open    THE DAY A STAGED GROUND OPENS (lane/v0312-grounds-design): writes the band numbers it moves on
+//          open grounds (src/data/danger.js OPENING_MOVES[ground], tools/lib/danger-band.mjs applyOpening) onto their rows, then lists the
+//          rest of the opening: its OPENING_MOVES entry deleted (tests/content-coherence.mjs CC-9 reds a move already made), the moved
+//          grounds' drop chances re-derived, their pay re-measured, the catalogues regenerated and their pins re-pinned with the reason,
+//          and every Trait whose movesTo is the ground given it as its source (src/data/traits.js).
 // Exit 0 cut (any verdict) · 1 --write refused (no row) · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { execFileSync } from 'node:child_process';
@@ -35,7 +40,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, wr
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, packPrint, rewriteRow, anchorOf, topFreeCandidate } from './lib/danger-band.mjs';
+import { bandFromReports, packPrint, rewriteRow, anchorOf, topFreeCandidate, applyOpening } from './lib/danger-band.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -45,7 +50,7 @@ const die = (m, code = 2) => { console.error('new-ground: ' + m); process.exit(c
 if (!G) die('usage: node tools/new-ground.mjs <ground> --entry L --top L [--mid L] [--write]');
 
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { DANGER_GROUNDS, DANGER, PAY, DEPTHS, BAND_RULE } = await imp('src/data/danger.js');
+const { DANGER_GROUNDS, DANGER, PAY, DEPTHS, BAND_RULE, OPENING_MOVES } = await imp('src/data/danger.js');
 /* THE ABSOLUTE BAND (lane/foundations-block): the band is a formula of the row (src/core/bands.js bandAbs); the cells measure its bridge */
 const { bandAbs, absPmOf, depthAt, insideOneTier } = await imp('src/core/bands.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
@@ -54,6 +59,24 @@ const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
 const ground = HUNT_GROUNDS[G];
 if (!ground) die(G + ' is not a ground (src/data/hunt-grounds.js HUNT_GROUNDS): author its pack first (node tools/pack.mjs new ...)');
+
+/* THE OPENING (--open): the moves this ground makes on open grounds the day it opens; every other run names them, since its handover
+   (27 K-6) is measured against the open rows as they stand, not as they will be */
+const MOVES = OPENING_MOVES[G] || null;
+const movesText = (m) => Object.entries(m).map(([og, k]) => og + ' ' + Object.entries(k).map(([key, v]) => key + ' ' + DANGER_GROUNDS[og][key] + ' -> ' + v).join(', ')).join('; ');
+if (argv.includes('--open')) {
+  if (!MOVES) { console.log('new-ground: ' + G + ' moves nothing on open grounds when it opens (src/data/danger.js OPENING_MOVES)'); process.exit(0); }
+  const file = join(ROOT, 'src', 'data', 'danger.js');
+  const text = applyOpening(readFileSync(file, 'utf8'), DANGER_GROUNDS, MOVES);
+  if (text == null) die('an OPENING_MOVES ground of ' + G + ' has no one-line DANGER_GROUNDS row, or a key is not a band field', 1);
+  writeFileSync(file, text);
+  console.log('new-ground: ' + G + ' opens: ' + movesText(MOVES) + ' (src/data/danger.js).\nThe rest of the opening: delete OPENING_MOVES.' + G
+    + ' (CC-9), node tools/gen-drop-hours.mjs --write, re-measure the moved grounds\' pay (tools/balance-program/redesign/ground-pay.mjs),'
+    + ' run every gen-* tool, re-pin each moved band in tests/danger-band-pins.json with its reason (CC-2, NG-1), and give every Trait whose'
+    + ' movesTo is ' + G + ' it as its source (src/data/traits.js, CC-9).');
+  process.exit(0);
+}
+if (MOVES) console.log('opening moves (src/data/danger.js OPENING_MOVES, applied by --open the day ' + G + ' opens): ' + movesText(MOVES));
 
 const OUT = join(ROOT, 'tools', 'balance-program', 'redesign', 'grounds');
 const readJson = (p) => JSON.parse(readFileSync(resolve(p), 'utf8'));

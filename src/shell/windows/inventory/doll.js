@@ -253,21 +253,37 @@ export function pieceStripHtml() {
 /** Patch the strip from the server's `pieces` section. */
 export function patchPieceStrip(root, st, ctx) {
   const strip = root.querySelector('.hw-piece-strip');
-  const list = piecesOf(st.cs) ? freePiecesOf(st.cs) : [];
+  const { list, n } = stackPieces(piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
   prop(strip, 'hidden', !list.length);
   rows(strip.querySelector('.hw-piece-icons'), list, {
     key: (p) => p.id,
     build: (p) => element(ctx.doc, '<button type="button" class="hw-slot" data-hs-act="piece-open" data-piece="' + esc(p.id) + '"><span class="hw-ico">'
-      + itemIconHtml(ctx.glyphs, p) + '</span></button>'),
+      + itemIconHtml(ctx.glyphs, p) + '</span><b class="hw-count"></b></button>'),
     patch: (el, p) => {
       /* the name, then each Trait with what it does (traitRules): the strip is icons only, so its words carry the rule */
-      const words = [standingWord(p) + ' ' + pieceName(p), ...traitRules(p).map((r) => r.head + ': ' + r.text)].join(' · ');
+      const words = [standingWord(p) + ' ' + pieceName(p) + timesOf(n, p), ...traitRules(p).map((r) => r.head + ': ' + r.text)].join(' · ');
+      text(el.querySelector('.hw-count'), n.get(p.id) > 1 ? String(n.get(p.id)) : '');
       attr(el, 'title', words);
       attr(el, 'aria-label', words);
       cls(el, 'is-open', !!st.sc.slot && st.sc.slot === pieceSlotOf(p));
     },
   });
 }
+
+/** IDENTICAL RARES STAND AS ONE (blind replay 2026-12-15: an overnight hunt left three copies of one Rare, three rows saying the same thing): free
+    pieces alike in base, step, Traits and ranks, item Level and the store's price read as one row with its count; the newest of them is the
+    one a press acts on, and the next takes its place when it goes. { list: the first of each kind in the server's order, n: Map(id -> count) }. Pure. */
+export function stackPieces(pieces) {
+  const first = new Map(), n = new Map(), list = [];
+  for (const p of pieces || []) {
+    const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, (p.traits || []).map((t) => t.id + ':' + t.rank).join()].join('|');
+    if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); list.push(p); }
+    n.set(first.get(k), n.get(first.get(k)) + 1);
+  }
+  return { list, n };
+}
+/* " ×3" after a stacked piece's name, '' for one */
+const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');
 
 /* THE PIECES THAT FIT THE OPEN SLOT (1072-piece-verbs.sql): every free Trait piece of the account whose base goes here, each with Equip (ONE
    hr_piece_wear) and Sell at the price the server sent (`sell`; ONE hr_piece_sell after a second press says the price: a Rare is never sold
@@ -309,12 +325,12 @@ export function pieceSuitWords(suit, sellGold, away) {
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
-  const list = sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : [];
+  const { list, n } = stackPieces(sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : []);
   rows(line.querySelector('.hw-piece-fits'), list, {
     key: (p) => p.id,
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
-      text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p));
+      text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
       text(li.querySelector('.hw-fit-delta'), traitWords(p));
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;

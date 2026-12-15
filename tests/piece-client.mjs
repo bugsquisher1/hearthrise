@@ -344,6 +344,14 @@ async function pure(base) {
   if (wNone.line !== '' || wNone.press !== '' || wNone.ask !== 'Sell for 12,931 gp?') out.push('PC-10b (CONTROL) a piece that suits nobody reads ' + JSON.stringify(wNone));
   if (!/data-hs-act="wear-piece-on"[^>]* hidden/.test(rareRow)) out.push('PC-10b the fit row has no Equip-on press: ' + rareRow.slice(0, 400));
 
+  /* PC-10c IDENTICAL RARES STAND AS ONE (blind replay 2026-12-15: three copies of one Rare, three rows): alike in base, Traits, rank, item Level and
+     price they are one row counted 3, acting on the newest; another rank or item Level stands apart (CONTROL) */
+  const cp = (id, rank, il) => ({ id, base: 'adept_gloves', rarity: 'rare', signature: null, traits: [{ id: 'behind_the_bar', rank }], il, sell: 13950 });
+  const st3 = DL.stackPieces([cp(A, 1, 20), cp(B, 1, 20), cp(C, 1, 20), cp('99999999-0000-4000-8000-000000000001', 2, 20), cp('99999999-0000-4000-8000-000000000002', 1, 22)]);
+  if (st3.list.map((p) => p.id).join() !== [A, '99999999-0000-4000-8000-000000000001', '99999999-0000-4000-8000-000000000002'].join() || st3.n.get(A) !== 3 || st3.n.get('99999999-0000-4000-8000-000000000001') !== 1) {
+    out.push('PC-10c three copies and two others stack as ' + JSON.stringify([st3.list.map((p) => p.id), [...st3.n]]));
+  }
+
   /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
      item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body
      says none (CONTROL) */

@@ -84,6 +84,9 @@ declare
     'hunt_bag_pending',
     /* a piece put on in a hunt, waiting for its horizon (1175-hunt-equip.sql): a wiped hero's pending pieces go with its bag */
     'hunt_equip_pending',
+    /* a Join or an Invite pressed from a hunt, waiting for its heroes to come home (1250-leave-then.sql): keys on player_state, a wiped
+       hero's plan goes with its hunts */
+    'hunt_leave_plans',
     'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */

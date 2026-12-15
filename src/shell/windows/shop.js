@@ -23,6 +23,9 @@
 //           confirmation stands right under Sell all junk and is brought into view
 //           inside the window as it opens (board 2026-10-25 #6: below the fold at
 //           1350x862 it looked as if the press did nothing).
+//   Wardrobe  the shop looks on two shelves, each with its state for this hero, a turning preview, Equip and, only while the
+//           server's Crowns store is open, Keep for its Crowns (./wardrobe.js, loaded on the tab's first open; the wardrobe calls of
+//           2026-12-14). A look is equipped only by a hero whose role it has a version for (1265-outfit-versions.sql).
 //   Services  stamina and Blessings (src/shell/windows/services.js; Tyler 2026-10-25:
 //           Services moved into the Shop as its third tab). R opens the Shop on it
 //           (src/data/shell-windows.js tabKeys; window-manager.js openTab).
@@ -56,8 +59,12 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { sellPiece } from '../../session/piece-intents.js';
 import { pieceName, traitWords, standingWord, nameWithTraits } from '../piece-words.js';
+import { paneDoor } from '../window-door.js';
 
-const TABS = Object.freeze([['buy', t('controls.buy')], ['sell', t('controls.sell')], ['services', 'Services']]);
+/* the Wardrobe tab, loaded the first time it is shown (./wardrobe.js; the town's boot path stays as it was) */
+const WARDROBE = paneDoor(new URL('./wardrobe.js', import.meta.url).href + new URL(import.meta.url).search);
+
+const TABS = Object.freeze([['buy', t('controls.buy')], ['sell', t('controls.sell')], ['wardrobe', t('shop.wd_tab')], ['services', 'Services']]);
 const QTYS = Object.freeze([1, 5, 10, 25, 50, 100]);
 /* The Buy tab's lists, by the server's offer kind: [kind, heading, the one line under it]. The gear line says
    why it is there (designer 2026-10-22: Defense trains only in armour; monsters drop the big pieces). */
@@ -113,6 +120,7 @@ export function renderShop() {
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div><p class="hw-sell-note"></p>'
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">Nothing to sell</p></section>'
+    + '<section class="hw-pane" data-pane="wardrobe">' + WARDROBE.html() + '</section>'
     + '<section class="hw-pane" data-pane="services">' + servicesPaneHtml() + '</section>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -320,6 +328,11 @@ renderShop.patch = function patchShop(body, ctx) {
   text(root.querySelector('.hw-shop-note'), st.shop ? '' : 'Loading prices…');
   if (st.sc.tab === 'buy') patchBuy(root, st, ctx);
   else if (st.sc.tab === 'sell') patchSell(root, st, ctx);
+  else if (st.sc.tab === 'wardrobe') {
+    const again = () => renderShop.patch(body, ctx);
+    const w = WARDROBE.show(root.querySelector('.hw-pane[data-pane="wardrobe"]'), (m) => m.wardrobeHtml(), () => ctx.refresh('shop'));
+    if (w) w.patchWardrobe(root.querySelector('.hw-pane[data-pane="wardrobe"]'), ctx, st.sc, again);
+  }
   else patchServicesPane(root, ctx);
   /* the Shop's OWN line, a child of .hw-shop: the Services pane above it has its own (services.js), and a plain
      querySelector found that one first, so a Buy/Sell answer was written into the hidden pane and every Shop repaint
@@ -370,6 +383,9 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     return false;
   }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
+  /* the Wardrobe's own presses (./wardrobe.js), once its part is drawn */
+  const wardrobe = sc.tab === 'wardrobe' ? WARDROBE.shown(body.querySelector('.hw-pane[data-pane="wardrobe"]')) : null;
+  if (wardrobe && wardrobe.actWardrobe(ctx, sc, action, ev, el, repaint)) return true;
   /* A PRESS ON A BUY THAT IS OFF (breaker BR3 2026-11-29: the last "Paid 1,500 gp." stood over a press that bought nothing): its why,
      the row's own ("Need 187 gp more", "Requires Farming 11"), replaces the Shop's line. Nothing is sent. */
   if (ev.type === 'pointerdown') {

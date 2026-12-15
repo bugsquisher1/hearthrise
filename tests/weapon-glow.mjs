@@ -13,7 +13,7 @@ import { devGlowOf } from '../src/world/weapon-glow-door.js';
 import { WEAPON_GLOW } from '../src/data/hall-works.js';
 import { WEAPON_KEY } from '../src/data/outfits.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
-import { WEAPON_SETS, weaponSetOf } from '../src/data/world/atlas-sets.js';
+import { WEAPON_SETS, HERO_SETS, weaponSetOf } from '../src/data/world/atlas-sets.js';
 import { NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
 
 const bad = [];
@@ -25,7 +25,7 @@ for (const g of WEAPON_GLOW.gold) {
 }
 
 const atlas = (set) => ({ m: JSON.parse(fs.readFileSync('assets/world/atlas-' + set + '.json', 'utf8')), img: decodePNG(fs.readFileSync('assets/world/atlas-' + set + '.png')) });
-const hero = { heroes: atlas('heroes'), farheroes: atlas('farheroes'), factionwear: atlas('factionwear') };
+const hero = Object.fromEntries(HERO_SETS.map((s) => [s, atlas(s)]));   // every hero set, the wardrobe's four too
 const keys = Object.fromEntries(Object.keys(WEAPON_SETS).map((s) => [s, atlas(s)]));
 const frame = (a, [x, y]) => {
   const px = new Uint8ClampedArray(64 * 64 * 4);

@@ -421,6 +421,7 @@ function main() {
        the still it started from) on a creature that already ships: its idle rows take a ping-pong of 4 (idle-clip.mjs idleFrames).
        --flight [--fps N]: a flier's idle is its own flight clip, no generation (flightIdle). Either way frame 0 is the still, and
        every other row of the sheet is left exactly as it is.
+       --min-motion N: a near-static roll's far frame need only move N px from the still (the default is idle-clip.mjs MIN_MOTION).
        --floor still: the floor is the still's own lowest row where it reaches under the anchor (a sword tip held below the feet, the
        Barrow Knight's and Captain Hask's S and SE): laid at the anchor, every frame would lift off it and the loop would pop. */
     const sc = JSON.parse(readFileSync(join(dir, o.id + '.json'), 'utf8'));
@@ -441,7 +442,7 @@ function main() {
       const { frames, audit } = o.flight
         ? flightIdle(still, Array.from({ length: walk.dirs[d] }, (_, i) => cell(i, rows.length + rows.indexOf(d))))
         : idleFrames(still, readdirSync(join(o.clip, NAME[d])).filter((f) => f.endsWith('.png')).sort().map((f) => decodePNG(readFileSync(join(o.clip, NAME[d], f)))),
-          cls.contact === 'flier' ? null : o.floor === 'still' ? Math.max(ay, lowestRow(still)) : ay);
+          cls.contact === 'flier' ? null : o.floor === 'still' ? Math.max(ay, lowestRow(still)) : ay, o['min-motion'] ? Number(o['min-motion']) : undefined);
       laid[d] = frames; picked[d] = audit.picked;
       console.log('  ' + d.padEnd(2) + ' picked ' + audit.picked.join(',') + ' · body ' + audit.body + ' px · register ' + audit.register.join(',') + ' · feet off ' + (audit.feet || ['-']).join('/') + ' · over the floor ' + (audit.lifted || ['-']).join('/') + ' · changed a step ' + audit.steps.join('/') + (audit.missed ? ' · frame 0 missed the still by ' + audit.missed + ' px' : ''));
     }

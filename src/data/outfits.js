@@ -16,6 +16,11 @@
 //   parts     what each of those regions IS on this outfit: the word the picker shows,
 //             so the free try-on says exactly what a paid save changes here.
 //   plain     an outfit with no regions says why (the druid: the mask lane held it).
+//   shop      a wardrobe look's shelf: 'place' (the places' own clothes) or 'show' (a showpiece); null on every other row.
+//   swing     the weapon class a wardrobe look's attack follows (sword, axe, bow, staff, mace: the glossary word); null on every other row.
+//   versions  role -> sprite id: the weapon versions of a look (src/data/hunt-outfits.js OUTFIT_VERSIONS, owner 2026-12-14). Worn and
+//             drawn only by a hero whose role (the server's) has one; null = every role's (the base outfits). The server holds the roles
+//             (hr_outfits.roles, tools/gen-outfits.mjs) and hr_outfit_set refuses `no_version` (1265-outfit-versions.sql).
 //   bundle    the bag item whose use makes the outfit the hero's own (the Key Warden, the Hearth Chest's super-rare: the Burning
 //             Tower board §5; src/data/chests.js CHEST_OUTFITS rolls it). Owned only through it, never by premium or by everyone:
 //             hr_outfits carries the bundle (tools/gen-outfits.mjs), hr_outfit_owned owns such a row only for a hero with its
@@ -33,14 +38,17 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-import { OUTFITS } from './hunt-outfits.js';
+import { OUTFITS, OUTFIT_VERSIONS, ROLE_OUTFIT } from './hunt-outfits.js';
 
-const row = (label, premium, parts, plain, bundle, pieces) => Object.freeze({
+const row = (label, premium, parts, plain, bundle, pieces, shop, swing) => Object.freeze({
   label, premium, regions: Object.freeze(Object.keys(parts)), parts: Object.freeze(parts), plain: plain || null, bundle: bundle || null,
-  pieces: pieces ? Object.freeze([...pieces]) : null,
+  pieces: pieces ? Object.freeze([...pieces]) : null, shop: shop || null, swing: swing || null,
 });
+/* a wardrobe look (lane/wardrobe-art 2026-12-14): a shop look, premium; nine take the hero's dyes in the regions named (lane/wardrobe-dyes 2026-12-15), the rest keep their drawn colors (no regions); `shop` is its shelf ('place': the places' own
+   clothes, 'show': a showpiece) and `swing` the weapon class its attack follows (the glossary word) */
+const look = (label, shop, swing, parts = {}) => row(label, true, parts, Object.keys(parts).length ? null : 'Drawn colors', null, null, shop, swing);
 
-export const OUTFIT_ROWS = Object.freeze({
+const ROWS = Object.freeze({
   knight: row('Plate Harness', false, { head: 'Plume', body: 'Waist cloth' }),
   berserker: row('Fur Wraps', false, { head: 'Helmet', body: 'Tunic', feet: 'Boots' }),
   ranger: row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt panel' }),
@@ -56,7 +64,32 @@ export const OUTFIT_ROWS = Object.freeze({
      tabard and trim, the Emberkeeper's crimson cloth (the steel, the charcoal plate, the neck cloth, the flame and the lit eyes stay as drawn) */
   flamebearer: row('Flamebearer', false, { body: 'Tabard' }, null, null, ['flamebearer']),
   emberkeeper: row('Emberkeeper', false, { body: 'Cloth' }, null, null, ['emberkeeper']),
+  grave_warden: look('Grave Warden', 'place', 'staff', { body: 'Apron', legs: 'Cloak' }),
+  copper_delver: look('Copper Delver', 'place', 'axe'),
+  harvest_reeve: look('Harvest Reeve', 'place', 'axe'),
+  bargeman_oilskins: look('Bargeman’s Oilskins', 'place', 'staff', { legs: 'Oilskin' }),
+  pine_feller: look('Pine Feller', 'place', 'axe', { body: 'Vest', legs: 'Wraps' }),
+  salt_boiler_garb: look('Salt Boiler', 'place', 'staff', { body: 'Apron', legs: 'Shirt' }),
+  bellstone_quarryman: look('Bellstone Quarryman', 'place', 'mace', { body: 'Leathers', legs: 'Vest' }),
+  pyre_stoker: look('Pyre Stoker', 'place', 'staff', { body: 'Apron', legs: 'Hood' }),
+  roost_drakehide: look('Roost Drakehide', 'show', 'sword'),
+  bellstone_champion: look('Bellstone Champion', 'show', 'sword'),
+  muster_warlord: look('Muster Warlord', 'show', 'axe', { body: 'Armor', legs: 'Leather' }),
+  glade_staghunter: look('Glade Stag-Hunter', 'show', 'bow'),
+  hold_captain: look('Hold Captain', 'show', 'sword'),
+  barrow_graveknight: look('Barrow Grave-Knight', 'show', 'sword', { body: 'Armor' }),
+  slake_corsair: look('Slake Corsair', 'show', 'sword'),
+  hearth_flamewarden: look('Hearth Flamewarden', 'show', 'staff', { body: 'Robe', legs: 'Stripes' }),
 });
+/* every row with its weapon versions (null: every role's) */
+export const OUTFIT_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) =>
+  [id, Object.freeze({ ...r, versions: Object.hasOwn(OUTFIT_VERSIONS, id) ? OUTFIT_VERSIONS[id] : null })])));
+
+/* The roles a version is drawn for (src/data/hunt-roles.js ROLE_ORDER; hunt-outfits.js ROLE_OUTFIT keys them). */
+export const VERSION_ROLES = Object.freeze(Object.keys(ROLE_OUTFIT));
+
+/** The roles outfit `id` has a version for, in role order, or null: every role's. Pure. */
+export const versionRoles = (id) => { const r = OUTFIT_ROWS[id]; return r && r.versions ? VERSION_ROLES.filter((k) => Object.hasOwn(r.versions, k)) : null; };
 
 /* THE FACTION LOOKS, STAGED (Tyler 2026-11-14: "more paladin like outfits vs grim reaper type outfit unlocks. (Both can be unlocked by
    swapping factions)"; the board's "2026-11-14 The Morrow Hills" §6). Look id -> the pieces it needs. AN ADD-ON IS PART OF ITS OUTFIT
@@ -159,6 +192,10 @@ export function lookDyeKey(sprite, key) {
   return lookColors(sprite, { head, body, legs, feet }) ? key : null;
 }
 
+/* The shelves of the shop's wardrobe and the weapon classes a look's swing may follow (the glossary words of src/data/hunt-roles.js's weapons). */
+export const WARDROBE_SHOPS = Object.freeze(['place', 'show']);
+export const WARDROBE_SWINGS = Object.freeze(['sword', 'axe', 'bow', 'wand', 'staff', 'mace']);
+
 /** The outfit ids in display order. */
 export const OUTFIT_IDS = Object.freeze(Object.keys(OUTFIT_ROWS));
 
@@ -187,11 +224,25 @@ export function validate() {
     if (r.regions.length && r.plain) out.push(id + ': it has regions, and words saying it has none');
     if (r.bundle !== null && (typeof r.bundle !== 'string' || !/^[a-z0-9_]{1,40}$/.test(r.bundle))) out.push(id + ': its bundle is not an item id');
     if (r.bundle && r.premium) out.push(id + ': owned through its bundle, so premium cannot own it too');
+    if ((r.shop === null) !== (r.swing === null)) out.push(id + ': a wardrobe look has a shelf and a swing, or neither');
+    if (r.shop !== null && !WARDROBE_SHOPS.includes(r.shop)) out.push(id + ': its shelf ' + r.shop + ' is not one of ' + WARDROBE_SHOPS.join(', '));
+    if (r.swing !== null && !WARDROBE_SWINGS.includes(r.swing)) out.push(id + ': its swing ' + r.swing + ' is not one of ' + WARDROBE_SWINGS.join(', '));
+    if (r.shop !== null && (!r.premium || r.bundle || r.pieces)) out.push(id + ': a wardrobe look is premium with no bundle or pieces');
     if (r.pieces !== null) out.push(...piecesProblems(id, r.pieces));
+    if (r.versions !== null) {
+      const ks = Object.keys(r.versions);
+      if (!ks.length) out.push(id + ': its versions name no role (no versions at all is every role\'s)');
+      for (const k of ks) {
+        if (!VERSION_ROLES.includes(k)) out.push(id + ': a version for ' + k + ', which is no role');
+        if (typeof r.versions[k] !== 'string' || !/^outfit_[a-z0-9_]{1,40}$/.test(r.versions[k])) out.push(id + ': its ' + k + ' version is no sprite id');
+      }
+    }
+    if (r.shop !== null && r.versions === null) out.push(id + ': a wardrobe look is drawn with one weapon, so it names the roles it has a version for');
     if (r.pieces && (r.premium || r.bundle)) out.push(id + ': owned through faction pieces, so neither premium nor a bundle can own it too');
   }
   const single = new Set(Object.values(STAGED_OUTFITS).concat(OUTFIT_IDS.map((id) => OUTFIT_ROWS[id].pieces))
     .filter((p) => p && p.length === 1).map((p) => p[0]));
+  for (const id of Object.keys(OUTFIT_VERSIONS)) if (!OUTFIT_ROWS[id]) out.push(id + ': versions for no outfit row');
   for (const [id, pieces] of Object.entries(STAGED_OUTFITS)) {
     if (!/^[a-z0-9_]{1,32}$/.test(id)) out.push(id + ': not an outfit id');
     if (OUTFIT_ROWS[id]) out.push(id + ': staged and listed both');

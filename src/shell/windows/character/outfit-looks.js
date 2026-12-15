@@ -7,11 +7,25 @@
 // sends the `factions` section (the switch on), a faction outfit the hero does not own shows LOCKED, both sides', with its requirement
 // read from the section's own number ("Requires First Flame standing: 25 h"); with no section nothing locked shows (the Key Warden
 // always waits to be owned). An add-on not owned shows greyed with its requirement, and only with the server's number to say.
+// A LOOK DRAWN WITH ONE WEAPON (versionWhy) is listed greyed, with its why, for a hero whose role it has no version for.
 // PURE: reads the `outfit` reading (character-sections.js outfitOf) and the `factions` reading (faction-sections.js factionOf).
 // ════════════════════════════════════════════════════════════════════════
 import { OUTFIT_ROWS, OUTFIT_IDS, earnedOnly, outfitOfLook, addonLooks } from '../../../data/outfits.js';
 import { t, hasText } from '../../../render/player-text.js';
 import { sideName, spanWords } from '../../faction-words.js';
+import { hasVersion } from '../../../data/hunt-outfits.js';
+import { WEAPON_WORDS } from '../../../data/hunt-hud.js';
+
+/**
+ * THE WEAPON VERSIONS (owner 2026-12-14, src/data/hunt-outfits.js OUTFIT_VERSIONS): why this hero cannot equip look `id` with the weapon it
+ * holds ("No Staff version"), or '' when it can. `role` is the server's (`role` section: { id, weapon }); with none read, a look drawn for
+ * some roles only is off ("Weapon unknown"), failing safe. The Shop's Wardrobe and the Outfit tab say the same words. Pure.
+ */
+export function versionWhy(id, role) {
+  if (role && hasVersion(id, role.id)) return '';
+  if (hasVersion(id, null)) return '';
+  return role ? t('shop.wd_no_version', { weapon: WEAPON_WORDS[role.weapon] || role.weapon }) : t('shop.wd_no_role');
+}
 
 const owns = (o, id) => !!o && o.owned.has(id);
 /* the section's piece ({ id, side, needMs }), or null with no section or a piece it does not list */

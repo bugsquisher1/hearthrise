@@ -19,7 +19,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { OUTFIT_ROWS, OUTFIT_IDS, STAGED_OUTFITS, BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, dyeKeyOf, outfitOfLook, lookColors } from '../../../data/outfits.js';
 import { factionOf } from '../../../session/faction-sections.js';
-import { wardrobeIds, teaserWords, addonChoices, lookForCard } from './outfit-looks.js';
+import { wardrobeIds, teaserWords, addonChoices, lookForCard, versionWhy } from './outfit-looks.js';
+import { roleOf } from '../../../session/item-sections.js';
 import { OUTFITS } from '../../../data/hunt-outfits.js';
 import { FACINGS } from '../../../data/world/art-budget.js';
 import { outfitOf } from '../../../session/character-sections.js';
@@ -117,10 +118,13 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   const base = outfitOfLook(d.outfit);
   const baseRow = OUTFIT_ROWS[base] || row;
   const owned = !!o && o.owned.has(d.outfit);
+  /* the server's role: a look with no version for it is greyed with its why and never equipped (1265-outfit-versions.sql) */
+  const role = roleOf(cs);
+  const noVersion = versionWhy(d.outfit, role);
   /* a look with no row here (a staged add-on's, worn through a crafted call: the faction QA 2026-11-19 #11) reads as its outfit's name, never its id */
   const staged = !baseRow && STAGED_OUTFITS[d.outfit] ? OUTFIT_ROWS[STAGED_OUTFITS[d.outfit][0]] : null;
   const label = baseRow ? baseRow.label : staged ? staged.label : t('factions.look_unknown');
-  text(root.querySelector('.hw-of-name'), label + (baseRow && baseRow.premium ? ', Premium' : '') + (o && !owned ? ', not owned' : ''));
+  text(root.querySelector('.hw-of-name'), label + (baseRow && baseRow.premium ? ', Premium' : '') + (noVersion ? ', ' + noVersion : o && !owned ? ', not owned' : ''));
   /* THE ADD-ON PICKER: None, then each add-on; one not owned is greyed and says what it takes */
   const choices = addonChoices(base, o, f);
   cls(root.querySelector('.hw-of-addons'), 'is-on', choices.length > 0);
@@ -170,17 +174,21 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
       const worn = !!o && !!o.worn && outfitOfLook(o.worn) === id;
       cls(b, 'is-worn', worn);
       const have = !!o && o.owned.has(id);
-      cls(b, 'is-locked', !!o && !have);
+      /* a look drawn with a weapon this hero does not hold: greyed, with its why, never hidden */
+      const nv = versionWhy(id, role);
+      cls(b, 'is-locked', (!!o && !have) || !!nv);
       /* the caption is one short word under the figure, or a locked faction outfit's requirement; a locked one is dimmed and says why on the pointer */
       const teaser = teaserWords(id, o, f);
-      text(b.querySelector('.hw-of-mark'), worn ? 'Worn' : OUTFIT_ROWS[id].premium ? 'Premium' : teaser);
-      attr(b, 'title', o && !have ? OUTFIT_ROWS[id].label + (OUTFIT_ROWS[id].premium ? ', Premium' : '') + ', ' + (teaser || 'not owned') : null);
+      text(b.querySelector('.hw-of-mark'), worn ? 'Worn' : nv || (OUTFIT_ROWS[id].premium ? 'Premium' : teaser));
+      attr(b, 'title', nv ? OUTFIT_ROWS[id].label + ', ' + nv : o && !have ? OUTFIT_ROWS[id].label + (OUTFIT_ROWS[id].premium ? ', Premium' : '') + ', ' + (teaser || 'not owned') : null);
       drawTile(b.querySelector('canvas'), id);
     },
   });
   cls(root.querySelector('.hw-of-none'), 'is-on', !ids.length);
   prop(root.querySelector('[data-hs-act="of-owned"]'), 'checked', sc.ownedOnly);
-  prop(root.querySelector('[data-hs-act="of-save"]'), 'disabled', sc.pending || !o || !owned || (o.worn || null) === d.outfit);
+  const eq = root.querySelector('[data-hs-act="of-save"]');
+  prop(eq, 'disabled', sc.pending || !o || !owned || !!noVersion || (o.worn || null) === d.outfit);
+  attr(eq, 'data-off-why', noVersion || null);
   /* Save colors shows only when there is something to pay for, on an outfit that can show it, with the server's own number on it. The number is this
      window's read, never the envelope's: a settle prices nothing (tests/settle-budget.mjs), and a stale one only earns quote_changed, which re-reads it. */
   askPrice(ctx, sc, repaint);
@@ -237,6 +245,7 @@ export function actOutfit(ctx, sc, action, ev, el, repaint) {
   if (action === 'of-undo') { const d = draftOf(cs, sc); sc.draft = { outfit: d.outfit, colors: null }; sc.msg = ''; repaint(); return true; }
   if (action === 'of-save') {
     const d = draftOf(cs, sc);
+    if (versionWhy(d.outfit, roleOf(cs))) return true;
     runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), 'Saving…', () => { sc.draft = d.colors ? { outfit: d.outfit, colors: d.colors } : null; return 'Saved.'; }, cs);
     return true;
   }

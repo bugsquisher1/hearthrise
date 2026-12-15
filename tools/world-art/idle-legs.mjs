@@ -6,7 +6,7 @@
 // body's legs do not move when it breathes, so every idle frame but the still takes the still's pixels from the knee row down; the
 // chest, the arms and the weapon keep the clip's motion. Rows above the knee are untouched, so a frame whose torso rose keeps it.
 //
-//   node tools/world-art/idle-legs.mjs            rewrite the idle rows of every hero sheet (heroes, farheroes, factionwear)
+//   node tools/world-art/idle-legs.mjs            rewrite the idle rows of every hero sheet (heroes, farheroes, factionwear, the four wardrobe sets)
 //   node tools/world-art/idle-legs.mjs --check    exit 1 when a sheet's idle legs move (what tests/hunt-scene.mjs SC-31 also reads)
 // Then node tools/world-art/build.mjs and tools/world-art/outfit-masks.mjs. Idempotent: a second run writes the same bytes.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -18,7 +18,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 /* how far above the anchor (the foot row) the knee sits on a 64 px hero frame: the legs of a hero are its bottom 13 rows */
 export const KNEE_ROWS = 13;
-export const HERO_SHEETS = Object.freeze(['heroes', 'farheroes', 'factionwear']);
+export const HERO_SHEETS = Object.freeze(['heroes', 'farheroes', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4']);
 const FACINGS = ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'];
 
 /** The idle rows of sidecar `sc` on its sheet: [{ dir, row, n }] (build.mjs framesOf lays anims in order, facings in FACINGS order). */

@@ -8,6 +8,26 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SHOP_TEXT = Object.freeze({
+  /* THE WARDROBE TAB (src/shell/windows/wardrobe.js; the wardrobe calls of 2026-12-14): its tab, its two shelves, a look's state for this
+     hero, and the Crowns line that shows only while the server's store is open */
+  wd_tab: 'Wardrobe',
+  wd_place: 'Place looks',
+  wd_show: 'Showpieces',
+  wd_worn: 'Worn',
+  wd_premium: 'Premium',
+  wd_kept: 'Kept',
+  wd_needs_premium: 'Needs Premium',
+  wd_no_version: 'No {weapon} version',
+  wd_no_role: 'Weapon unknown',
+  wd_kept_line: 'Kept for every hero',
+  wd_premium_line: 'Yours while Premium runs',
+  wd_keep: 'Keep: {crowns} Crowns',
+  wd_balance: 'Crowns: {balance}',
+  wd_short: 'Need {crowns} more Crowns',
+  wd_day: 'Daily limit reached',
+  wd_loading: 'Reading the wardrobe…',
+  wd_cosmetic: 'Cosmetic only',
+  wd_turn: 'Turn',
   /* a Works gift the server had already taken, asked about again (its totals are not kept) */
   works_gave: 'Gave {gold}',
   /* Equip upgrades (src/shell/upgrade-plan.js): the way of fighting, and the sheet line each part of a set's def moves. */

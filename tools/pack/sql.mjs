@@ -123,8 +123,11 @@ function keyed(stmts) {
 /**
  * The rows `after` adds over `before` (two renders of the same whole files): [{ table, cols, rows }], in `after`'s table order.
  * Throws, naming the row, when a row of `before` is changed or gone, or when an added row is in a table a pack may not write.
+ * `owed` (a REHEARSAL's only, never the ship's: tests/ground-pack.mjs GP-9 WORLD_MOVES): { lines: Set, seen: [] }, moved rows the caller
+ * names, in this refusal's own words, as a world move the staged pack already owes before it opens. Each is set aside in `seen` (and
+ * not added) instead of refused, so the rehearsal still proves the pack's other rows; any other move, and every gone row, still throws.
  */
-export function diffRows(before, after) {
+export function diffRows(before, after, owed = null) {
   const b = keyed(before), a = keyed(after), added = [], bad = [];
   for (const [table, e] of a) {
     const was = b.get(table);
@@ -133,7 +136,10 @@ export function diffRows(before, after) {
       const old = was && was.rows.get(k);
       if (!old) rows.push(r);
       else if (old.join('\u0001') !== r.join('\u0001') && PACK_MOVABLE.has(table)) rows.push(r);
-      else if (old.join('\u0001') !== r.join('\u0001')) bad.push(table + ' row ' + k.split('\u0001').join('/') + ' moves: ' + old.join(', ') + ' -> ' + r.join(', '));
+      else if (old.join('\u0001') !== r.join('\u0001')) {
+        const line = table + ' row ' + k.split('\u0001').join('/') + ' moves: ' + old.join(', ') + ' -> ' + r.join(', ');
+        if (owed && owed.lines.has(line)) owed.seen.push(line); else bad.push(line);
+      }
     }
     if (rows.length && !PACK_TABLES[table]) bad.push(table + ' gains ' + rows.length + ' row(s), and a pack may not write ' + table);
     if (rows.length) added.push({ table, cols: e.cols, rows });

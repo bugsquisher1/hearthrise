@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "9a9c3c2d6ca51efe",
+ "authored": "4df2750b4f961a4b",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 802,
-  "typed": 25848,
-  "files": 309,
-  "lever": 308,
-  "notLever": 494,
+  "bindings": 807,
+  "typed": 25852,
+  "files": 310,
+  "lever": 309,
+  "notLever": 498,
   "unclaimed": 0
  },
  "problems": [],
@@ -7001,7 +7001,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 62,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7089,7 +7089,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 62,
+    "mentionCount": 63,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7384,7 +7384,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7463,7 +7463,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7539,7 +7539,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7609,7 +7609,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7678,7 +7678,7 @@
      "tests/combat-training.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 39,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7697,7 +7697,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 401,
+     "line": 415,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7766,19 +7766,19 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 408,
+     "line": 422,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 409,
+     "line": 423,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 410,
+     "line": 424,
      "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),",
      "binding": "RISKS"
     }
@@ -7847,7 +7847,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 439,
+     "line": 453,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -8096,7 +8096,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 48,
+    "mentionCount": 49,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8106,9 +8106,10 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the scale grounds: refStep, floorStep / topStep, refKillsHead, refHeld, coinPm (its coin level, lane/scale-early-grounds), gearLevel, ladderTier, pieces (one row a ground, lane/r10-more-grounds); the start ground's hpPm (its formula monsters' health, lane/levers-1208) and openStep (lane/regen-throw)",
+    "what": "the scale grounds: refStep, floorStep / topStep, refKillsHead, refHeld, coinPm (its coin level, lane/scale-early-grounds), gearLevel, ladderTier, pieces (one row a ground, lane/r10-more-grounds); the start ground's hpPm (its formula monsters' health, lane/levers-1208) and openStep (lane/regen-throw); and OPENING_MOVES, the same rows' numbers a STAGED ground moves on an open one the day it opens (the Saltings: the Pyre Field's refKillsHead 140 -> 148, lane/v0312-grounds-design), pinned by key so a new band key is named here first",
     "homes": [
-     "src/data/danger.js#DANGER_GROUNDS"
+     "src/data/danger.js#DANGER_GROUNDS",
+     "src/data/danger.js#OPENING_MOVES"
     ]
    },
    "flags": [
@@ -8175,61 +8176,61 @@
     },
     {
      "file": "src/data/danger.js",
-     "line": 322,
-     "text": "hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
+     "line": 324,
+     "text": "hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, refHeld: 680, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 323,
+     "line": 325,
      "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 326,
+     "line": 328,
      "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 145, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 336,
+     "line": 339,
      "text": "the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 175, refKillsHead: 139, refHeld: 85, coinPm: 4400, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 339,
-     "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 148, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
-     "binding": "DANGER_GROUNDS"
-    },
-    {
-     "file": "src/data/danger.js",
-     "line": 340,
-     "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
+     "line": 343,
+     "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
      "line": 344,
+     "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
+     "binding": "DANGER_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "line": 348,
      "text": "carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 345,
+     "line": 349,
      "text": "ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 346,
+     "line": 350,
      "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 349,
+     "line": 353,
      "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8283,7 +8284,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 48,
+    "mentionCount": 49,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8370,7 +8371,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 48,
+    "mentionCount": 49,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8401,7 +8402,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 371,
+     "line": 385,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -10515,8 +10516,8 @@
       "common",
       "uncommon"
      ],
-     "rows": 257,
-     "distinct": 92,
+     "rows": 267,
+     "distinct": 104,
      "low": 0.06,
      "high": 1
     }
@@ -10750,10 +10751,10 @@
       "key",
       "trophy"
      ],
-     "rows": 389,
-     "distinct": 105,
+     "rows": 395,
+     "distinct": 115,
      "low": 0.0005,
-     "high": 0.132
+     "high": 0.05
     }
    },
    "flags": [
@@ -11085,7 +11086,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 76,
+    "mentionCount": 78,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12388,10 +12389,11 @@
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs",
+     "tests/piece-give-db.mjs",
      "tests/signature-drop.mjs",
      "tests/trait-pieces-db.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12547,7 +12549,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 48,
+    "mentionCount": 49,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12622,7 +12624,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 48,
+    "mentionCount": 49,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12704,7 +12706,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 56,
+    "mentionCount": 57,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13337,7 +13339,7 @@
      "tests/hearth-moods.mjs",
      "tests/inner-flame.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14679,7 +14681,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 76,
+    "mentionCount": 78,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17907,6 +17909,22 @@
    "why": "faction swap timing, the day fuse, the week cap and the sides: no power, gold or XP in these rows (the gold of the stock is econ.faction-stock)"
   },
   {
+   "at": "src/data/crown-store.js#CROWN_STORE",
+   "why": "the store's shelf: cosmetic wardrobe looks priced in Crowns (place 400, showpiece 800), and Crowns are bought with real money or from players for gold, never earned in play (CLAUDE.md section 1). A look moves no fight, purse, XP or clock; its price is Tyler's money call (the real-money rate is his), not a balance outcome"
+  },
+  {
+   "at": "src/data/crown-store.js#CROWN_STORE_RULE",
+   "why": "perDay, the most things one account may buy from the store a UTC day: a blast radius against a runaway client (the file's header), never a price or a pace"
+  },
+  {
+   "at": "src/data/crown-store.js#CROWN_PRICE_MAX",
+   "why": "the dearest a store row may be: the buy verb's shape check and the table's CHECK, a bound on the CROWN_STORE prices above, not a price"
+  },
+  {
+   "at": "src/data/crown-store.js#crownStoreProblems",
+   "why": "the store rows' validator: its bounds (1 to 500 rows, perDay 1 to 100) are the valid range of the non-lever tables above"
+  },
+  {
    "at": "src/data/boss-halls.js#namedWaveOf",
    "why": "a words builder"
   },
@@ -18672,6 +18690,13 @@
     "rowsKillsHead",
     "topLevel",
     "topStep"
+   ],
+   "bindings": 1
+  },
+  "src/data/danger.js#OPENING_MOVES": {
+   "pin": "keys",
+   "keys": [
+    "refKillsHead"
    ],
    "bindings": 1
   },

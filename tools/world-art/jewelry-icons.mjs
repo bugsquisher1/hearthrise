@@ -19,6 +19,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG, cloneImage } from './png.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { JEWELRY_ITEMS, JEWEL_TIERS } from '../../src/data/jewelry.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -41,14 +42,20 @@ const CARNELIAN_CUT = Object.freeze({ '#c23a2a': '#f2a03a', '#8e1f1f': '#c23a2a'
 /* The Ruby re-cut as a seam jasper: its bright red to bronze ochre and its shadows to earth, its middle red kept, so the stone reads
    mottled red-brown beside the orange Carnelian and the clear Ruby. */
 const JASPER_CUT = Object.freeze({ '#c23a2a': '#a8743a', '#5e1a1f': '#553a26', '#3e1216': '#3d2a1d' });
-/* The gems this script cuts: each tier's gem from a shipped gem it re-cuts. */
-const GEMS = Object.freeze({ road_carnelian: { from: 'ruby', cut: CARNELIAN_CUT }, seam_jasper: { from: 'ruby', cut: JASPER_CUT } });
+/* The gems this script cuts: each tier's gem from a shipped gem it re-cuts. A gem with its own pick is the pick's (import-item-icons
+   ITEM_PICK_IDS_D15 took seam_jasper on 2026-12-15; road_carnelian was held on the read), so this script no longer draws it. */
+const GEMS = withoutPicks({ road_carnelian: { from: 'ruby', cut: CARNELIAN_CUT }, seam_jasper: { from: 'ruby', cut: JASPER_CUT } });
 /* A PLAIN PIECE drawn from a shipped one (before its grades, which wear it): the Seam Jasper Band is the Banded Signet's ring cut from
    the jasper itself, its body (the steel's middle and shadow tones and the dark inner band) re-cut to the stone's ochre, blood and earth,
    its light rim kept as steel so a Hallmarked grade still gilds it. QA pass 13: re-cutting only the inner band left the two rings, sold
-   side by side in the Shop, reading as one icon at 1x (tests/shelf-icons.mjs holds every shelf's wearables apart). */
+   side by side in the Shop, reading as one icon at 1x (tests/shelf-icons.mjs holds every shelf's wearables apart).
+   2026-12-15 (lane/v0312-fix-grounds): the Bellstone Cut import (ea31605f79) redrew the Signet as a dark iron band under the company's
+   barred face, so the old steel tones were gone and the re-cut moved nothing (64 apart on the Shop shelf). The cut now takes the iron
+   band's shadow-to-middle tones to earth, blood and ochre, darkest first, and the barred face's bone bars to the jasper's tan, so
+   the face reads as the stone's own banding; its light highlights stay iron. */
 const PLAINS = Object.freeze({ seam_jasper_band: { from: 'banded_signet',
-  cut: Object.freeze({ '#5c6c7a': '#a8743a', '#3a4652': '#8e1f1f', '#1a2c44': '#553a26', '#17141a': '#2a1c14' }) } });
+  cut: Object.freeze({ '#231d1f': '#2a1c14', '#2c2e33': '#3d2a1d', '#3a3a3e': '#553a26', '#4a4d54': '#6e4c30', '#4f4e52': '#8e1f1f',
+    '#6a6865': '#a8743a', '#6e727a': '#a8743a', '#c9bfa0': '#dcae86', '#e6dcbc': '#dcae86' }) } });
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 function put(img, x, y, hex) {

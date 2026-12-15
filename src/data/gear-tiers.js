@@ -71,12 +71,12 @@ const SHIPPED_TIERS = [
   { id: 'ember',   name: 'Emberforged', tier: 6, level: 75, smith: 75, craft: 75, value: 130,
     bar: 'ember_bar',   plank: 'runewood_plank', wood: 'runewood', rarity: 'legendary',
     words: { wood: ['runewood', 'Runewood'], leather: ['dragonhide', 'Dragonhide'], cloth: ['archmage', 'Archmage'] },
-    homes: ['carters_rest'], parts: { ring: 'pewter_spoon', earrings: 'stable_bit', necklace: 'coal_tongs', cape: 'cellar_tally' } },
+    homes: ['carters_rest', 'the_tanyards', 'lime_kilns'], parts: { ring: 'pewter_spoon', earrings: 'stable_bit', necklace: 'coal_tongs', cape: 'cellar_tally' } },
   /* item Level 120: the Ox Road's base */
   { id: 'dawn',    name: 'Dawnsteel',   tier: 7, level: 88, smith: 88, craft: 88, value: 360,
     bar: 'dawn_bar',    plank: 'duskwood_plank', wood: 'duskwood', rarity: 'mythic',
     words: { wood: ['duskwood', 'Duskwood'], leather: ['dawnhide', 'Dawnhide'], cloth: ['duskweave', 'Duskweave'] },
-    homes: ['ox_road'], parts: { ring: 'runners_tin', earrings: 'wagon_pin', necklace: 'ox_shoe', cape: 'waybill' } },
+    homes: ['ox_road', 'sallow_moss'], parts: { ring: 'runners_tin', earrings: 'wagon_pin', necklace: 'ox_shoe', cape: 'waybill' } },
 ].map((t) => {
   const iL = tierLevel(t.tier - 1);
   return { ...t, step: t.tier - 1, iL, level: Math.max(1, iL - GEAR_STEPS.wearAhead),
@@ -109,13 +109,13 @@ const STEP_TIERS = [
   /* item Level 140, worn from 130. Wyvern Roost: cobalt the blue ore of the crags (the miners named it for the kobolds they blamed for it),
      juniper the twisted wood that grows on the ledges, drakehide off the wyverns, samite the silk the wyverns carry up to their nests */
   { step: 7, id: 'cobalt', name: 'Cobalt', wood: ['juniper', 'Juniper'], leather: ['drakehide', 'Drakehide'], cloth: ['samite', 'Samite'],
-    homes: ['wyvern_roost'],
+    homes: ['wyvern_roost', 'cobalt_delvings'],
     parts: { ring: 'gizzard_stone', earrings: 'tail_spur', necklace: 'fire_gland', cape: 'stolen_fleece' } },
   /* item Level 160, worn from 150. The Catacombs under Havora: wolfram is the heavy grey ore the vault cutters struck (its old name, wolf's
      foam), rowan the tree hung over the dead to keep them down, eelskin the hide of what lives in the Flooded Wing, cerecloth the waxed linen
      the Keepers wrap the dead in */
   { step: 8, id: 'wolfram', name: 'Wolfram', wood: ['rowan', 'Rowan'], leather: ['eelskin', 'Eelskin'], cloth: ['cerecloth', 'Cerecloth'],
-    homes: ['catacomb_bone_wing', 'catacomb_flooded_wing'],
+    homes: ['catacomb_bone_wing', 'catacomb_flooded_wing', 'gallowgate'],
     parts: { ring: 'owing_tag', earrings: 'candle_snuffer', necklace: 'lime_mortar', cape: 'leech_jaw' } },
 ];
 const SHIPPED_TOP = SHIPPED_TIERS[SHIPPED_TIERS.length - 1];

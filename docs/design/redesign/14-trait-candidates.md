@@ -238,6 +238,69 @@ Note: Needs Green Sickness in the party. It's the only Sickness left after the s
 
 ---
 
+## Weapon
+
+**41. Long Draw** · The Tanyards
++1.5 / 2.5 / 3.5% ranged damage vs targets above 70% health
+Best for: Ranger
+
+## Boots
+
+**42. Liquor Soak** · The Tanyards
+−1.5 / 2.5 / 3.5% damage taken while 2+ enemies are casting
+Best for: Tank
+
+## Gloves
+
+**43. Slaked Lime** · Lime Kilns
++1.5 / 2.5 / 3.5% spell damage vs targets weak to it
+Best for: Mage
+
+## Helmet
+
+**44. Kiln Watch** · Lime Kilns
++1.5 / 2.5 / 3.5% healing while the party is below 50% health
+Best for: Healer
+
+## Legs
+
+**45. Bog Footing** · Sallow Moss
+−1.5 / 2.5 / 3.5% damage taken below 50% health
+Best for: Tank
+
+## Belt
+
+**46. Drowned Oath** · Sallow Moss
++1.5 / 2.5 / 3.5% damage while a party member is below 50% health
+Best for: Melee
+
+## Body
+
+**47. Candle Stub** · Cobalt Delvings
++1.5 / 2.5 / 3.5% healing on targets below 30% health
+Best for: Healer
+
+## Gloves
+
+**48. Seam Sense** · Cobalt Delvings
++1.5 / 2.5 / 3.5% damage vs targets below 30% health
+Best for: Ranger
+
+## Shield
+
+**49. Hangman's Knot** · Gallowgate
+−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
+Best for: Tank
+
+## Body
+
+**50. Short Drop** · Gallowgate
++1.5 / 2.5 / 3.5% damage below 50% health
+Best for: Melee
+
+Added 2026-12-15 (the designer, the five grounds for the last art pool; the rules review found all 40 homed): ten new Traits, two on each
+new ground, on slots its tier base drops and on two seats. Staged with their grounds.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

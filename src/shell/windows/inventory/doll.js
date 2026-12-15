@@ -289,7 +289,7 @@ export function patchPieceStrip(root, st, ctx) {
 export function stackPieces(pieces) {
   const first = new Map(), n = new Map(), list = [];
   for (const p of pieces || []) {
-    const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, (p.traits || []).map((t) => t.id + ':' + t.rank).join()].join('|');
+    const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, (p.traits || []).map((x) => x.id + ':' + x.rank).join()].join('|');
     if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); list.push(p); }
     n.set(first.get(k), n.get(first.get(k)) + 1);
   }

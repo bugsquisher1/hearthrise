@@ -64,7 +64,7 @@ import { buildSet, stringifyManifest } from './build.mjs';
 import { FACINGS, atlasPaths } from '../../src/data/world/art-budget.js';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
 import { MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../../src/data/world/atlas-sets.js';
-import { OUTFITS } from '../../src/data/hunt-outfits.js';
+import { OUTFITS, OUTFIT_VERSIONS } from '../../src/data/hunt-outfits.js';
 import { BASE_REGIONS, MASK_COLOURS, WEAPON_KEY, BASE_DEFAULT_COLORS } from '../../src/data/outfits.js';
 import { isMain } from '../../tests/_is-main.mjs';
 import { hsv, materialOf } from './material.mjs';
@@ -78,6 +78,9 @@ export const MASK_SET_OF = Object.freeze(Object.fromEntries(Object.entries(MASK_
 export const WEAPON_SET_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SETS).map(([set, base]) => [base, set])));
 const dirOf = (set) => 'art/world/' + set;
 /** The hero set holding a sprite's sheet: the one of HERO_SETS whose source tree has its sidecar (null: none). */
+/** The sprites of outfit `outfit`: its own, then each weapon version that is a sprite of its own (hunt-outfits.js OUTFIT_VERSIONS). A dye masks them all. */
+export const spritesOf = (outfit) => [...new Set([OUTFITS[outfit]].concat(Object.values(OUTFIT_VERSIONS[outfit] || {})))];
+
 export function heroSetOf(root, sprite) {
   return HERO_SETS.find((set) => existsSync(join(root, dirOf(set), sprite + '.json'))) || null;
 }
@@ -188,6 +191,14 @@ const WARDROBE_DYED = Object.freeze({
   muster_warlord: { colours: { skin: true, rules: [['body', hueN(0.3, 1)], ['legs', hueH(10, 40, 0.3)]] } },
   barrow_graveknight: { colours: { skin: false, rules: [['body', hueN(0.3, 1)]] } },
   hearth_flamewarden: { colours: { skin: true, rules: [['legs', [345, 12, 0.5, 1, 0.3, 1]], ['body', hueH(32, 55, 0.4, 0.4)]] } },
+  /* the five all-weapon looks (2026-12-15): the rules the art lane read off each look (art/world-src/gen-2026-12-14/skins5-masks.mjs, lane/art-gen-2026-12-14), one
+     spec a look, masking its four weapon versions alike. Armor on body, the cloth on legs, a third area (the King's gold trim, the Pyre-Sworn's plume) on head. No
+     weapon key is drawn for them yet (weapon-masks.mjs NO_WEAPON), so a weapon in the armor's own color takes the armor's dye. */
+  barrow_king: { colours: { skin: false, rules: [['body', [0, 360, 0, 0.25, 0.42, 1]], ['head', [28, 55, 0.3, 1, 0.3, 1]]] } },
+  bellfounder: { colours: { skin: false, rules: [['legs', [195, 240, 0.3, 1, 0.2, 1]], ['body', [15, 52, 0.35, 1, 0.22, 1]]] } },
+  pyre_sworn: { colours: { skin: false, rules: [['head', [345, 15, 0.55, 1, 0.3, 1]], ['legs', [195, 250, 0.18, 1, 0.18, 0.6]], ['body', [0, 360, 0, 0.18, 0.13, 0.42]]] } },
+  mosslight_stalker: { colours: { skin: false, rules: [['legs', [60, 160, 0.22, 1, 0.15, 0.8]], ['body', [8, 45, 0.3, 1, 0.15, 0.8]]] } },
+  frost_reaver: { colours: { skin: false, rules: [['legs', [0, 360, 0, 0.12, 0.72, 1]], ['body', [190, 240, 0.15, 0.7, 0.13, 0.62]]] } },
 });
 Object.assign(OUTFIT_MASKS, WARDROBE_DYED);
 Object.freeze(OUTFIT_MASKS);
@@ -425,22 +436,22 @@ export function weaponSheet(sheet, sc, outfit) {
 
 /** Every shipped mask: [{ outfit, sprite, id, base, set, sidecar, image }] from the tree's sources (`base` the hero set, `set` its mask set). */
 export function buildMasks(root = ROOT) {
-  const side = (outfit, dyed = false) => {
-    const sprite = OUTFITS[outfit];
+  const side = (outfit, dyed = false, sprite = OUTFITS[outfit]) => {
     const base = heroSetOf(root, sprite);
     if (!base || (dyed && !MASK_SET_OF[base])) throw new Error('outfit-masks: ' + sprite + ' is in no hero set' + (dyed ? ' with a mask set' : '') + ' (src/data/world/atlas-sets.js HERO_SETS, MASK_SETS)');
     const sc = sidecarOf(root, base, sprite);
     return { sprite, base, sc, sheet: decodePNG(readFileSync(join(root, dirOf(base), sc.source))) };
   };
-  const dyes = Object.entries(OUTFIT_MASKS).map(([outfit, spec]) => {
-    const { sprite, base, sc, sheet } = side(outfit, true);
+  /* one mask a sprite: a look drawn in several weapon versions is masked in each */
+  const dyes = Object.entries(OUTFIT_MASKS).flatMap(([outfit, spec]) => spritesOf(outfit).map((sp) => {
+    const { sprite, base, sc, sheet } = side(outfit, true, sp);
     const image = maskSheet(sheet, sc, spec, outfit);
     const id = sprite + '_mask';
     const sidecar = { id, class: sc.class, mask_of: sprite, source: id + '.png', anchor_px: sc.anchor_px, footprint: sc.footprint, anims: sc.anims,
       notes: 'Region mask of ' + sprite + ' (dyes): each pixel a dye recolours keyed by region, src/data/outfits.js MASK_COLOURS in BASE_REGIONS order. '
         + 'Written by tools/world-art/outfit-masks.mjs from ' + dirOf(base) + '/' + sc.source + '; free, no generation.' };
     return { outfit, sprite, id, kind: 'mask', base, set: MASK_SET_OF[base], sidecar, image };
-  });
+  }));
   const weapons = Object.keys(WEAPON_MASKS).map((outfit) => {
     const { sprite, base, sc, sheet } = side(outfit);
     const image = weaponSheet(sheet, sc, outfit);

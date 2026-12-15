@@ -80,6 +80,12 @@ const ROWS = Object.freeze({
   barrow_graveknight: look('Barrow Grave-Knight', 'show', 'sword', { body: 'Armor' }),
   slake_corsair: look('Slake Corsair', 'show', 'sword'),
   hearth_flamewarden: look('Hearth Flamewarden', 'show', 'staff', { body: 'Robe', legs: 'Stripes' }),
+  /* the five all-weapon looks (2026-12-15): a version for every role, so the swing named is the sword-and-shield version's */
+  barrow_king: look('Barrow King', 'show', 'sword', { head: 'Gold trim', body: 'Armor and cape' }),
+  bellfounder: look('Bellfounder', 'show', 'sword', { body: 'Bronze', legs: 'Cloth' }),
+  pyre_sworn: look('Pyre-Sworn', 'show', 'sword', { head: 'Plume', body: 'Armor', legs: 'Cloak' }),
+  mosslight_stalker: look('Mosslight Stalker', 'show', 'sword', { body: 'Leathers', legs: 'Moss' }),
+  frost_reaver: look('Frost Reaver', 'show', 'sword', { body: 'Armor', legs: 'Fur' }),
 });
 /* every row with its weapon versions (null: every role's) */
 export const OUTFIT_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) =>

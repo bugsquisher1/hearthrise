@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/world-art/import-wardrobe-2026-12-14.mjs — THE 16 WARDROBE LOOKS' BODIES (lane/wardrobe-art, 2026-12-14; free, no generation).
+// tools/world-art/import-wardrobe-2026-12-14.mjs — THE WARDROBE LOOKS' BODIES (lane/wardrobe-art, 2026-12-14; the five all-weapon looks of skin-looks.mjs, 2026-12-15; free, no generation).
 //
 //   node tools/world-art/import-wardrobe-2026-12-14.mjs            write the base sheet of every look into art/world/<set>/<id>.{png,json}
 //   node tools/world-art/import-wardrobe-2026-12-14.mjs --id outfit_pine_feller   one look
@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { ROOT } from './build.mjs';
 import { WARDROBE_LOOKS, WALK_PICK, NAME } from './wardrobe-looks.mjs';
+import { SKIN_LOOKS } from './skin-looks.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const PORT = join(ROOT, 'tools/world-art/port-pixellab.mjs');
@@ -31,7 +32,8 @@ function stage(look, tmp) {
   for (const f of FACINGS) {
     mkdirSync(join(dir, 'walk', NAME[f]), { recursive: true });
     mkdirSync(join(dir, 'idle', NAME[f]), { recursive: true });
-    copyFileSync(join(ROOT, look.still, NAME[f] + '.png'), join(dir, NAME[f] + '.png'));
+    /* an all-weapon look (skin-looks.mjs) names each facing's still: its idle's first frame */
+    copyFileSync(look.stills ? join(ROOT, look.stills[f]) : join(ROOT, look.still, NAME[f] + '.png'), join(dir, NAME[f] + '.png'));
     const w = look.clips.walk[f].dir, wf = pngs(w);
     WALK_PICK.forEach((k, i) => copyFileSync(join(ROOT, w, wf[k]), join(dir, 'walk', NAME[f], i + '.png')));
     const idle = look.clips.idle[f].dir;
@@ -53,11 +55,11 @@ function run(argv) {
   const held = [];
   const tmp = mkdtempSync(join(tmpdir(), 'wardrobe-'));
   try {
-    for (const look of WARDROBE_LOOKS) {
+    for (const look of WARDROBE_LOOKS.concat(SKIN_LOOKS)) {
       if (only && look.id !== only) continue;
       const dir = stage(look, tmp);
       const meta = join(tmp, look.key + '.meta.json');
-      writeFileSync(meta, JSON.stringify({ name: look.label, source: 'lane/art-gen-2026-12-14 (art/world-src/gen-2026-12-14/import-list.json), imported by lane/wardrobe-art', swing: look.swing }));
+      writeFileSync(meta, JSON.stringify({ name: look.label, source: look.version ? 'lane/art-gen-2026-12-14 (art/world-src/gen-2026-12-14/skins5/' + look.look + '/clean/' + look.version + '), imported by the art thread 2026-12-15' : 'lane/art-gen-2026-12-14 (art/world-src/gen-2026-12-14/import-list.json), imported by lane/wardrobe-art', swing: look.swing }));
       const base = ['--set', look.set, '--id', look.id];
       execFileSync(process.execPath, [PORT, 'unit', ...base, '--dir', dir, '--class', 'character', '--object', look.object, '--hit', '3', '--name', 'S1 ' + look.label + ' (wardrobe)', '--meta', meta], { stdio: 'inherit', cwd: ROOT });
       for (const f of FACINGS) {

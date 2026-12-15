@@ -35,7 +35,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1240-ladder-fade-ground-pay (lane/ladder-10-30, 2026-12-13): the Thicket, the Sewer and Wickstead re-measured on their fade past the band; APPLIED history.
    1256-new-grounds-ground-pay (lane/v0312-grounds, 2026-12-14): the Ford re-cut 40-52 and the measured pay rows of Bellstone Cut, Hobb's Fell and the Saltings, on the
    fade (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1249). */
-export const OUT_NAME = '1256-new-grounds-ground-pay.generated.sql';
+/* 1256-new-grounds-ground-pay is APPLIED history; 1271-depth-recut-ground-pay (lane/depth-recut, 2026-12-15; 12-targets 35): every open ground re-measured on
+   its band re-cut on the tank four and its own kill rate. */
+export const OUT_NAME = '1271-depth-recut-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

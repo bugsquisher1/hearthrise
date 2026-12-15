@@ -51,7 +51,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Traits re-homed, gear-steps.js rankFrom) and the Rare's hours 40 to 15, so the pity steps follow. */
 /* 1223-loot-choices-trait-pieces-catalogue is APPLIED history; 1259-new-grounds-trait-pieces-catalogue (lane/v0312-grounds, 2026-12-14): the Trait homes Bellstone
    Cut, Hobb's Fell and the Saltings take (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1250 and 1252, one file). */
-export const OUT_NAME = '1259-new-grounds-trait-pieces-catalogue.generated.sql';
+/* 1259-new-grounds-trait-pieces-catalogue is APPLIED history; 1272-depth-recut-trait-pieces-catalogue (lane/depth-recut, 2026-12-15; 12-targets 35): every
+   piece chance and pity step on the bands re-cut on the tank four and each ground's own kill rate. */
+export const OUT_NAME = '1272-depth-recut-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

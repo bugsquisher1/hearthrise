@@ -439,7 +439,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    the drop needs name the BASE id only (S-110, security GO-WITH-CHANGES: the settle sums the family against it, 1249-gear-cuts-family-bound.sql),
    the shop's bid check covers each cut, and hr_hunt_vendor_value prices each cut as its base. No ground, spawn, limit or end reason
    moves. EDGE: the hr-accrue carrying the same src/core/drops.js and catalogue.js right after the apply (it lands the cuts). */
-export const OUT_NAME = '1245-gear-cuts-hunt-sessions-catalogue.generated.sql';
+/* 1269-depth-recut-hunt-sessions-catalogue (lane/depth-recut, 2026-12-15; 12-targets 35): 1245 is APPLIED history and this forward file carries it whole.
+   The called bosses' drop chances follow their ground's kill rate on the tank four (PAY.refKillsHead 120 -> 90: the Warrens' 90, the Sewer's 100), so
+   Chief Coppercap's and the Rat King's rows keep their hours. No ground, spawn, limit or end reason moves. */
+export const OUT_NAME = '1269-depth-recut-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

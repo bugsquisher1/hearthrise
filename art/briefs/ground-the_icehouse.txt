@@ -1,5 +1,7 @@
 ART LIST: THE ICEHOUSE (the_icehouse, Levels 45-54). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
 pack lands; ids below are the pack's. Budget about 420-460 generations, re-rolls included.
+  REVISED 2026-12-15 after the outside review: the Ice Stack is cut (it was the Chalk Golem), the Frozen Pikeman takes its place;
+  the hoist signature is now an ice plough; Coldwell's book is a daybook, not a ledger.
 Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
   Design note: /mnt/project-files/new-ground/next-grounds-2026-12-15.md (section 2). Rules: ground-rules.md.
   NO DOGS anywhere (the owner, 2026-12-15).
@@ -9,30 +11,32 @@ Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call 
   the FIRST ground where the MAGE seat leads: ice elementals, with Krell's dead ice cutters for the hammer.
   ONE SCREENSHOT: the only ice ground. Dusk-blue cutting ponds scored in a grid of saw lines, ochre sawdust paths, stacked pale-blue
   blocks, squat stone ice houses with turf roofs. Dim (floor luminance 0.015-0.03): winter dusk, not a white field.
-  THE WALK (six pockets): the Cutting Pond, the Sawdust Yard, the Ice Ramp (ih_ice_hoist), the Stacking Floor, the Long Cellar, the Ice
+  THE WALK (six pockets): the Cutting Pond, the Sawdust Yard, the Ice Ramp (ih_ice_plough), the Stacking Floor, the Long Cellar, the Ice
     House (ih_ice_house; Coldwell).
   TILES (3-4 pro tilesets, new family `icehouse` in the barrow_march kit, ALL PAIRS CHAINED on one base tile):
   frozen mud (the base, dark grey-brown, rimed), pond ice (dusk blue with straight saw lines; blocks), sawdust (ochre path),
   packed snow (dirty white drifts at the edges; rise).
   SIGNATURE PIECES (2, front-on): ih_ice_house (a squat round stone ice house, turf roof, a heavy door, frost round the frame) and
-  ih_ice_hoist (a timber hoist with a rope and tongs lowering a block down a plank ramp).
+  ih_ice_plough (a heavy iron-toothed ice plough on wooden runners, standing on the pond's scored saw grid, a block half cut).
+  No crane or hoist: the road has two.
   PROPS (10, sample of 5): ih_ice_blocks (a stack), ih_ice_saw (a long two-man saw in the snow), ih_tongs, ih_sawdust_heap, ih_sledge
   (an ice sledge), ih_straw_bales, ih_cut_hole (decal-flat, open dark water), ih_frozen_barrel, ih_rope_coil (decal-flat), ih_pike_in_ice
   (a soldier's pike frozen into the pond, the only sign of the Ford's dead; no bones).
   BODIES:
-    ice_block      character class, 32-36 px. A cut block of river ice walking on stubby ice legs, straw and sawdust stuck to it, a dark
+    ice_block      vermin class, 32-36 px. A cut block of river ice walking on stubby ice legs, straw and sawdust stuck to it, a dark
                    shape frozen inside. Elemental swarm. Attack: a forward slam. Pale blue, one value under the actors' highlights.
     ice_cutter     character class, 38-40 px. A dead workman rimed white, a frozen scarf over the face, an ice saw in one hand and
-                   tongs in the other. Undead stalker, the hammer's half (5 heads in 24). Attack: a saw swing.
-    sleet_sprite   character class, 34-38 px. A hunched figure of packed grey snow, long arms, an icicle beard. Elemental shooter.
+                   tongs in the other. Undead stalker, the hammer's half (with the pikemen, 10 heads in 24). Attack: a saw swing.
+    sleet_sprite   character class, 36-40 px. A hunched figure of packed grey snow, long arms, an icicle beard. Elemental shooter.
                    Attack: a throwing arc (no projectile sprite). NOT floating.
-    ice_stack      brute class, 46-50 px. Six blocks stacked into a giant, rope still round its waist, tongs stuck in its shoulder.
-                   Elemental brute. Attack: a two-armed falling slam.
-    coldwell       boss, brute class 48-50 px. Krell's ice-house keeper, dead, rimed white, a heavy fur coat, a ledger chained to his
-                   belt (Coldwell's Ledger, the named spellbook), frost spreading at his feet. Picked out at x1 by size and the coat.
-                   Attack: swings the chained ledger.
-  HEADS (5) and ICONS (7): ice_shard (a clear wedge of ice), cutters_tongs, sleet_ball (a packed ball of grey snow), stack_rope (a frozen
-    rope knot), coldwell_key (an iron ice-house key, frosted), coldwells_ledger (named spellbook: a black ledger with an iron chain and
+    frozen_pikeman brute class, 44-48 px. One of Hask's pikemen frozen inside a tall walking block of murky river ice, his dark shape
+                   and red tabard showing through, his pike stuck out through the top of the block, ice legs below. Undead brute
+                   (the pikeman family, on purpose). Attack: a lurching pike thrust. NOT stacked blocks.
+    coldwell       boss, brute class 48-50 px. Krell's ice-house keeper, dead, rimed white, a heavy fur coat, a black book chained to his
+                   belt (Coldwell's Daybook, the named spellbook), frost spreading at his feet. Picked out at x1 by size and the coat.
+                   Attack: a wind-up, both arms back, then a freezing breath (no projectile sprite).
+  HEADS (5) and ICONS (7): ice_shard (a clear wedge of ice), cutters_tongs, sleet_ball (a packed ball of grey snow), pikemans_tabard (a frozen
+    scrap of red tabard), coldwell_key (an iron ice-house key, frosted), coldwells_daybook (named spellbook: a black daybook with an iron chain and
     a frosted clasp), cutters_mitts (named gloves: thick wool mitts with leather palms).
-  REJECT ON SIGHT: the Saltings' white salt crust; the Lime Kilns' chalk white; any bright white field; glowing blue crystals; skulls;
+  REJECT ON SIGHT: the Saltings' white salt crust; the Lime Kilns' chalk white and Chalk Golem; any crane or hoist; any bright white field; glowing blue crystals; skulls;
     smooth or blurred pixels.

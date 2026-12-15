@@ -138,7 +138,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
   'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
-  'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt',
+  'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
@@ -245,7 +245,7 @@ export const UNREACHABLE = Object.freeze({
     'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally', 'brills_crossbow',
     /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items and Hobb's Crosscut (the Warlord's
        Necklace stays `later`: no body drops a jewel, tests/jewelry-sources.mjs JS1, lane/v0312-grounds-design) */
-    'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut',
+    'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut',
     /* THE SALTINGS, staged until its art lands (the designer, 2026-12-14): five imbuement items and Ancel's Censer */
     'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle', 'ancels_censer',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.

@@ -9,7 +9,6 @@ export const R10B_PICKS = Object.freeze([
   ['hunt', 'kobold_tosher', 'hit', 'ne', C + 'kobold_tosher/hit/north-east-r1', [0, 1, 2, 3, 4]],
   ['vaultdead', 'keeper_dunn', 'hit', 'ne', C + 'keeper_dunn/hit/north-east-r1', [0, 1, 2, 3, 4]],
   ['vaultliving', 'vault_leech', 'hit', 'ne', C + 'vault_leech/hit/north-east-r1', [0, 1, 2, 3, 4]],
-  ['pyrefolk', 'lurcher', 'attack', 'se', C + 'lurcher/attack/south-east-r2', [0, 2, 3, 4, 5, 8]],
   ['pyrefolk', 'stoker', 'attack', 'w', C + 'stoker/attack/west-r1', [0, 2, 3, 4, 5, 8]],
   /* Lord Krell drew no flinch at all */
   ['holdkeep', 'lord_krell', 'hit', 's', C + 'lord_krell/hit/south-r1', [0, 1, 2, 3, 4]],

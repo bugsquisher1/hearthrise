@@ -213,7 +213,7 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Ox Road's five (lane/b-morrow-art 2026-11-19), each drawn from its finished body the same way */
   'dead_teamster', 'coal_runner', 'drover', 'wagonmaster', 'yoke_ox',
   /* Hobb's Fell's and the Saltings' ten (2026-12-14, tools/world-art/import-zones-2026-12-14.mjs) */
-  'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'fell_hound', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull',
+  'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'camp_boar', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull',
   /* Bellstone Cut's five (2026-12-15, tools/world-art/import-bellstone-2026-12-14.mjs) */
   'banded_deserter', 'cut_jackdaw', 'turncoat_bowman', 'pit_drowned', 'sergeant_brill']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));

@@ -44,7 +44,6 @@ export const ZONE_BODIES = Object.freeze([
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */
 export const ZONE_SHEETS = Object.freeze([
-  { set: 'fellfolk', id: 'fell_hound', src: `${G14}/fell-r2/fell_hound`, of: 'pyrefolk/lurcher' },
 ]);
 
 let cache = null;

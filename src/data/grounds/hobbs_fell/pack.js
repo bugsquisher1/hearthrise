@@ -9,7 +9,7 @@
 // fills that gap with living enemies in a place that looks like none of them: a pine slope, stumps, sawdust and log stacks.
 //
 // HOW IT PLAYS. At 62 the four leaves the barrows by the skid road into the pines on the March's high edge. Hill ogres cut timber
-// here for Lord Krell's pyres, with their hounds and the pitch pines that walk when the sap runs. At 70 the four follows the wood
+// here for Lord Krell's pyres, with their hogs and the pitch pines that walk when the sap runs. At 70 the four follows the wood
 // carts down to the Pyre Field, where the timber goes.
 // THE STORY (the arc of record, read forward): there were too many of Hask's dead to bury, so Krell's priests burn them on the Pyre
 // Field, and a pyre eats a forest. Krell pays Hobb, a hill ogre, in salt to fell the pines above the barrows. Hobb's crew cut by day
@@ -19,7 +19,7 @@
 // reads is plain English. People get one short name (Hobb).
 //
 // THE SWORD'S GROUND. The ogres and Hobb are Humanoid and the pines are Plants, both weak to swords, as the Ford is the hammer's and
-// Bellstone Cut the bow's. The Fell Hounds (Mammal) give the bow a job, so no four is shut out.
+// Bellstone Cut the bow's. The Camp Boars (Mammal) give the bow a job, so no four is shut out.
 //
 // THE LOOT (src/data/loot-bands.js). THE MITHRIL WEAPON GROUND: the hatchets and the maple bow about hourly (the Muster Barrows hold
 // them as Rares), the sword, shield, crossbow, warhammer, staff, wand and spellbook as Rares; the helmets, boots, legs and bodies in all
@@ -36,13 +36,13 @@
 import { definePack, box } from '../shape.js';
 import map from './grid.js';
 
-const BK = 'ogre_bucker', PP = 'pitch_pine', FH = 'fell_hound', HU = 'ogre_hurler', HB = 'foreman_hobb';
+const BK = 'ogre_bucker', PP = 'pitch_pine', FH = 'camp_boar', HU = 'ogre_hurler', HB = 'foreman_hobb';
 
 export default definePack({
   id: 'hobbs_fell',
   status: 'staged',
   sql: null,
-  /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Buckers, 5 Hounds, 4 Hurlers, 2 Pines, Hobb */
+  /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Buckers, 5 Boars, 4 Hurlers, 2 Pines, Hobb */
   hunt: {
     region: 'barrow_march',
     name: 'Hobb\'s Fell', theme: 'Hill ogres cut pine here for Lord Krell\'s pyres, and the trees they tapped for pitch walk.',
@@ -59,7 +59,7 @@ export default definePack({
     pockets: [
       /* P0 the Skid Road: the buckers cut the logs to length where the road comes in */
       box([3, 25, 18, 37], [10, 31], [BK, BK], [FH, BK, HU, BK, FH, BK]),
-      /* P1 the Sawpit: the long saw over the pit, and the hounds that sleep in the sawdust */
+      /* P1 the Sawpit: the long saw over the pit, and the hogs that root in the sawdust */
       box([19, 25, 37, 35], [28, 30], [FH, BK], [BK, FH, BK, HU, FH, BK]),
       /* P2 the Flume: the log chute down to the carts */
       box([40, 23, 56, 37], [49, 29], [HU, BK], [PP, BK, HU, BK, FH, BK]),
@@ -94,11 +94,12 @@ export default definePack({
       drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.33, ch: 0.401, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.102, band: 'uncommon' },
         { id: 'maple_staff', everyHours: 21.9, ch: 0.00604, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00604, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00604, band: 'rare' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
-    fell_hound: {
-      name: 'Fell Hound', icon: '🐕', tier: 4, level: 66, cls: 'mammal', family: 'Mammal', speed: 4400,
-      /* the swarm that runs: the ogres' heavy camp dogs, quick enough to run down a kiter. The collars off their necks */
+    camp_boar: {
+      name: 'Camp Boar', icon: '🐗', tier: 4, level: 66, cls: 'mammal', family: 'Mammal', speed: 4400,
+      /* the swarm that runs: the ogres' half-wild camp hogs, quick enough to run down a kiter (no dogs, the owner 2026-12-15: the Fell Hound
+         is gone). The tusks off their snouts, and the camp's grain they root out of the stores */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 0.826, band: 'common' }, { id: 'wolf_pelt', everyHours: 0.11, ch: 0.301, band: 'common' }, { id: 'hound_collar', everyHours: 0.25, ch: 0.132, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 0.826, band: 'common' }, { id: 'wheat', everyHours: 0.11, ch: 0.301, band: 'common' }, { id: 'camp_boar_tusk', everyHours: 0.25, ch: 0.132, band: 'uncommon' }],
       hp: 97, atk: 38, aim: 73, evasion: 26, def: 3, xp: 744, gp: [14, 43], formula: true },
     ogre_hurler: {
       name: 'Ogre Hurler', icon: '🪵', tier: 4, level: 68, cls: 'humanoid', family: 'Humanoid', speed: 3400,
@@ -124,7 +125,7 @@ export default definePack({
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
   roster: {
     ogre_bucker: 'swarm',     // the common majority
-    fell_hound: 'swarm',      // the dogs, many and quick
+    camp_boar: 'swarm',       // the hogs, many and quick
     ogre_hurler: 'glass',     // fragile, throws hard
     pitch_pine: 'heavy',      // the tank: slow, thick
     foreman_hobb: 'elite',    // the bruiser and the rare carrier
@@ -133,11 +134,11 @@ export default definePack({
   items: {
     buckers_wedge: { n: 'Bucker\'s Wedge', icon: '🪓', v: 124, raw: true, part: true },
     pitch_knot: { n: 'Pitch Knot', icon: '🟤', v: 128, raw: true, part: true },
-    hound_collar: { n: 'Hound Collar', icon: '⛓️', v: 132, raw: true, part: true },
+    camp_boar_tusk: { n: 'Camp Boar Tusk', icon: '🦷', v: 132, raw: true, part: true },
     hurlers_splinter: { n: 'Hurler\'s Splinter', icon: '🪵', v: 136, raw: true, part: true },
     hobbs_salt: { n: 'Hobb\'s Salt', icon: '🧂', v: 146, raw: true, part: true },
     /* HOBB'S CROSSCUT (the designer, 2026-12-14): a named mithril sword with Bane: Undead (+40%, core-model.js MAX_BANE_MULT, the Bramble
-       Blade's and Brill's Crossbow's grammar), the sword's answer at the Pyre Field, where every body but the dogs is Undead and a plain
+       Blade's and Brill's Crossbow's grammar), the sword's answer at the Pyre Field, where every body but the wolves is Undead and a plain
        sword has no mark. Its stats are the sword's at mithril (tools/gen-gear.mjs); never a Trait base (a named piece) */
     hobbs_crosscut: { n: 'Hobb\'s Crosscut', icon: '🗡️', v: 1500, type: 'weapon', slot: 'weapon', weaponType: 'sword', tier: 4, rarity: 'epic',
       reqSkill: 'level', reqLv: 50, step: 3, bane: { class: 'undead', mult: 1.4 }, effects: ['bane'] },
@@ -145,7 +146,7 @@ export default definePack({
   itemText: {
     buckers_wedge: 'An iron splitting wedge, worn flat on top from an ogre\'s hammer',
     pitch_knot: 'A knot of pine soaked through with pitch. It burns for an hour',
-    hound_collar: 'A spiked iron collar off one of Hobb\'s camp dogs',
+    camp_boar_tusk: 'A yellow tusk off one of Hobb\'s camp hogs',
     hurlers_splinter: 'A long splinter of split pine. The Ogre Hurlers throw whole logs of it',
     hobbs_salt: 'A bag of the salt Lord Krell pays Hobb in. Hobb counts every grain',
     hobbs_crosscut: 'Hobb\'s saw, cut down to a sword. The dead on the Pyre Field burn on the wood it cut',

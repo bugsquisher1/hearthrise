@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/import-bellstone-2026-12-14.mjs — BELLSTONE CUT'S BODIES, FLOOR, SIGNATURE PIECES, HEADS AND PART ICONS → art/world/bellstone, art/world/quarry, assets/icons-bundle/pixel.
 //
-//   node tools/world-art/import-bellstone-2026-12-14.mjs [--only bodies|ground|pieces|heads|icons] [--id <body>]
+//   node tools/world-art/import-bellstone-2026-12-14.mjs [--only bodies|ground|pieces|props|heads|icons] [--id <body>]
 //
 // Imports what art/world-src/gen-2026-12-14/import-list.json KEPT for the Cut (lane/art-gen-2026-12-14 at 3bf12ee), for set
 // `bellstone`: the Banded Deserter, the Cut Jackdaw, the Turncoat Bowman, the Pit Drowned and Sergeant Brill. A driver, as
@@ -17,7 +17,7 @@
 //   IDLE     the Bowman's kept idle is three sources: S the second roll's full loop (b2-cd2c/bw-idle-s-t2; the first smoked at
 //            the hood), SE and NE the scripted breathing (the drawn ones draw the bow), the rest the first roll.
 // ════════════════════════════════════════════════════════════════════════
-import { bellstoneGround, bellstonePieces } from './bellstone-ground.mjs';
+import { bellstoneGround, bellstonePieces, bellstoneProps } from './bellstone-ground.mjs';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -140,6 +140,7 @@ function main(argv) {
   }
   if (want('ground') && !id) bellstoneGround(run);
   if (want('pieces') && !id) bellstonePieces(run);
+  if (want('props') && !id) bellstoneProps(run);
   if (want('heads') && !id) icons(HEADS, 'heads');
   if (want('icons') && !id) icons(PARTS, 'items');
 }

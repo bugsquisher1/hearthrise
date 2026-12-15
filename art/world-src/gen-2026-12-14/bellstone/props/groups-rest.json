@@ -1,0 +1,50 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, warm timber browns and rope tan and dark iron with red and bone cloth accents so it reads on pale grey stone dust, transparent background, nothing else appears in the frame",
+ "groups": {
+  "bc-stand-a": {
+   "styles": [
+    "../../../art/world/warren/cw_tool_rack.png",
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "bc_stone_sledge": "a low brown timber sledge on two runners with one squared grey stone block roped onto it with tan rope",
+    "bc_quarry_tools": "a brown timber rack holding iron picks, long iron pry bars and a long two-man saw",
+    "bc_windlass": "a small brown wooden hand windlass on a frame with a crank, tan rope wound on its drum and a dark iron hook hanging",
+    "bc_water_butt": "a brown wooden barrel banded with dark iron, a ladle hooked on its rim and a small tin cup dripping water",
+    "bc_spear_stack": "company spears with dark iron heads stacked upright in a cone, a small red pennon on one spear"
+   }
+  },
+  "bc-stand-b": {
+   "styles": [
+    "../../../art/world/warren/cw_tool_rack.png",
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "bc_lean_to": "a deserter lean-to shelter of red and bone striped canvas stretched over two brown wooden poles, a rolled bedroll under it",
+    "bc_cookpot": "a black iron cooking pot hanging from a small wooden tripod over a tiny fire of glowing embers only, no big flames",
+    "bc_rope_hook": "a coil of tan rope lying flat on the ground with a dark iron hook, flat with no height",
+    "bc_bedroll": "a rolled red blanket tied with cord and a brown leather pack lying flat on the ground, flat",
+    "bc_jackdaw_nest": "a flat round nest of dark sticks on the ground with a few shining gold coins and a ring in it, flat"
+   }
+  },
+  "bc-flat": {
+   "styles": [
+    "../../../art/world/warren/cw_tool_rack.png",
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/march/hf_stores_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "bc_wedges": "a few dark iron wedges and a brown wooden mallet dropped flat on the ground, flat with no height",
+    "bc_drill_line": "a short straight row of small dark drilled holes in a pale stone slab with two iron wedges left standing in it, flat",
+    "bc_pit_puddle": "a small flat pool of dark green-black still water with a pale stone rim, flat on the ground",
+    "bc_arrow_spill": "a tipped brown leather quiver with arrows with pale fletching scattered flat on the ground",
+    "bc_dice_game": "a red blanket spread flat on the ground with white dice, a few coins and a tin cup on it, flat"
+   }
+  }
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "calls": {
+  "io-sample": {
+   "slots_n": 64,
+   "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+   "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+   "styles": [
+    "oak_crossbow",
+    "oak_spellbook",
+    "iron_arrowheads",
+    "chalked_fire_rune"
+   ],
+   "ids": [
+    "maple_crossbow",
+    "yew_crossbow",
+    "runewood_crossbow",
+    "duskwood_crossbow",
+    "apprentice_primer",
+    "willow_spellbook",
+    "maple_spellbook",
+    "yew_spellbook",
+    "runewood_codex",
+    "steel_arrowheads",
+    "mithril_arrowheads",
+    "rune_arrowheads",
+    "ember_arrowheads",
+    "dawn_arrowheads",
+    "chalked_rupture_rune",
+    "graven_rupture_rune"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 4627,
+   "balance_after_submit": 4627,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "io-wands": {
+   "slots_n": 64,
+   "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+   "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+   "styles": [
+    "chandlers_wand",
+    "hall_fire_wand",
+    "lamplighters_wand",
+    "oak_staff"
+   ],
+   "ids": [
+    "juniper_wand",
+    "rowan_wand",
+    "yew_wand",
+    "duskwood_wand",
+    "maple_wand",
+    "oak_wand",
+    "runewood_wand",
+    "willow_wand",
+    "apprentice_wand"
+   ],
+   "slots": "slot i = ids[i % 9] for i < 63, rest from the description",
+   "balance_before": 4617,
+   "balance_after_submit": 4617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "io-gear": {
+   "slots_n": 64,
+   "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+   "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+   "styles": [
+    "copper_ring",
+    "dawn_earrings",
+    "iron_platelegs",
+    "graypelt_cloak"
+   ],
+   "ids": [
+    "ember_ring",
+    "cobalt_ring",
+    "wolfram_ring",
+    "ember_earrings",
+    "cobalt_earrings",
+    "cobalt_platelegs",
+    "wolfram_platelegs",
+    "mithril_hatchets",
+    "kingstooth",
+    "woolen_cloak"
+   ],
+   "slots": "slot i = ids[i % 10] for i < 60, rest from the description",
+   "balance_before": 4617,
+   "balance_after_submit": 4617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "io-mats": {
+   "slots_n": 64,
+   "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+   "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+   "styles": [
+    "scored_fire_rune",
+    "seam_jasper_band",
+    "dragon_gem",
+    "bones"
+   ],
+   "ids": [
+    "scored_rupture_rune",
+    "etched_rupture_rune",
+    "carved_rupture_rune",
+    "road_carnelian",
+    "seam_jasper",
+    "ember_whetstone",
+    "mosslight_clump",
+    "rat_kings_knot",
+    "warlord_badge",
+    "lamp_jelly",
+    "void_chitin",
+    "pithwood",
+    "queens_comb",
+    "den_knot",
+    "verdigris_cake"
+   ],
+   "slots": "slot i = ids[i % 15] for i < 60, rest from the description",
+   "balance_before": 4617,
+   "balance_after_submit": 4617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4587
+}

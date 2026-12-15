@@ -1,0 +1,38 @@
+{
+ "batch": "items-own, 12-14",
+ "route": "/create-1-direction-object, 4 calls x 64 slots (subscription generations, usd 0 checked each submit)",
+ "balance_before": 4627,
+ "balance_after": 4587,
+ "generations": 40,
+ "calls": {
+  "io-sample": {
+   "usage": 10,
+   "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+   "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86"
+  },
+  "io-wands": {
+   "usage": 10,
+   "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+   "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05"
+  },
+  "io-gear": {
+   "usage": 10,
+   "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+   "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802"
+  },
+  "io-mats": {
+   "usage": 10,
+   "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+   "object": "98b01c44-db13-459a-81eb-a10605c885e8"
+  }
+ },
+ "sample": "io-sample (crossbows, spellbooks, arrowheads, 2 rupture runes) read at x3 beside the shipped family: passed, went on",
+ "picks": 50,
+ "weak": [
+  "runewood_wand: rune lines faint"
+ ],
+ "known": [
+  "the rupture runes carry no tier numeral like the shipped fire runes (II/III/IV); the tier shows by stone and depth of the mark",
+  "wands redrawn beyond the 3 asked: duskwood, maple, oak, runewood, willow, apprentice (all were 14-16 px specks)"
+ ]
+}

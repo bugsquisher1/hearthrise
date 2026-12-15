@@ -1,0 +1,23 @@
+{
+ "lane": "Bellstone Cut ground pieces; the d3run note for this call was overwritten by the clips run writing the same bellstone/note.json at the same time (two runners on one note), so the ids are recovered here: tileset from GET /tilesets",
+ "calls": {
+  "cut-floor": {
+   "tileset": "46e30720-600d-46c1-99b0-5d63e6780ea2",
+   "usage": 15
+  },
+  "treadwheel": {
+   "usage": 10,
+   "frames": 4
+  },
+  "weapon-wagon": {
+   "usage": 10,
+   "frames": 4
+  }
+ },
+ "balance_after": 9780,
+ "read": {
+  "cut-floor": "PASS with a note: pale stone-dust floor and squared cut-stone blocks; the blocks tile like masonry, so run variety on import and break the grid with the props",
+  "treadwheel": "pick 0: walking wheel, timber jib, rope and hook over a cut block, front-on; 2 is the alternate",
+  "weapon-wagon": "pick 0: racked swords, hatchets and shields under a torn red and bone canvas, front-on"
+ }
+}

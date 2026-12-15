@@ -1,0 +1,103 @@
+{
+ "conc": 7,
+ "jobs": {
+  "banded_deserter-attack-west-r2": {
+   "path": "/objects/8c45525c-e97d-4d59-8710-d1a93d73f340/animations",
+   "max": 4,
+   "out": "banded_deserter/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the deserter chops down once with the short sword in front of him, then returns to his stance, he keeps facing left, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat_bowman-idle-south-r2": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 4,
+   "out": "turncoat_bowman/idle-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman stands in place and breathes, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat_bowman-attack-east-r2": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 4,
+   "out": "turncoat_bowman/attack-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman raises the longbow, draws the string to the cheek, lets go, lowers the bow, he keeps facing right, feet planted, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pit_drowned-attack-south-r2": {
+   "path": "/objects/d5ce203c-26d5-48c4-a2ce-9cd4affbf495/animations",
+   "max": 4,
+   "out": "pit_drowned/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier lurches forward and swings a heavy fist down in front, then sags back, facing the viewer, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-attack-south-r2": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 4,
+   "out": "sergeant_brill/attack-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant chops down once with his short sword in front of him, then returns to his stance, he keeps facing the same way, feet planted, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-attack-north-r2": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 4,
+   "out": "sergeant_brill/attack-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant chops down once with his short sword in front of him, then returns to his stance, he keeps facing the same way, feet planted, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-attack-west-r2": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 4,
+   "out": "sergeant_brill/attack-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant chops down once with his short sword in front of him, then returns to his stance, he keeps facing the same way, feet planted, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

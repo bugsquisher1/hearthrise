@@ -1,0 +1,490 @@
+{
+ "conc": 2,
+ "jobs": {
+  "banded_deserter-idle": {
+   "path": "/objects/8c45525c-e97d-4d59-8710-d1a93d73f340/animations",
+   "max": 16,
+   "out": "banded_deserter/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the deserter stands in place, alert, both feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "banded_deserter-walk": {
+   "path": "/objects/8c45525c-e97d-4d59-8710-d1a93d73f340/animations",
+   "max": 16,
+   "out": "banded_deserter/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the deserter walks forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "banded_deserter-attack": {
+   "path": "/objects/8c45525c-e97d-4d59-8710-d1a93d73f340/animations",
+   "max": 16,
+   "out": "banded_deserter/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the deserter chops down with the short sword in front, the shield stays on the other arm, then returns to his stance, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "banded_deserter-hit": {
+   "path": "/objects/8c45525c-e97d-4d59-8710-d1a93d73f340/animations",
+   "max": 16,
+   "out": "banded_deserter/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the deserter leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "banded_deserter-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "banded_deserter/dead",
+   "body": {
+    "image": {
+     "$file": "bellstone/banded_deserter/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame on its back, limp, what it held dropped beside it, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "turncoat_bowman-idle": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 16,
+   "out": "turncoat_bowman/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman stands in place, alert, both feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat_bowman-walk": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 16,
+   "out": "turncoat_bowman/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman walks forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat_bowman-attack": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 16,
+   "out": "turncoat_bowman/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman raises the longbow, draws the string back to the cheek, releases, lowers the bow back to rest, feet planted, no arrow is drawn in flight, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat_bowman-hit": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "max": 16,
+   "out": "turncoat_bowman/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bowman leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat_bowman-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "turncoat_bowman/dead",
+   "body": {
+    "image": {
+     "$file": "bellstone/turncoat_bowman/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame on its back, limp, what it held dropped beside it, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "pit_drowned-idle": {
+   "path": "/objects/d5ce203c-26d5-48c4-a2ce-9cd4affbf495/animations",
+   "max": 16,
+   "out": "pit_drowned/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier stands in place, alert, both feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pit_drowned-walk": {
+   "path": "/objects/d5ce203c-26d5-48c4-a2ce-9cd4affbf495/animations",
+   "max": 16,
+   "out": "pit_drowned/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier shambles forward with slow heavy steps, both feet lifting in turn, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pit_drowned-attack": {
+   "path": "/objects/d5ce203c-26d5-48c4-a2ce-9cd4affbf495/animations",
+   "max": 16,
+   "out": "pit_drowned/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier lurches forward and swings a heavy fist down at the target in front, then sags back to his stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "pit_drowned-hit": {
+   "path": "/objects/d5ce203c-26d5-48c4-a2ce-9cd4affbf495/animations",
+   "max": 16,
+   "out": "pit_drowned/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the drowned soldier leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "pit_drowned-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "pit_drowned/dead",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame on its back, limp, what it held dropped beside it, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "sergeant_brill-idle": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 16,
+   "out": "sergeant_brill/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant stands in place, alert, both feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-walk": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 16,
+   "out": "sergeant_brill/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant walks forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-attack": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 16,
+   "out": "sergeant_brill/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant swings his short sword down in front with a shout, then returns to his stance, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-hit": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "max": 16,
+   "out": "sergeant_brill/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sergeant leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "sergeant_brill-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sergeant_brill/dead",
+   "body": {
+    "image": {
+     "$file": "bellstone/sergeant_brill/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame on its back, limp, what it held dropped beside it, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "cut_jackdaw-idle": {
+   "path": "/objects/cb4c47f8-8a9b-4f86-ac02-171b6ea3f665/animations",
+   "max": 16,
+   "out": "cut_jackdaw/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the jackdaw stands on the ground, head turning a little, feet planted, only breathing, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cut_jackdaw-walk": {
+   "path": "/objects/cb4c47f8-8a9b-4f86-ac02-171b6ea3f665/animations",
+   "max": 16,
+   "out": "cut_jackdaw/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the jackdaw hops forward along the ground with small flicks of its wings, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cut_jackdaw-attack": {
+   "path": "/objects/cb4c47f8-8a9b-4f86-ac02-171b6ea3f665/animations",
+   "max": 16,
+   "out": "cut_jackdaw/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the jackdaw hops forward and stabs its beak down at the target in front, then hops back, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "cut_jackdaw-hit": {
+   "path": "/objects/cb4c47f8-8a9b-4f86-ac02-171b6ea3f665/animations",
+   "max": 16,
+   "out": "cut_jackdaw/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the jackdaw leans back by one pixel as if pushed from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "cut_jackdaw-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "cut_jackdaw/dead",
+   "body": {
+    "image": {
+     "$file": "bellstone/cut_jackdaw/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same jackdaw lying dead on its side on the ground, wings limp, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

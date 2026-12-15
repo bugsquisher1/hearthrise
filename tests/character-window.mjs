@@ -39,7 +39,8 @@
 //         sends exactly ONE hr_outfit_set naming it, the worn mark stays on the
 //         server's outfit until the re-read; a premium outfit not owned can be
 //         tried on and never saved; CW-4c a bundle outfit (the Key Warden) has no
-//         card until the server's owned list names it
+//         card until the server's owned list names it; CW-4d a look with no version for the server's role is greyed,
+//         says "No Sword version" and Equip stays off, one with a version is equippable
 //   CW-5  THE DEATH LOG is the server's rows: who killed the hero, where, the XP
 //   CW-7  the sheet lays out from the window's own width: every vital row whole, none over the identity
 //   CW-8  THE TAB MATCHES THE HUD (r09: Level 4 on the tab, 11 on the HUD): the
@@ -312,6 +313,24 @@ async function checks(overrides, shots) {
         await page.waitForTimeout(150);
         const witch = await page.evaluate(() => ({ off: document.querySelector('[data-hs-act="of-save"]').disabled, name: document.querySelector('.hw-of-name').textContent }));
         if (!witch.off || !/Premium, not owned/.test(witch.name)) fails.push('CW-4 a premium outfit not owned can be saved, or is not marked: ' + JSON.stringify(witch));
+        /* CW-4d A LOOK DRAWN WITH ANOTHER WEAPON (owner 2026-12-14; src/data/hunt-outfits.js OUTFIT_VERSIONS): this hero holds a sword (the
+           server's `role`: melee_dps), so a staff look owned through Premium is listed greyed, says "No Sword version" on its card and its
+           name, and Equip stays off; a look with a Melee version is equippable */
+        const owned0 = s.env.outfit;
+        s.env.outfit = Object.assign({}, owned0, { owned: owned0.owned.concat(['grave_warden', 'muster_warlord']) });
+        await push(page, s);
+        await wait(page, () => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="grave_warden"]'), null, 4000);
+        await page.click('[data-hs-act="of-pick"][data-outfit="grave_warden"]');
+        await page.waitForTimeout(150);
+        const staffLook = await page.evaluate(() => { const c = document.querySelector('[data-hs-act="of-pick"][data-outfit="grave_warden"]');
+          return { off: document.querySelector('[data-hs-act="of-save"]').disabled, name: document.querySelector('.hw-of-name').textContent, locked: c.classList.contains('is-locked'), mark: c.querySelector('.hw-of-mark').textContent }; });
+        if (!staffLook.off || !staffLook.locked || staffLook.mark !== 'No Sword version' || !/No Sword version/.test(staffLook.name)) fails.push('CW-4d a staff look on a sword hero: ' + JSON.stringify(staffLook));
+        await page.click('[data-hs-act="of-pick"][data-outfit="muster_warlord"]');
+        await page.waitForTimeout(150);
+        const axeLook = await page.evaluate(() => ({ off: document.querySelector('[data-hs-act="of-save"]').disabled, name: document.querySelector('.hw-of-name').textContent }));
+        if (axeLook.off || /version/.test(axeLook.name)) fails.push('CW-4d a Melee look the hero owns is not equippable: ' + JSON.stringify(axeLook));
+        s.env.outfit = owned0;
+        await push(page, s);
         /* CW-4c A BUNDLE OUTFIT IS A FIND (src/data/outfits.js `bundle`, the Key Warden): no card while the server's owned list lacks it,
            its card once the server says the hero owns it. */
         const coatCard = () => page.evaluate(() => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="sweeps_coat"]'));
@@ -634,14 +653,15 @@ async function checks(overrides, shots) {
         if (shots) await shot(page, 'character-' + tag + '-cw10');
         await ctx.close();
       }
-      /* THE FIGURE holds every outfit: no opaque art px of any idle facing lies outside it (a new outfit with a taller plume would be cut) */
+      /* THE FIGURE holds every outfit: no opaque art px of any idle facing lies outside it (a new outfit with a taller plume would be cut), but the
+         FIGURE_WIDE looks (wings), which must each really overflow */
       const { ctx, page, up } = await open();
       if (up) {
         const out = await page.evaluate(async () => {
-          const { FIGURE } = await import('/src/render/outfit-sprite.js');
+          const { FIGURE, FIGURE_WIDE } = await import('/src/render/outfit-sprite.js');
           /* every hero set the portrait draws from (heroes, and factionwear since heroes is full) */
           const { HERO_SETS } = await import('/src/data/world/atlas-sets.js');
-          const [fx, fy, fw, fh] = FIGURE, bad = [];
+          const [fx, fy, fw, fh] = FIGURE, bad = [], overflowed = new Set();
           let n = 0;
           for (const set of HERO_SETS) {
             const man = await (await fetch('/assets/world/atlas-' + set + '.json')).json();
@@ -652,10 +672,14 @@ async function checks(overrides, shots) {
             for (const [id, s] of Object.entries(man.sprites)) for (const [dir, frames] of Object.entries(s.anims.idle.dirs)) for (const [sx, sy] of frames) {
               const d = g.getImageData(sx, sy, s.frame[0], s.frame[1]).data;
               for (let y = 0; y < s.frame[1]; y++) for (let x = 0; x < s.frame[0]; x++) {
-                if (d[(y * s.frame[0] + x) * 4 + 3] && (x < fx || y < fy || x >= fx + fw || y >= fy + fh)) { bad.push(id + ' ' + dir + ' at ' + x + ',' + y); y = s.frame[1]; break; }
+                if (d[(y * s.frame[0] + x) * 4 + 3] && (x < fx || y < fy || x >= fx + fw || y >= fy + fh)) {
+                  if (FIGURE_WIDE.includes(id)) overflowed.add(id); else bad.push(id + ' ' + dir + ' at ' + x + ',' + y);
+                  y = s.frame[1]; break;
+                }
               }
             }
           }
+          for (const id of FIGURE_WIDE) if (!overflowed.has(id)) bad.push(id + ' is listed in FIGURE_WIDE but its idle fits the figure');
           return { n, bad: [...new Set(bad)].slice(0, 6) };
         });
         if (out.n < 5 || out.bad.length) fails.push('CW-10 the FIGURE cuts an outfit: ' + JSON.stringify(out));
@@ -831,6 +855,7 @@ const MUTANTS = [
   ['the worn mark follows the draft', 'src/shell/windows/character/outfit.js', 'const worn = !!o && !!o.worn && outfitOfLook(o.worn) === id;', 'const worn = id === d.outfit;'],
   ['Save colors stays live on a short purse (CW-4b)', 'src/shell/windows/character/outfit.js', "prop(save, 'disabled', sc.pending || !offer || sc.price === null || short > 0);", "prop(save, 'disabled', sc.pending || !offer || sc.price === null);"],
   ['a short purse says nothing under Save colors (CW-4b)', 'src/shell/windows/character/outfit.js', "text(root.querySelector('.hw-of-why'), short ? 'Need ' + gold(short) + ' more' : '');", "text(root.querySelector('.hw-of-why'), '');"],
+  ['a look with no version for the hero\'s role can be equipped (CW-4d)', 'src/shell/windows/character/outfit.js', '  const noVersion = versionWhy(d.outfit, role);', "  const noVersion = '';"],
   ['a premium outfit not owned can be saved', 'src/shell/windows/character/outfit.js', "sc.pending || !o || !owned || (o.worn || null) === d.outfit", "sc.pending || !o || (o.worn || null) === d.outfit"],
   ['an earned outfit (a bundle, faction pieces) shows to a hero who does not own it (CW-4c)', 'src/shell/windows/character/outfit-looks.js', '    if (!earnedOnly(r) || owns(o, id)) return true;', '    return true;'],
   ['the trade skills list the combat skills', 'src/shell/windows/work.js', "import { tradeLedger } from './skills.js';", "import { tradeLedger as tradeOnly, combatLedger } from './skills.js';\nconst tradeLedger = Object.assign(() => combatLedger() + tradeOnly(), { patch: (b, c) => { combatLedger.patch(b, c); tradeOnly.patch(b, c); } });"],
@@ -842,6 +867,8 @@ const MUTANTS = [
   ['every unlock is on the line again (CW-10)', 'src/shell/windows/skills.js', "text(nx.querySelector('.hw-skill-one'), u.one);", "text(nx.querySelector('.hw-skill-one'), u.all);"],
   ['a value says what it is measured against again (CW-10)', 'src/shell/windows/character/sheet.js', "c && c.dodgePct !== null ? c.dodgePct + '%' : null", "c && c.dodgePct !== null ? c.dodgePct + '% of blows vs a monster of the same Level' : null"],
   ['the wardrobe shows the whole frame again (CW-10)', 'src/shell/windows/character/index.js', "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE)", "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), null)"],
+  ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide']);", 'export const FIGURE_WIDE = Object.freeze([]);'],
+  ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide']);", "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_hold_captain']);"],
   ['the FIGURE is cut to the body (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE = Object.freeze([16, 19, 32, 40]);'],
   ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = lookColors(d.outfit, shown);', 'const worn = shown;'],
 ];

@@ -27,6 +27,10 @@ const ART = new Map();
    drawn at twice their size. tests/character-window.mjs CW-10 proves no outfit paints outside it. */
 export const FIGURE = Object.freeze([13, 15, 42, 45]);
 
+/* THE WIDE LOOKS: wardrobe looks whose drawn idle is wider than FIGURE (the Roost Drakehide's wings span x 6..57), shown cropped to the body in a
+   portrait by design (lane/wardrobe-art 2026-12-14). CW-10 skips them and refuses a listed look that no longer overflows. */
+export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide']);
+
 /** The hero sets drawing `sprites` takes (src/data/world/atlas-sets.js heroSetsFor: every set a first open has, and a worn set, the
     faction looks', only for a sprite drawn from it), each loaded once a page: Promise<{ sets: [{manifest, image}] }>, the sets that loaded
     (a sprite in a set that failed draws nothing); rejects when none loads. */

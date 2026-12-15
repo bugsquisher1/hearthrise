@@ -52,6 +52,34 @@
 /* A long name wraps rather than clips beside the count and the price (667 wide, a wide fallback font). */
 .hw-shop .hw-line-name b { white-space: normal; line-height: 1.15; }
 .hw-shop .hw-line-name small { font-size: clamp(var(--t-micro), var(--t-micro) + (100vw - 1024px) / 170, var(--t-small)); }
+/* THE WARDROBE (src/shell/windows/wardrobe.js): two racks of looks on the left, the picked look standing on the right. A rack is a sunk
+   well of figures, no card borders: each look its idle at 2 whole device px an art px (--art-px), its name and its state under it; the picked
+   one is lit, a look this hero cannot equip is dimmed (its why on the tile). The preview is the same figure at 4 device px an art px. */
+.hw-wd { display: grid; grid-template-columns: minmax(0, 1fr) calc(84 * var(--art-px) + 12px); gap: 10px; align-items: start; }
+.hw-wd-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(42 * var(--art-px) + 8px), 1fr)); gap: 2px; margin: 0 0 10px; padding: 4px;
+  list-style: none; background: var(--bg-1); box-shadow: var(--hw-well); }
+.hw-wd-tile { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px 4px; border: 0; background: none;
+  color: var(--ink); font: inherit; font-size: var(--t-micro); line-height: 1.15; text-align: center; cursor: pointer; }
+.hw-wd-tile:hover { background: var(--bg-2); }
+.hw-wd-tile:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hw-wd-tile[aria-pressed="true"] { background: var(--bg-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.hw-wd-tile small { color: var(--ink-2); }
+.hw-wd-tile.is-worn small { color: var(--gold-2); }
+.hw-wd-tile.is-off canvas { opacity: .45; }
+.hw-wd-tile.is-off { color: var(--ink-2); }
+.hw-wd-face { flex: none; width: calc(42 * var(--art-px)); height: calc(45 * var(--art-px)); image-rendering: pixelated; }
+.hw-wd-look { position: sticky; top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.hw-wd-stage { position: relative; align-self: center; padding: 6px; background: var(--bg-1); box-shadow: var(--hw-well); }
+.hw-wd-preview { display: block; width: calc(84 * var(--art-px)); height: calc(90 * var(--art-px)); image-rendering: pixelated; }
+.hw-wd-turn { position: absolute; right: 4px; bottom: 4px; }
+.hw-wd-name { margin: 0; font-weight: 700; color: var(--ink); }
+.hw-wd-state { margin: 0; }
+.hw-wd-state.is-off { color: var(--ink-2); }
+.hw-wd-do { display: flex; flex-wrap: wrap; gap: 6px; }
+.hw-wd-keep { display: none; }
+.hw-wd-keep.is-on { display: inline-flex; }
+.hw-wd-crowns { margin: 0; }
+.hw-wd-crowns:empty { display: none; }
 /* The Buy tab's goal rows (12-targets 26.5 SG-1, shop.js patchGoals): a Shop line's shape under their own class, so the gear, tool and
    seed lists' rows stay the Shop's offers alone; the next buy and the hunting block, each with its Show. */
 .hw-goal-row { display: flex; align-items: center; gap: 8px; min-height: round(down, clamp(52px, 52px + (100vw - 1024px) / 64, 56px), 2px); padding: 2px 0; border-top: 2px solid var(--steel-sep); }
@@ -882,6 +910,9 @@
   /* A Shop row on the half-wide sheet: the icon and name on one line, the count and the price under them (the name had 23 px and read "C…"). */
   .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }
   .hw-shop .hw-line-name { flex: 1 1 calc(100% - 52px); }
+  /* THE WARDROBE ON A PHONE: the picked look first, the racks under it in the sheet's one column */
+  .hw-wd { grid-template-columns: 1fr; }
+  .hw-wd-look { position: static; order: -1; }
   /* HUNT PREP ON A PHONE: the builder takes the sheet's whole width (as Configure action does), the columns stack, the setups
      run as a strip, the grid keeps its 2 x 10 at a thumb's tile and scrolls inside its well on the narrowest screen. */
   .hs-win[data-hs-win="hunt-prep"] { width: min(100%, 840px); max-width: 100%; }

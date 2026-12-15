@@ -79,6 +79,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/training.js': 'src/shell/windows/training-door.js imports the Training yard by URL on the window\'s first open (lane/qa11-small)',
   'src/shell/windows/havora/index.js': 'src/shell/windows/havora-door.js imports the Havora window and its Works tab by URL on the window\'s first open (lane/qa11-small)',
   'src/shell/windows/character/outfit.js': 'src/shell/windows/character/index.js imports the Outfit tab by URL the first time it is shown (lane/boot-doors2)',
+  'src/shell/windows/wardrobe.js': 'src/shell/windows/shop.js imports the Wardrobe tab by URL the first time it is shown (lane/wardrobe-shop)',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/index.js imports the Faction tab by URL the first time it is shown (lane/boot-doors2)',
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js imports the Hallmark section by URL the first time the server offers this hero one (lane/boot-doors2)',
   'src/shell/windows/chat-crier.js': 'src/shell/windows/chat-crier-door.js imports the Crier\'s bar by URL on its button\'s first press (lane/boot-doors2)',

@@ -1,11 +1,27 @@
 {
  "id": "the_tanyards",
  "tiles": {
-  "a": { "lower": "wet dark grey-brown cobblestones of a tannery yard, rounded stones with dark wet gaps, dull and low contrast, never bright", "upper": "trodden wet brown mud with boot and clog prints, dull and low contrast" },
+  "a": {
+   "lower": "wet dark grey-brown cobblestones of a tannery yard, rounded stones with dark wet gaps, dull and low contrast, never bright",
+   "upper": "trodden wet brown mud with boot and clog prints, dull and low contrast"
+  },
   "chain": [
-   { "key": "liquor-cobble", "lower": "a square stone-lined soaking pit full of still dark oak-bark brown tanning liquor, flat and murky, a narrow grey stone kerb along its edge, no waves, no foam, no reflections", "upper": "base:lower" },
-   { "key": "lime-cobble", "lower": "a square stone-lined pit full of thick dirty white lime slurry, flat and chalky, a narrow grey stone kerb along its edge, no waves, no shine", "upper": "base:lower" },
-   { "key": "liquor-mud", "lower": "a square stone-lined soaking pit full of still dark oak-bark brown tanning liquor, flat and murky, a narrow grey stone kerb along its edge, no waves, no foam, no reflections", "upper": "base:upper", "lower_from": "liquor-cobble" }
+   {
+    "key": "liquor-cobble",
+    "lower": "a square stone-lined soaking pit full of still dark oak-bark brown tanning liquor, flat and murky, a narrow grey stone kerb along its edge, no waves, no foam, no reflections",
+    "upper": "base:lower"
+   },
+   {
+    "key": "lime-cobble",
+    "lower": "a square stone-lined pit full of thick dirty white lime slurry, flat and chalky, a narrow grey stone kerb along its edge, no waves, no shine",
+    "upper": "base:lower"
+   },
+   {
+    "key": "liquor-mud",
+    "lower": "a square stone-lined soaking pit full of still dark oak-bark brown tanning liquor, flat and murky, a narrow grey stone kerb along its edge, no waves, no foam, no reflections",
+    "upper": "base:upper",
+    "lower_from": "liquor-cobble"
+   }
   ]
  },
  "pieces": {
@@ -13,10 +29,52 @@
   "ty_bark_mill": "pixel art game map landmark, a horse-gin bark mill: a big round millstone standing on its edge on a low round stone bed scattered with crushed oak bark, a long wooden sweep arm sticking out from its axle, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted warm browns and grey stone, nothing else appears in the frame"
  },
  "bodies": {
-  "tanyard_flesher": { "size": 64, "ref": "d5-sx/stills/turncoat/south.png", "refnote": "the same size, outline and angle as this soldier; a working tanner of the same height", "subj": "the tanner", "desc": "a tanner of a riverside tannery: a long stained brown leather apron over a dirty linen shirt with the sleeves rolled up, wooden clogs, a cloth cap, holding a long curved two-handled fleshing knife across the body in both hands, standing", "hold": "the curved two-handled fleshing knife held across the body in both hands", "atk": "raises the curved two-handled fleshing knife and scrapes it hard downward in front in both hands", "dead": "the same tanner has fallen and lies on his back across the bottom of the frame, limp, the knife dropped beside him" },
-  "hide_slinger": { "size": 64, "ref": "d5-sx/stills/turncoat/south.png", "refnote": "the same size, outline and angle as this soldier; a lean young tanner a little shorter", "subj": "the slinger", "desc": "a lean young tannery worker: a short stained leather apron, a pale linen shirt, bare forearms, clogs, a leather sling in one hand and a bulging pouch of white chalky lime balls at the hip, standing", "hold": "the sling hanging from one hand", "atk": "whirls the sling round over the head and casts it hard forward with a full overhead throw", "dead": "the same young tanner has fallen and lies on his back across the bottom of the frame, limp, the sling dropped beside him" },
-  "bark_mastiff": { "size": 64, "ref": "d5-sx/stills/dire_gray/south.png", "refnote": "the same outline and angle as this wolf but a smaller heavy dog", "subj": "the dog", "desc": "a heavy short-haired tawny yard mastiff dog with cropped ears, a broad head and a thick brown leather collar studded with iron tacks, standing on four legs", "hold": "head low", "atk": "lunges forward and snaps its jaws in a hard bite", "dead": "the same dog has fallen and lies on its side across the bottom of the frame, limp, legs out" },
-  "yard_bull": { "size": 64, "ref": "d5-sx/stills/dire_gray/south.png", "refnote": "the same outline and angle as this beast; a big heavy bull filling the frame width", "subj": "the bull", "desc": "a huge dun-coloured bull with short curved horns, an iron ring through its nose, a broken frayed tether rope hanging from its neck, scarred flanks, standing on four legs, heavy and slow", "hold": "head low", "atk": "lowers its head and charges forward then tosses its horns up hard", "dead": "the same bull has fallen and lies on its side across the bottom of the frame, limp, legs out" },
-  "mother_brannock": { "size": 64, "ref": "d5-sx/stills/turncoat/south.png", "refnote": "the same size, outline and angle as this soldier; a woman of the same height", "subj": "the woman", "desc": "Mother Brannock, the old head tanner: a grey-haired woman with her hair tied back, a long cloak of tanned hide with a fur collar, a leather apron and boots, a recurved bow of pale horn and sinew with a dark red grip wrap, a quiver at the hip, standing", "hold": "the horn recurve bow held lowered in one hand", "atk": "raises the horn bow, draws an arrow back to her cheek and looses it straight ahead, then lowers the bow", "dead": "the same old woman has fallen and lies on her back across the bottom of the frame, limp, the horn bow dropped beside her" }
+  "tanyard_flesher": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same size, outline and angle as this soldier; a working tanner of the same height",
+   "subj": "the tanner",
+   "desc": "a tanner of a riverside tannery: a long stained brown leather apron over a dirty linen shirt with the sleeves rolled up over thick muscled forearms, wooden clogs, a cloth cap, holding a long curved two-handled fleshing knife across the body in both hands, standing",
+   "hold": "the curved two-handled fleshing knife held across the body in both hands",
+   "atk": "raises the curved two-handled fleshing knife and scrapes it hard downward in front in both hands",
+   "dead": "the same tanner has fallen and lies on his back across the bottom of the frame, limp, the knife dropped beside him"
+  },
+  "hide_slinger": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same size, outline and angle as this soldier; a lean young tanner a little shorter",
+   "subj": "the slinger",
+   "desc": "a lean young man who works in a tannery: brown hair, a short stained brown leather apron over a dirty tan linen shirt, bare forearms, dark trousers, wooden clogs, a leather sling hanging from one hand and a small leather pouch at the hip, standing",
+   "hold": "the sling hanging from one hand",
+   "atk": "whirls the sling round over the head and casts it hard forward with a full overhead throw",
+   "dead": "the same young tanner has fallen and lies on his back across the bottom of the frame, limp, the sling dropped beside him"
+  },
+  "yard_bull": {
+   "size": 64,
+   "ref": "d5-sx/stills/dire_gray/south.png",
+   "refnote": "the same outline and angle as this beast; a big heavy bull filling the frame width",
+   "subj": "the bull",
+   "desc": "a huge dun-coloured bull with short curved horns, an iron ring through its nose, a broken frayed tether rope hanging from its neck, scarred flanks, standing on four legs, heavy and slow",
+   "hold": "head low",
+   "atk": "lowers its head and charges forward then tosses its horns up hard",
+   "dead": "the same bull has fallen and lies on its side across the bottom of the frame, limp, legs out"
+  },
+  "mother_brannock": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same outline and angle as this brute and the same big build: a big tall woman, a head taller than a plain tanner",
+   "subj": "the woman",
+   "desc": "Mother Brannock, the old head tanner, a big tall broad-shouldered woman: grey hair tied back, a long cloak of tanned hide with a fur collar, a leather apron and boots, a big recurved bow of pale horn and sinew with a dark red grip wrap, a quiver at the hip, standing",
+   "hold": "the horn recurve bow held lowered in one hand",
+   "atk": "raises the horn bow, draws an arrow back to her cheek and looses it straight ahead, then lowers the bow",
+   "dead": "the same old woman has fallen and lies on her back across the bottom of the frame, limp, the horn bow dropped beside her"
+  }
+ },
+ "repour": {
+  "pit_rat": {
+   "source": "art/world/hunt/rat",
+   "change": "scripted recolor to tan-brown pit-stained fur (keep the bald pink tail) and scale up toward 32-38 px (vermin class, a rat the size of a calf); new clips only where the re-pour fails",
+   "gens": 0
+  }
  }
 }

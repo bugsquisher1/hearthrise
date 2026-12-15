@@ -10,7 +10,7 @@ const note = () => JSON.parse(readFileSync(`${G}/note.json`, 'utf8')).calls;
 if (stage === 'tiles-a') J['tiles-a'] = { ...tile(C.tiles.a.lower, C.tiles.a.upper), out: 'tiles/a' };
 if (stage === 'tiles-chain') { const n = note(), A = JSON.parse(readFileSync(`${G}/tiles/${n['tiles-a'].tileset}.json`, 'utf8')).metadata.terrain_ids;
   for (const c of C.tiles.chain) { const up = c.upper.startsWith('base:') ? C.tiles.a[c.upper.slice(5)] : c.upper, ex = { upper_base_tile_id: c.upper === 'base:upper' ? A.upper : A.lower };
-    if (c.lower_from) { const L = JSON.parse(readFileSync(`${G}/tiles/${n['tiles-' + c.lower_from].tileset}.json`, 'utf8')).metadata.terrain_ids; ex.lower_base_tile_id = L.lower; }
+    if (c.lower_from && !n['tiles-' + c.lower_from]) continue; if (c.lower_from) { const L = JSON.parse(readFileSync(`${G}/tiles/${n['tiles-' + c.lower_from].tileset}.json`, 'utf8')).metadata.terrain_ids; ex.lower_base_tile_id = L.lower; }
     J['tiles-' + c.key] = { ...tile(c.lower, up, ex), out: 'tiles/' + c.key }; } }
 if (stage === 'pieces') for (const [k, d] of Object.entries(C.pieces)) J[k + KS] = { path: '/generate-image-v2', max: 40, out: k + KS, body: { description: d, image_size: { width: 128, height: 128 }, no_background: true, style_options: { color_palette: false }, target_palette: pal, style_image: { image: { $file: '../../../art/world/cottage/neighbour_cottage.png' }, size: { width: 160, height: 138 } } } };
 const only = ids ? ids.split(',') : Object.keys(C.bodies);

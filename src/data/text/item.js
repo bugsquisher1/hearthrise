@@ -23,6 +23,8 @@ export const ITEM_TEXT = Object.freeze({
   imbue_left: '{name} · {left} left',
   piece_found_depth: '{ground}, depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
+  /* a Rare a friend gave this hero (piece-words.js pieceNewsOf; 1250-piece-give.sql) */
+  piece_given_by: '{standing} from {by} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
   sig_rule: 'Effect',
   /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */

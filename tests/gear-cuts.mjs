@@ -22,7 +22,8 @@
 //   GC-7  THE CHOICES HAVE PRESSES (live playthrough 2026-12-15 #1 and #2): the bag's sidegrades are a Compare row (counted from the hero's own
 //         read, loot-for.js sidegradesIn; its press opens the bag, Done once pressed, never the gold press) and Sell spare gear never takes
 //         one; a tie of pieces that each beat the worn one says to choose ("Choose your weapon: Heavy Steel Sword or Verdite Blade", never
-//         "No clear upgrade") and its Choose row is one press a piece, the hero's own in the company's row
+//         "No clear upgrade") and its Choose row is one press a piece, the hero's own in the company's row; Hunt prep's weapon line
+//         names a better weapon in the bag and the hero is short "better weapon in bag" (readiness.js)
 //
 //   node tests/gear-cuts.mjs           the cases, then every planted mutant (each must turn its case red)
 //
@@ -42,6 +43,9 @@ import { companyTown } from '../src/shell/company-chores.js';
 import { lootForWords, topLoot, sidegradesIn, spareOf } from '../src/shell/loot-for.js';
 import { upgradePlan, upgradeWords, choicePress } from '../src/shell/upgrade-plan.js';
 import { BAG_CATS } from '../src/shell/bag-model.js';
+import { readinessOf } from '../src/shell/readiness.js';
+import { charXpForLevel } from '../src/core/xp.js';
+import { withServerLevel } from './_server-level.mjs';
 
 const HERO = { bag: [], equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, skills: { defense: { level: 15, xp: 0 }, melee: { level: 15, xp: 0 } }, level: 15, pieces: [], chosen: 'heavy', prefer: 'heavy' };
 
@@ -172,11 +176,17 @@ export function check(o) {
   const settled = o.town({ plan: { ops: {}, picks: [], choices: [] }, bag: [], rules, bids, blessings: null, purse: 0, did: new Map([['choose', 'Choose 1 piece']]), spare })
     .steps.find((s) => s.id === 'choose');
   if (!settled || !settled.done) out.push('GC-7 a tie settled on the card leaves no Done row');
+  /* Hunt prep: Ana as the server projects her, the two swords in the bag, then one, then none (the CONTROL reads ready) */
+  const anaCs = (inventory) => { const e = withServerLevel({ state: { level_xp: charXpForLevel(40), gold: 500 }, inventory, equipment: { weapon: 'practice_sword', shield: 'practice_shield' },
+    skills: { melee: { xp: 1e9, level: 99 }, defense: { xp: 1e9, level: 99 } } }); return { slot: 2, read: (k) => e[k] }; };
+  const prep = [{ steel_sword_heavy: 1, verdite_blade: 1 }, { steel_sword_heavy: 1 }, {}].map((inv) => { const r = o.ready(anaCs(inv)); return [r.checks.find((c) => c.id === 'weapon').text, r.short.join()]; });
+  if (JSON.stringify(prep) !== JSON.stringify([['Weapon: Practice Sword · Better in bag: Heavy Steel Sword or Verdite Blade', 'better weapon in bag'],
+    ['Weapon: Practice Sword · Better in bag: Heavy Steel Sword', 'better weapon in bag'], ['Weapon: Practice Sword', '']])) out.push('GC-7 Hunt prep reads a hero on the Practice Sword over better swords ' + JSON.stringify(prep));
   return out;
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS, sides: sidegradesIn, spare: spareOf, plan: upgradePlan, press: choicePress });
+  top: topLoot, cats: BAG_CATS, sides: sidegradesIn, spare: spareOf, plan: upgradePlan, press: choicePress, ready: readinessOf });
 
 const MUTANTS = [
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
@@ -197,6 +207,7 @@ const MUTANTS = [
   ['GC-7', 'a pressed Compare row stays open', (o) => { o.town = (x) => townSteps({ ...x, did: new Map([...(x.did || new Map())].filter(([k]) => k !== 'compare')) }); }],
   ['GC-7', 'the sidegrades sold as spare gear', (o) => { o.spare = (cs, bag, rules, shop) => ({ lines: [...spareOf(cs, bag, rules, shop).lines, ...sidegradesIn(cs, bag).map((item) => ({ item, qty: 1 }))] }); }],
   ['GC-7', 'the tie read as a trade with no presses', (o) => { o.plan = (x) => { const p = upgradePlan(x); return { ...p, choices: p.choices.map((c) => ({ ...c, held: false })) }; }; }],
+  ['GC-7', 'Hunt prep reads ready on the Practice Sword over better swords', (o) => { o.ready = (cs) => { const r = readinessOf(cs); return { ...r, short: r.short.filter((w) => !/better/.test(w)), checks: r.checks.map((c) => (c.id === 'weapon' ? { ...c, text: c.text.replace(/ · .*/, '') } : c)) }; }; }],
   ['GC-7', 'the company presses the viewed hero\'s tie for another', (o) => { o.company = (list) => { const r = companyTown(list); return { ...r, steps: r.steps.map((s) => (s.id === 'choose' && s.opts ? { ...s, opts: s.opts.map((x) => ({ ...x, hero: list[0].slot })) } : s)) }; }; }],
 ];
 
@@ -211,5 +222,5 @@ if (isMain(import.meta.url)) {
     if (!hit) { console.error('MISSED  ' + rule + ' ' + name); bad++; }
   }
   if (bad) { console.error('gear-cuts: ' + bad + ' planted mutant(s) survived'); process.exit(1); }
-  console.log('gear-cuts: drop shares, no draw added, one price, the sidegrade read, the end card\'s spare row and its choices green; ' + MUTANTS.length + ' of ' + MUTANTS.length + ' mutants caught');
+  console.log('gear-cuts: drop shares, no draw added, one price, the sidegrade read, the end card\'s spare row and its choices, Hunt prep\'s better weapon green; ' + MUTANTS.length + ' of ' + MUTANTS.length + ' mutants caught');
 }

@@ -193,6 +193,9 @@ export const PREP_TEXT = Object.freeze({
   ready_weapon: 'Weapon: {item}',
   ready_no_weapon: 'Weapon: none',
   ready_short_weapon: 'no weapon',
+  /* a better weapon sits in the bag (src/shell/readiness.js betterWeaponOf: Equip upgrades' weapon, or a tie of pieces that each beat the worn one) */
+  ready_weapon_better: 'Weapon: {item} · Better in bag: {better}',
+  ready_short_weapon_better: 'better weapon in bag',
   /* the bag's spaces (src/shell/readiness.js; a full bag ends the hunt): short from 80 of 100 */
   ready_bag: 'Bag: {used} of {cap} spaces',
   ready_short_bag: 'bag nearly full',

@@ -1,0 +1,430 @@
+{
+ "conc": 4,
+ "jobs": {
+  "kiln_mote": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "kiln_mote",
+   "body": {
+    "description": "a living rolling lump of kiln slag rock, round and knobbly, a thick dark charcoal-grey crust broken by glowing orange cracks of heat inside, two small glowing orange eye-cracks, a rock not a flame, no flames, no legs, sitting on the ground, single color black outline, nothing else appears in the frame",
+    "name": "kiln_mote",
+    "view": "high top-down",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/gray_whelp/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "the same outline, angle and size as this small beast; a lump of rock of about the same size"
+    }
+   }
+  },
+  "lime_burner": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "lime_burner",
+   "body": {
+    "description": "a dead lime-kiln worker risen: gaunt, skin bleached chalk-white by lime, sunken dark eyes, a stiff brown leather hood over the head and shoulders, a scorched leather apron over ragged grey clothes, holding a long iron kiln rake with a toothed head in both hands, standing, single color black outline, nothing else appears in the frame",
+    "name": "lime_burner",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/turncoat/south.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "the same size, outline and angle as this soldier; a dead workman of the same height"
+    }
+   }
+  },
+  "chalk_golem": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "chalk_golem",
+   "body": {
+    "description": "a huge heavy man-shaped golem built of stacked square cut blocks of off-white chalk with dark cracks between them, blocky arms and big square fists, a small block head with no face but two dark slits, a square kiln mouth in the middle of its chest glowing hot orange, standing, single color black outline, nothing else appears in the frame",
+    "name": "chalk_golem",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/outfit_brute/south.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "the same outline and angle as this brute and the same big heavy build"
+    }
+   }
+  },
+  "quicklime_wight": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "quicklime_wight",
+   "body": {
+    "description": "a gaunt dead man in a long ragged grey burial shroud stained white with lime, a hood of shroud over a thin skull-like grey face with pale dead eyes, bony bare hands, a cloth sack of white quicklime powder at the hip, standing, single color black outline, nothing else appears in the frame",
+    "name": "quicklime_wight",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/turncoat/south.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "the same size, outline and angle as this soldier; a gaunt dead man of the same height"
+    }
+   }
+  },
+  "the_burnmaster": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "the_burnmaster",
+   "body": {
+    "description": "the old master of the lime kilns risen dead, a huge broad man, one half of his body crusted chalk-white with lime and the other half charred black cinder with orange glowing cracks, a scorched leather apron, an iron kiln firing door chained to his left forearm as a shield, a big square iron coal hammer with a charred wooden haft in his right hand, standing, single color black outline, nothing else appears in the frame",
+    "name": "the_burnmaster",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ]
+    },
+    "style_image": {
+     "image": {
+      "$file": "d5-sx/stills/outfit_brute/south.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "the same outline and angle as this brute and the same big heavy build, a little bigger"
+    }
+   }
+  }
+ }
+}

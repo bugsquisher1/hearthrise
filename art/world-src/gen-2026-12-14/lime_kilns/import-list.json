@@ -1,0 +1,169 @@
+{
+ "rows": [
+  {
+   "set": "lime_kilns",
+   "id": "kiln_mote",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/kiln_mote.png",
+   "verdict": "pass",
+   "size": "30x30",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c00"
+   },
+   "reason": "knobbly dark slag lump, orange cracks and eye-cracks"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_burner",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/lime_burner.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c01"
+   },
+   "reason": "gaunt pale dead face under a brown leather hood; cool blue-grey skin warmed by script (no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_golem",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/chalk_golem.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c02"
+   },
+   "reason": "square chalk-block head, slit eyes; cool grey tint warmed by script (no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "quicklime_wight",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/quicklime_wight.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c03"
+   },
+   "reason": "skull face in a lime-stained shroud hood; green tint greyed by script"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "the_burnmaster",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/the_burnmaster.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "369631d3-16f7-4d49-a5c1-5143bc67c8f3",
+    "object": "af6021ea-0030-42e4-8d9f-614f3c724af4",
+    "candidate": "lk-heads/c04"
+   },
+   "reason": "half chalk, half cinder face with orange cracks; cool blue-grey skin warmed by script (no blue)"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "slag_core",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/slag_core.png",
+   "verdict": "pass",
+   "size": "26x26",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c00"
+   },
+   "reason": "dark slag ball, bright orange core"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "burners_rake_tine",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/burners_rake_tine.png",
+   "verdict": "pass",
+   "size": "23x28",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c01"
+   },
+   "reason": "long dark hooked iron tine"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "chalk_heart",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/chalk_heart.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c02"
+   },
+   "reason": "carved chalk block, hot orange centre"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "lime_shroud",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/lime_shroud.png",
+   "verdict": "pass",
+   "size": "27x26",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c03"
+   },
+   "reason": "folded grey lime-stained cloth"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "kiln_door_hinge",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/kiln_door_hinge.png",
+   "verdict": "pass",
+   "size": "28x27",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c04"
+   },
+   "reason": "black iron hinge strap with rivets"
+  },
+  {
+   "set": "lime_kilns",
+   "id": "burnmasters_maul",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/lime_kilns/picks/icons/burnmasters_maul.png",
+   "verdict": "pass",
+   "size": "28x29",
+   "pixellab": {
+    "job": "1895f657-8bb4-4f02-abdd-359ca2a92663",
+    "object": "1d72dc70-3e53-4b1c-924d-9ca0ad0d8f2e",
+    "candidate": "lk-parts/c05"
+   },
+   "reason": "square iron coal hammer, charred haft"
+  }
+ ]
+}

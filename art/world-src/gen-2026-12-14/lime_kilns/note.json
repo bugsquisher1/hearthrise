@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "lime_burner": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "c86eb1b1-52da-4cd3-add8-ad6ddef3e773"
+    ]
+   ],
+   "object": "f4ecb45a-48dc-4168-a9b3-a399ccd77b5e",
+   "balance_before": 4186,
+   "balance_after_submit": 4186,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4162
+  },
+  "kiln_mote": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d024a902-fcec-4e60-ac0d-f16d00f024b3"
+    ]
+   ],
+   "object": "bb7d4aeb-4823-4946-a98e-2a0f44b1ee24",
+   "balance_before": 4186,
+   "balance_after_submit": 4186,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4165
+  },
+  "chalk_golem": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "0d0b4b5d-e6ba-4fd6-8d37-1a09f7d977f7"
+    ]
+   ],
+   "object": "4bdbbac6-4f3d-497a-9471-e050ef387645",
+   "balance_before": 4186,
+   "balance_after_submit": 4186,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4162
+  },
+  "quicklime_wight": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "b6483a2a-20d9-4fa5-be5b-121a2bf8e3e5"
+    ]
+   ],
+   "object": "76a1dd1d-5df7-41cb-a71e-ed70f81ca54c",
+   "balance_before": 4186,
+   "balance_after_submit": 4186,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4162
+  },
+  "the_burnmaster": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "88850555-e099-48a0-ba2c-a3958edadbe9"
+    ]
+   ],
+   "object": "49592a7c-7768-4944-be94-5b290852fe5f",
+   "balance_before": 4165,
+   "balance_after_submit": 4165,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4146
+  }
+ },
+ "balance_after_all": 4146
+}

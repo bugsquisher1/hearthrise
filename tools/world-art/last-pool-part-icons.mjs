@@ -24,13 +24,6 @@ const DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
 
 /* id -> [the shipped icon its shape is, the ramp its colour is] */
 const ROWS = Object.freeze({
-  /* the Lime Kilns */
-  slag_core: ['slagheart_core', 'cobalt'],           // a kiln mote's cooled heart
-  burners_rake_tine: ['rake_tine', 'wolfram'],       // a lime burner's rake prong
-  lime_shroud: ['paupers_shroud', 'cerecloth'],      // a wight's lime-white wrap
-  chalk_heart: ['emberheart', 'cerecloth'],             // a chalk golem's pale heart
-  kiln_door_hinge: ['wagon_pin', 'rowan'],           // the Burnmaster's kiln door hinge
-  burnmasters_maul: ['stone_maul', 'ember'],         // the Burnmaster's named maul
   /* Sallow Moss */
   peat_brick: ['coal', 'juniper'],                   // a cut brick of peat
   soldiers_badge: ['torn_company_badge', 'duskweave'], // a drowned soldier's badge, bog-dark

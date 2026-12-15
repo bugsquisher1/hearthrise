@@ -217,7 +217,9 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Wyvern Roost's five (import-zones-2026-12-14.mjs, 2026-12-15), staged with the Roost */
   'brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling',
   /* the Tanyards' five (lane/art-gen-2026-12-14 7e3e8fc, import-zones-2026-12-14.mjs), staged with the ground */
-  'pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock']);
+  'pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock',
+  /* the Lime Kilns' Mote (a06170e; its four others when they are back on the palette), staged with the ground */
+  'kiln_mote']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

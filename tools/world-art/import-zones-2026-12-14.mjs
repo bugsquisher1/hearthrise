@@ -114,6 +114,8 @@ export const HEADS = Object.freeze([
   ...['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling'].map((id) => [id, `art/world-src/gen-2026-12-05/d3-heads/picks/${id}.png`]),
   /* the last pool's grounds, each as its art lands (lane/art-gen-2026-12-14; <ground>/icon-picks.json reads every pick) */
   ...['pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
+  /* the Lime Kilns' (a06170e): the Mote; the other four were warmed off the palette on the lane, back on it next push */
+  ...['kiln_mote'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
@@ -121,6 +123,8 @@ export const ICONS = Object.freeze([
   ...['ancels_censer', 'ancels_ladle', 'boilers_rake', 'brine_crust', 'gull_quill', 'scald_salt'].map((id) => [id, `${G14}/salt-final/parts/${id}.png`]),
   /* the Tanyards' seven (7e3e8fc; flesher_blade read weak, its second handle does not show, kept: one curved knife reads the part) */
   ...['flesher_blade', 'lime_ball', 'pit_rat_tail', 'nose_ring', 'brannocks_tallow', 'oak_bark', 'brannocks_hornbow'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
+  /* the Lime Kilns' six (a06170e) */
+  ...['slag_core', 'burners_rake_tine', 'chalk_heart', 'lime_shroud', 'kiln_door_hinge', 'burnmasters_maul'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

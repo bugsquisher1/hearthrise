@@ -377,6 +377,13 @@
   },
   {
    "set": "the_tanyards",
+   "id": "bark_mastiff",
+   "clip": "all",
+   "verdict": "cut",
+   "reason": "no dogs (owner, 2026-12-15); never drawn"
+  },
+  {
+   "set": "the_tanyards",
    "id": "tanyard_flesher",
    "clip": "still",
    "facing": "east",
@@ -493,9 +500,10 @@
    "clip": "idle",
    "facing": "north",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/north",
-   "from": "the_tanyards/tanyard_flesher/idle/north",
+   "from": "the_tanyards/tanyard_flesher/idle-r3/north",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]; a glint lifted over the head cleared by script; calm loop from raw frames 0,1,2,3,5,6,7,8"
   },
   {
    "set": "the_tanyards",
@@ -503,9 +511,10 @@
    "clip": "idle",
    "facing": "north-east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/idle/north-east",
-   "from": "the_tanyards/tanyard_flesher/idle/north-east",
+   "from": "the_tanyards/tanyard_flesher/idle-r3/north-east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]; loose glint pixels off the body dropped; calm loop from raw frames 0,1,2,7,8"
   },
   {
    "set": "the_tanyards",
@@ -987,9 +996,10 @@
    "clip": "idle",
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/idle/east",
-   "from": "the_tanyards/hide_slinger/idle/east",
+   "from": "the_tanyards/hide_slinger/idle-r2/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,7,8"
   },
   {
    "set": "the_tanyards",
@@ -1147,9 +1157,10 @@
    "clip": "attack",
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/attack/east",
-   "from": "the_tanyards/hide_slinger/attack/east",
+   "from": "the_tanyards/hide_slinger/attack-r2/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled without the yellow sparkle (0 sparkle pixels by script)"
   },
   {
    "set": "the_tanyards",
@@ -1580,9 +1591,10 @@
    "clip": "attack",
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/west",
-   "from": "the_tanyards/yard_bull/attack/west",
+   "from": "mirror of yard_bull/attack-r3/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "laid",
+   "lay": "script-laid: mirror of the new east charge (the west roll turned to the viewer)"
   },
   {
    "set": "the_tanyards",
@@ -1620,9 +1632,10 @@
    "clip": "attack",
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/yard_bull/attack/east",
-   "from": "the_tanyards/yard_bull/attack/east",
+   "from": "the_tanyards/yard_bull/attack-r3/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled: a lowered-horn lunge and toss in place of the head dip"
   },
   {
    "set": "the_tanyards",
@@ -1872,9 +1885,10 @@
    "clip": "idle",
    "facing": "south",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/south",
-   "from": "the_tanyards/mother_brannock/idle/south",
+   "from": "the_tanyards/mother_brannock/idle-r2/south",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]"
   },
   {
    "set": "the_tanyards",
@@ -1912,9 +1926,10 @@
    "clip": "idle",
    "facing": "north",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/idle/north",
-   "from": "the_tanyards/mother_brannock/idle/north",
+   "from": "the_tanyards/mother_brannock/idle-r2/north",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "re-rolled for anim-audit [box]"
   },
   {
    "set": "the_tanyards",
@@ -2272,13 +2287,6 @@
    "from": "the_tanyards/mother_brannock/death/south-east",
    "frames": 9,
    "verdict": "pass"
-  },
-  {
-   "set": "the_tanyards",
-   "id": "bark_mastiff",
-   "clip": "all",
-   "verdict": "cut",
-   "reason": "no dogs (owner, 2026-12-15); never drawn"
   }
  ]
 }

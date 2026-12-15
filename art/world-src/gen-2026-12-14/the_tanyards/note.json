@@ -1995,8 +1995,224 @@
    "frames": 9,
    "done": true,
    "balance_after": 4188
+  },
+  "hide_slinger-idle-r2-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "jobs": [
+    [
+     "east",
+     "55c9817e-726d-40f5-a1c1-0b5c2251a61e"
+    ]
+   ],
+   "object": "a7768fa4-1845-4ec4-a125-bb282816e494",
+   "group": "8910d079-1b92-4322-a8ab-5fafc49d5faa",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4129
+  },
+  "mother_brannock-idle-r2-north": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "jobs": [
+    [
+     "north",
+     "7baa8975-f7e2-4618-926b-570ad2d206f6"
+    ]
+   ],
+   "object": "2d33998b-acc6-4e30-856c-2492c98b5ae9",
+   "group": "7f2ab468-7cfd-4432-a952-a86c7ac34773",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4130
+  },
+  "tanyard_flesher-idle-r2-north": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "jobs": [
+    [
+     "north",
+     "480ec526-2443-4df9-b03f-bad58a013926"
+    ]
+   ],
+   "object": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+   "group": "7522f02c-15ba-46ff-984e-b2666963cdda",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4134
+  },
+  "yard_bull-attack-r2-west": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "jobs": [
+    [
+     "west",
+     "5662d89c-7f46-4bda-8bb6-2788c3deec7b"
+    ]
+   ],
+   "object": "b80ef60f-0f05-40ba-acdf-edbfdcec37ff",
+   "group": "4897ae3d-e696-4b10-8b4c-08c1afdb9dca",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4130
+  },
+  "yard_bull-attack-r2-east": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "jobs": [
+    [
+     "east",
+     "9db6976b-9ff3-4aef-be54-dd6ded1fee61"
+    ]
+   ],
+   "object": "b80ef60f-0f05-40ba-acdf-edbfdcec37ff",
+   "group": "53c827c2-eb71-4ca3-a6a7-5d58b0656b9e",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4134
+  },
+  "tanyard_flesher-idle-r2-north-east": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "748006ef-c21d-4805-9553-8c869a862089"
+    ]
+   ],
+   "object": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+   "group": "879dd6bd-ff31-4863-8a72-08e4af2ebd6e",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4130
+  },
+  "mother_brannock-idle-r2-south": {
+   "path": "/objects/2d33998b-acc6-4e30-856c-2492c98b5ae9/animations",
+   "jobs": [
+    [
+     "south",
+     "b5eb65b3-0ff7-4b99-b031-f3a0c137ba00"
+    ]
+   ],
+   "object": "2d33998b-acc6-4e30-856c-2492c98b5ae9",
+   "group": "c8fbe6f3-e382-4e51-bbd6-c049e0582a0a",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4129
+  },
+  "hide_slinger-attack-r2-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "jobs": [
+    [
+     "east",
+     "f6b38866-e214-4a31-82f8-9dac3acfd5bb"
+    ]
+   ],
+   "object": "a7768fa4-1845-4ec4-a125-bb282816e494",
+   "group": "c7446cd9-1c5f-44e3-8bfe-bf754b0cd7d5",
+   "balance_before": 4136,
+   "balance_after_submit": 4136,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4130
+  },
+  "tanyard_flesher-idle-r3-north": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "jobs": [
+    [
+     "north",
+     "961c2888-0ec0-42c3-92eb-97372c1923fe"
+    ]
+   ],
+   "object": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+   "group": "97d06c89-b045-40b9-be7f-7ca8df52837c",
+   "balance_before": 4128,
+   "balance_after_submit": 4128,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4127
+  },
+  "yard_bull-attack-r3-west": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "jobs": [
+    [
+     "west",
+     "603c2b90-52ea-40b9-8fda-8b4234f20e92"
+    ]
+   ],
+   "object": "b80ef60f-0f05-40ba-acdf-edbfdcec37ff",
+   "group": "1ac7d30d-5ec4-480d-b392-6f1fbf0b8745",
+   "balance_before": 4128,
+   "balance_after_submit": 4128,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4127
+  },
+  "tanyard_flesher-idle-r3-north-east": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "jobs": [
+    [
+     "north-east",
+     "b352a053-2d32-4013-abfd-4fb54551a566"
+    ]
+   ],
+   "object": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+   "group": "d2711611-1043-4e72-828f-fb9e211f5ffc",
+   "balance_before": 4128,
+   "balance_after_submit": 4128,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4124
+  },
+  "yard_bull-attack-r3-east": {
+   "path": "/objects/b80ef60f-0f05-40ba-acdf-edbfdcec37ff/animations",
+   "jobs": [
+    [
+     "east",
+     "c0af854c-2aad-495b-96ea-c05df714912a"
+    ]
+   ],
+   "object": "b80ef60f-0f05-40ba-acdf-edbfdcec37ff",
+   "group": "65483fe5-92da-4d8b-95b1-fbbad3a6f581",
+   "balance_before": 4128,
+   "balance_after_submit": 4128,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4127
   }
  },
- "balance_after_all": 4186,
+ "balance_after_all": 4124,
  "incident": "hide_slinger clips and deaths (45 gens) were drawn on the rejected first body: the spec was built while a backgrounded note rename was still running. Kept in hide_slinger-rejected/clips, re-run on the r2 body."
 }

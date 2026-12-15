@@ -59,5 +59,10 @@
   "ice_cutter": "redrawn: wool coat and scarf, big two-man ice saw with visible teeth, tongs at the belt; south 42 px; frost1 rime (cap, shoulders, scarf), 8 calm idles, walk east stride-cut, pale wisps stripped on 6 clips; v1 kept in ice_cutter-v1",
   "sleet_sprite": "cool grey-white remap with blue shadows (value-fx sleet), dark outline kept; replaces lift1",
   "contrast_x1": "min 0.0715 (Coldwell on pond); snow: ice_block 0.108, sleet_sprite 0.108, pikeman 0.195, ice_cutter 0.225, Coldwell 0.251"
+ },
+ "pushed_readback_2026_12_15": {
+  "cause": "the calmed loops are in <gid>-final/<body>/<clip>/<facing>, the path each row names in source; the row field from names the RAW drawn frames the lay started from (provenance), and those were read instead. No file was missing from the push.",
+  "check": "node pushed-check.mjs the_icehouse (box-check on HEAD via git archive, rows source paths): all idles and walks pass",
+  "raw_from_failing": "13 idles: ice_cutter (8), sleet_sprite (5)"
  }
 }

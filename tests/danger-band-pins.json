@@ -3,12 +3,17 @@
  "_generated_by": "node tools/new-ground.mjs <ground> --write",
  "grounds": {
   "muster_barrows": {
-   "refStep": 610,
-   "floorStep": 520,
-   "topStep": 710,
-   "refHeld": 605,
+   "refStep": 650,
+   "floorStep": 595,
+   "topStep": 735,
+   "refHeld": 645,
    "coinPm": 9900,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "06453719f7056c77",
    "verdict": "OPEN",
    "levels": {
@@ -16,34 +21,40 @@
     "top": 75,
     "mid": 60
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/muster_barrows-ref.json",
     "tools/balance-program/redesign/grounds/muster_barrows-top.json",
     "tools/balance-program/redesign/grounds/muster_barrows-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/muster_barrows-coin.json"
   },
   "hasks_ford": {
-   "refStep": 590,
-   "floorStep": 555,
-   "topStep": 660,
-   "refKillsHead": 141,
-   "refHeld": 610,
-   "coinPm": 7500,
-   "print": "385e265606cb6549",
+   "refStep": 660,
+   "floorStep": 620,
+   "topStep": 705,
+   "refHeld": 665,
+   "coinPm": 9800,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
+   "print": "bf9dd263b606e1d3",
    "verdict": "OPEN",
    "levels": {
     "entry": 40,
     "top": 52,
     "mid": 46
    },
-   "measured": "2026-12-13",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/hasks_ford-ref.json",
     "tools/balance-program/redesign/grounds/hasks_ford-top.json",
     "tools/balance-program/redesign/grounds/hasks_ford-floor.json"
    ],
-   "hand": "the designer 2026-12-13 (Bellstone Cut lane): measured 135 on the 40-52 re-cut; C7 read the hammer four 1.25x the hours at the band's top (52) and 1.19x at 46 (3 seeds x 2 h); 141 puts them about 1.19x and 1.14x. coinPm 7137 -> 7500 so the Ford pays the four 1.12x to 1.16x the Warrens' gold at 40-43 (the step up). The band's steps stand as measured"
+   "coinEvidence": "tools/balance-program/redesign/grounds/hasks_ford-coin.json"
   },
   "catacomb_bone_wing": {
    "refStep": 500,
@@ -87,96 +98,124 @@
    ]
   },
   "mill_cellar": {
-   "refStep": 120,
-   "floorStep": 75,
-   "topStep": 170,
-   "refKillsHead": 250,
-   "coinPm": 120000,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "refStep": 170,
+   "floorStep": 120,
+   "topStep": 225,
+   "refKillsHead": 215,
+   "refHeld": 165,
+   "coinPm": 76000,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "fc1c09eab1dc8185",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 1,
     "top": 4,
     "mid": 3
    },
-   "measured": "2026-12-08",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/mill_cellar-ref.json",
     "tools/balance-program/redesign/grounds/mill_cellar-top.json",
     "tools/balance-program/redesign/grounds/mill_cellar-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/mill_cellar-coin.json"
   },
   "meadowbrook_thicket": {
-   "refStep": 110,
-   "floorStep": 0,
-   "topStep": 170,
-   "refKillsHead": 125,
-   "refHeld": 105,
-   "coinPm": 41100,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "refStep": 160,
+   "floorStep": 105,
+   "topStep": 215,
+   "coinPm": 52600,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "3679e691ce8eac7a",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 5,
     "top": 15,
     "mid": 10
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-ref.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-top.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/meadowbrook_thicket-coin.json"
   },
   "mosslight_glade": {
-   "refStep": 60,
-   "floorStep": 0,
-   "topStep": 130,
-   "refKillsHead": 140,
-   "refHeld": 55,
-   "coinPm": 7900,
+   "refStep": 110,
+   "floorStep": 40,
+   "topStep": 165,
+   "refHeld": 105,
+   "coinPm": 16300,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "65d34538fc59981b",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 16,
     "top": 31,
     "mid": 23
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/mosslight_glade-ref.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-top.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/mosslight_glade-coin.json"
   },
   "coppercap_warrens": {
-   "refStep": 80,
-   "floorStep": 25,
-   "topStep": 150,
-   "refHeld": 75,
-   "coinPm": 4100,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "refStep": 130,
+   "floorStep": 90,
+   "topStep": 195,
+   "coinPm": 7300,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "f1f434304c6ceaf6",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 32,
     "top": 50,
     "mid": 41
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/coppercap_warrens-ref.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-top.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/coppercap_warrens-coin.json"
   },
   "the_slake": {
-   "refStep": 100,
-   "floorStep": 45,
-   "topStep": 145,
-   "coinPm": 5600,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 4900 -> 5600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "refStep": 140,
+   "floorStep": 95,
+   "topStep": 170,
+   "refHeld": 135,
+   "coinPm": 8300,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "fd5f34ef46e65df6",
    "verdict": "OPEN",
    "levels": {
@@ -184,20 +223,26 @@
     "top": 65,
     "mid": 57
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/the_slake-ref.json",
     "tools/balance-program/redesign/grounds/the_slake-top.json",
     "tools/balance-program/redesign/grounds/the_slake-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/the_slake-coin.json"
   },
   "pyre_field": {
-   "refStep": 50,
-   "floorStep": 0,
-   "topStep": 110,
-   "refKillsHead": 140,
-   "coinPm": 3200,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 2900 -> 3200 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "refStep": 100,
+   "floorStep": 45,
+   "topStep": 140,
+   "refHeld": 95,
+   "coinPm": 4300,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "13fb7306dd123d43",
    "verdict": "OPEN",
    "levels": {
@@ -205,39 +250,52 @@
     "top": 90,
     "mid": 80
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/pyre_field-ref.json",
     "tools/balance-program/redesign/grounds/pyre_field-top.json",
     "tools/balance-program/redesign/grounds/pyre_field-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/pyre_field-coin.json"
   },
   "krells_hold": {
-   "refStep": 40,
-   "floorStep": 0,
-   "topStep": 130,
-   "coinPm": 3600,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
+   "refStep": 100,
+   "floorStep": 50,
+   "topStep": 195,
+   "coinPm": 4500,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "693ccf7e0438cc65",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 85,
     "top": 110,
     "mid": 97
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/krells_hold-ref.json",
     "tools/balance-program/redesign/grounds/krells_hold-top.json",
     "tools/balance-program/redesign/grounds/krells_hold-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/krells_hold-coin.json"
   },
   "wickstead": {
-   "refStep": 80,
-   "floorStep": 35,
-   "topStep": 145,
-   "refKillsHead": 140,
-   "coinPm": 15700,
+   "refStep": 120,
+   "floorStep": 70,
+   "topStep": 190,
+   "refHeld": 125,
+   "coinPm": 22600,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "4adf71de4218811d",
    "verdict": "OPEN",
    "levels": {
@@ -245,12 +303,13 @@
     "top": 18,
     "mid": 13
    },
-   "measured": "2026-12-13",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/wickstead-ref.json",
     "tools/balance-program/redesign/grounds/wickstead-top.json",
     "tools/balance-program/redesign/grounds/wickstead-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/wickstead-coin.json"
   },
   "carters_rest": {
    "refStep": 160,
@@ -295,11 +354,17 @@
    ]
   },
   "millrace_sewer": {
-   "refStep": 60,
-   "floorStep": 0,
-   "topStep": 135,
-   "refHeld": 65,
+   "refStep": 50,
+   "floorStep": 30,
+   "topStep": 85,
+   "refHeld": 55,
    "coinPm": 7500,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "5456b1bb0b07d69e",
    "verdict": "OPEN",
    "levels": {
@@ -307,12 +372,13 @@
     "top": 19,
     "mid": 12
    },
-   "measured": "2026-12-12",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/millrace_sewer-ref.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-top.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/millrace_sewer-coin.json"
   },
   "wyvern_roost": {
    "refStep": 110,
@@ -336,47 +402,57 @@
    ]
   },
   "bellstone_cut": {
-   "refStep": 150,
-   "floorStep": 110,
-   "topStep": 200,
-   "refKillsHead": 130,
-   "coinPm": 11300,
+   "refStep": 180,
+   "floorStep": 130,
+   "topStep": 240,
+   "coinPm": 13900,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "dd36421399087c38",
-   "verdict": "OPEN",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 24,
     "top": 35,
     "mid": 29
    },
-   "hand": "the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured",
-   "measured": "2026-12-13",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/bellstone_cut-ref.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-top.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/bellstone_cut-coin.json"
   },
   "hobbs_fell": {
-   "refStep": 670,
-   "floorStep": 625,
-   "topStep": 770,
-   "refKillsHead": 121,
-   "refHeld": 680,
+   "refStep": 720,
+   "floorStep": 660,
+   "topStep": 760,
+   "refHeld": 715,
    "coinPm": 22500,
+   "company": [
+    "tank",
+    "bow",
+    "mage",
+    "healer"
+   ],
    "print": "6f564ca0c9b4b66c",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-15: the print moved only because the Fell Hound row became camp_boar (no dogs; same numbers, words and drops aside), so the band was not re-measured. The designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: topStep 725 -> 770 (a geared four sat at Depth 20 of 20 and earned 0.99x the Muster's XP, at 770 it holds 725-770 and earns 1.06-1.12x; the MID four holds under 725, so C7 does not move), coinPm 18300 -> 22500 with fadeSteps 32 (the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x) and refHeld 680, the MID four's hold on the measured cut (BD-8: the hand refStep 670 is not its hold, so the depth reading's middle is). The floor stands as measured",
    "levels": {
     "entry": 62,
     "top": 70,
     "mid": 67
    },
-   "measured": "2026-12-14",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/hobbs_fell-ref.json",
     "tools/balance-program/redesign/grounds/hobbs_fell-top.json",
     "tools/balance-program/redesign/grounds/hobbs_fell-floor.json"
-   ]
+   ],
+   "coinEvidence": "tools/balance-program/redesign/grounds/hobbs_fell-coin.json"
   },
   "the_saltings": {
    "refStep": 90,

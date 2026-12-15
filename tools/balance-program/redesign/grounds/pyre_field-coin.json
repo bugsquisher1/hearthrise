@@ -1,0 +1,43 @@
+{
+ "ground": "pyre_field",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 80,
+ "seeds": 4,
+ "hours": 3,
+ "start": 80,
+ "refStep": 100,
+ "played": 3200,
+ "personalLoot": true,
+ "wage": 17726,
+ "cells": {
+  "base:steady": {
+   "L": 80,
+   "deaths": 0,
+   "held": {
+    "mean": 100.5,
+    "perSeed": [
+     91,
+     103,
+     99,
+     109
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 12163
+    },
+    "incomePerHeroH": {
+     "mean": 13545
+    },
+    "storePerHeroH": {
+     "mean": 3447
+    }
+   }
+  }
+ }
+}

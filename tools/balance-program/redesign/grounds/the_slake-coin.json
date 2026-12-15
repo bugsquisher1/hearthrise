@@ -1,0 +1,43 @@
+{
+ "ground": "the_slake",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 57,
+ "seeds": 4,
+ "hours": 3,
+ "start": 120,
+ "refStep": 140,
+ "played": 5600,
+ "personalLoot": true,
+ "wage": 16171,
+ "cells": {
+  "base:steady": {
+   "L": 57,
+   "deaths": 0,
+   "held": {
+    "mean": 141,
+    "perSeed": [
+     130,
+     155,
+     142,
+     137
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 10603
+    },
+    "incomePerHeroH": {
+     "mean": 11013
+    },
+    "storePerHeroH": {
+     "mean": 3466
+    }
+   }
+  }
+ }
+}

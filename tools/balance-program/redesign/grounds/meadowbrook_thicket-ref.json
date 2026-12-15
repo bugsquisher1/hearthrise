@@ -5,9 +5,15 @@
   13,
   70
  ],
- "seeds": 4,
- "hours": 10,
- "settleFromH": 4,
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "seeds": 3,
+ "hours": 5,
+ "settleFromH": 2,
  "levers": {
   "DANGER": {
    "powerStep": 0.0035,
@@ -16,7 +22,8 @@
    "respawnMs": 15000,
    "stepMax": 4000,
    "readyPm": 800,
-   "startMargin": 20
+   "startMargin": 20,
+   "woundsMs": 60000
   },
   "CLIMB": {
    "cleanRun": 2,
@@ -40,7 +47,8 @@
     "fallPm": 80,
     "cleanPm": 300,
     "afterDeath": "steady",
-    "breakOff": false
+    "breakOff": false,
+    "lastPm": 70
    }
   }
  },
@@ -51,209 +59,272 @@
    "risk": "steady",
    "L": 10,
    "start": 0,
-   "seedsRead": 4,
+   "seedsRead": 3,
    "payX": {
-    "mean": 0.96,
-    "sd": 0.02,
-    "n": 4,
+    "mean": 1.2663,
+    "sd": 0.0096,
+    "n": 3,
     "perSeed": [
-     0.98,
-     0.93,
-     0.95,
-     0.97
+     1.2663,
+     1.2759,
+     1.2567
     ],
-    "fromH": 4,
-    "windowH": 6
+    "exact": [
+     1.2663,
+     1.27593,
+     1.25667
+    ],
+    "fromH": 2,
+    "windowH": 3
    },
    "held": {
-    "mean": 106.7,
-    "sd": 5.1,
-    "se": 2.5,
+    "mean": 158.7,
+    "sd": 2.1,
+    "se": 1.2,
     "perSeed": [
-     112,
-     100,
-     105,
-     109
+     161,
+     159,
+     156
     ]
    },
-   "drift": 1,
-   "within10": 70.7,
-   "within20": 98.4,
-   "changesPerH": 12,
-   "fallsPerH": 0.8,
+   "drift": -3,
+   "within10": 63.3,
+   "within20": 94.3,
+   "changesPerH": 12.3,
+   "fallsPerH": 1.7,
    "reachH": 0.6,
-   "pullsPerH": 62.6,
-   "killsPerH": 494,
-   "xpPerHeroH": 53301,
+   "pullsPerH": 52.4,
+   "killsPerH": 406,
+   "xpPerHeroH": 68633,
    "gold": {
     "coinPerHeroH": {
-     "mean": 13019,
-     "sd": 287,
-     "n": 4
+     "mean": 15529,
+     "sd": 111,
+     "n": 3
     },
     "incomePerHeroH": {
-     "mean": 13317,
-     "sd": 289,
-     "n": 4
+     "mean": 15870,
+     "sd": 119,
+     "n": 3
     },
     "storePerHeroH": {
-     "mean": 4619,
-     "sd": 74,
-     "n": 4
+     "mean": 2672,
+     "sd": 17,
+     "n": 3
     },
     "commonPerHeroH": {
-     "mean": 126,
-     "sd": 3,
-     "n": 4
+     "mean": 138,
+     "sd": 5,
+     "n": 3
     },
     "uncommonPerHeroH": {
-     "mean": 21,
+     "mean": 23,
      "sd": 1,
-     "n": 4
+     "n": 3
     },
     "scarcePerHeroH": {
-     "mean": 152,
-     "sd": 12,
-     "n": 4
+     "mean": 104,
+     "sd": 18,
+     "n": 3
     },
     "otherPerHeroH": {
-     "mean": 0,
-     "sd": 0,
-     "n": 4
+     "mean": 76,
+     "sd": 7,
+     "n": 3
     }
    },
    "kit": {
-    "meal": 55,
-    "drink": 2916,
-    "charge": 782,
-    "shot": 865
+    "meal": 103,
+    "drink": 2105,
+    "charge": 463,
+    "shot": 0
    },
    "kitIds": {
-    "thin_turnip_juice": 324,
-    "salted_shrimp": 9.2,
-    "plain_iron_arrows": 864.9,
-    "plain_fire_rune": 170.7,
-    "plain_ice_rune": 174.1,
-    "plain_earth_rune": 70.1,
-    "plain_poison_rune": 78.7,
-    "plain_water_rune": 288.7
+    "plain_fire_rune": 131.1,
+    "thin_turnip_juice": 350.8,
+    "salted_shrimp": 34.4,
+    "plain_ice_rune": 87,
+    "plain_poison_rune": 36.1,
+    "plain_earth_rune": 35.9,
+    "plain_water_rune": 173.4
    },
    "deaths": 0,
    "wipes": 0,
    "seedsWithADeath": 0,
-   "huntedH": 10,
-   "fourH": 6,
+   "huntedH": 5,
+   "fourH": 3,
    "firstDeathH": [],
-   "nearWipes": 0,
+   "nearWipes": 1,
    "nearWithDeath": 0,
    "nearWarned": 0,
-   "nearFellAfter": 0,
+   "nearFellAfter": 1,
    "whys": {
-    "hold": 1977,
-    "climb": 498,
-    "fall": 26
+    "hold": 556,
+    "climb": 210,
+    "fall": 17
    },
    "takenShare": [
     {
-     "style": "hammer",
-     "mean": 0.792
+     "style": "tank",
+     "mean": 0.91
     },
     {
      "style": "bow",
-     "mean": 0.195
+     "mean": 0.075
     },
     {
      "style": "mage",
-     "mean": 0.002
+     "mean": 0
     },
     {
      "style": "healer",
-     "mean": 0.011
+     "mean": 0.015
     }
    ],
    "causes": {
-    "fall:briarcoat_wolf@0": 16,
-    "fall:gray_whelp@0": 10
+    "fall:gray_whelp@0": 8,
+    "fall:briarcoat_wolf@0": 9
    },
    "seats": [
     {
-     "style": "hammer",
-     "dps": 5.6,
-     "landedPct": 69.27,
-     "dmgPerSwing": 12.5,
-     "swingsPerH": 4106.75,
-     "takenPerH": 51353.5
+     "style": "tank",
+     "dps": 3.98,
+     "landedPct": 65.4,
+     "dmgPerSwing": 11.76,
+     "swingsPerH": 6483,
+     "takenPerH": 76251,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "challenge": 321.1,
+      "flame_strike": 416.6,
+      "power_strike": 407.5,
+      "mend": 152.8
+     },
+     "dealtByRole": {
+      "stalker": 362,
+      "swarm": 321,
+      "brute": 318
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     },
     {
      "style": "bow",
-     "dps": 7.24,
-     "landedPct": 72.58,
-     "dmgPerSwing": 5.7,
-     "swingsPerH": 2221,
-     "takenPerH": 12666.25
+     "dps": 7.19,
+     "landedPct": 72.93,
+     "dmgPerSwing": 7.25,
+     "swingsPerH": 867.67,
+     "takenPerH": 6286.67,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 292.4,
+      "hunters_mark": 283.7,
+      "raking_shot": 272.7,
+      "precision_shot": 416.9
+     },
+     "dealtByRole": {
+      "stalker": 521,
+      "swarm": 291,
+      "brute": 188
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     },
     {
      "style": "mage",
-     "dps": 8.37,
-     "landedPct": 70.33,
-     "dmgPerSwing": 4.24,
-     "swingsPerH": 34,
-     "takenPerH": 143.25
+     "dps": 8.87,
+     "landedPct": 72.87,
+     "dmgPerSwing": 6.32,
+     "swingsPerH": 1.67,
+     "takenPerH": 11,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "fireball": 339.4,
+      "hoarfrost": 255.2,
+      "frost_lance": 441,
+      "arcane_barrier": 0.1
+     },
+     "dealtByRole": {
+      "stalker": 383,
+      "swarm": 369,
+      "brute": 248
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     },
     {
      "style": "healer",
-     "dps": 4.18,
-     "landedPct": 82.53,
-     "dmgPerSwing": 21.55,
-     "swingsPerH": 32,
-     "takenPerH": 688
+     "dps": 4.3,
+     "landedPct": 73.67,
+     "dmgPerSwing": 9.69,
+     "swingsPerH": 132.67,
+     "takenPerH": 1285.67,
+     "healOutPerH": 62332,
+     "castsPerH": {
+      "green_sickness": 288.9,
+      "protective_ward": 286.5,
+      "greater_mend": 1227.1,
+      "circle_of_renewal": 159.9,
+      "mend": 0.1
+     },
+     "dealtByRole": {
+      "stalker": 391,
+      "swarm": 339,
+      "brute": 270
+     },
+     "takenByElement": {
+      "none": 1000
+     }
     }
    ],
    "kinds": {
     "gray_whelp": {
      "role": "swarm",
-     "killsPerH": 205.2,
-     "ttkS": 23.4,
-     "takenPerKill": 145
+     "killsPerH": 168.3,
+     "ttkS": 34.2,
+     "takenPerKill": 235
     },
     "gray_wolf": {
      "role": "stalker",
-     "killsPerH": 175.2,
-     "ttkS": 45.6,
-     "takenPerKill": 72
+     "killsPerH": 144.4,
+     "ttkS": 44.6,
+     "takenPerKill": 110
     },
     "briarcoat_wolf": {
      "role": "brute",
-     "killsPerH": 72.2,
-     "ttkS": 32.1,
-     "takenPerKill": 215
+     "killsPerH": 59.6,
+     "ttkS": 50,
+     "takenPerKill": 331
     },
     "dire_gray": {
      "role": "brute",
-     "killsPerH": 30.9,
-     "ttkS": 28,
-     "takenPerKill": 192
+     "killsPerH": 25.4,
+     "ttkS": 42.3,
+     "takenPerKill": 302
     },
     "grayjaw": {
      "role": "brute",
-     "killsPerH": 10.3,
-     "ttkS": 13.3,
-     "takenPerKill": 91
+     "killsPerH": 8.5,
+     "ttkS": 16.7,
+     "takenPerKill": 123
     }
    },
    "abs": {
-    "level": 2.5,
-    "depth": 11
+    "level": 3.5,
+    "depth": 18
    },
    "sustain": {
-    "freePm": 116,
-    "spellPm": 847,
-    "foodPm": 38,
-    "takenPmS": 17.54
+    "freePm": 86,
+    "spellPm": 813,
+    "foodPm": 101,
+    "takenPmS": 22.68
    }
   }
  },
- "wallS": 89,
+ "wallS": 37,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

@@ -5,8 +5,9 @@
 // docs/design/redesign/12-targets.md 2.6: T-03 ("Party class XP", tests/party-class-xp-line.mjs) enforced the 10-31 rule that a party
 // beats solo only with mixed classes. The redesign drops that rule: a four earns more because it HOLDS DEEPER on the Danger scale. T-03 is
 // retired with that reason and V4 takes its place, on the real engine, on every scale ground (src/data/danger.js DANGER_GROUNDS):
-//   V4-1  a four of ONE style (hammer x4, bow x4, mage x4, healer x4) earns less Level XP a head an hour than the mixed four (hammer, bow,
-//         mage, healer), each a Steady four from its held start (refStep - startMargin) at the ground's reference Level
+//   V4-1  a four of ONE style (hammer x4, tank x4, bow x4, mage x4, healer x4) earns less Level XP a head an hour than the reference four
+//         (src/data/danger.js BAND_RULE.company: tank, bow, mage, healer, the four every band and pay is cut on, 12-targets 35; the hammer
+//         four until 2026-12-15, kept as a lineup), each a Steady four from its held start (refStep - startMargin) at the ground's reference Level
 //         (tests/level-curve.mjs REF_LEVEL), MID kits, 3 seeds x 2 h (tools/balance-program/redesign/held-four.mjs), on every scale
 //         ground but at most one, and there by at most V4_ANSWER_MAX (restated 2026-11-23, below)
 //   V4-2  no lineup of LINEUPS is the best on every scale ground. Judged since R10 opened more scale grounds (lane/r10-more-grounds);
@@ -49,7 +50,7 @@ import { fileURLToPath } from 'node:url';
 import { cpus, tmpdir } from 'node:os';
 import { readFileSync, writeFileSync, statSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, GEAR_STEPS, BAND_RULE } from '../src/data/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { rowOf } from '../src/core/hunt/monster-roles.js';
 import { STYLES as STYLE_ROWS } from '../tools/balance-sim/styles.mjs';
@@ -57,8 +58,9 @@ import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 import { refLevelOf } from './level-curve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const MIXED = ['hammer', 'bow', 'mage', 'healer'];
-export const STYLES = ['hammer', 'bow', 'mage', 'healer'];
+/* THE REFERENCE FOUR (12-targets 35): the band rule's company, the four the game teaches; "the mixed four" below is this four */
+export const MIXED = [...BAND_RULE.company];
+export const STYLES = ['hammer', 'tank', 'bow', 'mage', 'healer'];
 /* V4-2's lineups: mixed fours of different shapes (one of each, and each with one seat doubled), and the FRONTLESS FOURS (12-targets
    8.9.1): a healer behind three of one ranged style, no seat in the front row.
    THE TANK FRONTS TWO (designer, lane/d-tower-dials 2026-12-11; 12-targets 8.9.1 "A tank and a healer are how a four goes deep"): the
@@ -66,12 +68,13 @@ export const STYLES = ['hammer', 'bow', 'mage', 'healer'];
    not a hammer (a damage seat in plate with no Challenge). After one claim a tile (lane/ring-dance) a tank four holds deeper than every
    hammer or frontless four on all twelve grounds (Muster 649 and 664 against the frontless mages' 618), while the best hammer-fronted
    four fell under the frontless mage four on Muster (1.137x) and Wyvern Roost (1.017x). PRIORITY_BOARD 2026-12-11 item 5 */
+/* (12-targets 35: the tank four is the reference, one_each; the hammer four it replaced is a lineup, hammer_mixed) */
 export const LINEUPS = {
   one_each: MIXED,
+  hammer_mixed: ['hammer', 'bow', 'mage', 'healer'],
   two_hammers: ['hammer', 'hammer', 'mage', 'healer'],
   two_bows: ['hammer', 'bow', 'bow', 'healer'],
   two_mages: ['hammer', 'mage', 'mage', 'healer'],
-  tank_mixed: ['tank', 'bow', 'mage', 'healer'],
   tank_mages: ['tank', 'mage', 'mage', 'healer'],
   frontless_mages: ['mage', 'mage', 'mage', 'healer'],
   frontless_bows: ['bow', 'bow', 'bow', 'healer'],
@@ -206,7 +209,7 @@ async function mutate(argv) {
   const [c1, c2] = clean;
   const monoAt = (gg, s, k) => ({ ...w, mono: { ...w.mono, [gg]: { ...w.mono[gg], [s]: w.mixed[gg] * k } } });
   const both = (s, k) => { const a = monoAt(c1, s, k); return { ...a, mono: { ...a.mono, [c2]: { ...a.mono[c2], [s]: w.mixed[c2] * k } } }; };
-  const flat = { hammer: 1, bow: 1, mage: 1, healer: 1 };
+  const flat = Object.fromEntries(STYLES.map((s) => [s, 1]));
   /* a planted ground's lineups: every V4-2 lineup at `fill`, the named ones over it */
   const lines = (fill, over = {}) => ({ ...Object.fromEntries(Object.keys(LINEUPS).map((id) => [id, fill])), ...over });
   const two = (topA, topB) => ({ base: { g1: 20, g2: 20 }, mixed: { g1: 10, g2: 10 }, mono: { g1: flat, g2: flat },

@@ -1,0 +1,43 @@
+{
+ "ground": "bellstone_cut",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 29,
+ "seeds": 4,
+ "hours": 3,
+ "start": 160,
+ "refStep": 180,
+ "played": 11300,
+ "personalLoot": true,
+ "wage": 14460,
+ "cells": {
+  "base:steady": {
+   "L": 29,
+   "deaths": 0,
+   "held": {
+    "mean": 179.3,
+    "perSeed": [
+     183,
+     184,
+     199,
+     151
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 11279
+    },
+    "incomePerHeroH": {
+     "mean": 11825
+    },
+    "storePerHeroH": {
+     "mean": 3058
+    }
+   }
+  }
+ }
+}

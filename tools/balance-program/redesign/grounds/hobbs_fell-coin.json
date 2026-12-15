@@ -1,0 +1,43 @@
+{
+ "ground": "hobbs_fell",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 67,
+ "seeds": 4,
+ "hours": 3,
+ "start": 700,
+ "refStep": 720,
+ "played": 22500,
+ "personalLoot": true,
+ "wage": 16829,
+ "cells": {
+  "base:steady": {
+   "L": 67,
+   "deaths": 0,
+   "held": {
+    "mean": 718,
+    "perSeed": [
+     723,
+     729,
+     712,
+     708
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 16458
+    },
+    "incomePerHeroH": {
+     "mean": 17086
+    },
+    "storePerHeroH": {
+     "mean": 3393
+    }
+   }
+  }
+ }
+}

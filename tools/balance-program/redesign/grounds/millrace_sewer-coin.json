@@ -1,0 +1,43 @@
+{
+ "ground": "millrace_sewer",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 12,
+ "seeds": 4,
+ "hours": 3,
+ "start": 30,
+ "refStep": 50,
+ "played": 7500,
+ "personalLoot": true,
+ "wage": 13512,
+ "cells": {
+  "base:steady": {
+   "L": 12,
+   "deaths": 0,
+   "held": {
+    "mean": 66,
+    "perSeed": [
+     72,
+     83,
+     53,
+     56
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 12898
+    },
+    "incomePerHeroH": {
+     "mean": 13269
+    },
+    "storePerHeroH": {
+     "mean": 2072
+    }
+   }
+  }
+ }
+}

@@ -220,7 +220,6 @@ ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, re
 function companyFails(pins, company, read) {
   const out = [], same = (st) => Array.isArray(st) && st.length === company.length && st.every((x, i) => x === company[i]);
   for (const [g, pin] of Object.entries(pins)) {
-    if (pin.hand) continue;
     if (!same(pin.company)) { out.push('NG-11 ' + g + ' was cut on ' + JSON.stringify(pin.company || null) + ', not the band rule\'s company ' + company.join(', ') + ': node tools/new-ground.mjs ' + g + ' ... --write'); continue; }
     const ev = read.evidence(g, pin);
     for (const cell of ['floor', 'ref', 'top']) if (!same(ev[cell].styles)) out.push('NG-11 ' + g + ' ' + cell + ' report played ' + JSON.stringify(ev[cell].styles || null) + ', its pin says ' + company.join(', '));

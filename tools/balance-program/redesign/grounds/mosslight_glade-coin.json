@@ -1,0 +1,43 @@
+{
+ "ground": "mosslight_glade",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 23,
+ "seeds": 4,
+ "hours": 3,
+ "start": 90,
+ "refStep": 110,
+ "played": 7900,
+ "personalLoot": true,
+ "wage": 14118,
+ "cells": {
+  "base:steady": {
+   "L": 23,
+   "deaths": 0,
+   "held": {
+    "mean": 108.5,
+    "perSeed": [
+     118,
+     105,
+     107,
+     104
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 6694
+    },
+    "incomePerHeroH": {
+     "mean": 6984
+    },
+    "storePerHeroH": {
+     "mean": 3254
+    }
+   }
+  }
+ }
+}

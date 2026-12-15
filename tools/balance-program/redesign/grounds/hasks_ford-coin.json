@@ -1,0 +1,43 @@
+{
+ "ground": "hasks_ford",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 46,
+ "seeds": 4,
+ "hours": 3,
+ "start": 640,
+ "refStep": 660,
+ "played": 7500,
+ "personalLoot": true,
+ "wage": 15476,
+ "cells": {
+  "base:steady": {
+   "L": 46,
+   "deaths": 0,
+   "held": {
+    "mean": 663.8,
+    "perSeed": [
+     679,
+     661,
+     651,
+     664
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 11107
+    },
+    "incomePerHeroH": {
+     "mean": 12064
+    },
+    "storePerHeroH": {
+     "mean": 3461
+    }
+   }
+  }
+ }
+}

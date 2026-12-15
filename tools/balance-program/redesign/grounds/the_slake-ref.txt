@@ -1,28 +1,31 @@
 
-V1 on the_slake (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
-held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+V1 on the_slake (3 seeds x 5 h, held step read from hour 2; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 2; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady        99.4 +- 6.8     -3.6  58.1    99    6.8    0.4       1       62      0     0  0 (0/0/0)                       6  {"hold":2108,"climb":355,"fall":13}
+base:steady       136.1 +- 7.5      4.1  70.8    97   12.3    0.9     1.3     54.3      0     0  0 (0/0/0)                       3  {"hold":578,"climb":226,"fall":8}
 
-pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady           1x  sd 0.03  n 4  window 6 h  seeds 0.99 0.99 0.98 1.03
+pay from a held start (hour 2 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.2451x  sd 0.0231  n 3  window 3 h  seeds 1.2211 1.2672 1.2469
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L57  coin 15336 +- 354  income 16330 +- 407  store 5549  kit share 0.34 (meal 420, drink 2326, charge 1144, shot 1660)  loot by band: common 238, uncommon 131, scarce 625, other 0  n 4
+  base:steady       L57  coin 14475 +- 1071  income 15457 +- 1032  store 3412  kit share 0.22 (meal 383, drink 1552, charge 660, shot 818)  loot by band: common 209, uncommon 140, scarce 324, other 309  n 3
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.638  bow 0.211  mage 0.062  healer 0.089
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.672  bow 0.137  mage 0.078  healer 0.113
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 17.3 land 66.95% hit 34.93 (5222.25/h) | bow dps 20.51 land 84.88% hit 28.86 (2093/h) | mage dps 21.53 land 99.93% hit 68.2 (258.5/h) | healer dps 10.37 land 99.83% hit 98.22 (260.5/h)
-                    greened_pikeman(swarm) 224.7/h 23.9 s 385 | bargeman(brute) 123.2/h 33.5 s 1152 | mudlark(stalker) 110.4/h 45.4 s 314 | color_sergeant(brute) 30.8/h 42.9 s 745
-                    broke off by: fall:bargeman@1 4, fall:greened_pikeman@0 4, fall:mudlark@1 2, fall:bargeman@0 2, fall:color_sergeant@0 1
+  base:steady       tank dps 11.51 land 60.4% hit 31.9 (6353/h) | bow dps 19.74 land 88.77% hit 52.62 (785/h) | mage dps 24.37 land 92.77% hit 56.65 (417/h) | healer dps 10.81 land 93.7% hit 76.33 (445.33/h)
+                    greened_pikeman(swarm) 195.9/h 29.2 s 469 | bargeman(brute) 107.3/h 41.7 s 1548 | mudlark(stalker) 96.5/h 42.4 s 281 | color_sergeant(brute) 26.7/h 38.2 s 610
+                    broke off by: fall:bargeman@1 3, fall:bargeman@0 2, fall:greened_pikeman@0 1, fall:bargeman@2 1, fall:color_sergeant@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"brute":435,"swarm":391,"stalker":175} taken {"none":849,"frost":151} | bow dealt {"stalker":373,"swarm":348,"brute":279} taken {"frost":735,"none":265} | mage dealt {"swarm":411,"brute":321,"stalker":268} taken {"frost":926,"none":74} | healer dealt {"brute":425,"swarm":348,"stalker":227} taken {"frost":879,"none":121}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 43.9 (depth 10)  free 122  spell 829  food 49  taken 26.15 pm/s
+  base:steady       abs 57.9 (depth 18)  free 111  spell 823  food 65  taken 27.57 pm/s
 
-wall 83 s
+wall 29 s

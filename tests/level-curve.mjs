@@ -24,8 +24,9 @@
 //       Level takes more than LEVEL_PACE.smooth.ratio times the hours of the Level before
 //       it at the reference rate. Hours, not XP: a ground that pays three times more
 //       (the Thicket over the Cellar) must charge three times the XP for the same minutes
-//   C7  T-02 RE-AIMED (12-targets 2.6): on every scale ground (src/data/danger.js DANGER_GROUNDS), a Steady mixed four
-//       (hammer, bow, mage, healer; MID kits) started at its held depth (the game's own start: refStep - startMargin)
+//   C7  T-02 RE-AIMED (12-targets 2.6): on every scale ground (src/data/danger.js DANGER_GROUNDS), a Steady four of the band rule's
+//       company (BAND_RULE.company: tank, bow, mage, healer, the four every band and pay is cut on, 12-targets 35; until 2026-12-15 the
+//       hammer four; MID kits) started at its held depth (the game's own start: refStep - startMargin)
 //       earns the hours table's Level XP a head an hour, +-20%, at the ground's reference Level and 10 Levels over it.
 //       The real engine (tools/balance-program/redesign/held-four.mjs: 3 seeds x 2 h a cell, 9-17 s a seed; 32 cells, 7.6-12.2 min
 //       on a 4-core runner). Ground rows not on the scale are not judged. A scale ground with no reference Level in REF_LEVEL below
@@ -77,7 +78,7 @@ import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_CURVE, LEVEL_PACE, LEVEL_HOURS, levelHoursOf } from '../src/data/core-model.js';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, GEAR_STEPS, BAND_RULE } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
 import { playCells, tableRate } from '../tools/balance-program/redesign/held-four.mjs';
@@ -100,7 +101,8 @@ const overLevelOf = (g, L0) => {
   const top = Array.isArray(band) ? (Number.isInteger(ends) ? Math.min(band[1], ends - 1) : band[1]) : Infinity;
   return Math.max(L0, Math.min(L0 + C7_OVER, top));
 };
-const MIXED = ['hammer', 'bow', 'mage', 'healer'];
+/* C7's four: the band rule's company (12-targets 35), the reference company every refStep, refKillsHead and coin level is cut on */
+const REF_FOUR = [...BAND_RULE.company];
 /* one worker a core (tests/lineup-v4.mjs): the parent only waits on them, and held-four.mjs's default leaves a core of a 4-core runner idle */
 const WORKERS = Math.max(1, Math.min(8, cpus().length));
 
@@ -132,7 +134,7 @@ export function shardOf(argv) {
    under the code and data a cell plays (KEY_PATHS, sim output dirs aside), so an edit between the two is a fresh measure. */
 const KEY_PATHS = ['src', 'supabase/functions', 'tools', 'tests/hunt-core', 'tests/level-curve.mjs'];
 export function worldKey(cells) {
-  const h = createHash('sha256').update(JSON.stringify({ cells, C7_SEEDS, C7_HOURS, MIXED }));
+  const h = createHash('sha256').update(JSON.stringify({ cells, C7_SEEDS, C7_HOURS, REF_FOUR }));
   const walk = (rel) => {
     const st = statSync(join(ROOT, rel), { throwIfNoEntry: false });
     if (st && st.isFile()) { h.update(rel + '\0'); h.update(readFileSync(join(ROOT, rel))); }
@@ -235,7 +237,7 @@ async function measureHeld({ start, cells: picked }) {
     /* A GROUND INSIDE ONE GEAR TIER (29-tuning-pass.md 7.5, lane/scale-grounds-2): its companies wear its own tier, as its band was cut; at the
        Thicket's top Level the Lab's MID kit is iron (item Level 20 since the Glade stamps it), a company that has outgrown the ground */
     const own = insideOneTier(g) ? { maxIl: DANGER_GROUNDS[g].gearLevel + GEAR_STEPS.tierSteps - 1 } : {};
-    return { id: `${g}:${L}`, ground: g, L, styles: MIXED, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) };
+    return { id: `${g}:${L}`, ground: g, L, styles: REF_FOUR, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) };
   });
   const res = await playCells(ROOT, cells, { workers: WORKERS });
   const held = {};

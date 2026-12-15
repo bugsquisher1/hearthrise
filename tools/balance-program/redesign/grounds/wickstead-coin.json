@@ -1,0 +1,43 @@
+{
+ "ground": "wickstead",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 13,
+ "seeds": 4,
+ "hours": 3,
+ "start": 100,
+ "refStep": 120,
+ "played": 15700,
+ "personalLoot": true,
+ "wage": 13566,
+ "cells": {
+  "base:steady": {
+   "L": 13,
+   "deaths": 0,
+   "held": {
+    "mean": 118.8,
+    "perSeed": [
+     124,
+     100,
+     136,
+     115
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 9253
+    },
+    "incomePerHeroH": {
+     "mean": 9513
+    },
+    "storePerHeroH": {
+     "mean": 2771
+    }
+   }
+  }
+ }
+}

@@ -1,28 +1,31 @@
 
-V1 on pyre_field (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
-held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+V1 on pyre_field (3 seeds x 5 h, held step read from hour 2; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 2; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady         8.4 +- 2.5       -3  90.2   100   10.4      1       0     71.8      0     0  0 (0/0/0)                       6  {"hold":2445,"climb":386,"fall":37}
+base:steady        56.8 +- 6       -1.7    54  90.1   14.1    0.9       1     61.1      0     0  1 (0/0/1)                       3  {"hold":676,"climb":224,"fall":13}
 
-pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady        0.66x  sd 0.01  n 4  window 6 h  seeds 0.66 0.67 0.65 0.66
+pay from a held start (hour 2 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.1536x  sd 0.0381  n 3  window 3 h  seeds 1.1975 1.1297 1.1337
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L70  coin 9963 +- 86  income 12098 +- 220  store 3909  kit share 0.32 (meal 480, drink 2280, charge 1149, shot 0)  loot by band: common 1083, uncommon 139, scarce 913, other 0  n 4
+  base:steady       L70  coin 15308 +- 220  income 17679 +- 253  store 2580  kit share 0.15 (meal 354, drink 1563, charge 663, shot 0)  loot by band: common 1108, uncommon 158, scarce 587, other 518  n 3
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.544  bow 0.19  mage 0.105  healer 0.161
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.619  bow 0.141  mage 0.102  healer 0.138
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 20.94 land 68.88% hit 43.37 (4455.75/h) | bow dps 20.49 land 89.95% hit 42.35 (1592.75/h) | mage dps 25.83 land 94.43% hit 61.08 (610/h) | healer dps 12.9 land 91.42% hit 50.29 (1137.5/h)
-                    charred_pikeman(swarm) 224.5/h 21.2 s 428 | pyre_wraith(caster) 70.9/h 29.3 s 1576 | stoker(brute) 94.4/h 28.9 s 1175 | lurcher(stalker) 70.8/h 37.2 s 302 | provost(brute) 35.3/h 20.6 s 428
-                    broke off by: fall:charred_pikeman@0 23, fall:stoker@0 7, fall:pyre_wraith@0 4, fall:provost@0 3
+  base:steady       tank dps 12.5 land 61.93% hit 35.17 (6516.33/h) | bow dps 21.49 land 94.83% hit 77.42 (673/h) | mage dps 29.44 land 96.27% hit 70.51 (537/h) | healer dps 13.63 land 95.57% hit 82.86 (616/h)
+                    charred_pikeman(swarm) 219.3/h 27.7 s 508 | lurcher(stalker) 74.2/h 32.9 s 256 | pyre_wraith(caster) 60.2/h 34.5 s 1707 | stoker(brute) 80.1/h 33.4 s 1504 | provost(brute) 29.9/h 31.1 s 555
+                    broke off by: fall:charred_pikeman@0 10, fall:stoker@0 2, fall:provost@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"swarm":398,"brute":330,"caster":137,"stalker":135} taken {"none":906,"ember":94} | bow dealt {"swarm":348,"stalker":237,"brute":228,"caster":186} taken {"none":589,"ember":411} | mage dealt {"swarm":415,"brute":233,"stalker":198,"caster":154} taken {"none":540,"ember":460} | healer dealt {"swarm":384,"brute":303,"stalker":173,"caster":140} taken {"none":586,"ember":414}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 65.3 (depth 2)  free 142  spell 818  food 40  taken 27.45 pm/s
+  base:steady       abs 82.3 (depth 11)  free 127  spell 829  food 43  taken 28.6 pm/s
 
-wall 70 s
+wall 26 s

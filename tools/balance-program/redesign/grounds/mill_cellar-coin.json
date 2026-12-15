@@ -1,0 +1,43 @@
+{
+ "ground": "mill_cellar",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 3,
+ "seeds": 4,
+ "hours": 3,
+ "start": 150,
+ "refStep": 170,
+ "played": 120000,
+ "personalLoot": true,
+ "wage": 13035,
+ "cells": {
+  "base:steady": {
+   "L": 3,
+   "deaths": 0,
+   "held": {
+    "mean": 162,
+    "perSeed": [
+     176,
+     154,
+     170,
+     148
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 19979
+    },
+    "incomePerHeroH": {
+     "mean": 20361
+    },
+    "storePerHeroH": {
+     "mean": 2444
+    }
+   }
+  }
+ }
+}

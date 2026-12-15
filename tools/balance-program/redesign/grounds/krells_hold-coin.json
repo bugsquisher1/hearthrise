@@ -1,0 +1,43 @@
+{
+ "ground": "krells_hold",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 97,
+ "seeds": 4,
+ "hours": 3,
+ "start": 80,
+ "refStep": 100,
+ "played": 3600,
+ "personalLoot": true,
+ "wage": 18970,
+ "cells": {
+  "base:steady": {
+   "L": 97,
+   "deaths": 0,
+   "held": {
+    "mean": 105.5,
+    "perSeed": [
+     90,
+     109,
+     126,
+     97
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 14547
+    },
+    "incomePerHeroH": {
+     "mean": 15423
+    },
+    "storePerHeroH": {
+     "mean": 3308
+    }
+   }
+  }
+ }
+}

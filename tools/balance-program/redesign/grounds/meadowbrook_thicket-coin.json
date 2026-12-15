@@ -1,0 +1,43 @@
+{
+ "ground": "meadowbrook_thicket",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 10,
+ "seeds": 4,
+ "hours": 3,
+ "start": 140,
+ "refStep": 160,
+ "played": 41100,
+ "personalLoot": true,
+ "wage": 13404,
+ "cells": {
+  "base:steady": {
+   "L": 10,
+   "deaths": 0,
+   "held": {
+    "mean": 168,
+    "perSeed": [
+     183,
+     157,
+     157,
+     175
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 10364
+    },
+    "incomePerHeroH": {
+     "mean": 10515
+    },
+    "storePerHeroH": {
+     "mean": 2721
+    }
+   }
+  }
+ }
+}

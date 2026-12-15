@@ -1,0 +1,43 @@
+{
+ "ground": "muster_barrows",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 60,
+ "seeds": 4,
+ "hours": 3,
+ "start": 630,
+ "refStep": 650,
+ "played": 9900,
+ "personalLoot": true,
+ "wage": 16365,
+ "cells": {
+  "base:steady": {
+   "L": 60,
+   "deaths": 0,
+   "held": {
+    "mean": 639.3,
+    "perSeed": [
+     636,
+     646,
+     651,
+     624
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 15004
+    },
+    "incomePerHeroH": {
+     "mean": 15778
+    },
+    "storePerHeroH": {
+     "mean": 3440
+    }
+   }
+  }
+ }
+}

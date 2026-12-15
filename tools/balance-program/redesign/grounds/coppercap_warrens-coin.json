@@ -1,0 +1,43 @@
+{
+ "ground": "coppercap_warrens",
+ "styles": [
+  "tank",
+  "bow",
+  "mage",
+  "healer"
+ ],
+ "L": 41,
+ "seeds": 4,
+ "hours": 3,
+ "start": 110,
+ "refStep": 130,
+ "played": 4100,
+ "personalLoot": true,
+ "wage": 15170,
+ "cells": {
+  "base:steady": {
+   "L": 41,
+   "deaths": 0,
+   "held": {
+    "mean": 137.3,
+    "perSeed": [
+     144,
+     116,
+     154,
+     135
+    ]
+   },
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 8215
+    },
+    "incomePerHeroH": {
+     "mean": 8800
+    },
+    "storePerHeroH": {
+     "mean": 3080
+    }
+   }
+  }
+ }
+}

@@ -1,28 +1,31 @@
 
-V1 on coppercap_warrens (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
-held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+V1 on coppercap_warrens (3 seeds x 5 h, held step read from hour 2; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 2; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady          43 +- 5.1     -1.4  87.1  94.9    3.8    0.2     0.8     60.5      0     0  0 (0/0/0)                       6  {"hold":2183,"climb":226,"fall":7}
+base:steady       103.1 +- 3.8     -3.9  67.3   100    9.2    0.7     0.7     47.2      0     0  1 (0/0/1)                       3  {"hold":523,"climb":175,"fall":7}
 
-pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady        0.76x  sd 0.03  n 4  window 6 h  seeds 0.71 0.75 0.8 0.76
+pay from a held start (hour 2 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.1494x  sd 0.0161  n 3  window 3 h  seeds 1.1308 1.1586 1.1587
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L32  coin 10413 +- 394  income 11671 +- 454  store 4290  kit share 0.37 (meal 467, drink 2677, charge 1146, shot 0)  loot by band: common 220, uncommon 74, scarce 965, other 0  n 4
+  base:steady       L32  coin 11620 +- 439  income 13082 +- 523  store 2883  kit share 0.22 (meal 477, drink 1764, charge 642, shot 0)  loot by band: common 262, uncommon 82, scarce 586, other 532  n 3
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.588  bow 0.09  mage 0.12  healer 0.202
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.736  bow 0.097  mage 0.072  healer 0.096
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 13.59 land 72.13% hit 23.3 (4465.25/h) | bow dps 12.61 land 91.23% hit 34.59 (464.5/h) | mage dps 17.33 land 83.03% hit 18.1 (1171.75/h) | healer dps 9.21 land 83.82% hit 17.41 (2050.75/h)
-                    goblin_scavenger(swarm) 195.5/h 22.1 s 247 | goblin_skulker(shooter) 125.1/h 36.6 s 225 | goblin_digger(brute) 115/h 35.2 s 759 | hobgoblin_foreman(brute) 20/h 41.4 s 481 | chief_coppercap(caster) 10/h 72.6 s 374
-                    broke off by: fall:goblin_skulker@2 2, fall:goblin_scavenger@0 2, fall:goblin_digger@0 1, fall:goblin_digger@2 1, fall:goblin_skulker@3 1
+  base:steady       tank dps 9.09 land 66.7% hit 21.11 (7064.67/h) | bow dps 12.93 land 97.7% hit 65.36 (299.67/h) | mage dps 17.51 land 97.27% hit 48.69 (298.67/h) | healer dps 9.22 land 97.47% hit 65.49 (296.33/h)
+                    goblin_scavenger(swarm) 154.6/h 27.4 s 344 | goblin_skulker(shooter) 99.7/h 34.1 s 241 | goblin_digger(brute) 91.9/h 45.6 s 1163 | hobgoblin_foreman(brute) 15.3/h 73.8 s 891 | chief_coppercap(caster) 7.7/h 92.8 s 628
+                    broke off by: fall:goblin_scavenger@0 3, fall:goblin_digger@0 2, fall:hobgoblin_foreman@0 1, fall:goblin_digger@2 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"brute":274,"swarm":272,"caster":231,"shooter":223} taken {"none":850,"ember":150} | bow dealt {"shooter":320,"swarm":291,"brute":246,"caster":143} taken {"ember":965,"none":35} | mage dealt {"swarm":308,"shooter":276,"brute":269,"caster":147} taken {"ember":969,"none":31} | healer dealt {"brute":287,"shooter":266,"swarm":261,"caster":186} taken {"ember":961,"none":39}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 29.2 (depth 4)  free 121  spell 803  food 76  taken 24.98 pm/s
+  base:steady       abs 47.6 (depth 14)  free 91  spell 807  food 102  taken 28.6 pm/s
 
-wall 64 s
+wall 24 s

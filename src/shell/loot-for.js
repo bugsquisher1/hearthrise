@@ -73,6 +73,12 @@ export function topLoot(heroes, loot) {
   return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use }) => ({ it, n, use }));
 }
 
+/** The bag's SIDEGRADES for this hero (judgeFor: a cut that trades with the worn piece), ids in the bag's order: the end card's Compare row
+    (back-in-town.js). Never sold by Sell spare gear (keptChoices below). */
+export function sidegradesIn(cs, bag) {
+  return (bag || []).filter((r) => r && r.id && r.qty > 0 && (judgeFor(cs, r.id) || {}).verdict === 'sidegrade').map((r) => r.id);
+}
+
 /** The bag's pieces this hero has a use for that Equip upgrades would not put on: its sidegrades and what it grows into. A Set of ids. */
 export function keptChoices(cs, bag) {
   const out = new Set();

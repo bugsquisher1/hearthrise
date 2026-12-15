@@ -115,6 +115,10 @@
 .hw-upgrade.is-on { display: flex; }
 .hw-upgrade-q { flex: 1; min-width: 0; margin: 0; color: var(--ink-2); }
 .hw-upgrade .hw-primary { display: inline-block; flex: none; }
+.hw-upgrade .hw-primary[hidden] { display: none; }
+/* a tie the player settles: one press a piece (upgrade-line.js choicePress) */
+.hw-upgrade-pick { display: flex; flex-wrap: wrap; gap: 4px; }
+.hw-upgrade-pick:empty { display: none; }
 /* A gear control's own words (gear-gate.js, the press's answer): on the line it was pressed on, never only at the
    window's foot (Tyler 2026-10-24: an Equip refused off-screen read as "nothing happened"). */
 .hw-why { flex-basis: 100%; margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink); }

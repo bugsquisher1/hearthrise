@@ -11,6 +11,9 @@
 // the window's foot, out of view, Tyler 2026-10-24). While the server holds
 // the hero's hunt open the button is off and the line says so (gear-gate.js):
 // the engine refuses every equip mid-hunt.
+// A TIE OF PIECES THAT EACH BEAT THE WORN ONE (live playthrough 2026-12-15 #2: "No clear upgrade" over two weapons far better than the
+// Practice Sword, and Equip upgrades left it on): the line says to choose, and each piece is its own press, ONE `equip` naming that slot
+// and piece (upgrade-plan.js choicePress), the same pending mark and words as the line's own press.
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf, equipmentOf, skillsOf, roleOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -19,9 +22,10 @@ import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
 import { pieceSeats } from '../piece-suits.js';
-import { text, cls, prop, attr } from '../../render/paint.js';
+import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
-import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
+import { upgradePlan, upgradeWords, preferredWeight, choicePress } from '../upgrade-plan.js';
+import { itemName } from './bits.js';
 import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
 import { t as tx } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
@@ -59,6 +63,7 @@ export function upgradeOf(cs, over) {
 /** The line's skeleton. */
 export function upgradeLineHtml() {
   return '<div class="hw-upgrade" role="group" aria-label="Equip upgrades"><p class="hw-upgrade-q"></p>'
+    + '<span class="hw-upgrade-pick"></span>'
     + '<button type="button" class="hw-primary" data-hs-act="equip-upgrades">Equip upgrades</button>'
     + '<p class="hw-why hw-upgrade-why" role="status" aria-live="polite"></p></div>';
 }
@@ -76,11 +81,26 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
   const show = !!on && (plan.picks.length > 0 || (Array.isArray(plan.choices) && plan.choices.length > 0));
   cls(line, 'is-on', show);
   text(line.querySelector('.hw-upgrade-q'), show ? upgradeWords(plan) : '');
-  const b = line.querySelector('button');
+  const b = line.querySelector('[data-hs-act="equip-upgrades"]');
   prop(b, 'disabled', !!pending || !plan.picks.length || !show || !!opt.locked);
   attr(b, 'title', show ? upgradeWords(plan, Infinity, Infinity) : null);
   const lockWhy = typeof opt.locked === 'string' ? opt.locked : GEAR_HUNT_WORDS.upgrades;
   attr(b, 'data-off-why', show && opt.locked ? lockWhy : null);
+  /* a tie the player settles: one press a piece; with nothing else to put on, the line's own press steps aside for them */
+  const pick = show ? choicePress(plan) : null;
+  prop(b, 'hidden', !!pick && !plan.picks.length);
+  rows(line.querySelector('.hw-upgrade-pick'), pick ? pick.ids.map((id) => ({ slot: pick.slot, id })) : [], {
+    key: (o) => o.slot + ':' + o.id,
+    /* framed, never gold: neither piece is the better one (ONE BUTTON SYSTEM, shell.css) */
+    build: () => element(root.ownerDocument, '<button type="button" class="hh-tool" data-hs-act="equip-choice"></button>'),
+    patch: (el, o) => {
+      text(el, itemName(o.id));
+      attr(el, 'data-slot', o.slot);
+      attr(el, 'data-id', o.id);
+      prop(el, 'disabled', !!pending || !!opt.locked);
+      attr(el, 'data-off-why', opt.locked ? lockWhy : null);
+    },
+  });
   whyLine(line.querySelector('.hw-upgrade-why'), show ? opt.msg || (opt.locked ? lockWhy : '') : '', !!opt.msg);
 }
 
@@ -105,6 +125,14 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
     if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
     try { return await wearPlan(account, cs, plan.ops, wear); } finally { sc.wearing = null; }
   }, 'Putting it on…', () => { sc.msgAt = null; return hunt ? tx('bag.hunt_goes_on') : n === 1 ? 'Equipped 1 piece' : 'Put on ' + n + ' pieces.'; }, cs);
+}
+
+/** ONE PIECE OF A TIE PUT ON (the line's choice presses): `el` names the slot and the piece; only a piece of the tie `plan` offers now
+    (choicePress) is sent, as ONE `equip` through equipUpgrades. */
+export function equipChoice(cs, sc, repaint, plan, el, account) {
+  const pick = choicePress(plan), slot = el ? el.getAttribute('data-slot') : null, id = el ? el.getAttribute('data-id') : null;
+  if (!pick || pick.slot !== slot || !pick.ids.includes(id)) return Promise.resolve({ ok: false, error: 'busy' });
+  return equipUpgrades(cs, sc, repaint, { ops: { [slot]: id }, wear: [] }, account);
 }
 
 /** A TOWN PLAN PUT ON: ONE `equip` intent for its plain picks (none when it has none), then ONE hr_piece_wear a free Rare it names

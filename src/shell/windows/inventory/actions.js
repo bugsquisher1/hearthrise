@@ -57,7 +57,7 @@ import { menuHtml } from './menu.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
-import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { equipUpgrades, equipChoice } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { unlockRing } from './key-ring.js';
@@ -548,6 +548,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'confirm-no': sc.confirm = null; repaint(); return true;
     case 'bury-stop': doStopBury(st, repaint); return true;
     case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
+    case 'equip-choice': sc.menu = null; equipChoice(st.cs, sc, repaint, st.upgrade, el, st.account); return true;
     case 'ring-unlock': unlockRing(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;

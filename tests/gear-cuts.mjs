@@ -19,6 +19,11 @@
 //         with whose it is, then the card's order, Junk last; and the bag files a sell-only Rare drop under Valuables, never "Rare", the
 //         word a Trait piece stands as
 //
+//   GC-7  THE CHOICES HAVE PRESSES (live playthrough 2026-12-15 #1 and #2): the bag's sidegrades are a Compare row (counted from the hero's own
+//         read, loot-for.js sidegradesIn; its press opens the bag, Done once pressed, never the gold press) and Sell spare gear never takes
+//         one; a tie of pieces that each beat the worn one says to choose ("Choose your weapon: Heavy Steel Sword or Verdite Blade", never
+//         "No clear upgrade") and its Choose row is one press a piece, the hero's own in the company's row
+//
 //   node tests/gear-cuts.mjs           the cases, then every planted mutant (each must turn its case red)
 //
 // ci-step: economy-selftests | Gear cuts - drop shares, no draw added, one price, the sidegrade read, the end card's spare row
@@ -34,7 +39,8 @@ import { judgePiece } from '../src/core/upgrade-pick.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
-import { lootForWords, topLoot } from '../src/shell/loot-for.js';
+import { lootForWords, topLoot, sidegradesIn, spareOf } from '../src/shell/loot-for.js';
+import { upgradePlan, upgradeWords, choicePress } from '../src/shell/upgrade-plan.js';
 import { BAG_CATS } from '../src/shell/bag-model.js';
 
 const HERO = { bag: [], equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, skills: { defense: { level: 15, xp: 0 }, melee: { level: 15, xp: 0 } }, level: 15, pieces: [], chosen: 'heavy', prefer: 'heavy' };
@@ -129,11 +135,48 @@ export function check(o) {
   if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
   const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
   if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
+  /* GC-7: Hollis, Level 15, in an Iron Helm and an Iron Sword, home with two cuts of his own tier, an outgrown Bronze Helm and a Steel Helm */
+  const hs = { name: 'Hollis', equipment: HERO.equipment, level: { xp: 1, level: 15, into: 0, need: 100 }, skills: HERO.skills, tally: { weight: 'heavy' } };
+  const hollis = { slot: 0, status: 'ready', read: (k) => hs[k], record: { residue: {} } };
+  const hbag = [{ id: 'iron_helm_reinforced', qty: 1 }, { id: 'iron_sword_heavy', qty: 1 }, { id: 'bronze_helm', qty: 2 }, { id: 'steel_helm', qty: 1 }];
+  const sides = o.sides(hollis, hbag);
+  if (sides.join() !== 'iron_helm_reinforced,iron_sword_heavy') out.push('GC-7 the bag\'s sidegrades read ' + JSON.stringify(sides));
+  const sold = o.spare(hollis, hbag, { locked: new Set(), loot: {} }, { bids: new Map(hbag.map((r) => [r.id, 10])) }).lines.map((l) => l.item);
+  if (sold.join() !== 'bronze_helm') out.push('GC-7 Sell spare gear sells ' + JSON.stringify(sold) + ', a sidegrade with it or not the outgrown helm');
+  const cmp = o.town({ plan: null, bag, rules, bids, blessings: null, purse: 0, did: new Map(), spare, sides });
+  const row = cmp.steps.find((s) => s.id === 'compare');
+  if (!row || row.done || row.count !== 2 || row.title !== 'Compare 2 sidegrades' || row.words !== 'Reinforced Iron Helm and Heavy Iron Sword' || (row.place || {}).kind !== 'bag' || cmp.primary === 'compare') {
+    out.push('GC-7 the sidegrades read ' + JSON.stringify(row && [row.count, row.title, row.words, row.place, row.done, cmp.primary]));
+  }
+  const seenRow = o.town({ plan: null, bag, rules, bids, blessings: null, purse: 0, did: new Map([['compare', 'Compare 2 sidegrades']]), spare, sides }).steps.find((s) => s.id === 'compare');
+  if (!seenRow || !seenRow.done || seenRow.title !== 'Compare 2 sidegrades') out.push('GC-7 a pressed Compare row is not done: ' + JSON.stringify(seenRow && [seenRow.done, seenRow.title]));
+  const crewCmp = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: cmp }]).steps.find((s) => s.id === 'compare');
+  if (!crewCmp || crewCmp.count !== 2 || !/^Mirela: /.test(crewCmp.words)) out.push('GC-7 another hero\'s sidegrades are not on the company card: ' + JSON.stringify(crewCmp && [crewCmp.count, crewCmp.words]));
+  /* Ana, Level 40, on the Practice Sword with a Heavy Steel Sword and a Verdite Blade in the bag: each beats the worn one, neither the other */
+  const ana = o.plan({ equipment: { weapon: 'practice_sword', shield: 'practice_shield' }, bag: [{ id: 'steel_sword_heavy', qty: 1 }, { id: 'verdite_blade', qty: 1 }],
+    skills: { melee: { xp: 1e9, level: 99 }, defense: { xp: 1e9, level: 99 } }, level: 40 });
+  const anaWords = upgradeWords(ana), anaPick = o.press(ana);
+  if (anaWords !== 'Choose your weapon: Heavy Steel Sword or Verdite Blade' || JSON.stringify(anaPick) !== '{"slot":"weapon","ids":["steel_sword_heavy","verdite_blade"]}') {
+    out.push('GC-7 a hero on the Practice Sword over two better swords reads ' + JSON.stringify([anaWords, anaPick]));
+  }
+  const chose = o.town({ plan: ana, bag: [], rules, bids, blessings: null, purse: 0, did: new Map(), spare });
+  const pickRow = chose.steps.find((s) => s.id === 'choose');
+  if (!pickRow || JSON.stringify(pickRow.opts) !== '[{"equip":"weapon","id":"steel_sword_heavy"},{"equip":"weapon","id":"verdite_blade"}]' || chose.primary === 'choose') {
+    out.push('GC-7 the tie\'s row offers ' + JSON.stringify(pickRow && [pickRow.opts, chose.primary]));
+  }
+  if (((tied.steps.find((s) => s.id === 'choose') || {}).opts || []).length) out.push('GC-7 (CONTROL) a tie the bag does not hold offers presses');
+  const crewPick = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 2, name: 'Ana', town: chose }]).steps.find((s) => s.id === 'choose');
+  if (!crewPick || JSON.stringify((crewPick.opts || []).map((x) => x.hero + ':' + x.id)) !== '["2:steel_sword_heavy","2:verdite_blade"]') {
+    out.push('GC-7 the company\'s Choose row presses ' + JSON.stringify(crewPick && crewPick.opts) + ', not Ana\'s own');
+  }
+  const settled = o.town({ plan: { ops: {}, picks: [], choices: [] }, bag: [], rules, bids, blessings: null, purse: 0, did: new Map([['choose', 'Choose 1 piece']]), spare })
+    .steps.find((s) => s.id === 'choose');
+  if (!settled || !settled.done) out.push('GC-7 a tie settled on the card leaves no Done row');
   return out;
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS });
+  top: topLoot, cats: BAG_CATS, sides: sidegradesIn, spare: spareOf, plan: upgradePlan, press: choicePress });
 
 const MUTANTS = [
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
@@ -150,6 +193,11 @@ const MUTANTS = [
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],
   ['GC-6', 'Top loot keeps the card\'s order, Junk at its head', (o) => { o.top = (h, loot) => loot.map(([it, n]) => ({ it, n, use: '' })); }],
   ['GC-6', 'the bag\'s Rare chip holds sell-only drops', (o) => { o.cats = BAG_CATS.map(([id, l]) => [id, id === 'rare' ? 'Rare' : l]); }],
+  ['GC-7', 'the sidegrades have no row', (o) => { o.town = (x) => townSteps({ ...x, sides: [] }); }],
+  ['GC-7', 'a pressed Compare row stays open', (o) => { o.town = (x) => townSteps({ ...x, did: new Map([...(x.did || new Map())].filter(([k]) => k !== 'compare')) }); }],
+  ['GC-7', 'the sidegrades sold as spare gear', (o) => { o.spare = (cs, bag, rules, shop) => ({ lines: [...spareOf(cs, bag, rules, shop).lines, ...sidegradesIn(cs, bag).map((item) => ({ item, qty: 1 }))] }); }],
+  ['GC-7', 'the tie read as a trade with no presses', (o) => { o.plan = (x) => { const p = upgradePlan(x); return { ...p, choices: p.choices.map((c) => ({ ...c, held: false })) }; }; }],
+  ['GC-7', 'the company presses the viewed hero\'s tie for another', (o) => { o.company = (list) => { const r = companyTown(list); return { ...r, steps: r.steps.map((s) => (s.id === 'choose' && s.opts ? { ...s, opts: s.opts.map((x) => ({ ...x, hero: list[0].slot })) } : s)) }; }; }],
 ];
 
 if (isMain(import.meta.url)) {
@@ -163,5 +211,5 @@ if (isMain(import.meta.url)) {
     if (!hit) { console.error('MISSED  ' + rule + ' ' + name); bad++; }
   }
   if (bad) { console.error('gear-cuts: ' + bad + ' planted mutant(s) survived'); process.exit(1); }
-  console.log('gear-cuts: drop shares, no draw added, one price, the sidegrade read and the end card\'s spare row green; ' + MUTANTS.length + ' of ' + MUTANTS.length + ' mutants caught');
+  console.log('gear-cuts: drop shares, no draw added, one price, the sidegrade read, the end card\'s spare row and its choices green; ' + MUTANTS.length + ' of ' + MUTANTS.length + ' mutants caught');
 }

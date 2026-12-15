@@ -10,6 +10,7 @@
 //   crewOf(peers, cs)        the account's other heroes home from cs's party (open, seated in it, no hunt open), slot order
 //   companyTown(list)        one hero's rows with the crew's folded in: [{ slot, name, town }] -> { steps, primary }; pure
 //   companyPress(ctx, cs, sc, repaint, s, leftOf)  a folded row's press: each hero's own intent for its own step, one after another
+//   pickPress(ctx, cs, sc, repaint, s, key)  a Choose row's piece: ONE `equip` on the hero whose tie it is
 //   sellOut(send, leftOf, first)  one Sell press: sale after sale of what it named until it is gone (SALES_PER_PRESS at most)
 //   raresOf(peers, cs, cur, newest)  the Rares the card tells: this hero's from its session, and on the newest card the crew's from theirs
 // Display and presses only: every count, value and piece is the server's (the envelopes' sections); the server judges every intent.
@@ -18,17 +19,18 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { piecesFoundIn } from '../session/piece-sections.js';
-import { SALES_PER_PRESS, alwaysSell, depositPlanned } from './back-in-town.js';
+import { SALES_PER_PRESS, POINTS, alwaysSell, depositPlanned } from './back-in-town.js';
 import { runIntent } from './intent-words.js';
 import { wearPlan } from './widgets/upgrade-line.js';
 import { gold, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 /* The rows every hero of the company does in one press: each hero's own step, the counts and values summed. */
-const FOLD = Object.freeze(['equip', 'choose', 'sell', 'spare', 'always', 'deposit']);
+const FOLD = Object.freeze(['equip', 'choose', 'compare', 'sell', 'spare', 'always', 'deposit']);
 /* ...and the unit each hero's count is said in (qa-late-1211 c: "Hollis 18" beside a Level column read as a Level): Equip puts on pieces,
    Sell and Deposit move stacks, Always sell plans items */
-const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks', spare: 'summary.crew_stacks', always: 'summary.crew_items', deposit: 'summary.crew_stacks' });
+const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', compare: 'summary.crew_pieces', sell: 'summary.crew_stacks', spare: 'summary.crew_stacks',
+  always: 'summary.crew_items', deposit: 'summary.crew_stacks' });
 /* ...each hero's count kept whole on its line (a wrap never parts "Mirela" from "6 pieces"), the house's dot between them (format.js sepHtml) */
 const NBSP = ' ';
 
@@ -61,7 +63,7 @@ export function companyTown(list) {
   }
   for (const s of own.steps) if (!FOLD.includes(s.id)) out.push(s);
   if (own.primary === 'party' || own.primary === 'ground') return { steps: out, primary: own.primary };
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
+  const first = out.find((s) => !s.done && !POINTS.has(s.id));
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
@@ -69,15 +71,21 @@ export function companyTown(list) {
 function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
   const solo = open.length === 1;
-  const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
-    : open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)).join(NBSP + '· ');
+  /* A CHOOSE ROW'S PRESSES (back-in-town.js `opts`, one a piece): the first hero's tie that has them, each press naming that hero (`hero`); the
+     words name that tie first, then the other heroes' counts */
+  const pick = id === 'choose' ? open.find((p) => Array.isArray(p.step.opts) && p.step.opts.length) || null : null;
+  const own = (p) => (p.slot === me && solo ? p.step.words : t('summary.crew_one', { name: p.name, words: p.step.words }));
+  const words = solo ? own(open[0])
+    : (pick ? [own(pick)] : []).concat(open.filter((p) => p !== pick).map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP))).join(NBSP + '· ');
   const title = id === 'equip' ? t('summary.equip_n', { count })
     : id === 'choose' ? t('summary.choose_n', { count })
+    : id === 'compare' ? t('summary.compare_n', { count })
     : id === 'spare' ? t('summary.spare_n', { count, total: gold(worth) })
     : id === 'sell' ? (open.every((p) => p.step.junk) ? t('summary.sell_junk', { total: gold(worth) }) : t('summary.sell_n', { count, total: gold(worth) }))
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })
         : open[0].step.title;
-  return Object.assign({}, open[0].step, { count, title, words, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
+  return Object.assign({}, open[0].step, { count, title, words, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) },
+    id === 'choose' ? { opts: pick ? pick.step.opts.map((o) => Object.assign({}, o, { hero: pick.slot })) : [], icon: pick ? pick.step.icon : open[0].step.icon } : {});
 }
 
 /* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
@@ -123,6 +131,18 @@ export async function companyPress(ctx, cs, sc, repaint, s, leftOf) {
   }, busy, (a) => (s.id === 'equip' ? t('summary.equipped', { count: a.worn }) : s.id === 'sell' || s.id === 'spare' ? t('summary.sold', { gold: gold(a.paid) })
     : s.id === 'always' ? t('summary.always_done', { count: a.set }) : t('summary.deposited', { count: a.moved })), cs);
   return Object.assign({}, r, { fresh });
+}
+
+/**
+ * ONE PIECE OF A TIE PUT ON (a Choose row's press, back-in-town.js `opts`; live playthrough 2026-12-15 #2): `key` names the hero, the slot and the
+ * piece as the row drew it; only a press the row still offers goes, as ONE `equip` on that hero (wearPlan), the first refusal its words.
+ * @returns {Promise<any>}
+ */
+export function pickPress(ctx, cs, sc, repaint, s, key) {
+  const o = (s.opts || []).find((x) => x.hero + ':' + x.equip + ':' + x.id === key);
+  const h = !o ? null : o.hero === undefined || o.hero === cs.slot ? cs : ctx.peers().find((p) => p.slot === o.hero) || null;
+  if (!h) return Promise.resolve(null);
+  return runIntent(sc, repaint, () => wearPlan(ctx.account, h, { [o.equip]: o.id }, []), t('summary.equipping'), () => t('summary.equipped', { count: 1 }), cs);
 }
 
 /* ONE HERO'S OWN INTENT for its own step of a folded row, its answer handed up to companyPress's runIntent. */

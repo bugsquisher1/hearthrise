@@ -7,6 +7,11 @@
 // summary (windows/hunt-summary.js) shows these steps under the hunt's numbers,
 // each ONE press with its real count and value, in the order a player does them:
 //   equip     what Equip upgrades would put on (upgrade-plan.js): ONE `equip`
+//   choose    the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`): a tie of pieces that each beat the worn one is one press a
+//             piece (choicePress: ONE `equip` naming that slot and piece; live playthrough 2026-12-15 #2), a worn bane or resistance's trade opens the bag
+//   compare   THE SIDEGRADES IN THE BAG (live playthrough 2026-12-15 #1: the cuts drop often and Top loot names them, and the card read all Done with
+//             the choice in the bag): the cuts that trade with the worn piece (loot-for.js sidegradesIn), its press opens the bag and the row reads
+//             Done once pressed (the pieces stay: no sale here takes one, loot-for.js spareOf keeps them)
 //   sell      every stack the LOOT PLAN marks Sell (Dispatch loot's own rule) AND the junk no plan
 //             holds (balance program L03, 2026-11-20: "Sell junk for N gp" on the end card; the
 //             junk is the Shop's own "Sell all junk" set, bag-model.js lootToSell, never a second
@@ -37,9 +42,9 @@
 // the first open step is the card's ONE gold press, else Hunt again is (after a ground outgrown, the next ground is).
 // ════════════════════════════════════════════════════════════════════════
 import { sellPlan, sellQty, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
-import { upgradeWords } from './upgrade-plan.js';
+import { upgradeWords, choicePress } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
-import { spareOf } from './loot-for.js';
+import { spareOf, sidegradesIn } from './loot-for.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -58,6 +63,8 @@ import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { t } from '../render/player-text.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
+/** The rows that point or ask the player to pick, never the card's gold press (company-chores.js reads the same set). */
+export const POINTS = Object.freeze(new Set(['buy', 'ground', 'choose', 'compare']));
 /** How many sales one press of Sell makes (company-chores.js sellOut): a stack of more than this many thousands takes another press. */
 export const SALES_PER_PRESS = 8;
 const names = (ids) => listWords(ids.map(itemName));
@@ -101,8 +108,8 @@ function crewOf(cs) {
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
- *           spare?: {lines:{item:string,qty:number}[]}|null }} o
- *        spare: Sell spare gear's sale (loot-for.js spareOf);
+ *           spare?: {lines:{item:string,qty:number}[]}|null, sides?: string[] }} o
+ *        spare: Sell spare gear's sale (loot-for.js spareOf); sides: the bag's sidegrades for this hero (loot-for.js sidegradesIn), item ids;
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
  *        card, each with its title as it was pressed (a done row keeps saying what it did: "Sell 17 stacks for 5,407 gp · Done"); buy: next-buy.js nextBuy's answer;
  *        needs: what the House's next steps name (bag-model.js upgradeNeeds), which no junk sale takes; sold: the junk this card's sale took with no plan;
@@ -115,7 +122,9 @@ function crewOf(cs) {
  *        of two or more is offered no recruits and never told to go on alone (audit 2026-11-29 R-12: four one-hero accounts in one party
  *        each read "Recruit your party" and "Go on alone to The Sewer")
  * @returns {{ steps: {id:string, title:string, words:string, verb:string, icon:string|null, done:boolean, count:number,
- *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], cost?:number, place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[], town?:boolean}[], primary: string }}
+ *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], cost?:number, place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[], town?:boolean,
+ *             opts?:{equip:string, id:string}[], seen?:boolean}[], primary: string }}  `opts`: a Choose row's presses, one a piece;
+ *             `seen`: a row whose press opens its place and is done once pressed
  */
 export function townSteps(o) {
   const did = (o && o.did) || new Map();
@@ -131,13 +140,19 @@ export function townSteps(o) {
     verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {},
     /* a free Rare its seat suits goes on by its own verb (upgrade-line.js wearPlan) */
     wear: plan && Array.isArray(plan.wear) ? plan.wear.slice() : [] });
-  /* choose: the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`); opens the bag, never the gold press */
-  const ties = (plan && plan.choices) || [];
-  if (ties.length) {
-    out.push({ id: 'choose', count: ties.length, done: false, title: t('summary.choose_n', { count: ties.length }),
-      words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
-      verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
-  }
+  /* choose: the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`), never the gold press. A tie of pieces that each beat the worn
+     one is settled here, one press a piece (`opts`: upgrade-plan.js choicePress, named first); a worn bane or resistance's trade opens the bag */
+  const pick = choicePress(plan);
+  const ties = pick ? [...((plan && plan.choices) || [])].sort((a, b) => (b.slot === pick.slot) - (a.slot === pick.slot)) : (plan && plan.choices) || [];
+  add({ id: 'choose', count: ties.length, title: t('summary.choose_n', { count: ties.length }),
+    /* (the tie the presses settle is named by its slot alone: its pieces are the presses) */
+    words: ties.slice(0, 2).map((c, i) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + (pick && !i ? '' : ': ' + listWords(c.ids.map(itemName), 3, 'or'))).join(' · '),
+    verb: t('summary.choose'), icon: ties.length ? ties[0].ids[0] : null, place: { kind: 'bag' },
+    opts: pick ? pick.ids.map((id) => ({ equip: pick.slot, id })) : [] });
+  /* compare: the sidegrades the bag holds (`sides`, item ids); its press opens the bag, and once pressed the row reads Done, the pieces still there */
+  const sides = o && Array.isArray(o.sides) ? o.sides : [];
+  add({ id: 'compare', count: did.has('compare') ? 0 : sides.length, title: t('summary.compare_n', { count: sides.length }), words: sides.length ? names(sides) : '',
+    verb: t('summary.compare'), icon: sides.length ? sides[0] : null, place: { kind: 'bag' }, seen: true });
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the
      House's next step names, `needs`), at the shop's bids (a stack with no bid is not sold: nothing could show what it brings), one sale's worth
      of lines. No junk is named before the server's plans are read: a locked stack is the plan section's to say. */
@@ -223,7 +238,7 @@ export function townSteps(o) {
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
   const buy = o && o.buy;
   if (buy) out.push({ id: 'buy', count: 1, done: false, title: buy.title, words: buy.words, verb: t('controls.show'), icon: buy.icon || null, glyph: buy.glyph || null, place: buy.place });
-  const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');
+  const first = out.find((s) => !s.done && !POINTS.has(s.id));
   /* A GROUND OUTGROWN (`outgrown`: the hunt ended at its endsAtLevel, src/data/hunt-grounds.js) has no Hunt again (the server refuses it), so
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */
@@ -242,7 +257,8 @@ export function townStepsOf(cs, did, sold, card) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, sides: sidegradesIn(cs, bag || []),
+    blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 

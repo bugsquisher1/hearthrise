@@ -92,12 +92,14 @@ export const SHOP_TEXT = Object.freeze({
   sell_junk: 'Sell all junk',
   sell_junk_for: 'Sell all junk for {total}',
   junk_keeps_it: 'Kept by Sell all junk',
-  /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when every slot it could fill is a tie. An armor weight
-     picked at Tamsin's settles a tie between weights, so only that tie says so (a Keen ring against a Surge ring is not one). */
   /* A perk a piece adds that its name does not say (a jewelry row's name says its own). */
   upgrade_adds_perk: 'adds {perk}',
+  /* The Equip upgrades line (src/shell/upgrade-plan.js upgradeWords), in the Shop and the bag, when a plain stronger piece would trade away the worn
+     one's bane or resistance: {ties} the trades, each in upgrade_tie_bane's or upgrade_tie_resist's words. */
   upgrade_tie: 'No clear upgrade: {ties}',
-  upgrade_tie_weights: 'No clear upgrade: {ties}',
+  /* A tie of pieces that each beat the worn one (src/shell/upgrade-plan.js chooseWords, live playthrough 2026-12-15 #2): the player's pick, one
+     press an option. {slot} the doll's slot in lower case ("weapon"), {options} the pieces joined by "or". */
+  upgrade_choose: 'Choose your {slot}: {options}',
   /* One tie's words when a plain stronger weapon in the bag would lose the worn one's bane (designer 2026-11-11): `more` is item.bane_more's line, the tooltip's. */
   upgrade_tie_bane: '{plain} hits harder, {bane} does {more}',
   /* The same for a worn piece's resistance (src/shell/upgrade-plan.js, lane/a-next-steps): a plain piece that adds a number would lose it where a monster in range

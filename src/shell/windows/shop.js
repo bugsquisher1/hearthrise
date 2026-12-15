@@ -49,7 +49,7 @@ import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
-import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
+import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades, equipChoice } from '../widgets/upgrade-line.js';
 import { gearLockWhy, rowNeed, withNeed } from '../gear-gate.js';
 import { revealInWindow } from '../widgets/bits.js';
 import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services.js';
@@ -408,6 +408,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; for (const p of body.querySelectorAll('.hw-pane')) p.scrollTop = 0; repaint(); return true; }
   if (action === 'buy') { buyOffer(cs, sc, repaint, el.getAttribute('data-offer')); return true; }
   if (action === 'equip-upgrades') { equipUpgrades(cs, sc, repaint, upgradeOf(cs), ctx.account); return true; }
+  if (action === 'equip-choice') { equipChoice(cs, sc, repaint, upgradeOf(cs), el, ctx.account); return true; }
   if (action === 'sell' || action === 'sell-loot' || action === 'sell-spare') {
     const items = bagOf(cs) || [];
     const rules = rulesOf(cs);

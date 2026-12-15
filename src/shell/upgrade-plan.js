@@ -75,11 +75,10 @@
 //     a bare armor slot takes the piece that guards most, so it never waits (played 2026-11-04)
 // Display and intent NAMES only: nothing here is a gate the server trusts.
 // ════════════════════════════════════════════════════════════════════════
-import { ITEMS } from '../data/items.js';
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
-import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf, weightOf } from '../core/upgrade-pick.js';
+import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
 import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
@@ -150,6 +149,7 @@ const traitGains = (id, was) => { const w = traitWords(id); return w && w !== tr
  */
 export function upgradePlan(o) {
   const p = pickUpgrades(o);
+  const held = new Set(((o && o.bag) || []).filter((r) => r && r.qty > 0).map((r) => r.id));
   /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
   const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
@@ -163,10 +163,27 @@ export function upgradePlan(o) {
     }),
     /* the free Rares it puts on, each its own hr_piece_wear (upgrade-line.js wearPlan): never part of `ops` */
     wear: p.picks.filter((k) => k.piece).map((k) => ({ slot: k.slot, piece: k.piece })),
-    /* a resistance trade's line names what the plain piece adds */
-    choices: p.choices.map(({ gainFrom, gainTo, ...c }) => (gainFrom ? { ...c, gain: (gainsOf(gainFrom, gainTo)[0] || { text: '' }).text } : c)),
+    /* a resistance trade's line names what the plain piece adds; a tie of pieces that each beat the worn one is `held` when the bag holds every
+       one of them (choicePress: one press an option; a free Rare in a tie is the doll's) */
+    choices: p.choices.map(({ gainFrom, gainTo, ...c }) => (gainFrom ? { ...c, gain: (gainsOf(gainFrom, gainTo)[0] || { text: '' }).text }
+      : c.keeps ? c : { ...c, held: c.ids.every((id) => held.has(id)) })),
   };
 }
+
+/** The most pieces a tie offers as presses; a wider tie is picked on the doll. */
+export const CHOICE_PRESSES_MAX = 3;
+/** THE TIE ONE PRESS AN OPTION SETTLES (live playthrough 2026-12-15 #2: four heroes stayed on Practice weapons because two better ones tied, and
+    the bag said "No clear upgrade"): the first slot whose pieces each beat the worn one (no worn bane or resistance traded away: `keeps`), every
+    one in the bag, at most CHOICE_PRESSES_MAX of them: { slot, ids }, each a press that puts that piece on (ONE `equip`); null for none. Pure. */
+export function choicePress(plan) {
+  const c = ((plan && plan.choices) || []).find((x) => !x.keeps && x.held === true && x.ids.length >= 2 && x.ids.length <= CHOICE_PRESSES_MAX);
+  return c ? { slot: c.slot, ids: c.ids.slice() } : null;
+}
+
+/* A slot's word inside a sentence: the doll's label, lower case, a ring's number dropped ("Choose your ring"). */
+const slotWord = (slot) => ((EQUIP_SLOT_META[slot] || {}).label || slot).replace(/ \d+$/, '').toLowerCase();
+/** A tie of pieces that each beat the worn one, as the choice it is: "Choose your weapon: Heavy Steel Sword or Verdite Blade". */
+export const chooseWords = (c) => t('shop.upgrade_choose', { slot: slotWord(c.slot), options: listWords(c.ids.map(itemName), ' or ') });
 
 
 const listWords = (parts, last = ' and ') => (parts.length < 2 ? parts.join('') : parts.slice(0, -1).join(', ') + last + parts[parts.length - 1]);
@@ -181,15 +198,13 @@ export function upgradeWords(plan, names = 2, gains = 1) {
     if (!Array.isArray(plan.choices) || !plan.choices.length) return '';
     /* a worn bane against a plain stronger weapon: the plain one hits harder, the worn one's bane in the tooltip's own words (item.bane_more) */
     /* a worn resistance against a plain piece that adds a number: what the plain one adds, and what the worn one keeps off ("fire damage by 10%") */
-    const ties = plan.choices.map((c) => (c.keeps && !c.lost.some((l) => l.cls)
+    const trades = plan.choices.filter((c) => c.keeps).map((c) => (!c.lost.some((l) => l.cls)
       ? t('shop.upgrade_tie_resist', { plain: listWords(c.ids.map(itemName), ' or '), gain: c.gain || '', worn: itemName(c.keeps),
         cuts: listWords(c.lost.filter((l) => l.resist).map((l) => t('shop.upgrade_resist_cut', { element: elementWord(l.resist).toLowerCase(), pct: l.pct }))) })
-      : c.keeps
-        ? t('shop.upgrade_tie_bane', { plain: listWords(c.ids.map(itemName), ' or '), bane: itemName(c.keeps),
-          more: listWords(c.lost.filter((l) => l.cls).map((l) => t('item.bane_more', { pct: l.pct, kind: baneKindName(l.cls) }))) })
-        : ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), ' or ')));
-    const weights = plan.choices.some((c) => new Set(c.ids.map((id) => weightOf(ITEMS[id]))).size > 1);
-    return t(weights ? 'shop.upgrade_tie_weights' : 'shop.upgrade_tie', { ties: ties.join('. ') });
+      : t('shop.upgrade_tie_bane', { plain: listWords(c.ids.map(itemName), ' or '), bane: itemName(c.keeps),
+        more: listWords(c.lost.filter((l) => l.cls).map((l) => t('item.bane_more', { pct: l.pct, kind: baneKindName(l.cls) }))) })));
+    /* pieces that each beat the worn one (or a bare slot) are no "no clear upgrade": the player picks one (live playthrough 2026-12-15 #2) */
+    return plan.choices.filter((c) => !c.keeps).map(chooseWords).concat(trades.length ? [t('shop.upgrade_tie', { ties: trades.join('. ') })] : []).join('. ');
   }
   const byId = new Map();
   /* a free Rare is one piece of its own (its `piece` id), never grouped with its plain base */
@@ -205,8 +220,9 @@ export function upgradeWords(plan, names = 2, gains = 1) {
   });
   const more = groups.length - named.length;
   if (more > 0) named.push(more + (more === 1 ? ' more piece' : ' more pieces'));
-  const left = plan.choices.map((c) => (EQUIP_SLOT_META[c.slot] || {}).label || c.slot);
+  const left = plan.choices.filter((c) => c.keeps).map((c) => (EQUIP_SLOT_META[c.slot] || {}).label || c.slot);
+  const choose = plan.choices.filter((c) => !c.keeps).map(chooseWords);
   const ends = plan.picks.reduce((n, p) => n + num(p.ends), 0);
   return 'Upgrade: ' + listWords(named) + (ends > EPS ? '. Set bonus lost: +' + (Math.round(ends * 1000) / 10) + '% critical chance' : '')
-    + (left.length ? '. ' + listWords(left) + ': pick on the doll' : '');
+    + choose.map((w) => '. ' + w).join('') + (left.length ? '. ' + listWords(left) + ': pick on the doll' : '');
 }

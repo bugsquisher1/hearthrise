@@ -42,7 +42,7 @@ import { glyphSvg } from '../launcher.js';
 import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-town.js';
-import { crewOf, companyTown, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { crewOf, companyTown, companyPress, pickPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
@@ -402,7 +402,7 @@ function patchTown(root, ctx, sc, town) {
   rows(root.querySelector('.hsum-steps'), town.steps, {
     key: (s) => s.id,
     build: (s) => li(ctx.doc, '<li class="hsum-step" data-step="' + s.id + '"><span class="hsum-ico"></span><span class="hsum-step-name"><b></b><small></small></span>'
-      + '<button type="button" class="hh-tool" data-hs-act="town" data-step="' + s.id + '"></button><span class="hsum-done" hidden></span></li>'),
+      + '<button type="button" class="hh-tool" data-hs-act="town" data-step="' + s.id + '"></button><span class="hsum-opts"></span><span class="hsum-done" hidden></span></li>'),
     patch: (el, s) => {
       cls(el, 'is-done', s.done);
       const ico = el.querySelector('.hsum-ico');
@@ -410,12 +410,16 @@ function patchTown(root, ctx, sc, town) {
       if (ico.getAttribute('data-ico') !== want) { ico.setAttribute('data-ico', want); ico.innerHTML = s.done ? glyphSvg(ctx.glyphs, 'uiCheck') : s.icon ? itemIconHtml(ctx.glyphs, s.icon) : glyphSvg(ctx.glyphs, s.glyph || 'uiShield'); }
       text(el.querySelector('b'), s.title);
       text(el.querySelector('small'), s.words);
-      const btn = el.querySelector('button');
-      prop(btn, 'hidden', s.done);
+      const btn = el.querySelector('button'), opts = !s.done && Array.isArray(s.opts) ? s.opts : [];
+      prop(btn, 'hidden', s.done || opts.length > 0);
       prop(btn, 'disabled', sc.pending);
       text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
-      /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */
-      attr(btn, 'data-hs-goto', s.place && !s.town ? gotoKey(targetOf(s.place)) : null);
+      /* A TIE, ONE PRESS A PIECE (../back-in-town.js `opts`): each piece's own press in the row's place */
+      rows(el.querySelector('.hsum-opts'), opts, { key: (o) => o.hero + ':' + o.equip + ':' + o.id,
+        build: () => element(ctx.doc, '<button type="button" class="hh-tool" data-hs-act="town-pick"></button>'),
+        patch: (b, o) => { text(b, itemName(o.id)); prop(b, 'disabled', sc.pending); } });   // rows() names it: data-key, the press's
+      /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing (a `seen` row's press marks it too) */
+      attr(btn, 'data-hs-goto', s.place && !s.town && !s.seen ? gotoKey(targetOf(s.place)) : null);
       /* ...never the next ground's Show: the foot carries that press (Go to <ground>), so the window keeps one gold press */
       cls(btn, 'is-primary', town.primary === s.id && s.id !== 'ground' && s.id !== 'party');
       const done = el.querySelector('.hsum-done');
@@ -428,12 +432,15 @@ function patchTown(root, ctx, sc, town) {
 /* ONE press per step, the existing intent each: the plan's `equip` (upgrade-line.js), the loot plan's sale as ONE vendor_sell_many, the
    Deposit stacks as ONE hr_bank_move_many (back-in-town.js depositPlanned), the Services tab's Bless all. An answer that went marks the step pressed
    on this card, so a step with nothing left reads Done; the answer's words land on the summary's own line. */
-function doTown(ctx, cs, sc, repaint, cur, step) {
+function doTown(ctx, cs, sc, repaint, cur, step, pick = null) {
   const town = townOf(ctx, cs, sc, cur.id);
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;
   if (s.town) { aloneThroughTown(ctx, s); return; }
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
+  /* COMPARE THE SIDEGRADES: the bag opens and the row is done (it sends nothing); a tie's piece: that hero puts it on (../company-chores.js) */
+  if (s.seen) { mark({ ok: true }); goPlace(ctx, s.place); return; }
+  if (pick) { pickPress(ctx, cs, sc, repaint, s, pick).then(mark); return; }
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
   if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
     companyPress(ctx, cs, sc, repaint, s, (h, id) => (ownTown(h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
@@ -480,10 +487,10 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }
-  if (action === 'town') {
+  if (action === 'town' || action === 'town-pick') {
     const list = sanitizeSummaries(summariesOf(cs));
     const cur = list.find((s) => s.id === sc.pick) || list[0];
-    if (cur && cur === list[0]) doTown(ctx, cs, sc, repaint, cur, el.getAttribute('data-step'));
+    if (cur && cur === list[0]) doTown(ctx, cs, sc, repaint, cur, action === 'town' ? el.getAttribute('data-step') : 'choose', action === 'town' ? null : el.getAttribute('data-key'));
     return true;
   }
   /* the card's next step: the summary closes and the card's window opens on its tab (its card and ring are there),
@@ -564,7 +571,11 @@ function goAlone(ctx, cs, sc, repaint) {
    the card already the ground's Enter, Hunts opens on the ground, the way it went before. */
 function aloneThroughTown(ctx, s) {
   if (aloneWay(heldCard(ctx)) === 'town') { ctx.wm.close('hunt-summary'); return; }
-  const g = targetOf(s.place);
+  goPlace(ctx, s.place);
+}
+/* A row's place opened, as its link would (../goto.js). */
+function goPlace(ctx, place) {
+  const g = targetOf(place);
   if (g && ctx.wm.goTo(g.win, g) && typeof ctx.refresh === 'function') ctx.refresh(g.win);
 }
 

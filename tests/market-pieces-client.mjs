@@ -289,7 +289,7 @@ const MUTANTS = [
   ['MPC-4 My listings forgets the hero', 'src/shell/windows/market/ledger.js', "return by ? t('shop.piece_mine_by'", "return false ? t('shop.piece_mine_by'"],
   ['MPC-5 a piece\'s price reads each', 'src/shell/market-words.js', "const each = (r) => (r && r.verb === 'market_piece_list' ? '' : ' each');", "const each = (r) => ' each';"],
   ['MPC-5 a moved price says no number', 'src/shell/market-words.js', "price_above_max: (f) => (f.ask === undefined ? null : t('shop.piece_price_moved', { price: whole(f.ask) })),", 'price_above_max: (f) => null,'],
-  ['MPC-5 the listing\'s price is not read off a refusal', 'src/session/refusal.js', "\n  'ask']);", ']);'],
+  ['MPC-5 the listing\'s price is not read off a refusal', 'src/session/refusal.js', "'ask_each', 'ask', 'have',", "'ask_each', 'have',"],
   ['MPC-5 a piece\'s fee reads as a buy', 'src/shell/market-words.js', "r.verb === 'market_list' || r.verb === 'market_piece_list' ?", "r.verb === 'market_list' ?"],
   ['MPC-6 a sale pays the price', 'src/shell/market-model.js', "price: goldWords(h.each || 0), got: goldWords(h.gold) }),", "price: goldWords(h.each || 0), got: goldWords(h.each || 0) }),"],
   ['MPC-6 History reads a piece as a stack', 'src/shell/market-model.js', '  if (h.piece) return { line: pieceHistory(h), when };\n', ''],

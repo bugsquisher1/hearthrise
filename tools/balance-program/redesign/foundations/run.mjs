@@ -25,7 +25,8 @@ const V1 = join(ROOT, 'tools', 'balance-program', 'redesign', 'v1-climb.mjs');
 const ALL = 'base:careful,base:steady,base:bold';
 const GROUNDS = {
   muster: { id: 'muster_barrows', low: 55, mid: 60, top: 75 },
-  hasks: { id: 'hasks_ford', low: 45, mid: 52, top: 60 },
+  /* the Ford's 40-52 re-cut (lane/v0312-grounds): entry 40, refLevel 46, top 52 (src/data/danger.js, hunts.js) */
+  hasks: { id: 'hasks_ford', low: 40, mid: 46, top: 52 },
   wing: { id: 'catacomb_bone_wing', low: 165, mid: 175, top: 185 },
 };
 const runs = [];

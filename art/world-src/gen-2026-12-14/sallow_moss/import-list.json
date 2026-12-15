@@ -1981,7 +1981,7 @@
    "from": "sallow_moss/bog_soldier/idle/south-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8; too still for the idle porter: a scripted breath (head and shoulders rise 1 px on frames 2-4)"
   },
   {
    "set": "sallow_moss",

@@ -64,14 +64,19 @@
    "hold": "the two billhooks held low at her sides",
    "atk": "swings both billhooks across in front of her in a crossing cut, then draws them back",
    "dead": "the same root figure has collapsed into a heap of grey roots and thorns across the bottom of the frame, the billhooks beside it"
-  }
- },
- "repour": {
+  },
   "ash_carrier": {
-   "source": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker (Hobb's Fell ogre_bucker)",
-   "change": "scripted re-pour at the bucker's class and size: grey ash on the arms to the elbows, palette-locked; the wicker ash basket on his back to be laid by script if it reads, otherwise named as not drawn; head re-poured the same way",
-   "gens": 0
+   "size": 64,
+   "ref": "fell-bodies/ogre_bucker/rot/south.png",
+   "refnote": "the same ogre as this one, the same size, build, face and angle",
+   "subj": "the ash carrier",
+   "desc": "a big hulking grey-skinned ogre in a brown leather apron, a large round wicker basket heaped with grey ash strapped high on his back, the basket rim and its grey ash heap showing over both his shoulders, his forearms caked with grey ash up to the elbows, a heavy wood axe in one hand, a dark outline",
+   "hold": "the axe held low in one hand, the basket on his back",
+   "atk": "swings the heavy axe down in front of him in a big chop, then lifts it back",
+   "dead": "the same ogre lies face down across the bottom of the frame, the wicker basket tipped over and grey ash spilled beside him"
   }
  },
- "sister_marl_v1": "first body read as a thin ghostly woman, not a root mass; re-rolled broader once"
+ "repour": {},
+ "sister_marl_v1": "first body read as a thin ghostly woman, not a root mass; re-rolled broader once",
+ "ash_carrier_drawn": "2026-12-15: drawn as a real body (coordinator, the basket must show); was a 0-gen re-pour of ogre_bucker"
 }

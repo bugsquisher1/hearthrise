@@ -388,6 +388,103 @@
     "no_background": true,
     "description": "the same root figure has collapsed into a heap of grey roots and thorns across the bottom of the frame, the billhooks beside it, the same colours and size, nothing else appears in the frame"
    }
+  },
+  "ash_carrier-idle": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier stands in place, alert, feet planted, only breathing, the axe held low in one hand, the basket on his back the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-walk": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier walks forward calmly with short natural steps, the feet staying under the body, the axe held low in one hand, the basket on his back, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-attack": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier swings the heavy axe down in front of him in a big chop, then lifts it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-hit": {
+   "path": "/objects/42245189-4bea-4a54-bd63-0f1a0fa24c82/animations",
+   "max": 16,
+   "out": "ash_carrier/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ash carrier leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "ash_carrier-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "ash_carrier/dead",
+   "body": {
+    "image": {
+     "$file": "ash_gardens/ash_carrier/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same ogre lies face down across the bottom of the frame, the wicker basket tipped over and grey ash spilled beside him, the same colours and size, nothing else appears in the frame"
+   }
   }
  }
 }

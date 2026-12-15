@@ -287,6 +287,13 @@ export const REGION_KITS = Object.freeze({
           aed84cba-58a9-4ccd-963f-2dc400b9dcec`),
         maps: ids(''),
       }),
+      /* THE ROOST FAMILY (the Wyvern Roost, lane/art-gen-2026-12-05 d6-c roost-grass2): the crag's cracked grey slabs and its wind-flattened
+         grass, painted cell by cell and seamed like the Fell's (tools/world-art/zone-grounds-2026-12-14.mjs) */
+      roost: Object.freeze({
+        terrains: Object.freeze({ rock: '033b6df1-6b69-46fb-9a6f-450de0c1469a', grass: 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184' }),
+        tilesets: ids('788f9e39-6b89-481e-9c54-985b0f837de0'),
+        maps: ids(''),
+      }),
     }),
     /* the inn's props (art/world/morrow: the cart, kegs, tables and the sixteen of the inn sheet 903b5d01, every one a value step under
        the trolls), the coal seam the kit's gather node (the Dawnstone Vein has no node kind yet), and the Greenhaven and Hold clutter an
@@ -295,14 +302,19 @@ export const REGION_KITS = Object.freeze({
     props: ids(`ox_spilled_ore ox_yoke_broken ox_drover_camp ox_wheel_chocks ox_tarp_crates ox_drover_whip_lantern ox_feed_sacks ox_dropped_harness ox_wagon_axle ox_mile_stone ox_ore_basket_pile ox_wayside_shrine ox_broken_crate_planks ox_coal_runners_sled ox_watch_brazier ox_tumbled_load ox_carved_waymark ox_rock_with_moss ox_drovers_sign ox_spare_wheel cr_ale_kegs_yard cr_mounting_block cr_stable_hay_fork cr_hop_sacks cr_bench_table_yard cr_woodpile_axe cr_horse_trough cr_lantern_post_inn cr_cellar_cask cr_brew_mash_tub cr_bottle_crate cr_coach_wheel cr_kitchen_scraps
       mh_harrys_cart mh_kegs mh_bar_run mh_taproom_table mh_sacks mh_sack_spilt mh_straw_bale mh_straw_burst mh_stone_trough mh_bar_counter
       mh_table_over mh_bench mh_inn_sign mh_lantern_post mh_gate_pillar mh_gate_broken mh_slate_stack mh_keg_spilt mh_round_table
-      mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_slewed mh_yoked_one mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cr_troll_tracks cr_gnawed_tankard cr_torn_apron cr_smashed_slates ox_hoof_ruts ox_teamster_hat ox_spilled_coal ox_horn_shard cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block`),
-    units: ids('troll_picker slate_thrower troll_brewer stable_troll the_landlord coal_runner dead_teamster drover wagonmaster yoke_ox'),
-    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor'),
+      mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_slewed mh_yoked_one mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cr_troll_tracks cr_gnawed_tankard cr_torn_apron cr_smashed_slates ox_hoof_ruts ox_teamster_hat ox_spilled_coal ox_horn_shard cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block
+      wr_boulder wr_twig_nest wr_fleece_tuft wr_eggshells wr_bone_pile wr_scree wr_dead_shrub wr_claw_rock pine`),
+    /* wr_*: the Wyvern Roost's props (tools/world-art/import-roost-2026-12-15.mjs); pine (art/world/common): the Roost's crag pines */
+    /* the Wyvern Roost's five (roostfolk, 2026-12-15), staged with the Roost */
+    units: ids('troll_picker slate_thrower troll_brewer stable_troll the_landlord coal_runner dead_teamster drover wagonmaster yoke_ox brood_wyvern bull_wyvern crag_wyvern ledge_wyvern wyvern_fledgling'),
+    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor roostfolk roost'),
     grounds: Object.freeze({
       /* STAGED (src/data/grounds/carters_rest): the Brewhouse's small kettles (cr_brew_kettle and its lid-down variant) and its copper */
       carters_rest: Object.freeze({ family: 'morrow', signature: ids('cr_brew_kettle cr_brew_copper') }),
       /* STAGED (src/data/grounds/ox_road): the tipped ore wagon at the broken bridge and Holly's Vigil brazier (lane/art-gen-1209-morrow) */
       ox_road: Object.freeze({ family: 'morrow', signature: ids('mh_ore_wagon_tipped mh_vigil_brazier') }),
+      /* STAGED (src/data/grounds/wyvern_roost): the nest ledge on the east shelf (d3-b50 roost-ledge pick 0) */
+      wyvern_roost: Object.freeze({ family: 'roost', signature: ids('wr_ledge_nest') }),
     }),
     pending: ids(''),
   }),

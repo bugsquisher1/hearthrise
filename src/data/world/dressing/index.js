@@ -21,11 +21,12 @@ import pyre_field from './pyre_field.js';
 import the_saltings from './the_saltings.js';
 import the_slake from './the_slake.js';
 import wickstead from './wickstead.js';
+import wyvern_roost from './wyvern_roost.js';
 
 /** Dressing rows by ground (map) id. */
 export const DRESSING = Object.freeze({
   burning_tower, coppercap_warrens, hasks_ford, hobbs_fell, krells_hold, meadowbrook_thicket, mill_cellar, millrace_sewer, mosslight_glade,
-  muster_barrows, pyre_field, the_saltings, the_slake, wickstead,
+  muster_barrows, pyre_field, the_saltings, the_slake, wickstead, wyvern_roost,
 });
 
 /** `row` with its dressing laid among its objects (the same row when it has none); `laid` names the pieces it added. */

@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -22,6 +22,11 @@
 //     ':' the pan walk   P  the bleached plank walk (crust-plank-dim2 upper, 4bc6117b, r2): the boardwalk over the pans' middle
 //     '~'                B  standing brine (crust-brine2-dim2 upper), its bank wet
 //     '#'                M  the salt marsh's black mud (crust-mud2-dim2 upper, ebbd297f)
+//   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
+//   came out grey-beige)
+//     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
+//     '#' and '~'        R  the crag's cracked grey slabs (roost-grass2 lower, 033b6df1), a raised mass as the Fell's rock: what
+//                           Wickstead drew as thicket and brook is the crag and its ravine; the plank and ford rows are grass saddles
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -34,11 +39,13 @@ import { varietyIndex } from '../../src/world/core/ground-variety.js';
 import { G14 } from './zone-picks-2026-12-14.mjs';
 import FELL from '../../src/data/grounds/hobbs_fell/map.js';
 import SALT from '../../src/data/grounds/the_saltings/map.js';
+import ROOST from '../../src/data/grounds/wyvern_roost/map.js';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const T = 32;
 const rd = (p) => decodePNG(readFileSync(join(ROOT, p)));
-const tile = (dir, terrain) => rd(`${G14}/${dir}/wang_${terrain}.png`);
+const tile = (dir, terrain, root = G14) => rd(`${root}/${dir}/wang_${terrain}.png`);
+const G05 = 'art/world-src/gen-2026-12-05';
 
 /* The Fell's sawdust, dimmed on the palette: every colour of the rolled fill to an earth-ramp colour a step or two darker, so the
    yard still reads as pale cut wood against the black duff but no longer outshines the bodies on it. Palette to palette only. */
@@ -81,6 +88,14 @@ export const ZONE_GROUNDS = Object.freeze({
       { a: 'C', b: 'M', style: 'ragged', sweep: 12, warp: 10, scale: 26, mid: 3 }, { a: 'C', b: 'P', style: 'ragged', sweep: 4, warp: 4 },
       { a: 'M', b: 'P', style: 'ragged', sweep: 4, warp: 4 }, { a: 'B', b: 'P', style: 'bank', sweep: 6, warp: 5 }],
     tilesets: ['f809fce7-da15-4d7d-9d1f-7bcccbbcc056', 'ebbd297f-f2a2-4f53-9087-955e7c691b99', '4bc6117b-a1f8-4159-b2af-5206c58d7463'],
+  }),
+  wyvern_roost: Object.freeze({
+    set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,
+    legend: { '.': 'G', ':': 'G', '=': 'G', '#': 'R', '~': 'R' },
+    fills: () => ({ G: tile('d6-c/roost-grass2', 'ca9ebfee-b6ae-4cd5-9932-e67c5c5ed184', G05), R: tile('d6-c/roost-grass2', '033b6df1-6b69-46fb-9a6f-450de0c1469a', G05) }),
+    mats: { G: { z: 0 }, R: { z: 1 } },
+    pairs: [{ a: 'G', b: 'R', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['788f9e39-6b89-481e-9c54-985b0f837de0'],
   }),
 });
 

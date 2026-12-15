@@ -21,6 +21,7 @@ import { ROOT } from './build.mjs';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
 
 export const G14 = 'art/world-src/gen-2026-12-14';
+export const D3 = 'art/world-src/gen-2026-12-05/d3-b50';
 export const LIST = `${G14}/import-list.json`;
 const SHORT = Object.freeze({ south: 's', east: 'e', north: 'n', west: 'w', 'south-east': 'se', 'south-west': 'sw', 'north-east': 'ne', 'north-west': 'nw' });
 export const FACING_NAMES = Object.freeze(Object.keys(SHORT));
@@ -40,6 +41,27 @@ export const ZONE_BODIES = Object.freeze([
   { set: 'saltfolk', id: 'pan_fire', cls: 'vermin_flier', hover: 6, ramps: 'shadow,stone,blood,earth,cloth,torch,gold', object: '4004092f-beef-450f-9d56-a19059bb1f3e', name: 'TS Pan Fire' },
   { set: 'saltfolk', id: 'pan_gull', cls: 'vermin_flier', ramps: '', object: 'f528e3dc-38c6-46e6-be9c-d9cec8fa40c4', name: 'TS Pan Gull', flight: true,
     all: `${G14}/salt-r2/pan_gull` },
+  /* WYVERN ROOST (the zones thread, 2026-12-15): the five wyverns drawn on lane/art-gen-2026-12-05 batch 3 (d3-b50; 517 gens then) and
+     never imported. Read at x2 here: every facing of each body's own clips (`all`), except the Crag Wyvern's swing (its first roll breathed
+     a white plume; the r2 roll, every facing, a small ember) and the Bull's south swing (r3: a clean head-down charge; the first roll threw
+     a white shock ring, r2 a gold flash). Classes by the south still: the four grown wyverns 43-48 px tall, brute; the fledgling (v2, the
+     reshaped body) 31 px, vermin. Set `roostfolk`, staged with the Roost.
+     No flinch (`drop`): the rolls drew it in e, n, w and ne only, and a south-less flinch is anim-audit [facing]; the hook plays nothing
+     undrawn, so a wyvern takes its hits without a flinch until a south flinch is drawn (about 1 gen a body).
+     `idleKeep`: the raw idle frames (besides the still) a facing's idle may pick from, where the clip's wider frames open the wings past
+     anim-audit [box] (ledge w, fledgling s and n) or crouch so the legs re-draw past [feet] (crag w, fledgling nw), measured on the raw box. `holdLegs`: those two still re-drew their legs
+     on every kept frame, so their idles hold the still's legs (idle-legs.mjs holdLegs) and breathe from the waist up */
+  ...['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling'].map((id) => {
+    const dir = id === 'wyvern_fledgling' ? 'fledgling-v2' : id;
+    const object = { brood_wyvern: '7ef9d90b-3b8f-4836-83c7-accac25bed4a', bull_wyvern: 'cedc7efe-b6ad-4df1-9c6b-1c34585162a2',
+      crag_wyvern: '58fa131b-47f2-4f32-8ab2-a64b0405abbb', ledge_wyvern: 'a47fa97e-384c-416c-96da-9f19017f0bdf', wyvern_fledgling: 'a547be0c-86f3-4fea-9277-65e3baf85f29' }[id];
+    const over = id === 'crag_wyvern' ? { attack: Object.fromEntries(FACING_NAMES.map((n) => [SHORT[n], `${D3}/rerolls/crag_wyvern-attack-r2/${n}`])) }
+      : id === 'bull_wyvern' ? { attack: { s: `${D3}/rerolls/bull_wyvern-attack-south-r3` } } : {};
+    const idleKeep = { ledge_wyvern: { w: [1, 8] }, crag_wyvern: { w: [1, 2, 3, 4] }, wyvern_fledgling: { s: [1, 2], n: [1, 2], nw: [1, 2, 3] } }[id];
+    return { set: 'roostfolk', id, cls: id === 'wyvern_fledgling' ? 'vermin' : 'brute', ramps: '', object, name: 'WR ' + id.replace(/_/g, ' '),
+      all: `${D3}/${dir}/clips`, over, drop: ['hit'], ...(idleKeep ? { idleKeep } : {}),
+      ...(id === 'crag_wyvern' || id === 'wyvern_fledgling' ? { holdLegs: true } : {}) };
+  }),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */
@@ -92,17 +114,19 @@ const FLINCH = [0, 1, 2, 3, 4];
 
 /** A body's kept sources for one clip, by short facing. A body read whole (one `all` row, the Pan Gull) has every facing of its folder. */
 export function sourcesOf(b, clip) {
-  if (b.all) return Object.fromEntries(FACING_NAMES.filter((n) => existsSync(join(ROOT, b.all, clip, n))).map((n) => [SHORT[n], `${b.all}/${clip}/${n}`]));
+  if ((b.drop || []).includes(clip)) return {};
+  if (b.all) return { ...Object.fromEntries(FACING_NAMES.filter((n) => existsSync(join(ROOT, b.all, clip, n))).map((n) => [SHORT[n], `${b.all}/${clip}/${n}`])),
+    ...((b.over || {})[clip] || {}) };
   return (keptRows()[b.id] || {})[clip] || {};
 }
 const dirsOf = (b, clip, lay) => Object.fromEntries(Object.entries(sourcesOf(b, clip)).map(([f, src]) => [f, { dir: src, lay: lay(src) }]));
 
 /** The clip rows (hunt-clips.mjs shape) of every ported zone body. */
 export function zoneClips() {
-  return ZONE_BODIES.map((b) => ({ set: b.set, id: b.id, clips: {
+  return ZONE_BODIES.map((b) => ({ set: b.set, id: b.id, clips: Object.fromEntries(Object.entries({
     attack: { fps: 10, hit: 3, dirs: dirsOf(b, 'attack', swingLay) },
     death: { fps: 10, dirs: dirsOf(b, 'death', fallLay) },
     hit: { fps: 12, dirs: dirsOf(b, 'hit', () => FLINCH) },
-  } }));
+  }).filter(([, c]) => Object.keys(c.dirs).length)) }));   // a dropped clip (`drop`) is no row at all
 }
 export { SHORT };

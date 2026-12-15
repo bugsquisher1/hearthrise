@@ -6,15 +6,15 @@
 //
 // Imports what art/world-src/gen-2026-12-14/import-list.json KEPT for the two grounds of thread "Build the next hunting zones" (lane/
 // art-gen-2026-12-14 batches 4 and 5 and their r2 re-rolls; zone-picks-2026-12-14.mjs reads the list). Two sets: `fellfolk` (the Fell's
-// ogres, its Pitch Pine, its Fell Hound) and `saltfolk` (the Saltings' Boiler, Ancel, the two spirits, the Pan Gull). A driver like
+// ogres and its Pitch Pine; its Camp Boar, for the Fell Hound, is tools/world-art/no-dogs-2026-12-15.mjs's) and `saltfolk` (the Saltings' Boiler, Ancel, the two spirits, the Pan Gull). A driver like
 // import-catacombs-2026-11-16.mjs: every pixel goes through port-pixellab.mjs unit / idle and import-clips.mjs (zone-picks rows), never by
 // hand. Repeatable: every file it writes is a function of art/world-src. Then: build.mjs --set fellfolk / saltfolk, tests/world-assets.mjs.
 //
 //   BODIES   rotations: each facing's kept idle frame 0 (the Gull: its own rotations); walk: the kept walk less its still; idle: the kept
-//            idle clip (the Gull's is its flight clip); then its swing, fall and flinch (import-clips.mjs --id). The Fell Hound is a finished
-//            sheet (the Pyre Field lurcher re-poured, the r2 spiked collar laid through every frame) copied whole.
-//   HEADS    ten 32 px heads, the three Saltings r2 heads over their first rolls; each 32x32, on the palette, binary alpha.
-//   ICONS    the twelve parts and named pieces (they replaced the re-dyed placeholders of hobbs-fell-part-icons.mjs, now deleted); Hobb's Crosscut is r2.
+//            idle clip (the Gull's is its flight clip); then its swing, fall and flinch (import-clips.mjs --id). The Fell Hound, a finished
+//            sheet copied whole, is cut (no dogs, the owner 2026-12-15); ZONE_SHEETS is empty until a ground needs one again.
+//   HEADS    nine 32 px heads, the three Saltings r2 heads over their first rolls; each 32x32, on the palette, binary alpha.
+//   ICONS    the eleven parts and named pieces (they replaced the re-dyed placeholders of hobbs-fell-part-icons.mjs, now deleted); Hobb's Crosscut is r2.
 // NOT YET: the two grounds' painted floors, signature pieces and props (they stand on the Ford's floor and walk until their maps are drawn).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
@@ -95,12 +95,12 @@ function sheet(s) {
 
 /* ── HEADS AND ICONS: [id, pick]. r2 picks stand over the first rolls. ── */
 export const HEADS = Object.freeze([
-  ...['fell_hound', 'foreman_hobb', 'ogre_bucker', 'ogre_hurler', 'pitch_pine'].map((id) => [id, `${G14}/fell-final/heads/${id}.png`]),
+  ...['foreman_hobb', 'ogre_bucker', 'ogre_hurler', 'pitch_pine'].map((id) => [id, `${G14}/fell-final/heads/${id}.png`]),
   ...['pan_gull', 'pan_priest_ancel'].map((id) => [id, `${G14}/salt-final/heads/${id}.png`]),
   ...['brine_spirit', 'pan_fire', 'salt_boiler'].map((id) => [id, `${G14}/salt-r2/heads/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
-  ...['buckers_wedge', 'hobbs_salt', 'hound_collar', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
+  ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
   ['hobbs_crosscut', `${G14}/fell-r2/parts/hobbs_crosscut.png`],
   ...['ancels_censer', 'ancels_ladle', 'boilers_rake', 'brine_crust', 'gull_quill', 'scald_salt'].map((id) => [id, `${G14}/salt-final/parts/${id}.png`]),
 ]);

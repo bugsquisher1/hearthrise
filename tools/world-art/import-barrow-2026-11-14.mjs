@@ -60,8 +60,7 @@ const BODIES = Object.freeze([
     object: 'fb184755-3ad1-4430-8836-30e78134d2cc', name: 'S1 Charred Pikeman' },
   { set: 'pyrefolk', id: 'stoker', cls: 'brute', rot: `${B13}/b7-pyre-bodies/stoker`, walk: [`${B13}/b7-pyre-bodies/stoker/walk`, 0], idle: `${B13}/b7-pyre-bodies/stoker/idle`,
     object: '765cee1e-c89e-49f9-b594-a182e094bb5f', name: 'S1 Stoker' },
-  { set: 'pyrefolk', id: 'lurcher', cls: 'hound', rot: `${B13}/b7-pyre-bodies/lurcher`, walk: [`${B13}/b7-pyre-bodies/lurcher/walk`, 0], idle: `${B13}/b7-pyre-bodies/lurcher/idle`,
-    object: 'b7-lurcher', name: 'S1 Lurcher' },
+  /* the lurcher left (no dogs, the owner 2026-12-15): the Pyre Field's Ash Wolf is tools/world-art/no-dogs-2026-12-15.mjs's */
   { set: 'pyrefolk', id: 'pyre_wraith', cls: 'character', rot: `${B13}/b8-pyre-wraith/pyre_wraith`, walk: [`${B13}/b8-pyre-wraith/pyre_wraith/walk`, 0], idle: `${B13}/b8-pyre-wraith/pyre_wraith/idle`,
     object: '0270f103-104f-41d8-802e-e45ed6f4c212', name: 'S1 Pyre Wraith' },
   /* Krell's Hold (briefs 26-28; lifts from 27-note and 28-note) */
@@ -230,7 +229,7 @@ function main(argv) {
 const GROUNDS = groundParts(run);
 
 /* ── HEADS (brief 32, one 64-candidate call, 10 gens): the picks, each 32x32 on the palette with binary alpha ── */
-const HEADS = Object.freeze(['greened_pikeman', 'bargeman', 'color_sergeant', 'charred_pikeman', 'stoker', 'lurcher', 'pyre_wraith', 'provost']);
+const HEADS = Object.freeze(['greened_pikeman', 'bargeman', 'color_sergeant', 'charred_pikeman', 'stoker', 'pyre_wraith', 'provost']);
 GROUNDS.heads = () => {
   for (const id of HEADS) {
     const buf = readFileSync(abs(G14 + '/32-heads/picks/' + id + '.png')), img = decodePNG(buf);

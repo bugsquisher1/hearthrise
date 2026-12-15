@@ -137,7 +137,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
   'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
   /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
-  'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt',
+  'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
   /* the Saltings' five (the designer, 2026-12-14), the same promise */
   'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
   /* the five grounds for the last art pool (the designer, 2026-12-15): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and
@@ -251,7 +251,7 @@ export const UNREACHABLE = Object.freeze({
     'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally', 'brills_crossbow',
     /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items, Hobb's Crosscut and the Warlord's
        Necklace (it was `later`, no door: Hobb wears it) */
-    'buckers_wedge', 'pitch_knot', 'hound_collar', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut', 'warlords_torc',
+    'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut', 'warlords_torc',
     /* THE SALTINGS, staged until its art lands (the designer, 2026-12-14): five imbuement items and Ancel's Censer */
     'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle', 'ancels_censer',
     /* THE FIVE GROUNDS FOR THE LAST ART POOL, staged until their art lands (the designer, 2026-12-15): five imbuement items each, the

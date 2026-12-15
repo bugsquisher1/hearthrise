@@ -135,12 +135,13 @@ export default definePack({
         { id: 'rune_belt', everyHours: 26.3, ch: 0.00163, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 26.3, ch: 0.00163, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 26.3, ch: 0.00163, band: 'rare' }],
       hp: 162, atk: 52, aim: 67, evasion: 44, def: 18, xp: 1274, gp: [24, 71], formula: true },
     lurcher: {
-      name: 'Lurcher', icon: '🐕', tier: 5, level: 72, cls: 'mammal', family: 'Mammal', speed: 4600,
+      name: 'Ash Wolf', icon: '🐺', tier: 5, level: 72, cls: 'mammal', family: 'Mammal', speed: 4600,
       role: 'stalker',
-      /* the skirmisher: the company's camp dogs, lean and quick enough to run down a kiter, who never left their dead. Living, so the
+      /* the skirmisher: gray wolves come down to the pyres, lean and quick enough to run down a kiter, gray with the ash they roll in
+         (no dogs, the owner 2026-12-15: the Lurcher, a camp dog, is gone; its id stays, it is live). Living, so the
          Mammal class with no override: an arrow's mark, fire does more. They worry the helmets off the dead, chew the gloves, and
          dig the claws sharp in the ash. THE RUNEBOUND SHIELD'S HOME (lane/d-drop-homes, designer 2026-11-18; Tyler 2026-11-18: shields
-         drop at every tier): the dogs drag their dead masters' shields off the rows, about hourly (about 16 met an hour, so the 5% ceiling). */
+         drop at every tier): the wolves drag the dead men's shields off the rows, about hourly (about 16 met an hour, so the 5% ceiling). */
       drops: [{ id: 'bones', everyHours: 0.1, ch: 0.429, band: 'common' }, { id: 'razor_claw', everyHours: 0.25, ch: 0.171, band: 'common' }, { id: 'kennel_tag', everyHours: 0.625, ch: 0.0686, band: 'uncommon' },
         { id: 'rune_helm', everyHours: 1, ch: 0.0429, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1, ch: 0.0429, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1, ch: 0.0429, band: 'scarce' },
         { id: 'runebound_shield', everyHours: 1, ch: 0.0429, band: 'scarce' },
@@ -182,7 +183,7 @@ export default definePack({
   items: {
     pike_ferrule: { n: 'Pike Ferrule', icon: '🔩', v: 140, raw: true, part: true },
     rake_tine: { n: 'Rake Tine', icon: '🪝', v: 148, raw: true, part: true },
-    kennel_tag: { n: 'Kennel Tag', icon: '🏷️', v: 144, raw: true, part: true },
+    kennel_tag: { n: 'Brass Tag', icon: '🏷️', v: 144, raw: true, part: true }, /* was 'Kennel Tag' (no dogs, the owner 2026-12-15); the id is live */
     shroud_pin: { n: 'Shroud Pin', icon: '📍', v: 152, raw: true, part: true },
     warrant_seal: { n: 'Warrant Seal', icon: '🔘', v: 160, raw: true, part: true },
   },
@@ -198,7 +199,7 @@ export default definePack({
   itemText: {
     pike_ferrule: 'The metal cap off the end of a Charred Pikeman\'s spear. The fire burned the rest of it',
     rake_tine: 'A bent prong off a Stoker\'s fire rake. It\'s black from years in the fire',
-    kennel_tag: 'The brass tag off a Lurcher\'s collar. It still has Hask\'s mark on it',
+    kennel_tag: 'A brass tag an Ash Wolf tore off a dead soldier\'s pack. It still has Hask\'s mark on it',
     shroud_pin: 'The bone pin that held a Pyre Wraith\'s burial cloth shut',
     warrant_seal: 'The lead seal off a Provost\'s hanging order. The paper burned, but the seal didn\'t',
   },

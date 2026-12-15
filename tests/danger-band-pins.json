@@ -362,9 +362,9 @@
    "topStep": 725,
    "refKillsHead": 121,
    "coinPm": 18300,
-   "print": "453324c9930a924d",
+   "print": "6f564ca0c9b4b66c",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured",
+   "hand": "the designer 2026-12-15: the print moved only because the Fell Hound row became camp_boar (no dogs; same numbers, words and drops aside), so the band was not re-measured. The designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured",
    "levels": {
     "entry": 62,
     "top": 70,

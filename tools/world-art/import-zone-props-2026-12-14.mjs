@@ -35,7 +35,6 @@ export const ZONE_PROPS = Object.freeze({
     fell_salt_sacks: ['fell-final/props/fell_salt_sacks.png', 'decal', 'cloth'],
     fell_log_stack: ['fell-final/props/fell_log_stack.png', 'wreck', 'wood'],
     fell_wood_cart: ['fell-final/props/fell_wood_cart.png', 'wreck', 'wood'],
-    fell_chain_dog_post: ['fell-final/props/fell_chain_dog_post.png', 'wreck', 'wood'],
     fell_bunk_tent: ['fell-final/props/fell_bunk_tent.png', 'wagon', 'cloth'],
   }),
   saltings: Object.freeze({

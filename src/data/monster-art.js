@@ -213,7 +213,7 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Ox Road's five (lane/b-morrow-art 2026-11-19), each drawn from its finished body the same way */
   'dead_teamster', 'coal_runner', 'drover', 'wagonmaster', 'yoke_ox',
   /* Hobb's Fell's and the Saltings' ten (2026-12-14, tools/world-art/import-zones-2026-12-14.mjs) */
-  'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'fell_hound', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull']);
+  'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'camp_boar', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

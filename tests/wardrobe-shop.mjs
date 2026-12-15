@@ -111,7 +111,7 @@ const pane = (page) => page.evaluate(() => {
   const keep = root.querySelector('[data-hs-act="wd-keep"]');
   const eq = root.querySelector('[data-hs-act="wd-equip"]');
   return { tiles, heads: Array.from(root.querySelectorAll('.hw-wd-head.is-on')).map((h) => h.textContent), text: root.textContent,
-    equipOff: eq.disabled, equipText: eq.textContent, state: root.querySelector('.hw-wd-state').textContent, get: root.querySelector('.hw-wd-get').textContent, keepShown: getComputedStyle(keep).display !== 'none', keepText: keep.textContent,
+    equipOff: eq.disabled, equipText: eq.textContent, state: root.querySelector('.hw-wd-state').textContent, get: (root.querySelector('.hw-wd-get') || {}).textContent || '', keepShown: getComputedStyle(keep).display !== 'none', keepText: keep.textContent,
     keepOff: keep.disabled, crowns: root.querySelector('.hw-wd-crowns').textContent, msg: document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg').textContent };
 });
 
@@ -182,7 +182,7 @@ async function checks(overrides) {
     await page.waitForTimeout(150);
     p = await pane(page);
     if (p.state !== 'Wearing' || p.equipText !== 'Take off' || p.equipOff) fails.push('WS-5 the worn look reads ' + JSON.stringify({ state: p.state, press: p.equipText, off: p.equipOff }));
-    await page.click('[data-hs-win="shop"] [data-hs-act="wd-equip"]');
+    if (!p.equipOff) await page.click('[data-hs-win="shop"] [data-hs-act="wd-equip"]');
     await page.waitForTimeout(800);
     const offs = s.calls.filter((c) => c.name === 'hr_outfit_set').slice(1);
     if (offs.length !== 1 || offs[0].body.p_outfit !== null || offs[0].body.p_slot !== 0) fails.push('WS-5 Take off sent ' + JSON.stringify(offs.map((c) => c.body)));
@@ -253,7 +253,7 @@ async function main() {
     const fails = await checks(null);
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'wardrobe-shop: ' + fails.length + ' rule(s) RED'
-      : 'wardrobe-shop: two shelves, each look its state for this hero (no version greyed, never hidden), one Equip, no price while the store is closed, Keep at the server\'s price while open');
+      : 'wardrobe-shop: two shelves of the looks this weapon wears, the rest in one counted quiet rack, Wearing with Take off, no price while the store is closed, Keep at the server\'s price while open');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(() => checks(null));

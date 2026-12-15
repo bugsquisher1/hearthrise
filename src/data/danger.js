@@ -293,7 +293,11 @@ export const DANGER_GROUNDS = Object.freeze({
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;
      MID 118.7 at 995 kills an hour, LOW 81, BIS 171). A new hero opens at openStep and is paid from it (PAY.openGap). EP-1..6 pin the pace.
      hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
-  mill_cellar: ground({ refStep: 170, floorStep: 120, topStep: 225, refKillsHead: 215, refHeld: 165, coinPm: 76000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
+  /* ON THE TANK FOUR (12-targets 35): its band re-cut (75 / 120 / 170 -> 120 / 170 / 225, the four holds 166 at Level 3), its pay dials kept:
+     the start ground pays from openStep + PAY.openGap (120), never its band's refStep (payRefOf, tests/early-pace.mjs EP-6), so its kill rate
+     (250, measured there) and its coin level (120000) stay the first hour's. Read at the four's hold they cut to 215 and 76000: that is the
+     hold paying 46 steps over the opening's reference, which the first hour's pace (EP-1, EP-2) is tuned on. Pinned by hand with the reason */
+  mill_cellar: ground({ refStep: 170, floorStep: 120, topStep: 225, refKillsHead: 250, refHeld: 165, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
@@ -360,9 +364,11 @@ export const DANGER_GROUNDS = Object.freeze({
    the move waits here and the open row keeps its measured number. The lane that opens the ground sets each number on its row (re-pinned by
    hand, tests/danger-band-pins.json) and deletes the entry: tests/content-coherence.mjs CC-9 is red while an entry names an open ground.
    (A Trait's move to a staged ground is the same rule, on its own row: src/data/traits.js movesTo.)
-   The Saltings: the Pyre Field cools 140 -> 148 kills a head, so the Saltings' 1.10x over it stays inside C7's 1.2 */
+   The Saltings: the Pyre Field cools 140 -> 148 kills a head, so the Saltings' 1.10x over it stays inside C7's 1.2. RESTATED ON THE TANK FOUR
+   (12-targets 35): the re-cut left the Pyre Field on PAY.refKillsHead (120, its four kills 112 a head), so the same cooling (148 / 140) is
+   120 -> 127; the lane that opens the Saltings reads C7 on both and sets it */
 export const OPENING_MOVES = Object.freeze({
-  the_saltings: Object.freeze({ pyre_field: Object.freeze({ refKillsHead: 148 }) }),
+  the_saltings: Object.freeze({ pyre_field: Object.freeze({ refKillsHead: 127 }) }),
 });
 
 /* The depths a ground's band is cut into (12-targets.md 3.1). */

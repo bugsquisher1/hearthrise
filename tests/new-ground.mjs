@@ -92,7 +92,8 @@ for (const [g, pin] of Object.entries(PINS)) {
   const ev = evidenceOf(g, pin);
   /* (12-targets 35) a pin whose coin the coin cell read: the band from the three cells, the coin from that cell, as new-ground --write cut them */
   const coinEv = pin.coinEvidence ? json(pin.coinEvidence) : null;
-  const c = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, pin.hand ? null : absOf(g, { refLevel: ev.ref.levels[0] }), { anchorStep: anchorOf(row),
+  /* (lane/depth-recut) a hand pin is read with its absolute band too: its steps are the tool's cut, only the fields its reason names are hand-set */
+  const c = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, absOf(g, { refLevel: ev.ref.levels[0] }), { anchorStep: anchorOf(row),
     coin: !coinEv && pin.coinPm !== undefined ? coinOf(row) : null });
   if (coinEv) {
     const cl = coinLevelFrom(steadyCell(coinEv), { wage: wage(levelStep(row.refLevel)), played: coinEv.played, payCoinPm: PAY.coinPm });
@@ -182,8 +183,10 @@ ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, re
   const c1 = ev.ref.cells['base:steady'], fine = { ...ev, ref: { ...ev.ref, cells: { ...ev.ref.cells, 'base:steady': { ...c1, held: { ...c1.held, mean: 603.5 } } } } };
   const fc = bandFromReports(fine, PAY, DEPTHS, BAND_RULE, null).band;
   ok(fc.refStep === 600 && fc.refHeld === 605, 'NG-7 a hold off the pay\'s grain was not pinned at the band\'s: ' + JSON.stringify(fc));
-  const c0 = ev.ref.cells['base:steady'], over = { ...ev, ref: { ...ev.ref, cells: { ...ev.ref.cells, 'base:steady': { ...c0, held: { ...c0.held, mean: 720 } } } } };
-  const out = bandFromReports(over, PAY, DEPTHS, BAND_RULE, null, { anchorStep: 590 });
+  /* a hold planted past the strong four's own (the evidence's top cell), on an anchor inside the band (the evidence's own hold at the pay's grain) */
+  const c0 = ev.ref.cells['base:steady'], pastTop = ev.top.cells['base:steady'].held.mean + 40;
+  const over = { ...ev, ref: { ...ev.ref, cells: { ...ev.ref.cells, 'base:steady': { ...c0, held: { ...c0.held, mean: pastTop } } } } };
+  const out = bandFromReports(over, PAY, DEPTHS, BAND_RULE, null, { anchorStep: refAt });
   ok(out.verdict === 'REVIEW' && out.notes.some((x) => /depth reading has no middle point/.test(x)), 'NG-7 a hold outside the band was not a note: ' + out.verdict + ' ' + out.notes.join(' | '));
 }
 /* NG-8 (lane/scale-early-grounds) THE GROUND'S COIN LEVEL: the reference hour (coin and loot at the store's price) inside EL-PAY's band

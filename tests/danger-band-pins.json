@@ -115,9 +115,9 @@
    "refStep": 170,
    "floorStep": 120,
    "topStep": 225,
-   "refKillsHead": 215,
+   "refKillsHead": 250,
    "refHeld": 165,
-   "coinPm": 76000,
+   "coinPm": 120000,
    "company": [
     "tank",
     "bow",
@@ -137,7 +137,8 @@
     "tools/balance-program/redesign/grounds/mill_cellar-top.json",
     "tools/balance-program/redesign/grounds/mill_cellar-floor.json"
    ],
-   "coinEvidence": "tools/balance-program/redesign/grounds/mill_cellar-coin.json"
+   "coinEvidence": "tools/balance-program/redesign/grounds/mill_cellar-coin.json",
+   "hand": "lane/depth-recut 2026-12-15 (12-targets 35): the band (floor, ref, top, refHeld) cut on the tank four as measured; refKillsHead 250 and coinPm 120000 kept, not the measured 215 and 76000: the start ground pays from openStep + PAY.openGap (120, payRefOf; tests/early-pace.mjs EP-6), never its band's refStep, so its kill rate and coin stay where the first hour is tuned (EP-1, EP-2); the four's hold pays 46 steps over that reference by design"
   },
   "meadowbrook_thicket": {
    "refStep": 160,

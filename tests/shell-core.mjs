@@ -1724,11 +1724,11 @@ async function runTests(mods) {
       } finally { Date.now = real; }
     });
 
-    /* R3s THE HERO ON SCREEN IS ON THE CARD (live playthrough 2026-12-15 #5: after an hour with the tab hidden the card listed Sol, Kett and Cade
+    /* R3v THE HERO ON SCREEN IS ON THE CARD (live playthrough 2026-12-15 #5: after an hour with the tab hidden the card listed Sol, Kett and Cade
        and 29,501 gp, never Wrennick, the hero being viewed, who earned 11,966 gp in the same hunt). A hidden page still asks for the viewed hero
        until it goes away (AccountSession awayAfterMs), and that read was judged as the return: seconds away, nothing to say, the return used up,
        so the catch-up after the hour renewed the stamp unjudged. A read while the page is hidden is no return; the first after it is shown is. */
-    t('R3s a page hidden an hour tells every hero, the one on screen too, though it still read that hero while hidden', () => {
+    t('R3v a page hidden an hour tells every hero, the one on screen too, though it still read that hero while hidden', () => {
       const NAMES = ['Wrennick', 'Sol', 'Kett', 'Cade'], NOW = T0 + 2 * H;
       const party = NAMES.map((name, slot) => {
         const env = { name, level: { xp: XP57 + 100, level: 57, into: 0, need: 1 },
@@ -2306,6 +2306,9 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - least < ONE_SPAN_MS ? most : least;', to: 'return most - least < ONE_SPAN_MS ? most : 0;' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: 'const ONE_SPAN_MS = STAMP_EVERY_MS + LEAVE_EVERY_MS;', to: 'const ONE_SPAN_MS = 60000;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
+  /* live playthrough 2026-12-15 #5: a read while the page is hidden is no return, and the page shown again judges the next one */
+  { test: 'R3v', file: 'src/shell/alerts.js', from: 'const judged = returning.has(cs.slot) && !pageHidden;', to: 'const judged = returning.has(cs.slot);' },
+  { test: 'R3v', file: 'src/shell/alerts.js', from: 'shown() { pageHidden = false; },', to: 'shown() {},' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
   /* R3r (fit bar C2): the away card stays until it is closed or a new hunt takes it; a reload tells the same card */
   { test: 'R3j', file: 'src/shell/away-recap.js', from: '  if (pinStands(cs, was)) return false;\n', to: '' },

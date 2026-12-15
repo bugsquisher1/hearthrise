@@ -228,6 +228,14 @@ export const REGION_KITS = Object.freeze({
         tilesets: ids('c3c7bc5a-703f-4ff6-9d35-df11be57e78a 9d58075b-95d3-44c9-baa3-63042dc8bbd8 ed3e8232-9382-4f7c-9d8c-39e618d0ba70 48c61348-379d-4502-9267-b7a51f110b56'),
         maps: ids(''),
       }),
+      /* THE ICEHOUSE FAMILY (the Icehouse, lane/art-gen-2026-12-14 86baa15): frozen mud frosted cold grey-blue, dusk-blue pond ice in a saw
+         grid, the ochre sawdust path and trodden snow, the sawdust and snow sets chained on the mud; painted the same way */
+      icehouse: Object.freeze({
+        terrains: Object.freeze({ mud: '467c1874-d326-4495-8a81-a496591ff065', pond: '33321899-14cf-4644-acf5-eed3c96edc8d',
+          sawdust: '2ac11031-8992-4fa2-89a1-6feee516fa03', snow: '695e92e8-3aac-4341-9a55-2ec2b01b64f9' }),
+        tilesets: ids('8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8 babfbe66-46a9-4d1e-9426-31e08f532846 18b02ae6-f6e7-4774-a492-551f08c2b1c3'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
@@ -262,17 +270,19 @@ export const REGION_KITS = Object.freeze({
       fell_log_single fell_stump fell_stump_old fell_wedge_maul fell_pitch_pot fell_salt_sacks fell_log_stack fell_wood_cart fell_bunk_tent pine
       salt_pan_cracked salt_rake salt_brine_buckets salt_sacks salt_cone salt_cart salt_coal_barrow salt_drying_rack salt_gull_post salt_lectern
       ty_wet_skins ty_bark_heap ty_horn_pile ty_hide_stack ty_tallow_cask ty_glue_pot ty_dye_tub ty_lime_barrow ty_fleshing_beam ty_scraper_rack
-      lk_coal_heap lk_broken_kiln_door lk_white_footprints lk_burners_hut lk_cart_of_chalk lk_chalk_stack lk_lime_sacks lk_quench_barrel lk_rake_and_shovel lk_slaked_tub`),
+      lk_coal_heap lk_broken_kiln_door lk_white_footprints lk_burners_hut lk_cart_of_chalk lk_chalk_stack lk_lime_sacks lk_quench_barrel lk_rake_and_shovel lk_slaked_tub
+      ih_cut_hole ih_rope_coil ih_ice_blocks ih_ice_saw ih_sawdust_heap ih_straw_bales ih_sledge ih_tongs ih_frozen_barrel ih_pike_in_ice`),
     /* ty_*, lk_*: the Tanyards' and the Lime Kilns' props (import-zone-props-2026-12-14.mjs, sets tanyards, kilns). fell_*, salt_*: Hobb's Fell's and the Saltings' props (tools/world-art/import-zone-props-2026-12-14.mjs); pine (art/world/common, style 1): the
        Fell is a pine slope, so the kit takes the Meadowbrook's pine for it, on the rock rim where no Greenhaven ground stands it */
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant
       charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell
       ogre_bucker ogre_hurler foreman_hobb pitch_pine camp_boar salt_boiler pan_priest_ancel brine_spirit pan_fire pan_gull
-      pit_rat tanyard_flesher hide_slinger yard_bull mother_brannock kiln_mote lime_burner chalk_golem quicklime_wight the_burnmaster`),
+      pit_rat tanyard_flesher hide_slinger yard_bull mother_brannock kiln_mote lime_burner chalk_golem quicklime_wight the_burnmaster
+      ice_block ice_cutter sleet_sprite frozen_pikeman coldwell`),
     /* fellfolk, saltfolk: Hobb's Fell's and the Saltings' bodies (tools/world-art/import-zones-2026-12-14.mjs); fell, saltings: their painted floors and
        signature pieces (zone-grounds-2026-12-14.mjs). Staged with their grounds. tanfolk: the Tanyards' five (import-zones-2026-12-14.mjs, the Pit Rat
        tanyards-pit-rat-2026-12-15.mjs), staged with the Tanyards */
-    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings tanfolk tanyards kilnfolk kilns'),
+    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings tanfolk tanyards kilnfolk kilns icefolk icehouse'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
       muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
@@ -289,6 +299,8 @@ export const REGION_KITS = Object.freeze({
       the_tanyards: Object.freeze({ family: 'tan', signature: ids('ty_drying_frames ty_bark_mill') }),
       /* STAGED (src/data/grounds/lime_kilns): the draw kiln and the chalk crane in the burners' yard */
       lime_kilns: Object.freeze({ family: 'kiln', signature: ids('lk_draw_kiln lk_chalk_crane') }),
+      /* STAGED (src/data/grounds/the_icehouse): the stone ice house and the ice plough on its scored pond */
+      the_icehouse: Object.freeze({ family: 'icehouse', signature: ids('ih_ice_house ih_ice_plough') }),
     }),
     /* art/briefs/gen-2026-11-07/: the Slake's two signature pieces (03, 04), its one new body (01), the three re-poured
        bodies (scripted from banded_pikeman, fordsunk and bannerman: new names, new pixels, no generation) and the river

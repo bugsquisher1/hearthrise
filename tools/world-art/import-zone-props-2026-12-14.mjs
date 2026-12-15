@@ -150,6 +150,22 @@ export const ZONE_PROPS = Object.freeze({
     cw_great_clamp: ['charwood/picks/pieces/cw_great_clamp.png', 'building', 'earth', [4, 2]],
     cw_cord_stack: ['charwood/picks/pieces/cw_cord_stack.png', 'building', 'wood', [4, 2]],
   }),
+  /* THE ICEHOUSE (lane/art-gen-2026-12-14 053ff88): ten props and its two pieces, the stone ice house (turf dome, frosted door) and the ice
+     plough on its scored pond, both buildings */
+  icehouse: Object.freeze({
+    ih_cut_hole: ['the_icehouse/picks/props/ih_cut_hole.png', 'decal', 'water'],
+    ih_rope_coil: ['the_icehouse/picks/props/ih_rope_coil.png', 'decal', 'cloth'],
+    ih_ice_blocks: ['the_icehouse/picks/props/ih_ice_blocks.png', 'wreck', 'frost'],
+    ih_ice_saw: ['the_icehouse/picks/props/ih_ice_saw.png', 'wreck', 'iron'],
+    ih_sawdust_heap: ['the_icehouse/picks/props/ih_sawdust_heap.png', 'wreck', 'wood'],
+    ih_straw_bales: ['the_icehouse/picks/props/ih_straw_bales.png', 'wreck', 'cloth'],
+    ih_sledge: ['the_icehouse/picks/props/ih_sledge.png', 'fixture', 'wood'],
+    ih_tongs: ['the_icehouse/picks/props/ih_tongs.png', 'fixture', 'iron'],
+    ih_frozen_barrel: ['the_icehouse/picks/props/ih_frozen_barrel.png', 'fixture', 'wood'],
+    ih_pike_in_ice: ['the_icehouse/picks/props/ih_pike_in_ice.png', 'fixture', 'iron'],
+    ih_ice_house: ['the_icehouse/picks/pieces/ih_ice_house.png', 'building', 'stone', [4, 2]],
+    ih_ice_plough: ['the_icehouse/picks/pieces/ih_ice_plough.png', 'building', 'iron', [4, 2]],
+  }),
 });
 
 /** The pick's opaque box as a padded-even frame, or null when blank. */

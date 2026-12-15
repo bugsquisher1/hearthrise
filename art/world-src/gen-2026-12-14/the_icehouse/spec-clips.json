@@ -1,0 +1,490 @@
+{
+ "conc": 2,
+ "jobs": {
+  "ice_block-idle": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 16,
+   "out": "ice_block/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block stands in place, alert, feet planted, only breathing, standing on its stubby legs the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ice_block-walk": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 16,
+   "out": "ice_block/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block walks forward calmly with short natural steps, the feet staying under the body, standing on its stubby legs, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ice_block-attack": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 16,
+   "out": "ice_block/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block tips forward and slams its whole body down in front, then rocks back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ice_block-hit": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 16,
+   "out": "ice_block/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "ice_block-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "ice_block/dead",
+   "body": {
+    "image": {
+     "$file": "the_icehouse/ice_block/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same ice block has cracked into a few broken chunks of ice lying across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "ice_cutter-idle": {
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
+   "max": 16,
+   "out": "ice_cutter/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter stands in place, alert, feet planted, only breathing, the big toothed ice saw held low across the body in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ice_cutter-walk": {
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
+   "max": 16,
+   "out": "ice_cutter/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter walks forward calmly with short natural steps, the feet staying under the body, the big toothed ice saw held low across the body in both hands, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ice_cutter-attack": {
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
+   "max": 16,
+   "out": "ice_cutter/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter swings the big toothed ice saw down in front of him in both hands, then draws it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "ice_cutter-hit": {
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
+   "max": 16,
+   "out": "ice_cutter/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "ice_cutter-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "ice_cutter/dead",
+   "body": {
+    "image": {
+     "$file": "the_icehouse/ice_cutter/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same dead ice cutter lies face down across the bottom of the frame, the big toothed saw beside him, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "sleet_sprite-idle": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 16,
+   "out": "sleet_sprite/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite stands in place, alert, feet planted, only breathing, hunched, the long arms hanging the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sleet_sprite-walk": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 16,
+   "out": "sleet_sprite/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite walks forward calmly with short natural steps, the feet staying under the body, hunched, the long arms hanging, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sleet_sprite-attack": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 16,
+   "out": "sleet_sprite/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite draws one long arm back and throws overarm in a high arc, then straightens, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sleet_sprite-hit": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 16,
+   "out": "sleet_sprite/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "sleet_sprite-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "sleet_sprite/dead",
+   "body": {
+    "image": {
+     "$file": "the_icehouse/sleet_sprite/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same snow figure has slumped into a low heap of grey snow and icicles across the bottom of the frame, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "frozen_pikeman-idle": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 16,
+   "out": "frozen_pikeman/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman stands in place, alert, feet planted, only breathing, standing, the pike upright through the top of the block the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "frozen_pikeman-walk": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 16,
+   "out": "frozen_pikeman/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman walks forward calmly with short natural steps, the feet staying under the body, standing, the pike upright through the top of the block, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "frozen_pikeman-attack": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 16,
+   "out": "frozen_pikeman/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman lurches forward so the pike stabs forward and down, then rocks back upright, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "frozen_pikeman-hit": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 16,
+   "out": "frozen_pikeman/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "frozen_pikeman-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "frozen_pikeman/dead",
+   "body": {
+    "image": {
+     "$file": "the_icehouse/frozen_pikeman/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same ice block has toppled over and lies cracked across the bottom of the frame, the pike beside it, the same colours and size, nothing else appears in the frame"
+   }
+  },
+  "coldwell-idle": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 16,
+   "out": "coldwell/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell stands in place, alert, feet planted, only breathing, the arms hanging, the black book on its chain at his belt the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "coldwell-walk": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 16,
+   "out": "coldwell/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell walks forward calmly with short natural steps, the feet staying under the body, the arms hanging, the black book on its chain at his belt, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "coldwell-attack": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 16,
+   "out": "coldwell/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell winds up with both arms drawn back, then leans forward and breathes out a short cloud of freezing white breath, then straightens, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "coldwell-hit": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 16,
+   "out": "coldwell/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell leans back by one pixel as if struck from the side it faces, then returns, feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "coldwell-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "coldwell/dead",
+   "body": {
+    "image": {
+     "$file": "the_icehouse/coldwell/c03.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same dead keeper has fallen and lies across the bottom of the frame, the fur coat spread, the black book beside him, the same colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

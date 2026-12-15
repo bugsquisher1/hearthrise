@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|charwood|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|charwood|the_icehouse|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -53,6 +53,11 @@
 //     '~'                L  dead oak leaf litter (leaves-char lower, ff2313ce): what the Ford drew as river is the last unburned hollows
 //     '#'                T  burned clamp turf with orange cracks (turf-char lower, d940d105), a raised mass as the Fell's rock: the mounds.
 //                          (Leaves as the raised mass read as a brown field the size of Sallow Moss's bog; the turf keeps the wood black and cracked)
+//   THE ICEHOUSE (set icehouse, the icehouse family: lane/art-gen-2026-12-14 86baa15, the_icehouse/tiles; sawdust and snow chained on the mud)
+//     '.'                M  frozen mud, frosted cold grey-blue in the fix pass (icehouse_a lower, 467c1874): the yard, walked
+//     ':'                S  the ochre sawdust path (sawdust-mud lower, 2ac11031): the Ford's paved row, the one warm path
+//     '~'                P  dusk-blue pond ice scored in a saw grid (icehouse_a upper, 33321899): what the Ford drew as river is the cutting ponds
+//     '#'                W  trodden snow drifts (snow-mud lower, 695e92e8), a raised mass as the Fell's rock
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -77,6 +82,7 @@ import MOSS from '../../src/data/grounds/sallow_moss/map.js';
 import DELVE from '../../src/data/grounds/cobalt_delvings/map.js';
 import GALLOWS from '../../src/data/grounds/gallowgate/map.js';
 import CHARWOOD from '../../src/data/grounds/charwood/map.js';
+import ICEHOUSE from '../../src/data/grounds/the_icehouse/map.js';
 import { nearest } from './lock.mjs';
 import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -219,6 +225,19 @@ export const ZONE_GROUNDS = Object.freeze({
       { a: 'C', b: 'A', style: 'ragged', sweep: 6, warp: 6 }, { a: 'C', b: 'T', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
       { a: 'A', b: 'T', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
     tilesets: ['69ad0e95-1948-4d44-892f-53ccb58f5127', '8c4a7375-f427-45f9-88dc-6e2bef3b1cf0', '9910ea52-b129-4625-bc41-cc4b4dbf0717'],
+  }),
+  the_icehouse: Object.freeze({
+    set: 'icehouse', id: 'the_icehouse_ground', map: ICEHOUSE, seed: 45,
+    legend: { '.': 'M', ':': 'S', '~': 'P', '#': 'W' },
+    fills: () => ({ M: rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_0000.png`),
+      P: rd(`${G14}/the_icehouse/tiles/8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8/wang_1111.png`),
+      S: rd(`${G14}/the_icehouse/tiles/babfbe66-46a9-4d1e-9426-31e08f532846/wang_0000.png`),
+      W: rd(`${G14}/the_icehouse/tiles/18b02ae6-f6e7-4774-a492-551f08c2b1c3/wang_0000.png`) }),
+    mats: { P: { z: 0 }, M: { z: 1 }, S: { z: 1 }, W: { z: 2 } },
+    pairs: [{ a: 'P', b: 'M', style: 'bank', sweep: 6, warp: 5 }, { a: 'P', b: 'S', style: 'bank', sweep: 6, warp: 5 }, { a: 'P', b: 'W', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'M', b: 'S', style: 'ragged', sweep: 6, warp: 6 }, { a: 'M', b: 'W', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'S', b: 'W', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8', 'babfbe66-46a9-4d1e-9426-31e08f532846', '18b02ae6-f6e7-4774-a492-551f08c2b1c3'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

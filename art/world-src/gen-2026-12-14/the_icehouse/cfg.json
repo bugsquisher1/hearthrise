@@ -1,0 +1,80 @@
+{
+ "id": "the_icehouse",
+ "brief": "art/briefs/ground-the_icehouse.txt (from claude/project-thread-8bqco0 at ed48281ab1)",
+ "tiles": {
+  "a": {
+   "lower": "frozen dark grey-brown mud with a thin white rime of frost in its cracks and hollows, very dark and dim, low contrast, winter dusk, no green",
+   "upper": "a flat sheet of frozen pond ice filling the whole area edge to edge, dark dusk-blue ice crossed by thin straight darker saw-cut lines in a square grid of blocks, no mud, no stones, no water, dim, never white, no glow"
+  },
+  "chain": [
+   {
+    "key": "sawdust-mud",
+    "lower": "a path of scattered ochre sawdust and wood chips over frozen ground, dull ochre and tan, dim",
+    "upper": "base:lower"
+   },
+   {
+    "key": "snow-mud",
+    "lower": "packed dirty snow drifts, grey-white snow trodden and grubby with grey streaks, dim dusk light, never bright white",
+    "upper": "base:lower"
+   }
+  ]
+ },
+ "pieces": {
+  "ih_ice_house": "pixel art game map landmark, a squat round stone ice house of grey fieldstone with a low domed turf roof, one heavy dark wooden door with iron bands, white frost around the door frame, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, grey stone, dark turf and dark wood, dim winter dusk, nothing else appears in the frame",
+  "ih_ice_plough": "pixel art game map landmark, a heavy iron ice plough with a row of iron teeth on long wooden runners, standing on a patch of dusk-blue pond ice scored with a grid of saw lines, a block of ice half cut beside it, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dark iron, dark wood and dim blue ice, nothing else appears in the frame"
+ },
+ "bodies": {
+  "ice_block": {
+   "size": 48,
+   "ref": "d5-sx/stills/goblin_digger/south.png",
+   "refnote": "the same angle and size as this small creature",
+   "subj": "the ice block",
+   "desc": "a walking cut block of murky pale blue river ice on two stubby ice legs, bits of straw and ochre sawdust stuck to its sides, a dark blurry shape frozen inside it, a dark outline, mid-value blue body, no face, no glow",
+   "hold": "standing on its stubby legs",
+   "atk": "tips forward and slams its whole body down in front, then rocks back",
+   "dead": "the same ice block has cracked into a few broken chunks of ice lying across the bottom of the frame"
+  },
+  "ice_cutter": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same angle and about the same height as this man",
+   "subj": "the dead ice cutter",
+   "desc": "a dead workman in a heavy grey wool coat and a long wool scarf, thick white frost rime on his cap, his shoulders and his scarf, a big two-man ice saw with large clearly visible triangular teeth along its long straight blade and a wooden handle at each end, iron ice tongs hanging at his belt, pale grey skin, dark outline",
+   "hold": "the big toothed ice saw held low across the body in both hands",
+   "atk": "swings the big toothed ice saw down in front of him in both hands, then draws it back",
+   "dead": "the same dead ice cutter lies face down across the bottom of the frame, the big toothed saw beside him"
+  },
+  "sleet_sprite": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same angle and about the same height as this man, but hunched",
+   "subj": "the sleet sprite",
+   "desc": "a hunched figure made of packed dirty grey snow standing on two thick snowy legs on the ground, very long arms, a beard of hanging icicles, two small dark eye holes, mid grey with a dark outline, not white, not floating, no glow",
+   "hold": "hunched, the long arms hanging",
+   "atk": "draws one long arm back and throws overarm in a high arc, then straightens",
+   "dead": "the same snow figure has slumped into a low heap of grey snow and icicles across the bottom of the frame"
+  },
+  "frozen_pikeman": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same angle and heavy build as this brute",
+   "subj": "the frozen pikeman",
+   "desc": "a tall walking block of murky blue-grey river ice with thick ice legs below, a dead soldier frozen inside it, his dark shape and a red tabard showing through the ice, the shaft and iron head of a long pike sticking out through the top of the block, one solid block not stacked blocks, a dark outline, no glow",
+   "hold": "standing, the pike upright through the top of the block",
+   "atk": "lurches forward so the pike stabs forward and down, then rocks back upright",
+   "dead": "the same ice block has toppled over and lies cracked across the bottom of the frame, the pike beside it"
+  },
+  "coldwell": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same angle as this brute but taller and broader: he stands from the very bottom of the frame almost to the top, a head taller than an ordinary man",
+   "subj": "Coldwell",
+   "desc": "Coldwell, a towering broad dead ice-house keeper much taller than other men, his skin and beard rimed white with frost, a heavy dark brown fur coat, a black book hanging from his belt on an iron chain, white frost spreading on the ground at his feet, a dark outline, standing",
+   "hold": "the arms hanging, the black book on its chain at his belt",
+   "atk": "winds up with both arms drawn back, then leans forward and breathes out a short cloud of freezing white breath, then straightens",
+   "dead": "the same dead keeper has fallen and lies across the bottom of the frame, the fur coat spread, the black book beside him"
+  }
+ },
+ "tiles_a_v1": "first base pair drew its pond as a blue pool inside mud on the all-pond tile, no saw lines; re-rolled once",
+ "ice_cutter_v1": "first body read as a dark soldier with a sword-like blade; redrawn 2026-12-15 (designer fix pass), v1 kept in ice_cutter-v1"
+}

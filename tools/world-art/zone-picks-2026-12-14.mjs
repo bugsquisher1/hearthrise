@@ -133,6 +133,16 @@ export const ZONE_BODIES = Object.freeze([
     .map(([id, cls, object, ramps]) => ({ set: 'charfolk', id, cls, ramps, object, name: 'CW ' + id.replace(/_/g, ' '), all: `${G14}/charwood-final/${id}`,
       /* the Reek's south-west breath shifts its smoke foot 2 px ([step]): its idles hold the still's base */
       ...(id === 'reek' ? { holdLegs: true } : {}) })),
+  /* THE ICEHOUSE (lane/art-gen-2026-12-14 053ff88 + fix pass 86baa15, 428 gens): five bodies drawn whole and read on the lane (idles
+     calm where [box] asked, stride 0 of 40 split). Classes by the stills: the Ice Block 34 px, vermin; the Sleet Sprite (49 tall with its arms up), the
+     Ice Cutter 42 (redrawn in the fix pass with a toothed ice saw, the first roll read as a swordsman), the Frozen Pikeman and Coldwell, brute.
+     The Sleet Sprite is the fix pass's cool grey-white remap. Set `icefolk`, staged with the ground. */
+  ...[['ice_block', 'vermin', 'eacda766-9d4d-4947-b4fb-a557ed344ac6', 'shadow,stone,earth,iron,steel,mithril'],
+    ['ice_cutter', 'brute', '17d2a2ca-6893-473b-8127-659b70bd0b97', 'shadow,stone,earth,iron,steel,mithril,bronze'],
+    ['sleet_sprite', 'brute', '64f28a89-2c19-4499-b559-3fd257a8ac95', 'shadow,stone,iron'],
+    ['frozen_pikeman', 'brute', 'ce07984e-2a09-41ea-94bd-951a4114bd23', 'shadow,stone,earth,iron,steel,mithril,cloth,blood'],
+    ['coldwell', 'brute', 'efbfb73f-3a68-4afa-94bf-c497e723fbea', 'shadow,stone,earth,iron,steel,mithril,bone']]
+    .map(([id, cls, object, ramps]) => ({ set: 'icefolk', id, cls, ramps, object, name: 'IH ' + id.replace(/_/g, ' '), all: `${G14}/the_icehouse-final/${id}` })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

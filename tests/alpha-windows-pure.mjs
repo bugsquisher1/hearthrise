@@ -671,6 +671,11 @@ async function planRules(base) {
     const tank = plan({ weapon: 'practice_sword', shield: 'practice_shield' }, [['iron_sword', 8]], lv1, 15);
     if (ops2(tank) !== '{"weapon":"iron_sword"}' || UP.upgradeWords(tank) !== 'Upgrade: Iron Sword (+' + d('iron_sword', 'practice_sword', 'atkB') + ' Melee accuracy)') fails.push('AW-21 a sword-and-shield hero with Iron Swords at Level 15 reads ' + ops2(tank) + ' / ' + UP.upgradeWords(tank));
     if (Object.keys(plan({ weapon: 'practice_sword' }, [['iron_sword']], lv1, IT0.iron_sword.reqLv - 1).ops).length) fails.push('AW-21 an Iron Sword goes on under its Level');
+    /* A TIE OF UPGRADES IS AN UPGRADE (v0.3.12 playthrough: a Level 40 hero in the Practice Sword was told "No clear upgrade" over a Steel Sword and a True Steel
+       Sword, each one alone an upgrade): the tie stays the player's pick, as the server's Start leaves it (the core's pick), and the line says it is an upgrade */
+    const twoUp = plan({ weapon: 'practice_sword', shield: 'practice_shield' }, [['steel_sword'], ['steel_sword_true']], lv1, 40);
+    if (ops2(twoUp) !== '{}' || UP.upgradeWords(twoUp) !== 'Upgrade, pick one on the doll: Weapon: Steel Sword or True Steel Sword')
+      fails.push('AW-21 a Level 40 Practice Sword hero with a Steel Sword and a True Steel Sword reads ' + ops2(twoUp) + ' / ' + JSON.stringify(twoUp.choices) + ' / ' + UP.upgradeWords(twoUp));
     /* A BANE IS A PLUS (designer re-read 2026-11-11: Level 16 in the Practice Sword with 6 Bramble Blades in the bag): the blade goes on and its preview names the bane, the
        engine's clamped number; a worn bane is never traded away for plain numbers, and the tooltip says what the bane is. */
     const bane = plan({ weapon: 'practice_sword', shield: 'practice_shield' }, [['bramble_blade', 6]], lv1, 16);
@@ -818,7 +823,7 @@ async function planRules(base) {
     if (Object.keys(rings('banded_signet_follow', 'banded_signet_keen', ['banded_signet_surge']).ops).length) fails.push('AW-21 a Surge ring silently takes a Keen ring\'s place');
     const pick = rings('banded_signet_follow', 'banded_signet', ['banded_signet_keen', 'banded_signet_surge']);
     if (ops2(pick) !== '{}' || JSON.stringify(pick.choices) !== '[{"slot":"ring2","ids":["banded_signet_keen","banded_signet_surge"]}]'
-      || UP.upgradeWords(pick) !== 'No clear upgrade: Ring 2: Banded Signet (Keen) or Banded Signet (Surge)')
+      || UP.upgradeWords(pick) !== 'Upgrade, pick one on the doll: Ring 2: Banded Signet (Keen) or Banded Signet (Surge)')
       fails.push('AW-21 Keen and Surge rings over a plain one read ' + ops2(pick) + ' / ' + JSON.stringify(pick.choices) + ' / ' + UP.upgradeWords(pick));
     /* A RESISTANCE COUNTS ONLY WHERE IT PLAYS, THE SAME LEVEL-BAND WAY AS A BANE (lane/a-next-steps; lane/c-krell-uniques gives gear `resistPm`: Krell's Tollgate fire, the
        Banded Legguards physical). Level 17 hunts Wickstead, where the Turncoat's Smoke Pot is fire; Level 20 has no fire on any ground. The rows are made here for the
@@ -904,7 +909,7 @@ async function planRules(base) {
   if (/Set bonus lost/.test(UP.upgradeWords(stepOf({ weapon: 'bronze_sword', body: 'bronze_platebody' }, ['iron_platebody'])))) fails.push('AW-21 a step that ends no set says it ends one');
   /* A tie that stands says why the button is off (playtest 2026-10-29 #11: the line was hidden, nothing said). */
   const tieSaid = UP.upgradeWords(tieOf(null));
-  if (tieSaid !== 'No clear upgrade: Body: Bronze Platebody or Leather Body. Boots: Bronze Boots or Leather Boots')
+  if (tieSaid !== 'Upgrade, pick one on the doll: Body: Bronze Platebody or Leather Body. Boots: Bronze Boots or Leather Boots')
     fails.push('AW-21 a standing tie reads ' + JSON.stringify(tieSaid));
   /* "Decide once": the shop's section bids only on what the bag holds, so a stack sold since (0 in the bag) is never
      called unsellable (playtest 2026-10-29: the coach rang a Sell its row had switched off). */

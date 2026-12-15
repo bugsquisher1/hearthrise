@@ -394,6 +394,8 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/widgets/upgrade-line.js': [
     { cond: '!show || !!opt.locked', words: 'GEAR_HUNT_WORDS.upgrades', where: 'the upgrade line\'s why' },
+    /* live playthrough 2026-12-15 #2: a tie's one press a piece, off while the server holds the hero's gear */
+    { cond: '!!pending || !!opt.locked', words: "opt.msg || (opt.locked ? lockWhy : '')", where: 'a tie\'s piece press: the upgrade line\'s why says the hunt\'s or the yard\'s words, and data-off-why says it on a press' },
   ],
   'src/shell/windows/hunts.js': [
     { cond: 'follower', words: "t('hunts.lead_follower')", where: 'the page lead for a party member' },

@@ -51,7 +51,8 @@ function body(b) {
       if (!walk[d]) throw new Error(b.id + ': no kept walk ' + d);
       copyFileSync(abs(b.flight ? `${b.all}/rot/${f}.png` : `${idle[d]}/0.png`), join(stage, f + '.png'));
       mkdirSync(join(stage, 'walk', f), { recursive: true });
-      pngs(walk[d]).slice(1).forEach((file, i) => copyFileSync(abs(`${walk[d]}/${file}`), join(stage, 'walk', f, i + '.png')));
+      const raw = pngs(walk[d]), wk = (b.walkKeep || {})[d];   // walkKeep: the raw frames (past the still) a facing's walk lays, in order
+      (wk ? wk.map((i) => raw[i]) : raw.slice(1)).forEach((file, i) => copyFileSync(abs(`${walk[d]}/${file}`), join(stage, 'walk', f, i + '.png')));
       if (!b.flight) {
         mkdirSync(join(stage, 'idle', f), { recursive: true });
         const keep = (b.idleKeep || {})[d];

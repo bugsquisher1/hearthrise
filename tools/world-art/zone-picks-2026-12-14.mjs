@@ -62,6 +62,19 @@ export const ZONE_BODIES = Object.freeze([
       all: `${D3}/${dir}/clips`, over, drop: ['hit'], ...(idleKeep ? { idleKeep } : {}),
       ...(id === 'crag_wyvern' || id === 'wyvern_fledgling' ? { holdLegs: true } : {}) };
   }),
+  /* THE TANYARDS (the zones thread, 2026-12-15; lane/art-gen-2026-12-14 dc33893, 380 gens): four bodies drawn whole on the lane and read
+     there (the_tanyards/import-list.json: every facing of every clip a pass, Brannock's south-west swing laid as her south-east's mirror),
+     finals in the_tanyards-final/<id>/<clip>/<facing>. Classes by the south still: the Flesher 40 px tall, character; the Slinger 42-43
+     and Mother Brannock 43, brute; the Yard Bull a beast (54 px nose to tail in profile, beast_wide's frame as the Yoke Ox). Set
+     `tanfolk`, staged with the ground. The Pit Rat is a re-pour of hunt/rat (tanyards-pit-rat-2026-12-15.mjs), not a row here.
+     `idleKeep` where a breath reaches for the tool (the box swells past anim-audit [box]): only the raw frames within 4 px of the still;
+     `walkKeep`: Brannock's south-west walk lays its sixth raw frame over its seventh (a 54 px stride spike); the Bull's north-west idle re-draws its legs
+     ([feet]), so its idles hold the still's legs (`holdLegs`). */
+  ...[['tanyard_flesher', 'character', 'bb44956d-f12d-4ea8-a31b-a2f056d0608a'], ['hide_slinger', 'brute', 'a7768fa4-1845-4ec4-a125-bb282816e494'],
+    ['yard_bull', 'beast_wide', 'b80ef60f-0f05-40ba-acdf-edbfdcec37ff'], ['mother_brannock', 'brute', '2d33998b-acc6-4e30-856c-2492c98b5ae9']]
+    .map(([id, cls, object]) => ({ set: 'tanfolk', id, cls, ramps: '', object, name: 'TY ' + id.replace(/_/g, ' '), all: `${G14}/the_tanyards-final/${id}`,
+      ...({ hide_slinger: { idleKeep: { ne: [1, 8] } },
+        mother_brannock: { walkKeep: { sw: [1, 2, 3, 4, 5, 6, 6, 8] } }, yard_bull: { holdLegs: true } }[id]) })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

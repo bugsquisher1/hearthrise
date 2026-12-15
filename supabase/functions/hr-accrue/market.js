@@ -11,6 +11,14 @@
 //   market_item    { market: { item } }                                         -> hr_market_item
 //   market_mine    {}                                                           -> hr_market_mine
 //
+// SINGLE PIECES (lane/market-pieces, 1269-market-pieces.sql; read its header: the contract, the refusal
+// taxonomy, the lock order). A Rare, Very Rare or Signature is ONE server row, listed as itself:
+//   market_piece_list  { market: { piece, ask } }                                -> hr_market_piece_list
+//   market_piece_buy   { market: { listing, max } }                              -> hr_market_piece_buy
+//   market_pieces      { market: { slot?, rarity?, after?, limit?: 1..50 } }    -> hr_market_pieces
+//   (a piece listing is cancelled by market_cancel, and market_mine answers it in `pieces`)
+// A piece is the ACCOUNT's, never a bag's: no piece verb settles or carries a version (gateOnly).
+//
 // ── WHY THIS FILE COMPUTES NOTHING ──────────────────────────────────────────
 // Every rule, cap, price, fee, cut, floor, ceiling and the switch live in SQL,
 // under the locks lane 1 takes. This module validates the SHAPE of what the
@@ -71,8 +79,11 @@ export const BUY_VERB = 'market_buy';
 export const BROWSE_VERB = 'market_browse';
 export const ITEM_VERB = 'market_item';
 export const MINE_VERB = 'market_mine';
-export const MARKET_WRITE_VERBS = Object.freeze([LIST_VERB, CANCEL_VERB, BUY_VERB]);
-export const MARKET_READ_VERBS = Object.freeze([BROWSE_VERB, ITEM_VERB, MINE_VERB]);
+export const PIECE_LIST_VERB = 'market_piece_list';
+export const PIECE_BUY_VERB = 'market_piece_buy';
+export const PIECES_VERB = 'market_pieces';
+export const MARKET_WRITE_VERBS = Object.freeze([LIST_VERB, CANCEL_VERB, BUY_VERB, PIECE_LIST_VERB, PIECE_BUY_VERB]);
+export const MARKET_READ_VERBS = Object.freeze([BROWSE_VERB, ITEM_VERB, MINE_VERB, PIECES_VERB]);
 
 /* ── THE SIX STATEMENTS. One each, its own transaction, as `hr_engine`. The
    bind order IS lane 1's signature order; a guard reads these bytes. ─────── */
@@ -93,12 +104,20 @@ const ITEM_SQL = `
   select public.hr_market_item($1::uuid, $2::int, $3::text) as res`;
 const MINE_SQL = `
   select public.hr_market_mine($1::uuid, $2::int) as res`;
+/* THE PIECE STATEMENTS (1269-market-pieces.sql): the bind order IS that file's signature order. */
+const PIECE_LIST_SQL = `
+  select public.hr_market_piece_list($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint) as res`;
+const PIECE_BUY_SQL = `
+  select public.hr_market_piece_buy($1::uuid, $2::int, $3::uuid, $4::uuid, $5::bigint) as res`;
+const PIECES_SQL = `
+  select public.hr_market_pieces($1::uuid, $2::int, $3::text, $4::text, $5::text, $6::int) as res`;
 /* The Storage-only verbs' gate: the boolean alone, never the state read. */
 const GATE_SQL = 'select public.hr_rate_gate($1::uuid, $2::int, $3::text) as allowed';
 
 export const MARKET_SQL = Object.freeze({
   [LIST_VERB]: LIST_SQL, [CANCEL_VERB]: CANCEL_SQL, [BUY_VERB]: BUY_SQL,
   [BROWSE_VERB]: BROWSE_SQL, [ITEM_VERB]: ITEM_SQL, [MINE_VERB]: MINE_SQL, gate: GATE_SQL,
+  [PIECE_LIST_VERB]: PIECE_LIST_SQL, [PIECE_BUY_VERB]: PIECE_BUY_SQL, [PIECES_VERB]: PIECES_SQL,
 });
 
 /** The refusals that carry a FRESH envelope: the player's view of their own bag, purse or Storage is stale. */
@@ -151,7 +170,9 @@ async function gateOnly(o) {
  * ONE statement, the server's answer verbatim.
  */
 async function runWrite(o) {
-  return decidedFirst(o, { name: intentNameOf(o.verb, ...o.key), field: o.field }, (exec) => writeOnce({ ...o, exec }));
+  /* `keyVerb`: the piece verbs' keys are the market's own names (market_list:piece:<piece>:<ask>,
+     market_buy:<listing>:1:<max>:piece), so the decided read asks the RPC's player_intents row by its real name */
+  return decidedFirst(o, { name: intentNameOf(o.keyVerb || o.verb, ...o.key), field: o.field }, (exec) => writeOnce({ ...o, exec }));
 }
 
 async function writeOnce(o) {
@@ -276,6 +297,56 @@ export async function runMarketItem(o) {
   const m = o.market || null;
   if (!m || !m.item) return shape(ITEM_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'item' });
   return runRead({ exec, verb: ITEM_VERB, sql: ITEM_SQL, args: [user, slot, m.item] });
+}
+
+/**
+ * PIECE LIST: one free Rare, Very Rare or Signature of the account, at the seller's ask (the ONE price that
+ * crosses, bounded by the server's band under its lock). No settle, no version: a piece is the account's.
+ */
+export async function runMarketPieceList(o) {
+  const { exec, user, slot, intentId } = o;
+  const m = o.market || null;
+  if (requiresKey(PIECE_LIST_VERB) && !intentId) return shape(PIECE_LIST_VERB, INTENT_ERRORS.MISSING_INTENT_ID);
+  if (!m || !m.piece) return shape(PIECE_LIST_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'piece' });
+  if (!m.ask) return shape(PIECE_LIST_VERB, INTENT_ERRORS.BAD_PRICE);
+  return runWrite({
+    exec, user, slot, verb: PIECE_LIST_VERB, touchesBag: false, sql: PIECE_LIST_SQL, field: 'listed',
+    intentId, keyVerb: LIST_VERB, key: ['piece', m.piece, m.ask],
+    args: () => [user, slot, intentId, m.piece, m.ask],
+  });
+}
+
+/**
+ * PIECE BUY: one listed piece of another account, priced from the LOCKED listing row.
+ * ⚠ THE ARGUMENT LIST IS THE SECURITY BOUNDARY: which listing and the buyer's ceiling. No price the buyer
+ *   pays is in it; `max` only refuses (price_above_max).
+ */
+export async function runMarketPieceBuy(o) {
+  const { exec, user, slot, intentId } = o;
+  const m = o.market || null;
+  if (requiresKey(PIECE_BUY_VERB) && !intentId) return shape(PIECE_BUY_VERB, INTENT_ERRORS.MISSING_INTENT_ID);
+  if (!m || !m.listing) return shape(PIECE_BUY_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'listing' });
+  if (!m.max) return shape(PIECE_BUY_VERB, INTENT_ERRORS.BAD_PRICE);
+  return runWrite({
+    exec, user, slot, verb: PIECE_BUY_VERB, touchesBag: false, sql: PIECE_BUY_SQL, field: 'bought',
+    intentId, keyVerb: BUY_VERB, key: [m.listing, 1, m.max, 'piece'],
+    args: () => [user, slot, intentId, m.listing, m.max],
+  });
+}
+
+/** PIECES: the open piece listings by slot and rarity, cheapest first, a page at a time (the cursor is the `next` before). */
+export async function runMarketPieces(o) {
+  const { exec, user, slot } = o;
+  const m = o.market || Object.create(null);
+  /* An ABSENT subfield is `undefined` (request.js); a present unreadable one is `null`. */
+  for (const f of ['slot', 'rarity', 'after', 'limit']) {
+    if (m[f] === null) return shape(PIECES_VERB, INTENT_ERRORS.BAD_REQUEST, { field: f });
+  }
+  const opt = (f) => (has(m, f) && m[f] !== undefined ? m[f] : null);
+  return runRead({
+    exec, verb: PIECES_VERB, sql: PIECES_SQL,
+    args: [user, slot, opt('slot'), opt('rarity'), opt('after'), opt('limit')],
+  });
 }
 
 /** MINE: the account's own listings, 30 days of its own history, today's caps (works with the switch off). */

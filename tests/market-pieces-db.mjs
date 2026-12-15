@@ -39,13 +39,13 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import * as PV from '../src/core/piece-value.js';
 
-const UID = Object.freeze({
+export const UID = Object.freeze({
   S: '0000000a-0000-4000-a000-000000001269',
   B: '0000000b-0000-4000-a000-000000001269',
   C: '0000000c-0000-4000-a000-000000001269',
   D: '0000000d-0000-4000-a000-000000001269',
 });
-const ACCOUNTS = Object.values(UID);
+export const ACCOUNTS = Object.values(UID);
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
@@ -96,7 +96,7 @@ const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'objec
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const fresh = (db) => db.query('delete from public.hr_rate_counters');
 
-async function fixture(db) {
+export async function fixture(db) {
   await db.query('insert into auth.users (id) select unnest($1::uuid[]) on conflict (id) do nothing', [ACCOUNTS]);
   for (const [u, heroes] of [[UID.S, 2], [UID.B, 2], [UID.C, 1], [UID.D, 1]]) {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [u]);
@@ -140,14 +140,14 @@ async function fixture(db) {
 }
 
 /* the band as the JS twin prices it, the config's ceiling rule on the book value */
-function jsBand(cfg, rarity, traits) {
+export function jsBand(cfg, rarity, traits) {
   const p = { rarity, il: 60, traits };
   const floor = PV.pieceStoreBid(p);
   const ceil = Math.min(1e9, Math.max(Number(cfg.ceiling_min), PV.pieceValue(p) * Number(cfg.ceiling_mult)));
   return { floor, ceil };
 }
-const feeOf = (cfg, ask) => Math.max(Number(cfg.list_fee_min), Math.ceil(ask * Number(cfg.list_fee_bp) / 10000));
-const cutOf = (cfg, ask) => Math.ceil(ask * Number(cfg.house_tax_bp) / 10000);
+export const feeOf = (cfg, ask) => Math.max(Number(cfg.list_fee_min), Math.ceil(ask * Number(cfg.list_fee_bp) / 10000));
+export const cutOf = (cfg, ask) => Math.ceil(ask * Number(cfg.house_tax_bp) / 10000);
 
 /* ONE CASE: every leg, problems collected (a mutant is judged by the leg it reddens) */
 async function tradeCase(boot) {
@@ -431,6 +431,12 @@ async function main() {
     let escaped = 0;
     const pick = (process.argv.find((x) => x.startsWith('--mutant=')) || '').slice(9);
     const list = MUTANTS.filter((m) => !pick || m.name.includes(pick));
+    /* THE FLOOR FIRST (tests/mutation-proof.mjs's contract): a mutant planted into a red tree proves nothing */
+    let floor;
+    try { floor = await tradeCase(() => bootReplay()); } catch (e) { floor = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+    await closeReplays();
+    if (floor.length) { console.log('  HARNESS the clean baseline is red: ' + floor[0]); process.exitCode = 2; return; }
+    console.log('  ok      the clean baseline is green');
     for (const m of list) {
       const boot = async () => {
         const b = await bootReplay();

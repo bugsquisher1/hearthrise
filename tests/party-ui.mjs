@@ -2836,9 +2836,11 @@ async function pageRules(overrides, shots) {
 const PURE_MUTANTS = [
   /* PR-AWAY (QA pass 16 A) */
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
-  ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
+  ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
-  ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
+  ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
+  /* ...and a party that hunts while this hero is in town is read too (friends playthrough 2026-12-13 F21) */
+  ['a party hunting while this hero is in town is never read (PR-AWAY)', 'src/session/town-poll.js', 'const seatsMove = (p) => p.anyAway || (p.anyHunting', 'const seatsMove = (p) => p.anyAway || (false'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
   ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
   ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],

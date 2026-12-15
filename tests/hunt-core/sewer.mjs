@@ -2533,7 +2533,7 @@ const mutants = [
   { name: 'Back down rings the Thicket', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'in_hunt', hunt: CELLAR },", "'hunt_picker', { kind: 'in_hunt', hunt: THICKET },"]] },
   { name: 'Back down sends a Level 5 hero to the Cellar', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }]", "when: [IN_TOWN, { kind: 'tally_paid_for', task: RATS.id }]"]] },
+    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id },", "when: [IN_TOWN, { kind: 'tally_paid_for', task: RATS.id },"]] },
   { name: 'the second trip reads the first trip\'s words (not the Cellar\'s end)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK', 'BROOK']] },
   { name: 'the second trip names a Level the Cellar does not end at', case: 'tamsin-first',

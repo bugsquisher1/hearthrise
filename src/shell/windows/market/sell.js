@@ -27,6 +27,8 @@ import { feeOf, netEachOf, netLotOf, evenAskOf, sellRowWords, goldWords, priceSa
 import { showTip, hideTip } from '../item-tip.js';
 import { notListableWords, keptWords } from '../../market-words.js';
 import { viewOf, setView, readItem, readNamed, rereadAll, holdGesture, dropGesture } from './state.js';
+import { sellPiecesHtml, patchSellPieces, actSellPieces } from './sell-pieces.js';
+import { piecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
@@ -34,8 +36,10 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 export function sellHtml() {
   return '<section class="hw-pane hw-mk-sell" data-pane="sell"><div class="hw-mk-from" role="group" aria-label="Sell from">'
     + '<button type="button" class="hh-seg" data-hs-act="ms-from" data-from="bag" aria-pressed="true"></button>'
-    + '<button type="button" class="hh-seg" data-hs-act="ms-from" data-from="storage" aria-pressed="false">Storage</button><p class="hs-note hw-mk-kept"></p></div>'
-    + '<div class="hw-mk-cols"><ul class="hw-mk-list" role="listbox" aria-label="What to sell"></ul>'
+    + '<button type="button" class="hh-seg" data-hs-act="ms-from" data-from="storage" aria-pressed="false">Storage</button>'
+    /* the account's free Rares (sell-pieces.js), shown while the server sends the pieces section */
+    + '<button type="button" class="hh-seg" data-hs-act="ms-from" data-from="pieces" aria-pressed="false" hidden>' + esc(t('bag.piece_strip')) + '</button><p class="hs-note hw-mk-kept"></p></div>'
+    + '<div class="hw-mk-cols hw-mk-scols"><ul class="hw-mk-list" role="listbox" aria-label="What to sell"></ul>'
     + '<section class="hw-mk-page" aria-label="The picked stack"><div class="hw-hd-page">'
     + '<p class="hh-empty hw-mk-pickone">Pick a stack to see what it would fetch.</p>'
     + '<div class="hw-mk-sheet"><div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3><p class="hw-hd-band hw-mk-kind"></p></div></div>'
@@ -49,7 +53,7 @@ export function sellHtml() {
     + '<div class="hw-mk-foot hw-mk-sellfoot"><p class="hw-mk-terms"></p><p class="hs-note hw-mk-warn"></p><p class="hw-why hw-mk-why"></p>'
     + '<div class="hw-mk-do"><button type="button" class="hw-primary is-on" data-hs-act="ms-list"></button>'
     + '<button type="button" class="hh-tool hw-mk-forget" data-hs-act="ms-forget" hidden>' + t('controls.cancel') + '</button></div></div>'
-    + '</section></div></section>';
+    + '</section></div>' + sellPiecesHtml() + '</section>';
 }
 
 /* The stacks of the chosen source that the server would list (or has not ruled on yet). */
@@ -172,14 +176,20 @@ export function patchSell(v) {
   const { cs, sc, root, ctx } = v;
   const pane = root.querySelector('.hw-mk-sell');
   const f = sc.sell;
-  const source = f.source || viewOf(cs).source;
+  const lit = !!piecesOf(cs);
+  const source = f.source === 'pieces' && !lit ? viewOf(cs).source : f.source || viewOf(cs).source;
   f.source = source;
   const heroBag = (nameOf(cs) || 'This hero') + '\'s bag';
   for (const b of pane.querySelectorAll('[data-hs-act="ms-from"]')) {
     attr(b, 'aria-pressed', String(b.getAttribute('data-from') === source));
     prop(b, 'disabled', sc.pending);
     if (b.getAttribute('data-from') === 'bag') text(b, heroBag);
+    if (b.getAttribute('data-from') === 'pieces') prop(b, 'hidden', !lit);
   }
+  /* a Rare is one piece of the account, never a stack: its own list and sheet (sell-pieces.js) */
+  prop(pane.querySelector('.hw-mk-scols'), 'hidden', source === 'pieces');
+  prop(pane.querySelector('.hw-mk-pcols'), 'hidden', source !== 'pieces');
+  if (source === 'pieces') { patchSellPieces(v, pane); return; }
   /* A stack picked from elsewhere (the bag's menu, List again) reads its own page once. */
   if (f.pick && f.readFor !== f.pick) { f.readFor = f.pick; readItem(ctx, cs, sc, f.pick); }
   const { shown, kept } = stacksOf(cs, sc, source);
@@ -234,6 +244,7 @@ async function runList(o) {
 export function actSell(o, action, ev, el) {
   const { ctx, cs, sc, repaint } = o;
   const f = sc.sell;
+  if (actSellPieces(o, action, ev, el)) return true;
   if (action === 'ms-pick') {
     const id = el.getAttribute('data-item');
     if (ev.type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
@@ -250,7 +261,14 @@ export function actSell(o, action, ev, el) {
   if (action === 'ms-qty' && ev.type === 'input') { f.qty = el.value.slice(0, 12); repaint(); return false; }
   if (action === 'ms-ask' && ev.type === 'input') { f.ask = el.value.slice(0, 12); f.filled = f.pick; repaint(); return false; }
   if (ev.type !== 'click') return false;
-  if (action === 'ms-from') { const s = el.getAttribute('data-from'); f.source = s; f.pick = null; f.qty = ''; f.ask = ''; f.filled = null; sc.paged = false; setView(cs, 'source', s); repaint(); return true; }
+  if (action === 'ms-from') {
+    const s = el.getAttribute('data-from');
+    f.source = s; f.pick = null; f.qty = ''; f.ask = ''; f.filled = null; f.piece = null; f.pask = ''; sc.paged = false;
+    /* the bag or Storage is remembered; Rares is picked each time (the residue's marketView holds the two stack sources) */
+    if (s !== 'pieces') setView(cs, 'source', s);
+    repaint();
+    return true;
+  }
   if (action === 'ms-back') { sc.paged = false; repaint(); return true; }
   if (action === 'ms-share') {
     const all = ((f.source === 'storage' ? bankOf(cs) : bagOf(cs)) || []).find((r) => r.id === f.pick);

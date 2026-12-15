@@ -7,9 +7,10 @@
 // loses its answer keeps its gesture (sc.gesture) and its keys, so the next press sends
 // the same ones and the server replays its decision (market-intents.js).
 // ════════════════════════════════════════════════════════════════════════
-import { marketBrowse, marketItem, marketMine } from '../../../session/market-intents.js';
+import { marketBrowse, marketItem, marketMine, marketPieces } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, MARKET_TABS } from '../../market-model.js';
+import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
 import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
@@ -31,9 +32,12 @@ export function marketScratch(cs) {
   if (!s) {
     s = holdAsks('market', { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false,
       buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
-      sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' },
+      /* Browse's Rares (rares.js): the two filters, the rows read so far cheapest first and the next page's cursor; `rareAsk` the Buy asked */
+      rares: { slot: '', rarity: '', rows: null, next: null }, rareAsk: null,
+      /* Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
+      sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
-      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } }, { buyAsk: null });
+      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } }, { buyAsk: null, rareAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -154,8 +158,48 @@ export function readMine(ctx, cs, sc) {
     takeRules(sc, r.body.rules, cs);
     sc.locked = r.body.locked === true;
     sc.mine = { listings: (Array.isArray(r.body.listings) ? r.body.listings : []).map(listingOf).filter(Boolean),
+      /* the account's own piece listings (1269-market-pieces.sql), beside the stacks */
+      pieces: (Array.isArray(r.body.pieces) ? r.body.pieces : []).map(minePieceOf).filter(Boolean),
       history: (Array.isArray(r.body.history) ? r.body.history : []).map(historyRowOf).filter(Boolean),
       today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {} };
+    ctx.refresh('market');
+  });
+}
+
+/* A page of Rares is this many rows; More reads the next. */
+const RARES_PAGE = 25;
+const raresKey = (f) => f.slot + '|' + f.rarity;
+
+/** Browse's Rares: the first page for the two filters, or (`more`) the next page after the rows read. A read whose filters moved while it
+    was out is dropped and asked again for the filters standing. */
+export function readRares(ctx, cs, sc, more) {
+  const f = sc.rares;
+  if (more && !f.next) return Promise.resolve();
+  return once(sc, 'rares', async () => {
+    const key = raresKey(f);
+    const r = await marketPieces(cs, { slot: f.slot || undefined, rarity: f.rarity || undefined, after: more ? f.next : undefined, limit: RARES_PAGE });
+    if (raresKey(f) !== key) { setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
+    if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
+    takeRules(sc, r.body.rules, cs);
+    const page = piecesPageOf(r.body);
+    const had = more && f.rows ? f.rows : [];
+    const seen = new Set(had.map((x) => x.id));
+    f.rows = had.concat(page.rows.filter((x) => !seen.has(x.id)));
+    f.next = page.next;
+    sc.readMsg = '';
+    ctx.refresh('market');
+  });
+}
+
+/** The open asks for Rares of one slot and rarity: the Sell sheet's Lowest now (a number another account can steer: printed, never a chip). */
+export function readLow(ctx, cs, sc, piece) {
+  const key = piece.slot + '|' + piece.rarity;
+  if (sc.sell.low && sc.sell.low.key === key) return Promise.resolve();
+  return once(sc, 'rares-low', async () => {
+    const r = await marketPieces(cs, { slot: piece.slot || undefined, rarity: piece.rarity, limit: RARES_PAGE });
+    if (!r.ok) return r;
+    takeRules(sc, r.body.rules, cs);
+    sc.sell.low = { key, rows: piecesPageOf(r.body).rows };
     ctx.refresh('market');
   });
 }
@@ -198,10 +242,16 @@ export function patchReads(ctx, cs, sc, want) {
 export function rereadAll(ctx, cs, sc) {
   const out = [readMine(ctx, cs, sc), readForSale(ctx, cs, sc)];
   if (sc.tab === 'offers') out.push(readOfferRows(ctx, cs, sc));
-  const id = sc.tab === 'sell' ? sc.sell.pick : sc.pick;
+  const id = sc.tab === 'sell' ? stackPick(sc) : sc.pick;
   if (id) out.push(readItem(ctx, cs, sc, id));
+  /* the Rares read so far, read again from their first page; the Sell sheet's open asks too */
+  if (sc.rares.rows) out.push(readRares(ctx, cs, sc));
+  sc.sell.low = null;
   return Promise.all(out);
 }
+
+/** The stack Sell has picked, or null while it sells a Rare (a piece is no catalogue item: it has no item page). */
+export const stackPick = (sc) => (sc.sell.source === 'pieces' ? null : sc.sell.pick);
 
 /** The press's outcome read off a list of plain steps: `go` runs with the gesture held until a definite answer. */
 export function holdGesture(sc, g) { sc.gesture = g; return g; }
@@ -215,10 +265,18 @@ export function cancelKey(sc, listing) {
   return sc.cancels.get(listing);
 }
 
-/** The Sell tab on one stack: the bag's "List on the market" (market-door.js), and History's "List again". */
+/** The Sell tab on one stack: the bag's "List on the market" (market-door.js), and History's "List again". A Rare's (`source` 'pieces',
+    `id` the piece's) opens on that piece, its price box empty. */
 export function sellStack(sc, id, source, o) {
   sc.tab = 'sell';
   sc.sell.source = source;
+  if (source === 'pieces') {
+    sc.sell.piece = id;
+    sc.sell.pask = o && Number.isSafeInteger(o.each) ? String(o.each) : '';
+    sc.sell.msg = '';
+    sc.paged = true;
+    return;
+  }
   sc.sell.pick = id;
   sc.sell.qty = o && Number.isSafeInteger(o.qty) ? String(o.qty) : '';
   sc.sell.ask = o && Number.isSafeInteger(o.each) ? String(o.each) : '';

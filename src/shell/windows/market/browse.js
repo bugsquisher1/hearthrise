@@ -30,6 +30,8 @@ import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey } from './state.js';
+import { raresHtml, patchRares, actRares, RARES_KIND } from './rares.js';
+import { pieceTitle } from '../../market-news.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
@@ -40,9 +42,9 @@ const LOST_WORDS = 'No answer, safe to press again';
 export function browseHtml(ctx) {
   const g = ctx.glyphs;
   return '<section class="hw-pane hw-mk-browse" data-pane="browse">'
-    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>' + kindPickHtml('mk-cat')
+    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>' + kindPickHtml('mk-cat', RARES)
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="mk-sort">' + MARKET_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
-    + kindRowHtml('mk-cat')
+    + kindRowHtml('mk-cat', RARES)
     + '<div class="hw-mk-invite"><h3 class="hw-hd-name hw-mk-invite-h"></h3><p class="hw-mk-invite-p"></p>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mk-to-sell">' + t('controls.list_item') + '</button>'
     + '</div>'
@@ -55,8 +57,11 @@ export function browseHtml(ctx) {
     + '<h4 class="hw-hd-h hw-mk-sales-h">Last sales</h4><ul class="hw-mk-sales"></ul>'
     + '<p class="hw-mk-lore"></p>'
     /* Buy stands at the page's foot OUTSIDE its scroller, as the Hunts window's Enter does: never below the fold. */
-    + '</div>' + buyHtml() + '</section></div></section>';
+    + '</div>' + buyHtml() + '</section></div>' + raresHtml() + '</section>';
 }
+
+/* Browse's one kind beyond the bag's: the single pieces for sale (rares.js), under the bag's word for them */
+const RARES = Object.freeze([[RARES_KIND, t('bag.piece_strip')]]);
 
 function buyHtml() {
   return '<div class="hw-mk-foot hw-mk-buy">'
@@ -245,8 +250,13 @@ export function patchBrowse(v) {
   prop(pane.querySelector('[data-hs-act="mk-sort"]'), 'value', view.sort);
   patchKinds(pane, sc.query ? null : view.cat);
   const list = listOf(sc, view);
-  /* THE EMPTY MARKET READS AS AN INVITATION: said only once the server has answered that nothing is for sale. */
-  const e = emptyOf(sc);
+  /* the Rares kind is its own view (rares.js): one row a piece, cheapest first, no item page and no sort */
+  const rares = !sc.query && view.cat === RARES_KIND;
+  prop(pane.querySelector('.hw-sort'), 'hidden', rares);
+  /* THE EMPTY MARKET READS AS AN INVITATION: said only once the server has answered that nothing is for sale. Pieces are not
+     items, so no stack for sale leaves the Rares view as it is. */
+  const e0 = emptyOf(sc);
+  const e = rares && e0 && e0.kind === 'open' ? null : e0;
   const invite = pane.querySelector('.hw-mk-invite');
   cls(invite, 'is-on', !!e);
   if (e) {
@@ -258,7 +268,8 @@ export function patchBrowse(v) {
   for (const s of ['.hw-find', '.hw-cats']) prop(pane.querySelector(s), 'hidden', !!e && e.kind !== 'open');
   const bare = !!e;
   const cols = pane.querySelector('.hw-mk-cols');
-  prop(cols, 'hidden', bare);
+  prop(cols, 'hidden', bare || rares);
+  patchRares(v, pane, rares && !bare);
   if (!sc.pick && list.length && !ctx.isPhone()) { sc.pick = list[0].id; readItem(ctx, cs, sc, sc.pick); }
   const now = Date.now();
   rows(pane.querySelector('.hw-mk-list'), list, {
@@ -274,7 +285,7 @@ export function patchBrowse(v) {
       text(li.querySelector('small'), (lead ? lead + ' · ' : '') + withNeed(cs, s.id, rowWords(s, now)));
     },
   });
-  cls(pane, 'is-paged', sc.paged && !!sc.pick);
+  cls(pane, 'is-paged', sc.paged && !!sc.pick && !rares);
   patchPage(pane, v);
 }
 
@@ -314,6 +325,7 @@ async function runBuy(o, plan, deliver) {
 /** Browse's presses. True when one was handled. */
 export function actBrowse(o, action, ev, el) {
   const { ctx, cs, sc, repaint } = o;
+  if (actRares(o, action, ev, el)) return true;
   if (action === 'mk-pick') {
     const id = el.getAttribute('data-item');
     if (ev.type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
@@ -384,7 +396,10 @@ export async function cancelListing(o, listing) {
   if (answerLost(r)) { sc.msg = 'No answer, safe to press Cancel again'; repaint(); return; }
   sc.cancels.delete(listing);
   const c = r.ok && r.receipt ? r.receipt : null;
-  sc.msg = !r.ok ? refusalText(r, cs) : c && c.item_id ? 'Canceled, ' + whole(c.qty) + ' ' + itemNameFor(c.item_id, c.qty) + ' back in storage' : 'Canceled, back in storage';
+  /* a single piece goes back to the account's Rares, named as its listing named it (1269-market-pieces.sql: cancelled.to 'pieces') */
+  const piece = c && c.to === 'pieces' ? ((sc.mine && sc.mine.pieces.find((x) => x.id === listing)) || (sc.rares.rows || []).find((x) => x.id === listing) || {}).piece : null;
+  sc.msg = !r.ok ? refusalText(r, cs) : c && c.to === 'pieces' ? (piece ? t('shop.piece_cancelled', { name: pieceTitle(piece) }) : t('shop.piece_cancelled_plain'))
+    : c && c.item_id ? 'Canceled, ' + whole(c.qty) + ' ' + itemNameFor(c.item_id, c.qty) + ' back in storage' : 'Canceled, back in storage';
   repaint();
   await rereadAll(ctx, cs, sc);
 }

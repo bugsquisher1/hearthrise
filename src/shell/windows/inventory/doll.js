@@ -40,6 +40,7 @@ import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sect
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceSuits } from '../../piece-suits.js';
+import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over panel and a Rare's Give load when a line can show them (slot-doors.js) */
 import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
@@ -315,6 +316,8 @@ export function pieceFitHtml(glyphs, p) {
     + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+    /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1269-market-pieces.sql): another player may pay more than the store */
+    + '<button type="button" class="hh-tool" data-hs-act="market-piece" data-piece="' + esc(p.id) + '">' + t('controls.list_on_market') + '</button>'
     + giveHtml() + '</span></li>';
 }
 
@@ -378,6 +381,12 @@ function patchPieceFits(line, st, ctx, o) {
       attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
       /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
       prop(carryB, 'disabled', sc.pending);
+      /* List on market: off, saying so, while the server's last market answer says trading is off (market-door.js tradingShut) */
+      const mkB = li.querySelector('[data-hs-act="market-piece"]');
+      const shut = tradingShut(st.cs);
+      text(mkB, shut ? t('bag.trading_later') : t('controls.list_on_market'));
+      prop(mkB, 'disabled', sc.pending || shut);
+      attr(mkB, 'data-off-why', shut ? t('bag.trading_later') : null);
       /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js, through slot-doors.js) */
       patchGive(li, p, st, ctx, sec.giveLeft);
     },

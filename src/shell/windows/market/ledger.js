@@ -11,10 +11,15 @@ import { rows, text, cls, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { traitWords } from '../../piece-words.js';
+import { pieceTitle } from '../../market-news.js';
+import { goldWords } from '../../market-model.js';
+import { pieceLeftWords } from '../../market-pieces.js';
 import { withNeed } from '../../gear-gate.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { listingWords, historyWords } from '../../market-model.js';
 import { sellStack, readItem, setView } from './state.js';
+import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelListing } from './browse.js';
 import { t } from '../../../render/player-text.js';
 
@@ -32,20 +37,31 @@ function heroName(ctx, slot) {
   return c ? nameOf(c) : null;
 }
 
+/* A single piece's name with its Traits: "Rare Iron Helm · Worrier II" */
+const pieceLine = (p) => { const tr = traitWords(p); return pieceTitle(p) + (tr ? ' · ' + tr : ''); };
+
+/** My listings' row for one of this account's piece listings: "1,200 gold · 6 days left · listed by Wenna". Pure. */
+export function pieceListingWords(l, now, by) {
+  const vars = { price: goldWords(l.ask), left: pieceLeftWords(l, now) };
+  return by ? t('shop.piece_mine_by', Object.assign(vars, { hero: by })) : t('shop.piece_mine', vars);
+}
+
 /** Paint whichever of the two is showing. */
 export function patchLedger(v) {
   const { sc, root, ctx } = v;
   const now = Date.now();
   const mine = sc.mine;
   if (sc.tab === 'mine') {
-    const list = mine ? mine.listings : [];
+    /* the stacks and the single pieces (1269-market-pieces.sql) in one book, the newest first (a later end is a later listing) */
+    const list = mine ? mine.listings.concat(mine.pieces.map((p) => Object.assign({ isPiece: true }, p))).sort((a, b) => (b.expiresAt || 0) - (a.expiresAt || 0)) : [];
     rows(root.querySelector('.hw-mk-mine'), list, {
       key: (l) => l.id,
-      build: (l) => element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span><span class="hw-line-name"><b>' + esc(itemName(l.item)) + '</b><small></small></span>'
+      build: (l) => element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.isPiece ? l.piece : l.item) + '</span><span class="hw-line-name"><b>'
+        + esc(l.isPiece ? pieceLine(l.piece) : itemName(l.item)) + '</b><small></small></span>'
         + '<button type="button" class="hh-tool" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '">' + t('controls.cancel') + '</button></li>'),
       patch: (li, l) => {
         const by = heroName(ctx, l.hero);
-        text(li.querySelector('small'), withNeed(v.cs, l.item, listingWords(l, now) + (by ? ', listed by ' + by : '')));
+        text(li.querySelector('small'), l.isPiece ? pieceListingWords(l, now, by) : withNeed(v.cs, l.item, listingWords(l, now) + (by ? ', listed by ' + by : '')));
         prop(li.querySelector('button'), 'disabled', sc.pending);
       },
     });
@@ -58,12 +74,17 @@ export function patchLedger(v) {
     return;
   }
   const hist = mine ? mine.history : [];
+  /* a piece back in the account's Rares lists again from its own sheet; a piece bought is one of a kind, so it has no Buy again */
+  const free = new Set(freePiecesOf(v.cs).map((p) => p.id));
   rows(root.querySelector('.hw-mk-hist'), hist, {
-    key: (h) => [h.at, h.what, h.item, h.qty].join(':'),
+    key: (h) => [h.at, h.what, h.item, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'),
     build: (h) => {
-      const again = h.what === 'bought' ? ['mk-buy-again', t('controls.buy_again')] : h.what === 'returned' || h.what === 'cancelled' ? ['mk-list-again', t('controls.list_again')] : null;
-      return element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, h.item) + '</span><span class="hw-line-name"><b></b><small></small></span>'
-        + (again ? '<button type="button" class="hh-tool" data-hs-act="' + again[0] + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '">' + again[1] + '</button>' : '') + '</li>');
+      const back = h.what === 'returned' || h.what === 'cancelled';
+      const again = h.piece ? (back && h.piece.id && free.has(h.piece.id) ? ['mk-list-again', t('controls.list_again')] : null)
+        : h.what === 'bought' ? ['mk-buy-again', t('controls.buy_again')] : back ? ['mk-list-again', t('controls.list_again')] : null;
+      return element(ctx.doc, '<li class="hw-line"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, h.piece || h.item) + '</span><span class="hw-line-name"><b></b><small></small></span>'
+        + (again ? '<button type="button" class="hh-tool" data-hs-act="' + again[0] + '" data-item="' + esc(h.item) + '" data-qty="' + h.qty + '"'
+          + (h.piece && h.piece.id ? ' data-piece="' + esc(h.piece.id) + '"' : '') + '>' + again[1] + '</button>' : '') + '</li>');
     },
     patch: (li, h) => {
       const w = historyWords(h, now);
@@ -92,6 +113,14 @@ export function actLedger(o, action, ev, el) {
     setView(cs, 'cat', 'all');
     repaint();
     readItem(ctx, cs, sc, id);
+    return true;
+  }
+  if (action === 'mk-list-again' && el.getAttribute('data-piece')) {
+    /* a Rare back in the account's pieces: Sell's Rares on it, its last price in the box (the account's own History) */
+    const pid = el.getAttribute('data-piece');
+    const last = sc.mine ? sc.mine.history.find((h) => h.what === 'listed' && h.piece && h.piece.id === pid && Number.isSafeInteger(h.each)) : null;
+    sellStack(sc, pid, 'pieces', { each: last ? last.each : undefined });
+    repaint();
     return true;
   }
   if (action === 'mk-list-again') {

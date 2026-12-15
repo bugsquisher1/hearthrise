@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "blue_cap": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4a0546de-53e8-494d-bf23-11d56a1da875"
+    ]
+   ],
+   "object": "3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3",
+   "balance_before": 3340,
+   "balance_after_submit": 3340,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3317
+  },
+  "cobalt_beetle": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ec6ae170-75bd-4f77-ade6-3e3968a4c83d"
+    ]
+   ],
+   "object": "3a9aa674-bdd4-4260-9b9b-adbfe15203ff",
+   "balance_before": 3340,
+   "balance_after_submit": 3340,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3316
+  },
+  "kobold_lamper": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ada5c184-74c3-4dc3-b63f-41811199ddc1"
+    ]
+   ],
+   "object": "57e0ac81-b8ab-4ee6-953a-ac566420f06d",
+   "balance_before": 3340,
+   "balance_after_submit": 3340,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3317
+  },
+  "vein_creeper": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d4e67e5c-73fb-42d2-8ca3-95592ea07083"
+    ]
+   ],
+   "object": "c18eed02-5c6c-4fdf-857e-181e5e6494b7",
+   "balance_before": 3340,
+   "balance_after_submit": 3340,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3317
+  },
+  "gaffer_nibb": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "35f48169-6a88-45e3-a044-9fd54c050863"
+    ]
+   ],
+   "object": "f963ac01-4da8-4f30-ba34-b3c8fe184b98",
+   "balance_before": 3317,
+   "balance_after_submit": 3317,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3310
+  }
+ },
+ "balance_after_all": 3310
+}

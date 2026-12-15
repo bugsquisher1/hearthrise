@@ -1,0 +1,194 @@
+{
+ "rows": [
+  {
+   "set": "cobalt_delvings",
+   "id": "kobold_lamper",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/kobold_lamper.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "83228583-cdf5-4402-bce0-81a76c63afb2",
+    "object": "012ec4f6-7963-420b-8849-3a5593a477cb",
+    "candidate": "cd-heads/c00"
+   },
+   "reason": "grey-blue kobold, short snout and horns, leather hood strap"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "blue_cap",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/blue_cap.png",
+   "verdict": "pass",
+   "size": "30x30",
+   "pixellab": {
+    "job": "83228583-cdf5-4402-bce0-81a76c63afb2",
+    "object": "012ec4f6-7963-420b-8849-3a5593a477cb",
+    "candidate": "cd-heads/c01"
+   },
+   "reason": "broad pale blue spotted toadstool cap"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "cobalt_beetle",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/cobalt_beetle.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "83228583-cdf5-4402-bce0-81a76c63afb2",
+    "object": "012ec4f6-7963-420b-8849-3a5593a477cb",
+    "candidate": "cd-heads/c02"
+   },
+   "reason": "dark beetle head, domed cobalt-blue shell"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "vein_creeper",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/vein_creeper.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "83228583-cdf5-4402-bce0-81a76c63afb2",
+    "object": "012ec4f6-7963-420b-8849-3a5593a477cb",
+    "candidate": "cd-heads/c03"
+   },
+   "reason": "pale roots and blue fungus round a broken post"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "gaffer_nibb",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/gaffer_nibb.png",
+   "verdict": "pass",
+   "size": "31x31",
+   "pixellab": {
+    "job": "83228583-cdf5-4402-bce0-81a76c63afb2",
+    "object": "012ec4f6-7963-420b-8849-3a5593a477cb",
+    "candidate": "cd-heads/c04"
+   },
+   "reason": "old scarred kobold, long snout, riveted iron helmet"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "candle_cap",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/candle_cap.png",
+   "verdict": "pass",
+   "size": "27x24",
+   "pixellab": {
+    "job": "2e9b0e5e-0e02-4412-b394-e89d491e0e35",
+    "object": "9c7909ab-712a-4707-bda9-90403f73a7b0",
+    "candidate": "cd-parts/c00"
+   },
+   "reason": "leather miner's cap with a lit candle stub"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "lamp_oil_flask",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/lamp_oil_flask.png",
+   "verdict": "pass",
+   "size": "20x26",
+   "pixellab": {
+    "job": "2e9b0e5e-0e02-4412-b394-e89d491e0e35",
+    "object": "9c7909ab-712a-4707-bda9-90403f73a7b0",
+    "candidate": "cd-parts/c01"
+   },
+   "reason": "stoppered clay flask with a cord"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "spore_sac",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/spore_sac.png",
+   "verdict": "pass",
+   "size": "24x22",
+   "pixellab": {
+    "job": "2e9b0e5e-0e02-4412-b394-e89d491e0e35",
+    "object": "9c7909ab-712a-4707-bda9-90403f73a7b0",
+    "candidate": "cd-parts/c02"
+   },
+   "reason": "round pale blue spore sac"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "prop_root",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/prop_root.png",
+   "verdict": "pass",
+   "size": "24x29",
+   "pixellab": {
+    "job": "cc96f240-36f7-4d3d-9908-a43b6826eb0b",
+    "object": "14b59a36-fad0-4dc1-8f77-9ef99bae36fd",
+    "candidate": "cd-parts-r2/c04"
+   },
+   "reason": "pale root coiled round a timber splinter (first call drew crossed bones)"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "nibbs_ore",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/nibbs_ore.png",
+   "verdict": "pass",
+   "size": "21x20",
+   "pixellab": {
+    "job": "2e9b0e5e-0e02-4412-b394-e89d491e0e35",
+    "object": "9c7909ab-712a-4707-bda9-90403f73a7b0",
+    "candidate": "cd-parts/c04"
+   },
+   "reason": "bright cobalt-blue ore nugget"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "beetle_shell",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/beetle_shell.png",
+   "verdict": "pass",
+   "size": "24x23",
+   "pixellab": {
+    "job": "2e9b0e5e-0e02-4412-b394-e89d491e0e35",
+    "object": "9c7909ab-712a-4707-bda9-90403f73a7b0",
+    "candidate": "cd-parts/c05"
+   },
+   "reason": "domed cobalt-blue ore wing case"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "nibbs_pickblade",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/cobalt_delvings/picks/icons/nibbs_pickblade.png",
+   "verdict": "pass",
+   "size": "28x30",
+   "pixellab": {
+    "job": "cc96f240-36f7-4d3d-9908-a43b6826eb0b",
+    "object": "14b59a36-fad0-4dc1-8f77-9ef99bae36fd",
+    "candidate": "cd-parts-r2/c05"
+   },
+   "reason": "straight single-edged saw blade, notched saw back, blue rivets (first call drew a plain sword)"
+  },
+  {
+   "set": "cobalt_delvings",
+   "id": "kobold_delver",
+   "clip": "all",
+   "verdict": "repour",
+   "source_id": "art/world/hunt/kobold_tosher",
+   "change": "scripted recolor of the tosher's sewer browns to grey-blue scales and dark leather (never brown), palette-locked; the brief's leather cap with a candle stub and short pick are drawn only if the re-pour fails",
+   "head": "assets/icons-bundle/pixel/heads/kobold_tosher.png re-poured the same way (no new head drawn)",
+   "gens": 0
+  }
+ ]
+}

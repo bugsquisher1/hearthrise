@@ -1138,6 +1138,11 @@
         "bytes": 3844497,
         "on": "2026-12-15",
         "why": "v0.3.12 merge: the wardrobe's outfit rows (1262/1264/1266 data the engine reads in items/outfits) and the new grounds' danger, hunt and trade rows each raised the ceiling on their own lane; together they add 2790 B more than either lane measured"
+      },
+      {
+        "bytes": 3844515,
+        "on": "2026-12-15",
+        "why": "fix2's JSDoc typedef for Trait movesTo in src/data/traits.js (types only, the engine reads the data file)"
       }
     ]
   }

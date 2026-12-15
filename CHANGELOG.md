@@ -5,6 +5,24 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.12 — 2026-12-15 (Hand Over)
+
+**Give a Rare to a friend.** A Rare or Very Rare can go to a friend's hero who was in the hunt when it dropped. Each piece can be given once, within 48 hours, and only if it hasn't been carried over onto another piece since. You can receive three a day.
+
+**Join or Invite from a hunt.** Pressing Join or Invite while out hunting is now one press. Your heroes head home and the server finishes the join or invite for you, even with the page closed.
+
+**Sell the rest.** When your Hearth's stoke rule says Sell the rest, the Remains the fire can't take are sold at the store's price instead of piling up in your bag. The return card shows what was sold.
+
+**Hask's Ford opens sooner.** It now runs from Level 40 to Level 52, so the Barrow March starts five Levels sooner. Its monsters pay a little more XP and gold a kill, its body armor drops a little less often, and the Fordsunk task pays 5,400 gold. Rank II Traits now start at Level 40.
+
+**Bronze Key weapons.** Weapons from the Hearth Chest's Bronze Key carry their Trait at rank II. Copies you already own become rank II too.
+
+**Ash Wolves.** The Pyre Field's Lurchers are now Ash Wolves. The Kennel Tag is now a Brass Tag, and the Lurcher's Collar Signature is now Ash Wolf's Fang. Nothing else about them changed.
+
+**The Wardrobe.** The Shop has a Wardrobe tab with 16 new looks. Premium heroes can wear them, and nine of them take your hero's dyes. Keeping a look for good with Crowns comes later.
+
+**Clearer returns.** The return card has a "Choose pieces" row, Suits now checks armor weight, and identical Rares show as one row with a count. 43 items have their own icons, and new players get a batch of fixes to parties, loot and gold screens.
+
 ## v0.3.11 — 2026-12-14 (Choices)
 
 **Gear with choices.** Armor and weapons from hunts now drop in three shapes. Armor comes as standard, Reinforced (more armor) or Fitted (more aim). Weapons come as standard, True (more accuracy) or Heavy (more damage). Each shape is worth the same, so pick the one that suits the hero wearing it. Wear upgrades never swaps a shape on its own.

@@ -1980,7 +1980,7 @@
    "from": "the_tanyards/mother_brannock/walk/south-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "a stray red flame over the head stripped by script"
+   "lay": "a stray red flame over the head stripped by script; steady walk from raw frames 0,1,2,3,4,5,6,8"
   },
   {
    "set": "the_tanyards",

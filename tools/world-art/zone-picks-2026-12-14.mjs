@@ -68,13 +68,24 @@ export const ZONE_BODIES = Object.freeze([
      and Mother Brannock 43, brute; the Yard Bull a beast (54 px nose to tail in profile, beast_wide's frame as the Yoke Ox). Set
      `tanfolk`, staged with the ground. The Pit Rat is a re-pour of hunt/rat (tanyards-pit-rat-2026-12-15.mjs), not a row here.
      `idleKeep` where a breath reaches for the tool (the box swells past anim-audit [box]): only the raw frames within 4 px of the still;
-     `walkKeep`: Brannock's south-west walk lays its sixth raw frame over its seventh (a 54 px stride spike); the Bull's north-west idle re-draws its legs
+     (`walkKeep`, an index list of raw walk frames, is free for a facing that needs it; the lane re-laid Brannock's south-west walk in 74ef3df.)
+     The Bull's north-west idle re-draws its legs
      ([feet]), so its idles hold the still's legs (`holdLegs`). */
   ...[['tanyard_flesher', 'character', 'bb44956d-f12d-4ea8-a31b-a2f056d0608a'], ['hide_slinger', 'brute', 'a7768fa4-1845-4ec4-a125-bb282816e494'],
     ['yard_bull', 'beast_wide', 'b80ef60f-0f05-40ba-acdf-edbfdcec37ff'], ['mother_brannock', 'brute', '2d33998b-acc6-4e30-856c-2492c98b5ae9']]
     .map(([id, cls, object]) => ({ set: 'tanfolk', id, cls, ramps: '', object, name: 'TY ' + id.replace(/_/g, ' '), all: `${G14}/the_tanyards-final/${id}`,
       ...({ hide_slinger: { idleKeep: { ne: [1, 8] } },
-        mother_brannock: { walkKeep: { sw: [1, 2, 3, 4, 5, 6, 6, 8] } }, yard_bull: { holdLegs: true } }[id]) })),
+        yard_bull: { holdLegs: true } }[id]) })),
+  /* LIME KILNS (lane/art-gen-2026-12-14 a7aac9c, 401 gens): five bodies drawn whole and read on the lane (every idle holds [box] there; the
+     Mote's swing laid by script, its north-east fall the north-west's mirror, the Burnmaster's east walk a 6-frame loop). Classes by the
+     stills: the Burner 42-48, the Wight 44, the Golem 44-49 and the Burnmaster 48 px, brute; the Mote a 21x25 lump of slag that hangs in the
+     kiln heat, vermin_flier hovering 6 as the Saltings' Pan Fire, its idle a flight bob from the still (`flight`: its own clip barely moves).
+     The Wight's frames came wholly on the palette: its five ramps named (each over 1% of its stills). Set `kilnfolk`, staged with the ground. */
+  ...[['lime_burner', 'brute', 'f4ecb45a-48dc-4168-a9b3-a399ccd77b5e'], ['kiln_mote', 'vermin_flier', 'bb7d4aeb-4823-4946-a98e-2a0f44b1ee24'],
+    ['chalk_golem', 'brute', '4bdbbac6-4f3d-497a-9471-e050ef387645'], ['quicklime_wight', 'brute', '76a1dd1d-5df7-41cb-a71e-ed70f81ca54c'],
+    ['the_burnmaster', 'brute', '49592a7c-7768-4944-be94-5b290852fe5f']]
+    .map(([id, cls, object]) => ({ set: 'kilnfolk', id, cls, ramps: '', object, name: 'LK ' + id.replace(/_/g, ' '), all: `${G14}/lime_kilns-final/${id}`,
+      ...(id === 'kiln_mote' ? { hover: 6, flight: true } : id === 'quicklime_wight' ? { ramps: 'stone,shadow,bone,iron,earth' } : {}) })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

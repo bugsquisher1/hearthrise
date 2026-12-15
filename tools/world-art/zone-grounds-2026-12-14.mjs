@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -26,6 +26,11 @@
 //     '.' ':'            C  wet cobble (tanyard_a lower, 7d0bb45c): the yard, walked
 //     '~'                L  tan liquor (tanyard_liquor-cobble lower, 6bc8e1a2): what the Ford drew as river is the run of tanning pits
 //     '#'                M  trodden mud (tanyard_a upper), a raised bank as the Fell's rock: the yard is cut down into the mud
+//   LIME KILNS (set kilns, the kiln family: lane/art-gen-2026-12-14 a7aac9c, lime_kilns/tiles)
+//     '.' ':'            R  chalk rubble (kiln_a lower, c3c7bc5a): the burners' yard, walked
+//     '~'                A  ash (kiln_a upper): what the Ford drew as river is the kilns' ash beds
+//     '#'                S  the chalk scarp's cracked slabs (kiln_scarp-rubble lower, 9d58075b), a raised mass as the Fell's rock (the
+//                           blocks fill is left out: its repeat shows as a checker)
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -45,6 +50,7 @@ import FELL from '../../src/data/grounds/hobbs_fell/map.js';
 import SALT from '../../src/data/grounds/the_saltings/map.js';
 import ROOST from '../../src/data/grounds/wyvern_roost/map.js';
 import TANYARDS from '../../src/data/grounds/the_tanyards/map.js';
+import KILNS from '../../src/data/grounds/lime_kilns/map.js';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const T = 32;
@@ -103,6 +109,16 @@ export const ZONE_GROUNDS = Object.freeze({
     pairs: [{ a: 'L', b: 'C', style: 'bank', sweep: 6, warp: 5 }, { a: 'L', b: 'M', style: 'bank', sweep: 8, warp: 7 },
       { a: 'C', b: 'M', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 10, drop: 4 }],
     tilesets: ['7d0bb45c-751f-47de-992c-a04ea89e39cb', '6bc8e1a2-c915-4496-878d-67d1d1fb168a'],
+  }),
+  lime_kilns: Object.freeze({
+    set: 'kilns', id: 'lime_kilns_ground', map: KILNS, seed: 104,
+    legend: { '.': 'R', ':': 'R', '~': 'A', '#': 'S' },
+    fills: () => ({ R: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_0000.png`), A: rd(`${G14}/lime_kilns/tiles/c3c7bc5a-703f-4ff6-9d35-df11be57e78a/wang_1111.png`),
+      S: rd(`${G14}/lime_kilns/tiles/9d58075b-95d3-44c9-baa3-63042dc8bbd8/wang_0000.png`) }),
+    mats: { A: { z: 0 }, R: { z: 1 }, S: { z: 2 } },
+    pairs: [{ a: 'A', b: 'R', style: 'bank', sweep: 8, warp: 7 }, { a: 'A', b: 'S', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'R', b: 'S', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['c3c7bc5a-703f-4ff6-9d35-df11be57e78a', '9d58075b-95d3-44c9-baa3-63042dc8bbd8'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

@@ -1,0 +1,75 @@
+{
+ "conc": 4,
+ "jobs": {
+  "tiles-blocks-rubble": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "paving of large square cut chalk blocks laid in rows with thin dark joints, off-white and grey, worn and dull, low contrast",
+    "upper_description": "loose white-grey chalk rubble ground, small broken chalk lumps and grit, dim and low contrast, chalky off-white with grey shadows, never bright white",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "5b7fea6f-799b-472e-8e5f-f9e009e4897d"
+   },
+   "out": "tiles/blocks-rubble"
+  },
+  "tiles-scarp-rubble": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "the top of a raised white chalk cliff face, a rough flat chalk mass with dark cracks and a few grey streaks, dull off-white, never bright",
+    "upper_description": "loose white-grey chalk rubble ground, small broken chalk lumps and grit, dim and low contrast, chalky off-white with grey shadows, never bright white",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "5b7fea6f-799b-472e-8e5f-f9e009e4897d"
+   },
+   "out": "tiles/scarp-rubble"
+  },
+  "tiles-blocks-ash": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "paving of large square cut chalk blocks laid in rows with thin dark joints, off-white and grey, worn and dull, low contrast",
+    "upper_description": "flat grey wood and lime ash ground, soft dull grey dust with a few dark cinders, low contrast",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "upper_base_tile_id": "1738b968-8656-4dc9-8ab7-7dd3a0185a52",
+    "lower_base_tile_id": "aea5247f-5a60-4b0f-8ed3-dd8863bfdcb2"
+   },
+   "out": "tiles/blocks-ash"
+  }
+ }
+}

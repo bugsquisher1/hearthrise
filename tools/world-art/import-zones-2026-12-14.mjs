@@ -60,7 +60,7 @@ function body(b) {
       }
     }
     run('port-pixellab.mjs', ['unit', '--set', b.set, '--id', b.id, '--class', b.cls, '--dir', stage, '--object', b.object, '--name', b.name, '--hit', '3',
-      ...(b.ramps ? ['--ramps', b.ramps] : []), ...(b.hover ? ['--hover', String(b.hover)] : [])]);
+      ...(b.ramps ? ['--ramps', b.ramps] : []), ...(b.material ? ['--material', b.material] : []), ...(b.hover ? ['--hover', String(b.hover)] : [])]);
     run('port-pixellab.mjs', ['idle', '--set', b.set, '--id', b.id, ...(b.flight ? ['--flight'] : ['--clip', join(stage, 'idle')])]);
     if (b.holdLegs) {
       /* idle-legs.mjs holdLegs, as idle-feet.mjs holds a stepping sheet: every idle frame takes the still's pixels from the knee down */
@@ -114,8 +114,8 @@ export const HEADS = Object.freeze([
   ...['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling'].map((id) => [id, `art/world-src/gen-2026-12-05/d3-heads/picks/${id}.png`]),
   /* the last pool's grounds, each as its art lands (lane/art-gen-2026-12-14; <ground>/icon-picks.json reads every pick) */
   ...['pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
-  /* the Lime Kilns' (a06170e): the Mote; the other four were warmed off the palette on the lane, back on it next push */
-  ...['kiln_mote'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
+  /* the Lime Kilns' (a06170e): the five (a7aac9c: the four warmed heads snapped back on the palette) */
+  ...['kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),

@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -65,6 +65,22 @@ export const ZONE_PROPS = Object.freeze({
     ty_scraper_rack: ['the_tanyards/picks/props/ty_scraper_rack.png', 'wreck', 'wood'],
     ty_drying_frames: ['the_tanyards/picks/pieces/ty_drying_frames.png', 'building', 'wood', [4, 2]],
     ty_bark_mill: ['the_tanyards/picks/pieces/ty_bark_mill.png', 'building', 'stone', [4, 2]],
+  }),
+  /* LIME KILNS (lane/art-gen-2026-12-14 a7aac9c): the coal heap, the broken kiln door and the chalky prints decals; the hut, cart, stack, sacks,
+     barrel, tools and tub wrecks (30-41 px); the draw kiln and the chalk crane (pick 0 of each) its signature pieces */
+  kilns: Object.freeze({
+    lk_coal_heap: ['lime_kilns/picks/props/lk_coal_heap.png', 'decal', 'stone'],
+    lk_broken_kiln_door: ['lime_kilns/picks/props/lk_broken_kiln_door.png', 'decal', 'iron'],
+    lk_white_footprints: ['lime_kilns/picks/props/lk_white_footprints.png', 'decal', 'stone'],
+    lk_burners_hut: ['lime_kilns/picks/props/lk_burners_hut.png', 'wreck', 'wood'],
+    lk_cart_of_chalk: ['lime_kilns/picks/props/lk_cart_of_chalk.png', 'wreck', 'wood'],
+    lk_chalk_stack: ['lime_kilns/picks/props/lk_chalk_stack.png', 'wreck', 'stone'],
+    lk_lime_sacks: ['lime_kilns/picks/props/lk_lime_sacks.png', 'wreck', 'cloth'],
+    lk_quench_barrel: ['lime_kilns/picks/props/lk_quench_barrel.png', 'wreck', 'wood'],
+    lk_rake_and_shovel: ['lime_kilns/picks/props/lk_rake_and_shovel.png', 'wreck', 'wood'],
+    lk_slaked_tub: ['lime_kilns/picks/props/lk_slaked_tub.png', 'wreck', 'wood'],
+    lk_draw_kiln: ['lime_kilns/picks/pieces/lk_draw_kiln.png', 'building', 'stone', [4, 2]],
+    lk_chalk_crane: ['lime_kilns/picks/pieces/lk_chalk_crane.png', 'building', 'wood', [4, 2]],
   }),
 });
 

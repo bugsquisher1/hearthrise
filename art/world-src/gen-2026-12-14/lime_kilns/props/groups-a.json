@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, chalk white, ash grey and dark timber, never bright white, nothing blue, transparent background, nothing else appears in the frame",
+ "groups": {
+  "lk-props-a": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "lk_chalk_stack": "a small neat stack of square cut off-white chalk blocks",
+    "lk_lime_sacks": "two or three plump tied hessian sacks dusted with white lime",
+    "lk_coal_heap": "a small low heap of black lumps of coal",
+    "lk_slaked_tub": "a wooden tub full of white slaked lime with a little pale steam rising",
+    "lk_rake_and_shovel": "a long iron kiln rake and a shovel leaning crossed against each other on a small block"
+   }
+  }
+ }
+}

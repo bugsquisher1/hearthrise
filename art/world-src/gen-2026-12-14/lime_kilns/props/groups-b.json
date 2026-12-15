@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, chalk white, ash grey and dark timber, never bright white, nothing blue, transparent background, nothing else appears in the frame",
+ "groups": {
+  "lk-props-b": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "lk_broken_kiln_door": "a broken square iron kiln door lying flat on the ground, rusted and scorched, one hinge torn off, flat with no height",
+    "lk_burners_hut": "a tiny lean-to shelter of grey weathered planks and a sloped plank roof against a short chalk wall",
+    "lk_cart_of_chalk": "a small two-wheeled wooden hand cart loaded with square white chalk blocks",
+    "lk_quench_barrel": "a wooden barrel full of dark water with a ladle hanging on its rim",
+    "lk_white_footprints": "a short trail of white chalky boot prints on the ground, flat decal with no height"
+   }
+  }
+ }
+}

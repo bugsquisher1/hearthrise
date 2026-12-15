@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-14",
+ "generated": "2026-12-15",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -1631,7 +1631,7 @@
   },
   "hr_gm_wall_allow": {
    "class": "seeded",
-   "replay": 107,
+   "replay": 106,
    "note": "The RPCs a walled account may reach (2027-03-13-gm-tools.sql): a default-deny list, seeded whole by that file. A rebuild restores it exactly. 90 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql listed hr_presence_leave (its own presence; an upsert, so a re-apply cannot double it). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it."
   },
   "hr_ground_session_modes": {

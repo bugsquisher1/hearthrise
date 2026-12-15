@@ -27,10 +27,11 @@
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
 -- TABLE trait_piece_seats (server only: RLS on, no policy, every client role revoked): who a piece may go to.
 --   piece_id -> trait_pieces (on delete cascade: a sold piece takes its seats) · user_id (the OWNER: the account the piece dropped for,
---   its finder) · to_user, to_slot -> player_state (on delete cascade) (a hero of ANOTHER account in the piece's instance at the drop) ·
---   until_at (the drop + window_h). PK (piece_id, to_user, to_slot). Written ONLY by the trigger below; a give empties its piece's rows
---   (bound to the caller, the owner); the finder's rows past until_at go at the finder's next drop (bound to the new row's owner). hunt_sessions keeps each hero's last ~20 sessions only (hr_hunt_open_session RETENTION), so
---   who was there is recorded when the piece lands, never read back from sessions at the give.
+--   its finder) · to_user -> auth.users (on delete cascade), to_slot (a hero of ANOTHER account in the piece's instance at the drop; the
+--   account, never the hero row: see LOCK ORDER) · until_at (the drop + window_h). PK (piece_id, to_user, to_slot). Written ONLY by the
+--   trigger below; a give empties its piece's rows (bound to the caller, the owner); the finder's rows past until_at go at the finder's
+--   next drop (bound to the new row's owner), passing over any row another transaction holds. hunt_sessions keeps each hero's last ~20
+--   sessions only (hr_hunt_open_session RETENTION), so who was there is recorded when the piece lands, never read back at the give.
 -- TABLE trait_piece_gifts (server only, APPEND-ONLY: no function updates or deletes a row): one row a give, piece_id the PRIMARY KEY (a
 --   piece is given once, ever) · from_user, from_slot · to_user, to_slot · at. NO foreign key to the piece: a piece sold after its give
 --   keeps its row, so the giver's day count never falls and the piece id is never given twice. Accounts cascade (an account purge).
@@ -47,7 +48,8 @@
 --     not_signed_in · pieces_dark (the trait_pieces switch) · bad_slot · bad_idem · bad_piece · bad_target (no receiver, the caller's own
 --     account, a slot out of range) · intent_in_flight / intent_mismatch (the key's) · rate_limited · no_character · unknown_piece (not
 --     the account's) · not_giftable (a Signature) · piece_worn {worn} · piece_escrowed · piece_given (given once already) · not_shared
---     (that hero was not in the instance at the drop, or the caller's account is not the finder) · give_expired {until_ms} · not_friend ·
+--     (that hero was not in the instance at the drop, the caller's account is not the finder, or no such hero) · give_expired {until_ms} ·
+--     not_friend ·
 --     piece_twin (that hero holds a piece of the very same kill: trait_pieces_kill_once, checked and then fenced by the index) ·
 --     give_day_cap {given, max}. Each refusal after the gate is noted (hr_note_rejection 'piece_give'); none moves anything.
 --   OK: the piece moves; the seats of the piece go; one gift row; ONE player_ledger row on EACH account (kind 'trait', no gold, no
@@ -70,8 +72,16 @@
 --   an UPDATE of the already-locked piece and INSERTs, so a give holds nothing another account's verb waits on in reverse. The house's
 --   other piece verbs take hero -> their own account key -> (carry: depot) -> piece, so none meets this order backwards
 --   (hr_piece_wear and hr_piece_sell: hero -> piece; hr_carry_over: hero -> carry key -> depot -> piece; the company's wear: heroes ->
---   depot -> hr_apply's equip op -> piece). Two accounts giving to each other at once share no lock. The settle's trigger deletes only
---   the FINDER's expired seats; a give deletes only its piece's live ones, after proving them live, so the two never wait in a cycle.
+--   depot -> hr_apply's equip op -> piece). Two accounts giving to each other at once share no lock.
+-- THE SETTLE NEVER WAITS ON THE SEATS (lane/k9778z-give review, 2026-12-15). The trigger runs inside the settle AFTER it has taken every
+--   member's hero and every member account's purse (hr_hunt_apply_instance: hr_hunt_lock each, then hr_purse_lock each, then the land).
+--   A sale of an old piece runs the other way: hero -> sale key -> the piece, whose DELETE cascades to its seat rows (locked to commit) ->
+--   hr_apply's purse. So a prune that WAITED on a seat row a sale holds would close a cycle (settle: purse -> seat; sale: seat -> purse):
+--   a deadlock between an account's settle and its own sale of a Rare whose 48 h had passed. The prune therefore takes only the rows no
+--   other transaction holds (FOR UPDATE SKIP LOCKED): a row it passes over is the sale's or the give's to delete, or the next drop's.
+--   And a new seat names its receiver's ACCOUNT (auth.users), never the hero row: a foreign key to player_state would take a key-share
+--   lock on a hero the settle does not hold (one that sat in the instance at the drop and is gone from it at the land), and hr_hunt_lock
+--   holds that row FOR UPDATE in any of its verbs. The give proves the receiving hero exists with a plain read.
 -- The key: hr_intent_replay before the gate and again under the hero lock (it holds the key's own lock to the end: a second press of
 --   one key in flight answers intent_in_flight), then claimed in player_intents on the verb name piece_give:<piece>, so a key replayed for
 --   another piece is intent_mismatch and a replayed success answers the envelope and moves nothing. The give's writes are ONE
@@ -86,7 +96,9 @@
 -- owner, journalled on both sides. Why it is safe before the Market: a party is four seats whoever owns them and each drop goes to one
 -- seat; a give only moves a piece between accounts that sat in that hunt when it dropped, within 48 h, once, three a day, between
 -- friends, so it cannot carry value out of the party that made it. No price, no gold, no third party, no piece of another hunt. What the
--- reviewer should try: a give to a hero that was not in the instance (or joined after the drop, or left before it), a second give of a
+-- reviewer should try: a Game Master's walled account giving or receiving (the door refuses the verb: it is not on hr_gm_wall_allow; the
+-- gift row carries hr_gm_wall_guard; a walled account can be in no party and no friendship with a real one), a give to a hero that was
+-- not in the instance (or joined after the drop, or left before it), a second give of a
 -- given piece (back to the giver, or onward), a give of a piece bought or carried from elsewhere, a fourth give in a UTC day from four
 -- heroes at once, a replayed key for another piece or target, a give racing a sale, a wear or a carry of the same piece.
 --
@@ -133,11 +145,10 @@ end $mig$;
 create table if not exists public.trait_piece_seats (
   piece_id uuid not null references public.trait_pieces (id) on delete cascade,
   user_id  uuid not null references auth.users (id) on delete cascade,
-  to_user  uuid not null,
+  to_user  uuid not null references auth.users (id) on delete cascade,
   to_slot  int  not null check (to_slot >= 0),
   until_at timestamptz not null,
   primary key (piece_id, to_user, to_slot),
-  constraint trait_piece_seats_hero_fk foreign key (to_user, to_slot) references public.player_state (user_id, slot) on delete cascade,
   constraint trait_piece_seats_other check (to_user <> user_id)
 );
 create index if not exists trait_piece_seats_by_finder on public.trait_piece_seats (user_id, until_at);
@@ -184,9 +195,15 @@ declare
 begin
   -- PIECE-GIVE (1250-piece-give.sql): a Rare or a Very Rare just landed. Every hero of ANOTHER account with a session in its instance
   -- that had entered by the drop and had not ended before it may receive it until the drop + window_h. The instance's sessions are read
-  -- NOW, inside the land, because hunt_sessions keeps only a hero's last ~20. The finder's seats past their time go first (pruning).
+  -- NOW, inside the land, because hunt_sessions keeps only a hero's last ~20. The finder's seats past their time go first (pruning), but
+  -- only the rows no other transaction holds: the settle holds its accounts' purses here, and a sale holds its piece's seats until it
+  -- reaches the purse, so a prune that waited would deadlock the settle against that sale (the header's LOCK ORDER).
   select r.window_h into v_h from public.hr_piece_give_rules() r;
-  delete from public.trait_piece_seats s where s.user_id = new.user_id and s.until_at < now();
+  delete from public.trait_piece_seats s
+   where (s.piece_id, s.to_user, s.to_slot) in (
+     select e.piece_id, e.to_user, e.to_slot from public.trait_piece_seats e
+      where e.user_id = new.user_id and e.until_at < now()
+        for update skip locked);
   insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at)
     select distinct new.id, new.user_id, h.user_id, h.slot, v_at + make_interval(hours => v_h)
       from public.hunt_sessions h
@@ -308,7 +325,7 @@ begin
   -- THE SEAT: that hero sat in the piece's instance at the drop, and the piece dropped for this account (the trigger's row)
   select * into v_seat from public.trait_piece_seats s
    where s.piece_id = v_p.id and s.to_user = p_to_user and s.to_slot = p_to_slot and s.user_id = v_uid;
-  if v_seat.piece_id is null then
+  if v_seat.piece_id is null or not exists (select 1 from public.player_state ps where ps.user_id = p_to_user and ps.slot = p_to_slot) then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'not_shared')); end if;
   if v_seat.until_at <= now() then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'give_expired',
@@ -362,9 +379,15 @@ begin
       execute format('revoke all on function public.hr_piece_give_rules() from %I', v_role);
     end if;
   end loop;
+  -- THE GAME MASTER'S WALL (2027-03-13-gm-tools.sql): a give moves a piece to ANOTHER account, so it is no row of the door's list (a row
+  -- there is a decision that the RPC touches no other player: default deny) and the gift table, which names two accounts, carries the
+  -- wall's row lock, whatever path writes it (tests/gm-tools.mjs GM-W-FUTURE's rule for a shared table landed later).
   if to_regclass('public.hr_gm_wall_allow') is not null then
-    insert into public.hr_gm_wall_allow (rpc, why) values ('hr_piece_give', 'its own pieces, to a friend who sat in the hunt')
-      on conflict (rpc) do update set why = excluded.why;
+    delete from public.hr_gm_wall_allow where rpc = 'hr_piece_give';
+  end if;
+  if to_regprocedure('public.hr_gm_wall_guard()') is not null then
+    create or replace trigger hr_gm_wall before insert on public.trait_piece_gifts
+      for each row execute function public.hr_gm_wall_guard('from_user', 'to_user');
   end if;
 end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_piece_give';
@@ -384,7 +407,8 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 --     on each side; the giver's version moved and its envelope no longer lists the piece; the receiver's section says who gave it; a
 --     replayed key moves nothing; the receiver giving it back (or on) is piece_given; the fourth give of a day is give_day_cap.
 -- (e) THE BODIES AND THE GRANTS: the verb is the client's and no other role's; the helpers, the trigger function and both tables are no
---     client's; the baseline names the verb; grant hygiene is quiet; no probe row leaked; the switches as they were.
+--     client's; no seat key reaches player_state and the prune skips held rows (LOCK ORDER); the Game Master's wall holds (no door row,
+--     the gift table's row lock); the baseline names the verb; grant hygiene is quiet; no probe row leaked; the switches as they were.
 do $$
 declare
   v_u   constant uuid := '000000c0-0000-4000-a000-000000125001';   -- the finder's account (heroes 0, 1)
@@ -561,8 +585,17 @@ begin
     raise exception 'VERIFY(e): a table without RLS, or with a policy'; end if;
   if not exists (select 1 from pg_trigger where tgrelid = 'public.trait_pieces'::regclass and tgname = 'hr_piece_seats_note' and tgenabled <> 'D') then
     raise exception 'VERIFY(e): the seats trigger is not armed'; end if;
+  -- the settle never waits on a seat (LOCK ORDER): no seat key reaches a hero row, and the prune passes over a held row
+  if exists (select 1 from pg_constraint where conrelid = 'public.trait_piece_seats'::regclass and contype = 'f' and confrelid = 'public.player_state'::regclass)
+     or position('for update skip locked' in (select prosrc from pg_proc where oid = 'public.hr_piece_seats_note()'::regprocedure)) = 0 then
+    raise exception 'VERIFY(e): a seat key-shares a hero row, or the prune waits on a held seat'; end if;
   if (select count(*) from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_piece_give') <> 1 then
     raise exception 'VERIFY(e): the client surface does not name the verb'; end if;
+  -- the Game Master's wall: the door never lets a walled account give, and a gift row naming one is refused
+  if (to_regclass('public.hr_gm_wall_allow') is not null and exists (select 1 from public.hr_gm_wall_allow where rpc = 'hr_piece_give'))
+     or (to_regprocedure('public.hr_gm_wall_guard()') is not null and not exists (select 1 from pg_trigger
+          where tgrelid = 'public.trait_piece_gifts'::regclass and tgname = 'hr_gm_wall' and not tgisinternal)) then
+    raise exception 'VERIFY(e): the Game Master''s wall lets a give through (the door''s list, or no row lock on trait_piece_gifts)'; end if;
   perform public.hr_assert_grant_hygiene(true);
   if exists (select 1 from public.player_state where user_id in (v_u, v_o, v_x)) or exists (select 1 from public.trait_pieces where user_id in (v_u, v_o, v_x))
      or exists (select 1 from public.trait_piece_seats where user_id in (v_u, v_o, v_x)) or exists (select 1 from public.trait_piece_gifts where from_user in (v_u, v_o, v_x))

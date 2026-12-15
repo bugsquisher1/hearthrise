@@ -18,6 +18,15 @@
 //        entered, a give after 48 h, the same piece again (back from B), a worn piece, a Signature, the fourth give of a UTC day, a hero
 //        no longer a friend's (hr_friend_remove: the section still names the seat, friendship is the client's friend list's to show, so
 //        friend_links stays off the envelope, rule 11), the switch off; a replayed key answers the envelope and moves nothing.
+//   PG-3 THE SETTLE NEVER WAITS ON A SEAT (the review of 2026-12-15): the seats' trigger runs in the settle after it holds every member's
+//        hero and purse, so (a) no seat key reaches a hero row (a foreign key to player_state key-shares a hero the settle does not hold),
+//        and (b) the prune of the finder's old seats takes only rows no other transaction holds (a sale's DELETE holds its piece's seats
+//        until it reaches the purse the settle holds: a waiting prune is a deadlock, 40P01 on a real PostgreSQL). PGlite is ONE backend, so
+//        a wait here would hang it: (b) is read off the body the replay holds, as the migration's own §7 does. And a seat that names no
+//        hero is refused (not_shared), moving nothing.
+//   PG-4 THE GAME MASTER'S WALL (2027-03-13-gm-tools.sql): a give moves a piece to another account, so the door's list
+//        (hr_gm_wall_allow, default deny: a row is a decision that the RPC touches no other player) never names hr_piece_give, and a gift
+//        row naming a walled account is refused by the wall's row lock (hr_gm_wall_guard on trait_piece_gifts), whatever path writes it.
 //   PG-2 BOTH PATHS: a real drop through the settle, browser closed (the world tick, `fire`) and hunt viewed (`viewed`), on an edge whose
 //        Rare hours are planted short (trait-pieces-db's plant): every window lands (none refused with the seats' trigger in the land),
 //        every Rare seats exactly the other three accounts' heroes, the two doors record the same seats, and a real dropped Rare is
@@ -124,6 +133,16 @@ async function giveCase(boot) {
   let k = 0;
   const drop = async (o = {}) => land(db, o.uid || A, o.slot ?? 0, { base: P.base, instance: o.instance || P.inst, session: P.a0.id, kill: ++k, at: o.at || await nowMs(db), ...o });
 
+  /* PG-3 the settle never waits on a seat: no seat key reaches player_state, and the prune passes over a held row */
+  if (Number(await one(db, "select count(*) from pg_constraint where conrelid = 'public.trait_piece_seats'::regclass and contype = 'f' and confrelid = 'public.player_state'::regclass")) !== 0) {
+    problems.push('PG-3 a seat keys the hero row (a foreign key to player_state: the settle\'s land would key-share a hero it does not hold)');
+  }
+  const note = String(await one(db, "select pg_get_functiondef('public.hr_piece_seats_note()'::regprocedure)")).replace(/\r/g, '');
+  const prune = (/\n  delete from public\.trait_piece_seats[\s\S]*?;\n/.exec(note) || [''])[0];
+  if (!prune || !/user_id = new\.user_id/.test(prune) || !/for update skip locked/.test(prune)) {
+    problems.push('PG-3 the prune of the finder\'s old seats waits on a held row (no FOR UPDATE SKIP LOCKED): a settle deadlocks against a sale of that piece: ' + JSON.stringify(prune.slice(0, 200)));
+  }
+
   /* who sat in the hunt: B's two heroes, never A's own, never C (another instance) */
   const p1 = await drop();
   if ((await seatsOf(db, p1)).join(',') !== [B + ':0', B + ':1'].join(',')) problems.push('PG-1 a Rare of the four seats ' + JSON.stringify(await seatsOf(db, p1)) + ', want B\'s two heroes only');
@@ -134,6 +153,20 @@ async function giveCase(boot) {
   }
   if ((await section(db, A)).give_left !== 3) problems.push('PG-1 give_left reads ' + (await section(db, A)).give_left);
 
+  /* PG-4 the Game Master's wall: not on the door's list, and the gift row refuses a walled account */
+  if (Number(await one(db, "select count(*) from public.hr_gm_wall_allow where rpc = 'hr_piece_give'")) !== 0) {
+    problems.push('PG-4 the door lets a walled account give (hr_piece_give on hr_gm_wall_allow: it touches another player)');
+  }
+  const gm = '0000000d-0000-4000-a000-000000001250';
+  await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [gm]);
+  await db.query("insert into public.hr_gm_accounts (user_id, note) values ($1, 'piece-give PG-4') on conflict (user_id) do nothing", [gm]);
+  let walled = null;
+  try {
+    const leak = await one(db, "insert into public.trait_piece_gifts (piece_id, from_user, from_slot, to_user, to_slot) values (gen_random_uuid(), $1, 0, $2, 0) returning piece_id", [A, gm]);
+    await db.query('delete from public.trait_piece_gifts where piece_id = $1', [leak]);   // the day count below stays the case's own
+  } catch (e) { walled = String(e && e.message); }
+  if (!walled || !/gm_walled/.test(walled)) problems.push('PG-4 a gift naming a Game Master\'s walled account was written (no row lock on trait_piece_gifts): ' + walled);
+
   /* refusals before the give, each moving nothing */
   const refusals = [
     ['C, who hunted elsewhere', () => give(db, A, 0, p1, C, 0), 'not_shared'],
@@ -143,9 +176,12 @@ async function giveCase(boot) {
     ['a worn piece', async () => { const w = await drop(); await db.query("update public.trait_pieces set worn_slot = 1, worn_equip_slot = 'body', worn_at = now() where id = $1", [w]); return give(db, A, 0, w, B, 0); }, 'piece_worn'],
     ['B\'s piece by A', async () => give(db, A, 0, await drop({ uid: B, slot: 0 }), B, 0), 'unknown_piece'],
     ['a give past 48 h', async () => { const x = await drop(); await db.query("update public.trait_piece_seats set until_at = now() - interval '1 second' where piece_id = $1", [x]); return give(db, A, 0, x, B, 0); }, 'give_expired'],
+    /* a seat names the receiving ACCOUNT, not its hero row (PG-3): a slot with no hero is the verb's to refuse */
+    ['a hero that does not exist', async () => { const x = await drop(); await db.query("insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at) values ($1, $2, $3, 3, now() + interval '1 hour')", [x, A, B]); return give(db, A, 0, x, B, 3); }, 'not_shared'],
   ];
   for (const [what, call, code] of refusals) {
-    const r = await call();
+    let r;
+    try { r = await call(); } catch (e) { r = { threw: String(e && e.message).split('\n')[0] }; }
     if (!r || r.error !== code) problems.push('PG-1 ' + what + ' answered ' + short(r) + ', want ' + code);
   }
   if ((await journal(db)).length) problems.push('PG-1 a refusal journalled ' + JSON.stringify(await journal(db)));
@@ -271,7 +307,16 @@ const MUTANTS = [
   { name: 'the seats take the finder\'s own heroes', fn: NOTE, find: 'h.instance_id = new.instance_id and h.user_id <> new.user_id', repl: 'h.instance_id = new.instance_id', want: /^PG-1 a Rare of the four seats/, test: giveCase,
     also: 'alter table public.trait_piece_seats drop constraint trait_piece_seats_other' },
   { name: 'the seats ignore when a hero entered', fn: NOTE, find: 'and h.entered_at <= v_at and', repl: 'and', want: /^PG-1 a piece of a drop before B entered/, test: giveCase },
-  { name: 'the give asks no seat', fn: GIVE, find: '  if v_seat.piece_id is null then', repl: '  if false then', want: /^PG-1 C, who hunted elsewhere/, test: giveCase },
+  { name: 'the prune waits on a held seat', fn: NOTE, find: '        for update skip locked);', repl: '        );', want: /^PG-3 the prune/, test: giveCase },
+  /* no body moves: the table gains the key the review took out */
+  { name: 'a seat keys the hero row', want: /^PG-3 a seat keys the hero row/, test: giveCase,
+    also: 'alter table public.trait_piece_seats add constraint trait_piece_seats_hero_fk foreign key (to_user, to_slot) references public.player_state (user_id, slot) on delete cascade' },
+  { name: 'the door lets a walled account give', want: /^PG-4 the door/, test: giveCase,
+    also: "insert into public.hr_gm_wall_allow (rpc, why) values ('hr_piece_give', 'a mutant')" },
+  { name: 'the gifts carry no row lock', want: /^PG-4 a gift naming a Game Master/, test: giveCase,
+    also: 'drop trigger hr_gm_wall on public.trait_piece_gifts' },
+  { name: 'the give asks no hero', fn: GIVE, find: ' or not exists (select 1 from public.player_state ps where ps.user_id = p_to_user and ps.slot = p_to_slot) then', repl: ' then', want: /^PG-1 a hero that does not exist/, test: giveCase },
+  { name: 'the give asks no seat', fn: GIVE, find: '  if v_seat.piece_id is null or not exists', repl: '  if false and v_seat.piece_id is null or not exists', want: /^PG-1 C, who hunted elsewhere/, test: giveCase },
   { name: 'the give has no deadline', fn: GIVE, find: '  if v_seat.until_at <= now() then', repl: '  if false then', want: /^PG-1 a give past 48 h/, test: giveCase },
   { name: 'a piece is given twice', fn: GIVE, find: '  if exists (select 1 from public.trait_piece_gifts g where g.piece_id = v_p.id) then', repl: '  if false then', want: /^PG-1 the given piece was given again/, test: giveCase },
   { name: 'the give keeps the seats', fn: GIVE, find: '  delete from public.trait_piece_seats where user_id = v_uid and piece_id = v_p.id;', repl: '', want: /^PG-1 the given piece keeps its seats/, test: giveCase },
@@ -297,11 +342,13 @@ async function main() {
     for (const m of list) {
       const boot = async () => {
         const b = await bootReplay();
-        const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
-        if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
-        let planted = def.replace(m.find, () => m.repl);
-        if (m.post) planted = m.post(planted);
-        await b.db.exec(planted);
+        if (m.fn) {
+          const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
+          if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
+          let planted = def.replace(m.find, () => m.repl);
+          if (m.post) planted = m.post(planted);
+          await b.db.exec(planted);
+        }
         if (m.also) await b.db.exec(m.also);
         return b;
       };

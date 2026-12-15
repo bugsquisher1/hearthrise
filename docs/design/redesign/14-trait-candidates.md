@@ -18,7 +18,7 @@ Pick the ones you like. 5 already exist in the data (marked ✓). Nothing is liv
 
 ## Weapon
 
-**1. File Breaker ✓** · The Saltings
+**1. File Breaker ✓** · Muster Barrows
 +1.5 / 2.5 / 3.5% area damage when hitting 3+ enemies
 Best for: Mage
 Note: Useless vs bosses.
@@ -38,19 +38,19 @@ Note: The opposite of #2.
 Best for: Melee (axes)
 Note: Axe users keep bleed up, so it's nearly always on for them. Gash (wave 3) bleeds every monster beside the axes, so it fires on more of the pull.
 
-**5. Snuffed** · Bellstone Cut
+**5. Snuffed** · Muster Barrows
 Party: +1.5 / 2.5 / 3.5% damage vs chilled targets
 Best for: Any. Needs a frost user in the party (Frost Slam, Hoarfrost, Chilling Lance or the support's Cold Palm).
 Note: Doesn't stack with another copy in the party.
 
 ## Shield
 
-**6. Last File ✓** · Bellstone Cut
+**6. Last File ✓** · Muster Barrows
 −1.5 / 2.5 / 3.5% damage taken below 40% health
 Best for: Tank
 Note: The tank holding the Challenge falls back at 15% on Steady, so it sits under 40% often. Re-measure once the holder line lands. Rarely triggers for other seats on Steady.
 
-**7. Bailey Stand** · Hobb's Fell
+**7. Bailey Stand** · Krell's Hold
 −1.5 / 2.5 / 3.5% damage taken vs bosses
 Best for: Tank
 Note: Could become a must-have for boss tanks.
@@ -87,7 +87,7 @@ Best for: Healer
 Best for: Ranger, Mage
 Note: Always on at easy depths. Similar to #19.
 
-**14. Goaded** · The Saltings
+**14. Goaded** · Hask's Ford
 +1.5 / 2.5 / 3.5% damage while 2+ party members are below 70% health
 Best for: Melee
 Note: Similar to #39.
@@ -187,14 +187,14 @@ Note: Sickness counts as poisoned, so a Healer keeps it nearly always on.
 Best for: Healer
 Note: Works on its home (the Bone Wall's Bone Slide, the Night Carter's Lime Sack). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
-**32. Early Start** · Hobb's Fell
+**32. Early Start** · Ox Road
 +1.5 / 2.5 / 3.5% damage above 90% health
 Best for: Melee, Ranger
 Note: Rangers rarely get hit, so it may be always on. Needs testing.
 
 ## Ring
 
-**33. Banded Oath** · Bellstone Cut
+**33. Banded Oath** · Muster Barrows
 Party: −1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
 Best for: Any
 Note: Doesn't stack with #8 or another copy in the party.
@@ -258,11 +258,13 @@ Re-homed 2026-11-22 (the designer, lane/band-floor; 24-content-pipeline.md G4 an
 
 Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, measured on the census of 8.2): six "when"s that were the strong four's resting state. 10 First Rank and 32 Early Start read the target's health over 70% (was the hero's own over 90%), 19 Ledge Footing reads nobody under 90% (was 70%), 13 Slack Water the party over 95% (was 90%), 37 Hask's Bargain holds below 90% health (was above), 12 Empty Wagon below 15% mana (was 30%). No rank's size moved. The cards below keep their first wording; `src/data/traits.js` is the row of record.
 
-Re-homed 2026-12-13 (the designer, Bellstone Cut; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
+To be re-homed when Bellstone Cut opens (the designer, 2026-12-13; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
 
-Re-homed 2026-12-14 (the designer, Hobb's Fell): the new mithril ground at 62-70 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
+To be re-homed when Hobb's Fell opens (the designer, 2026-12-14): the new mithril ground at 62-70 takes 32 Early Start from the Ox Road (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Ox Road keeps 24 Banked Coals and 39 Bolting Team, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
 
-Re-homed 2026-12-14 (the designer, The Saltings): the new rune ground at 77-88 takes 1 File Breaker from Muster Barrows (a weapon) and 14 Goaded from Hask's Ford (the legs), two seats. Muster keeps 26 Long Rite and 27 Captain's Due, the Ford 20 Carter's Flight and 37 Hask's Bargain, two seats each.
+To be re-homed when the Saltings opens (the designer, 2026-12-14): the new rune ground at 77-88 takes 1 File Breaker from Muster Barrows (a weapon) and 14 Goaded from Hask's Ford (the legs), two seats. Muster keeps 26 Long Rite and 27 Captain's Due, the Ford 20 Carter's Flight and 37 Hask's Bargain, two seats each.
+
+The three moves above wait for their grounds (the designer, 2026-12-14, lane/v0312-grounds-design). A ground still waiting on its art takes nothing away from the grounds players hunt, so each of the seven keeps rolling on its home today and carries the ground it moves to (`movesTo` in `src/data/traits.js`). The lane that opens the ground moves the row. `tests/content-coherence.mjs` CC-9 is red the day a `movesTo` names an open ground.
 
 Re-homed 2026-11-23 (the designer, lane/designer-reads-1123; 29-tuning-pass.md 7.8): the Slake joins the scale with no Trait, so 13 Slack Water (the river goes slack at the Slake) and 25 Numbed (its cold bilge water) move there from Hask's Ford. The Slake drops both slots and serves two seats; the Ford keeps three on two seats.
 

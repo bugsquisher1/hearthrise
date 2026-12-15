@@ -359,12 +359,13 @@
   "hobbs_fell": {
    "refStep": 670,
    "floorStep": 625,
-   "topStep": 725,
+   "topStep": 770,
    "refKillsHead": 121,
-   "coinPm": 18300,
+   "refHeld": 680,
+   "coinPm": 22500,
    "print": "453324c9930a924d",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured",
+   "hand": "the designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: topStep 725 -> 770 (a geared four sat at Depth 20 of 20 and earned 0.99x the Muster's XP, at 770 it holds 725-770 and earns 1.06-1.12x; the MID four holds under 725, so C7 does not move), coinPm 18300 -> 22500 with fadeSteps 32 (the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x) and refHeld 680, the MID four's hold on the measured cut (BD-8: the hand refStep 670 is not its hold, so the depth reading's middle is). The floor stands as measured",
    "levels": {
     "entry": 62,
     "top": 70,
@@ -380,13 +381,13 @@
   "the_saltings": {
    "refStep": 90,
    "floorStep": 45,
-   "topStep": 140,
-   "refKillsHead": 130,
+   "topStep": 175,
+   "refKillsHead": 139,
    "refHeld": 85,
    "coinPm": 4400,
    "print": "51c6498603441862",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured",
+   "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one",
    "levels": {
     "entry": 77,
     "top": 88,

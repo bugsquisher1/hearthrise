@@ -69,16 +69,13 @@ CREATURE BODIES AND CLIPS (5 owed of 5)
   OWED  pan_priest_ancel           Ancel: a person  -> body_character
   OWED  salt_boiler                Salt Boiler: a person  -> body_character
 
-ICONS (5 owed of 33)
-  OWED  head brine_spirit          the monster's face in Hunts and the bestiary  -> icons
-  OWED  head pan_fire              the monster's face in Hunts and the bestiary  -> icons
-  OWED  head pan_gull              the monster's face in Hunts and the bestiary  -> icons
-  OWED  head pan_priest_ancel      the monster's face in Hunts and the bestiary  -> icons
-  OWED  head salt_boiler           the monster's face in Hunts and the bestiary  -> icons
-  have  ancels_censer ancels_ladle big_bones boilers_rake bone_chips bones brine_crust coal gull_quill magic_essence
-        rune_belt rune_gauntlets rune_hatchets rune_platebody rune_platelegs scald_salt sorcerer_belt sorcerer_body
-        sorcerer_gloves sorcerer_pants wyvernhide_belt wyvernhide_body wyvernhide_gloves wyvernhide_pants
-        yew_crossbow yew_spellbook yew_staff yew_wand
+ICONS (0 owed of 39)
+  have  head:brine_spirit head:pan_fire head:pan_gull head:pan_priest_ancel head:salt_boiler ancels_censer
+        ancels_ladle big_bones boilers_rake bone_chips bones brine_crust coal gull_quill magic_essence rune_belt
+        rune_boots rune_gauntlets rune_hatchets rune_helm rune_platebody rune_platelegs scald_salt sorcerer_belt
+        sorcerer_body sorcerer_boots sorcerer_gloves sorcerer_helmet sorcerer_pants wyvernhide_belt wyvernhide_body
+        wyvernhide_boots wyvernhide_gloves wyvernhide_helmet wyvernhide_pants yew_crossbow yew_spellbook yew_staff
+        yew_wand
 
 HOW EACH IS MADE (docs/PIXELLAB_WORKFLOW.md §1, §5b, §7)
   body_object: create_object_pro_flash, then animate_object v3, 38-40 gens

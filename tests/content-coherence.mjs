@@ -38,7 +38,15 @@
 //         cell (GEAR_STEPS.traitRoll, G8), so a Trait whose home never drops its slot (no monster or ground drop row of an item in that
 //         slot) is one nobody can find. A warning while Traits are hidden, red once GEAR_STEPS.traitsLive is true. Capes and jewelry are
 //         made at a bench, not dropped: a Trait in a made slot (src/data/drop-hours.js made) rolls on a piece made with a part its home
-//         drops (the rule is data until the bench verb lands), so it counts as rollable wherever its home drops one
+//         drops (the rule is data until the bench verb lands), so it counts as rollable wherever its home drops one. A Trait that
+//         moves (movesTo, CC-9) must also roll at the ground it moves to
+//   CC-9  A STAGED GROUND'S MOVES WAIT FOR ITS OPENING (the designer, lane/v0312-grounds-design 2026-12-14): a ground still waiting on
+//         its art takes nothing away from the grounds players hunt. A Trait it will home keeps `source` on its open home and names the
+//         staged ground in `movesTo` (src/data/traits.js); a band number it moves on an open ground waits in OPENING_MOVES
+//         (src/data/danger.js). Red: a movesTo or an OPENING_MOVES entry whose ground is open (the opening lane applies the move and drops
+//         the record) or is not a scale ground, an opening move onto a staged or unknown ground, off the band keys, or one that moves
+//         nothing. CC-1 judges every ground's fair pool as it stands today AND once the moves land (an open home keeps a fair pool
+//         after its Traits leave, a staged ground is fair with the Traits that arrive). Red whether live or not
 // The contract for talents.js and signatures.js (CC-5..CC-7) is 24-content-pipeline.md section 4, written so the Roads sample lane
 // (20-v030-the-roads.md R-S) builds to it. Until then both read as missing, and CC-5 warns once per system.
 // ════════════════════════════════════════════════════════════════════════
@@ -46,7 +54,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { packPrint, sameBand } from '../tools/lib/danger-band.mjs';
+import { packPrint, sameBand, BAND_KEYS } from '../tools/lib/danger-band.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -58,7 +66,8 @@ export const SIGNATURE_HOMES = Object.freeze(['ground', 'monster', 'chest']);
 
 /** The data, read once. Every function here is pure on it, so --mutate plants on a copy. */
 export async function real() {
-  const { DANGER_GROUNDS, PAY, DEPTHS } = await imp('src/data/danger.js');
+  const { DANGER_GROUNDS, PAY, DEPTHS, OPENING_MOVES } = await imp('src/data/danger.js');
+  const { HUNT_INDEX } = await imp('src/data/hunts.js');
   const { GEAR_STEPS, TRAITS } = await imp('src/data/gear-steps.js');
   const { DROP_HOURS } = await imp('src/data/drop-hours.js');
   const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
@@ -89,6 +98,8 @@ export async function real() {
     danger: plain(DANGER_GROUNDS), pay: { ...PAY }, depths: DEPTHS, tierSteps: GEAR_STEPS.tierSteps,
     grounds: Object.keys(HUNT_GROUNDS), monsters: Object.keys(MONSTERS), chests: HEARTH_CHEST_KEYS.map((k) => k.id),
     traits: plain(TRAITS), traitsLive: GEAR_STEPS.traitsLive === true, prints, pins: plain(pins),
+    /* CC-9: the grounds not open yet (src/data/hunts.js staged) and the band numbers they move on open grounds the day they open */
+    staged: Object.keys(HUNT_INDEX).filter((g) => HUNT_INDEX[g] && HUNT_INDEX[g].staged === true).sort(), opening: plain(OPENING_MOVES || {}), bandKeys: [...BAND_KEYS],
     moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), art: [...ABILITY_ART],
     families: Object.entries(RUNE_FAMILIES).filter(([, f]) => !f.hidden).map(([id]) => id),
     countries: [...DISCIPLINE_IDS, 'hearth'],
@@ -121,9 +132,15 @@ export function problems(d) {
        section 2): no Trait can roll there, so its pool is empty, and the fair pool asks nothing of it (the Mill Cellar to the Warrens) */
     else if (row.maxRank === 0) { if (row.traits.length) reds.push(at + 'a Trait pool (' + row.traits.join(', ') + ') on a ground whose entry Level ' + row.entryLevel + ' rolls no rank'); }
     else {
-      const rollable = row.traits.filter((id) => d.traits[id] && ((d.dropSlots[g] || []).includes(d.traits[id].slot) || (d.made.slots.includes(d.traits[id].slot) && d.made.parts[g] === true)));
-      const seats = new Set(rollable.map((id) => d.traits[id].best && d.traits[id].best.seat));
-      if (!(seats.size >= (d.roll.seatsMin || 2))) reds.push(at + 'not a fair Trait pool: the ' + rollable.length + ' Traits that can roll here (a slot it drops) serve ' + seats.size + ' seats, under traitRoll.seatsMin ' + d.roll.seatsMin);
+      /* today's pool on an open ground (a staged one rolls nothing yet), and every ground's pool once the staged moves land (CC-9): an
+         open home keeps a fair pool after its movers leave, a staged ground is fair with the Traits that arrive */
+      const landed = Object.keys(d.traits).filter((id) => (d.traits[id].movesTo || d.traits[id].source) === g);
+      const pools = (d.staged.includes(g) ? [] : [['', row.traits]]).concat([[' once the staged moves land', landed]]);
+      for (const [when, pool] of pools) {
+        const rollable = pool.filter((id) => d.traits[id] && ((d.dropSlots[g] || []).includes(d.traits[id].slot) || (d.made.slots.includes(d.traits[id].slot) && d.made.parts[g] === true)));
+        const seats = new Set(rollable.map((id) => d.traits[id].best && d.traits[id].best.seat));
+        if (!(seats.size >= (d.roll.seatsMin || 2))) reds.push(at + 'not a fair Trait pool' + when + ': the ' + rollable.length + ' Traits that can roll here (a slot it drops) serve ' + seats.size + ' seats, under traitRoll.seatsMin ' + d.roll.seatsMin);
+      }
     }
     for (const id of row.traits || []) if (!d.traits[id] || d.traits[id].source !== g) reds.push(at + 'pool Trait ' + id + (d.traits[id] ? ' lives on ' + d.traits[id].source : ' is no Trait'));
     if (!(Number.isInteger(row.entryLevel) && row.entryLevel > 0)) reds.push(at + 'no entryLevel (its Trait ranks and its LOW cell read it; tests/gear-steps.mjs GS-5 holds it to its hunt)');
@@ -150,8 +167,32 @@ export function problems(d) {
   for (const [id, t] of Object.entries(d.traits)) {
     const made = d.made.slots.includes(t.slot) && d.made.parts[t.source] === true;
     if (has(d.grounds, t.source) && !made && !(d.dropSlots[t.source] || []).includes(t.slot)) (unrollable[t.source] = unrollable[t.source] || []).push(id + ' (' + t.slot + ')');
+    /* a Trait that moves (CC-9) must roll at the ground it moves to as well */
+    const to = t.movesTo;
+    if (to !== undefined && has(d.grounds, to) && !(d.made.slots.includes(t.slot) && d.made.parts[to] === true) && !(d.dropSlots[to] || []).includes(t.slot)) (unrollable[to] = unrollable[to] || []).push(id + ' (' + t.slot + ', moving here)');
   }
   for (const [g, ids] of Object.entries(unrollable)) (d.traitsLive ? reds : warns).push('CC-8 ' + g + ' drops no piece in the slot of ' + ids.join(', ') + ': a Rare rolls its slot first, so these cannot roll there' + (d.traitsLive ? '' : ' (hidden: Traits)'));
+  /* CC-9 */
+  for (const [id, t] of Object.entries(d.traits)) {
+    if (t.movesTo === undefined) continue;
+    const at = 'CC-9 Trait ' + id + ' moves to ' + t.movesTo + ': ';
+    if (!has(d.grounds, t.movesTo) || !d.danger[t.movesTo]) reds.push(at + 'not a ground on the Danger scale');
+    else if (!d.staged.includes(t.movesTo)) reds.push(at + 'that ground is open, so move it now (source ' + t.movesTo + ', drop movesTo)');
+    if (t.movesTo === t.source) reds.push(at + 'its home already');
+  }
+  for (const [sg, moves] of Object.entries(d.opening)) {
+    const at = 'CC-9 OPENING_MOVES ' + sg + ': ';
+    if (!d.danger[sg]) { reds.push(at + 'not a ground on the Danger scale'); continue; }
+    if (!d.staged.includes(sg)) reds.push(at + 'the ground is open, so set its moves on their rows (re-pinned) and drop the entry');
+    for (const [og, fields] of Object.entries(moves || {})) {
+      if (!d.danger[og]) { reds.push(at + og + ' is not a ground on the Danger scale'); continue; }
+      if (d.staged.includes(og)) reds.push(at + og + ' is staged too: an opening move is on a ground players hunt');
+      for (const [k, v] of Object.entries(fields || {})) {
+        if (!d.bandKeys.includes(k)) reds.push(at + og + ' ' + k + ' is not a band number (' + d.bandKeys.join(', ') + ')');
+        else if (!Number.isInteger(v) || v === d.danger[og][k]) reds.push(at + og + ' ' + k + ' ' + v + ' moves nothing (the row says ' + d.danger[og][k] + ')');
+      }
+    }
+  }
   /* CC-4 */
   for (const m of d.moves) if (!has(d.art, m)) reds.push('CC-4 move ' + m + ': no icon (src/data/item-art.js ABILITY_ART)');
   /* CC-5 */
@@ -239,6 +280,16 @@ export const MUTANTS = [
   ['CC-7 a vow in no country', (d) => { sample(d, false); d.talents.nodes.push({ id: 'v', kind: 'vow', country: 'spear' }); }],
   ['CC-8 live Traits, a made slot on a home that drops no part', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'weapon', 'shield', 'body', 'pants', 'helmet', 'boots', 'gloves', 'belt'])]; d.made.parts.muster_barrows = false; }],
   ['CC-8 live Traits, one on a slot its home never drops', (d) => { d.traitsLive = true; for (const g of Object.keys(d.dropSlots)) d.dropSlots[g] = [...new Set([...d.dropSlots[g], 'cape', 'necklace', 'ring', 'earrings'])]; d.dropSlots.hasks_ford = d.dropSlots.hasks_ford.filter((s) => s !== 'pants'); }],   // (the Ford's Goaded rolls on its legs; it homes no belt Trait)
+  /* CC-9 and the pools once the moves land (lane/v0312-grounds-design) */
+  ['CC-1 a staged ground fair only today', (d) => { const g = d.staged.find((x) => d.danger[x] && Object.values(d.traits).some((t) => t.movesTo === x)); for (const t of Object.values(d.traits)) if (t.movesTo === g) t.best.seat = 'tank'; }],
+  ['CC-1 an open home left one seat once its movers leave', (d) => { const s = d.staged.find((x) => d.danger[x]), o = Object.keys(d.danger).find((g) => !d.staged.includes(g) && d.danger[g].traits.length > 1); for (const id of d.danger[o].traits.slice(1)) d.traits[id].movesTo = s; }],
+  ['CC-8 live Traits, one moving to a ground that never drops its slot', (d) => { d.traitsLive = true; const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo && !d.made.slots.includes(d.traits[x].slot)); const to = d.traits[id].movesTo; d.dropSlots[to] = d.dropSlots[to].filter((s) => s !== d.traits[id].slot); }],
+  ['CC-9 a Trait waiting on a ground that is open', (d) => { const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo); d.traits[id].movesTo = Object.keys(d.danger).find((g) => !d.staged.includes(g) && g !== d.traits[id].source); }],
+  ['CC-9 a Trait moving to no scale ground', (d) => { d.traits[Object.keys(d.traits)[0]].movesTo = 'nowhere_field'; }],
+  ['CC-9 an opening move left after its ground opened', (d) => { d.staged = d.staged.filter((g) => !d.opening[g]); }],
+  ['CC-9 an opening move onto a staged ground', (d) => { const sg = Object.keys(d.opening)[0]; d.opening[sg] = { [d.staged.find((g) => d.danger[g] && g !== sg)]: { refKillsHead: 999 } }; }],
+  ['CC-9 an opening move off the band numbers', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0]; d.opening[sg][og] = { gearLevel: 1 }; }],
+  ['CC-9 an opening move that moves nothing', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0], k = Object.keys(d.opening[sg][og])[0]; d.opening[sg][og][k] = d.danger[og][k]; }],
   ['CC-7 a border inside one country', (d) => { sample(d, false); d.talents.nodes.push({ id: 'b', kind: 'border', countries: ['club', 'club'] }); }],
 ];
 

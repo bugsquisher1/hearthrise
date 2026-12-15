@@ -21,13 +21,16 @@
 // THE SWORD'S GROUND. The ogres and Hobb are Humanoid and the pines are Plants, both weak to swords, as the Ford is the hammer's and
 // Bellstone Cut the bow's. The Fell Hounds (Mammal) give the bow a job, so no four is shut out.
 //
-// THE LOOT (src/data/loot-bands.js). THE MITHRIL WEAPON GROUND: every mithril weapon family's rung and the mithril shield about
-// hourly, the helmets and boots in all three weights about every 1.5 h, gloves and belts as Rares. The Muster Barrows keep the bodies
-// and legs hourly, so the two mithril grounds split mithril the way the Slake and the Ford split steel. Each body drops its own part
-// (imbuements.js rule). HOBB'S CROSSCUT, a named mithril sword with Bane: Undead, is the sword's answer at the Pyre Field, as Brill's
-// Crossbow is the bow's at the Ford. Hobb's Rares also carry the Warlord's Necklace, which no ground dropped.
-// TRAIT HOMES (traits.js; the list is its header): one from the Ox Road on the necklace (the crew starts at first light) and one from
-// Krell's Hold on the shield (the camp's stockade), two seats (melee and tank). The Ox Road keeps two seats, Krell's Hold two.
+// THE LOOT (src/data/loot-bands.js). THE MITHRIL WEAPON GROUND: the hatchets and the maple bow about hourly (the Muster Barrows hold
+// them as Rares), the sword, shield, crossbow, warhammer, staff, wand and spellbook as Rares; the helmets, boots, legs and bodies in all
+// three weights about hourly (every ground under Level 110 covers the four, drop-tables build-coverage); gloves and belts as Hobb's
+// Rares. Each body drops one Scarce weapon at most (loot-bands.js SLOT_LIMITS), and only a body the reference four kills about 13 times an hour can carry a Scarce row at a 5% chance or under (lane/v0312-grounds-design, the designer 2026-12-14): the Buckers and the Hurlers carry them, the Pines and the Hounds
+// only parts, Commons and Rares. Each body drops its own part and a Common of its own (imbuements.js rule). HOBB'S CROSSCUT, a named
+// mithril sword with Bane: Undead, is the sword's answer at the Pyre Field, as Brill's Crossbow is the bow's at the Ford. No body
+// drops a jewel (09-crafting.md 4.13, tests/jewelry-sources.mjs JS1): the Warlord's Necklace stays `later`.
+// TRAIT HOMES (traits.js movesTo; the list is its header): one from the Ox Road on a necklace made with the Fell's parts (the crew
+// starts at first light) and one from Krell's Hold on the shield (the camp's stockade), two seats (melee and tank), moving here THE
+// DAY THE FELL OPENS (tests/content-coherence.mjs CC-9). The Ox Road keeps two seats, Krell's Hold two.
 // STAGED until its art lands (the pine-slope tileset, the flume and the sawpit, four new bodies: art/briefs/ground-hobbs_fell.txt).
 // The grid is the Ford's walk under the Fell's names until the art lane draws the slope.
 import { definePack, box } from '../shape.js';
@@ -76,43 +79,46 @@ export default definePack({
   monsters: {
     ogre_bucker: {
       name: 'Ogre Bucker', icon: '🪓', tier: 4, level: 62, cls: 'humanoid', family: 'Humanoid', speed: 3400,
-      /* the common majority: a young hill ogre with a felling axe who cuts the logs to length. The axes and swords, and the shield */
+      /* the common majority: a young hill ogre with a felling axe who cuts the logs to length. The hatchets, the helmets and boots, the odd sword and shield */
       role: 'swarm',
-      drops: [{ id: 'big_bones', everyHours: 0.03, ch: 0.601, band: 'common' }, { id: 'buckers_wedge', everyHours: 0.2, ch: 0.0902, band: 'uncommon' },
-        { id: 'mithril_hatchets', everyHours: 1, ch: 0.018, band: 'scarce' }, { id: 'mithril_sword', everyHours: 1, ch: 0.018, band: 'scarce' }, { id: 'mithril_faced_shield', everyHours: 1, ch: 0.018, band: 'scarce' },
-        { id: 'mithril_helm', everyHours: 1.5, ch: 0.012, band: 'scarce' }, { id: 'snakeskin_helmet', everyHours: 1.5, ch: 0.012, band: 'scarce' }, { id: 'warlock_helmet', everyHours: 1.5, ch: 0.012, band: 'scarce' }],
+      drops: [{ id: 'big_bones', everyHours: 0.03, ch: 0.601, band: 'common' }, { id: 'maple_log', everyHours: 0.06, ch: 0.301, band: 'common' }, { id: 'buckers_wedge', everyHours: 0.2, ch: 0.0902, band: 'uncommon' },
+        { id: 'mithril_hatchets', everyHours: 1.4, ch: 0.0129, band: 'scarce' },
+        { id: 'mithril_helm', everyHours: 1.4, ch: 0.0129, band: 'scarce' }, { id: 'snakeskin_helmet', everyHours: 1.4, ch: 0.0129, band: 'scarce' }, { id: 'warlock_helmet', everyHours: 1.4, ch: 0.0129, band: 'scarce' },
+        { id: 'mithril_boots', everyHours: 1.4, ch: 0.0129, band: 'scarce' }, { id: 'snakeskin_boots', everyHours: 1.4, ch: 0.0129, band: 'scarce' }, { id: 'warlock_boots', everyHours: 1.4, ch: 0.0129, band: 'scarce' },
+        { id: 'mithril_sword', everyHours: 17.7, ch: 0.00102, band: 'rare' }, { id: 'mithril_faced_shield', everyHours: 17.7, ch: 0.00102, band: 'rare' }],
       hp: 91, atk: 36, aim: 69, evasion: 24, def: 2, xp: 681, gp: [13, 41], formula: true },
     pitch_pine: {
       name: 'Pitch Pine', icon: '🌲', tier: 4, level: 64, cls: 'plant', family: 'Plant', speed: 2400,
-      /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The staves, wands and books */
+      /* the tank: a pine the crew tapped for pitch, which got up and walked. Slow and thick, and the pitch burns. The odd staff, wand and book */
       role: 'brute',
-      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'pitch_knot', everyHours: 0.5, ch: 0.264, band: 'uncommon' },
-        { id: 'maple_staff', everyHours: 1, ch: 0.132, band: 'scarce' }, { id: 'maple_wand', everyHours: 1, ch: 0.132, band: 'scarce' }, { id: 'maple_spellbook', everyHours: 1, ch: 0.132, band: 'scarce' }],
+      drops: [{ id: 'pithwood', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.33, ch: 0.401, band: 'common' }, { id: 'pitch_knot', everyHours: 1.3, ch: 0.102, band: 'uncommon' },
+        { id: 'maple_staff', everyHours: 21.9, ch: 0.00604, band: 'rare' }, { id: 'maple_wand', everyHours: 21.9, ch: 0.00604, band: 'rare' }, { id: 'maple_spellbook', everyHours: 21.9, ch: 0.00604, band: 'rare' }],
       hp: 141, atk: 35, aim: 60, evasion: 37, def: 15, xp: 1176, gp: [21, 62], formula: true },
     fell_hound: {
       name: 'Fell Hound', icon: '🐕', tier: 4, level: 66, cls: 'mammal', family: 'Mammal', speed: 4400,
-      /* the swarm that runs: the ogres' heavy camp dogs, quick enough to run down a kiter. The boots, chewed off whoever came up the road */
+      /* the swarm that runs: the ogres' heavy camp dogs, quick enough to run down a kiter. The collars off their necks */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.04, ch: 1, band: 'common' }, { id: 'hound_collar', everyHours: 0.25, ch: 0.132, band: 'uncommon' },
-        { id: 'mithril_boots', everyHours: 1.5, ch: 0.022, band: 'scarce' }, { id: 'snakeskin_boots', everyHours: 1.5, ch: 0.022, band: 'scarce' }, { id: 'warlock_boots', everyHours: 1.5, ch: 0.022, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.04, ch: 0.826, band: 'common' }, { id: 'wolf_pelt', everyHours: 0.11, ch: 0.301, band: 'common' }, { id: 'hound_collar', everyHours: 0.25, ch: 0.132, band: 'uncommon' }],
       hp: 97, atk: 38, aim: 73, evasion: 26, def: 3, xp: 744, gp: [14, 43], formula: true },
     ogre_hurler: {
       name: 'Ogre Hurler', icon: '🪵', tier: 4, level: 68, cls: 'humanoid', family: 'Humanoid', speed: 3400,
-      /* the glass: throws split logs down off the stacks and goes down fast once reached. The bows, crossbows and warhammer */
+      /* the glass: throws split logs down off the stacks and goes down fast once reached. The maple bows, the legs and bodies, the odd crossbow and warhammer */
       role: 'shooter',
-      drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.496, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.0992, band: 'uncommon' },
-        { id: 'maple_bow', everyHours: 1, ch: 0.0397, band: 'scarce' }, { id: 'maple_crossbow', everyHours: 1, ch: 0.0397, band: 'scarce' }, { id: 'mithril_warhammer', everyHours: 1, ch: 0.0397, band: 'scarce' }],
+      drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.496, band: 'common' }, { id: 'maple_log', everyHours: 0.13, ch: 0.305, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.0992, band: 'uncommon' },
+        { id: 'maple_bow', everyHours: 2, ch: 0.0198, band: 'scarce' },
+        { id: 'mithril_platelegs', everyHours: 2, ch: 0.0198, band: 'scarce' }, { id: 'snakeskin_pants', everyHours: 2, ch: 0.0198, band: 'scarce' }, { id: 'warlock_pants', everyHours: 2, ch: 0.0198, band: 'scarce' },
+        { id: 'mithril_platebody', everyHours: 2, ch: 0.0198, band: 'scarce' }, { id: 'snakeskin_body', everyHours: 2, ch: 0.0198, band: 'scarce' }, { id: 'warlock_body', everyHours: 2, ch: 0.0198, band: 'scarce' },
+        { id: 'maple_crossbow', everyHours: 25.9, ch: 0.00153, band: 'rare' }, { id: 'mithril_warhammer', everyHours: 25.9, ch: 0.00153, band: 'rare' }],
       hp: 93, atk: 50, aim: 102, evasion: 27, def: 3, xp: 867, gp: [14, 41], formula: true },
     foreman_hobb: {
       name: 'Hobb', icon: '🪚', tier: 5, level: 73, cls: 'humanoid', family: 'Humanoid', speed: 3000,
       /* the warder and the rare carrier: the old ogre who runs the camp for Krell's salt. His crew rallies to him. Kill him first.
-         The gloves and belts, the Warlord's Necklace he wears, and his own crosscut saw */
+         The gloves and belts, and his own crosscut saw */
       role: 'warder',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'hobbs_salt', everyHours: 2, ch: 0.198, band: 'uncommon' },
-        { id: 'mithril_gauntlets', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'snakeskin_gloves', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'warlock_gloves', everyHours: 20, ch: 0.0198, band: 'rare' },
-        { id: 'mithril_belt', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'snakeskin_belt', everyHours: 20, ch: 0.0198, band: 'rare' }, { id: 'warlock_belt', everyHours: 20, ch: 0.0198, band: 'rare' },
-        { id: 'hobbs_crosscut', everyHours: 15, ch: 0.0264, band: 'rare' },
-        { id: 'warlords_torc', everyHours: 20, ch: 0.0198, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'maple_log', everyHours: 0.8, ch: 0.496, band: 'common' }, { id: 'hobbs_salt', everyHours: 3, ch: 0.132, band: 'uncommon' },
+        { id: 'mithril_gauntlets', everyHours: 63.6, ch: 0.00624, band: 'rare' }, { id: 'snakeskin_gloves', everyHours: 63.6, ch: 0.00624, band: 'rare' }, { id: 'warlock_gloves', everyHours: 63.6, ch: 0.00624, band: 'rare' },
+        { id: 'mithril_belt', everyHours: 63.6, ch: 0.00624, band: 'rare' }, { id: 'snakeskin_belt', everyHours: 63.6, ch: 0.00624, band: 'rare' }, { id: 'warlock_belt', everyHours: 63.6, ch: 0.00624, band: 'rare' },
+        { id: 'hobbs_crosscut', everyHours: 55, ch: 0.00721, band: 'rare' }],
       hp: 213, atk: 65, aim: 89, evasion: 49, def: 23, xp: 1957, gp: [31, 94], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
@@ -149,8 +155,11 @@ export default definePack({
     melee: { heal: { id: 'cooked_lobster', qty: 100 } },
     ranged: { heal: { id: 'cooked_lobster', qty: 80 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 100 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
-  /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the four the ground is built for (one-hunt-ladder.md),
+     at the floor in the harness's own-tier set, as the Muster's (lane/v0312-grounds-design, the designer 2026-12-14). valueToday is COMPUTED
+     the Muster's way, not a pre-conversion pin: that four's expected coin a head (4,724 g/h) and commons (671) plus the
+     gear-faucet's half of the coin (2,362), the most the hour's worn gear may sell for. */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 7757 },
   map,
 });

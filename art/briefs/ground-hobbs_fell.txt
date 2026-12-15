@@ -71,17 +71,14 @@ CREATURE BODIES AND CLIPS (5 owed of 5)
   OWED  ogre_hurler                Ogre Hurler: a person  -> body_character
   OWED  pitch_pine                 Pitch Pine: a creature  -> body_object
 
-ICONS (5 owed of 36)
-  OWED  head fell_hound            the monster's face in Hunts and the bestiary  -> icons
-  OWED  head foreman_hobb          the monster's face in Hunts and the bestiary  -> icons
-  OWED  head ogre_bucker           the monster's face in Hunts and the bestiary  -> icons
-  OWED  head ogre_hurler           the monster's face in Hunts and the bestiary  -> icons
-  OWED  head pitch_pine            the monster's face in Hunts and the bestiary  -> icons
-  have  big_bones bones buckers_wedge hobbs_crosscut hobbs_salt hound_collar hurlers_splinter maple_bow
-        maple_crossbow maple_spellbook maple_staff maple_wand mithril_belt mithril_boots mithril_faced_shield
-        mithril_gauntlets mithril_hatchets mithril_helm mithril_sword mithril_warhammer pitch_knot pithwood
-        snakeskin_belt snakeskin_boots snakeskin_gloves snakeskin_helmet warlock_belt warlock_boots warlock_gloves
-        warlock_helmet warlords_torc
+ICONS (0 owed of 44)
+  have  head:fell_hound head:foreman_hobb head:ogre_bucker head:ogre_hurler head:pitch_pine big_bones bones
+        buckers_wedge hobbs_crosscut hobbs_salt hound_collar hurlers_splinter magic_essence maple_bow maple_crossbow
+        maple_log maple_spellbook maple_staff maple_wand mithril_belt mithril_boots mithril_faced_shield
+        mithril_gauntlets mithril_hatchets mithril_helm mithril_platebody mithril_platelegs mithril_sword
+        mithril_warhammer pitch_knot pithwood snakeskin_belt snakeskin_body snakeskin_boots snakeskin_gloves
+        snakeskin_helmet snakeskin_pants warlock_belt warlock_body warlock_boots warlock_gloves warlock_helmet
+        warlock_pants wolf_pelt
 
 HOW EACH IS MADE (docs/PIXELLAB_WORKFLOW.md §1, §5b, §7)
   body_object: create_object_pro_flash, then animate_object v3, 38-40 gens

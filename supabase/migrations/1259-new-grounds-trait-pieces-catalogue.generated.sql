@@ -93,8 +93,8 @@ insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rar
 delete from public.hr_piece_fixed;
 delete from public.hr_piece_traits;
 insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) values
-  ('bailey_stand', 7, 'shield', 'boss_guard', 'hobbs_fell', 'self'),
-  ('banded_oath', 33, 'ring', 'party_hurt', 'bellstone_cut', 'party'),
+  ('bailey_stand', 7, 'shield', 'boss_guard', 'krells_hold', 'self'),
+  ('banded_oath', 33, 'ring', 'party_hurt', 'muster_barrows', 'party'),
   ('banked_coals', 24, 'belt', 'mana', 'ox_road', 'self'),
   ('barred_door', 8, 'shield', 'party_hurt', 'coppercap_warrens', 'self'),
   ('behind_the_bar', 23, 'gloves', 'self_mend', 'mosslight_glade', 'self'),
@@ -104,17 +104,17 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('carters_flight', 20, 'boots', 'retreat', 'hasks_ford', 'self'),
   ('crag_shelter', 29, 'cape', 'dry_guard', 'wyvern_roost', 'self'),
   ('dunns_warning', 31, 'necklace', 'forewarn', 'catacomb_bone_wing', 'self'),
-  ('early_start', 32, 'necklace', 'fresh', 'hobbs_fell', 'self'),
+  ('early_start', 32, 'necklace', 'fresh', 'ox_road', 'self'),
   ('empty_wagon', 12, 'pants', 'dry_heal', 'wickstead', 'self'),
-  ('file_breaker', 1, 'weapon', 'crowd', 'the_saltings', 'self'),
+  ('file_breaker', 1, 'weapon', 'crowd', 'muster_barrows', 'self'),
   ('first_rank', 10, 'body', 'fresh', 'wickstead', 'self'),
   ('floodmark', 18, 'boots', 'casting', 'millrace_sewer', 'self'),
   ('full_cellar', 35, 'ring', 'mana', 'carters_rest', 'self'),
   ('full_wick', 16, 'helmet', 'mana', 'mill_cellar', 'self'),
-  ('goaded', 14, 'pants', 'rally', 'the_saltings', 'self'),
+  ('goaded', 14, 'pants', 'rally', 'hasks_ford', 'self'),
   ('hasks_bargain', 37, 'ring', 'bargain', 'hasks_ford', 'self'),
   ('keepers_carry', 15, 'helmet', 'rescue', 'mill_cellar', 'self'),
-  ('last_file', 6, 'shield', 'low_hp', 'bellstone_cut', 'self'),
+  ('last_file', 6, 'shield', 'low_hp', 'muster_barrows', 'self'),
   ('ledge_footing', 19, 'boots', 'unhurt', 'meadowbrook_thicket', 'self'),
   ('lime_pit', 30, 'necklace', 'poison', 'catacomb_flooded_wing', 'self'),
   ('long_rite', 26, 'belt', 'mass_heal', 'muster_barrows', 'self'),
@@ -127,7 +127,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('scorched_grip', 21, 'gloves', 'desperate', 'meadowbrook_thicket', 'self'),
   ('slack_water', 13, 'pants', 'unhurt', 'the_slake', 'self'),
   ('slate_hand', 22, 'gloves', 'caster_hunt', 'carters_rest', 'self'),
-  ('snuffed', 5, 'weapon', 'chill', 'bellstone_cut', 'party'),
+  ('snuffed', 5, 'weapon', 'chill', 'muster_barrows', 'party'),
   ('soft_scale', 2, 'weapon', 'weakness', 'mosslight_glade', 'self'),
   ('sour_vault', 40, 'earrings', 'status_guard', 'catacomb_flooded_wing', 'self'),
   ('stair_bearer', 38, 'earrings', 'rescue', 'catacomb_bone_wing', 'self'),
@@ -136,7 +136,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
 insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('barrowking_mantle', 'captains_due', 1),
   ('bierguard_sword', 'worrier', 3),
-  ('bonesetters_staff', 'snuffed', 1),
+  ('bonesetters_staff', 'snuffed', 2),
   ('chandlers_wand', 'file_breaker', 2),
   ('coalbearers_sword', 'worrier', 3),
   ('cordwood_hatchets', 'worrier', 3),
@@ -145,16 +145,16 @@ insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('first_keepers_staff', 'snuffed', 3),
   ('firstfell_hatchets', 'worrier', 3),
   ('flue_watch_crossbow', 'file_breaker', 3),
-  ('fowling_bow', 'file_breaker', 1),
+  ('fowling_bow', 'file_breaker', 2),
   ('hearth_masons_maul', 'file_breaker', 3),
   ('kindling_wand', 'file_breaker', 3),
-  ('lamplighters_wand', 'file_breaker', 1),
+  ('lamplighters_wand', 'file_breaker', 2),
   ('lychgate_crossbow', 'file_breaker', 3),
-  ('millwrights_mallet', 'file_breaker', 1),
+  ('millwrights_mallet', 'file_breaker', 2),
   ('mourners_staff', 'snuffed', 3),
   ('old_ash_rake', 'snuffed', 2),
-  ('orchard_keepers_crossbow', 'file_breaker', 1),
-  ('palisade_sword', 'worrier', 1),
+  ('orchard_keepers_crossbow', 'file_breaker', 2),
+  ('palisade_sword', 'worrier', 2),
   ('passing_bell_hammer', 'file_breaker', 3),
   ('quarry_maul', 'file_breaker', 2),
   ('raftwright_hatchets', 'worrier', 2),
@@ -162,7 +162,7 @@ insert into public.hr_piece_fixed (item_id, trait_id, rank) values
   ('steeplejacks_bow', 'file_breaker', 3),
   ('tollkeepers_sword', 'worrier', 2),
   ('vigil_bow', 'file_breaker', 3),
-  ('westwood_hatchets', 'worrier', 1);
+  ('westwood_hatchets', 'worrier', 2);
 delete from public.hr_piece_bases;
 delete from public.hr_piece_depths;
 delete from public.hr_piece_grounds;
@@ -175,7 +175,7 @@ insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_ra
   ('millrace_sewer', 1, 0, 443009, 16613),
   ('mosslight_glade', 1, 20, 400248, 15010),
   ('muster_barrows', 2, 60, 466955, 17511),
-  ('pyre_field', 2, 80, 378613, 14198),
+  ('pyre_field', 2, 80, 400248, 15010),
   ('the_slake', 2, 40, 466955, 17511),
   ('wickstead', 1, 0, 448762, 16829);
 insert into public.hr_piece_depths (hunt_id, depth, step_from) values

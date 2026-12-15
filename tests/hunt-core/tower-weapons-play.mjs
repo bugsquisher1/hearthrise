@@ -252,10 +252,12 @@ const mutants = [
   { name: 'a +Defense piece never reaches the to-hit roll', case: 'defense', edits: [['src/core/member.js',
     "(Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)", '(Number(levelsOf(state.skills).defense) || 1) + (Number(c.eq.guardB) || 0)']] },
   /* THE TOWER'S TRAIT drifting back: a weapon that lost its Trait, a rank that slipped, a family split, the projection that reads none */
-  { name: 'a Tower weapon is its twin again (no Trait)', case: 'trait', edits: [['src/data/traits.js', 'lamplighters_wand: 1, chandlers_wand: 2, ', 'lamplighters_wand: 1, ']] },
+  { name: 'a Tower weapon is its twin again (no Trait)', case: 'trait', edits: [['src/data/traits.js', 'lamplighters_wand: 2, chandlers_wand: 2, ', 'lamplighters_wand: 2, ']] },
   { name: 'a Gold weapon\'s Trait slips a rank', case: 'trait', edits: [['src/data/traits.js', 'sextons_wand: 3', 'sextons_wand: 2']] },
+  /* (lane/v0312-grounds-design: rank 2 starts at Level 40, gear-steps.js rankFrom, so the Bronze key's first landing rolls rank 2) */
+  { name: 'a Bronze weapon\'s Trait slips back to rank 1', case: 'trait', edits: [['src/data/traits.js', 'palisade_sword: 2,', 'palisade_sword: 1,']] },
   { name: 'a family carries two Traits', case: 'trait', edits: [['src/data/traits.js', 'vigil_bow: 3, steeplejacks_bow: 3', 'vigil_bow: 3'],
-    ['src/data/traits.js', 'westwood_hatchets: 1,', 'westwood_hatchets: 1, steeplejacks_bow: 3,']] },
+    ['src/data/traits.js', 'westwood_hatchets: 2,', 'westwood_hatchets: 2, steeplejacks_bow: 3,']] },
   { name: 'the server\'s projection drops a named piece\'s Trait', case: 'trait', edits: [['src/data/gear-steps.js',
     "(typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS)", 'NO_TRAITS']] },
   { name: 'the settle never plays a worn Trait', case: 'trait', edits: [['src/core/hunt/trait-rules.js',

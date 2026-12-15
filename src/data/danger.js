@@ -317,9 +317,11 @@ export const DANGER_GROUNDS = Object.freeze({
      MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+).
      topStep 770 (was 725, 2026-12-14): a geared four (bis kits, tank/healer/bow/club) sat at Depth 20 of 20 and earned 0.99x the Muster's
      XP; at 770 it holds 725-770 and earns 1.06-1.12x. The mid four holds under 725, so its pay and C7 do not move.
+     refHeld 680 (lane/v0312-grounds-design, BD-8): the MID four held 680 on the measured cut, and the hand refStep 670 is not its hold, so
+     the depth reading's middle is the hold the reference four made (the Saltings' way).
      coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
      1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
-  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, refHeld: 680, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */
@@ -331,12 +333,14 @@ export const DANGER_GROUNDS = Object.freeze({
      77-80, so moving up paid nothing. At 130 it pays 1.10-1.13x the Pyre's XP at 77-80 and Krell's Hold still pays 1.09-1.12x its XP at 85-88;
      4400 puts its gold a head (net of supplies) at 1.1x the Pyre's at 77.
      2026-12-14 playtest: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; now 1.20) with the Pyre Field
-     cooled the same way (140 -> 148) so the ladder holds (the mid four 1.08x the Pyre's XP at 77, 1.10-1.16x at 80-88); topStep 140 -> 175
+     cooled the same way (140 -> 148, OPENING_MOVES: the day the Saltings opens) so the ladder holds (the mid four 1.08x the Pyre's XP at
+     77, 1.10-1.16x at 80-88); topStep 140 -> 175
      so a geared four is not capped at Depth 20 of 20 (it held 131-140 and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x) */
   the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 175, refKillsHead: 139, refHeld: 85, coinPm: 4400, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
-  /* refKillsHead 140 -> 148 (2026-12-14, with the Saltings' 139): the Pyre read 1.19x the hours table at 77 and 1.30x at 70, so a next ground
-     1.10x over it could not stay inside C7's 1.2. The Fell's four at 71 is still paid 1.16x by it, Krell's Hold pays 1.13x the Saltings */
-  pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 148, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),
+  /* refKillsHead 140 as measured (the designer, 2026-12-14, lane/v0312-grounds-design): the Saltings' lane cooled it to 148 (the Pyre read 1.19x
+     the hours table at 77 and 1.30x at 70, so a next ground 1.10x over it could not stay inside C7's 1.2). That cut is the Saltings' and
+     rides its opening (OPENING_MOVES below): a staged ground takes no pay from a ground players hunt */
+  pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),
   krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
@@ -347,6 +351,16 @@ export const DANGER_GROUNDS = Object.freeze({
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+});
+
+/* OPENING MOVES (the designer, 2026-12-14, lane/v0312-grounds-design): the band numbers a STAGED ground moves on the grounds players hunt the
+   day it opens, { stagedGround: { openGround: { bandKey: value } } }. A ground still waiting on its art takes nothing away from an open one, so
+   the move waits here and the open row keeps its measured number. The lane that opens the ground sets each number on its row (re-pinned by
+   hand, tests/danger-band-pins.json) and deletes the entry: tests/content-coherence.mjs CC-9 is red while an entry names an open ground.
+   (A Trait's move to a staged ground is the same rule, on its own row: src/data/traits.js movesTo.)
+   The Saltings: the Pyre Field cools 140 -> 148 kills a head, so the Saltings' 1.10x over it stays inside C7's 1.2 */
+export const OPENING_MOVES = Object.freeze({
+  the_saltings: Object.freeze({ pyre_field: Object.freeze({ refKillsHead: 148 }) }),
 });
 
 /* The depths a ground's band is cut into (12-targets.md 3.1). */

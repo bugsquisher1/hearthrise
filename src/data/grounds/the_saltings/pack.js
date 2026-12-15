@@ -21,12 +21,14 @@
 // sword's and Bellstone Cut the bow's. The Salt Boilers and Ancel are Human (an arrow's mark) and the Pan Gulls Vermin (a hammer's),
 // so no four is shut out.
 //
-// THE LOOT (src/data/loot-bands.js). THE RUNE CASTER'S GROUND: the yew wand, spellbook and crossbow and the rune hatchets, which the
-// Pyre Field and Krell's Hold drop only as Rares, about hourly; the legs in all three weights about every 1.5 h and the bodies every
-// 2 h; gloves and belts as Rares. Each body drops its own part (imbuements.js rule). ANCEL'S CENSER, a named yew wand with Bane:
+// THE LOOT (src/data/loot-bands.js). THE RUNE CASTER'S GROUND: the yew wand, spellbook and staff, which the Pyre Field and Krell's
+// Hold drop only as Rares or slowly, about hourly, the yew crossbow and the rune hatchets as Rares; the boots, helmets, legs and bodies
+// in all three weights about hourly; gloves and belts as Ancel's Rares. Each body drops one Scarce weapon at most (loot-bands.js SLOT_LIMITS), and only a body the reference four kills about 13 times an hour can carry a Scarce row at a 5% chance or under (lane/v0312-grounds-design, the designer 2026-12-14): the
+// Gulls carry only a part, a Common and the hatchets. Each body drops its own part (imbuements.js rule). ANCEL'S CENSER, a named yew wand with Bane:
 // Human, is the Mage's answer at Krell's Hold, where the men resist magic, as Brill's Crossbow is the bow's at the Ford.
-// TRAIT HOMES (traits.js; the list is its header): one from the Muster Barrows on a weapon and one from Hask's Ford on the legs, two
-// seats (mage and melee). The Muster keeps two seats, the Ford two.
+// TRAIT HOMES (traits.js movesTo; the list is its header): one from the Muster Barrows on a weapon and one from Hask's Ford on the
+// legs, two seats (mage and melee), moving here THE DAY THE SALTINGS OPENS (tests/content-coherence.mjs CC-9); the Pyre Field's kill
+// rate moves with it (danger.js OPENING_MOVES). The Muster keeps two seats, the Ford two.
 // STAGED until its art lands (the salt-flat tileset, the boiling shed and the brine pans, four new bodies:
 // art/briefs/ground-the_saltings.txt). The grid is the Ford's walk under the Saltings' names until the art lane draws the flat.
 import { definePack, box } from '../shape.js';
@@ -77,17 +79,20 @@ export default definePack({
     brine_spirit: {
       name: 'Brine Spirit', icon: '🧊', tier: 5, level: 77, cls: 'elemental', family: 'Elemental', speed: 3400,
       elements: { frost: 50, ember: -15 },
-      /* the common majority: cold brine standing up out of a pan, crusted white. Fire breaks it. The wands and crossbows */
+      /* the common majority: cold brine standing up out of a pan, crusted white. Fire breaks it. The wands, the boots and helmets, the odd crossbow */
       role: 'swarm',
       drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 0.288, band: 'common' }, { id: 'brine_crust', everyHours: 0.2, ch: 0.0863, band: 'uncommon' },
-        { id: 'yew_wand', everyHours: 1, ch: 0.0173, band: 'scarce' }, { id: 'yew_crossbow', everyHours: 1, ch: 0.0173, band: 'scarce' }],
+        { id: 'yew_wand', everyHours: 1.1, ch: 0.0157, band: 'scarce' },
+        { id: 'rune_boots', everyHours: 1.1, ch: 0.0157, band: 'scarce' }, { id: 'wyvernhide_boots', everyHours: 1.1, ch: 0.0157, band: 'scarce' }, { id: 'sorcerer_boots', everyHours: 1.1, ch: 0.0157, band: 'scarce' },
+        { id: 'rune_helm', everyHours: 1.1, ch: 0.0157, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.1, ch: 0.0157, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.1, ch: 0.0157, band: 'scarce' },
+        { id: 'yew_crossbow', everyHours: 13.9, ch: 0.00124, band: 'rare' }],
       hp: 112, atk: 57, aim: 81, evasion: 30, def: 3, xp: 914, gp: [16, 50], formula: true },
     pan_gull: {
       name: 'Pan Gull', icon: '🕊️', tier: 5, level: 78, cls: 'vermin', family: 'Vermin', speed: 4400,
-      /* the swarm in the air: they steal the drying salt and anything that shines. The rune hatchets the boilers lost */
+      /* the swarm in the air: they steal the drying salt and anything that shines. The odd rune hatchet the boilers lost */
       role: 'swarm',
       drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.863, band: 'common' }, { id: 'gull_quill', everyHours: 0.25, ch: 0.138, band: 'uncommon' },
-        { id: 'rune_hatchets', everyHours: 1, ch: 0.0345, band: 'scarce' }],
+        { id: 'rune_hatchets', everyHours: 5.56, ch: 0.00621, band: 'rare' }],
       hp: 114, atk: 58, aim: 82, evasion: 30, def: 3, xp: 935, gp: [17, 50], formula: true },
     pan_fire: {
       name: 'Pan Fire', icon: '🔥', tier: 5, level: 80, cls: 'elemental', family: 'Elemental', speed: 3400,
@@ -95,26 +100,26 @@ export default definePack({
       /* the glass: the fire under a pan, walking, and it spits boiling salt. Frost puts it out. The spellbooks, and the legs */
       role: 'shooter',
       drops: [{ id: 'coal', everyHours: 0.08, ch: 0.432, band: 'common' }, { id: 'scald_salt', everyHours: 0.4, ch: 0.0863, band: 'uncommon' },
-        { id: 'yew_spellbook', everyHours: 1, ch: 0.0345, band: 'scarce' },
-        { id: 'rune_platelegs', everyHours: 1.5, ch: 0.023, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.5, ch: 0.023, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.5, ch: 0.023, band: 'scarce' }],
+        { id: 'yew_spellbook', everyHours: 1.75, ch: 0.0197, band: 'scarce' },
+        { id: 'rune_platelegs', everyHours: 1.75, ch: 0.0197, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.75, ch: 0.0197, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.75, ch: 0.0197, band: 'scarce' }],
       hp: 109, atk: 77, aim: 114, evasion: 31, def: 3, xp: 1084, gp: [16, 48], formula: true },
     salt_boiler: {
       name: 'Salt Boiler', icon: '🧂', tier: 5, level: 82, cls: 'human', family: 'Human', speed: 2800,
       /* the tank: one of Krell's men, rake in hand, scalded and stubborn. The bodies, and the staves */
       role: 'brute',
-      drops: [{ id: 'bones', everyHours: 0.06, ch: 0.822, band: 'common' }, { id: 'boilers_rake', everyHours: 0.5, ch: 0.0987, band: 'uncommon' },
-        { id: 'yew_staff', everyHours: 1, ch: 0.0493, band: 'scarce' },
-        { id: 'rune_platebody', everyHours: 2, ch: 0.0247, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 2, ch: 0.0247, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 2, ch: 0.0247, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.06, ch: 0.822, band: 'common' }, { id: 'coal', everyHours: 0.16, ch: 0.308, band: 'common' }, { id: 'boilers_rake', everyHours: 0.5, ch: 0.0987, band: 'uncommon' },
+        { id: 'yew_staff', everyHours: 1.25, ch: 0.0395, band: 'scarce' },
+        { id: 'rune_platebody', everyHours: 1.25, ch: 0.0395, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 1.25, ch: 0.0395, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 1.25, ch: 0.0395, band: 'scarce' }],
       hp: 179, atk: 57, aim: 72, evasion: 47, def: 20, xp: 1648, gp: [26, 79], formula: true },
     pan_priest_ancel: {
       name: 'Ancel', icon: '📿', tier: 6, level: 88, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the Pyre Priest who keeps the pans and the spirits in them. The spirits rally to him. Kill him
          first. The gloves and belts, and his own censer */
       role: 'warder',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'ancels_ladle', everyHours: 2, ch: 0.173, band: 'uncommon' },
-        { id: 'rune_gauntlets', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'wyvernhide_gloves', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'sorcerer_gloves', everyHours: 20, ch: 0.0173, band: 'rare' },
-        { id: 'rune_belt', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 20, ch: 0.0173, band: 'rare' },
-        { id: 'ancels_censer', everyHours: 15, ch: 0.023, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'magic_essence', everyHours: 0.7, ch: 0.493, band: 'common' }, { id: 'ancels_ladle', everyHours: 3, ch: 0.115, band: 'uncommon' },
+        { id: 'rune_gauntlets', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'wyvernhide_gloves', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'sorcerer_gloves', everyHours: 54.5, ch: 0.00634, band: 'rare' },
+        { id: 'rune_belt', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 54.5, ch: 0.00634, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 54.5, ch: 0.00634, band: 'rare' },
+        { id: 'ancels_censer', everyHours: 47, ch: 0.00735, band: 'rare' }],
       hp: 256, atk: 103, aim: 101, evasion: 55, def: 28, xp: 2534, gp: [38, 113], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
@@ -151,8 +156,11 @@ export default definePack({
     melee: { heal: { id: 'cooked_lobster', qty: 100 } },
     ranged: { heal: { id: 'cooked_lobster', qty: 80 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 100 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
-  /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the reference group (a four). */
+  /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the four the ground is built for (one-hunt-ladder.md),
+     at the floor in the harness's own-tier set, as the Muster's (lane/v0312-grounds-design, the designer 2026-12-14). valueToday is COMPUTED
+     the Muster's way, not a pre-conversion pin: that four's expected coin a head (5,791 g/h) and commons (700) plus the
+     gear-faucet's half of the coin (2,896), the most the hour's worn gear may sell for. */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank'], full: true } },
+    dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 9387 },
   map,
 });

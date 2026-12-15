@@ -38,7 +38,7 @@ export const PARTY_TEXT = Object.freeze({
   join_hunting: '{name} is still out hunting · Try Join again in a moment',
   join_coming_home: 'Coming home to join…',
   /* an Invite pressed from a hunt: the hero came home for it (party-home.js homeThenInvite); still walking home when the page stopped
-     reading, the server invites when it is home (1250-leave-then.sql) */
+     reading, the server invites when it is home (1268-leave-then.sql) */
   invite_from_hunt: 'Left the hunt · Invite sent to {name}',
   invite_coming_home: 'Coming home · Then invites {name}',
   room_hunt: 'Pick a hunt',

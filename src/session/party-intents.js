@@ -30,7 +30,7 @@
 //   joinWith(account, cs, invite)       a friend's invite answered with this account's share of the four in ONE press
 //                                       (1238-party-join-with.sql): the server seats the invited hero and the first of the
 //                                       account's others that can come, by bringOrder; the inviter's newest seats step out
-//   leaveThenJoin(account, cs, inv, leave)   the same Join pressed on a hero out hunting (1250-leave-then.sql): `cs` and the
+//   leaveThenJoin(account, cs, inv, leave)   the same Join pressed on a hero out hunting (1268-leave-then.sql): `cs` and the
 //                                       own heroes `leave` come home and the SERVER joins once they are, page open or closed
 //   leaveThenInvite(account, cs, target)    an invite pressed on a hero out hunting (1250): the server brings it home first
 //                                       only when the invite needs it, then invites
@@ -227,7 +227,7 @@ function joinedOf(ans, r) {
 }
 
 /**
- * JOIN FROM A HUNT IN ONE INTENT (1250-leave-then.sql hr_hunt_leave_join). `cs` and the own heroes `leave` (slots, each in the Join's bring
+ * JOIN FROM A HUNT IN ONE INTENT (1268-leave-then.sql hr_hunt_leave_join). `cs` and the own heroes `leave` (slots, each in the Join's bring
  * list) leave their hunts and the SERVER answers the invite with this account's share once they are home, with this page open or closed.
  * Names the invite, joinWith's bring list and the slots that come home: never a party, a seat or a count. Every hero the press sent home
  * takes the envelope the answer carries for it (rule 11); its answer is `pending` while the server waits. With nobody out the Join went at
@@ -244,7 +244,7 @@ export async function leaveThenJoin(account, cs, invite, leave) {
 }
 
 /**
- * INVITE FROM A HUNT IN ONE INTENT (1250-leave-then.sql hr_hunt_leave_invite). `target`: { id, slot } (the account id a menu target carries,
+ * INVITE FROM A HUNT IN ONE INTENT (1268-leave-then.sql hr_hunt_leave_invite). `target`: { id, slot } (the account id a menu target carries,
  * and its hero when it names one) or { name }. The SERVER brings `cs` home first only when the invite needs it (no party yet, out hunting),
  * then invites, with this page open or closed; any other invite goes at once (`now`). Its answer is `pending` while the server waits.
  */

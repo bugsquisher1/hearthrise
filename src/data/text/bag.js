@@ -176,7 +176,7 @@ export const BAG_TEXT = Object.freeze({
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The store does not buy this',
   piece_sales_spent: 'No more sales to the store today',
-  /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1250-piece-give.sql): the press, its ask, its answer, its off words */
+  /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
   piece_given_to: '{name} has it now',

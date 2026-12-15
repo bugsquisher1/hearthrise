@@ -331,7 +331,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_escrowed: 'Listed for sale',
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
-  /* Give a Rare to a friend who was in the hunt (1250-piece-give.sql: hr_piece_give) */
+  /* Give a Rare to a friend who was in the hunt (1267-piece-give.sql: hr_piece_give) */
   not_giftable: 'Only a Rare or Very Rare can be given',
   piece_given: 'Already given once',
   not_shared: 'Not in that hunt',
@@ -728,7 +728,7 @@ export const REFUSAL_WORDS = Object.freeze({
   invite_expired: 'Invite expired',
   invite_gone: 'Invite gone',
   no_invite: 'Invite gone',
-  /* What followed a Leave (1250-leave-then.sql): the server dropped the Join or the Invite it was to send once the heroes were home. */
+  /* What followed a Leave (1268-leave-then.sql): the server dropped the Join or the Invite it was to send once the heroes were home. */
   bad_leave: 'Pick who comes home again',
   plan_expired: 'Took too long to come home, nothing sent',
   plan_replaced: 'Replaced by a newer press',

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/piece-give-db.mjs — A RARE FOUND TOGETHER GOES TO A FRIEND WHO WAS THERE, ONCE, ON THE SERVER'S WORD (1250-piece-give.sql,
+// tests/piece-give-db.mjs — A RARE FOUND TOGETHER GOES TO A FRIEND WHO WAS THERE, ONCE, ON THE SERVER'S WORD (1267-piece-give.sql,
 // lane/k9778z-give, backend-architect, 2026-12-14; critic audit 2026-12-13 "handing a piece to a friend", CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/piece-give-db.mjs            the guard
@@ -32,7 +32,7 @@
 //        every Rare seats exactly the other three accounts' heroes, the two doors record the same seats, and a real dropped Rare is
 //        given to a friend who sat in that hunt.
 //
-// mutant-anchors: supabase/migrations/1250-piece-give.sql
+// mutant-anchors: supabase/migrations/1267-piece-give.sql
 // ci-step: db-replay-17 | Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1250)
 // ci-run: node tests/piece-give-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/leave-then.mjs — LEAVE THE HUNT, THEN JOIN OR INVITE, FINISHED ON THE SERVER (lane/k9778z-leave, backend-architect, 2026-12-15;
-// critic audit 2026-12-13 "still open, needs a server lane" 1). supabase/migrations/1250-leave-then.sql, src/session/party-intents.js
+// critic audit 2026-12-13 "still open, needs a server lane" 1). supabase/migrations/1268-leave-then.sql, src/session/party-intents.js
 // (leaveThenJoin, leaveThenInvite), src/session/party-home.js (homeThenJoin, homeThenInvite), src/session/leave-then-sections.js.
 //
 // A Join (or an Invite) pressed on a hero out hunting was a browser sequence: a Leave, a wait of about 30 s for it to land, then the Join.
@@ -16,7 +16,7 @@
 // ci-step: db-replay | Leave then Join or Invite - one intent, the server finishes it, both paths
 // ci-run: node tests/leave-then.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leave-then.mjs --mutate
-// mutant-anchors: supabase/migrations/1250-leave-then.sql src/session/party-home.js src/session/leave-then-sections.js
+// mutant-anchors: supabase/migrations/1268-leave-then.sql src/session/party-home.js src/session/leave-then-sections.js
 //
 //   LT-CLOSED  BOTH PATHS, THE BROWSER CLOSED: A's four wait in town in one party (A0 leads); B's four hunt the Mill Cellar as one party.
 //              A0 invites B0. B0's Join from the hunt (as SQL, no page) sends B0 and B1 home (leave_at, landing at the settle) and records

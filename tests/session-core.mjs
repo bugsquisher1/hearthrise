@@ -415,7 +415,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'afterLeave', 'hr_hunt_party_leave', (cs) => [() => cs.leaveParty()]],
   /* 1238-party-join-with.sql: the friend's Join, and Leave party (the hero's own leave first: CharacterSession._settled holds the rule) */
   ['src/session/party-intents.js', 'joinWith', 'hr_hunt_party_join_with', ['11111111-0000-4000-8000-00000000000b']],
-  /* 1250-leave-then.sql: the Join and the Invite pressed on a hero out hunting, one intent each (the server finishes them once home) */
+  /* 1268-leave-then.sql: the Join and the Invite pressed on a hero out hunting, one intent each (the server finishes them once home) */
   ['src/session/party-intents.js', 'leaveThenJoin', 'hr_hunt_leave_join', ['11111111-0000-4000-8000-00000000000b', []]],
   ['src/session/party-intents.js', 'leaveThenInvite', 'hr_hunt_leave_invite', [{ id: '11111111-0000-4000-8000-00000000000a', slot: null }]],
 ]);

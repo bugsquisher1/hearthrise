@@ -38,7 +38,7 @@
 //         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   UI-LEAD (fit bar C7) the leader reads Lead on every other seat in town, a friend's too; the press hands the lead to that seat
 //   UI-FRIEND-HOME a Join on a hero out hunting brings it and ONE party mate home (the rest hunt on), then joins: ONE intent, the server
-//         finishes it (1250-leave-then.sql), the page reads the plan; an Invite from a hunt the same; the stepped-out pair's notices stand
+//         finishes it (1268-leave-then.sql), the page reads the plan; an Invite from a hunt the same; the stepped-out pair's notices stand
 //         as one line that opens the pair leader's Hunts
 //   UI-FRIEND (1238-party-join-with.sql, the friends flow) a full company invites a friend (never "Party full"; "Party out hunting" while it
 //         hunts) and says who steps out; the friend's Join is ONE hr_hunt_party_join_with naming the invite and the account's other heroes,
@@ -1239,7 +1239,7 @@ async function pureRules(M, base) {
 
   /* UI-FRIEND-HOME (friends flow follow-ups 2026-12-13, played on two accounts): a Join on a hero out hunting read "Leave the hunt, then
      Join"; the two heroes that stepped out read two lines and nothing sent them hunting. The Join brings home the joiner and ONE party mate (a
-     four's share with one friend is two, the rest hunt on) and joins asking for that mate first. Since 1250-leave-then.sql (critic audit
+     four's share with one friend is two, the rest hunt on) and joins asking for that mate first. Since 1268-leave-then.sql (critic audit
      2026-12-13 "still open, needs a server lane" 1) the press is ONE intent: the SERVER sends them home and joins once they are, page open or
      closed; the page sends no Leave and no second Join, and only reads the plan the envelope carries. Same for an Invite from a hunt. The
      stepped-out pair's notices stand as ONE line whose press opens the pair leader's Hunts. */

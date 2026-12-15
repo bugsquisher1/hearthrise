@@ -2,7 +2,7 @@
 // mutant-rule-functions: pure
 // ════════════════════════════════════════════════════════════════════════
 // tests/piece-give-client.mjs — THE BROWSER'S HALF OF GIVING A RARE: IT READS WHO THE SERVER SAYS MAY HAVE IT, ASKS BEFORE IT GIVES, SENDS ONLY
-// IDS, AND TELLS THE RECEIVER ONCE (lane/k9778z-give, backend-architect, 2026-12-14; 1250-piece-give.sql).
+// IDS, AND TELLS THE RECEIVER ONCE (lane/k9778z-give, backend-architect, 2026-12-14; 1267-piece-give.sql).
 //
 //   node tests/piece-give-client.mjs            the rules
 //   node tests/piece-give-client.mjs --mutate   every planted defect must turn a rule RED

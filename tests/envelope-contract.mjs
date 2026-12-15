@@ -277,7 +277,7 @@ function contract(R, cs, body, tl) {
   const co = R.CO.companyPlanOf(cs);
   need('company', !!co && co.wearOn === true && co.keepOn === false && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
     'companyPlanOf yields ' + JSON.stringify(co) + ' from ' + JSON.stringify(body.company));
-  // what follows a Leave (1250-leave-then.sql): a hero that pressed no Join or Invite from its hunt reads the section, with no plan
+  // what follows a Leave (1268-leave-then.sql): a hero that pressed no Join or Invite from its hunt reads the section, with no plan
   const lt = R.LT.leaveThenOf(cs);
   need('leave_then', !!lt && lt.plan === null && R.LT.ownPlanOf(cs) === null,
     'leaveThenOf yields ' + JSON.stringify(lt) + ' from ' + JSON.stringify(body.leave_then));

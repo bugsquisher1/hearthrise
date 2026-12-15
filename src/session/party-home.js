@@ -9,7 +9,7 @@
 //   partyOutOf(account, cs)            { own: [sessions out hunting], others: [names of other accounts' seats hunting], risk } or null
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
 //   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
-//   homeThenJoin(account, cs, inv, o)  ONE intent (party-intents.js leaveThenJoin, 1250-leave-then.sql): the server sends those heroes
+//   homeThenJoin(account, cs, inv, o)  ONE intent (party-intents.js leaveThenJoin, 1268-leave-then.sql): the server sends those heroes
 //                                      home and joins once they are, page open or closed; the page only reads how it ended (planEnd)
 //   homeThenInvite(account, cs, target, o)  an Invite pressed on a hero out hunting: ONE intent (leaveThenInvite), the server brings it
 //                                      home first only when the invite needs it; in town, the plain invite
@@ -89,7 +89,7 @@ export function joinHomeOf(account, cs) {
 }
 
 /**
- * JOIN FROM A HUNT IN ONE PRESS: ONE intent (party-intents.js leaveThenJoin, 1250-leave-then.sql). The heroes joinHomeOf names leave their
+ * JOIN FROM A HUNT IN ONE PRESS: ONE intent (party-intents.js leaveThenJoin, 1268-leave-then.sql). The heroes joinHomeOf names leave their
  * hunt (each Leave lands at the server's settle, so a death seen coming is never dodged) and the SERVER answers the invite once they are
  * home, asking for the mate that came home first (it is first in the join order), whether or not this page stays open. The page then only
  * reads how it ended (planEnd). A hero in town joins at once (joinWith). A refusal at the press names the hero.
@@ -106,7 +106,7 @@ export async function homeThenJoin(account, cs, invite, o = {}) {
 /**
  * INVITE A FRIEND FROM A HUNT IN ONE PRESS (blind playthrough 2026-12-13: a new hero's Invite read "Leave your hunt to invite", then Leave hunt,
  * Social, Friends, Invite again). `target`: { id, slot } or { name }, as the menu holds it. A hero in town sends the plain invite. A hero out
- * hunting sends ONE intent (party-intents.js leaveThenInvite, 1250-leave-then.sql): the server brings it home first only when the invite needs
+ * hunting sends ONE intent (party-intents.js leaveThenInvite, 1268-leave-then.sql): the server brings it home first only when the invite needs
  * it (no party yet: the first invite makes the party, in town) and invites once it is, page open or closed; its answer then carries `cameHome`.
  * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
  */

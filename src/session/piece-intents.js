@@ -8,7 +8,7 @@
 // Taking a piece off is the equip intent (`{ <slot>: null }`, actions.js wear): the server frees the piece and puts nothing in the bag.
 //   wearPiece(account, cs, piece, equipSlot)   hr_piece_wear (equipSlot null: the base's only slot; a ring names which)
 //   sellPiece(account, cs, piece)              hr_piece_sell at piece.sell
-//   givePiece(account, cs, piece, to)          hr_piece_give (1250-piece-give.sql) to `to`, one of the heroes the section names under the
+//   givePiece(account, cs, piece, to)          hr_piece_give (1267-piece-give.sql) to `to`, one of the heroes the section names under the
 //                                              piece's `give` ({ user, slot }); the server re-proves the seat, the friendship, the 48 h, once ever
 //                                              and the day's three, and the answer is the giver's envelope
 // ════════════════════════════════════════════════════════════════════════

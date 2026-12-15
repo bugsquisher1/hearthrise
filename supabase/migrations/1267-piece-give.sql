@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1250-piece-give.sql — A RARE FOUND TOGETHER CAN BE HANDED TO A FRIEND WHO WAS THERE: WHO SAT IN THE HUNT IS
+-- supabase/migrations/1267-piece-give.sql — A RARE FOUND TOGETHER CAN BE HANDED TO A FRIEND WHO WAS THERE: WHO SAT IN THE HUNT IS
 --   RECORDED AT THE DROP, A PIECE IS GIVEN ONCE EVER, AND THE `pieces` SECTION NAMES WHO EACH CAN GO TO (lane/k9778z-give,
 --   backend-architect, 2026-12-14; critic audit 2026-12-13 fixes.md "Design: handing a piece to a friend", 13-security-list.md S-114).
 --
--- STATUS: supabase/migration-notes/1250-piece-give.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1267-piece-give.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (1249). It restates ONE body,
 --   hr_trait_pieces_view (§0 pins 1072-piece-verbs.sql's image); every other function and both tables are new.
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §7 self-check.
@@ -139,7 +139,7 @@ begin
     raise exception 'PRECONDITION: trait_pieces_kill_once (the kill key a twin is read by) is missing'; end if;
   -- THE PIN: hr_trait_pieces_view is 1072-piece-verbs.sql's image, or this file's own (a second apply)
   v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = 'public.hr_trait_pieces_view(uuid,integer)'::regprocedure);
-  if md5(v_src) is distinct from '422d8207cfd0273905870a380a2c4a57' and position('PIECE-GIVE (1250-piece-give.sql)' in v_src) = 0 then
+  if md5(v_src) is distinct from '422d8207cfd0273905870a380a2c4a57' and position('PIECE-GIVE (1267-piece-give.sql)' in v_src) = 0 then
     raise exception 'PIN: hr_trait_pieces_view is neither 1072-piece-verbs.sql''s image (422d8207) nor this file''s own (md5 %): another file moved it; re-derive this restatement', md5(v_src); end if;
 end $mig$;
 
@@ -155,7 +155,7 @@ create table if not exists public.trait_piece_seats (
 );
 create index if not exists trait_piece_seats_by_finder on public.trait_piece_seats (user_id, until_at);
 create index if not exists trait_piece_seats_by_hero on public.trait_piece_seats (to_user, to_slot);
-comment on table public.trait_piece_seats is '1250-piece-give.sql: the heroes of OTHER accounts that sat in a Rare''s or Very Rare''s hunt instance when it dropped (the give''s receivers), until the drop + 48 h. Written only by the trigger hr_piece_seats_note at the drop; a give empties its piece''s rows. Server only; no client read.';
+comment on table public.trait_piece_seats is '1267-piece-give.sql: the heroes of OTHER accounts that sat in a Rare''s or Very Rare''s hunt instance when it dropped (the give''s receivers), until the drop + 48 h. Written only by the trigger hr_piece_seats_note at the drop; a give empties its piece''s rows. Server only; no client read.';
 
 create table if not exists public.trait_piece_gifts (
   piece_id  uuid primary key,
@@ -169,7 +169,7 @@ create table if not exists public.trait_piece_gifts (
 create index if not exists trait_piece_gifts_by_giver on public.trait_piece_gifts (from_user, at desc);
 drop index if exists public.trait_piece_gifts_by_receiver;
 create index if not exists trait_piece_gifts_by_receiver_day on public.trait_piece_gifts (to_user, at desc);
-comment on table public.trait_piece_gifts is '1250-piece-give.sql: one row a piece given (the primary key: a piece is given once, ever), append-only (no function updates or deletes it; no foreign key to the piece, so a later sale never lowers the giver''s day count). Written only by hr_piece_give. Server only; no client read.';
+comment on table public.trait_piece_gifts is '1267-piece-give.sql: one row a piece given (the primary key: a piece is given once, ever), append-only (no function updates or deletes it; no foreign key to the piece, so a later sale never lowers the giver''s day count). Written only by hr_piece_give. Server only; no client read.';
 
 do $mig$
 declare t text;
@@ -183,7 +183,7 @@ end $mig$;
 -- ── §2 THE TWO CLAMPS ────────────────────────────────────────────────────────
 create or replace function public.hr_piece_give_rules(out window_h int, out day_max int)
 language sql immutable set search_path = public, pg_catalog as $fn$
-  -- PIECE-GIVE (1250-piece-give.sql): a give is open for window_h hours from the drop, and an account gives at most day_max pieces a
+  -- PIECE-GIVE (1267-piece-give.sql): a give is open for window_h hours from the drop, and an account gives at most day_max pieces a
   -- UTC day. Server safety clamps: the client reads the section's until_ms and give_left, never these.
   select 48, 3
 $fn$;
@@ -196,7 +196,7 @@ declare
   v_at timestamptz := to_timestamp(new.at_ms / 1000.0);
   v_h  int;
 begin
-  -- PIECE-GIVE (1250-piece-give.sql): a Rare or a Very Rare just landed. Every hero of ANOTHER account with a session in its instance
+  -- PIECE-GIVE (1267-piece-give.sql): a Rare or a Very Rare just landed. Every hero of ANOTHER account with a session in its instance
   -- that had entered by the drop and had not ended before it may receive it until the drop + window_h. The instance's sessions are read
   -- NOW, inside the land, because hunt_sessions keeps only a hero's last ~20. The finder's seats past their time go first (pruning), but
   -- only the rows no other transaction holds: the settle holds its accounts' purses here, and a sale holds its piece's seats until it
@@ -233,7 +233,7 @@ begin
   -- names its session (the return card's line: what that hunt found), where it was found and who wears it. null while trait_pieces is off.
   -- PIECE-VERBS (1072-piece-verbs.sql): RESTATED WHOLE. Each piece also carries `sell`, what the store pays for it now (hr_piece_store_bid,
   -- null where it buys none: the Sell press sends exactly this back), and the section `sell_left`, the sales the account has left today.
-  -- PIECE-GIVE (1250-piece-give.sql): RESTATED WHOLE. Each piece also carries `give` { until_ms, to: [{ user, slot, name }] } while it
+  -- PIECE-GIVE (1267-piece-give.sql): RESTATED WHOLE. Each piece also carries `give` { until_ms, to: [{ user, slot, name }] } while it
   -- can be given now (free, a live seat of another account's hero, no piece of the same kill on that hero; one hero an account, its
   -- lowest seated slot), else null, and `given` { by, at_ms } on a piece this account received; the section `give_left`, the gives left
   -- today. Friendship is the verb's to check and the client's friend list's to show (friend_links stays off the envelope: rule 11).
@@ -287,7 +287,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_p public.trait_pieces%rowtype; v_seat public.trait_piece_seats%rowtype;
   v_max int; v_n int; v_was jsonb; v_s int;
 begin
-  -- PIECE-GIVE (1250-piece-give.sql): one free Rare or Very Rare of the caller's account to a friend's hero that sat in the hunt when it
+  -- PIECE-GIVE (1267-piece-give.sql): one free Rare or Very Rare of the caller's account to a friend's hero that sat in the hunt when it
   -- dropped (the seats the trigger recorded then), within 48 h, once ever, three a day an account. Nothing is created or priced.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
@@ -402,7 +402,7 @@ end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_piece_give';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_piece_give', 'p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid', 'authenticated',
-   'added 1250-piece-give.sql (lane/k9778z-give): MONEY-ADJACENT - one free Rare or Very Rare of the account to a friend''s hero that sat in its hunt instance at the drop (seats recorded then), within 48 h, once ever, 3 a day an account; nothing created or priced; journalled both sides; dark (trait_pieces)');
+   'added 1267-piece-give.sql (lane/k9778z-give): MONEY-ADJACENT - one free Rare or Very Rare of the account to a friend''s hero that sat in its hunt instance at the drop (seats recorded then), within 48 h, once ever, 3 a day an account; nothing created or priced; journalled both sides; dark (trait_pieces)');
 
 -- ── §7 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
 -- (a) WHO WAS THERE: a party instance of four across two accounts (the finder's two heroes, a friend's two) and a stranger's hero in
@@ -575,7 +575,7 @@ begin
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   -- (e) the bodies, the grants, nothing leaked, the switches as they were
-  if position('PIECE-GIVE (1250-piece-give.sql)' in (select prosrc from pg_proc where oid = 'public.hr_trait_pieces_view(uuid,integer)'::regprocedure)) = 0 then
+  if position('PIECE-GIVE (1267-piece-give.sql)' in (select prosrc from pg_proc where oid = 'public.hr_trait_pieces_view(uuid,integer)'::regprocedure)) = 0 then
     raise exception 'VERIFY(e): the pieces section does not carry the give'; end if;
   if exists (select 1 from unnest(array['anon', 'service_role']) g(r) where has_function_privilege(g.r, 'public.hr_piece_give(integer,uuid,uuid,integer,uuid)', 'execute'))
      or not has_function_privilege('authenticated', 'public.hr_piece_give(integer,uuid,uuid,integer,uuid)', 'execute')

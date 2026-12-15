@@ -6,7 +6,7 @@
 // offers them, so a first town never carries their code. Same names and arguments as the two modules':
 //   Imbue      asked for the first time a line opens on a slot an imbuement sits on while the server sends `imbues`
 //   Carry over asked for the first time a line shows a free Trait piece (its Carry over press), drawn once a press opens it
-//   Give       (./piece-give.js, 1250-piece-give.sql) asked for the first time a line shows a free piece the server says may be given
+//   Give       (./piece-give.js, 1267-piece-give.sql) asked for the first time a line shows a free piece the server says may be given
 //              (its `give`); its presses are drawn once it has come, so none can be pressed before
 // Until a panel has come its place says so (../../body-loader.js, asked again after a lost fetch). Every number, gate and press is the
 // panel's own, unchanged: nothing here reads a price, holds a press or decides what is on.

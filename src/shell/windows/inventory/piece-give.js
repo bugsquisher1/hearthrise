@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/inventory/piece-give.js — GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (1250-piece-give.sql; critic audit 2026-12-13).
+// src/shell/windows/inventory/piece-give.js — GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (1267-piece-give.sql; critic audit 2026-12-13).
 // Off the town's boot path: ./slot-doors.js loads it on the first slot line that shows a piece the server says may be given; the row's
 // place for its presses is slot-doors.js giveHtml.
 //

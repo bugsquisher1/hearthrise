@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1250-leave-then.sql — LEAVE THE HUNT, THEN JOIN OR INVITE: ONE INTENT, FINISHED BY THE SERVER ONCE THE HEROES ARE
+-- supabase/migrations/1268-leave-then.sql — LEAVE THE HUNT, THEN JOIN OR INVITE: ONE INTENT, FINISHED BY THE SERVER ONCE THE HEROES ARE
 --   HOME (lane/k9778z-leave, backend-architect, 2026-12-15; Fable blind playthroughs 2026-12-14 fixes.md "Still open, needs a server lane" 1).
 --
--- STATUS: supabase/migration-notes/1250-leave-then.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1268-leave-then.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (set/v0.3.11, 1249 the last). Another
 --   lane from the same base took 1250 for the piece give (hr_piece_give, trait_pieces): no function in common, so the two order by name.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §8 self-check.
@@ -139,13 +139,13 @@ create index if not exists hunt_leave_plans_done on public.hunt_leave_plans (don
 alter table public.hunt_leave_plans enable row level security;
 revoke all on public.hunt_leave_plans from public, anon, authenticated, service_role;
 comment on table public.hunt_leave_plans is
-  '1250-leave-then.sql: what follows a Leave pressed with a Join or an Invite (one row a press that had to wait for heroes to come home). Written by hr_leave_then_open (the press) and hr_leave_then_run (the finish, through the door the player''s own press uses); read through the leave_then envelope section. Finished rows kept two days.';
+  '1268-leave-then.sql: what follows a Leave pressed with a Join or an Invite (one row a press that had to wait for heroes to come home). Written by hr_leave_then_open (the press) and hr_leave_then_run (the finish, through the door the player''s own press uses); read through the leave_then envelope section. Finished rows kept two days.';
 
 -- ── §2 THE HELPERS (owner-only) ──────────────────────────────────────────────
 -- THE ACCOUNT'S PLAN KEY: the first lock a press and a finish take. p_wait false: try (the finish leaves a busy account to the next sweep).
 create or replace function public.hr_leave_then_key(p_user uuid, p_wait boolean)
 returns boolean language plpgsql volatile set search_path = public, pg_catalog as $fn$
--- LEAVE-THEN (1250-leave-then.sql)
+-- LEAVE-THEN (1268-leave-then.sql)
 begin
   if p_wait then
     perform pg_advisory_xact_lock(hashtextextended('hr:leave_then:' || p_user::text, 0));
@@ -157,7 +157,7 @@ end $fn$;
 -- THE ENVELOPE SECTION `leave_then`: the plan naming this hero that waits, else the newest one finished in the last ten minutes.
 create or replace function public.hr_leave_then_view(p_user uuid, p_slot integer)
 returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
-  -- LEAVE-THEN (1250-leave-then.sql)
+  -- LEAVE-THEN (1268-leave-then.sql)
   select jsonb_build_object('plan', (
     select jsonb_build_object('id', p.id, 'kind', p.kind, 'state', p.state, 'actor', p.slot, 'heroes', to_jsonb(p.slots), 'name', p.name,
                               'why', p.why, 'at', p.created_at, 'done_at', p.done_at, 'result', p.result)
@@ -173,7 +173,7 @@ $fn$;
 -- (slot order) before the first write, so a refusal writes nothing. Answers { ok, plan } or a refusal.
 create or replace function public.hr_leave_then_open(p_uid uuid, p_slot integer, p_kind text, p_args jsonb, p_slots integer[], p_name text, p_idem uuid)
 returns jsonb language plpgsql volatile set search_path = public, pg_catalog as $fn$
--- LEAVE-THEN (1250-leave-then.sql)
+-- LEAVE-THEN (1268-leave-then.sql)
 declare
   v_sl int; v_s public.hunt_sessions%rowtype; v_out int[] := '{}'::int[]; v_waits uuid[] := '{}'::uuid[]; v_id uuid;
 begin
@@ -202,7 +202,7 @@ end $fn$;
 -- ── §3 JOIN FROM A HUNT ──────────────────────────────────────────────────────
 create or replace function public.hr_hunt_leave_join(p_slot integer, p_invite uuid, p_bring integer[], p_leave integer[], p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
--- LEAVE-THEN (1250-leave-then.sql): the Join, pressed on a hero out hunting. See the file header.
+-- LEAVE-THEN (1268-leave-then.sql): the Join, pressed on a hero out hunting. See the file header.
 declare
   c_verb constant text := 'hunt_leave_join';
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_i public.hunt_party_invites%rowtype;
@@ -258,7 +258,7 @@ end $fn$;
 -- ── §4 INVITE FROM A HUNT ────────────────────────────────────────────────────
 create or replace function public.hr_hunt_leave_invite(p_slot integer, p_target uuid, p_target_slot integer, p_name text, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
--- LEAVE-THEN (1250-leave-then.sql): the Invite, pressed on a hero out hunting. See the file header.
+-- LEAVE-THEN (1268-leave-then.sql): the Invite, pressed on a hero out hunting. See the file header.
 declare
   c_verb constant text := 'hunt_leave_invite';
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_t record; v_tu uuid; v_ts int;
@@ -321,7 +321,7 @@ end $fn$;
 -- (or held by another finish or a press of the account).
 create or replace function public.hr_leave_then_run(p_plan uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
--- LEAVE-THEN (1250-leave-then.sql)
+-- LEAVE-THEN (1268-leave-then.sql)
 declare
   v_p public.hunt_leave_plans%rowtype; v_r jsonb; v_why text; v_res jsonb; v_sub text; v_claims text; v_sl int;
   v_key uuid;
@@ -371,7 +371,7 @@ end $fn$;
 -- THE SWEEP (cron hr-leave-then, every 10 seconds): each due plan in its own subtransaction, oldest first; then retention.
 create or replace function public.hr_leave_then_sweep(p_limit integer default 50)
 returns integer language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
--- LEAVE-THEN (1250-leave-then.sql)
+-- LEAVE-THEN (1268-leave-then.sql)
 declare v_id uuid; v_n int := 0; v_r jsonb;
 begin
   for v_id in select p.id from public.hunt_leave_plans p
@@ -397,7 +397,7 @@ end $fn$;
 
 -- ── §6 THE SECTION AND THE CRON ──────────────────────────────────────────────
 insert into public.hr_state_sections (key, fn, note) values
-  ('leave_then', 'hr_leave_then_view', '1250-leave-then.sql: what follows a Leave pressed with a Join or an Invite: the newest plan naming this hero (the asker or a hero it brought home) that waits for them to come home, or finished in the last ten minutes, with what came of it')
+  ('leave_then', 'hr_leave_then_view', '1268-leave-then.sql: what follows a Leave pressed with a Join or an Invite: the newest plan naming this hero (the asker or a hero it brought home) that waits for them to come home, or finished in the last ten minutes, with what came of it')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 do $mig$
@@ -427,9 +427,9 @@ grant execute on function public.hr_hunt_leave_invite(integer, uuid, integer, te
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_hunt_leave_join', 'hr_hunt_leave_invite');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_hunt_leave_join', 'p_slot integer, p_invite uuid, p_bring integer[], p_leave integer[], p_idem uuid', 'authenticated',
-   'added 1250-leave-then.sql: Join a friend''s party from a hunt in one press; the named own heroes leave, the server joins (hr_hunt_party_join_with, as the player) once they are home; moves no value (pre-EA Security list S-113)'),
+   'added 1268-leave-then.sql: Join a friend''s party from a hunt in one press; the named own heroes leave, the server joins (hr_hunt_party_join_with, as the player) once they are home; moves no value (pre-EA Security list S-113)'),
   ('hr_hunt_leave_invite', 'p_slot integer, p_target uuid, p_target_slot integer, p_name text, p_idem uuid', 'authenticated',
-   'added 1250-leave-then.sql: Invite from a hunt in one press; the hero comes home first only when the invite needs it, then the server invites (hr_hunt_party_invite_player, as the player); moves no value (pre-EA Security list S-113)');
+   'added 1268-leave-then.sql: Invite from a hunt in one press; the hero comes home first only when the invite needs it, then the server invites (hr_hunt_party_invite_player, as the player); moves no value (pre-EA Security list S-113)');
 
 -- ── §8 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the two verbs signed-in only, pinned search_path, in the client baseline, hygiene STRICT; every helper in no client's

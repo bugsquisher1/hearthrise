@@ -81,7 +81,7 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/state.js',
   /* Carry over's ask (1144-carry-over.sql) is armed on the Inventory's own scratch (st.sc) */
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
-  /* a Rare's Give asks once (1250-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
+  /* a Rare's Give asks once (1267-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
   'src/shell/windows/inventory/piece-give.js': 'src/shell/windows/inventory/state.js',
 });
 const ASKS = /\b(?:paysFirst|asksFirst)\(|\basking = [^;]*Words\(|class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;

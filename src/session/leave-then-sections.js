@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/leave-then-sections.js — WHAT FOLLOWS A LEAVE, AS THE SERVER HOLDS IT.
 //
-// The one reader of the envelope's `leave_then` section (hr_leave_then_view, supabase/migrations/1250-leave-then.sql). A Join or an Invite
+// The one reader of the envelope's `leave_then` section (hr_leave_then_view, supabase/migrations/1268-leave-then.sql). A Join or an Invite
 // pressed on a hero out hunting is ONE intent (party-intents.js leaveThenJoin / leaveThenInvite): the server sends the heroes home and
 // finishes the follow-up once they are, with the page open or closed. This is the plan naming this hero (the asker, or a hero it brought
 // home) while it waits, else the one finished last in the last ten minutes, with what came of it. Checked field by field and frozen; every

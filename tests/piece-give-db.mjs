@@ -386,7 +386,7 @@ const MUTANTS = [
     repl: '               where s.user_id = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null\n                 and exists (select 1 from public.friend_links f where f.user_lo = least(p_user, s.user_id) and f.user_hi = greatest(p_user, s.user_id))\n',
     want: /^PG-1 the section hides a seat by friendship/, test: giveCase },
   { name: 'the section counts no gives', fn: VIEW, find: "- (select count(*) from public.trait_piece_gifts g where g.from_user = p_user", repl: "- 0 * (select count(*) from public.trait_piece_gifts g where g.from_user = p_user", want: /^PG-1 give_left after three/, test: giveCase },
-  { name: 'the trigger seats nobody in a settle', fn: NOTE, find: '  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at)', repl: '  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at) select * from (', want: /^PG-2 .*seats/, test: pathsCase,
+  { name: 'the trigger seats nobody in a settle', fn: NOTE, find: '  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level)', repl: '  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level) select * from (', want: /^PG-2 .*seats/, test: pathsCase,
     /* the planted body must still compile: the select becomes a subquery that yields nothing */
     post: (def) => def.replace('    on conflict do nothing;\n  return null;', '    ) z where false\n    on conflict do nothing;\n  return null;') },
 ];

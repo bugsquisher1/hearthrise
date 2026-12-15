@@ -6957,7 +6957,7 @@ jobs:
           node tests/lost-answers-db.mjs
           node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
       # tests/piece-give-db.mjs
-      - name: Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1250)
+      - name: Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1267)
         if: ${{ !cancelled() }}
         run: |
           node tests/piece-give-db.mjs

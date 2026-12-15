@@ -1,0 +1,44 @@
+PIXELLAB SPEND PLAN, CYCLE 2026-12-14 TO 2027-01-13
+Pool: 10,002 subscription generations read live on 2026-12-14 (paid credits $0.00, never bought). Resets about 2027-01-14, no carry-over.
+Owner's rule (2026-12-05): every generation is used before each reset. Last cycle ended on 2 left.
+
+WHO SPENDS
+  One pool, several lanes. Last cycle about 2,600 went through other lanes with nobody holding the total.
+  This cycle the art-credits thread holds the ledger: every lane writes balance before and after in its note.json and names the lane.
+  Split: 6,000 this plan, 3,000 for other lanes' asks (homes, story props, clip fixes), 1,000 held back for re-rolls of what play finds.
+
+PACE (balance to be at or under, read live on the day)
+  12-21  7,500     12-28  5,000     01-04  2,500     01-10  500     01-13  0
+  About 360 a day. A day under pace is made up inside the week, not in the last three days.
+  Costs measured last cycle: a clip facing 1, an 8-facing body 6, a body with all clips 38-55, a pro image call 10 (4 candidates),
+  an icons call 10-15 (64 candidates), a pro tileset 15-25. Clips are cheap, so the pool only empties on bodies, maps and image calls.
+
+ORDER (player-visible first, a sample of each kind read at x2 on its ground before any batch, CLAUDE.md s10)
+  1  Mount, corrected: the rider drawn onto the shaggy hill pony's own frames, knight at standing size, 8 facings,    60
+     idle and walk. Owner liked the first sample (12-11) and asked why the ridden horse differed.
+  2  Bellstone Cut (art/briefs/ground-bellstone_cut.txt): painted ground with the quarry, 5 bodies with all clips,   350
+     5 heads, part icons. The only thing keeping that ground hidden.
+  3  First in-game watch fixes (12-11): the nine cut clip facings, three edge-cut idles, the Glade stones' lit       150
+     side, a witch outfit that reads on dark ground.
+  4  Mounts for the shop, after the layer ruling (rider and mount as two layers, or one sprite a pair): three        700
+     mounts in 8 facings, seated-rider layers for the 11 outfits.
+  5  Wardrobe wave 2 (10-premium.md): the four candidates of batch 7 finished and eight more looks from the          500
+     game's own places, each 8 facings with idle, walk, attack, hit, death.
+  6  Look-alike grounds (art direction finding 2): floors and a signature palette step so Thicket, Wickstead and     500
+     Glade differ, and Ford, Barrows and Slake differ.
+  7  The next hidden or staged grounds after Bellstone Cut, one full art list each from tools/pack.mjs art <id>     1,800
+     (about 250-350 a ground): Ox Road, Carter's Rest, Unmarked Catacombs, Wyvern Roost floor, and what the lane
+     plan opens next.
+  8  The eight creature bodies the art direction pass marked weak, redrawn in 8 facings with all clips.              400
+  9  Store and front door in pixel: Steam capsules, key art finals, crest.                                           300
+  10 Town life and homes: NPC idles and work loops, house tiers, hall fire colours once the violet ramp is ruled.    500
+  11 Re-rolls inside this plan (about one in eight calls failed its read last cycle).                                740
+                                                                                                             total 6,000
+
+FREE WORK THAT RIDES ALONG (0 generations)
+  Imports of the 38 icon picks held for the twin, ladder, job-face and named-piece scripts (needs the drawn guard's selftest moved first),
+  the 21 props of day 2, the 40 Trait marks, the vignettes, the Wyvern Roost set, the later-ground clips of d6-import-list.json.
+
+RULES
+  Subscription generations only. The key is read from the env on the PC and never printed. Picks under art/world-src/gen-2026-12-14/,
+  sheets under art/review/gen-2026-12-14/, one import-list.json in the d6 format. Nothing is called ready until it is played.

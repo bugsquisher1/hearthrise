@@ -249,7 +249,7 @@ const MUTANTS = [
   ['a Signature reads its id spelled out', 'src/shell/widgets/bits.js', 'return Object.hasOwn(SIGNATURES, id) ? SIGNATURES[id].name : spelled(id);', 'return spelled(id);'],
   ['a Signature has no kind line', 'src/shell/item-lore.js', "  if (!it && Object.hasOwn(SIGNATURES, id)) return ", "  if (false) return "],
   ['the share card inks every find gold', 'src/shell/share-card.js', "fill: std ? std.ink : '--gold-2' }", "fill: '--gold-2' }"],
-  ['the summary draws its own icon', 'src/shell/windows/hunt-summary.js', "'<li class=\"hsum-item\"><span class=\"hsum-ico\">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'", "'<li class=\"hsum-item\"><span class=\"hsum-ico\"><img src=\"' + PIXEL_DIR + x.it + '.png\"></span>'"],
+  ['the summary draws its own icon', 'src/shell/windows/hunt-summary-lines.js', "'<li class=\"hsum-item\"><span class=\"hsum-ico\">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'", "'<li class=\"hsum-item\"><span class=\"hsum-ico\"><img src=\"' + PIXEL_DIR + x.it + '.png\"></span>'"],
   ['the frame sits inside the icon', 'src/styles/hunt.css', 'inset: calc(-1 * var(--art-px));', 'inset: 0;'],
   ['the Signature frame at the Rare slice', 'src/styles/hunt.css', "std-frame-signature.png') 4 / var(--art-4)", "std-frame-signature.png') 3 / var(--art-3)"],
   ['the summary cuts a find\'s name again', 'src/styles/summary.css', '.hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }', ''],

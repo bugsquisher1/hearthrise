@@ -23,7 +23,9 @@
 //   bag      the bag's next rung (bought in Storage)                       dummy  the account's training dummy's next skill, a house owned
 //   (no tool shelf: the bench cut left no tool item; no hero slot: all four are the account's from the start, 1036)
 //   ring     the Key Ring, only while a chest key sits in the bag     glow   the hero's next weapon glow tier (a look)
-//   work     the hall's next work, once the hall holds every deed and rung (designer 2026-12-11, lane/gold-economy: the late sinks a full purse never met)
+//   work     the hall's next work, once the server opens the works (the House deed since 1228; designer 2026-12-11, lane/gold-economy)
+// THE HALL'S GOAL (newcomer audit v0.3.10): small-change gear never holds the line over the deed the works wait on, and the Shop names the
+// House deed or the next work the purse covers beside a buy that names something else (hallRows).
 //   refill   a bought hunting block (2 h of stamina), only after a hunt that ran out of stamina
 // SMALL CHANGE never holds the line: a covered rung under a twentieth of the purse waits behind a dearer covered one (SMALL_CHANGE).
 // GOLD IS NEVER HIDDEN BY GEAR THAT DROPS (12-targets 22.9; QA pass 13: 4.7M gold at Level 38 and no House, because one bare slot held the line from 15 to
@@ -108,7 +110,7 @@ function gearBuy(o) {
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
   const w = what(itemName(p.id), price.get(p.id));
-  return { kind: 'gear', what: w, title: buyLine(w),
+  return { kind: 'gear', gold: price.get(p.id), what: w, title: buyLine(w),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
       : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };
@@ -265,6 +267,15 @@ function workRows(o) {
   return w && w.open && w.next && Number.isSafeInteger(w.next.price) ? [{ kind: 'work', gold: w.next.price, ...named(t('summary.name_work'), w.next.price),
     words: t('summary.work_words'), icon: null, glyph: 'navHouse', place: { kind: 'house' } }] : [];
 }
+/* THE HALL'S GOAL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named the House deed or the works): the
+   purse's next gold goal, gated by the server's own hall_works section. While the works are shut (its `open` false: 1228 opens them with the
+   House deed), the deed they wait on, its price the server's offer, gold the only thing it asks; once open, the next work at the server's quote.
+   Only once the purse covers it; none with no hall_works section (nothing is guessed). */
+function hallRows(o) {
+  const w = o.works;
+  if (!w || !Number.isSafeInteger(o.purse)) return [];
+  return (w.open ? workRows(o) : deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);
+}
 /* The Key Ring (item-sections.js keyRingOf), only while a chest key sits in the bag: it solves a problem the hero has, never a list price alone. */
 function ringRows(o) {
   const r = o.ring;
@@ -298,16 +309,21 @@ const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
  *        `bagGrow`: item-sections.js bagExpandOf; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
  *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep; `finds: false` skips step 4
  *        (the Shop's goal line names only what gold buys, shopGoals); `glow`: weaponGlowOf, `works`: hallWorksOf, `ring`: keyRingOf (the late shelf)
- * @returns {{ kind: string, title: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }|null}  `icon` an item's, else `glyph` (data/glyphs.js);
+ * @returns {{ kind: string, title: string, what?: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }|null}  `icon` an item's, else `glyph` (data/glyphs.js);
  *        `short`: the gold still needed, on a buy the purse does not cover yet
  */
 export function nextBuy(o) {
   if (!o || !Number.isSafeInteger(o.purse) || o.purse <= 0) return null;
   const power = gearBuy(o);
-  if (power) return power;
+  /* AN IDLE PURSE BUYS THE HOUSE (newcomer audit v0.3.10): small change in gear never holds the line over the deed the hall's works wait on.
+     The gear is still the Shop's to sell; once the deed is bought, power leads again (a work never stands over gear: hallRows' deed only). */
+  const deed = hallRows(o).find((r) => r.kind === 'deed') || null;
+  const small = (r) => !!deed && !worthIt(o.purse)(r);
+  if (power && !small(power)) return power;
   /* the armory's weapon the hero grows into, once the purse covers it: power before comfort, as gearBuy */
   const ahead = weaponRows(o)[0];
-  if (ahead && ahead.gold <= o.purse) return ahead;
+  if (ahead && ahead.gold <= o.purse && !small(ahead)) return ahead;
+  if (deed) return deed;
   const fronts = [];
   SHELF.forEach((read, rank) => {
     const c = read(o);
@@ -366,11 +382,15 @@ export function shopGoals(o) {
     .sort((a, b) => a.gold - b.gold)[0];
   const save = ahead ? { kind: 'save', title: t('shop.goal_save', { what: ahead.what }), words: [ahead.words, t('summary.buy_need', { short: gold(ahead.gold - o.purse) })].filter(Boolean).join(' · '),
     icon: ahead.icon || null, glyph: ahead.glyph, place: ahead.place, short: ahead.gold - o.purse } : null;
+  /* THE HALL'S GOAL (newcomer audit v0.3.10): the House deed or the next work the purse covers, when the buy above names something else */
+  const h = hallRows(shelf)[0];
+  const hall = h && (!buy || buy.what !== h.what) ? Object.assign({}, h, { kind: 'hall', title: t('shop.goal_hall', { what: h.what }) }) : null;
   const q = o.block;
   const block = q && q.available === true && Number.isSafeInteger(q.price) && q.price > 0 && q.price <= o.purse
     ? { kind: 'block', title: t('shop.goal_block', { price: gold(q.price) }), words: t('summary.buy_refill_words', { time: hoursWords(q.blockMs) }),
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
-  return [buy, save, block].filter(Boolean);
+  /* at most three rows: a goal the purse covers stands before one it saves for */
+  return [buy, hall || save, block].filter(Boolean);
 }
 
 /** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */

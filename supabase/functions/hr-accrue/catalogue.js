@@ -40,6 +40,7 @@ import { catalogueGet } from './intents.js';
 import { cheapestShopUnitPrice } from '../../../src/core/shop-buyback.js';
 import { VENDOR_GEAR_TYPES, gearSaleRate } from '../../../src/data/loot-bands.js';
 import { dialedSale, SALE_FIT_PM, LOWER_TWIN } from '../../../src/data/loot-sale.js';
+import { baseOfCut } from '../../../src/data/gear-cuts.js';
 import { jobSaleBounds, jobRecipes } from '../../../src/core/trades.js';
 import { plotSaleBounds } from '../../../src/core/farm.js';
 import { ROOM_PERKS } from '../../../src/data/perks.js';
@@ -351,6 +352,9 @@ function plotCapped(id, sale) {
 }
 /** One good's sale: its book's bid, capped by every job that makes it and, for a crop, by the seed that grows it; `path` as jobCapped's. */
 function saleOf(items, id, path) {
+  /* A CUT SELLS AS ITS BASE (src/data/gear-cuts.js): the same piece in another shape, never another price */
+  const base = baseOfCut(id);
+  if (base !== id && catalogueGet(items, id) && catalogueGet(items, base)) return saleOf(items, base, path);
   return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));
 }
 

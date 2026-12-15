@@ -193,7 +193,7 @@ export async function bringOwnHeroes(account, cs, slots) {
  * bringOrder. The server seats `cs` and the first that can come up to the account's share (two of a four with one friend), passes over
  * one out hunting or seated with someone else (`passed`), and steps the inviter's newest seats out. Every hero of the account is re-read
  * (the joined take the envelopes the answer carries, rule 11), so the company left behind shows as the server has it.
- * @returns {Promise<{ok:boolean, error?:string, joined?:string[], passed?:{name:string,error:string}[]}>}
+ * @returns {Promise<{ok:boolean, error?:string, seats?:object[], name?:string|null, pending?:boolean, left?:object[], joined?:string[], passed?:{name:string,error:string}[]}>}
  */
 export async function joinWith(account, cs, invite) {
   if (!usable(account, cs) || !UUID.test(String(invite))) return { ok: false, error: 'bad_intent', seats: [] };

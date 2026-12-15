@@ -24,6 +24,8 @@ import { TOWER_WEAPON_DESC } from './tower-weapons.js';
 import { GEAR_ITEMS, STEP_MATERIALS } from './gear-tiers.js';
 import { SHIELD_ITEMS } from './shields.js';
 import { SLOT_ITEMS } from './slot-ladders.js';
+import { CUT_OF } from './gear-cuts.js';
+import { ITEMS } from './items.js';
 
 /* THE LINES OF A TIER WITH HOMES (lane/gear-phase-b; src/data/gear-tiers.js STEP_MATERIALS). A tier brings four words (its metal, wood, leather and cloth)
    and each word one line here, its root; every piece the lane adds reads "A <its name>." and its word's line, so a new tier is four lines
@@ -489,4 +491,18 @@ export const ITEM_DESC = {
 for (const [id, text] of Object.entries(foldRows('item text', {}, GROUND_PACKS, (p) => p.itemText))) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('ground pack: item text ' + id + ' is already said; a pack only adds');
   ITEM_DESC[id] = text;
+}
+
+/* THE CUTS (src/data/gear-cuts.js, docs/design/redesign/30-gear-cuts.md): a cut's line names its base piece and what its cut trades. The
+   numbers are the card's, from the item's own stats. */
+const CUT_LINES = Object.freeze({
+  reinforced: '{a} reinforced to turn a blow better. It sits stiff when you swing',
+  fitted: '{a} fitted close so it moves with you. It stops a little less',
+  true: '{a} balanced true so it lands where you aim. It hits a little lighter',
+  heavy: '{a} weighted heavy so it hits harder. It is harder to aim',
+});
+const named = (n) => { const w = String(n).toLowerCase(); return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w; };
+for (const [id, c] of Object.entries(CUT_OF)) {
+  if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
+  if (ITEMS[c.base]) ITEM_DESC[id] = CUT_LINES[c.cut].replace('{a}', named(ITEMS[c.base].n));
 }

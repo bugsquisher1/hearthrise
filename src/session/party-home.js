@@ -10,6 +10,7 @@
 //   bringPartyHome(account, cs, o)     { ok } | { ok: false, error }: the Leaves, then the reads (o.pause, o.tries: test seams)
 //   joinHomeOf(account, cs)            the heroes that come home to join a friend: `cs` out hunting and at most one party mate
 //   homeThenJoin(account, cs, inv, o)  those Leaves, the reads, then ONE join (party-intents.js joinWith)
+//   homeThenInvite(cs, send, o)        an invite the server refused `hunt_open`: the hero's Leave, the reads, then the invite again
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, bringable, bringOrder } from './party-sections.js';
 import { partyPeersOf, joinWith } from './party-intents.js';
@@ -96,4 +97,20 @@ export async function homeThenJoin(account, cs, invite, o = {}) {
     if (!r.ok) return Object.assign(r, { name: nameOf(cs) });
   }
   return joinWith(account, cs, invite);
+}
+
+/**
+ * INVITE A FRIEND FROM A HUNT IN ONE PRESS (blind playthrough 2026-12-13: a new hero's Invite read "Leave your hunt to invite", then Leave hunt,
+ * Social, Friends, Invite again). `send` is the invite as its press sends it. Only when the server refuses it `hunt_open` and this hero is
+ * the one out hunting does the hero leave (its own Leave, landing at the server's settle), the reads wait until the server says it is home,
+ * and the same invite goes once more; its answer then carries `cameHome`. Any other answer is returned as it is.
+ * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]
+ */
+export async function homeThenInvite(cs, send, o = {}) {
+  const first = await send();
+  if (!first || first.ok || first.error !== 'hunt_open' || !out(cs)) return first;
+  const left = await leaveAll([cs], o);
+  if (!left.ok) return Object.assign({}, first, { error: left.error });
+  const again = await send();
+  return again && again.ok ? Object.assign(again, { cameHome: true }) : again;
 }

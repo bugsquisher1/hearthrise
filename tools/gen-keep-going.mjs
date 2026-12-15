@@ -31,8 +31,8 @@ import { huntRows, TIE_PM, MOVE_ON_PM, NEXT_BAND_PM, NEAR_LEVEL_S } from '../src
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
-/* 1221-keep-going-one-hunt-catalogue is APPLIED history; 1250-bellstone-keep-going-catalogue.generated (claude/project-thread-apaoxg, 2026-12-13): Bellstone Cut and the Ford's re-cut. */
-export const OUT_NAME = '1250-bellstone-keep-going-catalogue.generated.sql';
+/* 1221-keep-going-one-hunt-catalogue.generated is history; 1256-bellstone-keep-going-catalogue.generated (claude/project-thread-apaoxg, 2026-12-15, v0.3.12): Bellstone Cut and the Ford's 40-52 re-cut. */
+export const OUT_NAME = '1256-bellstone-keep-going-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const HUNT = /^[a-z0-9_]{1,64}$/;
 

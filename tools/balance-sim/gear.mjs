@@ -237,6 +237,8 @@ export async function loadGear(root) {
     const can = (id) => {
       const it = rowOf(id);
       if (!it || (Number(it.reqLv) || 1) > L) return false;
+      /* a cut (src/data/gear-cuts.js) is a sidegrade the player picks, never the Level's best piece: Wear upgrades never wears one */
+      if (it.cutOf) return false;
       if (ctx.exclude && ctx.exclude.includes(id)) return false;
       if (staged.has(id)) return ctx.drops.has(staged.get(id).ground);
       /* ground and boss drops only past the ladder (row 1f): a Hearth Chest piece only with `chest` */

@@ -34,21 +34,21 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 23 | 13 | 0 | 3 | 7 | 2 | 13 | 15 |
-| Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
+| Equipment stats and progression | 26 | 10 | 5 | 10 | 1 | 0 | 18 | 19 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
-| Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
+| Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **247** | 139 | 29 | 53 | 26 | 25 | 137 | 141 |
+| **All** | **249** | 140 | 30 | 53 | 26 | 25 | 139 | 143 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 788 (in 296 files, 23277 typed numbers) |
-| Claimed by a lever | 303 |
-| Claimed by a not-a-lever reason | 485 |
+| Top-level bindings in the rule code that hold a typed number | 791 (in 298 files, 24988 typed numbers) |
+| Claimed by a lever | 305 |
+| Claimed by a not-a-lever reason | 486 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -232,6 +232,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | harness-fixed | `skill.curve` Combat skills on the Level clock | Skill scaling | cells take skills from tools/balance-sim/skill-lines.mjs, not from the curve (planned knob skillCurve, V1) |
 | not-built | `carry.price` Carry-over: parts and a fee a Trait step | Economy sources and sinks | the verb waits for trait_pieces (wave 4) |
 | not-built | `flame.levers` The Inner Flame: burn, room, luck, top rank, curve, fuel worth | Rare-drop probabilities | no roller reads luck until lane/drop-formula (wave 4). The switch inner_flame is off |
+| not-built | `gear.cuts` Gear cuts: how far a cut moves a plain piece, and how often a drop lands as one | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
 | not-built | `gear.ground-tier` The base tier a scale ground drops | Equipment stats and progression | read as the item Level of every scale drop (danger.js scaleItemLevels, lane/r10) and the base of the power step. No matrix RUN names a scale ground |
 | not-built | `gear.named-piece` A ground's named Scarce piece, a rung over its base | Equipment stats and progression | read as the item Level of one Scarce drop and the gear part it makes. No matrix RUN names a scale ground |
 | not-built | `gear.signatures` Signatures: each named piece's one rule, as reaction rows | Equipment stats and progression | dark: SIGNATURE_RULES.live false, nothing drops or hands one. Only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs) |
@@ -290,6 +291,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `level.hours` Hours a Level takes | Level scaling | a design target the pay is derived from: a move changes Levels an hour by construction, never what a company holds (tools/balance-program/redesign/hours/fit.mjs reads it back) |
 | not-in-runs | `level.mode-share` Session mode XP share (the Tower, the Catacombs) | Level scaling | no matrix run plays a run ground (tools/balance-sim/tower-climb.mjs fits it apart) |
 | not-in-runs | `level.xp-event` The Hearthrise XP weekend and its fire | Level scaling | no run schedules an event. The level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine |
+| not-in-runs | `loot.first-rare` A new hero's first Rare: the pity it starts owed | Rare-drop probabilities | the matrix reads no Trait find. Life.mjs --rares plays it (newHeroRoll) |
 | not-in-runs | `loot.pity` Personal loot pity: growth and the base share | Rare-drop probabilities | lit by 1140-arm-personal-loot.sql. The matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it |
 | not-in-runs | `mf.blow-cap` A formula monster's largest steady blow | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `mf.encounter-per-hero` Monsters a pull brings a hero | Spawn pacing and encounter composition | played by the V1 probe (candidates mf-*) |

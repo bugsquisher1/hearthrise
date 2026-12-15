@@ -85,7 +85,7 @@ function fastEdge(more = []) {
 /* the plan and held steps (danger-db's planWith), the switches (CHAIN: the chain's own, untouched, as production holds them once 1136 is
    applied), and `wear`: a piece the leader wears */
 const CHAIN = null;
-const fixture = ({ flags = [], wear = null }) => async ({ db, uids, asUser, one: q, idem: id }) => {
+const fixture = ({ flags = [], wear = null, mark = null }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, HELD]);
   }
@@ -111,7 +111,11 @@ const fixture = ({ flags = [], wear = null }) => async ({ db, uids, asUser, one:
                       ($1, 0, $3, 'necklace', 60, 'signature', 'lurchers_collar', $4, 600, 3, gen_random_uuid(), 3, 3, 0, 'necklace', now())`,
       [uids[1], belt, neck, MUSTER]);
   }
+  /* `mark`: the pity rows as they stand once the heroes exist, before anyone enters (a hero is born owed a part of a Rare,
+     1243-first-rare-pity.sql: that seed is the hero's making, not the hunt's; TP-1 measures the hunt from here) */
+  if (mark) mark.pity = await pityRows(db);
 };
+const pityRows = async (db) => (await db.query(`select user_id::text || '/' || slot || '/' || rarity || '=' || misses as row from public.hero_pity order by 1`)).rows.map((x) => x.row);
 
 const trace = (...a) => { if (process.env.TP_TRACE) console.log('  .', new Date().toISOString().slice(11, 19), ...a); };
 /* what each case measured, printed under the verdict (evidence, not only a green word) */
@@ -140,14 +144,20 @@ const canon = (rows) => JSON.stringify(rows.map((p) => [p.seat, p.rarity, p.slot
 
 async function dark(boot) {
   const problems = [];
-  const r = await door((await boot()).db, 'fire', {});
+  const mark = {};
+  const r = await door((await boot()).db, 'fire', { mark });
   if (Number(r.inst.refusals) !== 0) problems.push('TP-1 ' + r.inst.refusals + ' window(s) refused');
+  if (!Array.isArray(mark.pity)) return [...problems, 'TP-1 HARNESS: the fixture marked no pity before Enter'];
   const read = await one(r.db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [r.users[0]]);
   if (!read || read.open !== true) return [...problems, 'TP-1 CONTROL: the hunt is not open (' + JSON.stringify(read).slice(0, 120) + ')'];
   if (read.instance.trait_drops !== false) problems.push('TP-1 the read says trait_drops ' + JSON.stringify(read.instance.trait_drops));
   for (const m of read.members) if (m.worn_traits !== null || m.worn_signature !== null || m.drops !== null) problems.push('TP-1 a dark read hands ' + JSON.stringify({ t: m.worn_traits, s: m.worn_signature, d: m.drops }));
-  const counts = (await r.db.query(`select (select count(*) from public.trait_pieces)::int as pieces, (select count(*) from public.hero_pity)::int as pity,
+  const counts = (await r.db.query(`select (select count(*) from public.trait_pieces)::int as pieces,
       (select count(*) from public.player_ledger where kind = 'trait')::int as journal`)).rows[0];
+  /* pity: every row the hunt added, changed or removed since the heroes were made (a row as it stood at Enter is the hero's own seed) */
+  const after = await pityRows(r.db), before = new Set(mark.pity), now = new Set(after);
+  counts.pity = after.filter((x) => !before.has(x)).length + mark.pity.filter((x) => !now.has(x)).length;
+  EVIDENCE.push('TP-1 pity rows at Enter ' + mark.pity.length + ', moved by the dark hunt ' + counts.pity);
   if (counts.pieces || counts.pity || counts.journal) problems.push('TP-1 a dark hunt wrote ' + JSON.stringify(counts));
   /* the edge proposes no traits on a dark read, and a commit that carries them is refused */
   const M = await (await import('./hunt-sessions-settle.mjs')).HARNESS.loadEdge((await import('./hunt-sessions-settle.mjs')).HARNESS.ROOT);
@@ -167,7 +177,8 @@ async function roll(boot, o = {}) {
   const problems = [];
   const edge = fastEdge(o.edits || []);
   try {
-    const closed = await door((await boot()).db, 'fire', { flags: CHAIN, edgeRoot: edge.root });
+    const mark = {};
+    const closed = await door((await boot()).db, 'fire', { flags: CHAIN, edgeRoot: edge.root, mark });
     const viewed = await door((await boot()).db, 'viewed', { flags: CHAIN, edgeRoot: edge.root });
     /* (lane/traits-live, lane/signatures-drop) THE SWITCHES AS SHIPPED: the chain lights both Trait switches (1136-arm-traits.sql) and
        the Signatures (1158-arm-signatures.sql) */
@@ -190,7 +201,11 @@ async function roll(boot, o = {}) {
     if (canon(a) !== canon(b)) problems.push('TP-2 the doors stored different pieces:\n      closed ' + canon(a).slice(0, 300) + '\n      viewed ' + canon(b).slice(0, 300));
     const pa = await pityOf(closed.db), pb = await pityOf(viewed.db);
     if (JSON.stringify(pa) !== JSON.stringify(pb)) problems.push('TP-2 the doors stored different pity: ' + JSON.stringify(pa) + ' / ' + JSON.stringify(pb));
-    if (!pa.some((x) => Number(x.misses) > 0)) problems.push('TP-2 CONTROL: no hero holds a missed roll (' + JSON.stringify(pa) + ')');
+    /* the roll banked pity: a hero is born owed a part of a Rare (1243-first-rare-pity.sql), so a row that stands is no proof; a row the
+       hunt moved since Enter is (the edge carried it back and the server held it) */
+    const atEnter = new Set(mark.pity || []), nowRows = await pityRows(closed.db);
+    if (!Array.isArray(mark.pity)) problems.push('TP-2 HARNESS: the fixture marked no pity before Enter');
+    else if (!nowRows.some((x) => x.includes('/rare=') && !atEnter.has(x))) problems.push('TP-2 CONTROL: no hero\'s Rare pity moved since Enter (' + JSON.stringify(pa) + ')');
     for (const p of a) {
       const bad = [p.hunt_id !== MUSTER && 'ground', p.item_level !== 60 && 'item Level', !p.known_base && 'base', !p.home_trait && 'first Trait',
         p.traits.some((t) => t.rank !== 1) && 'rank', p.depth !== p.server_depth && 'depth', !p.own_session && 'session', p.found_slot !== 0 && 'hero',
@@ -381,6 +396,12 @@ const MUTANTS = [
     find: 'order by p.worn_at, p.id limit 1', repl: 'order by p.worn_at desc, p.id limit 1', want: /^TP-3/, test: worn },
   { name: 'a worn piece plays with its base gone', fn: 'public.hr_worn_traits_of(uuid,integer)',
     find: 'and e.equip_slot = p.worn_equip_slot and e.item_id = p.base\n', repl: 'and e.equip_slot = p.worn_equip_slot\n', want: /^TP-3/, test: worn },
+  /* a dark settle that banks pity anyway (the seed a hero is born with stands before Enter; a write during the hunt is the hunt's) */
+  { name: 'the dark settle banks pity', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)',
+    find: "      if v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'",
+    repl: "      insert into public.hero_pity (user_id, slot, rarity, misses) values ((v_m->>'user')::uuid, (v_m->>'slot')::int, 'rare', 1)\n"
+      + "        on conflict (user_id, slot, rarity) do update set misses = public.hero_pity.misses + 1;\n      if v_m ? 'traits' and jsonb_typeof(v_m->'traits') <> 'null'",
+    want: /^TP-1 a dark hunt wrote/, test: dark },
   { name: 'the dark switch is ignored', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: "if not public.hr_flag_on('trait_drops') then perform public.hr_reject('traits_dark'); end if;", repl: '', want: /^TP-1/, test: dark },
   /* (1207-piece-drop-notice.sql) a landed piece is news: the land that writes no event, the line that trusts the event's words */

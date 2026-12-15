@@ -1404,6 +1404,17 @@ function deedLine(f, offer) {
   /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
   return deed && purse >= deed.gold ? t(deed.name === 'House' ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
 }
+/* THE HALL'S GOLD GOAL (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named the House deed or the
+   works): the purse's next gold goal, gated by the server's hall_works section (`works`, hall-works-sections.js hallWorksOf). While the works
+   are shut, the deed they wait on when it asks gold alone (the House: 1228 opens them with it); once open, the next work at the server's quote. Only once the purse covers it; with no section, nothing. { text, ids } or null. */
+function hallLine(f) {
+  const w = f.works, purse = Number.isSafeInteger(f.gold) ? f.gold : null;
+  if (!w || purse === null) return null;
+  if (w.open) return w.next && Number.isSafeInteger(w.next.price) && purse >= w.next.price ? { text: t('coach.goal_work', { gold: gp(w.next.price) }), ids: ['work', String(w.next.price)] } : null;
+  const deed = f.home && f.home.next;
+  const line = deed && Array.isArray(deed.items) && !deed.items.length ? deedLine(f, null) : null;
+  return line ? { text: line, ids: ['deed', String(deed.gold)] } : null;
+}
 /* OUT OF STAMINA WITH GOLD IN HAND: a bought hunting block (time-blocks.js: 2 h, two a day), named at the moment it can be used, at the server's quote. Priced in hours of
    the hero's wage (src/core/wage.js), the day's first costs about twice what its hours earn, so it is named only to a hero whose purse holds it. Nearly out: under half an hour. */
 const TOP_UP_UNDER_MS = 1800000;
@@ -1445,7 +1456,7 @@ function firstNamed(list) {
  * role's skill's level, or null when unknown; defenseXp: the server's Defense XP, or null when unknown; land: the account's field, { planted: plots holding a crop, ready: { crop: ready plots } },
  * or null when the server has not sent it; inParty: the hero sits in a party of 2+; roster: the account's heroes; visited: a Set of the grounds this hero has hunted; refill: the server's next
  * stamina quote; tally: { held }; training: the running training session, { skill, level, hoursToNext } from the server's
- * training section, or null; advised: the hunt the Hunts window recommends, or null). Answers { id, title, text, also }; the id names every goal, so it changes whenever a goal comes or goes (the hunt top bar redraws on a new id, and a number
+ * training section, or null; advised: the hunt the Hunts window recommends, or null; works: hall-works-sections.js hallWorksOf, or null). Answers { id, title, text, also }; the id names every goal, so it changes whenever a goal comes or goes (the hunt top bar redraws on a new id, and a number
  * changing inside a goal follows in place: launcher.js sameCardWords).
  */
 export function nextGoal(facts) {
@@ -1470,6 +1481,10 @@ export function nextGoal(facts) {
   }
   const free = freeHeroLine(facts);
   if (free) { lines.push(free); ids.push('recruits'); }
+  /* IDLE GOLD SPEAKS EARLY (newcomer audit v0.3.10): the hall's gold goal the purse covers stands where gold's first job always stood, after
+     what is wrong and the free heroes (every hero slot is the account's from the start, so no slot is bought any more) */
+  const hall = windowShown(facts, 'house') ? hallLine(facts) : null;
+  if (hall) { lines.push(hall.text); ids.push(...hall.ids); }
   const offer = heroOffer(facts);
   if (offer && offer.purse >= offer.slot) {
     lines.push(t('coach.goal_slot', { nth: offer.nth, gold: gp(offer.slot) }));
@@ -1491,7 +1506,7 @@ export function nextGoal(facts) {
      crops ask for the harvest (any hero may take it) until they are taken; a field that is only growing says nothing. */
   const land = facts.land;
   const deed = deedLine(facts, offer);
-  if (deed && windowShown(facts, 'house')) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
+  if (deed && windowShown(facts, 'house') && !(hall && hall.text === deed)) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
   /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
   /* ...only in town: every Take is off mid-hunt (QA pass 11 F8) */
   if (facts.tally && facts.tally.held === 0 && !facts.huntId) {

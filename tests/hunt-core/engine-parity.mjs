@@ -348,6 +348,10 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-12 (same lane, level-curve C6), THE TALLY ONLY: warrens-4's run totals moved (world and timeline held, kills 254 as pinned);
    the other four held whole. Cause, proved on a copy of this tree with the previous src/data/core-model.js laid back (every pin held, exit 0):
    LEVEL_CURVE steps 16-20 spread (thresholds from Level 17 fall), so the four's Level 40 heroes read their Level XP against lower thresholds. */
+/* RE-PINNED 2026-12-13 (gear cuts, thread "Add real sell-or-use loot choices", 30-gear-cuts.md), A RULE MEANT TO MOVE THEM: warrens-4's
+   timeline moved at settle 10 (kills 254 as pinned); the other four held whole. Cause, proved on this tree with src/data/gear-cuts.js cutOfDrop
+   answering the base alone (every pin held, exit 0): a plain piece now lands as itself or one of its cuts, chosen by where its own die fell
+   (rng.land, the same one draw), so a drop's id in the timeline moves and no die does. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

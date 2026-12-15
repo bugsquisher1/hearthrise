@@ -11,6 +11,8 @@
 //             holds (balance program L03, 2026-11-20: "Sell junk for N gp" on the end card; the
 //             junk is the Shop's own "Sell all junk" set, bag-model.js lootToSell, never a second
 //             rule): ONE `vendor_sell_many`, N at the shop's bids. All junk, it reads "Sell junk for N"
+//   spare     SELL SPARE GEAR (loot-for.js spareOf, the Shop's button): the outgrown pieces no hero has a use for (never an upgrade, a
+//             sidegrade of a cut, a piece the hero grows into or a Rare): ONE `vendor_sell_many` at the shop's bids, sold on like Sell
 //   always    after that sale, the junk it sold that had no plan: "Always sell these", ONE
 //             hr_loot_rule_set a stack (the existing per-item plan, Sell), so the next card's
 //             sale is the plan's; done once the server's plan says Sell for each
@@ -37,6 +39,7 @@
 import { sellPlan, sellQty, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
 import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
+import { spareOf } from './loot-for.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -96,7 +99,9 @@ function crewOf(cs) {
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
- *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number }} o
+ *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number,
+ *           spare?: {lines:{item:string,qty:number}[]}|null }} o
+ *        spare: Sell spare gear's sale (loot-for.js spareOf);
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
  *        card, each with its title as it was pressed (a done row keeps saying what it did: "Sell 17 stacks for 5,407 gp · Done"); buy: next-buy.js nextBuy's answer;
  *        needs: what the House's next steps name (bag-model.js upgradeNeeds), which no junk sale takes; sold: the junk this card's sale took with no plan;
@@ -140,6 +145,13 @@ export function townSteps(o) {
     verb: t('controls.sell'), icon: lines.length ? lines[0].item : null, lines, gold: total, junk: allJunk,
     /* the junk this sale takes that no plan holds yet: what "Always sell these" offers once it is sold */
     fresh: lines.filter((l) => !marked.has(l.item)).map((l) => l.item) });
+  /* spare: SELL SPARE GEAR (loot-for.js spareOf, the Shop's own button): outgrown pieces no use is read for, never a stack the Sell row
+     already names; one sale's worth, the press sells on like Sell */
+  const spare = (o && o.spare && Array.isArray(o.spare.lines) ? o.spare.lines : []).filter((l) => !marked.has(l.item) && bids && bids.has(l.item));
+  const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity))), 0);
+  add({ id: 'spare', count: spare.length, title: t('summary.spare_n', { count: spare.length, total: gold(spareWorth) }),
+    words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,
+    lines: spare, gold: spareWorth });
   /* always: the junk this card sold with no plan (`sold`, the window's scratch), while the server's plan does not say Sell for it; one press sets
      the plan for up to ALWAYS_PER_PRESS of them. Never before the plans are read. */
   const want = rules ? ((o && o.sold) || []).filter((id) => rules.loot[id] !== 'sell' && !isStartKit(id)) : [];
@@ -209,11 +221,11 @@ export function townSteps(o) {
 
 /** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch). */
 export function townStepsOf(cs, did, sold) {
-  const shop = shopOf(cs), plan = upgradeOf(cs);
+  const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
-  return townSteps({ plan, bag: bagOf(cs), rules: rulesOf(cs), bids: shop ? shop.bids : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h),
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h),
     outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs) });
 }
 

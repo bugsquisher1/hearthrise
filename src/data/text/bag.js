@@ -8,6 +8,20 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const BAG_TEXT = Object.freeze({
+  /* the item's context menu (src/shell/windows/inventory/menu.js): its entries and the reason an entry is off */
+  no_slot: '{item} does not go in any slot.',
+  eat: 'Eat',
+  burn: 'Burn',
+  on_bar: 'On the bar (key {key})',
+  put_on_bar: 'Put on the bar',
+  bar_loading: 'Loading the bar…',
+  shop_loading: 'Loading the shop…',
+  shop_wont: 'Shop won\'t buy this',
+  locked_first: 'Locked · Unlock first',
+  link: 'Link in chat',
+  plans_loading: 'Loading loot plans…',
+  loot_plan: 'Loot plan',
+  on_pickup: 'On pickup',
   /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
   fuel_burned: 'Burned in the Great Hearth',
   fuel_burned_flame: 'Burned in the Great Hearth · luck rises',
@@ -145,6 +159,12 @@ export const BAG_TEXT = Object.freeze({
   /* the Rare pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
   rares_below: 'Rare pieces: {n}, shown below',
   piece_sell_ask: 'Sell for {gold}?',
+  /* WHO OF THE ACCOUNT A FREE RARE SUITS (src/shell/piece-suits.js): on its row, the press that puts it on that hero, and Sell's second words */
+  piece_suits: 'Suits {name}',
+  piece_wear_on: 'Equip on {name}',
+  piece_suit_hunting: '{name} is hunting',
+  piece_sell_ask_suit: 'Suits {name} · Sell for {gold}?',
+  piece_worn_on: '{name} wears it now',
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The store does not buy this',
   piece_sales_spent: 'No more sales to the store today',

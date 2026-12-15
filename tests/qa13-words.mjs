@@ -43,6 +43,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/wiki-body.js': 'the Book: no hero\'s',
   'src/shell/windows/inventory/doll.js': 'the fits line (needOf), its Equip off with it',
   'src/shell/windows/inventory/imbue-line.js': 'an imbuement row: its band lock is the server\'s `wearable`, said on the row as "Requires Level N" (imbue-words.js imbueWornFrom), its Imbue off with it',
+  'src/shell/windows/hunt-summary.js': 'a Back in town row\'s icon (the first stack it moves); its item rows are hunt-summary-lines.js, which says what each asks',
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
 });
 
@@ -152,7 +153,7 @@ async function pure(base) {
     const st = {};
     const words = (...h) => { const w = W.regearWords(st, h); return w.busy + ' | ' + w.msg; };
     is('QX-REGEAR', [words(out(12), out(34)), words(out(null), home), words(home, home), words(out(null), out(null))],
-      ['Coming home… | Home in 34 s · Then equips and goes back in', 'Coming home… | Coming home · Then equips and goes back in', 'Going back in… | Home · Equipping and going back in', 'Going back in… | Home · Equipping and going back in'],
+      ['Coming home… | Home in 34 s · Keep this page open', 'Coming home… | Coming home · Keep this page open', 'Going back in… | Equipping and going back in · Keep this page open', 'Going back in… | Equipping and going back in · Keep this page open'],
       'the leave counted down, one home, all home, and back out');
   }
 

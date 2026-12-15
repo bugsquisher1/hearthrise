@@ -10,6 +10,7 @@
 // ============================================================
 
 import { LOOT_BANDS, REVEAL_BANDS } from '../data/loot-bands.js';
+import { cutOfDrop } from '../data/gear-cuts.js';
 
 export const DROP_BAND_MAX = { rare: 0.05, uncommon: 0.15, common: 1.0 };
 
@@ -77,11 +78,23 @@ export function rollDropTable(drops, mods, rng, fits) {
   /* ONE ROLL A ROW A KILL: how deep the hunt is moves the chance (depthPm), never the number of rolls; a row the roller's way refuses
      still draws its die (the draw first, then the fit) */
   for (const d of drops) {
-    if (!rng.chance(effectiveDropChance(d, mods)) || (fit && fit(d) !== true)) continue;
-    dropped[d.id] = (dropped[d.id] || 0) + 1;
-    events.push(dropEvent(d));
+    const p = effectiveDropChance(d, mods);
+    const u = landed(p, rng);
+    if (u === null || (fit && fit(d) !== true)) continue;
+    /* A PLAIN PIECE LANDS IN ITS CUT (src/data/gear-cuts.js cutOfDrop): where the die fell inside the chance picks it, so no draw is added
+       and the stream after it is the same; a row no cut fits lands itself */
+    const id = cutOfDrop(d.id, u);
+    dropped[id] = (dropped[id] || 0) + 1;
+    events.push(dropEvent(id === d.id ? d : { ...d, id }));
   }
   return { dropped, events };
+}
+
+/* rng.land(p) (src/core/rng.js: rng.chance(p) answering where in [0, 1) the landing die fell inside the chance, the same one draw), or for an
+   rng that has no `land` (a stand-in that watches the chances asked) rng.chance(p) itself, landing at 0: the standard piece. */
+function landed(p, rng) {
+  if (typeof rng.land === 'function') return rng.land(p);
+  return rng.chance(p) ? 0 : null;
 }
 
 /**

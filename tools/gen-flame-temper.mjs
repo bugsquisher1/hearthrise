@@ -28,8 +28,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lane/levers-1208 (2026-12-08) moved it to 1183: 1138 is applied history, and FLAME.fuelRef moved to the measured 65. */
 /* 1187 is applied history: lane loot-choices (2026-12-12) moved it to 1231, CARRY.hoursPerStepPm 500 to 650 (src/data/gear-steps.js: every
    ground is a Trait home, so a Level 0 piece rides to Level 160; tests/carry-over-db.mjs CO-7) */
-/* 1231-loot-choices-flame-temper-catalogue is history; 1246-ford-forty-flame-temper-catalogue (claude/project-thread-apaoxg, 2026-12-13): Hask's Ford re-cut 40-52 and Bellstone Cut's staged row. */
-export const OUT_NAME = '1246-ford-forty-flame-temper-catalogue.generated.sql';
+/* 1231 is applied history: thread "Add real sell-or-use loot choices" (2026-12-13, 30-gear-cuts.md) moved it to 1234, hr_item_levels gains
+   every cut at its base's item Level (a cut is its base's piece: Temper and carry read it the same) */
+/* 1246-gear-cuts-flame-temper-catalogue.generated is history; 1252-bellstone-flame-temper-catalogue.generated (claude/project-thread-apaoxg, 2026-12-15, v0.3.12): Bellstone Cut and the Ford's 40-52 re-cut. */
+export const OUT_NAME = '1252-bellstone-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

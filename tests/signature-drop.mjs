@@ -348,7 +348,8 @@ const cases = {
       if (it.tier !== k.weaponTier) return id + ': base ' + d.base + ' is tier ' + it.tier + ', the ' + d.chest + ' key\'s weapons are tier ' + k.weaponTier;
       const fit = made.has(s.slot)
         ? Object.keys(M.SLOT).filter((x) => M.ITEMS[x] && M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier)
-        : Object.keys(M.ITEMS).filter((x) => M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier
+        /* (a cut, src/data/gear-cuts.js, is its base piece in another shape: the base is the tier's piece) */
+        : Object.keys(M.ITEMS).filter((x) => M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier && !M.ITEMS[x].cutOf
             && M.DR.kindOf(M.ITEMS[x]) === 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[s.best.seat]]);
       if (fit.length !== 1 || fit[0] !== d.base) return id + ': the ' + s.best.seat + '\'s ' + s.slot + ' of tier ' + k.weaponTier + ' is ' + JSON.stringify(fit) + ', not ' + d.base;
     }

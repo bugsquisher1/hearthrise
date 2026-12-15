@@ -345,3 +345,11 @@ export const GEAR_STATS = f({
   "yew_staff": f({ iL: 80, magicAtkB: 32, magicStrB: 44 }),
   "yew_wand": f({ iL: 80, magicAtkB: 37, magicStrB: 40 }),
 });
+// Each cut base's step (src/data/gear-cuts.js cutStatsOf): the points its cuts move one stat up and another down, one a base in the
+// order items.js makes the cut rows (CUT_IDS order).
+export const CUT_STEPS =
+  "1 1 2 4 6 7 9 10 12 1 2 4 8 12 15 18 21 25 1 2 3 5 8 11 13 15 17 1 1 1 3 4 5 6 7 8 1 1 1 2 3 4 5 6 6 1 1 1 3 4 5 6 7 8 1" +
+  " 1 2 4 6 7 9 10 12 1 2 4 8 12 15 18 21 25 1 2 3 5 8 11 13 15 17 1 1 1 3 4 5 6 7 8 1 1 1 2 3 4 5 6 6 1 1 1 3 4 5 6 7 8 1 " +
+  "1 2 4 6 7 9 10 12 1 2 4 8 12 15 18 21 25 1 2 3 5 8 11 13 15 17 1 1 1 3 4 5 6 7 8 1 1 1 2 3 4 5 6 6 1 1 1 3 4 5 6 7 8 2 3" +
+  " 4 6 7 9 10 11 2 4 6 8 10 12 14 16 2 4 6 8 10 12 14 16 2 4 6 8 10 12 14 16 2 3 4 6 7 9 10 11 2 4 6 8 10 12 14 16 2 3 4 6" +
+  " 7 9 10 11";

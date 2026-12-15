@@ -23,13 +23,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
-import { bootReplay, ROOT, LAST_PATCHED } from './schema-replay.mjs';
+import { bootReplay, ROOT, LAST_PATCHED, manifest } from './schema-replay.mjs';
 import { FIXTURES, measure } from './per-player-cost.mjs';
 import { HARNESS as H } from './hunt-sessions-settle.mjs';
 import { frameOfDelta } from '../src/session/envelope.js';
 
 const OWN = '1076-frame-delta.sql';
 export const FD_STEADY_MAX = 0.5;
+const CHAIN_END = (await manifest()).order.at(-1);
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 
 /* A stable spelling of JSON for key-for-key equality (jsonb has no key order a client could rely on). */
@@ -103,7 +104,10 @@ async function runDoor(db, M, door) {
 }
 
 export async function run({ patches } = {}) {
-  const { db } = await bootReplay(patches ? { patches, upTo: LAST_PATCHED } : undefined);
+  /* a CASE mutant drives the settle on today's engine and src/data, so it stands on the WHOLE chain: the catalogues bounding the engine's
+     drops (1244's gear cuts: on a chain cut at 1076 every settle was refused unknown_item, CI 49335375864). No file after 1076 restates
+     or pins a body its mutants plant in. */
+  const { db } = await bootReplay(patches ? { patches, upTo: CHAIN_END } : undefined);
   await H.pinDice(db);
   const M = await H.loadEdge(H.ROOT);
   await db.exec(STUB);

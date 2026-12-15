@@ -86,6 +86,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
+  { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
+    why: 'the first Rare\'s seed (1243-first-rare-pity.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
   /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the
      engine: the window was rolled by the read, so a write here can move what the commit LANDS or does after the fight, never the fight. ── */
   { col: 'company_flame.*', side: 'apply', verbs: ['hr_flame_burn', 'hr_hearth_burn'],

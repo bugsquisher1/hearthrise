@@ -35,6 +35,7 @@ import { homeOf, chestsOf } from './home-sections.js';
 import { tallyOf } from './tally-sections.js';
 import { partyMembershipOf } from './party-sections.js';
 import { trainingOf, quoteFor } from './training-sections.js';
+import { hallWorksOf } from './hall-works-sections.js';
 import { wearsArmour } from '../core/vitals.js';
 import { ITEMS } from '../data/items.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
@@ -278,7 +279,7 @@ export function pointerCardOf(cs, sh) {
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
     gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
     roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits,
-    training: trainingRunOf(cs), advised: f.advised, shown: f.shown });
+    training: trainingRunOf(cs), advised: f.advised, shown: f.shown, works: hallWorksOf(cs) });
 }
 
 /* The running training session as the server's `training` section states it: its run's skill, and that skill's level and hours to the next

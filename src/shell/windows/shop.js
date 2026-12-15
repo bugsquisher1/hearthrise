@@ -33,15 +33,15 @@
 // in place of the last answer (breaker BR3 2026-11-29: "Paid 1,500 gp." stood
 // over a press that bought nothing).
 // ════════════════════════════════════════════════════════════════════════
-import { shopOf, bagOf, rulesOf, goldOf, equipmentOf } from '../../session/item-sections.js';
+import { shopOf, bagOf, rulesOf, goldOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, glyphSvg } from '../widgets/bits.js';
 import { shopGoalsOf } from '../next-buy.js';
 import { targetOf, gotoKey } from '../goto.js';
-import { kindOf, sellPlan, lootSale, lootKept, spareSale, sellQty, upgradeNeeds, upgradeWanted, saleMoved } from '../bag-model.js';
-import { isRareOnly } from '../hunt-ground-facts.js';
+import { kindOf, sellPlan, lootSale, lootKept, sellQty, upgradeNeeds, saleMoved } from '../bag-model.js';
+import { spareOf as spareGear } from '../loot-for.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
@@ -188,9 +188,9 @@ function patchBuy(root, st, ctx) {
     { locked: gearLockWhy(st.cs, 'upgrades'), msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '' });
 }
 
-/* Sell spare gear, as its button shows and sends it: what Equip upgrades would put on stays (upgrade-line.js upgradeOf, the same plan). */
+/* Sell spare gear, as its button shows and sends it: what Equip upgrades would put on, a sidegrade and a piece the hero grows into stay (../loot-for.js spareOf, the end card's own rule). */
 function spareOf(cs, items, rules, shop) {
-  return { ...spareSale(items, equipmentOf(cs) || {}, rules, shop, { wanted: upgradeWanted(upgradeOf(cs)), isRare: isRareOnly }), spare: true };
+  return { ...spareGear(cs, items, rules, shop), spare: true };
 }
 /* What Sell all junk leaves out and why, so its price and the list under it add up (say-why). */
 function sellNote(plan, kept, spare) {

@@ -38,7 +38,7 @@ import { DEFAULT_RISK } from '../data/danger.js';
 import { END_WORDS } from '../hunt-view/summary-model.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
-import { carryAskOf, leadPlays } from './go-ask.js';
+import { askedPressWords, carryAskOf, leadPlays } from './go-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -164,7 +164,7 @@ export function patchCarry(el, ctx) {
     who went, or why the server refused) }. The card offers the press only while the plan sends a hero (patchCarry's live). */
 export function carryPressOf(ctx) {
   const s = stateOf(ctx);
-  return { label: s.pending ? t('heroes.sending') : askUp(s) ? t('controls.enter_anyway') : t('away.carry_press'), pending: !!s.pending, msg: s.msg };
+  return { label: s.pending ? t('heroes.sending') : askUp(s) ? askedPressWords(s.plan ? carryAskOf(ctx.account, s.plan) : null) : t('away.carry_press'), pending: !!s.pending, msg: s.msg };
 }
 
 /** Read the server's plan for the whole account; the card repaints when it lands. */

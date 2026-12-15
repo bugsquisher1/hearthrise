@@ -173,7 +173,7 @@
         "e": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/west lay 0 1 2 3 4",
-        "se": "art/world-src/gen-2026-12-05/d5-hits/orchard_boar/south-east lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-14/fix3c/orchard_boar-hit-south-east/t1 lay 0 1 2 1 0",
         "sw": "art/world-src/gen-2026-12-09/m-hits/b3/orchard_boar/south-west-r1 lay 0 1 2 3 4",
         "ne": "art/world-src/gen-2026-12-09/m-hits/b3/orchard_boar/north-east-r1 lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-12-09/m-hits/b3/orchard_boar/north-west-r1 lay 0 1 2 3 4"

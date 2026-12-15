@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-glade.png",
   "size": [2048,1884],
-  "pixels": "94202fddcd1d28f7028b3ab31fece930fa13ea0f12f46b1ca9d3e4782fc36d92",
+  "pixels": "50a4e1e41ee2dfde4ddfee4dab629817b147b1a7f7285b232e4d45a72f61da8a",
   "pages": [{
     "image": "atlas-glade.2.png",
     "size": [1024,540],
@@ -672,7 +672,11 @@
       "hover": 0,
       "height": 111,
       "contact": [8,118],
-      "shadow": null,
+      "shadow": {
+        "kind": "cast",
+        "height": 111,
+        "base": [8,118]
+      },
       "anims": {
         "idle": {
           "fps": 0,
@@ -852,7 +856,11 @@
       "hover": 0,
       "height": 108,
       "contact": [56,80],
-      "shadow": null,
+      "shadow": {
+        "kind": "cast",
+        "height": 108,
+        "base": [56,80]
+      },
       "anims": {
         "idle": {
           "fps": 0,

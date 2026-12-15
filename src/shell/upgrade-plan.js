@@ -111,7 +111,7 @@ function defGains(before, after, cost) {
 
 /* What one pick adds, in words, in reading order: [{ label, text }]. `cost`: what it takes away instead, the numbers only (a move to the chosen
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
-function gainsOf(before, after, cost = false) {
+export function gainsOf(before, after, cost = false) {
   const style = t('shop.style_' + (STYLES.includes(after.style) ? after.style : 'melee'));
   const label = { acc: style + ' accuracy', dmg: style + ' damage', def: 'Defense', steady: 'damage taken', crit: 'critical chance', hp: 'health', mana: 'mana' };
   const out = [];

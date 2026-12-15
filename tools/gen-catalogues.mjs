@@ -215,7 +215,12 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    paid Crowns, 10-premium.md); its id, value and every other row stay. ORDER: after every applied file; nothing reads a name. */
 /* WICKSTEAD FROM TEN (claude/project-thread-2wizpg, one kind of hunt, 2026-12-12): 1204 is APPLIED history and this file carries it whole.
    Wickstead's five monster rows move, re-written for its Level 10 floor. ORDER: after every applied file. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1223-wickstead-from-ten-items-catalogue.generated.sql');
+/* GEAR CUTS (thread "Add real sell-or-use loot choices", 2026-12-13; docs/design/redesign/30-gear-cuts.md): 1223 is APPLIED history and this
+   file carries it whole. 436 rows are added, each plain piece's cuts (src/data/gear-cuts.js: Reinforced and Fitted armor, True and Heavy
+   weapons), its base's item Level, price and slot with two numbers traded; no row moves. ORDER: before the edge that lands them.
+   S-110 (security GO-WITH-CHANGES): the new table hr_item_cuts (cut id -> base id, server-only) lets the settle bound a base and its cuts
+   as one family (the forward file after the five gear-cuts files restates the bounds that read it). */
+const OUT = join(ROOT, 'supabase', 'migrations', '1244-gear-cuts-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -272,6 +277,16 @@ const { START_CURRENCY, START_SKILL_XP, START_INVENTORY, START_EQUIPMENT }
    is the byte-for-byte proof. */
 const { deriveCatalogueRows } = await import('./catalogue-rows.mjs');
 const { itemIds, items, itemSlots, activities } = await deriveCatalogueRows();
+
+/* THE CUTS' BASES (S-110, security GO-WITH-CHANGES 2026-12-13; 30-gear-cuts.md): hr_item_cuts, one row a cut of a piece hr_items holds
+   (src/data/gear-cuts.js CUT_OF), so the settle bounds a drop row's base AND its cuts as ONE family at the base's per-kill count
+   (hr_hunt_kill_bounds names base ids only). A cut whose base or own row is not in the catalogue fails generation, not the apply. */
+const { CUT_OF } = await imp('src/data/gear-cuts.js');
+const itemCuts = Object.keys(CUT_OF).filter((id) => itemIds.includes(id))
+  .sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).map((id) => ({ cut_id: id, base_id: CUT_OF[id].base }));
+for (const r of itemCuts) if (!itemIds.includes(r.base_id)) throw new Error(`item-cuts: cut ${r.cut_id} lands in hr_items but its base ${r.base_id} does not`);
+if (!itemCuts.length) throw new Error('item-cuts: no cut of src/data/gear-cuts.js lands in hr_items: hr_item_cuts would be seeded EMPTY');
+const ITEM_CUTS_MD5 = createHash('md5').update(itemCuts.map((r) => r.cut_id + '=' + r.base_id).join('\n')).digest('hex');
 
 /* The landed names' digest (the self-check's), in the same order Postgres reads them: item_id under the C collation. */
 /* The kept list of 1085's held-goods block, pinned to the hr_items this file lands (ids sorted as collate "C", comma-joined). */
@@ -524,7 +539,7 @@ const sql = `-- ═════════════════════�
 --   rows: ${items.length} items (${items.filter((r) => !r.tradeable).length} untradeable) ·
 --         ${itemSlots.length} item-slot pairs · ${equipSlots.length} equip slots ·
 --         ${skills.length} skills · ${crops.length} crops · ${activities.length} activities ·
---         ${runes.length} runes
+--         ${runes.length} runes · ${itemCuts.length} cuts (hr_item_cuts)
 --
 -- APPLY ORDER: 2026-08-11-player-state.sql → THIS FILE → 2026-08-11-apply-engine.sql
 --              → 2026-08-11-market-v2.sql
@@ -688,6 +703,14 @@ create table if not exists public.hr_runes (
   element text not null check (element in ('ember','frost','poison'))
 );
 
+-- ── THE CUTS' BASES (S-110; src/data/gear-cuts.js CUT_OF) ────────────────────
+-- cut id -> its base piece, so the settle's item bound sums a drop row's base and its cuts as ONE family at the base's per-kill count
+-- (hr_hunt_apply_member (4c), hr_boss_call_pays, hr_boss_prize_take). Server-only: no client role reads or writes it (RLS on, no policy).
+create table if not exists public.hr_item_cuts (
+  cut_id  text primary key,
+  base_id text not null check (base_id <> cut_id)
+);
+
 create table if not exists public.hr_catalogue_meta (
   only_row     boolean primary key default true check (only_row),
   digest       text not null,
@@ -710,6 +733,7 @@ delete from public.hr_runes;
 -- THE FEAST TABLE TOO (lane/c-cookbook-cut-guards, 2026-11-18): it was upserted only, so the cookbook cut's three feasts
 -- stayed priced for the clan feast after hr_items lost them (tests/clan-feast-catalogue-drift.mjs). Replaced like the rest.
 delete from public.hr_feast_foods;
+delete from public.hr_item_cuts;
 
 insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, req_lv, heals, auto_eatable, armour_weight, two_handed) values
 ${valuesBlock(items, (r) => `  (${q(r.item_id)},${q(r.name)},${b(r.tradeable)},${q(r.kind)},${n(r.value)},${q(r.req_skill)},${n(r.req_lv)},${n(r.heals)},${b(r.auto_eatable)},${q(r.armour_weight)},${b(r.two_handed)})`)};
@@ -753,6 +777,10 @@ ${valuesBlock(startEquipment, (r) => `  (${q(r.equip_slot)},${q(r.item_id)})`)};
 ${runes.length ? `insert into public.hr_runes (rune_id, element) values
 ${valuesBlock(runes, (r) => `  (${q(r.rune_id)},${q(r.element)})`)};` : '-- (no tag:\'rune\' items authored yet — hr_runes seeded empty)'}
 
+-- The cuts' bases (S-110): one row a cut, its base's id.
+insert into public.hr_item_cuts (cut_id, base_id) values
+${valuesBlock(itemCuts, (r) => `  (${q(r.cut_id)},${q(r.base_id)})`)};
+
 -- The feast heal values (the clan feast's table), from the same items.js heals.
 insert into public.hr_feast_foods (item_id, heals) values
 ${valuesBlock(feastFoods, (r) => `  (${q(r.item_id)},${n(r.heals)})`)};
@@ -780,6 +808,9 @@ begin
     execute format('create policy %I on public.%I for select using (true)', t || ' readable', t);
   end loop;
 end $$;
+-- hr_item_cuts is the settle's alone (S-110): RLS on, every privilege revoked from every client role, no policy, no grant.
+alter table public.hr_item_cuts enable row level security;
+revoke all on public.hr_item_cuts from public, anon, authenticated, service_role;
 
 -- ── Self-verification ────────────────────────────────────────────────────
 do $$
@@ -985,6 +1016,23 @@ begin
     full join (values ${crops.map((r) => `(${q(r.crop_id)}, ${n(r.regrow_limit)})`).join(', ')}) v(crop_id, lim) using (crop_id)
    where c.regrow_limit is distinct from v.lim;
   if v_bad > 0 then raise exception '% crop(s) land a regrow_limit the generator did not emit', v_bad; end if;
+
+  -- THE CUTS' BASES (S-110): exactly the generator's rows, every cut and every base an hr_items row, no base itself a cut, and no
+  -- client role can read or write the table.
+  if (select md5(string_agg(cut_id || '=' || base_id, chr(10) order by cut_id collate "C")) from public.hr_item_cuts) is distinct from '${ITEM_CUTS_MD5}'
+     or (select count(*) from public.hr_item_cuts) <> ${itemCuts.length} then
+    raise exception 'hr_item_cuts differs from src/data/gear-cuts.js (expected ${itemCuts.length} rows, digest ${ITEM_CUTS_MD5})'; end if;
+  select count(*) into v_bad from public.hr_item_cuts c
+   where not exists (select 1 from public.hr_items i where i.item_id = c.cut_id)
+      or not exists (select 1 from public.hr_items i where i.item_id = c.base_id)
+      or exists (select 1 from public.hr_item_cuts x where x.cut_id = c.base_id);
+  if v_bad > 0 then raise exception '% hr_item_cuts row(s) name a missing item or a cut as a base', v_bad; end if;
+  if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) r(role)
+              where has_table_privilege(r.role, 'public.hr_item_cuts', 'select,insert,update,delete,truncate,references,trigger'))
+     or exists (select 1 from pg_class c, aclexplode(c.relacl) a where c.oid = 'public.hr_item_cuts'::regclass and a.grantee = 0) then
+    raise exception 'a client role holds a privilege on hr_item_cuts (S-110: the settle''s table alone)'; end if;
+  if not (select relrowsecurity from pg_class where oid = 'public.hr_item_cuts'::regclass) then
+    raise exception 'hr_item_cuts has row level security off'; end if;
 
   raise notice 'CATALOGUES OK — % items, % activities, % runes, digest ${DIGEST}',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),

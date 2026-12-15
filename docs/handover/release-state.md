@@ -19,7 +19,12 @@ Merged and done:
    - Boot path budget raised by +507 B gzip for town. The coordinator said they would confirm this with Tyler.
 
 Still in flight at handover:
-- **Depth 20 in the first sitting.** A designer is ruling on the pace (lane/v0313-depth). Any migration or money change from it needs a Security review before it is merged. If its branch has no LANE DONE commit, re-run it or drop it from 0.3.13.
+- **Depth 20 in the first sitting (NOT merged).** The work-in-progress is on `lane/v0313-depth` at d117471c2b and is not LANE DONE.
+  - Ruling: this is a bug. Depth is now cut on the four players actually field (`DEPTH_FOUR`), so a fresh four reads mid-depth.
+  - It moves money: max coin per kill rises, Rare odds and Trait rank by depth change, and pay past band tops falls in the edge bundle. It needs a Security review before merge.
+  - Its migrations are numbered 1269-1271, which **collides with the looks' 1269**. Renumber them with `--renumber` to 1270+ on top of the set.
+  - Still to run: `guards-for.local.mjs --run`, first-week-bands, level-curve, and lineup-v4 `--mutate`.
+  - Choice: finish it for 0.3.13, or ship 0.3.13 without it and take it into 0.3.14.
 
 Not in 0.3.13 (other threads):
 - Market, the newcomer bug fixes, and new grounds such as the zones branch `claude/project-thread-8bqco0`. That branch has placeholder icons, pay cuts that need Security, and is about 78 KB over the edge budget.

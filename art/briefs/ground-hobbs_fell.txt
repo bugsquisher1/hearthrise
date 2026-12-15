@@ -1,7 +1,7 @@
 ART LIST: HOBB'S FELL (hobbs_fell, Levels 62-70). A skeleton cut from the ground's rows by
   node tools/pack.mjs art hobbs_fell. The art director writes the words, references and accept lines into it.
-Region kit: NONE (see TILES).
-Owed: 11 of 98 pieces, about 176-255 generations by the tool prices (an estimate; read get_balance before and after).
+Region kit: barrow_march, tile family fell, signature fell_sawpit, fell_log_flume.
+Owed: 0 of 57 pieces, about 0 generations by the tool prices (an estimate; read get_balance before and after).
 Law: style 1 only, never beside older art; one grid, one palette, one high top-down view (docs/ART_DIRECTION.md).
   ONE SAMPLE A KIND, read at x2 on its ground, before any batch (CLAUDE.md §10). Free first for a fix to shipped art (WORKFLOW §4b).
 
@@ -19,7 +19,7 @@ THE DESIGNER'S WORDS (2026-12-14; pack header: src/data/grounds/hobbs_fell/pack.
   angled two-wall view.
   PROPS (10, sample of 5 first, about 40-60): fell_stump (fresh cut, pale ring), fell_stump_old, fell_log_stack, fell_log_single,
   fell_pitch_pot (tapped pine's cup and drip), fell_salt_sacks (Krell's pay, his mark on them), fell_wedge_maul (in a stump),
-  fell_bunk_tent (an ogre-size lean-to), fell_chain_dog_post, fell_wood_cart (a pyre cart, loaded, for the Pyre Field road).
+  fell_bunk_tent (an ogre-size lean-to), fell_wood_cart (a pyre cart, loaded, for the Pyre Field road).
   BODIES (about 180):
     ogre_bucker   brute class, 44-48 px. Young hill ogre, gray-green skin, leather apron, felling axe over a shoulder. The common body:
                   it must read clearly at x1 among eight. body_character, all clips. Attack: an overhead axe chop.
@@ -29,9 +29,9 @@ THE DESIGNER'S WORDS (2026-12-14; pack header: src/data/grounds/hobbs_fell/pack.
                   teeth), Hobb's Crosscut: a long crosscut saw cut down to a sword. Attack: a sweeping saw cut.
     pitch_pine    body_object, 44-48 px. A young pine walking on its roots, bark scored with tapping cuts, black pitch running down,
                   a tin cup still nailed on. Slow. Death: it topples and the cup falls off.
-    fell_hound    a re-pour of the Pyre Field's lurcher (scripted, 0-20 gens): heavier, brindle brown, a spiked iron collar.
+    camp_boar     a re-pour of the Orchard Boar (tools/world-art/no-dogs-2026-12-15.mjs, 0 gens): a half-wild camp hog (no dogs, the owner 2026-12-15).
   HEADS (5, one icons call, 10-15) and PART ICONS (6, one icons call, 10-15): buckers_wedge (iron splitting wedge, flat top),
-    pitch_knot (resin-soaked pine knot), hound_collar (spiked iron collar), hurlers_splinter (long pale pine splinter), hobbs_salt
+    pitch_knot (resin-soaked pine knot), camp_boar_tusk (a yellow boar tusk), hurlers_splinter (long pale pine splinter), hobbs_salt
     (small sack, salt spilling, Krell's mark), hobbs_crosscut (saw-toothed sword, wooden saw handle). They replace the re-dyed
     placeholders of tools/world-art/hobbs-fell-part-icons.mjs.
   REJECT ON SIGHT: a fourth meadow (bright round greens); anything reading as the Glade's moss or Greenhaven oak; skulls or undead;
@@ -39,46 +39,25 @@ THE DESIGNER'S WORDS (2026-12-14; pack header: src/data/grounds/hobbs_fell/pack.
   AFTER IMPORT: the grid is still the Ford's walk (grid.js). The map is redrawn on the new family by the import lane, pockets
   unchanged in order: Skid Road, Sawpit, Flume, Pitch Kilns, Stacks, Hobb's Bunkhouse.
 
-TILES (1 owed of 2)
-  OWED  hobbs_fell                 no region kit claims this ground: add it to src/data/world/region-kits.js (its family, its one or two signature pieces) before any art
-  have  hasks_ford_ground          painted floor, set ford
+TILES (0 owed of 2)
+  have  hobbs_fell_ground          painted floor, set fell
+  have  fell family                3 terrains, 2 tilesets, 0 Map Workshop map(s): a pair the layout meets and the family lacks is one more tileset_pro
 
-PROPS (0 owed of 55)
-  have  alder (NOT IN THE KIT) barrel_broken (NOT IN THE KIT) barrels (NOT IN THE KIT) bone_pile (NOT IN THE KIT)
-        bones (NOT IN THE KIT) cart_wheel (NOT IN THE KIT) coins_scattered (NOT IN THE KIT)
-        hf_arrow_cart_side (NOT IN THE KIT) hf_banded_shield (NOT IN THE KIT) hf_barrel_raft (NOT IN THE KIT)
-        hf_broken_pike (NOT IN THE KIT) hf_driftwood_pile (NOT IN THE KIT) hf_dropped_goods (NOT IN THE KIT)
-        hf_ferry_bell (NOT IN THE KIT) hf_fish_weir (NOT IN THE KIT) hf_ford_marker (NOT IN THE KIT)
-        hf_hask_campfire (NOT IN THE KIT) hf_helm_heap (NOT IN THE KIT) hf_kerb_ring (NOT IN THE KIT)
-        hf_looted_trunk (NOT IN THE KIT) hf_palisade_broken (NOT IN THE KIT) hf_palisade_stake (NOT IN THE KIT)
-        hf_pay_ledger (NOT IN THE KIT) hf_pike_stakes (NOT IN THE KIT) hf_pikes_fallen (NOT IN THE KIT)
-        hf_pyre_unlit (NOT IN THE KIT) hf_river_net (NOT IN THE KIT) hf_rope_post (NOT IN THE KIT)
-        hf_rowboat_sunk (NOT IN THE KIT) hf_soaked_boots (NOT IN THE KIT) hf_soldier_pack_bank (NOT IN THE KIT)
-        hf_spilled_crates (NOT IN THE KIT) hf_standing_stone (NOT IN THE KIT)
-        hf_standing_stone_leaning (NOT IN THE KIT) hf_stone_cairn_marker (NOT IN THE KIT)
-        hf_stores_heap (NOT IN THE KIT) hf_sunk_cart (NOT IN THE KIT) hf_tally_sticks (NOT IN THE KIT)
-        hf_tent_torn (NOT IN THE KIT) hf_toll_chest (NOT IN THE KIT) hf_toll_stone (NOT IN THE KIT)
-        hf_toll_table (NOT IN THE KIT) hf_wagon_tipped (NOT IN THE KIT) hf_washed_cart (NOT IN THE KIT)
-        mb_fallen_log (NOT IN THE KIT) mb_fern (NOT IN THE KIT) mb_leaf_litter (NOT IN THE KIT)
-        mb_reeds (NOT IN THE KIT) mb_stepping_stones (NOT IN THE KIT) sack_pile (NOT IN THE KIT)
-        skull (NOT IN THE KIT) square_decal_moss_b (NOT IN THE KIT) square_decal_puddle_a (NOT IN THE KIT)
-        square_decal_tuft_a (NOT IN THE KIT) square_decal_tuft_b (NOT IN THE KIT)
+PROPS (0 owed of 6)
+  have  fell_bunk_tent fell_log_flume fell_log_stack fell_sawpit fell_wood_cart pine
 
-CREATURE BODIES AND CLIPS (5 owed of 5)
-  OWED  fell_hound                 Fell Hound: a creature  -> body_object
-  OWED  foreman_hobb               Hobb: a person  -> body_character
-  OWED  ogre_bucker                Ogre Bucker: a person  -> body_character
-  OWED  ogre_hurler                Ogre Hurler: a person  -> body_character
-  OWED  pitch_pine                 Pitch Pine: a creature  -> body_object
+CREATURE BODIES AND CLIPS (0 owed of 5)
+  have  camp_boar foreman_hobb ogre_bucker ogre_hurler pitch_pine
 
 ICONS (0 owed of 44)
-  have  head:fell_hound head:foreman_hobb head:ogre_bucker head:ogre_hurler head:pitch_pine big_bones bones
-        buckers_wedge hobbs_crosscut hobbs_salt hound_collar hurlers_splinter magic_essence maple_bow maple_crossbow
-        maple_log maple_spellbook maple_staff maple_wand mithril_belt mithril_boots mithril_faced_shield
-        mithril_gauntlets mithril_hatchets mithril_helm mithril_platebody mithril_platelegs mithril_sword
-        mithril_warhammer pitch_knot pithwood snakeskin_belt snakeskin_body snakeskin_boots snakeskin_gloves
-        snakeskin_helmet snakeskin_pants warlock_belt warlock_body warlock_boots warlock_gloves warlock_helmet
-        warlock_pants wolf_pelt
+  have  head:camp_boar head:foreman_hobb head:ogre_bucker head:ogre_hurler head:pitch_pine big_bones bones
+        buckers_wedge camp_boar_tusk hobbs_crosscut hobbs_salt hurlers_splinter magic_essence maple_bow
+        maple_crossbow maple_log maple_spellbook maple_staff maple_wand mithril_belt mithril_boots
+        mithril_faced_shield mithril_gauntlets mithril_hatchets mithril_helm mithril_platebody mithril_platelegs
+        mithril_sword mithril_warhammer pitch_knot pithwood snakeskin_belt snakeskin_body snakeskin_boots
+        snakeskin_gloves snakeskin_helmet snakeskin_pants warlock_belt warlock_body warlock_boots warlock_gloves
+        warlock_helmet warlock_pants wheat
+
 
 HOW EACH IS MADE (docs/PIXELLAB_WORKFLOW.md §1, §5b, §7)
   body_object: create_object_pro_flash, then animate_object v3, 38-40 gens

@@ -1,41 +1,26 @@
 ART LIST: BELLSTONE CUT (bellstone_cut, Levels 24-35). A skeleton cut from the ground's rows by
   node tools/pack.mjs art bellstone_cut. The art director writes the words, references and accept lines into it.
-Region kit: NONE (see TILES).
-Owed: 11 of 104 pieces, about 176-255 generations by the tool prices (an estimate; read get_balance before and after).
+Region kit: greenhaven, tile family cut, signature bc_treadwheel, bc_weapon_wagon.
+Owed: 0 of 102 pieces, about 0 generations by the tool prices (an estimate; read get_balance before and after).
 Law: style 1 only, never beside older art; one grid, one palette, one high top-down view (docs/ART_DIRECTION.md).
   ONE SAMPLE A KIND, read at x2 on its ground, before any batch (CLAUDE.md §10). Free first for a fix to shipped art (WORKFLOW §4b).
 
-TILES (1 owed of 2)
-  OWED  bellstone_cut              no region kit claims this ground: add it to src/data/world/region-kits.js (its family, its one or two signature pieces) before any art
-  have  hasks_ford_ground          painted floor, set ford
+TILES (0 owed of 2)
+  have  bellstone_cut_ground       painted floor, set quarry
+  have  cut family                 3 terrains, 3 tilesets, 0 Map Workshop map(s): a pair the layout meets and the family lacks is one more tileset_pro
 
 PROPS (0 owed of 55)
-  have  alder (NOT IN THE KIT) barrel_broken (NOT IN THE KIT) barrels (NOT IN THE KIT) bone_pile (NOT IN THE KIT)
-        bones (NOT IN THE KIT) cart_wheel (NOT IN THE KIT) coins_scattered (NOT IN THE KIT)
-        hf_arrow_cart_side (NOT IN THE KIT) hf_banded_shield (NOT IN THE KIT) hf_barrel_raft (NOT IN THE KIT)
-        hf_broken_pike (NOT IN THE KIT) hf_driftwood_pile (NOT IN THE KIT) hf_dropped_goods (NOT IN THE KIT)
-        hf_ferry_bell (NOT IN THE KIT) hf_fish_weir (NOT IN THE KIT) hf_ford_marker (NOT IN THE KIT)
-        hf_hask_campfire (NOT IN THE KIT) hf_helm_heap (NOT IN THE KIT) hf_kerb_ring (NOT IN THE KIT)
-        hf_looted_trunk (NOT IN THE KIT) hf_palisade_broken (NOT IN THE KIT) hf_palisade_stake (NOT IN THE KIT)
-        hf_pay_ledger (NOT IN THE KIT) hf_pike_stakes (NOT IN THE KIT) hf_pikes_fallen (NOT IN THE KIT)
-        hf_pyre_unlit (NOT IN THE KIT) hf_river_net (NOT IN THE KIT) hf_rope_post (NOT IN THE KIT)
-        hf_rowboat_sunk (NOT IN THE KIT) hf_soaked_boots (NOT IN THE KIT) hf_soldier_pack_bank (NOT IN THE KIT)
-        hf_spilled_crates (NOT IN THE KIT) hf_standing_stone (NOT IN THE KIT)
-        hf_standing_stone_leaning (NOT IN THE KIT) hf_stone_cairn_marker (NOT IN THE KIT)
-        hf_stores_heap (NOT IN THE KIT) hf_sunk_cart (NOT IN THE KIT) hf_tally_sticks (NOT IN THE KIT)
-        hf_tent_torn (NOT IN THE KIT) hf_toll_chest (NOT IN THE KIT) hf_toll_stone (NOT IN THE KIT)
-        hf_toll_table (NOT IN THE KIT) hf_wagon_tipped (NOT IN THE KIT) hf_washed_cart (NOT IN THE KIT)
-        mb_fallen_log (NOT IN THE KIT) mb_fern (NOT IN THE KIT) mb_leaf_litter (NOT IN THE KIT)
-        mb_reeds (NOT IN THE KIT) mb_stepping_stones (NOT IN THE KIT) sack_pile (NOT IN THE KIT)
-        skull (NOT IN THE KIT) square_decal_moss_b (NOT IN THE KIT) square_decal_puddle_a (NOT IN THE KIT)
-        square_decal_tuft_a (NOT IN THE KIT) square_decal_tuft_b (NOT IN THE KIT)
+  have  barrel_broken bc_arms_crate bc_arrow_spill bc_bedroll bc_block_stack bc_chip_heap bc_cookpot bc_dice_game
+        bc_drill_line bc_dropped_shield bc_jackdaw_nest bc_lean_to bc_pit_puddle bc_quarry_tools bc_rope_hook
+        bc_spear_stack bc_split_block bc_stone_sledge bc_treadwheel bc_water_butt bc_weapon_wagon bc_wedges
+        bc_windlass bone_pile bones bush cart_wheel coins_scattered collapsed_cart cw_broken_cart cw_snapped_pick
+        mb_fallen_log mb_fern mb_mossy_boulder mb_old_campfire mb_reeds mb_snapped_bow mb_stepping_stones
+        mc_burst_sack pine rocks sack_pile sack_stack skull square_decal_chips_a square_decal_chips_b
+        square_decal_moss_b square_decal_tuft_a square_decal_tuft_b sw_broken_ladder sw_coin_purse sw_drowned_cart
+        sw_lost_boot sw_rotten_barrel wk_gnawed_sack
 
-CREATURE BODIES AND CLIPS (5 owed of 5)
-  OWED  banded_deserter            Banded Deserter: a person  -> body_character
-  OWED  cut_jackdaw                Cut Jackdaw: a creature  -> body_object
-  OWED  pit_drowned                Pit Drowned: a creature  -> body_object
-  OWED  sergeant_brill             Sergeant Brill: a person  -> body_character
-  OWED  turncoat_bowman            Turncoat Bowman: a person  -> body_character
+CREATURE BODIES AND CLIPS (0 owed of 5)
+  have  banded_deserter cut_jackdaw pit_drowned sergeant_brill turncoat_bowman
 
 ICONS (0 owed of 40)
   have  head:banded_deserter head:cut_jackdaw head:pit_drowned head:sergeant_brill head:turncoat_bowman adept_belt
@@ -44,6 +29,7 @@ ICONS (0 owed of 40)
         iron_hatchets iron_helm iron_platebody iron_platelegs ironbound_shield jackdaw_hoard longbow oak_spellbook
         oak_wand pit_silt studded_belt studded_body studded_boots studded_gloves studded_helmet studded_pants
         wolf_pelt
+
 
 
 HOW EACH IS MADE (docs/PIXELLAB_WORKFLOW.md §1, §5b, §7)

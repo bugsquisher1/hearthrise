@@ -220,7 +220,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    weapons), its base's item Level, price and slot with two numbers traded; no row moves. ORDER: before the edge that lands them.
    S-110 (security GO-WITH-CHANGES): the new table hr_item_cuts (cut id -> base id, server-only) lets the settle bound a base and its cuts
    as one family (the forward file after the five gear-cuts files restates the bounds that read it). */
-const OUT = join(ROOT, 'supabase', 'migrations', '1244-gear-cuts-items-catalogue.generated.sql');
+/* NO DOGS AS ENEMIES (lane/v0312-grounds-design, 2026-12-15; the owner: wolves are fine, no domestic dogs): 1244 is APPLIED history and
+   this file carries it whole. Two live names move, ids kept: the Pyre Field's lurcher shows as Ash Wolf and its kennel_tag as Brass Tag.
+   ORDER: after every applied file; nothing reads a name. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1260-no-dogs-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

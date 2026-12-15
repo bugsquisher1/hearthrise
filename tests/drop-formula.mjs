@@ -206,10 +206,11 @@ const CASES = {
       }
     }
     if (veryRares < 200) return 'CONTROL: only ' + veryRares + ' Very Rares on the Lab\'s rolls dial, so the pair rule was barely played';
-    /* every base of a weapon cell lands (the base is drawn, not the first in the list): the Saltings', since File Breaker moved there from
-       Muster's (the designer, 2026-12-14; Muster homes no weapon Trait now) */
-    const mw = M.DR.traitBasesOf(M.grounds.HUNT_GROUNDS.the_saltings, G.traitSlots, M.D.DANGER_GROUNDS.the_saltings.gearLevel).weapon || [];
-    if (mw.length < 2 || mw.some((b) => !seenBase.has('the_saltings:weapon:' + b))) return 'the Saltings\' weapon bases landed ' + mw.filter((b) => seenBase.has('the_saltings:weapon:' + b)).length + ' of ' + mw.length;
+    /* every base of a weapon cell lands (the base is drawn, not the first in the list): the cell of File Breaker's live home (traits.js
+       source: the Muster Barrows until the Saltings opens, then its movesTo; lane/v0312-grounds-design, the designer 2026-12-15) */
+    const wg = T.file_breaker.source;
+    const mw = M.DR.traitBasesOf(M.grounds.HUNT_GROUNDS[wg], G.traitSlots, M.D.DANGER_GROUNDS[wg].gearLevel).weapon || [];
+    if (mw.length < 2 || mw.some((b) => !seenBase.has(wg + ':weapon:' + b))) return wg + '\'s weapon bases landed ' + mw.filter((b) => seenBase.has(wg + ':weapon:' + b)).length + ' of ' + mw.length;
     /* luck lifts the top rank, never past its cap */
     /* (lane loot-choices) on Carter's Rest, a rank-3 ground that still homes a Trait on a slot it drops (the wings' droppable ones moved early) */
     const wing = 'carters_rest', wrow = M.D.DANGER_GROUNDS[wing];
@@ -266,12 +267,12 @@ const CASES = {
       if (M.DR.kindOf(M.ITEMS.mithril_platebody) === M.DR.kindOf(M.ITEMS.warlock_body)) return 'plate and cloth read as one kind';
     }
     /* (lane loot-choices 2026-12-12, baseFit 'seat') THE BASE FITS THE HERO WHO WANTS IT: the same caster hunting beside a tank finds a tank's
-       Trait (Last File, a shield) on the tank's own kind, and every other Trait on its own kind, as above. On Bellstone Cut since Last File and
-       Banded Oath moved there (designer 2026-12-13): iron kits, its reference hold */
+       Trait (Last File, a shield) on the tank's own kind, and every other Trait on its own kind, as above. On the Muster Barrows, Last File's
+       live home until Bellstone Cut opens (traits.js movesTo; lane/v0312-grounds-design): the day it moves, this reads the Cut's iron kits */
     {
-      const mage = { weapon: 'oak_wand', body: 'adept_body', shield: 'oak_spellbook' };
-      const tank = { weapon: 'iron_sword', shield: 'ironbound_shield', body: 'iron_platebody' };
-      const sm = sampler(M, 'bellstone_cut', M.B.refHeldOf('bellstone_cut'), { hours: { rare: 0.01, very_rare: 0.02 }, worn: mage, company: [mage, tank] });
+      const mage = { weapon: 'maple_wand', body: 'warlock_body', shield: 'maple_spellbook' };
+      const tank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody' };
+      const sm = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn: mage, company: [mage, tank] });
       for (let i = 0; i < 3000; i++) sm.kill(1);
       let tanks = 0;
       for (const pc of sm.tr.found) {
@@ -281,13 +282,9 @@ const CASES = {
       }
       if (tanks < 50) return 'CONTROL: only ' + tanks + ' tank Traits found beside the tank';
       /* a bare armor slot reads the hero's other armor: neither wears a belt, yet each belt it finds (Muster's Long Rite) is the finder's cloth */
-      const mMage = { weapon: 'maple_wand', body: 'warlock_body', shield: 'maple_spellbook' };
-      const mTank = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody' };
-      const sm2 = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn: mMage, company: [mMage, mTank] });
-      for (let i = 0; i < 3000; i++) sm2.kill(1);
-      const bare = sm2.tr.found.filter((pc) => pc.slot === 'belt');
+      const bare = sm.tr.found.filter((pc) => pc.slot === 'belt');
       if (bare.length < 20) return 'CONTROL: only ' + bare.length + ' belts found in a bare belt slot';
-      for (const pc of bare) { const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? mTank : mMage; if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w.body])) return 'a bare ' + pc.slot + ' slot found ' + pc.base + ', off the ' + seat + '\'s armor'; }
+      for (const pc of bare) { const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? tank : mage; if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w.body])) return 'a bare ' + pc.slot + ' slot found ' + pc.base + ', off the ' + seat + '\'s armor'; }
       if (M.TR.seatOfWorn(tank) !== 'tank' || M.TR.seatOfWorn(mage) !== 'mage') return 'the worn sets read as seats ' + M.TR.seatOfWorn(tank) + ' and ' + M.TR.seatOfWorn(mage);
     }
     return null;

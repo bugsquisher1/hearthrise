@@ -15,14 +15,14 @@
 // Krell's Binders carried them up onto the high field and burned them on long rows of pyres, so they would not rise. They rose
 // anyway: Krell's rite bound them to the fire instead of freeing them (Krell's Hold, 85-110, is the region's end). The Hold's
 // woodmen who fed the pyres, the Stokers, died at their work and still feed them, and forged in the pyres' heat: the Emberforged
-// gear is theirs. The company's camp dogs, the Lurchers, never left their dead and live off the ash. The Hearth lays the dead to
-// rest: their Bone Chips burn at Inner Flame 40, Grave Dust at 46, a Lurcher's Razor Claw at 52, a Wraith Veil at 72.
+// gear is theirs. Gray wolves, the Ash Wolves (id lurcher), came down to the pyres and live off the ash. The Hearth lays the dead to
+// rest: their Bone Chips burn at Inner Flame 40, Grave Dust at 46, an Ash Wolf's Razor Claw at 52, a Wraith Veil at 72.
 //
 // THE FIRE IS THIS GROUND'S LESSON. The class is Undead (a hammer breaks it, fire does 15% more, frost 25% less, poison 50% less).
 // The pyres already burned the Charred Pikemen, the Stokers and the Provosts once: each overrides the ELEMENT axis, so fire does
 // 25% less to them and frost does full (monster-classes.js: a stated profile replaces the class's). Two bodies differ the other
 // way: the Pyre Wraith keeps the class's elements and overrides the WEAPON axis (a spell breaks Krell's binding: weak to magic),
-// and the Lurchers are living dogs (Mammal: an arrow's ground, fire does 15% more). So the Mage brings Frost Lance and Chalked Ice
+// and the Ash Wolves are living beasts (Mammal: an arrow's ground, fire does 15% more). So the Mage brings Frost Lance and Chalked Ice
 // Runes here, and a sword-and-shield hero's Flame Strike earns less than it does at the Slake (the bag guide below says so).
 // A weakness is +20% damage and +15% accuracy (combat.js WEAKNESS_BONUS); a resistance is the bestiary's words only (no engine
 // reads weaponResist, flagged to Systems by the Slake). Weights at density 4: hammer-weak 16 of 24, ranged-weak 4, magic-weak 4.
@@ -79,7 +79,7 @@ export default definePack({
     /* on the road in, one tile a seat */
     start: [[29, 38], [30, 38], [28, 38], [31, 38]],
     pockets: [
-      /* P0 the Gate Pyres: the first pull, the dead the carts left by the gate, and a dog among them */
+      /* P0 the Gate Pyres: the first pull, the dead the carts left by the gate, and a wolf among them */
       box([10, 29, 27, 37], [20, 32], [CP, CP], [LU, CP, ST, CP, PW, CP]),
       /* P1 the Shroud Rows: the dead laid out for a pyre that never came, and the Wraiths rising out of their shrouds */
       box([3, 15, 22, 26], [9, 20], [PW, PW], [CP, CP, CP, ST, CP, LU]),

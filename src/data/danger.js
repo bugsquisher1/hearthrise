@@ -311,7 +311,7 @@ export const DANGER_GROUNDS = Object.freeze({
   /* refStep 670, refKillsHead 121 and coinPm 18300 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3), not new-ground's 680, 125
      and 14900. On the C7 four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) the first cut paid 1.02x the Muster's XP at
      62-65, so moving up paid nothing. A kill can't pay more than PAY.refKillsHead's share (CC-1), so the Fell got quicker bodies (Buckers and
-     Hounds over Pitch Pines), its kill rate is read at that ceiling and its reference at the first cut's 670 (the MID four held 670-680 over
+     Boars over Pitch Pines), its kill rate is read at that ceiling and its reference at the first cut's 670 (the MID four held 670-680 over
      three cuts). It pays 1.14x the Muster's XP and 1.18x its gold a head at 62-65. Top 70, fading past it at 20 a Level (2026-12-14
      playtest: at Bellstone's 14 the Fell's pay rows, measured at 71, told a four back at its hold 880 against the Pyre Field's 947, under
      MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+).

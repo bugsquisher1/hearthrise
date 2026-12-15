@@ -26,7 +26,7 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
    places them until a map row names them. */
 
 /* `fellfolk` and `saltfolk` (thread "Build the next hunting zones" 2026-12-14, tools/world-art/import-zones-2026-12-14.mjs): Hobb's Fell's five
-   (the Ogre Bucker, the Ogre Hurler, Hobb, the Pitch Pine, the Fell Hound) and the Saltings' five (the Salt Boiler, Ancel, the Brine Spirit,
+   (the Ogre Bucker, the Ogre Hurler, Hobb, the Pitch Pine, the Camp Boar) and the Saltings' five (the Salt Boiler, Ancel, the Brine Spirit,
    the Pan Fire, the Pan Gull). `fell` and `saltings`: their painted floors and signature pieces (zone-grounds-2026-12-14.mjs). Staged like
    morrowfolk: nothing places them until the grounds ship. */
 

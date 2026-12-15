@@ -158,9 +158,9 @@ export default definePack({
     magic: { heal: { id: 'cooked_lobster', qty: 100 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },
   /* THE PACK'S TEST FACTS. bridge: the walk's narrowest row (the Ford's grid). dropRef: the four the ground is built for (one-hunt-ladder.md),
      at the floor in the harness's own-tier set, as the Muster's (lane/v0312-grounds-design, the designer 2026-12-14). valueToday is COMPUTED
-     the Muster's way, not a pre-conversion pin: that four's expected coin a head (4,724 g/h) and commons (671) plus the
+     the Muster's way, not a pre-conversion pin: that four's expected coin a head (4,724 g/h) and commons (657, the Camp Boar's Wheat) plus the
      gear-faucet's half of the coin (2,362), the most the hour's worn gear may sell for. */
   checks: { bridge: [[22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 21], [28, 21], [29, 21], [30, 21], [31, 21], [32, 21], [33, 21], [34, 21], [35, 21], [36, 21]],
-    dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 7757 },
+    dropRef: { roles: ['tank', 'ranger', 'mage', 'healer'], full: true }, valueToday: 7743 },
   map,
 });

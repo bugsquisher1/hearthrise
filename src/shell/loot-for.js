@@ -16,6 +16,7 @@ import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
 import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf } from '../session/item-sections.js';
+import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
 /* The order a find's uses are told in: one that puts it on now first */
@@ -48,13 +49,18 @@ export function lootFor(heroes, id) {
   return best;
 }
 
+/* A sidegrade's trade in Equip upgrades' own words (upgrade-plan.js gainsOf), the first of each side: "+3 Defense, -2 Melee accuracy", or ''. */
+function tradeWords(f) {
+  return f.before && f.after ? [gainsOf(f.before, f.after)[0], gainsOf(f.before, f.after, true)[0]].filter(Boolean).map((g) => g.text).join(', ') : '';
+}
+
 /** The words a find's use reads in under its name: "Upgrade for Mirela", "Sidegrade for Hollis · +3 Defense, −2 Melee accuracy",
     "Hollis grows into it". The trade in Equip upgrades' own words (upgrade-plan.js gainsOf), the first of each side. */
 export function lootForWords(f) {
   if (!f) return '';
   if (f.verdict === 'upgrade') return t('summary.for_upgrade', { name: f.name });
   if (f.verdict === 'later') return t('summary.for_later', { name: f.name });
-  const trade = f.before && f.after ? [gainsOf(f.before, f.after)[0], gainsOf(f.before, f.after, true)[0]].filter(Boolean).map((g) => g.text).join(', ') : '';
+  const trade = tradeWords(f);
   return trade ? t('summary.for_side_trade', { name: f.name, trade }) : t('summary.for_side', { name: f.name });
 }
 
@@ -77,6 +83,23 @@ export function topLoot(heroes, loot) {
 export function keptChoices(cs, bag) {
   const out = new Set();
   for (const r of bag || []) { const j = r && r.id ? judgeFor(cs, r.id) : null; if (j && j.verdict !== 'upgrade') out.add(r.id); }
+  return out;
+}
+
+/**
+ * THE SIDEGRADES WAITING IN THE BAG (live playthrough v0.3.12: the Back in town card read all Done while "Sidegrade for Hollis" sat in the
+ * bag): each stack of `bag` this hero reads as a sidegrade (judgeFor), never a locked stack (the player kept it: the plan section's `locked`)
+ * and never a piece the Choose row already names (`skip`). [{ id, words }], `words` the piece and its trade. Pure over the sections.
+ */
+export function sidegradesOf(cs, bag, rules, skip) {
+  const out = [];
+  for (const r of bag || []) {
+    if (!r || !r.id || (rules && rules.locked && rules.locked.has(r.id)) || (skip && skip.has(r.id))) continue;
+    const j = judgeFor(cs, r.id);
+    if (!j || j.verdict !== 'sidegrade') continue;
+    const trade = tradeWords(j);
+    out.push({ id: r.id, words: trade ? t('summary.side_piece', { name: itemName(r.id), trade }) : itemName(r.id) });
+  }
   return out;
 }
 

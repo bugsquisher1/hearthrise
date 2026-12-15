@@ -1,5 +1,8 @@
 # Handoffs
 
+### 2026-12-15 · BACKEND (lane/k9778z-leave, leave-then) → COORDINATOR, SECURITY, SYSTEMS · IN FLIGHT: "leave the hunt, then do X" finishes on the server
+Base `origin/set/v0.3.11` e978d7e5ff. Fable fixes.md "Still open" item 1: Join from a hunt, Invite from a hunt and "Equip upgrades and go back in" run as browser sequences that die if the page closes in the ~30 s a Leave takes. This lane records the follow-up on the Leave and finishes it server-side. Details land here when the lane is done.
+
 ### 2026-12-13 · SYSTEMS (claude/project-thread-pkj7c7, friends flow) → COORDINATOR, SECURITY · one invite and one Join group two friends' fours
 Base `origin/set/v0.3.10` 37556e1af. Played first on the local world with two accounts at Level 5 (each a recruited four): the friend's Invite read "Party full", the Join "Already in a party", grouping 2+2 took about twelve presses in three windows, and Bring could not regroup a company after.
 1. **For the COORDINATOR (apply, Lane C):** `1238-party-join-with.sql` STAGED (sidecar note). NEW `hr_hunt_party_join_with`; CHANGED `hr_party_invite_core` and `hr_party_seat_own`. EDGE: none. The client push follows the apply (the Join press calls the new verb). `live-hash-drift` and `restore-census` need their re-measure at apply (no new table).

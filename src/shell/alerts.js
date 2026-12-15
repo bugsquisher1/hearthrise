@@ -264,9 +264,7 @@ export function createAlertCenter(account, opts) {
   const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
-  /* THE PAGE IS HIDDEN (leaving({ hidden: true }) until shown()): a read then is no return (live playthrough 2026-12-15 #5: the hero on screen is
-     still read until the page goes away, AccountSession awayAfterMs; that read was judged, seconds away and nothing said, the return used up, and
-     the catch-up an hour later renewed its stamp unjudged, so the card told the other three). The first read after it is shown is the return. */
+  /* HIDDEN (leaving({ hidden }) to shown()): a read is no return, the next one shown is (live 2026-12-15 #5: the hero on screen, read while hidden, lost its line) */
   let pageHidden = false;
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
@@ -583,8 +581,7 @@ export function createAlertCenter(account, opts) {
     /** THE PLAYER LOOKED AWAY OR BACK WITH THE PAGE SHOWING (src/app/boot.js: the window's blur and focus; Tyler 2026-12-07, the tab left open): away,
         no stamp is renewed, so the absence keeps its start; back, every open hero is judged as on a return, and a hunt that ended meanwhile is the card. */
     attend(here) { if (here) pageHidden = false; if (here === !idle) return; idle = !here; if (here) for (const cs of account.characters()) if (watching.has(cs.slot)) { returning.add(cs.slot); scan(cs); } },
-    /** THE PAGE IS SHOWN AGAIN (src/app/boot.js, visibilitychange): reads judge the return again, each hero's next one first (the catch-up the
-        account asks as it comes back, page-away.js), never the record it held while hidden. */
+    /** THE PAGE IS SHOWN AGAIN (src/app/boot.js, visibilitychange): each hero's next read (the catch-up, page-away.js) is its return. */
     shown() { pageHidden = false; },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** The page is being left (src/app/boot.js): every open hero's last-seen stamp and whatever residue still sits in the debounce (a Got it, a

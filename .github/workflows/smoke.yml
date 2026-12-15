@@ -4318,7 +4318,7 @@ jobs:
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/crowns-store.mjs
-      - name: Crowns book and store - closed until the server opens it, spent at the server's price, journalled, never credited (1250, 1251)
+      - name: Crowns book and store - closed until the server opens it, spent at the server's price, journalled, never credited (1261, 1263)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-crown-store.mjs --check
@@ -4345,7 +4345,7 @@ jobs:
         run: |
           node tests/hall-works-window.mjs
       # tests/outfit-versions-db.mjs
-      - name: Outfit versions - a look is worn only by a hero whose server role it has a version for (1252, 1253)
+      - name: Outfit versions - a look is worn only by a hero whose server role it has a version for (1264, 1265)
         if: ${{ !cancelled() }}
         run: |
           node tests/outfit-versions-db.mjs

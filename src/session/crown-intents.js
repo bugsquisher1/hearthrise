@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/crown-intents.js — KEEPING A LOOK FOR CROWNS (1251-crowns-book.sql hr_crown_store_buy; the wardrobe calls of 2026-12-14).
+// src/session/crown-intents.js — KEEPING A LOOK FOR CROWNS (1263-crowns-book.sql hr_crown_store_buy; the wardrobe calls of 2026-12-14).
 //
 // ONE intent naming this character's slot, the store item and the price the `crowns` section showed (crownsOf: never a price of its own),
 // and a fresh key. The server re-reads its own catalogue, price, balance, ownership and day under its locks and answers quote_changed when

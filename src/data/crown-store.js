@@ -3,7 +3,7 @@
 //   docs/design/redesign/10-premium.md section 4, the wardrobe calls of 2026-12-14).
 //
 // CROWNS are bought with real money (Steam, a later lane) or from players for gold, never earned in play (CLAUDE.md section 1). The
-//   server owns the balance and its append-only journal (supabase/migrations/1251-crowns-book.sql). Everything bought with Crowns binds
+//   server owns the balance and its append-only journal (supabase/migrations/1263-crowns-book.sql). Everything bought with Crowns binds
 //   to the ACCOUNT: every hero of it may use it, and it never trades (10-premium section 4: "Only Crowns trade").
 //
 // CROWN_STORE. One row a thing the store sells, in shelf order:

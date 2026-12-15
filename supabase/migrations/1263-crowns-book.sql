@@ -1,17 +1,17 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1251-crowns-book.sql — THE CROWNS BOOK AND THE CROWNS STORE, CLOSED: AN ACCOUNT'S BALANCE AND ITS APPEND-ONLY
+-- supabase/migrations/1263-crowns-book.sql — THE CROWNS BOOK AND THE CROWNS STORE, CLOSED: AN ACCOUNT'S BALANCE AND ITS APPEND-ONLY
 --   JOURNAL, ONE BUY VERB, AND THE FIRST STORE ROWS, THE 16 WARDROBE LOOKS THE ACCOUNT KEEPS FOR EVERY HERO
 --   (lane/crowns-book, backend-architect, 2026-12-14; docs/design/redesign/10-premium.md section 4; the wardrobe calls of 2026-12-14;
 --   CLAUDE.md section 1: Crowns are bought with real money or from players for gold, never earned in play, a server-owned journalled
 --   currency).
 --
--- STATUS: supabase/migration-notes/1251-crowns-book.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1250-crown-store-catalogue.generated.sql (hr_crown_store_items,
+-- STATUS: supabase/migration-notes/1263-crowns-book.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1261-crown-store-catalogue.generated.sql (hr_crown_store_items,
 --   hr_crown_store_rule) and after 1068-faction-company.sql (the hr_outfit_owned this file restates). Applied as ONE transaction by the
 --   apply tool; never begin/commit here. Ends with its §4 self-check. EDGE: none (no engine module reads a look or a Crown).
 --   CLIENT: none has to land first (a client that does not read `crowns` ignores it; the Shop tab lane builds the reader, the buy press
 --   and the Wardrobe shelves on this contract).
--- ON THE PRE-EA SECURITY LIST (S-112, docs/design/redesign/13-security-list.md): REAL MONEY, the first Crowns surface.
+-- ON THE PRE-EA SECURITY LIST (S-113, docs/design/redesign/13-security-list.md): REAL MONEY, the first Crowns surface.
 --
 -- ── WHAT THIS FILE IS, AND WHAT IT IS NOT ─────────────────────────────────────
 --   IT IS the book every Crown will move through and the one verb that spends from it. IT IS CLOSED: the server switch `crowns`
@@ -98,7 +98,7 @@ do $mig$
 declare v_md5 text;
 begin
   if to_regclass('public.hr_crown_store_items') is null or to_regclass('public.hr_crown_store_rule') is null then
-    raise exception 'PRECONDITION: apply 1250-crown-store-catalogue.generated.sql first (hr_crown_store_items, hr_crown_store_rule)'; end if;
+    raise exception 'PRECONDITION: apply 1261-crown-store-catalogue.generated.sql first (hr_crown_store_items, hr_crown_store_rule)'; end if;
   if to_regclass('public.player_state') is null or to_regclass('public.player_intents') is null or to_regclass('public.hr_outfits') is null
      or to_regclass('public.hr_faction_company_claims') is null or to_regclass('public.player_cosmetics') is null
      or to_regclass('public.hr_feature_switches') is null or to_regclass('public.hr_state_sections') is null
@@ -124,7 +124,7 @@ begin
   -- THE PIN: hr_outfit_owned is 1068-faction-company.sql's image (pre) or this file's own (post, a second apply); anything else is a
   -- body another lane moved, and restating over it would drop that change.
   select md5(prosrc) into v_md5 from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure;
-  if v_md5 is null or v_md5 not in ('c22dee908e7f696a004348b4503f91aa', '8c92e0f5031c06ea44e96d3f580bd51a') then
+  if v_md5 is null or v_md5 not in ('c22dee908e7f696a004348b4503f91aa', 'ba159ebb662c705f375b29a56408551f') then
     raise exception 'PRECONDITION: hr_outfit_owned is not 1068-faction-company.sql''s image nor this file''s (md5 %): re-derive the restatement', v_md5; end if;
 end $mig$;
 
@@ -136,7 +136,7 @@ create table if not exists public.account_crowns (
   updated_at timestamptz not null default now()
 );
 comment on table public.account_crowns is
-  '1251-crowns-book.sql (10-premium section 4): an ACCOUNT''s Crowns, one row an account that ever held any (no row is 0); balance >= 0, '
+  '1263-crowns-book.sql (10-premium section 4): an ACCOUNT''s Crowns, one row an account that ever held any (no row is 0); balance >= 0, '
   'version up one a movement. Written ONLY by hr_crown_store_buy (a debit, under this row''s lock); every movement is a crowns_journal row. '
   'Nothing in this file credits a Crown.';
 alter table public.account_crowns enable row level security;
@@ -158,7 +158,7 @@ create table if not exists public.crowns_journal (
 );
 create index if not exists crowns_journal_user_at on public.crowns_journal (user_id, at);
 comment on table public.crowns_journal is
-  '1251-crowns-book.sql (10-premium section 4): every movement of an account''s Crowns, APPEND-ONLY (hr_crowns_journal_frozen refuses '
+  '1263-crowns-book.sql (10-premium section 4): every movement of an account''s Crowns, APPEND-ONLY (hr_crowns_journal_frozen refuses '
   'UPDATE, DELETE and TRUNCATE, no retention window): kind (spend only today), delta, the balance after, ref (what it bought), idem (the '
   'press''s key), slot (the hero that pressed), at (the server''s clock). No foreign key to the account: a payments record outlives it.';
 alter table public.crowns_journal enable row level security;
@@ -167,7 +167,7 @@ revoke all on public.crowns_journal from public, anon, authenticated, service_ro
 create or replace function public.hr_crowns_journal_frozen()
 returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
 begin
-  -- CROWNS-BOOK (1251-crowns-book.sql): the Crowns journal is a real-money record. A movement is corrected by a new row, never an edit.
+  -- CROWNS-BOOK (1263-crowns-book.sql): the Crowns journal is a real-money record. A movement is corrected by a new row, never an edit.
   raise exception 'crowns_journal is append-only (attempted %)', tg_op using errcode = 'check_violation';
 end $fn$;
 drop trigger if exists hr_crowns_journal_frozen on public.crowns_journal;
@@ -190,7 +190,7 @@ create table if not exists public.account_looks (
   primary key (user_id, look)
 );
 comment on table public.account_looks is
-  '1251-crowns-book.sql (the wardrobe, 2026-12-14): a look an ACCOUNT bought for Crowns, kept for good by every hero of it with or without '
+  '1263-crowns-book.sql (the wardrobe, 2026-12-14): a look an ACCOUNT bought for Crowns, kept for good by every hero of it with or without '
   'Premium (hr_outfit_owned''s account door), never traded. journal_id is the crowns_journal spend that paid for it. Written ONLY by '
   'hr_crown_store_buy under the book''s lock.';
 alter table public.account_looks enable row level security;
@@ -198,7 +198,7 @@ revoke all on public.account_looks from public, anon, authenticated, service_rol
 
 -- THE DOOR: off. Moved only by a Coordinator-applied migration (2027-03-21-feature-switches.sql: off | accounts | testers | everyone).
 insert into public.hr_feature_switches (switch_id, scope, note) values
-  ('crowns', 'off', '1251-crowns-book.sql: the Crowns store and book (hr_crown_store_buy; the `crowns` section''s open); off = crowns_closed for everyone, nothing moves')
+  ('crowns', 'off', '1263-crowns-book.sql: the Crowns store and book (hr_crown_store_buy; the `crowns` section''s open); off = crowns_closed for everyone, nothing moves')
   on conflict (switch_id) do nothing;
 
 -- ── §2 THE OFFERS AND THE SECTION ────────────────────────────────────────────
@@ -207,7 +207,7 @@ returns table (item text, kind text, look text, crowns bigint, ordinal int)
 language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
 begin
-  -- CROWNS-BOOK (1251-crowns-book.sql): the store rows a player can buy NOW, the one list the section and the verb read. A catalogue row
+  -- CROWNS-BOOK (1263-crowns-book.sql): the store rows a player can buy NOW, the one list the section and the verb read. A catalogue row
   -- is sold only while its look is a premium outfit row (the table keeps bundles and faction looks off those, §0): a look no hero can
   -- wear is never sold.
   return query
@@ -222,7 +222,7 @@ create or replace function public.hr_crowns_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare v_b public.account_crowns%rowtype; v_per int; v_today int;
 begin
-  -- THE SECTION `crowns` (1251-crowns-book.sql): the ACCOUNT's book and store, the same on every hero (p_slot names none of it).
+  -- THE SECTION `crowns` (1263-crowns-book.sql): the ACCOUNT's book and store, the same on every hero (p_slot names none of it).
   if p_user is null then return null; end if;
   select * into v_b from public.account_crowns a where a.user_id = p_user;
   select r.per_day into v_per from public.hr_crown_store_rule r;
@@ -254,7 +254,7 @@ declare
   v_after bigint;
   v_jid   bigint;
 begin
-  -- CROWN-STORE-BUY (1251-crowns-book.sql): one press, one store item, at the server's price, from the ACCOUNT's Crowns.
+  -- CROWN-STORE-BUY (1263-crowns-book.sql): one press, one store item, at the server's price, from the ACCOUNT's Crowns.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -347,7 +347,7 @@ as $plc$
 -- (2027-02-10-settle-plan-cache.generated.sql's reason).
 -- FACTION-OUTFIT-PATH (2027-05-19-faction-outfit-path.sql): a faction look is the hero's while it holds every piece the look names.
 -- FACTION-COMPANY (1068-faction-company.sql): the pieces are the COMPANY's, so one claim dresses every hero of the account.
--- CROWNS-BOOK (1251-crowns-book.sql): a look the ACCOUNT bought for Crowns (account_looks) is every one of its heroes', for good.
+-- CROWNS-BOOK (1263-crowns-book.sql): a look the ACCOUNT bought for Crowns (account_looks) is every one of its heroes', for good.
 #variable_conflict use_column
 declare
   v_held text[];
@@ -391,10 +391,10 @@ begin
 end $mig$;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_crown_store_buy', 'p_slot integer, p_item text, p_price_seen bigint, p_idem uuid', 'authenticated',
-   'added 1251-crowns-book.sql (lane/crowns-book): REAL MONEY (the Crowns store, 10-premium section 4) - spends the account''s Crowns on one store item (a wardrobe look the account keeps) at the server''s price; refuses crowns_closed while the switch is off, owned, quote_changed, short_crowns, crowns_daily_cap; credits nothing; pre-EA Security list S-112')
+   'added 1263-crowns-book.sql (lane/crowns-book): REAL MONEY (the Crowns store, 10-premium section 4) - spends the account''s Crowns on one store item (a wardrobe look the account keeps) at the server''s price; refuses crowns_closed while the switch is off, owned, quote_changed, short_crowns, crowns_daily_cap; credits nothing; pre-EA Security list S-113')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 insert into public.hr_state_sections (key, fn, note) values
-  ('crowns', 'hr_crowns_view', '1251-crowns-book.sql: the account''s Crowns book and store, the same on every hero (open, balance, version, owned [looks], store [{item, kind, look, crowns}], per_day, today)')
+  ('crowns', 'hr_crowns_view', '1263-crowns-book.sql: the account''s Crowns book and store, the same on every hero (open, balance, version, owned [looks], store [{item, kind, look, crowns}], per_day, today)')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back by a sentinel ──
@@ -412,65 +412,65 @@ insert into public.hr_state_sections (key, fn, note) values
 -- (e) THE JOURNAL: an UPDATE, a DELETE and a crediting row are refused; the book's balance is the journal's last balance.
 do $chk$
 declare
-  c_u  constant uuid := '000000c0-0000-4000-a000-0000a2125101';
-  k    constant text := '000000c0-0000-4000-b000-00a21251';
+  c_u  constant uuid := '000000c0-0000-4000-a000-0000a2126301';
+  k    constant text := '000000c0-0000-4000-b000-00a21263';
   v    jsonb; v_txt text; v_role text; v_ver bigint; v_n int; v_i int; v_per int;
   v_a  record; v_b record; v_items text[]; v_fund bigint;
 begin
   -- (a) THE SURFACE
   v_txt := 'public.hr_crown_store_buy(integer,text,bigint,uuid)';
-  if not has_function_privilege('authenticated', v_txt, 'execute') then raise exception '1251 §4(a): the signed-in client cannot run %', v_txt; end if;
+  if not has_function_privilege('authenticated', v_txt, 'execute') then raise exception '1263 §4(a): the signed-in client cannot run %', v_txt; end if;
   foreach v_role in array array['anon', 'service_role', 'hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_txt, 'execute') then
-      raise exception '1251 §4(a): % can execute %', v_role, v_txt; end if;
+      raise exception '1263 §4(a): % can execute %', v_role, v_txt; end if;
   end loop;
   if not exists (select 1 from public.hr_client_rpc_baseline b where b.grantee = 'authenticated' and b.proname = 'hr_crown_store_buy'
                   and b.identity_args = pg_get_function_identity_arguments(v_txt::regprocedure)) then
-    raise exception '1251 §4(a): % is not on the client baseline with its exact identity', v_txt; end if;
+    raise exception '1263 §4(a): % is not on the client baseline with its exact identity', v_txt; end if;
   if not (select p.prosecdef from pg_proc p where p.oid = v_txt::regprocedure)
      or not exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid = v_txt::regprocedure and c like 'search_path=%') then
-    raise exception '1251 §4(a): % is not SECURITY DEFINER with a pinned search_path', v_txt; end if;
+    raise exception '1263 §4(a): % is not SECURITY DEFINER with a pinned search_path', v_txt; end if;
   foreach v_txt in array array['public.hr_crown_store_offers()', 'public.hr_crowns_view(uuid,integer)', 'public.hr_crowns_journal_frozen()',
                                'public.hr_outfit_owned(uuid,integer)'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_txt, 'execute') then
-        raise exception '1251 §4(a): % can execute %', v_role, v_txt; end if;
+        raise exception '1263 §4(a): % can execute %', v_role, v_txt; end if;
     end loop;
   end loop;
   foreach v_txt in array array['public.account_crowns', 'public.crowns_journal', 'public.account_looks'] loop
     if not (select c.relrowsecurity from pg_class c where c.oid = v_txt::regclass)
        or exists (select 1 from pg_policies where schemaname = 'public' and tablename = split_part(v_txt, '.', 2)) then
-      raise exception '1251 §4(a): % is not RLS on with no policy', v_txt; end if;
+      raise exception '1263 §4(a): % is not RLS on with no policy', v_txt; end if;
     foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
       if has_table_privilege(v_role, v_txt, 'select') or has_table_privilege(v_role, v_txt, 'insert')
          or has_table_privilege(v_role, v_txt, 'update') or has_table_privilege(v_role, v_txt, 'delete')
          or has_table_privilege(v_role, v_txt, 'truncate') then
-        raise exception '1251 §4(a): % holds a privilege on %', v_role, v_txt; end if;
+        raise exception '1263 §4(a): % holds a privilege on %', v_role, v_txt; end if;
     end loop;
   end loop;
   if (select count(*) from pg_trigger t where t.tgrelid = 'public.crowns_journal'::regclass and not t.tgisinternal
         and t.tgfoid = 'public.hr_crowns_journal_frozen()'::regprocedure and t.tgenabled <> 'D') <> 2 then
-    raise exception '1251 §4(a): the journal''s two append-only triggers are not both attached and enabled'; end if;
+    raise exception '1263 §4(a): the journal''s two append-only triggers are not both attached and enabled'; end if;
   if not exists (select 1 from public.hr_feature_switches where switch_id = 'crowns') then
-    raise exception '1251 §4(a): the crowns switch row is absent'; end if;
+    raise exception '1263 §4(a): the crowns switch row is absent'; end if;
   if not exists (select 1 from public.hr_state_sections where key = 'crowns' and fn = 'hr_crowns_view') then
-    raise exception '1251 §4(a): the crowns section is not registered'; end if;
-  if (select md5(prosrc) from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure) is distinct from '8c92e0f5031c06ea44e96d3f580bd51a' then
-    raise exception '1251 §4(a): hr_outfit_owned is not on this file''s post pin'; end if;
+    raise exception '1263 §4(a): the crowns section is not registered'; end if;
+  if (select md5(prosrc) from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure) is distinct from 'ba159ebb662c705f375b29a56408551f' then
+    raise exception '1263 §4(a): hr_outfit_owned is not on this file''s post pin'; end if;
   perform public.hr_assert_grant_hygiene(true);
   select r.per_day into v_per from public.hr_crown_store_rule r;
   if v_per is null or (select count(*) from public.hr_crown_store_items) < v_per + 1 then
-    raise exception '1251 §4: the catalogue holds fewer than per_day + 1 items to probe the day with'; end if;
+    raise exception '1263 §4: the catalogue holds fewer than per_day + 1 items to probe the day with'; end if;
 
   begin
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1251 crowns-book probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1263 crowns-book probe') on conflict (user_id) do nothing;
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1251 §4: hr_create_character(0) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1263 §4: hr_create_character(0) refused: %', v; end if;
     v := public.hr_create_character(1);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1251 §4: hr_create_character(1) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1263 §4: hr_create_character(1) refused: %', v; end if;
     -- FIXTURES (rolled back): every store look an outfit row a hero could wear while Premium runs (the wardrobe lane lands the real
     -- rows; a row it landed already stays as it is), Premium off on both heroes, and a balance.
     insert into public.hr_outfits (outfit_id, premium, regions, sort)
@@ -479,13 +479,13 @@ begin
     update public.player_state set premium_until = null where user_id = c_u;
     v_fund := 1000000;
     insert into public.account_crowns (user_id, balance) values (c_u, v_fund);
-    -- the first probe look one hero 1 can wear (1253-outfit-versions.sql: a look only for a role it has a version for; read through
+    -- the first probe look one hero 1 can wear (1265-outfit-versions.sql: a look only for a role it has a version for; read through
     -- to_jsonb so the file still runs before hr_outfits.roles exists), then the shelf order
     select array_agg(s.item order by (select coalesce(to_jsonb(o)->'roles', 'null'::jsonb) = 'null'::jsonb
                                              or to_jsonb(o)->'roles' ? coalesce(public.hr_role_view(c_u, 1)->>'id', '')
                                         from public.hr_outfits o where o.outfit_id = s.look) desc, s.ordinal)
       into v_items from public.hr_crown_store_offers() s;
-    if coalesce(array_length(v_items, 1), 0) < v_per + 1 then raise exception '1251 §4: the probe looks are not all on offer: %', v_items; end if;
+    if coalesce(array_length(v_items, 1), 0) < v_per + 1 then raise exception '1263 §4: the probe looks are not all on offer: %', v_items; end if;
     select s.item, s.look, s.crowns into v_a from public.hr_crown_store_offers() s where s.item = v_items[1];
 
     -- (b) CLOSED
@@ -493,50 +493,50 @@ begin
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_crown_store_buy(0, v_a.item, v_a.crowns, (k || '0001')::uuid);
     if v->>'error' is distinct from 'crowns_closed' or not (v ? 'state') or (v #>> '{crowns,open}')::boolean then
-      raise exception '1251 §4(b): a press while closed answered %', v - 'state'; end if;
+      raise exception '1263 §4(b): a press while closed answered %', v - 'state'; end if;
     if (select balance from public.account_crowns where user_id = c_u) <> v_fund or exists (select 1 from public.crowns_journal where user_id = c_u)
        or exists (select 1 from public.account_looks where user_id = c_u)
        or exists (select 1 from public.player_intents where user_id = c_u and intent like 'crown\_store:%') then
-      raise exception '1251 §4(b): a press while closed moved something'; end if;
+      raise exception '1263 §4(b): a press while closed moved something'; end if;
 
     -- (c) OPEN, for the probe account only
     update public.hr_feature_switches set scope = 'accounts', accounts = array[c_u] where switch_id = 'crowns';
     if v_a.look = any (public.hr_outfit_owned(c_u, 0)) or v_a.look = any (public.hr_outfit_owned(c_u, 1)) then
-      raise exception '1251 §4(c): a hero with no Premium owns a store look before it is bought'; end if;
+      raise exception '1263 §4(c): a hero with no Premium owns a store look before it is bought'; end if;
     v := public.hr_crown_store_buy(0, 'look_no_such_look', v_a.crowns, (k || '0002')::uuid);
-    if v->>'error' is distinct from 'bad_item' then raise exception '1251 §4(c): a forged item answered %', v - 'state'; end if;
+    if v->>'error' is distinct from 'bad_item' then raise exception '1263 §4(c): a forged item answered %', v - 'state'; end if;
     v := public.hr_crown_store_buy(0, 'Look''s', v_a.crowns, (k || '0003')::uuid);
-    if v->>'error' is distinct from 'bad_item' then raise exception '1251 §4(c): a malformed item answered %', v - 'state'; end if;
+    if v->>'error' is distinct from 'bad_item' then raise exception '1263 §4(c): a malformed item answered %', v - 'state'; end if;
     v := public.hr_crown_store_buy(0, v_a.item, v_a.crowns - 1, (k || '0004')::uuid);
     if v->>'error' is distinct from 'quote_changed' or (v #>> '{detail,price}')::bigint <> v_a.crowns or not (v ? 'state') then
-      raise exception '1251 §4(c): a forged price answered %', v - 'state'; end if;
+      raise exception '1263 §4(c): a forged price answered %', v - 'state'; end if;
     if (select balance from public.account_crowns where user_id = c_u) <> v_fund or exists (select 1 from public.crowns_journal where user_id = c_u)
        or exists (select 1 from public.account_looks where user_id = c_u) then
-      raise exception '1251 §4(c): a refused press moved something'; end if;
+      raise exception '1263 §4(c): a refused press moved something'; end if;
     select version into v_ver from public.player_state where user_id = c_u and slot = 0;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_crown_store_buy(0, v_a.item, v_a.crowns, (k || '0005')::uuid);
     if v->>'ok' <> 'true' or (v #> '{crowns,owned}') <> jsonb_build_array(v_a.look) or (v #>> '{crowns,balance}')::bigint <> v_fund - v_a.crowns
        or (v #>> '{charged,crowns}')::bigint <> v_a.crowns or (v->>'version')::bigint <> v_ver + 1 or not (v #>> '{crowns,open}')::boolean then
-      raise exception '1251 §4(c): the buy answered %', v - 'state'; end if;
+      raise exception '1263 §4(c): the buy answered %', v - 'state'; end if;
     select * into v_b from public.crowns_journal where user_id = c_u;
     if (select count(*) from public.crowns_journal where user_id = c_u) <> 1 or v_b.kind <> 'spend' or v_b.delta <> -v_a.crowns
        or v_b.balance <> v_fund - v_a.crowns or v_b.ref <> v_a.item or v_b.idem <> (k || '0005')::uuid or v_b.slot <> 0
        or (select balance from public.account_crowns where user_id = c_u) <> v_fund - v_a.crowns
        or (select count(*) from public.account_looks l where l.user_id = c_u and l.look = v_a.look and l.journal_id = v_b.id and l.crowns = v_a.crowns) <> 1 then
-      raise exception '1251 §4(c): the book, the journal or the kept look is not the one purchase'; end if;
+      raise exception '1263 §4(c): the book, the journal or the kept look is not the one purchase'; end if;
     if not (v_a.look = any (public.hr_outfit_owned(c_u, 0))) or not (v_a.look = any (public.hr_outfit_owned(c_u, 1))) then
-      raise exception '1251 §4(c): the look the account bought is not every hero''s'; end if;
+      raise exception '1263 §4(c): the look the account bought is not every hero''s'; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_outfit_set(1, v_a.look, '{}'::jsonb, (k || '0006')::uuid);
     if v->>'ok' <> 'true' or (v #>> '{outfit,worn}') is distinct from v_a.look then
-      raise exception '1251 §4(c): the other hero could not wear the kept look: %', v; end if;
+      raise exception '1263 §4(c): the other hero could not wear the kept look: %', v; end if;
     v := public.hr_crown_store_buy(0, v_a.item, v_a.crowns, (k || '0005')::uuid);
     if v->>'ok' <> 'true' or v->>'replayed' <> 'true' or (select balance from public.account_crowns where user_id = c_u) <> v_fund - v_a.crowns
        or (select count(*) from public.crowns_journal where user_id = c_u) <> 1 then
-      raise exception '1251 §4(c): the replayed key answered % and spent', v - 'state'; end if;
+      raise exception '1263 §4(c): the replayed key answered % and spent', v - 'state'; end if;
     v := public.hr_crown_store_buy(1, v_a.item, v_a.crowns, (k || '0007')::uuid);
-    if v->>'error' is distinct from 'owned' or not (v ? 'state') then raise exception '1251 §4(c): a new key for a kept look answered %', v - 'state'; end if;
+    if v->>'error' is distinct from 'owned' or not (v ? 'state') then raise exception '1263 §4(c): a new key for a kept look answered %', v - 'state'; end if;
 
     -- (d) SHORT AND THE DAY
     select s.item, s.look, s.crowns into v_b from public.hr_crown_store_offers() s where s.item = v_items[2];
@@ -547,14 +547,14 @@ begin
        or (select balance from public.account_crowns where user_id = c_u) <> v_b.crowns - 1
        or exists (select 1 from public.account_looks where user_id = c_u and look = v_b.look)
        or exists (select 1 from public.player_intents where user_id = c_u and intent_id = (k || '0008')::uuid) then
-      raise exception '1251 §4(d): one Crown short answered % and moved something', v - 'state'; end if;
+      raise exception '1263 §4(d): one Crown short answered % and moved something', v - 'state'; end if;
     update public.account_crowns set balance = v_fund where user_id = c_u;
     v_n := 1;
     for v_i in 2 .. v_per loop
       delete from public.hr_rate_counters where user_id = c_u;
       select s.item, s.crowns into v_b from public.hr_crown_store_offers() s where s.item = v_items[v_i];
       v := public.hr_crown_store_buy(0, v_b.item, v_b.crowns, (k || lpad(to_hex(256 + v_i), 4, '0'))::uuid);
-      if v->>'ok' <> 'true' then raise exception '1251 §4(d): buy % of the day answered %', v_i, v - 'state'; end if;
+      if v->>'ok' <> 'true' then raise exception '1263 §4(d): buy % of the day answered %', v_i, v - 'state'; end if;
       v_n := v_n + 1;
     end loop;
     select s.item, s.crowns into v_b from public.hr_crown_store_offers() s where s.item = v_items[v_per + 1];
@@ -562,28 +562,28 @@ begin
     v := public.hr_crown_store_buy(0, v_b.item, v_b.crowns, (k || '0f00')::uuid);
     if v_n <> v_per or v->>'error' is distinct from 'crowns_daily_cap' or (v #>> '{detail,today}')::int <> v_per
        or (v #>> '{crowns,today}')::int <> v_per then
-      raise exception '1251 §4(d): buy % of a %-a-day store answered %', v_per + 1, v_per, v - 'state'; end if;
+      raise exception '1263 §4(d): buy % of a %-a-day store answered %', v_per + 1, v_per, v - 'state'; end if;
 
     -- (e) THE JOURNAL
     if (select balance from public.account_crowns where user_id = c_u)
        <> (select j.balance from public.crowns_journal j where j.user_id = c_u order by j.id desc limit 1) then
-      raise exception '1251 §4(e): the book''s balance is not its journal''s last'; end if;
+      raise exception '1263 §4(e): the book''s balance is not its journal''s last'; end if;
     begin
       update public.crowns_journal set delta = -1 where user_id = c_u;
-      raise exception '1251 §4(e): the journal took an UPDATE';
+      raise exception '1263 §4(e): the journal took an UPDATE';
     exception when check_violation then null;
     end;
     begin
       delete from public.crowns_journal where user_id = c_u;
-      raise exception '1251 §4(e): the journal took a DELETE';
+      raise exception '1263 §4(e): the journal took a DELETE';
     exception when check_violation then null;
     end;
     begin
       insert into public.crowns_journal (user_id, slot, kind, delta, balance, ref, idem) values (c_u, 0, 'spend', 500, 500, 'look_grave_warden', gen_random_uuid());
-      raise exception '1251 §4(e): the journal took a row that raises a balance';
+      raise exception '1263 §4(e): the journal took a row that raises a balance';
     exception when check_violation then null;
     end;
-    raise exception using errcode = 'HRG99', message = '1251 §4: probe rolled back';
+    raise exception using errcode = 'HRG99', message = '1263 §4: probe rolled back';
   exception when sqlstate 'HRG99' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
@@ -591,5 +591,5 @@ begin
   if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.player_state where user_id = c_u)
      or exists (select 1 from public.account_crowns where user_id = c_u) or exists (select 1 from public.crowns_journal where user_id = c_u)
      or exists (select 1 from public.account_looks where user_id = c_u) then
-    raise exception '1251 §4: LEAKED a probe row'; end if;
+    raise exception '1263 §4: LEAKED a probe row'; end if;
 end $chk$;

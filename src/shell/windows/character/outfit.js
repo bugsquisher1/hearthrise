@@ -118,7 +118,7 @@ export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   const base = outfitOfLook(d.outfit);
   const baseRow = OUTFIT_ROWS[base] || row;
   const owned = !!o && o.owned.has(d.outfit);
-  /* the server's role: a look with no version for it is greyed with its why and never equipped (1253-outfit-versions.sql) */
+  /* the server's role: a look with no version for it is greyed with its why and never equipped (1265-outfit-versions.sql) */
   const role = roleOf(cs);
   const noVersion = versionWhy(d.outfit, role);
   /* a look with no row here (a staged add-on's, worn through a crafted call: the faction QA 2026-11-19 #11) reads as its outfit's name, never its id */

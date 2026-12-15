@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/crowns-store.mjs — THE CROWNS BOOK AND STORE: CLOSED UNTIL THE SERVER OPENS IT, SPENT ONLY AT THE SERVER'S PRICE, JOURNALLED,
 //   NEVER CREDITED, AND A LOOK BOUGHT IS EVERY HERO'S OF THE ACCOUNT
-//   (1250-crown-store-catalogue.generated.sql, 1251-crowns-book.sql; lane/crowns-book, backend-architect, 2026-12-14;
+//   (1261-crown-store-catalogue.generated.sql, 1263-crowns-book.sql; lane/crowns-book, backend-architect, 2026-12-14;
 //   docs/design/redesign/10-premium.md section 4; CLAUDE.md §1 and §6 rule 11).
 //
 //   node tests/crowns-store.mjs            the guard (every arm)
@@ -10,7 +10,7 @@
 //
 // mutant-anchors: none — every mutant is planted in a live function body read from the booted replay (pg_get_functiondef) or is one DDL
 //   statement run in the booted replay; no tracked file is patched
-// ci-step: db-replay-16 | Crowns book and store - closed until the server opens it, spent at the server's price, journalled, never credited (1250, 1251)
+// ci-step: db-replay-16 | Crowns book and store - closed until the server opens it, spent at the server's price, journalled, never credited (1261, 1263)
 // ci-run: node tools/gen-crown-store.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-crown-store.mjs --selftest
 // ci-run: node tests/crowns-store.mjs
@@ -70,7 +70,7 @@ const OWNED = 'public.hr_outfit_owned(uuid,integer)';
 const PER_DAY = CROWN_STORE_RULE.perDay;
 const FUND = 1000000;
 /* FIRST: the first store look a fresh hero (a tank: sword and shield) has a version for, so CS-ACCOUNT's other hero can wear it
-   (1253-outfit-versions.sql refuses no_version for any other role); SECOND: the next one in shelf order */
+   (1265-outfit-versions.sql refuses no_version for any other role); SECOND: the next one in shelf order */
 const FIRST = CROWN_STORE.find((r) => hasVersion(r.look, 'tank'));
 const SECOND = CROWN_STORE.find((r) => r !== FIRST);
 const idem = () => crypto.randomUUID();
@@ -356,7 +356,7 @@ const ARMS = {
     await ready(db);
     const [none, free, bundle, faction] = CROWN_STORE.slice(0, 4);
     await db.query('delete from public.hr_outfits where outfit_id = $1', [none.look]);
-    // The store sells premium rows only: the TABLE keeps a bundle's look and a faction look off them (the CHECKs 1251 §0 pins).
+    // The store sells premium rows only: the TABLE keeps a bundle's look and a faction look off them (the CHECKs 1263 §0 pins).
     for (const [name, sql] of [['a premium bundle row', "update public.hr_outfits set premium = true, bundle = 'crowns_probe_bundle' where outfit_id = $1"],
                                ['a premium faction look', "update public.hr_outfits set premium = true, pieces = '{flamebearer}' where outfit_id = $1"]]) {
       await db.query('savepoint cs_m');

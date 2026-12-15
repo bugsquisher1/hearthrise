@@ -20,7 +20,7 @@
 //   swing     the weapon class a wardrobe look's attack follows (sword, axe, bow, staff, mace: the glossary word); null on every other row.
 //   versions  role -> sprite id: the weapon versions of a look (src/data/hunt-outfits.js OUTFIT_VERSIONS, owner 2026-12-14). Worn and
 //             drawn only by a hero whose role (the server's) has one; null = every role's (the base outfits). The server holds the roles
-//             (hr_outfits.roles, tools/gen-outfits.mjs) and hr_outfit_set refuses `no_version` (1253-outfit-versions.sql).
+//             (hr_outfits.roles, tools/gen-outfits.mjs) and hr_outfit_set refuses `no_version` (1265-outfit-versions.sql).
 //   bundle    the bag item whose use makes the outfit the hero's own (the Key Warden, the Hearth Chest's super-rare: the Burning
 //             Tower board §5; src/data/chests.js CHEST_OUTFITS rolls it). Owned only through it, never by premium or by everyone:
 //             hr_outfits carries the bundle (tools/gen-outfits.mjs), hr_outfit_owned owns such a row only for a hero with its

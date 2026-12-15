@@ -5,7 +5,7 @@
 // a whole-number scale, smoothing off), its name and its state for THIS hero: Worn, Premium (worn while Premium runs), Kept (the account
 // keeps it for every hero), Needs Premium, or "No Staff version" (greyed, never hidden, so the player knows it exists). A look is drawn
 // with one weapon: the hero sees and equips it only with a role it has a VERSION for (src/data/hunt-outfits.js OUTFIT_VERSIONS; the role
-// is the server's `role` section, never a client value; hr_outfit_set refuses the rest, 1253-outfit-versions.sql).
+// is the server's `role` section, never a client value; hr_outfit_set refuses the rest, 1265-outfit-versions.sql).
 // Picking one shows a large turning preview (the version for this hero's role, else the look as drawn) with Equip (ONE hr_outfit_set)
 // and, ONLY while the server's `crowns.open` is true, Keep for its Crowns with the balance (ONE hr_crown_store_buy at the section's price,
 // src/session/crown-intents.js): off with its why when the balance is short or the day's buys are spent. While the store is closed no

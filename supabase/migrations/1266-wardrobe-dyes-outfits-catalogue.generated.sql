@@ -4,11 +4,11 @@
 --   Any hand edit FAILS `node tools/gen-outfits.mjs --check`.
 -- The outfit catalogue (hr_outfits) and the dyes (hr_outfit_dyes) the Character
 -- window's outfit save and hr_hero_colors_set are checked against. Cosmetic: nothing here moves value.
--- THE FORWARD FILE (lane/wardrobe-shop, 2026-12-14): 1250-wardrobe-looks-outfits-catalogue.generated.sql is staged history; this carries
+-- THE FORWARD FILE (lane/wardrobe-shop, 2026-12-14): 1262-wardrobe-looks-outfits-catalogue.generated.sql is staged history; this carries
 -- every row again WITH ITS ROLES: hr_outfits.roles, the weapon roles (src/data/hunt-roles.js) a look has a version for (owner 2026-12-14:
--- a look is drawn holding one weapon; hr_outfit_set refuses no_version for any other role, 1253-outfit-versions.sql), null = every
--- role's (the base outfits). The sixteen WARDROBE LOOKS (the shop's place looks and showpieces: premium, no regions, their drawn colors
--- kept, no bundle, no pieces) each name their roles. THE FACTION LOOKS (lane/c-faction-outfit-path, 2026-11-18) stay: each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
+-- a look is drawn holding one weapon; hr_outfit_set refuses no_version for any other role, 1265-outfit-versions.sql), null = every
+-- role's (the base outfits). The sixteen WARDROBE LOOKS (the shop's place looks and showpieces: premium, no bundle, no pieces; nine take the hero's
+-- dyes in the regions they name, seven keep their drawn colors) each name their roles. THE FACTION LOOKS (lane/c-faction-outfit-path, 2026-11-18) stay: each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
 -- alone and with one of their add-ons each, owned only by a hero holding every piece; the two outfits with their factionwear sheets' regions,
 -- the four add-on looks staged, no sheet and no regions yet). STAGED,
 -- NOT APPLIED. ORDER: after 1068-faction-company.sql (and 2027-05-19-faction-outfit-path.sql), which add the column and make hr_outfit_owned read the company's claims;
@@ -68,22 +68,22 @@ insert into public.hr_outfits (outfit_id, premium, regions, sort, bundle, pieces
   ('sweeps_coat', false, '{head,body,feet}', 9, 'sweeps_coat_bundle', null, null),
   ('flamebearer', false, '{body}', 10, null, '{flamebearer}', null),
   ('emberkeeper', false, '{body}', 11, null, '{emberkeeper}', null),
-  ('grave_warden', true, '{}', 12, null, null, '{mage,healer}'),
+  ('grave_warden', true, '{body,legs}', 12, null, null, '{mage,healer}'),
   ('copper_delver', true, '{}', 13, null, null, '{melee_dps}'),
   ('harvest_reeve', true, '{}', 14, null, null, '{melee_dps}'),
-  ('bargeman_oilskins', true, '{}', 15, null, null, '{mage,healer}'),
-  ('pine_feller', true, '{}', 16, null, null, '{melee_dps}'),
-  ('salt_boiler_garb', true, '{}', 17, null, null, '{mage,healer}'),
-  ('bellstone_quarryman', true, '{}', 18, null, null, '{melee_dps}'),
-  ('pyre_stoker', true, '{}', 19, null, null, '{mage,healer}'),
+  ('bargeman_oilskins', true, '{legs}', 15, null, null, '{mage,healer}'),
+  ('pine_feller', true, '{body,legs}', 16, null, null, '{melee_dps}'),
+  ('salt_boiler_garb', true, '{body,legs}', 17, null, null, '{mage,healer}'),
+  ('bellstone_quarryman', true, '{body,legs}', 18, null, null, '{melee_dps}'),
+  ('pyre_stoker', true, '{body,legs}', 19, null, null, '{mage,healer}'),
   ('roost_drakehide', true, '{}', 20, null, null, '{tank}'),
   ('bellstone_champion', true, '{}', 21, null, null, '{melee_dps}'),
-  ('muster_warlord', true, '{}', 22, null, null, '{melee_dps}'),
+  ('muster_warlord', true, '{body,legs}', 22, null, null, '{melee_dps}'),
   ('glade_staghunter', true, '{}', 23, null, null, '{ranger}'),
   ('hold_captain', true, '{}', 24, null, null, '{tank}'),
-  ('barrow_graveknight', true, '{}', 25, null, null, '{tank}'),
+  ('barrow_graveknight', true, '{body}', 25, null, null, '{tank}'),
   ('slake_corsair', true, '{}', 26, null, null, '{tank}'),
-  ('hearth_flamewarden', true, '{}', 27, null, null, '{mage,healer}'),
+  ('hearth_flamewarden', true, '{body,legs}', 27, null, null, '{mage,healer}'),
   ('flamebearer_shield', false, '{}', 28, null, '{flamebearer,flamebearer_shield}', null),
   ('flamebearer_light', false, '{}', 29, null, '{flamebearer,flamebearer_light}', null),
   ('emberkeeper_lantern', false, '{}', 30, null, '{emberkeeper,emberkeeper_lantern}', null),

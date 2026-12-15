@@ -167,7 +167,7 @@ declare
     'friend_link_codes', 'friend_link_redeemed',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
-    /* the Crowns book, its journal and the looks an account bought (1251-crowns-book.sql): bought with real money, never progress, so a
+    /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
     'account_crowns', 'crowns_journal', 'account_looks',
     /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */

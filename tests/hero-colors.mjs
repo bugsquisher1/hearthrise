@@ -46,7 +46,7 @@ const B = '000000c0-0000-4000-a000-0000901dc102';
 const idem = () => crypto.randomUUID();
 const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
 const FILE = '2027-03-05-hero-colors.sql';
-/* the outfits catalogue of this file's own era (HC-AGAIN replays up to 1037; tools/gen-outfits.mjs OUT_FILE now lands later, in 1250-wardrobe-looks, whose §0 needs 1068, past this era) */
+/* the outfits catalogue of this file's own era (HC-AGAIN replays up to 1037; tools/gen-outfits.mjs OUT_FILE now lands later, in 1262-wardrobe-looks, whose §0 needs 1068, past this era) */
 const CATALOGUE = '2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql';
 const SET = 'public.hr_hero_colors_set(integer,jsonb,bigint,uuid)';
 const WEAR = 'public.hr_outfit_set(integer,text,jsonb,uuid)';

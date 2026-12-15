@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/crowns-sections.js — THE ACCOUNT'S CROWNS AND THE CROWNS STORE, READ SAFELY (1251-crowns-book.sql hr_crowns_view).
+// src/session/crowns-sections.js — THE ACCOUNT'S CROWNS AND THE CROWNS STORE, READ SAFELY (1263-crowns-book.sql hr_crowns_view).
 //
 // PURE. Reads the `crowns` section (the same on every hero of the account) and answers in the shape the Shop's Wardrobe draws, or null
 // when the server sent none (no price, no balance, nothing to buy):

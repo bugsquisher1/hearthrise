@@ -34,7 +34,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1250-crown-store-catalogue.generated.sql';
+export const OUT_NAME = '1261-crown-store-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const RULE_FILE = 'src/data/crown-store.js';
 
@@ -84,13 +84,13 @@ export function buildSql(r) {
 --                          item (the id hr_crown_store_buy takes), kind ('look': a wardrobe look the ACCOUNT keeps), look (the
 --                          hr_outfits id) and price in whole Crowns (${byPrice}). The shelves and words are the data's.
 --   hr_crown_store_rule    one row: per_day ${r.perDay}, the most an account buys from the store a UTC day (a blast radius, not a price).
--- READERS: 1251-crowns-book.sql (the section \`crowns\` and the verb hr_crown_store_buy).
--- ORDER: 1250 in its name, before 1251-crowns-book.sql. Idempotent: the tables are made if missing, the rows upserted and a removed row
+-- READERS: 1263-crowns-book.sql (the section \`crowns\` and the verb hr_crown_store_buy).
+-- ORDER: 1261 in its name, before 1263-crowns-book.sql. Idempotent: the tables are made if missing, the rows upserted and a removed row
 -- deleted (no table keys on them: an account's kept look is its own record), so a second apply is byte-identical. No begin/commit
 -- (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Two catalogue tables, RLS on, no policy, no grant to any client role. No row of any player is read or
--- written, no Crowns exist (1251 makes the book, closed).
--- REVERSIBLE: drop hr_crown_store_items and hr_crown_store_rule (after 1251-crowns-book.sql's readers).
+-- written, no Crowns exist (1263 makes the book, closed).
+-- REVERSIBLE: drop hr_crown_store_items and hr_crown_store_rule (after 1263-crowns-book.sql's readers).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §1 THE TABLES AND THEIR ROWS ─────────────────────────────────────────────

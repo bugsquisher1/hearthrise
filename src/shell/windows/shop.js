@@ -25,7 +25,7 @@
 //           1350x862 it looked as if the press did nothing).
 //   Wardrobe  the shop looks on two shelves, each with its state for this hero, a turning preview, Equip and, only while the
 //           server's Crowns store is open, Keep for its Crowns (./wardrobe.js, loaded on the tab's first open; the wardrobe calls of
-//           2026-12-14). A look is equipped only by a hero whose role it has a version for (1253-outfit-versions.sql).
+//           2026-12-14). A look is equipped only by a hero whose role it has a version for (1265-outfit-versions.sql).
 //   Services  stamina and Blessings (src/shell/windows/services.js; Tyler 2026-10-25:
 //           Services moved into the Shop as its third tab). R opens the Shop on it
 //           (src/data/shell-windows.js tabKeys; window-manager.js openTab).

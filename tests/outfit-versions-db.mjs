@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/outfit-versions-db.mjs — A LOOK IS WORN ONLY WITH A WEAPON IT HAS A VERSION FOR, ON THE REPLAYED CHAIN
-//   (1252-wardrobe-versions-outfits-catalogue.generated.sql: hr_outfits.roles; 1253-outfit-versions.sql: hr_outfit_set's no_version;
+//   (1264-wardrobe-versions-outfits-catalogue.generated.sql: hr_outfits.roles; 1265-outfit-versions.sql: hr_outfit_set's no_version;
 //   src/data/hunt-outfits.js OUTFIT_VERSIONS; owner direction 2026-12-14: every skin gets a version for each weapon type).
 //
 //   node tests/outfit-versions-db.mjs            the guard
@@ -9,7 +9,7 @@
 //
 // mutant-anchors: none — every mutant is planted in a live function body read from the booted replay (pg_get_functiondef) or is one
 //   statement run in the booted replay; no tracked file is patched
-// ci-step: db-replay-16 | Outfit versions - a look is worn only by a hero whose server role it has a version for (1252, 1253)
+// ci-step: db-replay-16 | Outfit versions - a look is worn only by a hero whose server role it has a version for (1264, 1265)
 // ci-run: node tests/outfit-versions-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/outfit-versions-db.mjs --mutate
 //

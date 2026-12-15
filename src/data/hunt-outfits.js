@@ -58,7 +58,7 @@ export const ROLE_OUTFIT = Object.freeze({
    from the worn weapon) has a version; with another weapon the hero draws its role's default outfit (never a wrong weapon) and the look stays
    saved. An outfit with NO entry here is every role's (the base outfits: any hero may wear any outfit, Tyler 10-15/10-16). A new version is a
    new sprite and one more pair here; src/data/outfits.js rows carry these as `versions`, tools/gen-outfits.mjs gives the server the roles
-   (hr_outfits.roles), and hr_outfit_set refuses `no_version` (1253-outfit-versions.sql). Today each look has the one version it was drawn
+   (hr_outfits.roles), and hr_outfit_set refuses `no_version` (1265-outfit-versions.sql). Today each look has the one version it was drawn
    with, mapped by its swing: sword (and the sword-and-shield) the tank, the two-handed sword, the axe and the hammer melee damage, the bow
    the ranger, the staff the mage and the healer. */
 const drawn = (id, ...roles) => Object.freeze(Object.fromEntries(roles.map((r) => [r, OUTFITS[id]])));

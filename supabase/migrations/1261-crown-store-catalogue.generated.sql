@@ -10,13 +10,13 @@
 --                          item (the id hr_crown_store_buy takes), kind ('look': a wardrobe look the ACCOUNT keeps), look (the
 --                          hr_outfits id) and price in whole Crowns (8 at 400, 8 at 800). The shelves and words are the data's.
 --   hr_crown_store_rule    one row: per_day 10, the most an account buys from the store a UTC day (a blast radius, not a price).
--- READERS: 1251-crowns-book.sql (the section `crowns` and the verb hr_crown_store_buy).
--- ORDER: 1250 in its name, before 1251-crowns-book.sql. Idempotent: the tables are made if missing, the rows upserted and a removed row
+-- READERS: 1263-crowns-book.sql (the section `crowns` and the verb hr_crown_store_buy).
+-- ORDER: 1261 in its name, before 1263-crowns-book.sql. Idempotent: the tables are made if missing, the rows upserted and a removed row
 -- deleted (no table keys on them: an account's kept look is its own record), so a second apply is byte-identical. No begin/commit
 -- (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Two catalogue tables, RLS on, no policy, no grant to any client role. No row of any player is read or
--- written, no Crowns exist (1251 makes the book, closed).
--- REVERSIBLE: drop hr_crown_store_items and hr_crown_store_rule (after 1251-crowns-book.sql's readers).
+-- written, no Crowns exist (1263 makes the book, closed).
+-- REVERSIBLE: drop hr_crown_store_items and hr_crown_store_rule (after 1263-crowns-book.sql's readers).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §1 THE TABLES AND THEIR ROWS ─────────────────────────────────────────────
@@ -42,8 +42,8 @@ begin
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
   end loop;
 end $mig$;
-comment on table public.hr_crown_store_items is '1250-crown-store-catalogue.generated.sql: what Crowns buy, one row an item in shelf order (src/data/crown-store.js CROWN_STORE), its price in whole Crowns; kind look: a wardrobe look the account keeps (tools/gen-crown-store.mjs).';
-comment on table public.hr_crown_store_rule is '1250-crown-store-catalogue.generated.sql: the Crowns store''s one rule row, per_day: the most an account buys a UTC day (src/data/crown-store.js CROWN_STORE_RULE).';
+comment on table public.hr_crown_store_items is '1261-crown-store-catalogue.generated.sql: what Crowns buy, one row an item in shelf order (src/data/crown-store.js CROWN_STORE), its price in whole Crowns; kind look: a wardrobe look the account keeps (tools/gen-crown-store.mjs).';
+comment on table public.hr_crown_store_rule is '1261-crown-store-catalogue.generated.sql: the Crowns store''s one rule row, per_day: the most an account buys a UTC day (src/data/crown-store.js CROWN_STORE_RULE).';
 
 insert into public.hr_crown_store_items (item, kind, look, crowns, ordinal) values
   ('look_grave_warden', 'look', 'grave_warden', 400, 0),

@@ -875,7 +875,7 @@
   "account_crowns": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE, REAL MONEY (1251-crowns-book.sql, 10-premium section 4): an ACCOUNT's Crowns balance and the book's version, one row an account that ever held any (no row is 0). Written only by hr_crown_store_buy (a debit) under this row's lock; nothing on the chain credits a Crown until the Steam purchase lane. A rebuild returns it EMPTY: every account's paid Crowns are gone. crowns_journal's last balance for the account re-derives it exactly (the journal is kept whole, no retention window), so restore the two together. Empty today: the store is closed (switch crowns off) and no credit exists.",
+   "note": "PLAYER VALUE, REAL MONEY (1263-crowns-book.sql, 10-premium section 4): an ACCOUNT's Crowns balance and the book's version, one row an account that ever held any (no row is 0). Written only by hr_crown_store_buy (a debit) under this row's lock; nothing on the chain credits a Crown until the Steam purchase lane. A rebuild returns it EMPTY: every account's paid Crowns are gone. crowns_journal's last balance for the account re-derives it exactly (the journal is kept whole, no retention window), so restore the two together. Empty today: the store is closed (switch crowns off) and no credit exists.",
    "replay": 0
   },
   "account_farm": {
@@ -916,7 +916,7 @@
   "account_looks": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE, REAL MONEY (1251-crowns-book.sql, the wardrobe 2026-12-14): the looks an ACCOUNT bought for Crowns (400 or 800 a look), one row a look, kept for good by every hero (hr_outfit_owned's account door). Written only by hr_crown_store_buy under the book's lock; each row's journal_id is the crowns_journal spend that paid for it (foreign key), so it restores only with (after) the journal. A rebuild returns it EMPTY: every account loses the looks it paid real money for, and its heroes wearing one fall back to their own look. The journal's spend rows (ref = the item) re-derive it. Empty today (the store is closed).",
+   "note": "PLAYER VALUE, REAL MONEY (1263-crowns-book.sql, the wardrobe 2026-12-14): the looks an ACCOUNT bought for Crowns (400 or 800 a look), one row a look, kept for good by every hero (hr_outfit_owned's account door). Written only by hr_crown_store_buy under the book's lock; each row's journal_id is the crowns_journal spend that paid for it (foreign key), so it restores only with (after) the journal. A rebuild returns it EMPTY: every account loses the looks it paid real money for, and its heroes wearing one fall back to their own look. The journal's spend rows (ref = the item) re-derive it. Empty today (the store is closed).",
    "replay": 0
   },
   "account_play_net": {
@@ -1086,7 +1086,7 @@
   "crowns_journal": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE, REAL MONEY (1251-crowns-book.sql): every movement of an account's Crowns, APPEND-ONLY by trigger (no UPDATE, DELETE or TRUNCATE, no retention window), kind spend only today (a CHECK), the balance after, what it bought, the press's key and the server's clock. No foreign key to the account: a payments record outlives an account's deletion. A rebuild returns it EMPTY and with it the only record of what each account paid and spent: restore it before account_crowns and account_looks (account_looks.journal_id references it). Empty today (the store is closed).",
+   "note": "PLAYER VALUE, REAL MONEY (1263-crowns-book.sql): every movement of an account's Crowns, APPEND-ONLY by trigger (no UPDATE, DELETE or TRUNCATE, no retention window), kind spend only today (a CHECK), the balance after, what it bought, the press's key and the server's clock. No foreign key to the account: a payments record outlives an account's deletion. A rebuild returns it EMPTY and with it the only record of what each account paid and spent: restore it before account_crowns and account_looks (account_looks.journal_id references it). Empty today (the store is closed).",
    "replay": 0
   },
   "display_names": {
@@ -1450,12 +1450,12 @@
   "hr_crown_store_items": {
    "class": "seeded",
    "replay": 16,
-   "note": "Generated catalogue (1250-crown-store-catalogue.generated.sql, tools/gen-crown-store.mjs from src/data/crown-store.js CROWN_STORE): one row a thing Crowns buy, in shelf order, its kind (look), the outfit it names and its price in whole Crowns (8 place looks at 400, 8 showpieces at 800). Empty, nothing is on offer and hr_crown_store_buy refuses bad_item: no Crown moves. Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1261-crown-store-catalogue.generated.sql, tools/gen-crown-store.mjs from src/data/crown-store.js CROWN_STORE): one row a thing Crowns buy, in shelf order, its kind (look), the outfit it names and its price in whole Crowns (8 place looks at 400, 8 showpieces at 800). Empty, nothing is on offer and hr_crown_store_buy refuses bad_item: no Crown moves. Rebuilt from repo, never restored."
   },
   "hr_crown_store_rule": {
    "class": "seeded",
    "replay": 1,
-   "note": "Generated rule row (1250-crown-store-catalogue.generated.sql from src/data/crown-store.js CROWN_STORE_RULE): per_day, the most an account buys from the Crowns store a UTC day (a blast radius). Empty, hr_crown_store_buy refuses every press crowns_daily_cap: no Crown moves. Rebuilt from repo, never restored."
+   "note": "Generated rule row (1261-crown-store-catalogue.generated.sql from src/data/crown-store.js CROWN_STORE_RULE): per_day, the most an account buys from the Crowns store a UTC day (a blast radius). Empty, hr_crown_store_buy refuses every press crowns_daily_cap: no Crown moves. Rebuilt from repo, never restored."
   },
   "hr_danger_grounds": {
    "class": "seeded",
@@ -1576,7 +1576,7 @@
     ],
     "_source": "measured on production (read-only) by the restore drill, tools/restore-drill.local.mjs; tests/restore-census.mjs --live-sql then --live-compare is the re-measurement."
    },
-   "note": "THE SERVER FEATURE SWITCHES (2027-03-21-feature-switches.sql): one row per switch, its scope (off, accounts, testers = hr_access_allowlist, everyone) and the accounts it names. Each feature seeds its own row OFF with on conflict do nothing (scaled_hunts, 2027-03-21-scaled-hunts.sql; event_xp_bonus and event_open_halls, 2027-03-22-live-events.sql), and the Coordinator moves it by a migration, so a rebuild restores each switch as the last file in the chain left it (training_gear on for everyone, 2027-04-30-training-gear-arm.sql; burning_tower on for everyone, 2027-05-03-tower-arm.sql; event_xp_bonus and event_open_halls on for everyone, 2027-05-14-arm-switches.sql; scaled_hunts on for everyone, 2027-05-18-arm-scaled-hunts.sql (staged and held); crowns, the Crowns store's door, off, 1251-crowns-book.sql; the rest off; the replay harness then turns the event switches off for its guards, tests/schema-replay.mjs quietCalendar) and silently closes what live had opened by any other means: re-apply the flips from the apply order after a restore. No client or service_role privilege, no policy; the owner is the only writer. Coming back empty is the SAFE direction (a missing row is off).",
+   "note": "THE SERVER FEATURE SWITCHES (2027-03-21-feature-switches.sql): one row per switch, its scope (off, accounts, testers = hr_access_allowlist, everyone) and the accounts it names. Each feature seeds its own row OFF with on conflict do nothing (scaled_hunts, 2027-03-21-scaled-hunts.sql; event_xp_bonus and event_open_halls, 2027-03-22-live-events.sql), and the Coordinator moves it by a migration, so a rebuild restores each switch as the last file in the chain left it (training_gear on for everyone, 2027-04-30-training-gear-arm.sql; burning_tower on for everyone, 2027-05-03-tower-arm.sql; event_xp_bonus and event_open_halls on for everyone, 2027-05-14-arm-switches.sql; scaled_hunts on for everyone, 2027-05-18-arm-scaled-hunts.sql (staged and held); crowns, the Crowns store's door, off, 1263-crowns-book.sql; the rest off; the replay harness then turns the event switches off for its guards, tests/schema-replay.mjs quietCalendar) and silently closes what live had opened by any other means: re-apply the flips from the apply order after a restore. No client or service_role privilege, no policy; the owner is the only writer. Coming back empty is the SAFE direction (a missing row is off).",
    "expected_after": {
     "2027-05-14-arm-switches.sql": "event_xp_bonus and event_open_halls move to everyone (accounts emptied). Re-measure live_value with node tests/restore-census.mjs --live-sql + --live-compare after the apply; the census does not read this field, it is a note for the operator who does.",
     "2027-05-18-arm-scaled-hunts.sql": "scaled_hunts moves to everyone (accounts emptied), once it is released from its hold (loot scales, 2027-05-17-scaled-best.sql applied). Re-measure live_value the same way after the apply."
@@ -2077,7 +2077,7 @@
   "hr_outfits": {
    "class": "seeded",
    "replay": 31,
-   "note": "The outfit catalogue (2026-10-25-character-sheet.sql, mirrors src/data/outfits.js; tests/character-window.mjs CW-D1): id, premium, the regions its masks define. Rebuilt from repo, never restored; nothing player-owned. 31 IN THE REPLAY: 2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql added the six staged faction looks (hr_outfits.pieces; lane/c-faction-outfit-path) and 1250-wardrobe-looks-outfits-catalogue.generated.sql the sixteen wardrobe looks (lane/wardrobe-art). STAGED, NOT APPLIED: production stays at 9 until the Coordinator applies it. Updated BY HAND, not --write (this row only)."
+   "note": "The outfit catalogue (2026-10-25-character-sheet.sql, mirrors src/data/outfits.js; tests/character-window.mjs CW-D1): id, premium, the regions its masks define. Rebuilt from repo, never restored; nothing player-owned. 31 IN THE REPLAY: 2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql added the six staged faction looks (hr_outfits.pieces; lane/c-faction-outfit-path) and 1262-wardrobe-looks-outfits-catalogue.generated.sql the sixteen wardrobe looks (lane/wardrobe-art). STAGED, NOT APPLIED: production stays at 9 until the Coordinator applies it. Updated BY HAND, not --write (this row only)."
   },
   "hr_piece_bases": {
    "class": "seeded",

@@ -43,12 +43,12 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* THE FORWARD FILE (lane/wardrobe-dyes 2026-12-15): 1254 carries every row again with the nine dyed looks' regions; 1252 (the roles) stays as staged history.
-   (lane/wardrobe-shop 2026-12-14): 1250-wardrobe-looks-outfits-catalogue.generated.sql (the sixteen wardrobe looks) stays as
+/* THE FORWARD FILE (lane/wardrobe-dyes 2026-12-15): 1266 carries every row again with the nine dyed looks' regions; 1264 (the roles) stays as staged history.
+   (lane/wardrobe-shop 2026-12-14): 1262-wardrobe-looks-outfits-catalogue.generated.sql (the sixteen wardrobe looks) stays as
    staged history; this one carries every row again WITH ITS ROLES (hr_outfits.roles: the weapon roles a look has a version for, null = every
    role's; src/data/hunt-outfits.js OUTFIT_VERSIONS) and applies after it (its §0 still refuses before 2027-05-19-faction-outfit-path.sql:
-   under the reader before that file, every hero would own every faction look). hr_outfit_set reads the roles (1253-outfit-versions.sql). */
-export const OUT_FILE = '1254-wardrobe-dyes-outfits-catalogue.generated.sql';
+   under the reader before that file, every hero would own every faction look). hr_outfit_set reads the roles (1265-outfit-versions.sql). */
+export const OUT_FILE = '1266-wardrobe-dyes-outfits-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /** The dye colours from the token sheet, index by index. */
@@ -125,9 +125,9 @@ export function buildSql(O, dyes, palette, factionPieces) {
 --   Any hand edit FAILS \`node tools/gen-outfits.mjs --check\`.
 -- The outfit catalogue (hr_outfits) and the dyes (hr_outfit_dyes) the Character
 -- window's outfit save and hr_hero_colors_set are checked against. Cosmetic: nothing here moves value.
--- THE FORWARD FILE (lane/wardrobe-shop, 2026-12-14): 1250-wardrobe-looks-outfits-catalogue.generated.sql is staged history; this carries
+-- THE FORWARD FILE (lane/wardrobe-shop, 2026-12-14): 1262-wardrobe-looks-outfits-catalogue.generated.sql is staged history; this carries
 -- every row again WITH ITS ROLES: hr_outfits.roles, the weapon roles (src/data/hunt-roles.js) a look has a version for (owner 2026-12-14:
--- a look is drawn holding one weapon; hr_outfit_set refuses no_version for any other role, 1253-outfit-versions.sql), null = every
+-- a look is drawn holding one weapon; hr_outfit_set refuses no_version for any other role, 1265-outfit-versions.sql), null = every
 -- role's (the base outfits). The sixteen WARDROBE LOOKS (the shop's place looks and showpieces: premium, no bundle, no pieces; nine take the hero's
 -- dyes in the regions they name, seven keep their drawn colors) each name their roles. THE FACTION LOOKS (lane/c-faction-outfit-path, 2026-11-18) stay: each FACTION LOOK with the pieces it needs (hr_outfits.pieces: the Flamebearer and the Emberkeeper,
 -- alone and with one of their add-ons each, owned only by a hero holding every piece; the two outfits with their factionwear sheets' regions,

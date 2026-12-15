@@ -743,16 +743,20 @@ async function huntArms(mutate, M) {
     let p = await propose(M, d, u, 0);
     let m = memberOf(p, u, 0);
     let c0 = await netOf(d, m);
-    addBuys(m, Math.floor((100 + c0 - 80) / SHRIMP.price) + 1);            // would leave the purse under 80
+    /* a bill that would leave the purse under 80 but not under 0, inside the lane's 49 uses (billBetween: a slow runner's window earns
+       more coins, and a Salted Shrimp count past 49 was refused too_many_uses before the floor, release run 49571493964) */
+    const over = billBetween(100 + c0 - 80, 100 + c0);
+    ok(!!over, `G6 CONTROL: no food-lane bill lands between ${100 + c0 - 80} and ${100 + c0} gold`);
+    if (over) addBuys(m, over.n, over.row);
     let res = await commit(M, d, p);
     if (ok(res && res.ok === false && res.error === 'gold_short' && res.detail && res.detail.why === 'floor',
       `G6: a bill under the floor answered ${JSON.stringify(res).slice(0, 300)}`)) {
       p = await propose(M, d, u, 0);
       m = memberOf(p, u, 0); c0 = await netOf(d, m);
-      const n = Math.floor((100 + c0 - 80) / SHRIMP.price);
-      if (n > 0) addBuys(m, n);
+      const keep = billBetween(0, 100 + c0 - 80);
+      if (keep) addBuys(m, keep.n, keep.row);
       res = await commit(M, d, p);
-      say(`G6: coins ${c0}; a bill of ${n * SHRIMP.price} keeping 80 of 100 -> ${res && (res.ok ? 'landed' : res.error + ' ' + JSON.stringify(res.detail))}; purse ${await d.purse(u)}`);
+      say(`G6: coins ${c0}; a bill of ${keep ? keep.gold : 0} keeping 80 of 100 -> ${res && (res.ok ? 'landed' : res.error + ' ' + JSON.stringify(res.detail))}; purse ${await d.purse(u)}`);
       ok(res && res.ok === true && await d.purse(u) >= 80, `G6: a bill that keeps the floor answered ${JSON.stringify(res && res.error)} (purse ${await d.purse(u)})`);
     }
   }

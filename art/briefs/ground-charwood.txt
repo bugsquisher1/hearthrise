@@ -1,0 +1,37 @@
+ART LIST: THE CHARWOOD (charwood, Levels 136-150). THE DESIGNER'S WORDS (2026-12-15). The skeleton (pack.mjs art) is appended when the
+pack lands; ids below are the pack's. Budget about 400-440 generations, re-rolls included.
+Law: style 1 only; one grid, one palette (hr-world-56-v2, PALETTE on every call that takes it), one high top-down view. ONE SAMPLE A KIND first.
+  Design note: /mnt/project-files/new-ground/next-grounds-2026-12-15.md (section 1). Rules: ground-rules.md.
+  NO DOGS anywhere (the owner, 2026-12-15): no hound, mastiff, lurcher or guard dog, and no re-pour of one.
+
+  WHAT IT IS. A whole oak wood on the Morrow Hills being burned down to charcoal by Gault's colliers, for his Coal Runners. Demons crawl
+  out of the burning mounds. The First Flame's ground, partner to Cobalt Delvings (same Levels, the Last Ember's). Cobalt armor ground
+  (item Level 140), the MAGE seat's ground: demons, with Gault's dead colliers for the hammer and a burned oak for the sword.
+  ONE SCREENSHOT: the only burned forest. Black standing stumps in rows, grey-white ash paths, low turf-covered charcoal mounds smoking
+  from their vents, thin orange cracks of fire in the mounds. Dim (floor luminance 0.015-0.03). The orange cracks are the only bright thing.
+  THE WALK (six pockets): the Cord Stacks, the Wood Edge, the Stump Rows, the Ash Path, the Great Clamp (cw_great_clamp), Smolder's Pit
+    (cw_cord_stack stands by the Cord Stacks on the route in).
+  TILES (3-4 pro tilesets, new family `charwood` in the morrow_hills kit, ALL PAIRS CHAINED on one base tile; the Hills paint dim):
+  char earth (the base, black-brown with charcoal grit), ash (grey-white path), burned turf (dark mound skin with orange cracks; rise),
+  leaf litter (dead brown oak leaves, the unburned edge).
+  SIGNATURE PIECES (2, front-on like the shipped buildings): cw_great_clamp (a big dome of turf over stacked wood, smoke from three vents,
+  a ladder up its side, orange glowing seams) and cw_cord_stack (a long rank of cut oak cordwood stacked waist-high, ready to burn).
+  PROPS (10, sample of 5): cw_black_stump, cw_small_clamp (decal-low), cw_coal_sacks, cw_collier_rake, cw_coal_tin (a Coal Runner's
+  carrying tin, lid open, embers), cw_ash_sieve, cw_turf_pile, cw_burned_log, cw_collier_hut (a small bark lean-to), cw_ash_drift (decal-flat).
+  BODIES:
+    soot_devil     vermin class, 30-36 px. A small hunched demon black with soot, cracked orange skin showing through, long thin
+                   arms, ember eyes. Demon swarm. Attack: a two-armed claw. NOT a floating flame (the road has three).
+    dead_collier   character class, 38-40 px. RE-POUR of the Ox Road's dead_teamster: the same body, soot-black, a leather apron,
+                   a long iron rake in place of the whip. Undead stalker, the hammer's half (5 heads in 22). Attack: a rake swing.
+    reek           character class, 38-40 px. A hunched shape of thick grey-brown smoke with two ember eyes and long smoky arms,
+                   the lower half trailing into the ground. Demon caster. Attack: raises both arms and casts (no projectile sprite).
+    char_oak       brute class, 46-50 px. A burned oak walking on its roots, black bark split to orange inside, two broken
+                   limbs for arms. Plant brute, the sword's half. Attack: a falling limb slam.
+    smolder        boss, brute class 50-52 px. The demon in the great clamp: a broad horned demon of black charcoal and turf, smoke
+                   rising off his shoulders, orange fire showing in his chest, an iron fire poker as a staff (Smolder's Poker, the
+                   named piece). Picked out at x1 by size and the horns. Attack: swings the poker.
+  HEADS (5) and ICONS (7): soot_horn (a small black horn), collier_rake_tine, reek_jar (a stoppered jar of smoke), char_oak_knot,
+    smolder_coal (a glowing lump of charcoal), smolders_poker (named healer staff: a long iron fire poker, a coal caught in its hook),
+    colliers_hood (named helmet: a soot-black leather hood with a neck flap).
+  REJECT ON SIGHT: the Pyre Field's ash field and pyres; Hobb's Fell's pines and stumps (these are oaks, black); the Lime Kilns' white;
+    any floating flame swarm; skulls; smooth or blurred pixels.

@@ -1,0 +1,17 @@
+{
+ "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "items-gaps-r2": {
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/apprentice_wand.png",
+    "../../../assets/icons-bundle/pixel/items/bonesetters_staff.png",
+    "../../../assets/icons-bundle/pixel/items/bronze_belt.png"
+   ],
+   "items": {
+    "wasp_sting": "a bronze magic wand filling the icon diagonally, thick bronze shaft with a ring grip, its tip a big curved yellow-and-black striped wasp stinger ending in a sharp point",
+    "farmhouse_crook": "a wooden shepherd's crook staff filling the icon diagonally, a big round hook at the top, a flat black iron gate latch bar with a scorched edge lashed to the shaft under the hook with rope",
+    "quarry_chain": "a belt of big chunky grey iron chain links, each link clearly drawn with light grey highlights, laid in a loop, with a big iron hook as the buckle"
+   }
+  }
+ }
+}

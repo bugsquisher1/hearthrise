@@ -1,0 +1,47 @@
+{
+ "calls": {
+  "items-gaps": {
+   "slots_n": 64,
+   "job": "8597ebea-7095-4854-833b-568a238f61d6",
+   "object": "66d8dd22-7080-4448-b5da-593f5764c969",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/apprentice_wand.png",
+    "../../../assets/icons-bundle/pixel/items/bonesetters_staff.png",
+    "../../../assets/icons-bundle/pixel/items/bronze_belt.png"
+   ],
+   "ids": [
+    "wasp_sting",
+    "farmhouse_crook",
+    "quarry_chain"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 2990,
+   "balance_after_submit": 2990,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "items-gaps-r2": {
+   "slots_n": 64,
+   "job": "58a3888b-3627-4b26-bff0-31d72a95087b",
+   "object": "06504d34-4112-4d19-8fb0-8bb12c63dece",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/apprentice_wand.png",
+    "../../../assets/icons-bundle/pixel/items/bonesetters_staff.png",
+    "../../../assets/icons-bundle/pixel/items/bronze_belt.png"
+   ],
+   "ids": [
+    "wasp_sting",
+    "farmhouse_crook",
+    "quarry_chain"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 2960,
+   "balance_after_submit": 2960,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2950
+}

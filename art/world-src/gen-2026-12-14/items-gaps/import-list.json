@@ -1,0 +1,49 @@
+{
+ "rows": [
+  {
+   "set": "items-gaps",
+   "id": "wasp_sting",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/items-gaps/picks/wasp_sting.png",
+   "verdict": "pass",
+   "size": "22x21",
+   "pixellab": {
+    "job": "58a3888b-3627-4b26-bff0-31d72a95087b",
+    "object": "06504d34-4112-4d19-8fb0-8bb12c63dece",
+    "candidate": "items-gaps-r2/c00"
+   },
+   "reason": "bronze wand with a big yellow-and-black striped wasp stinger at its tip (first call drew a thin red stick)"
+  },
+  {
+   "set": "items-gaps",
+   "id": "farmhouse_crook",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/items-gaps/picks/farmhouse_crook.png",
+   "verdict": "pass",
+   "size": "28x28",
+   "pixellab": {
+    "job": "58a3888b-3627-4b26-bff0-31d72a95087b",
+    "object": "06504d34-4112-4d19-8fb0-8bb12c63dece",
+    "candidate": "items-gaps-r2/c01"
+   },
+   "reason": "shepherd's crook with a scorched black-and-red gate latch lashed under the hook"
+  },
+  {
+   "set": "items-gaps",
+   "id": "quarry_chain",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/items-gaps/picks/quarry_chain.png",
+   "verdict": "pass",
+   "size": "30x28",
+   "pixellab": {
+    "job": "58a3888b-3627-4b26-bff0-31d72a95087b",
+    "object": "06504d34-4112-4d19-8fb0-8bb12c63dece",
+    "candidate": "items-gaps-r2/c23"
+   },
+   "reason": "loop of chunky grey chain links with a hook buckle (first call's chain was near-black and unreadable)"
+  }
+ ]
+}

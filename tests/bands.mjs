@@ -89,10 +89,10 @@ if (process.argv.includes('--mutate')) {
   ['tests/bands.mjs', 'the reading\'s middle is the pay anchor, not the reference hold', [['src/core/bands.js', 'm = g ? refHeldOf(groundId) : null;', 'm = g ? g.refStep : null;']]],
   ['tests/bands.mjs', 'refHeldOf ignores the row\'s refHeld', [['src/core/bands.js', 'return g.refHeld === undefined ? g.refStep : g.refHeld;', 'return g.refStep;']]],
   /* the re-cut Muster (floor 565, its arriving four held 587.4 at depth 4): a floor 115 steps back reads that four 7 deep, past ARRIVE_MAX */
-  ['tests/bands.mjs', 'Muster\'s floor cut two tiers back', [['src/data/danger.js', 'refStep: 610, floorStep: 520, topStep: 710, refHeld: 605,', 'refStep: 610, floorStep: 450, topStep: 710, refHeld: 605,']]],
+  ['tests/bands.mjs', 'Muster\'s floor cut two tiers back', [['src/data/danger.js', 'refStep: 610, floorStep: 520, topStep: 730, refHeld: 650,', 'refStep: 610, floorStep: 450, topStep: 730, refHeld: 650,']]],
   /* the Sewer's reference four holds 65 on its 60 (lane/front-seat: a hold of 64.x cuts refStep 60; lane/refhero-recut: the Mill Cellar's
      four now holds its own refStep, so it carries none) */
-  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500,', 'refStep: 60, floorStep: 0, topStep: 135, coinPm: 7500,']]],
+  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 60, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7500,', 'refStep: 60, floorStep: 0, topStep: 135, coinPm: 7500,']]],
   /* (lane/scale-grounds-2) 27 K-6: the strong company leaves in its own base, so the Glade's top (Level 31 in iron) falls under the Warrens' floor */
   ['tests/bands.mjs', 'the strong company never wears the tier ahead (the handover)', [['src/data/bands.js', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 0 });']]],
   /* (lane/monster-roles-ford-wings) a middle at the pay's grain, not its hold's: after the scale-grounds re-cut the Flooded Wing holds on its
@@ -101,7 +101,7 @@ if (process.argv.includes('--mutate')) {
      lane/front-seat: 475 for a hold of 476.7 on refStep 480; lane/designer-bd9: 476.2, its top 500 measured free; lane/movement-dials re-cut
      the Flooded Wing to hold on its anchor (refStep 470, no refHeld) and Carter's Rest to carry one (155 on refStep 160), so the plant drops
      Carter's Rest's: lane/release-batch-1206) */
-  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100,', 'topStep: 205, refKillsHead: 140, coinPm: 2100,']]],
+  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 250, refKillsHead: 140, refHeld: 205, coinPm: 2100,', 'topStep: 250, refKillsHead: 140, coinPm: 2100,']]],
   ['tests/bands.mjs', 'depth floors, not half up', [['src/core/bands.js', '(DEPTHS - 1) + span * den) / (2 * span * den));', '(DEPTHS - 1)) / (2 * span * den));']]],
   ['tests/bands.mjs', 'the top wears the base', [['src/core/bands.js', 'Math.min(g.gearLevel + T * BAND_ABS.topTiersAhead, wearableTierLevel(top))', 'g.gearLevel']]],
   /* lane/scale-early-grounds: the strong four wears what its top Level can wear, at the Level its hunt still plays */
@@ -256,10 +256,10 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
      not refStep (the Thicket 113.2, the Mill Cellar 55.2, the Flooded Wing 453.5: 110, 60 and 450 to the pay's grain), refStep where it is
      (lane/monster-roles-ford-wings: the Ford holds on its anchor, the Bone Wing's refStep is cut from its hold) */
   if (g.monsters === 'formula') {
-    /* the reference four is the depth four (src/data/danger.js DEPTH_FOUR, lane/v0313-depth): its pin's held cell, the fourth report; a
-       ground no four hunts (the Mill Cellar, tests/new-ground.mjs NG-11) reads its MID cell */
+    /* the reference four is the depth four (src/data/danger.js DEPTH_FOUR, lane/v0313-depth): its pin's held cell, the fourth of five reports;
+       a ground no four hunts (the Mill Cellar, tests/new-ground.mjs NG-11) reads its MID cell */
     const pe = BD8_PINS[id] && Array.isArray(BD8_PINS[id].evidence) ? BD8_PINS[id].evidence : null;
-    const ev = pe ? pe[pe.length === 4 ? 3 : 0] : null;
+    const ev = pe ? pe[pe.length === 5 ? 3 : 0] : null;
     const c = ev ? JSON.parse(readFileSync(join(ROOT, ev), 'utf8')).cells['base:steady'] : null;
     const held = c && c.held ? Math.round(c.held.mean / BAND_RULE.topTo) * BAND_RULE.topTo : NaN;
     ok(B.refHeldOf(id) === held, 'BD-8 ' + id + ' plays the monster formula and the middle of its reading ' + B.refHeldOf(id) + ' is not the hold of its reference four ' + held + ' (' + ev + '; node tools/new-ground.mjs ' + id + ' ... --write)');
@@ -278,7 +278,7 @@ const report = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 const heldIn = (rel, cell = 'base:steady') => { const r = report(rel); const c = r.cells[cell]; return c && c.held ? c.held.mean : NaN; };
 const readAt = (id, held) => (Number.isFinite(held) ? B.depthAt(id, Math.round(held)) : null);
 for (const [id, pin] of Object.entries(PINS)) {
-  if (!DANGER_GROUNDS[id] || !Array.isArray(pin.evidence) || ![3, 4].includes(pin.evidence.length)) continue;
+  if (!DANGER_GROUNDS[id] || !Array.isArray(pin.evidence) || ![3, 5].includes(pin.evidence.length)) continue;
   /* the reference company is the depth four's MID (the held cell, lane/v0313-depth): the four every account hunts as reads the middle */
   const [mixedRel, , floorRel, heldRel] = pin.evidence, refRel = heldRel || mixedRel, b = B.bandAbs(id);
   const arrive = readAt(id, heldIn(floorRel)), ref = readAt(id, heldIn(refRel));

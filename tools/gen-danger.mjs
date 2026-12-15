@@ -413,7 +413,7 @@ async function selftest() {
   tryRows('a fade past the band by part of a step (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, fadeSteps: 2.5 } } }));
   tryRows('a band that tops out under its entry Level (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, topLevel: d.DANGER_GROUNDS.wickstead.entryLevel - 1 } } }));
   tryRows('a fade with no band top to fade from (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, wickstead: { ...d.DANGER_GROUNDS.wickstead, topLevel: undefined } } }));
-  tryRows('a band top with no fade to read it (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, topLevel: 75 } } }));
+  tryRows('a band top with no fade to read it (lane/ladder-10-30)', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, topLevel: 75, fadeSteps: undefined } } }));
   /* THE PAY'S REFERENCE (payRefOf, lane/regen-throw): a start ground's ref_step is its opening step + PAY.openGap, so its band's refStep
      moved (a re-cut) writes the same row; and a ground paid from no step over its opening is refused */
   tryRows('a ground paid from no step over its opening', () => ({ payRefOf: () => 0 }));

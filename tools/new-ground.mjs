@@ -3,7 +3,7 @@
 // tools/new-ground.mjs — PUT A GROUND ON THE DANGER SCALE IN ONE COMMAND (lane/content-pipeline, 2026-11-22).
 //
 //   node tools/new-ground.mjs <ground> --entry L --top L [--mid L] [--seeds 4] [--hours 12] [--settle 4] [--hold-level] [--workers 6] [--write]
-//   node tools/new-ground.mjs <ground> --ref a.json --top-report b.json --floor c.json --held d.json [--write]     (read reports already run)
+//   node tools/new-ground.mjs <ground> --ref a.json --top-report b.json --floor c.json [--held d.json --deep e.json] [--write]     (read reports already run)
 //
 // THE BAND IS A FORMULA, THIS IS ITS MEASURING CHECK (lane/foundations-block, 2026-11-23; src/data/bands.js): a ground's band in absolute
 // steps is a formula of its entry Level, top Level and tier (src/core/bands.js bandAbs), so it exists before any run. What this measures is
@@ -22,11 +22,12 @@
 //          in tests/danger-band-pins.json (tests/content-coherence.mjs CC-2 reds a band whose ground changed since). A ground with no
 //          row yet gets the row printed to paste: its gear base (gearLevel), drop home (ladderTier or named) and Trait pool are the
 //          designer's, never a tool's. Paste it and run again with --write.
-// Reports land in tools/balance-program/redesign/grounds/<ground>-{floor,top,ref,held}.{json,txt}.
+// Reports land in tools/balance-program/redesign/grounds/<ground>-{floor,top,ref,held,deep}.{json,txt}.
 // THE DEPTH FOUR (the designer, lane/v0313-depth, 2026-12-15; src/data/danger.js DEPTH_FOUR): the reading's middle and its top are where the four
-// the game hands every account holds (a shield tank, a bow, a mage, a healer), so the top (BIS at the top Level) and a fourth cell, `held` (MID at
-// the refLevel), play it; the floor (LOW at the entry) and the pay (`ref`: refStep, refKillsHead, coinPm) stay on the mixed four the hours table is
-// read on. v0.3.12 cut all four from the mixed four, which holds 40 to 60 steps shallower than a four with a shield: the given four stood at
+// the game hands every account holds (a shield tank, a bow, a mage, a healer), so two more cells play it: `held` (MID at the refLevel, the
+// middle) and `deep` (BIS at the top Level, the top). The floor (LOW at the entry, its margin one depth of the mixed four's own band, `top`) and
+// the pay (`ref`: refStep, refKillsHead, coinPm) stay on the mixed four the hours table is read on. A ground whose band ends under
+// src/data/recruits.js RECRUITS.atLevel is hunted by the first hero alone (the Mill Cellar): it plays the three mixed cells only. v0.3.12 cut all four from the mixed four, which holds 40 to 60 steps shallower than a four with a shield: the given four stood at
 // Depth 20 of 20 on Hask's Ford and Wickstead in its first sitting at the entry Level (12-targets C-10 asks 1 to 3 days at the top Level).
 // THE CLIMB IS MEASURED FREE (lane/designer-bd9, 12-targets 8.10): on a ground with a row every cell plays a scratch copy whose climb
 // stops only at DANGER.stepMax (tools/lib/danger-band.mjs topFreeCandidate, v1-climb --candidate; the row and its depth reading as they
@@ -56,6 +57,7 @@ if (!G) die('usage: node tools/new-ground.mjs <ground> --entry L --top L [--mid 
 
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const { DANGER_GROUNDS, DANGER, PAY, DEPTHS, BAND_RULE, OPENING_MOVES, DEPTH_FOUR } = await imp('src/data/danger.js');
+const { RECRUITS } = await imp('src/data/recruits.js');
 /* THE ABSOLUTE BAND (lane/foundations-block): the band is a formula of the row (src/core/bands.js bandAbs); the cells measure its bridge */
 const { bandAbs, absPmOf, depthAt, insideOneTier } = await imp('src/core/bands.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
@@ -87,9 +89,11 @@ const OUT = join(ROOT, 'tools', 'balance-program', 'redesign', 'grounds');
 const readJson = (p) => JSON.parse(readFileSync(resolve(p), 'utf8'));
 let reports, levels;
 if (arg('ref')) {
-  if (!arg('top-report') || !arg('floor') || !arg('held')) die('--ref needs --top-report, --floor (the floor is where the fresh LOW four holds, danger.js BAND_RULE) and --held (the depth four\'s MID cell, danger.js DEPTH_FOUR)');
-  reports = { ref: readJson(arg('ref')), top: readJson(arg('top-report')), floor: readJson(arg('floor')), held: readJson(arg('held')) };
+  if (!arg('top-report') || !arg('floor')) die('--ref needs --top-report and --floor (the floor is where the fresh LOW four holds, danger.js BAND_RULE)');
+  if (!arg('held') !== !arg('deep')) die('--held and --deep come together (the depth four\'s MID and BIS cells, danger.js DEPTH_FOUR)');
+  reports = { ref: readJson(arg('ref')), top: readJson(arg('top-report')), floor: readJson(arg('floor')), ...(arg('held') ? { held: readJson(arg('held')), deep: readJson(arg('deep')) } : {}) };
   levels = { entry: reports.floor.levels[0], top: reports.top.levels[0], mid: reports.ref.levels[0] };
+  if (levels.top >= RECRUITS.atLevel && !reports.held) die('a ground whose band reaches Level ' + RECRUITS.atLevel + ' is hunted by the given four: --held and --deep (danger.js DEPTH_FOUR)');
 } else {
   const entry = Number(arg('entry')), top = Number(arg('top'));
   if (!(entry > 0 && top > entry)) die('--entry and --top are the ground\'s Level band (entry < top)');
@@ -120,7 +124,8 @@ if (arg('ref')) {
     writeFileSync(join(OUT, G + '-' + cell + '.txt'), txt);
     return readJson(json);
   };
-  reports = { floor: run('floor', entry, 'low'), top: run('top', top, 'bis', DEPTH_FOUR), ref: run('ref', mid, 'mid'), held: run('held', mid, 'mid', DEPTH_FOUR) };
+  reports = { floor: run('floor', entry, 'low'), top: run('top', top, 'bis'), ref: run('ref', mid, 'mid'),
+    ...(top >= RECRUITS.atLevel ? { held: run('held', mid, 'mid', DEPTH_FOUR), deep: run('deep', top, 'bis', DEPTH_FOUR) } : {}) };
 }
 
 /* the scale grounds one tier under this one (27 K-6: the highest top must reach this floor; tests/bands.mjs BD-7), by the rows' gear base, the
@@ -142,8 +147,11 @@ const print = packPrint(ground, MONSTERS, monstersOn, DANGER_GROUNDS[G] && DANGE
 const row = DANGER_GROUNDS[G];
 console.log('\n' + G + ' on the Danger scale (the Steady mixed four, v1-climb.mjs): ' + cut.verdict);
 console.log('  MID  Level ' + cut.cells.ref.L + ': held ' + cut.cells.ref.held + ', ' + cut.cells.ref.killsPerH + ' kills an hour');
-console.log('  BIS  Level ' + cut.cells.top.L + ': held ' + cut.cells.top.held + ' (the depth four, ' + DEPTH_FOUR.join(', ') + ')');
-console.log('  HELD Level ' + cut.cells.held.L + ': held ' + cut.cells.held.held + ' (the depth four\'s MID: the reading\'s middle)');
+console.log('  BIS  Level ' + cut.cells.top.L + ': held ' + cut.cells.top.held + (reports.deep ? ' (the floor\'s margin reads this band)' : ''));
+if (reports.deep) {
+  console.log('  HELD Level ' + cut.cells.held.L + ': held ' + cut.cells.held.held + ' (the depth four, ' + DEPTH_FOUR.join(', ') + ', MID: the reading\'s middle)');
+  console.log('  DEEP Level ' + cut.cells.deep.L + ': held ' + cut.cells.deep.held + ' (the depth four BIS: the top)');
+}
 console.log('  LOW  Level ' + cut.cells.floor.L + ': held ' + cut.cells.floor.held + ', lowest seed ' + cut.cells.floor.lowest + ' (depth ' + _lowDepth + ' of ' + DEPTHS + ')');
 console.log('  band refStep ' + band.refStep + (anchorStep === null ? '' : ' (the formula\'s anchor, kept)') + '  floorStep ' + band.floorStep + '  topStep ' + band.topStep + (band.refKillsHead ? '  refKillsHead ' + band.refKillsHead : '  refKillsHead (PAY.refKillsHead ' + PAY.refKillsHead + ')')
   + (band.refHeld !== undefined ? '  refHeld ' + band.refHeld + ' (the reference four\'s hold, the depth reading\'s middle)' : '')
@@ -170,6 +178,7 @@ if (next === null) die('the ' + G + ' row in src/data/danger.js is not on one li
 writeFileSync(DJS, next);
 const PINS = join(ROOT, 'tests', 'danger-band-pins.json');
 const pins = existsSync(PINS) ? readJson(PINS) : { _why: '', grounds: {} };
-pins.grounds[G] = { ...band, print, verdict: cut.verdict, levels, measured: new Date().toISOString().slice(0, 10), evidence: arg('ref') ? [arg('ref'), arg('top-report'), arg('floor'), arg('held')] : ['ref', 'top', 'floor', 'held'].map((c) => 'tools/balance-program/redesign/grounds/' + G + '-' + c + '.json') };
+pins.grounds[G] = { ...band, print, verdict: cut.verdict, levels, measured: new Date().toISOString().slice(0, 10), evidence: arg('ref') ? [arg('ref'), arg('top-report'), arg('floor'), ...(reports.deep ? [arg('held'), arg('deep')] : [])]
+  : ['ref', 'top', 'floor', ...(reports.deep ? ['held', 'deep'] : [])].map((c) => 'tools/balance-program/redesign/grounds/' + G + '-' + c + '.json') };
 writeFileSync(PINS, JSON.stringify(pins, null, 1) + '\n');
 console.log('\nwrote the band to src/data/danger.js and the pin to tests/danger-band-pins.json. Review the diff; the server catalogue: node tools/gen-danger.mjs');

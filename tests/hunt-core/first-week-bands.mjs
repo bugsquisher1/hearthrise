@@ -28,7 +28,7 @@
 //   armor-rungs    every armor rung on its upper tier's own grounds, exact: each weight's mean piece takes plate 5-8%, leather 3-8%, cloth 3-9.5% off what reaches HP (12-targets 8.4); only the cloth pieces named here stand still.
 //   weapon-rungs   the hammer's and the hatchets' tier 2 and tier 3 each pay at least +5% Level XP an hour over the tier behind, on the first ground the rung is worn for.
 //   glade-harder   Tyler's harder monsters (accuracy 0.80), both paths, on the hunt the server starts (Steady from the open step, 2026-12-11): felt at
-//                  the floor, no death or dip, pace, a hero at the band's top Level climbs to its top step, and pressing deeper pays more XP.
+//                  the floor, no death or dip, pace, a hero past the band climbs to its top step and stops there, and pressing deeper pays more XP.
 //   before-bonuses the analyzer's "before bonuses" is the even share, not what was paid.
 //   THE BARS (per hero): no death; Level XP an hour at least half the pace of record at that Level (level-pace.json: a way to fight that cannot clear the ground
 //   earns nothing near it). ALONE: no dip under 25% HP (a close call; the ruling allows one per 12 h, and the first
@@ -292,12 +292,19 @@ cases['weapon-rungs'] = (R) => {
                Steady's clean line (RISKS cleanPm: a pull that ends over it counts toward the climb) where Normal's 60% stood, Level XP at least half the pace
                of record. MEASURED (1 seed, the tank and the hammer 4): the typical low 53.6% to 63.1%, no dip under 25%, no fall, Level XP 37,778 to 61,155
                an hour against the bar's 33,639. The climb presses a hero until its pulls end near the line, so Normal's 60% reads the climb, not the risk
-     outgrown  the tier's "the top reads Easy": on the scale a stronger hero climbs, it never eases at a fixed step. A mage at the band's top Level climbs to the
-               ground's top step in the hour and stops there (130 on 4 seeds of 4), the band's real top (Tyler 2026-11-22, "you move on when it tops out")
+     outgrown  the tier's "the top reads Easy": on the scale a stronger hero climbs, it never eases at a fixed step. A mage past the band climbs to the
+               ground's top step in the hour and stops there, the band's real top (Tyler 2026-11-22, "you move on when it tops out").
+               RE-AIMED (the designer, lane/v0313-depth 2026-12-15; 12-targets 35, C-10): the top is now where the four the game hands out holds in its
+               best kit at the top Level (DEPTH_FOUR, 160 here), not where the mixed four did (130), which a lone mage at the top Level reached in its
+               first hour: the very "Depth 20 in the first sitting" C-10 rules out. So the hero who has outgrown the Glade is OUTGROWN_PAST Levels past
+               its band (41), back at the reading's middle (refHeld 105, a company that held there before): 160 on 4 seeds of 4, in 35 to 51 minutes.
+               MEASURED the same way at the top Level (31): 160 on 3 seeds of 4 (the fourth 150); from the open step in two hours 157 and 160
      deeper    the tier's "a held pull pays more": no player sets a density, the Risk pick is how a company presses. At the top Level Steady pays more than
                Careful, which holds near the floor (46,516 against 36,882 Level XP an hour, steps 130 and 5): power is paid out as depth (04 section 7)
      paths     a watched hunt and a closed browser walk the same swings (unchanged) */
 /* (this tree's stance, read once at load: a bar is the guard's, the start and the top are the played tree's) */
+/* how far past its band a hero has outgrown the Glade (glade-harder's outgrown arm, lane/v0313-depth) */
+const OUTGROWN_PAST = 10;
 const SCALE_BAR = Object.freeze({ minHpP50: LINES.DZ.RISKS[LINES.DZ.DEFAULT_RISK].cleanPm / 10, dips: 0 });
 cases['glade-harder'] = (R) => {
   const DZ = LINES.DZ, GL = 'mosslight_glade', [FLOOR, TOP] = HUNT_INDEX[G.OPEN_GROUNDS[GL].hunt].band;
@@ -317,10 +324,11 @@ cases['glade-harder'] = (R) => {
   const viewed = play('tank', FLOOR), closed = play('tank', FLOOR, { windowMs: 600000 });
   for (const k of ['levelXpPerH', 'takenPerH', 'storePerH', 'coinPerH']) if (viewed[k] !== closed[k]) return k + ': viewed ' + viewed[k] + ', browser closed ' + closed[k];
   /* OUTGROWN: the step each pull ended on (the cell's danger rows [seed, ms, step, to, ...]), its last and its deepest */
-  const top = DZ.DANGER_GROUNDS[GL].topStep, out = cell('mage', TOP);
-  const steps = (out.party.danger || []).map((d) => d[3]), last = steps.length ? steps[steps.length - 1] : null, deepest = Math.max(0, ...steps);
-  if (!(last === top && deepest === top)) return 'a mage at the band\'s top Level (' + TOP + ') ends on step ' + last + ' (deepest ' + deepest + ') of the ground\'s top ' + top + ': outgrowing a ground should show';
-  const careful = play('mage', TOP, undefined, 'careful');
+  const row = DZ.DANGER_GROUNDS[GL], top = row.topStep, past = TOP + OUTGROWN_PAST;
+  const grown = cell('mage', past, { options: { risk: DZ.DEFAULT_RISK, danger: (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) } });
+  const steps = (grown.party.danger || []).map((d) => d[3]), last = steps.length ? steps[steps.length - 1] : null, deepest = Math.max(0, ...steps);
+  if (!(last === top && deepest === top)) return 'a mage past the band (Level ' + past + ', back at step ' + (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) + ') ends on step ' + last + ' (deepest ' + deepest + ') of the ground\'s top ' + top + ': outgrowing a ground should show';
+  const out = cell('mage', TOP), careful = play('mage', TOP, undefined, 'careful');
   if (!(out.heroes[0].levelXpPerH > careful.levelXpPerH * 1.1)) return 'pressing deeper pays ' + out.heroes[0].levelXpPerH + ' Level XP/h on ' + DZ.DEFAULT_RISK + ', ' + careful.levelXpPerH + ' on careful (the bar is 1.1x)';
   return null;
 };
@@ -335,8 +343,8 @@ const mutants = [
      breaks what the scale reads at the Glade: its row in DANGER_GROUNDS (the company its monsters are cut for, its top) and the pay a step */
   { name: 'the Glade\'s monsters are cut for a Level 80 company: a fresh hero at its floor goes under', case: 'glade-harder', expect: 'glade floor',
     edits: [['src/data/danger.js', "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23,", "traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 80,"]] },
-  { name: 'the Glade\'s band has no top: a hero who outgrows it climbs on', case: 'glade-harder', expect: 'a mage at the band',
-    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
+  { name: 'the Glade\'s band has no top: a hero who outgrows it climbs on', case: 'glade-harder', expect: 'a mage past the band',
+    edits: [['src/data/danger.js', "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160,", "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 400,"]] },
   { name: 'a step deeper pays nothing more: pressing earns what holding the floor does', case: 'glade-harder', expect: 'pressing deeper',
     edits: [['src/data/danger.js', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007,', 'PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0,']] },
   { name: 'armor reads the hero\'s Level again: a swing ten Levels under lands no harder than at the floor', case: 'risk-ladder',

@@ -8,7 +8,12 @@
 //   V4-1  a four of ONE style (hammer x4, bow x4, mage x4, healer x4) earns less Level XP a head an hour than the mixed four (hammer, bow,
 //         mage, healer), each a Steady four from its held start (refStep - startMargin) at the ground's reference Level
 //         (tests/level-curve.mjs REF_LEVEL), MID kits, 3 seeds x 2 h (tools/balance-program/redesign/held-four.mjs), on every scale
-//         ground but at most one, and there by at most V4_ANSWER_MAX (restated 2026-11-23, below)
+//         ground but at most one, and there by at most V4_ANSWER_MAX (restated 2026-11-23, below).
+//         THE GIVEN FOUR IS A MIXED FOUR (the designer, lane/v0313-depth 2026-12-15; 12-targets 35): every account hunts as a four with a shield
+//         (src/data/recruits.js; src/data/danger.js DEPTH_FOUR, the tank_mixed lineup below), and the depth reading's middle and top are now cut on
+//         it. V4-1 reads a one-style four against the BETTER of the two mixed fours it measures, the one of each and the given four (refOf). The
+//         re-cut tops let a four of healers, which never dies and parks at the top, climb 20 to 65 steps further: it then earned 1.00 to 1.02 of the
+//         one of each on five grounds (Muster, the Warrens, the Saltings, Carter's Rest, Wyvern Roost) and 0.89 to 0.996 of the given four there
 //   V4-2  no lineup of LINEUPS is the best on every scale ground. Judged since R10 opened more scale grounds (lane/r10-more-grounds);
 //         with one ground it is printed as not judged, and the rule itself is proven on planted grounds in --mutate. LINEUPS holds the
 //         frontless fours too (three mages and a healer, three bows and a healer: 12-targets 8.9.1).
@@ -49,7 +54,7 @@ import { fileURLToPath } from 'node:url';
 import { cpus, tmpdir } from 'node:os';
 import { readFileSync, writeFileSync, statSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, GEAR_STEPS, DEPTH_FOUR } from '../src/data/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { rowOf } from '../src/core/hunt/monster-roles.js';
 import { STYLES as STYLE_ROWS } from '../tools/balance-sim/styles.mjs';
@@ -75,6 +80,15 @@ export const LINEUPS = {
   tank_mages: ['tank', 'mage', 'mage', 'healer'],
   frontless_mages: ['mage', 'mage', 'mage', 'healer'],
   frontless_bows: ['bow', 'bow', 'bow', 'healer'],
+};
+
+/* the given four's lineup (danger.js DEPTH_FOUR, a shield, a bow, a mage and a healer): V4-1's second mixed four */
+export const GIVEN_ID = Object.keys(LINEUPS).find((id) => LINEUPS[id].join() === DEPTH_FOUR.join());
+if (!GIVEN_ID) throw new Error('lineup-v4: no lineup is the given four (src/data/danger.js DEPTH_FOUR ' + DEPTH_FOUR.join(', ') + ')');
+/** V4-1's reference on ground `g`: the better of the mixed four (one of each) and the given four, as { name, xp }. Pure. */
+export const refOf = (w, g) => {
+  const mx = w.mixed[g], gv = w.lineups && w.lineups[g] ? w.lineups[g][GIVEN_ID] : undefined;
+  return Number.isFinite(gv) && gv > mx ? { name: 'the given four (' + DEPTH_FOUR.join(', ') + ')', xp: gv } : { name: 'the mixed four', xp: mx };
 };
 
 /** Does a four of `styles` seat a hero in the FRONT ROW (the engine's own row rule, monster-roles.js rowOf, on each style's role)? Pure. */
@@ -111,14 +125,15 @@ export function judge(w) {
     for (const s of STYLES) {
       const x = w.mono[g] && w.mono[g][s];
       if (!Number.isFinite(x)) { out.push(`V4-1: ${g}: the four of ${s} was not measured`); continue; }
-      if (!(x < mx)) wins.push({ g, s, x, mx });
+      const ref = refOf(w, g);
+      if (!(x < ref.xp)) wins.push({ g, s, x, mx: ref.xp, rn: ref.name });
     }
   }
   /* one ground may have its one-style answer, inside V4_ANSWER_MAX; a second ground, or a wider win, is red (every win is named) */
   const winGrounds = new Set(wins.map((v) => v.g));
   for (const v of wins) {
     const why = winGrounds.size > 1 ? `one-style fours win ${winGrounds.size} grounds (at most one)` : `over ${V4_ANSWER_MAX}x on its one ground`;
-    if (winGrounds.size > 1 || !(v.x <= v.mx * V4_ANSWER_MAX)) out.push(`V4-1: ${v.g}: four of ${v.s} earns ${Math.round(v.x)} Level XP a head an hour, the mixed four ${Math.round(v.mx)}: ${why}`);
+    if (winGrounds.size > 1 || !(v.x <= v.mx * V4_ANSWER_MAX)) out.push(`V4-1: ${v.g}: four of ${v.s} earns ${Math.round(v.x)} Level XP a head an hour, ${v.rn} ${Math.round(v.mx)}: ${why}`);
   }
   if (grounds.length >= 2) {
     const tops = grounds.map((g) => {
@@ -202,10 +217,17 @@ async function mutate(argv) {
   const G = judgedOf(w.base);
   const g = G[0];
   /* the grounds where a one-style four already wins (at most one on the shipped game) are left as measured; plants go on the others */
-  const clean = G.filter((x) => STYLES.every((s) => w.mono[x][s] < w.mixed[x]));
+  const clean = G.filter((x) => STYLES.every((s) => w.mono[x][s] < refOf(w, x).xp));
   const [c1, c2] = clean;
-  const monoAt = (gg, s, k) => ({ ...w, mono: { ...w.mono, [gg]: { ...w.mono[gg], [s]: w.mixed[gg] * k } } });
-  const both = (s, k) => { const a = monoAt(c1, s, k); return { ...a, mono: { ...a.mono, [c2]: { ...a.mono[c2], [s]: w.mixed[c2] * k } } }; };
+  const monoAt = (gg, s, k) => ({ ...w, mono: { ...w.mono, [gg]: { ...w.mono[gg], [s]: refOf(w, gg).xp * k } } });
+  const both = (s, k) => { const a = monoAt(c1, s, k); return { ...a, mono: { ...a.mono, [c2]: { ...a.mono[c2], [s]: refOf(w, c2).xp * k } } }; };
+  /* THE GIVEN FOUR IS V4-1's SECOND MIXED FOUR (lane/v0313-depth): on c1 and c2 the given four earns 1.2x the one of each and a four of healers
+     `k` of the one of each. Under the given four it is green (the one-style four lost to a mixed four); over it too, two grounds, red */
+  const givenOver = (k) => {
+    let m = w;
+    for (const gg of [c1, c2]) m = { ...m, lineups: { ...m.lineups, [gg]: { ...m.lineups[gg], [GIVEN_ID]: w.mixed[gg] * 1.2 } }, mono: { ...m.mono, [gg]: { ...m.mono[gg], healer: w.mixed[gg] * k } } };
+    return m;
+  };
   const flat = { hammer: 1, bow: 1, mage: 1, healer: 1 };
   /* a planted ground's lineups: every V4-2 lineup at `fill`, the named ones over it */
   const lines = (fill, over = {}) => ({ ...Object.fromEntries(Object.keys(LINEUPS).map((id) => [id, fill])), ...over });
@@ -246,6 +268,8 @@ async function mutate(argv) {
     ['V4-1 a one-style answer on a second ground beside the shipped one', clean.length < G.length ? monoAt(c1, 'bow', 1.05) : both('bow', 1.05), true, 'V4-1'],
     ['control: a four of mages beats the mixed four by 10% on one ground', clean.length === G.length ? monoAt(c1, 'mage', 1.1) : w, false, 'V4-1'],
     ['V4-1 a one-style answer on a ground of base tier 1 beside another ground\'s (tier 1 is judged)', beside(GEAR_STEPS.tierSteps), true, 'V4-1'],
+    ['control: a four of healers over the one of each but under the given four on two grounds (V4-1 reads the better mixed four)', w.lineups ? givenOver(1.1) : w, false, 'V4-1'],
+    ['V4-1 a four of healers over the given four too, on two grounds', w.lineups ? givenOver(1.25) : both('healer', 1), true, 'V4-1'],
     ['control: a one-style answer on a ground of base tier 0 beside another ground\'s (tier 0 is not judged, 29 7.5)', beside(0), false, null],
     ['V4-1 one style never measured', { ...w, mono: { ...w.mono, [g]: { ...w.mono[g], bow: undefined } } }, true, 'V4-1'],
     ['V4-1 the mixed four never measured', { ...w, mixed: { ...w.mixed, [g]: undefined } }, true, 'V4-1'],
@@ -302,7 +326,7 @@ async function main(argv) {
   const out = judge(w);
   for (const x of out) console.error('✗ ' + x);
   const G = judgedOf(w.base), skipped = Object.keys(w.base).filter((g) => !G.includes(g));
-  const line = G.map((g) => `${g}: mixed ${Math.round(w.mixed[g])}, ${STYLES.map((s) => `${s} x4 ${Math.round(w.mono[g][s])}`).join(', ')}`).join('; ');
+  const line = G.map((g) => `${g}: mixed ${Math.round(w.mixed[g])}${w.lineups ? `, given ${Math.round(w.lineups[g][GIVEN_ID])}` : ''}, ${STYLES.map((s) => `${s} x4 ${Math.round(w.mono[g][s])}`).join(', ')}`).join('; ');
   if (out.length) { console.error(`lineup-v4: ${out.length} claim(s) red`); process.exit(1); }
   console.log(`lineup-v4: green (${line} Level XP a head an hour${G.length < 2 ? '; V4-2 not judged: one judged ground' : ''}${skipped.length ? `; not judged, base tier 0 (29 7.5): ${skipped.join(', ')}` : ''})`);
 }

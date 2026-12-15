@@ -21,12 +21,13 @@
     "tools/balance-program/redesign/grounds/muster_barrows-ref.json",
     "tools/balance-program/redesign/grounds/muster_barrows-top.json",
     "tools/balance-program/redesign/grounds/muster_barrows-floor.json",
-    "tools/balance-program/redesign/grounds/muster_barrows-held.json"
+    "tools/balance-program/redesign/grounds/muster_barrows-held.json",
+    "tools/balance-program/redesign/grounds/muster_barrows-deep.json"
    ]
   },
   "hasks_ford": {
    "refStep": 590,
-   "floorStep": 550,
+   "floorStep": 555,
    "topStep": 710,
    "refKillsHead": 141,
    "refHeld": 670,
@@ -43,9 +44,10 @@
     "tools/balance-program/redesign/grounds/hasks_ford-ref.json",
     "tools/balance-program/redesign/grounds/hasks_ford-top.json",
     "tools/balance-program/redesign/grounds/hasks_ford-floor.json",
-    "tools/balance-program/redesign/grounds/hasks_ford-held.json"
+    "tools/balance-program/redesign/grounds/hasks_ford-held.json",
+    "tools/balance-program/redesign/grounds/hasks_ford-deep.json"
    ],
-   "hand": "the designer 2026-12-13 (Bellstone Cut lane): measured 135 on the 40-52 re-cut; C7 read the hammer four 1.25x the hours at the band's top (52) and 1.19x at 46 (3 seeds x 2 h); 141 puts them about 1.19x and 1.14x. coinPm 7137 -> 7500 so the Ford pays the four 1.12x to 1.16x the Warrens' gold at 40-43 (the step up). The band's steps stand as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (floorStep 555 -> 550, topStep 660 -> 710, refHeld 610 -> 670); the pay fields stand"
+   "hand": "the designer 2026-12-13 (Bellstone Cut lane): measured 135 on the 40-52 re-cut; C7 read the hammer four 1.25x the hours at the band's top (52) and 1.19x at 46 (3 seeds x 2 h); 141 puts them about 1.19x and 1.14x. coinPm 7137 -> 7500 so the Ford pays the four 1.12x to 1.16x the Warrens' gold at 40-43 (the step up). The band's steps stand as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 660 -> 710, refHeld 610 -> 670; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand"
   },
   "catacomb_bone_wing": {
    "refStep": 500,
@@ -66,17 +68,17 @@
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-ref.json",
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-top.json",
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-floor.json",
-    "tools/balance-program/redesign/grounds/catacomb_bone_wing-held.json"
+    "tools/balance-program/redesign/grounds/catacomb_bone_wing-held.json",
+    "tools/balance-program/redesign/grounds/catacomb_bone_wing-deep.json"
    ]
   },
   "catacomb_flooded_wing": {
    "refStep": 470,
-   "floorStep": 380,
+   "floorStep": 385,
    "topStep": 555,
    "refKillsHead": 133,
-   "coinPm": 3800,
    "refHeld": 515,
-   "hand": "lane/d-props-dials 2026-12-09: solid props cut the held four's kills about 13% (C7 L170 0.76x); 140 -> 121 puts C7 at 0.98x/0.88x (held four, 3 seeds x 2 h). The band's steps stand as measured on 2026-12-06; lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 L160 at 1.29x (the held four killing 146 a head); 121 -> 133 puts it at 1.17x/0.88x. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (floorStep 385 -> 380, topStep 495 -> 555, refHeld undefined -> 515); the pay fields stand",
+   "coinPm": 3800,
    "print": "d47fe2de68d076f9",
    "verdict": "OPEN",
    "levels": {
@@ -89,8 +91,10 @@
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-ref.json",
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-top.json",
     "tools/balance-program/redesign/grounds/catacomb_flooded_wing-floor.json",
-    "tools/balance-program/redesign/grounds/catacomb_flooded_wing-held.json"
-   ]
+    "tools/balance-program/redesign/grounds/catacomb_flooded_wing-held.json",
+    "tools/balance-program/redesign/grounds/catacomb_flooded_wing-deep.json"
+   ],
+   "hand": "lane/d-props-dials 2026-12-09: solid props cut the held four's kills about 13% (C7 L170 0.76x); 140 -> 121 puts C7 at 0.98x/0.88x (held four, 3 seeds x 2 h). The band's steps stand as measured on 2026-12-06; lane/party-pay 2026-12-11 (12-targets 31): PAY.partyPay 1.15 put C7 L160 at 1.29x (the held four killing 146 a head); 121 -> 133 puts it at 1.17x/0.88x. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 495 -> 555, refHeld undefined -> 515; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand"
   },
   "mill_cellar": {
    "refStep": 120,
@@ -133,7 +137,8 @@
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-ref.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-top.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-floor.json",
-    "tools/balance-program/redesign/grounds/meadowbrook_thicket-held.json"
+    "tools/balance-program/redesign/grounds/meadowbrook_thicket-held.json",
+    "tools/balance-program/redesign/grounds/meadowbrook_thicket-deep.json"
    ]
   },
   "mosslight_glade": {
@@ -155,7 +160,8 @@
     "tools/balance-program/redesign/grounds/mosslight_glade-ref.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-top.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-floor.json",
-    "tools/balance-program/redesign/grounds/mosslight_glade-held.json"
+    "tools/balance-program/redesign/grounds/mosslight_glade-held.json",
+    "tools/balance-program/redesign/grounds/mosslight_glade-deep.json"
    ]
   },
   "coppercap_warrens": {
@@ -177,7 +183,8 @@
     "tools/balance-program/redesign/grounds/coppercap_warrens-ref.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-top.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-floor.json",
-    "tools/balance-program/redesign/grounds/coppercap_warrens-held.json"
+    "tools/balance-program/redesign/grounds/coppercap_warrens-held.json",
+    "tools/balance-program/redesign/grounds/coppercap_warrens-deep.json"
    ]
   },
   "the_slake": {
@@ -199,7 +206,8 @@
     "tools/balance-program/redesign/grounds/the_slake-ref.json",
     "tools/balance-program/redesign/grounds/the_slake-top.json",
     "tools/balance-program/redesign/grounds/the_slake-floor.json",
-    "tools/balance-program/redesign/grounds/the_slake-held.json"
+    "tools/balance-program/redesign/grounds/the_slake-held.json",
+    "tools/balance-program/redesign/grounds/the_slake-deep.json"
    ]
   },
   "pyre_field": {
@@ -222,7 +230,8 @@
     "tools/balance-program/redesign/grounds/pyre_field-ref.json",
     "tools/balance-program/redesign/grounds/pyre_field-top.json",
     "tools/balance-program/redesign/grounds/pyre_field-floor.json",
-    "tools/balance-program/redesign/grounds/pyre_field-held.json"
+    "tools/balance-program/redesign/grounds/pyre_field-held.json",
+    "tools/balance-program/redesign/grounds/pyre_field-deep.json"
    ]
   },
   "krells_hold": {
@@ -244,7 +253,8 @@
     "tools/balance-program/redesign/grounds/krells_hold-ref.json",
     "tools/balance-program/redesign/grounds/krells_hold-top.json",
     "tools/balance-program/redesign/grounds/krells_hold-floor.json",
-    "tools/balance-program/redesign/grounds/krells_hold-held.json"
+    "tools/balance-program/redesign/grounds/krells_hold-held.json",
+    "tools/balance-program/redesign/grounds/krells_hold-deep.json"
    ]
   },
   "wickstead": {
@@ -266,7 +276,8 @@
     "tools/balance-program/redesign/grounds/wickstead-ref.json",
     "tools/balance-program/redesign/grounds/wickstead-top.json",
     "tools/balance-program/redesign/grounds/wickstead-floor.json",
-    "tools/balance-program/redesign/grounds/wickstead-held.json"
+    "tools/balance-program/redesign/grounds/wickstead-held.json",
+    "tools/balance-program/redesign/grounds/wickstead-deep.json"
    ]
   },
   "carters_rest": {
@@ -288,7 +299,8 @@
     "tools/balance-program/redesign/grounds/carters_rest-ref.json",
     "tools/balance-program/redesign/grounds/carters_rest-top.json",
     "tools/balance-program/redesign/grounds/carters_rest-floor.json",
-    "tools/balance-program/redesign/grounds/carters_rest-held.json"
+    "tools/balance-program/redesign/grounds/carters_rest-held.json",
+    "tools/balance-program/redesign/grounds/carters_rest-deep.json"
    ]
   },
   "ox_road": {
@@ -310,7 +322,8 @@
     "tools/balance-program/redesign/grounds/ox_road-ref.json",
     "tools/balance-program/redesign/grounds/ox_road-top.json",
     "tools/balance-program/redesign/grounds/ox_road-floor.json",
-    "tools/balance-program/redesign/grounds/ox_road-held.json"
+    "tools/balance-program/redesign/grounds/ox_road-held.json",
+    "tools/balance-program/redesign/grounds/ox_road-deep.json"
    ]
   },
   "millrace_sewer": {
@@ -331,9 +344,10 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-ref.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-top.json",
     "tools/balance-program/redesign/grounds/millrace_sewer-floor.json",
-    "tools/balance-program/redesign/grounds/millrace_sewer-held.json"
+    "tools/balance-program/redesign/grounds/millrace_sewer-held.json",
+    "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
-   "hand": "lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand"
+   "hand": "lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 65 -> 55; the floor keeps its margin on the mixed four's band, so no opening step moves); the depth four tops out at 90 here (it falls back 94 to 109 times an hour on the Sewer against the mixed four's 20), so the top stays the mixed four's 135: no four is capped under its own hold and no pay ceiling drops; the pay fields stand"
   },
   "wyvern_roost": {
    "refStep": 110,
@@ -354,16 +368,17 @@
     "tools/balance-program/redesign/grounds/wyvern_roost-ref.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-top.json",
     "tools/balance-program/redesign/grounds/wyvern_roost-floor.json",
-    "tools/balance-program/redesign/grounds/wyvern_roost-held.json"
+    "tools/balance-program/redesign/grounds/wyvern_roost-held.json",
+    "tools/balance-program/redesign/grounds/wyvern_roost-deep.json"
    ]
   },
   "bellstone_cut": {
    "refStep": 150,
-   "floorStep": 105,
+   "floorStep": 110,
    "topStep": 245,
    "refKillsHead": 130,
-   "coinPm": 11300,
    "refHeld": 195,
+   "coinPm": 11300,
    "print": "dd36421399087c38",
    "verdict": "OPEN",
    "levels": {
@@ -371,25 +386,25 @@
     "top": 35,
     "mid": 29
    },
-   "hand": "the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (floorStep 110 -> 105, topStep 200 -> 245, refHeld undefined -> 195); the pay fields stand",
    "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/bellstone_cut-ref.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-top.json",
     "tools/balance-program/redesign/grounds/bellstone_cut-floor.json",
-    "tools/balance-program/redesign/grounds/bellstone_cut-held.json"
-   ]
+    "tools/balance-program/redesign/grounds/bellstone_cut-held.json",
+    "tools/balance-program/redesign/grounds/bellstone_cut-deep.json"
+   ],
+   "hand": "the designer 2026-12-13 (Bellstone Cut lane): coinPm 11300, not the measured 6200. On the C7 four the Cut paid 8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold; x1.83 puts its coin over the Glade's at the same Levels. The band's steps and kill rate stand as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 200 -> 245, refHeld undefined -> 195; the floor keeps its margin on the mixed four's band, so no opening step moves); the pay fields stand"
   },
   "hobbs_fell": {
    "refStep": 670,
-   "floorStep": 620,
+   "floorStep": 625,
    "topStep": 770,
    "refKillsHead": 121,
    "refHeld": 715,
    "coinPm": 22500,
    "print": "6f564ca0c9b4b66c",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-15: the print moved only because the Fell Hound row became camp_boar (no dogs; same numbers, words and drops aside), so the band was not re-measured. The designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: topStep 725 -> 770 (a geared four sat at Depth 20 of 20 and earned 0.99x the Muster's XP, at 770 it holds 725-770 and earns 1.06-1.12x; the MID four holds under 725, so C7 does not move), coinPm 18300 -> 22500 with fadeSteps 32 (the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x) and refHeld 680, the MID four's hold on the measured cut (BD-8: the hand refStep 670 is not its hold, so the depth reading's middle is). The floor stands as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (floorStep 625 -> 620, refHeld 680 -> 715); the hand top 770 is kept where it is at or over the depth four's 770; the pay fields stand",
    "levels": {
     "entry": 62,
     "top": 70,
@@ -400,19 +415,20 @@
     "tools/balance-program/redesign/grounds/hobbs_fell-ref.json",
     "tools/balance-program/redesign/grounds/hobbs_fell-top.json",
     "tools/balance-program/redesign/grounds/hobbs_fell-floor.json",
-    "tools/balance-program/redesign/grounds/hobbs_fell-held.json"
-   ]
+    "tools/balance-program/redesign/grounds/hobbs_fell-held.json",
+    "tools/balance-program/redesign/grounds/hobbs_fell-deep.json"
+   ],
+   "hand": "the designer 2026-12-15: the print moved only because the Fell Hound row became camp_boar (no dogs; same numbers, words and drops aside), so the band was not re-measured. The designer 2026-12-14 (Hobb's Fell lane): refStep 670, refKillsHead 121 and coinPm 18300, not the measured 680, 125 and 14900. At the measured rate the Fell paid the C7 four about the Muster's XP at 62-65, so moving up paid nothing; a kill's share can't go past PAY.refKillsHead, so the kill rate is read at that ceiling, the reference at the first cut's 670 (the MID four held 670-680 over three cuts), and 18300 puts its gold a head over the Muster's. Floor and top stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: topStep 725 -> 770 (a geared four sat at Depth 20 of 20 and earned 0.99x the Muster's XP, at 770 it holds 725-770 and earns 1.06-1.12x; the MID four holds under 725, so C7 does not move), coinPm 18300 -> 22500 with fadeSteps 32 (the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x) and refHeld 680, the MID four's hold on the measured cut (BD-8: the hand refStep 670 is not its hold, so the depth reading's middle is). The floor stands as measured. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (refHeld 680 -> 715; the floor keeps its margin on the mixed four's band, so no opening step moves); the hand top 770 is kept where it is at or over the depth four's 770; the pay fields stand"
   },
   "the_saltings": {
    "refStep": 90,
-   "floorStep": 40,
+   "floorStep": 45,
    "topStep": 195,
    "refKillsHead": 139,
    "refHeld": 135,
    "coinPm": 4400,
    "print": "51c6498603441862",
    "verdict": "OPEN",
-   "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (floorStep 45 -> 40, topStep 175 -> 195, refHeld 85 -> 135); the hand top 175 is kept where it is at or over the depth four's 195; the pay fields stand",
    "levels": {
     "entry": 77,
     "top": 88,
@@ -423,8 +439,10 @@
     "tools/balance-program/redesign/grounds/the_saltings-ref.json",
     "tools/balance-program/redesign/grounds/the_saltings-top.json",
     "tools/balance-program/redesign/grounds/the_saltings-floor.json",
-    "tools/balance-program/redesign/grounds/the_saltings-held.json"
-   ]
+    "tools/balance-program/redesign/grounds/the_saltings-held.json",
+    "tools/balance-program/redesign/grounds/the_saltings-deep.json"
+   ],
+   "hand": "the designer 2026-12-14 (Saltings lane): refKillsHead 130 and coinPm 4400, not the measured 145 and 2700. At the measured rate the Saltings paid the C7 four 0.99x the Pyre Field's XP and 0.72x its gold at 77-80, so moving up paid nothing; at 130 and 4400 it pays 1.10x+ both, and Krell's Hold still pays 1.09-1.12x its XP. The band's steps stand as measured. Re-pinned (the designer 2026-12-14, lane/v0312-grounds-design) with the playtest dials: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; 1.20 at 139) and topStep 140 -> 175 (a geared four held 131-140, capped at Depth 20 of 20, and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x). The Pyre Field's matching 140 -> 148 waits for the Saltings' opening (src/data/danger.js OPENING_MOVES): a staged ground takes no pay from an open one. lane/v0313-depth 2026-12-15 (the designer; src/data/danger.js DEPTH_FOUR): the middle and top re-cut on the depth four (topStep 175 -> 195, refHeld 85 -> 135; the floor keeps its margin on the mixed four's band, so no opening step moves); the hand top 195 is kept where it is at or over the depth four's 195; the pay fields stand"
   }
  }
 }

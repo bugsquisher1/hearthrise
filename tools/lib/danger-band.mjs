@@ -82,21 +82,25 @@ export function coinLevelFrom(R, coin) {
 export const anchorOf = (row) => (row && row.monsters === 'formula' && !Number.isInteger(row.formulaStep) ? row.refStep : null);
 
 /**
- * The band from three reports: `ref` (MID kits, middle Level), `top` (BIS kits, top Level), `floor` (LOW kits, entry Level), and a fourth,
- * `held` (MID kits, middle Level, played on danger.js DEPTH_FOUR, the four the game hands every account; lane/v0313-depth): where it is given
- * the depth reading's middle (refHeld) is ITS hold, and `ref` keeps the pay (refStep, refKillsHead, coinPm). `top` is played on DEPTH_FOUR too.
+ * The band from three reports: `ref` (MID kits, middle Level), `top` (BIS kits, top Level), `floor` (LOW kits, entry Level), all on the mixed
+ * four, and two played on danger.js DEPTH_FOUR, the four the game hands every account (lane/v0313-depth, 12-targets 35): `held` (MID kits,
+ * middle Level) and `deep` (BIS kits, top Level). Where they are given the depth reading's middle (refHeld) is `held`'s hold and the top
+ * (topStep) is `deep`'s; `ref` keeps the pay anchors (refStep, refKillsHead, coinPm) and the floor keeps its margin on the mixed four's own
+ * band (`top`), so the depth four moves no opening step. Without them (a ground hunted alone: the Mill Cellar) the three cut it all.
  * `pay` is danger.js PAY, `depths` danger.js DEPTHS, `rule` danger.js BAND_RULE. `anchorStep`: a formula ground's chosen refStep (above),
  * kept. refHeld: the MID four's hold at the band's grain where it is not refStep. `coin`: the ground's coin read (coinLevelFrom). Returns { band, verdict, notes, info, cells }.
  */
-export function bandFromReports({ ref, top, floor, held: heldReport = null }, pay, depths, rule, abs = null, { anchorStep = null, coin = null } = {}) {
+export function bandFromReports({ ref, top, floor, held: heldReport = null, deep = null }, pay, depths, rule, abs = null, { anchorStep = null, coin = null } = {}) {
   if (!floor) throw new Error('bandFromReports: no LOW cell (the floor is where a fresh company at the entry Level holds, 12-targets 3.1)');
   if (!rule || ![rule.floorUnder, rule.floorTo, rule.refTo, rule.topTo].every((x) => Number.isInteger(x) && x >= 0) || !(rule.floorTo > 0 && rule.refTo > 0 && rule.topTo > 0)) throw new Error('bandFromReports: no band rule (src/data/danger.js BAND_RULE)');
   if (anchorStep !== null && !Number.isInteger(anchorStep)) throw new Error('bandFromReports: the anchor ' + anchorStep + ' is not a whole step');
-  const R = steadyCell(ref), T = steadyCell(top), F = steadyCell(floor), H = heldReport ? steadyCell(heldReport) : R;
+  const R = steadyCell(ref), T = steadyCell(top), F = steadyCell(floor), H = heldReport ? steadyCell(heldReport) : R, D = deep ? steadyCell(deep) : T;
   const held = round(R.held.mean, rule.refTo), heldAt = round(H.held.mean, rule.topTo);
   const refStep = anchorStep === null ? held : anchorStep;
-  const topStep = Math.min(round(T.held.mean, rule.topTo), refStep + pay.gapMax);
-  const floorStep = floorOf(F, rule, topStep, depths);
+  const topStep = Math.min(round(D.held.mean, rule.topTo), refStep + pay.gapMax);
+  /* the floor's margin is one depth of the MIXED four's band (its own top), as it was cut before the depth four: the fresh company it stands
+     under is the mixed four's LOW cell, so a deeper top read on another four does not move where a first hunt opens */
+  const floorStep = floorOf(F, rule, Math.min(round(T.held.mean, rule.topTo), refStep + pay.gapMax), depths);
   const kills = round(R.killsPerH / 4, 5);
   const cl = coinLevelFrom(R, coin);
   const band = { refStep, floorStep, topStep, ...(kills > pay.refKillsHead ? { refKillsHead: kills } : {}), ...(heldAt === refStep ? {} : { refHeld: heldAt }),
@@ -104,18 +108,18 @@ export function bandFromReports({ ref, top, floor, held: heldReport = null }, pa
   const notes = [], info = [];
   if (cl) info.push('the reference hour pays ' + cl.ratio.toFixed(2) + ' of the wage at its refLevel (coin and loot at the store\'s price; EL-PAY ' + COIN_BAND.join(' to ')
     + '): ' + (cl.coinPm === null ? 'PAY.coinPm stands' : 'coin level ' + cl.coinPm + (coin.played === cl.coinPm ? ' (as played)' : ' (played at ' + coin.played + ': re-run to read it back)')));
-  const deaths = [['MID', R], ['BIS', T], ['LOW', F]].filter(([, c]) => c.deaths > 0);
+  const deaths = [['MID', R], ['BIS', T], ['LOW', F], ...(heldReport ? [['depth four MID', H]] : []), ...(deep ? [['depth four BIS', D]] : [])].filter(([, c]) => c.deaths > 0);
   for (const [k, c] of deaths) notes.push('C-3: the ' + k + ' four died ' + c.deaths + ' times at Level ' + c.L + ' (Steady must not die)');
   if (!(floorStep < refStep && refStep < topStep)) notes.push('the band is not floor < ref < top (' + floorStep + ' / ' + refStep + ' / ' + topStep + '): the LOW four holds at or over the MID four, so the Level band reads too narrow');
   else if (!(floorStep < heldAt && heldAt < topStep)) notes.push('the reference four holds ' + heldAt + ', outside the band ' + floorStep + '..' + topStep + ': the depth reading has no middle point');
   else if (topStep - floorStep < depths - 1) notes.push('the band ' + floorStep + '..' + topStep + ' is under one step a depth');
-  if (T.held.mean > refStep + pay.gapMax) info.push('the BIS four held ' + T.held.mean + ', past refStep + gapMax: the top is the pay cap, not the four');
+  if (D.held.mean > refStep + pay.gapMax) info.push('the BIS four held ' + D.held.mean + ', past refStep + gapMax: the top is the pay cap, not the four');
   /* (own steps cut evenly: the wave-1 reading; with the absolute band the game cuts depths in absolute steps, src/core/bands.js depthAt) */
   if (!abs && floorStep < refStep && refStep < topStep) info.push('the fresh four holds depth ' + depthOf(lowestSeed(F), band, depths) + ' (its lowest seed), the MID four depth ' + depthOf(R.held.mean, band, depths) + ', ' + ((topStep - floorStep) / (depths - 1)).toFixed(1) + ' steps a depth');
   band._lowDepth = depthOf(lowestSeed(F), band, depths);
   if (abs) absoluteChecks(abs, R, notes, info);
   const verdict = deaths.length ? 'STAGED' : notes.length ? 'REVIEW' : 'OPEN';
-  return { band, verdict, notes, info, cells: { ref: { L: R.L, held: R.held.mean, killsPerH: R.killsPerH, ...(R.sustain ? { sustain: R.sustain } : {}) }, top: { L: T.L, held: T.held.mean }, held: { L: H.L, held: H.held.mean }, floor: { L: F.L, held: F.held.mean, lowest: lowestSeed(F) } } };
+  return { band, verdict, notes, info, cells: { ref: { L: R.L, held: R.held.mean, killsPerH: R.killsPerH, ...(R.sustain ? { sustain: R.sustain } : {}) }, top: { L: T.L, held: T.held.mean }, held: { L: H.L, held: H.held.mean }, deep: { L: D.L, held: D.held.mean }, floor: { L: F.L, held: F.held.mean, lowest: lowestSeed(F) } } };
 }
 
 /* THE ABSOLUTE BAND'S CHECKS (lane/foundations-block; src/data/bands.js, src/core/bands.js bandAbs). The band is a FORMULA of the ground's

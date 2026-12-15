@@ -165,8 +165,13 @@ begin
 end $fn$;
 
 -- THE ENVELOPE SECTION `leave_then`: the plan naming this hero that waits, else the newest one finished in the last ten minutes.
+-- plpgsql in tools/gen-plan-cache.mjs's form: every hr_state_of calls it, and PostgreSQL 17 re-plans a SET-clause SQL body per call (SB-3).
 create or replace function public.hr_leave_then_view(p_user uuid, p_slot integer)
-returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+-- PLAN-CACHE (1268-leave-then.sql): the SQL body below, verbatim, planned once per backend.
+#variable_conflict use_column
+begin
+  return (select hr_q.v from (
   -- LEAVE-THEN (1268-leave-then.sql)
   select jsonb_build_object('plan', (
     select jsonb_build_object('id', p.id, 'kind', p.kind, 'state', p.state, 'actor', p.slot, 'heroes', to_jsonb(p.slots), 'name', p.name,
@@ -177,6 +182,8 @@ returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
      order by p.state = 'waiting' desc, coalesce(p.done_at, p.created_at) desc, p.created_at desc, p.id desc
      limit 1))
    where exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot)
+  ) as hr_q(v) limit 1);
+end
 $fn$;
 
 -- THE PRESS THAT WAITS: every named hero out hunting is sent home and the follow-up recorded. Every gate is read under the heroes' locks

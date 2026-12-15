@@ -193,6 +193,18 @@ function gp8() {
    never written): every worn piece has its hr_item_levels row, every piece in her slots its hr_tally_tiers row, and every Remains good
    it brings to a scale ground that no shipped pack burns its hr_flame_fuel row. The copy's own ship tool renders it, so a mutant
    (`plant(tmp)`, --mutate) cuts the copy's tool, never the tree's. */
+/* THE WORLD MOVES A STAGED PACK OWES (open items; lane/v0312-fix-grounds 2026-12-15): rows a staged pack's ship would MOVE in a whole
+   file, which a pack never does (GP-4, tools/pack/sql.mjs diffRows refuses it, and `tools/pack.mjs ship` still will). Each is named in
+   the refusal's own words, so the rehearsal sets aside exactly these and still proves the pack's other rows. A move not named here is red;
+   so is a named line the rehearsal no longer meets (the lane that opens the ground did its world move, or the data moved: take the entry
+   out), and an entry for a pack no longer staged.
+   bellstone_cut (staged in v0.3.12, lane/v0312-grounds-design): the Cut (Level 24) drops the four Remains the Ford burns at its band, 40,
+   and a Remains burns at the lowest entry Level of the grounds that drop it (src/data/inner-flame.js FLAME_FUEL; tests/flame-rules.mjs
+   FR-4), so the Cut's opening moves all four 40 -> 24 in hr_flame_fuel: a new whole gen-flame-temper file before the Cut opens, not a pack. */
+const fuelMove = (item, from, to) => "hr_flame_fuel row '" + item + "' moves: '" + item + "', " + from + " -> '" + item + "', " + to;
+const WORLD_MOVES = Object.freeze({
+  bellstone_cut: Object.freeze(['big_bones', 'bone_chips', 'bones', 'grave_dust'].map((x) => fuelMove(x, 40, 24))),
+});
 function scratchTree() {
   const tmp = mkdtempSync(join(tmpdir(), 'hr-ship-'));
   for (const d of ['src', 'tools', 'tests', 'supabase/migrations', 'supabase/migration-notes', 'supabase/functions']) {
@@ -201,7 +213,7 @@ function scratchTree() {
   cpSync(join(ROOT, 'package.json'), join(tmp, 'package.json'));
   return tmp;
 }
-async function gp9(plant = null, only = null) {
+async function gp9(plant = null, only = null, moves = WORLD_MOVES) {
   const want = childJson(`import { GROUND_PACKS } from './src/data/grounds/index.js'; import { FLAME_FUEL } from './src/data/inner-flame.js';
     import { TALLY_RULES } from './src/data/tally-tasks.js'; import { DANGER_GROUNDS } from './src/data/danger.js';
     const fuel = new Set(FLAME_FUEL.map((r) => r.item)), slots = new Set(TALLY_RULES.slotOrder);
@@ -214,12 +226,21 @@ async function gp9(plant = null, only = null) {
   ok(want.some((p) => p.worn.length) && want.some((p) => p.fuel.length), 'GP-9 CONTROL: no staged pack carries a worn piece and a Remains good to ship');
   /* the fuel 1069 already holds (a shipped pack burns it there): the pack adds no row for it */
   const served = new Set(rowsOf(readFileSync(join(MIG, outOf('gen-flame-temper.mjs')), 'utf8')).filter((s) => s.table === 'hr_flame_fuel').flatMap((s) => s.rows.map((r) => r[0])));
+  /* a world move named for a pack this run never rehearses as staged is a stale entry (its ground opened, or it ships nothing) */
+  if (!only) for (const id of Object.keys(moves)) ok(want.some((p) => p.id === id), 'GP-9 WORLD_MOVES names ' + id + ', no staged pack with rows to ship: take the entry out');
   for (const p of want.filter((x) => !only || only.includes(x.id))) {
     const tmp = scratchTree();
     try {
       let s = null;
       if (plant) plant(tmp);
-      try { s =(await import(pathToFileURL(join(tmp, 'tools', 'pack', 'ship.mjs')).href)).rehearse(p.id, tmp); } catch (e) { ok(false, 'GP-9 a ship rehearsal refuses ' + p.id + ': ' + String(e.message || e).split('\n').slice(0, 3).join(' | ')); continue; }
+      const owes = Object.prototype.hasOwnProperty.call(moves, p.id) ? moves[p.id] : null;
+      try { s =(await import(pathToFileURL(join(tmp, 'tools', 'pack', 'ship.mjs')).href)).rehearse(p.id, tmp, owes); } catch (e) { ok(false, 'GP-9 a ship rehearsal refuses ' + p.id + ': ' + String(e.message || e).split('\n').slice(0, 3).join(' | ')); continue; }
+      /* the world move it owes is met line for line, or the entry is stale (the move landed, or the data moved under it) */
+      if (owes) {
+        const met = new Set(s.owed || []), stale = owes.filter((l) => !met.has(l));
+        ok(!stale.length, 'GP-9 ' + p.id + ' no longer makes ' + stale.length + ' of the ' + owes.length + ' moves WORLD_MOVES names (' + stale.slice(0, 2).join(' | ') + '): take them out');
+        console.log('  open: GP-9 ' + p.id + ' owes a world move before it opens (' + met.size + ' row(s) a pack may not move): ' + [...met].join(' | '));
+      }
       /* a moved frame is the ship's own refusal (a world move, GP-8's claim for a hall), not this one's: named, never red here */
       if (s.moved.length) console.log('  note: GP-9 ' + p.id + ' ships only with a world move (the frame of ' + s.moved.join(', ') + ' moves)');
       const has = (table) => new Set((s.added.find((t) => t.table === table) || { rows: [] }).rows.map((r) => r[0]));
@@ -490,6 +511,12 @@ async function mutate() {
       writeFileSync(f, cut);
     }, ['wyvern_roost']);
   });
+  /* GP-9's open items (WORLD_MOVES) set aside only what they name, line for line: the Cut's fuel move with no entry is the refusal again,
+     an entry missing one of its four rows still refuses the fourth, and an entry naming a move the Cut does not make is stale */
+  const cut = WORLD_MOVES.bellstone_cut;
+  await bites('GP-9 a staged pack\'s world move no entry names', () => gp9(null, ['bellstone_cut'], {}));
+  await bites('GP-9 a world move entry one row short', () => gp9(null, ['bellstone_cut'], { bellstone_cut: cut.slice(1) }));
+  await bites('GP-9 a world move entry naming a move that never happens', () => gp9(null, ['bellstone_cut'], { bellstone_cut: [...cut, fuelMove('dragon_bones', 128, 24)] }));
   let miss = 0;
   for (const [name, caught] of results) { console.log('  ' + (caught ? 'ok  ' : 'MISS') + ' ' + name); if (!caught) miss++; }
   if (miss || fail.length) { for (const f of fail) console.error('✗ ' + f); console.error('ground-pack --mutate: ' + miss + ' mutant(s) not caught'); process.exit(1); }

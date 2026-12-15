@@ -22,7 +22,8 @@
 //   FR-2  BOTH PATHS: hunted time burns the flame the same in one span as in any split into windows (the carry), and a viewed hunt and a
 //         closed one are the same windows; no hunted time, no burn (town, a death); what burns is Flame XP, and the Level re-reads it
 //   FR-3  THE LEVEL CURVE: rises every Level, 6,000 points at 99, each Level 1.045x the last
-//   FR-4  THE BURN never passes the room, takes the most units that fit, and a far band is worth less than a near one
+//   FR-4  THE BURN never passes the room, takes the most units that fit, and a far band is worth less than a near one; each Remains'
+//         band is the lowest entry Level of the scale grounds that drop it, read off the grounds (FR-7's near and far read Bones' band)
 //   FR-5  THE STOKE RULE: an unknown keep is refused, never guessed; the limits are held to the catalogue's
 //   FR-6  THE TOP RANK reads luck under its cap (D-4)
 //   FR-7  THE SETTLE'S WALK (lane/f1-inner-flame, 1074-inner-flame-luck.sql hr_flame_walk): BOTH PATHS, a company's fire walked over one
@@ -37,7 +38,7 @@ import { runPureGuard } from './_pure-guard.mjs';
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [D, C] = await Promise.all([imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js')]);
+  const [D, C, DZ, GP] = await Promise.all([imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js'), imp('src/data/danger.js'), imp('src/data/grounds/index.js')]);
   const out = [];
   const near = (a, b, tol) => Math.abs(a - b) <= tol;
   for (const p of D.validateFlame()) out.push('FR-0 ' + p);
@@ -75,7 +76,16 @@ async function pure(base) {
   if (C.fuelWorthMpts(b.units + 1, 55, 55) <= C.roomMpts(1) - 12000) out.push('FR-4 the burn left a unit that would have fit');
   if (C.burn(C.roomMpts(1), 1, 10, 55, 55).units !== 0) out.push('FR-4 a full fire took fuel');
   if (C.fuelWorthMpts(1, 55, 55) !== Math.floor(1000 / D.FLAME.fuelRef) || C.fuelWorthMpts(100, 1, 400) >= C.fuelWorthMpts(100, 300, 400) || C.fuelWorthMpts(0, 55, 55) !== 0) out.push('FR-4 worth by band is wrong');
-  if (!D.FLAME_FUEL.length || !D.FLAME_FUEL.every((r) => r.band >= 45)) out.push('FR-4 a Remains good has no scale band');
+  /* a Remains good's band is the LOWEST entry Level of the scale grounds that drop it (inner-flame.js FLAME_FUEL), read off the grounds,
+     never a hand number (it read >= 45 until the Ford opened at 40, lane/v0312-grounds-design; this tree's staged Bellstone Cut reads 24,
+     a move of the four Ford Remains its opening owes as a world move: tests/ground-pack.mjs WORLD_MOVES), and every Remains a scale
+     ground drops has its row */
+  const homesOf = (item) => GP.GROUND_PACKS.filter((p) => Object.prototype.hasOwnProperty.call(DZ.DANGER_GROUNDS, p.id)
+    && Object.values(p.monsters || {}).some((m) => (m.drops || []).some((d) => d.id === item))).map((p) => DZ.DANGER_GROUNDS[p.id].entryLevel);
+  const dropped = new Set(D.REMAINS.filter((item) => homesOf(item).length));
+  if (!D.FLAME_FUEL.length || !D.FLAME_FUEL.every((r) => dropped.has(r.item) && r.band === Math.min(...homesOf(r.item))) || D.FLAME_FUEL.length !== dropped.size) {
+    out.push('FR-4 a Remains good has no scale band');
+  }
   /* FR-5 */
   if (C.clampStoke({ keep: 'hot' }) !== null || C.clampStoke(null) !== null) out.push('FR-5 an unknown keep was guessed');
   const s = C.clampStoke({ keep: 'two_thirds', buy_per_day: 1e9, cap_hours_pm: -4 });
@@ -83,6 +93,9 @@ async function pure(base) {
   /* FR-7 THE WALK */
   const bands = new Map(D.FLAME_FUEL.map((r) => [r.item, r.band]));
   const band = (i) => (bands.has(i) ? bands.get(i) : null);
+  /* Bones' own band, off the data (FR-4): a company whose top is that band is NEAR (no gap), one 155 Levels over it FAR */
+  const bb = band('bones');
+  if (!Number.isInteger(bb) || bb < 1) out.push('FR-7 CONTROL: Bones have no fuel band: ' + JSON.stringify(bb));
   const span = (key, from, to) => ({ key, from, to });
   const sp = [span('a', 0, 3600000), span('b', 0, 3600000), span('c', 600000, 2400000)];
   const dr = [];
@@ -108,19 +121,19 @@ async function pure(base) {
   const flat = C.decay(start, 2 * 3600000 + 1800000);
   if (bare.height !== flat.height || bare.points !== flat.points || bare.carryMs !== flat.carryMs || bare.units !== 0) out.push('FR-7 a walk with no drop is not pure decay: ' + JSON.stringify([bare, flat]));
   const flood = [{ at: 10, key: 'a', item: 'bones', qty: 100000 }];
-  const full = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 1000, band, () => 45);
-  const two = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 667, band, () => 45);
-  const off = C.walk({ height: 4000, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 0, band, () => 45);
-  if (!(full.height <= C.roomMpts(1) && full.height > C.roomMpts(1) - C.fuelWorthMpts(1, 45, 45) - 1 && full.units < 100000)) out.push('FR-7 Keep full did not stop at the room: ' + JSON.stringify(full));
-  if (!(two.height <= C.targetMpts(1, 667) && two.height > C.targetMpts(1, 667) - C.fuelWorthMpts(1, 45, 45) - 1 && two.units < full.units)) out.push('FR-7 Keep 2/3 did not stop at its share: ' + JSON.stringify(two));
+  const full = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 1000, band, () => bb);
+  const two = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 667, band, () => bb);
+  const off = C.walk({ height: 4000, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 0, band, () => bb);
+  if (!(full.height <= C.roomMpts(1) && full.height > C.roomMpts(1) - C.fuelWorthMpts(1, bb, bb) - 1 && full.units < 100000)) out.push('FR-7 Keep full did not stop at the room: ' + JSON.stringify(full));
+  if (!(two.height <= C.targetMpts(1, 667) && two.height > C.targetMpts(1, 667) - C.fuelWorthMpts(1, bb, bb) - 1 && two.units < full.units)) out.push('FR-7 Keep 2/3 did not stop at its share: ' + JSON.stringify(two));
   if (off.units !== 0 || off.height !== 4000 || Object.keys(off.burned).length) out.push('FR-7 Off burned ' + JSON.stringify(off));
   /* a drop goes on after the minutes that ended by then: the hunted minute before it decays the old height, never the new fuel */
-  const after = C.walk({ height: 1000, points: 0, carryMs: 0 }, [span('a', 0, 60000)], [{ at: 60000, key: 'a', item: 'bones', qty: 1000 }], 1000, band, () => 45);
-  const before = C.walk({ height: 1000, points: 0, carryMs: 0 }, [span('a', 0, 60000)], [{ at: 0, key: 'a', item: 'bones', qty: 1000 }], 1000, band, () => 45);
-  if (!(after.height === 1000 - Math.ceil((1000 * C.decayPpm(1)) / 60000000) + C.fuelWorthMpts(1000, 45, 45) &&before.height < after.height)) out.push('FR-7 the minute and the drop are not ordered by the clock: ' + JSON.stringify([after.height, before.height]));
-  const far = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], [{ at: 10, key: 'a', item: 'bones', qty: 100 }], 1000, band, () => 200);
-  const near2 = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], [{ at: 10, key: 'a', item: 'bones', qty: 100 }], 1000, band, () => 45);
-  if (!(far.mpts < near2.mpts && near2.mpts === C.fuelWorthMpts(100, 45, 45)))out.push('FR-7 a far company is not worth less fuel: ' + JSON.stringify([far.mpts, near2.mpts]));
+  const after = C.walk({ height: 1000, points: 0, carryMs: 0 }, [span('a', 0, 60000)], [{ at: 60000, key: 'a', item: 'bones', qty: 1000 }], 1000, band, () => bb);
+  const before = C.walk({ height: 1000, points: 0, carryMs: 0 }, [span('a', 0, 60000)], [{ at: 0, key: 'a', item: 'bones', qty: 1000 }], 1000, band, () => bb);
+  if (!(after.height === 1000 - Math.ceil((1000 * C.decayPpm(1)) / 60000000) + C.fuelWorthMpts(1000, bb, bb) && before.height < after.height)) out.push('FR-7 the minute and the drop are not ordered by the clock: ' + JSON.stringify([after.height, before.height]));
+  const far = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], [{ at: 10, key: 'a', item: 'bones', qty: 100 }], 1000, band, () => bb + 155);
+  const near2 = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], [{ at: 10, key: 'a', item: 'bones', qty: 100 }], 1000, band, () => bb);
+  if (!(far.mpts < near2.mpts && near2.mpts === C.fuelWorthMpts(100, bb, bb))) out.push('FR-7 a far company is not worth less fuel: ' + JSON.stringify([far.mpts, near2.mpts]));
   /* FR-8 THE FIRST DAY IS FELT, THE LONG CHASE STAYS LONG (lane/levers-1208): fuelRef is the MEASURED reference (60 to 70 Remains a head an
      hour, 65.1 / 65.5 measured); a new player's first day, 4 hunted hours of the Thicket's Bones at about 25 an hour fed minute by minute,
      reads +1% to +4% Rare (15 to 40 permille); and no first day lifts the Flame past Level 2 (FR-1 holds the reference's own point an hour) */
@@ -149,6 +162,9 @@ const MUTANTS = [
   ['an unknown keep is guessed full', 'src/core/inner-flame.js', "Object.prototype.hasOwnProperty.call(FLAME.stokeKeeps, r.keep) ? r.keep : null;", "Object.prototype.hasOwnProperty.call(FLAME.stokeKeeps, r.keep) ? r.keep : 'full';"],
   ['the top rank has no cap', 'src/core/inner-flame.js', 'return Math.min(FLAME.topRankMaxPm, Math.floor((FLAME.topRankPm * (1000 + l)) / 1000));', 'return Math.floor((FLAME.topRankPm * (1000 + l)) / 1000);'],
   ['the curve is flat', 'src/data/inner-flame.js', '  curvePm: 1045,', '  curvePm: 1001,'],
+  /* FR-4 reads each Remains' band off the grounds (lane/v0312-fix-grounds): the highest home in place of the lowest, and a Remains left off */
+  ['a Remains takes its highest ground\'s band', 'src/data/inner-flame.js', 'band.get(d.id) > g.entryLevel)', 'band.get(d.id) < g.entryLevel)'],
+  ['a Remains a scale ground drops has no fuel row', 'src/data/inner-flame.js', 'return Object.freeze([...band.entries()].sort(', 'return Object.freeze([...band.entries()].slice(1).sort('],
   ['the walk burns every drop at the window end', 'src/core/inner-flame.js', '    advance(Math.min(end, toInt(d.at)));', '    advance(end);'],
   ['the walk forgets a late joiner span', 'src/core/inner-flame.js', '    for (const s of sp) ms += Math.max(0, Math.min(t1, s.to) - Math.max(t, s.from));', '    for (const s of sp) ms += Math.max(0, t1 - t);'],
   ['the stoke target is ignored', 'src/core/inner-flame.js', 'const h = Math.max(0, toInt(height)), lift = roomMpts(fl) - targetMpts(fl, keepPm);', 'const h = Math.max(0, toInt(height)), lift = 0;'],

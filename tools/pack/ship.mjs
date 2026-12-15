@@ -100,24 +100,27 @@ export function openedText(text, file) {
 
 /**
  * A SHIP REHEARSAL: what `tools/pack.mjs ship <id>` would render for a staged pack, with the tree put back as it was. The pack is
- * opened in place on a file name no apply order holds, rendered, and restored. Answers shipText's { sql, added, moved, files }.
+ * opened in place on a file name no apply order holds, rendered, and restored. Answers shipText's { sql, added, moved, files, owed }.
+ * `owed` (optional): the moved-row lines a world move the pack already owes would write (sql.mjs diffRows), set aside, never shipped.
  */
-export function rehearse(id, root = ROOT) {
+export function rehearse(id, root = ROOT, owed = null) {
   const packFile = join(root, 'src', 'data', 'grounds', id, 'pack.js');
   const before = readFileSync(packFile, 'utf8');
   writeFileSync(packFile, openedText(before, '2099-01-01-pack-' + id + '.generated.sql'));
-  try { return shipText(id, root); } finally { writeFileSync(packFile, before); }
+  try { return shipText(id, root, owed); } finally { writeFileSync(packFile, before); }
 }
 
 /**
  * A pack's additive file from one fold render: { sql, added, moved } where `moved` lists every file whose frame (its text with
  * rows, numbers and digests masked) changed, which a pack must not do (a new function body or a new statement is a world move).
+ * `owed` is a rehearsal's alone (above): `tools/pack.mjs ship` never passes it, so a real ship refuses every moved row. `owed` in the
+ * answer is the named lines this render did meet.
  */
-export function shipText(id, root = ROOT) {
+export function shipText(id, root = ROOT, owed = null) {
   const { before, after } = renderFolded([id], root);
-  const added = [], moved = [];
+  const added = [], moved = [], set = owed ? { lines: new Set(owed), seen: [] } : null;
   for (const [f, now] of after) {
-    for (const t of diffRows(rowsOf(before.get(f)), rowsOf(now))) added.push({ ...t, file: f });
+    for (const t of diffRows(rowsOf(before.get(f)), rowsOf(now), set)) added.push({ ...t, file: f });
     if (frameOf(before.get(f)) !== frameOf(now)) moved.push(f);
   }
   /* one block a table: a table two files write (none today) is merged in render order */
@@ -129,5 +132,5 @@ export function shipText(id, root = ROOT) {
   /* the header names the generators that carry THIS pack's rows: gen-factions only for a ground that pays a standing (an hr_faction_grounds
      row), so a pack shipped before gen-factions joined COVERED renders byte-identical (tests/ground-pack.mjs GP-3) */
   const sources = COVERED.filter((g) => !THEIRS[g] || tables.some((t) => THEIRS[g].includes(t.table)));
-  return { sql: packSql(id, tables, sources), added: tables, moved, files: [...after.keys()] };
+  return { sql: packSql(id, tables, sources), added: tables, moved, files: [...after.keys()], owed: set ? set.seen : [] };
 }

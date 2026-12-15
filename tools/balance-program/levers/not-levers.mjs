@@ -68,6 +68,11 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/live-events.js#LIVE_EVENT_SHOWN', why: 'when the event banner shows' }, { at: 'src/data/gold-sinks.js#ROUND_SHOW', why: 'the round\'s show (art timing)' }, { at: 'src/data/hearth.js#BURN_SHOW', why: 'the burn\'s show (art timing)' },
   { at: 'src/data/how-to-play.js#HELP_NOTES', why: 'unit conversions for the help text (ms an hour, minutes an hour): the numbers shown are STAMINA_MAX_MS and RULED, read, not set here' },
   { at: 'src/data/factions.js#*', why: 'faction swap timing, the day fuse, the week cap and the sides: no power, gold or XP in these rows (the gold of the stock is econ.faction-stock)' },
+  /* the Crowns store (lane/crowns-book, 2026-12-14; 10-premium section 4): cosmetic looks for Crowns, a money surface that is Tyler's, never a balance dial */
+  { at: 'src/data/crown-store.js#CROWN_STORE', why: 'the store\'s shelf: cosmetic wardrobe looks priced in Crowns (place 400, showpiece 800), and Crowns are bought with real money or from players for gold, never earned in play (CLAUDE.md section 1). A look moves no fight, purse, XP or clock; its price is Tyler\'s money call (the real-money rate is his), not a balance outcome' },
+  { at: 'src/data/crown-store.js#CROWN_STORE_RULE', why: 'perDay, the most things one account may buy from the store a UTC day: a blast radius against a runaway client (the file\'s header), never a price or a pace' },
+  { at: 'src/data/crown-store.js#CROWN_PRICE_MAX', why: 'the dearest a store row may be: the buy verb\'s shape check and the table\'s CHECK, a bound on the CROWN_STORE prices above, not a price' },
+  { at: 'src/data/crown-store.js#crownStoreProblems', why: 'the store rows\' validator: its bounds (1 to 500 rows, perDay 1 to 100) are the valid range of the non-lever tables above' },
   { at: 'src/data/boss-halls.js#namedWaveOf', why: 'a words builder' }, { at: 'src/data/clans.js#*', why: 'clan names, tags and invite days (the founding gold is econ.clans)' },
   { at: 'src/data/danger.js#DEPTHS', why: 'how many depths a ground\'s band is cut into for the player\'s "Depth N of 20" words (12-targets 3.1): display, the server and the engine read steps' },
   { at: 'src/core/hunt/danger.js#stepRatio', why: 'a memo bound (4096 power-step ratios kept): a cache size, no outcome reads it' },

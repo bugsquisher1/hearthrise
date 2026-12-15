@@ -48,10 +48,11 @@
 //   PC-11 A WORN TOWER WEAPON SAYS ITS STEP (doll.js patchDoll; lane/tower-trait-reads): its slot reads "Weapon: <name>, Rare", the step its
 //         row's fixed Trait gives it (item-standing.js), as a worn Rare piece's does; a plain body's says none
 //   PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (src/core/upgrade-pick.js; lane/tower-weapon-keep): PC-5's two paths agree
-//         that a worn one stays for a plain weapon of exactly its steps and goes for one of more (CONTROL), one in the bag goes on over its
-//         plain twin and over a Rare of fewer steps, never over better numbers, a plain weapon of better numbers and fewer steps is the
-//         player's call, and a piece on such a base counts both Traits (hr_worn_traits_of); the line names the Trait it goes on for
-//         at its twin's numbers ("Upgrade: Palisade Sword (adds Worrier I)", src/shell/upgrade-plan.js)
+//         that a worn one stays for a plain weapon of fewer steps and goes for one of more (CONTROL), one in the bag goes on over its
+//         plain twin and over a Rare of fewer steps, never over better numbers nor over a Rare of exactly its steps (a tie keeps the
+//         Rare), a plain weapon of better numbers and fewer steps is the player's call, and a piece on such a base counts both Traits
+//         (hr_worn_traits_of); the line names the Trait it goes on for at its twin's numbers ("Upgrade: Palisade Sword (adds Worrier
+//         II)", src/shell/upgrade-plan.js; the Bronze key's weapons roll rank II, lane/v0312-grounds-design)
 //   PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7; upgrade-line.js freeFor, core pickUpgrades `free`): Equip
 //         upgrades offers the account's free Rare whose Trait suits the hero's seat at its base's numbers, its Trait the gain, over its plain
 //         twin, by its own hr_piece_wear and never in the `equip` delta; another seat is offered nothing and a plain piece of more steps still
@@ -188,25 +189,30 @@ async function pure(base) {
   if (two.some((l) => l.item === 'steel_platebody')) out.push('PC-5 the Start passed a freed Rare\'s base to a hero: ' + JSON.stringify(two));
 
   /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
-     Worrier I (4 steps: iron 20 x 200 + 4000 = the Steel Sword's 40 x 200), the Toll-Keeper's Sword the Mithril one's and Worrier II */
+     Worrier II (7 steps: iron 20 x 200 + 7000 = 11000, between the Steel Sword's 40 x 200 and the Mithril one's 60 x 200; the Bronze key's
+     weapons roll rank II since lane/v0312-grounds-design, Security S-116), the Toll-Keeper's Sword the Mithril one's and Worrier II. Rank II's
+     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Rare Iron Sword with Worrier II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
-  tw('a worn Palisade Sword against a Steel Sword of exactly its steps (a tie keeps its Trait)', { steel_sword: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
   tw('a worn Palisade Sword against a Mithril Sword of more steps (CONTROL)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);
   tw('a worn Iron Sword against the Palisade Sword (its numbers and a Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword');
+  tw('a Rare Iron Sword (Worrier II) against the Palisade Sword (its numbers and the same Trait: a tie keeps the Rare)', { palisade_sword: 1 }, 'iron_sword', null,
+    [['weapon', { base: 'iron_sword', traits: [{ id: 'worrier', rank: 2 }] }]]);
   tw('a worn Bronze Sword with an Iron Sword and the Palisade Sword in the bag', { iron_sword: 1, palisade_sword: 1 }, 'bronze_sword', 'palisade_sword');
   tw('a Rare steel sword (File Breaker I) against the Toll-Keeper\'s Sword (more steps with its Trait)', { tollkeepers_sword: 1 }, 'steel_sword', 'tollkeepers_sword',
     [['weapon', { traits: [{ id: 'file_breaker', rank: 1 }] }]]);
   tw('a worn Steel Sword against the Palisade Sword (fewer numbers)', { palisade_sword: 1 }, 'steel_sword', null);
   tw('a worn Steel Sword with a Rune Sword and the Toll-Keeper\'s Sword in the bag (each better at something: the player\'s call)',
     { rune_sword: 1, tollkeepers_sword: 1 }, 'steel_sword', null);
-  /* a piece on a base that always carries a Trait plays both (hr_worn_traits_of, 1071-trait-pieces.sql): 20 x 200 + 4000 + 4000 = Mithril's */
-  tw('a Rare Palisade Sword (File Breaker I) against a Mithril Sword of exactly its steps', { mithril_sword: 1 }, 'palisade_sword', null,
+  /* a piece on a base that always carries a Trait plays both (hr_worn_traits_of, 1071-trait-pieces.sql): 20 x 200 + 7000 + 4000 = 15000,
+     over Mithril's 12000, where the Palisade Sword alone (11000) goes for it (the CONTROL above) */
+  tw('a Rare Palisade Sword (File Breaker I) against a Mithril Sword (both Traits outweigh its steps)', { mithril_sword: 1 }, 'palisade_sword', null,
     [['weapon', { base: 'palisade_sword', traits: [{ id: 'file_breaker', rank: 1 }] }]]);
   /* the line names the Trait a Tower weapon goes on for at its twin's numbers (upgrade-plan.js traitGains) */
   const UP = await u('src/shell/upgrade-plan.js');
   const twin = UP.upgradeWords(UL.upgradeOf(Object.assign(csOf(heroEnv({ palisade_sword: 1 }, [], { equipment: { weapon: 'iron_sword' } })), { slot: 0 })));
-  if (twin !== 'Upgrade: Palisade Sword (adds Worrier I)') out.push('PC-12 a Tower weapon over its plain twin reads ' + JSON.stringify(twin));
+  if (twin !== 'Upgrade: Palisade Sword (adds Worrier II)') out.push('PC-12 a Tower weapon over its plain twin reads ' + JSON.stringify(twin));
 
   /* PC-6 */
   const older = csOf({ pieces: SECTION, now: '2026-11-27T10:00:00Z', bank: {} });

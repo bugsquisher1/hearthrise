@@ -118,6 +118,7 @@
 //         four (a 448 px panel top-left) the open chat overlaps no World widget, the panel is wholly on
 //         screen, and a press on its foot line or its last seat reaches the panel (the chat shrinks below it,
 //         or slides right past it when the room left is under the resize floor)
+//   CW-PARTY [pure] inside a party Chat opens on Party, once a party (friends playthrough F13)
 //   CW-8d [pure] [page] ONLY A CHAT THE PLAYER OPENED STANDS IN A HUNT (QA pass 10: over monsters in a solo hunt at 1440, 1280 and 1024): a screen
 //         that comes up hunting has none, one open in town steps aside as a hunt starts, the pick that keeps it in town untouched; Enter opens
 //         it, it stays, the second Esc closes it (Settings stays shut), and back in town it stands at its home again
@@ -169,11 +170,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin };
+    'src/shell/windows/clan.js', 'src/shell/windows/chat.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin };
 }
 
 /* ── PURE ── */
@@ -205,6 +206,20 @@ async function pureRules(M) {
   const fails = [];
   const fail = (m) => fails.push(m);
   const { lineOf, partsOf, bodyOf } = M.lines;
+  // CW-PARTY (friends playthrough 2026-12-13 F13): inside a party Chat opens on Party, once a party; a tab picked after stands, and out of a party Global
+  {
+    const tabs = (party) => ['global', ...(party ? ['party'] : []), 'system'].map((id) => ({ id }));
+    const social = { chat: { party: null }, chatTab: null };
+    const walk = [];
+    walk.push(M.chatWin.openTabOf(tabs(false), social, null));
+    social.chat.party = 'party:aaaaaaaa-0000-4000-8000-000000000001';
+    walk.push(M.chatWin.openTabOf(tabs(true), social, 'global'));
+    social.chatTab = 'global';
+    walk.push(M.chatWin.openTabOf(tabs(true), social, 'global'));
+    social.chat.party = null;
+    walk.push(M.chatWin.openTabOf(tabs(false), social, 'party'));
+    if (walk.join() !== 'global,party,global,global') fail('CW-PARTY Chat opens alone, in a new party, after Global was picked, out again on ' + walk.join());
+  }
   // CW-8d, the rule itself: the window manager's calls in, its closes and opens out
   {
     const row = { id: 'chat', startsOpen: 'chatOpen' }, out = [], puts = [];

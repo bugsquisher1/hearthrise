@@ -249,6 +249,8 @@ export function tutorialFactsOf(cs, sh) {
     partyNames: party ? party.seats.map((s) => s.name).filter(Boolean) : [],
     /* who sits in this party and the role each plays, the server's seats (the first Sewer hunt's "Your party" names them) */
     partySeats: party ? party.seats.filter((s) => !!s.name).map((s) => ({ name: s.name, role: s.role })) : [],
+    /* the highest Level on this hero's party, this hero's own at its Level (the server's), or null in no party: what the party can still enter */
+    partyTop: party ? Math.max(lv.level, ...party.seats.filter((s) => s.seat !== party.me && Number.isInteger(s.level)).map((s) => s.level)) : null,
     /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite): the Roads' points (null while the switch is off), the Danger scale's section
        (null while the server sends none), the running hunt's depth as the HUD says it, and the newest hunt's fall backs a hero lived through */
     talents: talentFacts(cs),

@@ -66,7 +66,9 @@ export function afterChoices(cs) {
       if (!doing) continue;
       options.push({ value: row.id, label: t('away.opt_job', { doing }) });
       notes[row.id] = a.job.left !== null ? t('away.note_job_left', { n: whole(a.job.left) }) : t('away.note_job');
-    } else if (row.runs === 'training' && tr && row.place === 'yard' && !underYard(tr)) {
+    /* NO YARD FOR A SEAT (first-day playthrough 2026-12-13 F10: "Train Melee at the yard" offered to a party hero, who then idled under "heading to
+       the yard"): the server's yard quote refuses a hero in a party, so a party hero is offered none */
+    } else if (row.runs === 'training' && tr && row.place === 'yard' && !underYard(tr) && !party) {
       for (const skill of tr.skills) {
         const v = afterValue(row.id, skill);
         options.push({ value: v, label: t('away.opt_train', { skill: skillName(skill) }) });
@@ -80,7 +82,7 @@ export function afterChoices(cs) {
   const picked = options.some((o) => o.value === want) ? want : (wait ? wait.value : '');
   const fell = picked !== want && AFTER_INDEX[a.choice] ? AFTER_INDEX[a.choice].runs : null;
   /* a yard choice the hero is under the Level of (a death took one) waits in town, and says from which Level the yard takes it */
-  const note = fell === 'job' ? t('away.note_no_job') : fell === 'training' && tr && underYard(tr) ? t('away.train_level', { level: tr.rate.minLevel }) : notes[picked] || '';
+  const note = fell === 'job' ? t('away.note_no_job') : fell === 'training' && party ? t('away.train_party') : fell === 'training' && tr && underYard(tr) ? t('away.train_level', { level: tr.rate.minLevel }) : notes[picked] || '';
   return { options, picked, note };
 }
 
@@ -113,7 +115,8 @@ export function afterDoneWords(cs, id, name) {
   /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
   if (d.state === 'keep') return t('away.done_keep', { name });
   if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
-  if (d.state === 'pending') return t('away.done_pending', { name, skill });
+  /* ...a hero in a party waits in town whatever the yard was asked (the server's quote refuses it): never "heading to the yard" while it idles */
+  if (d.state === 'pending') return t(partyMembershipOf(cs) ? 'away.done_party' : 'away.done_pending', { name, skill });
   if (d.state === 'started') return t('away.done_started', { name, skill });
   if (d.why === 'chose_wait') return t('away.card_idle', { name });
   if (d.why === 'insufficient_gold' && d.fee !== null) return t(d.purse !== null ? 'away.done_gold_purse' : 'away.done_gold', { name, fee: whole(d.fee), purse: d.purse !== null ? gold(d.purse) : '' });

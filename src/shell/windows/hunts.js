@@ -39,7 +39,7 @@ import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { startPartyHunt, settleTownActivity, inviteOwn, bringOwnHeroes, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
-import { leaveOrDisband } from '../widgets/party-panel.js';
+import { leaveOrDisband, leaveWord, LEAVE_ASK } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -375,7 +375,7 @@ function patchPage(det, ctx, sc, v) {
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move;
   const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
-  if (sc.asked && !sc.pending && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
+  if (sc.asked && !sc.pending && sc.asked.key !== LEAVE_ASK && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
@@ -401,6 +401,7 @@ function patchPage(det, ctx, sc, v) {
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
+  text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);
   /* The packs as the ground is built (on the Danger scale a pull grows with the depth the party holds: the Risk's lines say it). */
   text(det.querySelector('.hw-hunt-facts'), packWords(r, null));

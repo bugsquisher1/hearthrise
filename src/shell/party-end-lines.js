@@ -2,7 +2,9 @@
    these for its tests). Pure: reads the character's party section, writes nothing. Split from alerts.js (client-module-size). */
 import { partyMembershipOf, partyPeopleOf, noticesOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { nameOf } from '../session/item-sections.js';
+import { nameOf, blessingsOf } from '../session/item-sections.js';
+import { dangerOf } from '../session/danger-sections.js';
+import { RISKS } from '../data/danger.js';
 import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
 import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
@@ -65,6 +67,25 @@ function steppedOutOf(account, cs, n, who) {
   const people = p ? partyPeopleOf(cs) : null, lead = people && people.get(p.leader), self = people && people.get(p.me);
   const go = lead && self && lead.id === self.id && Number.isInteger(lead.slot) ? lead.slot : cs.slot;
   return { names: andWords(heroes.map(who)), party: p ? p.id : undefined, seat: p ? 'room:' + n.who : undefined, go };
+}
+
+/** A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type):
+    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.from`) under a leader that is
+    another player's hero, ONE line for the account's heroes seated there, "Bramwell picked Bold · Annika can die here", and the Blessings press
+    while one of them holds none. Display only: the Risk is the leader's server-side pick. Null else. Pure. */
+export function boldPickLine(account, cs, who) {
+  const h = huntOf(cs), p = partyMembershipOf(cs), d = dangerOf(cs);
+  const play = h && !h.ended && p && !p.isLeader && d && d.playing && d.playing.hunt === h.huntId ? d.playing : null;
+  if (!play || !RISKS[play.from] || RISKS[play.from].breakOff !== false) return null;
+  /* the leader is this account's own (its people's account id, or an open own hero in that seat): the player picked it himself */
+  const people = partyPeopleOf(cs), lead = people.get(p.leader), self = people.get(p.me);
+  const mine = (o) => (partyMembershipOf(o) || {}).id === p.id;
+  if ((lead && self && lead.id === self.id) || account.characters().some((o) => mine(o) && partyMembershipOf(o).me === p.leader)) return null;
+  const heroes = account.characters().filter((o) => o === cs || (mine(o) && huntOf(o) && !huntOf(o).ended)).sort((a, b) => a.slot - b.slot);
+  const bare = heroes.some((o) => { const b = blessingsOf(o); return !!b && !b.tiers.some((x) => x.held); });
+  const vars = { who: p.leaderName || t('party.a_member'), name: andWords(heroes.map(who)) };
+  return { id: 'boldpick:' + h.sessionId, kind: 'partywarn', session: h.sessionId, party: p.id, seat: 'bold:' + p.leader,
+    text: t(bare ? 'party.bold_pick_bare' : 'party.bold_pick', vars), ...(bare ? { action: 'bless', button: t('death.bless') } : null) };
 }
 
 export function seatEnds(p, hero, ownSeat) {

@@ -340,12 +340,24 @@ async function pure(base) {
   const away = SU.pieceSuits([tobin, orla, wenna], tankRare, tobin), home = SU.pieceSuits([tobin, orla, wenna], tankRare, orla);
   const noTank = SU.pieceSuits([tobin, wenna], tankRare, tobin);
   if (!away || away.cs !== orla || away.mine || !home || !home.mine || noTank) out.push('PC-10b a tank\'s Rare suits ' + JSON.stringify([away && away.name, away && away.mine, home && home.mine, noTank && noTank.name]));
+  /* ...IN THE ARMOR WEIGHT THE HERO WEARS (blind replay 2026-12-15: medium bracers with a healer's Trait read "Suits Ida", who wears light): Behind the
+     Bar is the healer's, so cloth gloves suit Wenna and leather gloves suit nobody (the ranger wears medium but is not its seat) */
+  const healOn = (base) => SU.pieceSuits([tobin, orla, wenna], { id: C, base, rarity: 'rare', signature: null, traits: [{ id: 'behind_the_bar', rank: 1 }] }, tobin);
+  if ((healOn('adept_gloves') || {}).cs !== wenna || healOn('studded_gloves')) out.push('PC-10b a healer\'s Trait on cloth and on leather suits ' + JSON.stringify([(healOn('adept_gloves') || {}).name, (healOn('studded_gloves') || {}).name]));
   const wAway = DL.pieceSuitWords(away, '12,931 gp', false), wHunt = DL.pieceSuitWords(away, '12,931 gp', true), wHome = DL.pieceSuitWords(home, '12,931 gp', false), wNone = DL.pieceSuitWords(null, '12,931 gp', false);
   if (wAway.line !== 'Suits Orla' || wAway.press !== 'Equip on Orla' || wAway.off !== null || wAway.ask !== 'Suits Orla · Sell for 12,931 gp?') out.push('PC-10b the archer\'s row reads ' + JSON.stringify(wAway));
   if (wHunt.off !== 'Orla is hunting') out.push('PC-10b while she hunts the press reads ' + JSON.stringify(wHunt));
   if (wHome.press !== '' || wHome.line !== 'Suits Orla') out.push('PC-10b on her own screen it reads ' + JSON.stringify(wHome));
   if (wNone.line !== '' || wNone.press !== '' || wNone.ask !== 'Sell for 12,931 gp?') out.push('PC-10b (CONTROL) a piece that suits nobody reads ' + JSON.stringify(wNone));
   if (!/data-hs-act="wear-piece-on"[^>]* hidden/.test(rareRow)) out.push('PC-10b the fit row has no Equip-on press: ' + rareRow.slice(0, 400));
+
+  /* PC-10c IDENTICAL RARES STAND AS ONE (blind replay 2026-12-15: three copies of one Rare, three rows): alike in base, Traits, rank, item Level and
+     price they are one row counted 3, acting on the newest; another rank or item Level stands apart (CONTROL) */
+  const cp = (id, rank, il) => ({ id, base: 'adept_gloves', rarity: 'rare', signature: null, traits: [{ id: 'behind_the_bar', rank }], il, sell: 13950 });
+  const st3 = DL.stackPieces([cp(A, 1, 20), cp(B, 1, 20), cp(C, 1, 20), cp('99999999-0000-4000-8000-000000000001', 2, 20), cp('99999999-0000-4000-8000-000000000002', 1, 22)]);
+  if (st3.list.map((p) => p.id).join() !== [A, '99999999-0000-4000-8000-000000000001', '99999999-0000-4000-8000-000000000002'].join() || st3.n.get(A) !== 3 || st3.n.get('99999999-0000-4000-8000-000000000001') !== 1) {
+    out.push('PC-10c three copies and two others stack as ' + JSON.stringify([st3.list.map((p) => p.id), [...st3.n]]));
+  }
 
   /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
      item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body

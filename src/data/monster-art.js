@@ -215,7 +215,9 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* Hobb's Fell's and the Saltings' ten (2026-12-14, tools/world-art/import-zones-2026-12-14.mjs) */
   'ogre_bucker', 'ogre_hurler', 'foreman_hobb', 'pitch_pine', 'camp_boar', 'salt_boiler', 'pan_priest_ancel', 'brine_spirit', 'pan_fire', 'pan_gull',
   /* the Wyvern Roost's five (import-zones-2026-12-14.mjs, 2026-12-15), staged with the Roost */
-  'brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling']);
+  'brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling',
+  /* the Tanyards' five (lane/art-gen-2026-12-14 7e3e8fc, import-zones-2026-12-14.mjs), staged with the ground */
+  'pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

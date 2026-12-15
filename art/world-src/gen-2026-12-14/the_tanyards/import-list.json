@@ -1,0 +1,184 @@
+{
+ "rows": [
+  {
+   "set": "the_tanyards",
+   "id": "pit_rat",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/pit_rat.png",
+   "verdict": "pass",
+   "size": "31x30",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c00"
+   },
+   "reason": "huge tan-stained rat, yellow teeth"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/tanyard_flesher.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c01"
+   },
+   "reason": "burly tanner, cloth cap, stubble"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/hide_slinger.png",
+   "verdict": "pass",
+   "size": "29x31",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c02"
+   },
+   "reason": "lean young man, messy brown hair"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "yard_bull",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/yard_bull.png",
+   "verdict": "pass",
+   "size": "31x31",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c03"
+   },
+   "reason": "dun bull, short horns, iron nose ring"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "mother_brannock",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/mother_brannock.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "6fab8a02-a3f7-426e-8d92-2f1b4f0d4824",
+    "object": "beaf33e3-3e81-4ad1-9bd4-80b4cfa3b65b",
+    "candidate": "ty-heads/c04"
+   },
+   "reason": "stern grey-haired woman, fur collar"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "flesher_blade",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/flesher_blade.png",
+   "verdict": "weak",
+   "size": "28x27",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c00"
+   },
+   "reason": "a long curved blade with a wooden handle; the second handle does not read"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "lime_ball",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/lime_ball.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c01"
+   },
+   "reason": "white chalky ball"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "pit_rat_tail",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/pit_rat_tail.png",
+   "verdict": "pass",
+   "size": "21x21",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c02"
+   },
+   "reason": "curled bald pink-brown tail"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "nose_ring",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/nose_ring.png",
+   "verdict": "pass",
+   "size": "24x23",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c03"
+   },
+   "reason": "heavy dark iron ring"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "brannocks_tallow",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/brannocks_tallow.png",
+   "verdict": "pass",
+   "size": "24x28",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c04"
+   },
+   "reason": "bundle of tallow candles tied with string"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "oak_bark",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/oak_bark.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c05"
+   },
+   "reason": "curled strip of brown bark"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "brannocks_hornbow",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/the_tanyards/picks/icons/brannocks_hornbow.png",
+   "verdict": "pass",
+   "size": "28x30",
+   "pixellab": {
+    "job": "bf9a0c89-f2be-4360-8886-7ce75d3fc9d9",
+    "object": "03692a02-d277-4c4d-9d42-a77a761bd1fe",
+    "candidate": "ty-parts/c06"
+   },
+   "reason": "pale horn recurve bow, dark red grip wrap"
+  }
+ ]
+}

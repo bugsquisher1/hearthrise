@@ -1,0 +1,65 @@
+{
+ "about": "last-pool Signature icons, 12-15; palette hr-world-56-v2 forced; candidates, not wired",
+ "rows": [
+  {
+   "id": "fleshers_strop",
+   "verdict": "pass",
+   "size": "25x23",
+   "source": "art/world-src/gen-2026-12-14/signatures-last-pool/picks/fleshers_strop.png",
+   "pixellab": {
+    "job": "185aa0a1-9501-4090-832b-0ac9100c9fc7",
+    "object": "b85ef071-611d-4210-8c72-805abd9c59f4",
+    "candidate": "sig-last/c10"
+   },
+   "read": "stained leather strop with a brass buckle and a hooked blade"
+  },
+  {
+   "id": "burnmasters_tally",
+   "verdict": "pass",
+   "size": "23x27",
+   "source": "art/world-src/gen-2026-12-14/signatures-last-pool/picks/burnmasters_tally.png",
+   "pixellab": {
+    "job": "4e7f0008-095c-4935-984c-912f5a49c581",
+    "object": "2457e6af-8d9a-4b0c-b90d-643dabfd35b7",
+    "candidate": "sig-last-r2/c00"
+   },
+   "read": "r2: charred tally board with rows of ember-glowing notches on a cord loop"
+  },
+  {
+   "id": "sallows_wreath",
+   "verdict": "pass",
+   "size": "26x18",
+   "source": "art/world-src/gen-2026-12-14/signatures-last-pool/picks/sallows_wreath.png",
+   "pixellab": {
+    "job": "185aa0a1-9501-4090-832b-0ac9100c9fc7",
+    "object": "b85ef071-611d-4210-8c72-805abd9c59f4",
+    "candidate": "sig-last/c02"
+   },
+   "read": "woven rush wreath with white bog-cotton tufts"
+  },
+  {
+   "id": "kobold_idol",
+   "verdict": "pass",
+   "size": "18x25",
+   "source": "art/world-src/gen-2026-12-14/signatures-last-pool/picks/kobold_idol.png",
+   "pixellab": {
+    "job": "4e7f0008-095c-4935-984c-912f5a49c581",
+    "object": "2457e6af-8d9a-4b0c-b90d-643dabfd35b7",
+    "candidate": "sig-last-r2/c10"
+   },
+   "read": "r2: carved cobalt kobold idol, big ears, pale gem eyes, cord loop"
+  },
+  {
+   "id": "grave_lantern",
+   "verdict": "pass",
+   "size": "18x27",
+   "source": "art/world-src/gen-2026-12-14/signatures-last-pool/picks/grave_lantern.png",
+   "pixellab": {
+    "job": "4e7f0008-095c-4935-984c-912f5a49c581",
+    "object": "2457e6af-8d9a-4b0c-b90d-643dabfd35b7",
+    "candidate": "sig-last-r2/c11"
+   },
+   "read": "r2: wide grey iron lantern with a cold pale light and a hooked handle"
+  }
+ ]
+}

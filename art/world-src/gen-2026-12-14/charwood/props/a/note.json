@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "cw-props-a": {
+   "slots_n": 15,
+   "job": "8c71e609-37db-49d3-8353-7e9499df36ba",
+   "object": "336abc2d-49e7-4af6-8e67-9ef88865fefa",
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "ids": [
+    "cw_black_stump",
+    "cw_small_clamp",
+    "cw_coal_sacks",
+    "cw_collier_rake",
+    "cw_coal_tin"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2182,
+   "balance_after_submit": 2182,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2169
+}

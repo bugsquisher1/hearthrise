@@ -1,0 +1,20 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props, for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, charred black, dark brown and cold grey ash, dim, orange only for embers, never white, no green, no skulls, transparent background, nothing else appears in the frame",
+ "groups": {
+  "cw-props-b": {
+   "styles": [
+    "../../../art/world/warren/cw_ore_basket.png",
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 15,
+   "items": {
+    "cw_ash_sieve": "a round wooden sieve with a mesh bottom holding grey ash",
+    "cw_turf_pile": "a small neat pile of cut dark turf squares",
+    "cw_burned_log": "a single black burned oak log lying on the ground, charred and cracked",
+    "cw_collier_hut": "a small lean-to hut of oak bark slabs leaning against a pole frame",
+    "cw_ash_drift": "a flat low drift of grey ash on the ground, flat decal"
+   }
+  }
+ }
+}

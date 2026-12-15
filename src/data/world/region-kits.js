@@ -344,6 +344,14 @@ export const REGION_KITS = Object.freeze({
         tilesets: ids('d5798fb5-5c54-42f3-b722-4514a425f7b4 56c7c824-65cc-4824-b878-900eb21e5c42 b86e671b-ef6e-4f91-aa75-ddb725b568cb'),
         maps: ids(''),
       }),
+      /* THE CHAR FAMILY (the Charwood, lane/art-gen-2026-12-14 3200944): near-black char earth, the grey wood-ash path, the burned clamp
+         turf with orange cracks and dead oak leaf litter, the turf and leaf sets chained on the char earth's id; painted the same way */
+      char: Object.freeze({
+        terrains: Object.freeze({ char: '6d4fe05d-6649-4145-acaa-56a6d06dc564', ash: '4e23e7ae-8249-4c6c-a8c8-69d5f78bb7d5',
+          turf: 'd940d105-2c87-4d9d-bf30-4fd978d643a1', leaves: 'ff2313ce-1934-41eb-ad35-7ce9c93d0239' }),
+        tilesets: ids('69ad0e95-1948-4d44-892f-53ccb58f5127 8c4a7375-f427-45f9-88dc-6e2bef3b1cf0 9910ea52-b129-4625-bc41-cc4b4dbf0717'),
+        maps: ids(''),
+      }),
     }),
     /* the inn's props (art/world/morrow: the cart, kegs, tables and the sixteen of the inn sheet 903b5d01, every one a value step under
        the trolls), the coal seam the kit's gather node (the Dawnstone Vein has no node kind yet), and the Greenhaven and Hold clutter an
@@ -356,13 +364,15 @@ export const REGION_KITS = Object.freeze({
       wr_boulder wr_twig_nest wr_fleece_tuft wr_eggshells wr_bone_pile wr_scree wr_dead_shrub wr_claw_rock pine
       sm_cotton_tufts sm_sunk_helmet sm_sunk_boots sm_broken_pike sm_red_cloth sm_bog_oak sm_cutters_cart sm_cutting_steps sm_peat_barrow sm_willow_basket
       sm_bog_myrtle sm_rushlight_post sm_turf_spade
-      cd_spill_decal cd_rope_ladder cd_ore_sacks cd_ore_tub cd_rail_end cd_blue_caps cd_lamp_hook cd_pick_rack cd_pit_prop cd_powder_keg`),
+      cd_spill_decal cd_rope_ladder cd_ore_sacks cd_ore_tub cd_rail_end cd_blue_caps cd_lamp_hook cd_pick_rack cd_pit_prop cd_powder_keg
+      cw_ash_drift cw_burned_log cw_ash_sieve cw_coal_sacks cw_turf_pile cw_small_clamp cw_black_stump cw_coal_tin cw_collier_hut cw_collier_rake`),
     /* sm_*: Sallow Moss's props (import-zone-props-2026-12-14.mjs, set moss). cd_*: Cobalt Delvings' props (the same tool, set delving). wr_*: the Wyvern Roost's props (tools/world-art/import-roost-2026-12-15.mjs); pine (art/world/common): the Roost's crag pines */
     /* the Wyvern Roost's five (roostfolk, 2026-12-15), staged with the Roost */
     units: ids(`troll_picker slate_thrower troll_brewer stable_troll the_landlord coal_runner dead_teamster drover wagonmaster yoke_ox brood_wyvern bull_wyvern crag_wyvern ledge_wyvern wyvern_fledgling
       turf_imp bog_soldier marsh_light moss_hag peat_brute old_sallow
-      kobold_delver kobold_lamper blue_cap cobalt_beetle vein_creeper gaffer_nibb`),
-    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor roostfolk roost mossfolk moss delvefolk delving'),
+      kobold_delver kobold_lamper blue_cap cobalt_beetle vein_creeper gaffer_nibb
+      soot_devil dead_collier reek char_oak smolder`),
+    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor roostfolk roost mossfolk moss delvefolk delving charfolk char'),
     grounds: Object.freeze({
       /* STAGED (src/data/grounds/carters_rest): the Brewhouse's small kettles (cr_brew_kettle and its lid-down variant) and its copper */
       carters_rest: Object.freeze({ family: 'morrow', signature: ids('cr_brew_kettle cr_brew_copper') }),
@@ -374,6 +384,8 @@ export const REGION_KITS = Object.freeze({
       sallow_moss: Object.freeze({ family: 'moss', signature: ids('sm_turf_stacks sm_drowned_stone') }),
       /* STAGED (src/data/grounds/cobalt_delvings): the ore tram on the Tram Line and Nibb's shrine */
       cobalt_delvings: Object.freeze({ family: 'delving', signature: ids('cd_ore_tram cd_kobold_shrine') }),
+      /* STAGED (src/data/grounds/charwood): the great clamp and the cordwood stack */
+      charwood: Object.freeze({ family: 'char', signature: ids('cw_great_clamp cw_cord_stack') }),
     }),
     pending: ids(''),
   }),

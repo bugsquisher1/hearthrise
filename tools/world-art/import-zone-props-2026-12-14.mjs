@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving|gallows]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving|gallows|char]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -133,6 +133,22 @@ export const ZONE_PROPS = Object.freeze({
     gg_watch_brazier: ['gallowgate/picks/props/gg_watch_brazier.png', 'fixture', 'iron'],
     gg_gibbet_row: ['gallowgate/picks/pieces/gg_gibbet_row.png', 'building', 'wood', [4, 2]],
     gg_body_cart: ['gallowgate/picks/pieces/gg_body_cart.png', 'building', 'wood', [4, 2]],
+  }),
+  /* THE CHARWOOD (lane/art-gen-2026-12-14 3200944): ten props and its two pieces, the great clamp (a turf dome with vents and a ladder) and
+     the cordwood stack, both buildings (92-96 px); the stack's log ends dulled in the lane's value pass */
+  char: Object.freeze({
+    cw_ash_drift: ['charwood/picks/props/cw_ash_drift.png', 'decal', 'stone'],
+    cw_burned_log: ['charwood/picks/props/cw_burned_log.png', 'decal', 'wood'],
+    cw_ash_sieve: ['charwood/picks/props/cw_ash_sieve.png', 'wreck', 'wood'],
+    cw_coal_sacks: ['charwood/picks/props/cw_coal_sacks.png', 'wreck', 'cloth'],
+    cw_turf_pile: ['charwood/picks/props/cw_turf_pile.png', 'wreck', 'earth'],
+    cw_small_clamp: ['charwood/picks/props/cw_small_clamp.png', 'wreck', 'earth'],
+    cw_black_stump: ['charwood/picks/props/cw_black_stump.png', 'fixture', 'wood'],
+    cw_coal_tin: ['charwood/picks/props/cw_coal_tin.png', 'fixture', 'iron'],
+    cw_collier_hut: ['charwood/picks/props/cw_collier_hut.png', 'fixture', 'wood'],
+    cw_collier_rake: ['charwood/picks/props/cw_collier_rake.png', 'fixture', 'iron'],
+    cw_great_clamp: ['charwood/picks/pieces/cw_great_clamp.png', 'building', 'earth', [4, 2]],
+    cw_cord_stack: ['charwood/picks/pieces/cw_cord_stack.png', 'building', 'wood', [4, 2]],
   }),
 });
 

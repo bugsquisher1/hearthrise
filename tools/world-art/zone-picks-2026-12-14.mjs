@@ -120,6 +120,19 @@ export const ZONE_BODIES = Object.freeze([
     ['gravedigger_ox', 'beast_wide', '9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f', 'shadow,iron,stone,earth,bronze'],
     ['hangman_crale', 'brute', 'c7da1d12-6d03-4e51-bb8a-87556b54636a', 'shadow,stone,earth']]
     .map(([id, cls, object, ramps]) => ({ set: 'gallowfolk', id, cls, ramps, object, name: 'GG ' + id.replace(/_/g, ' '), all: `${G14}/gallowgate-final/${id}` })),
+  /* THE CHARWOOD (lane/art-gen-2026-12-14 d04806a + value pass addaf37 + ash 3200944, 327 gens): four bodies drawn whole and read on the
+     lane (every idle [box] and alive, every walk [box] and the stride rule; the soot devil, the reek and the char oak have no legs to split).
+     Classes by the stills: the Soot Devil a whirl 34 px, vermin; the Reek 45, the Char Oak 52 and Smolder, brute. Smolder's east walk is a
+     6-frame loop the import stretches to his others' count. The value pass lifted the devil, the reek and Smolder a warm-grey step off the
+     char floor. Every pick came wholly on the palette, so each names its ramps. The Dead Collier is a re-pour of oxroadfolk/dead_teamster
+     (charwood-dead-collier-2026-12-15.mjs), not a row here. Set `charfolk`, staged with the ground. */
+  ...[['soot_devil', 'vermin', 'd62b9cde-1b78-4257-8701-aa203f2d3959', 'shadow,stone,earth,bronze'],
+    ['reek', 'brute', '4e8f2f5e-fcf1-4a47-8210-b73de0298de0', 'shadow,stone'],
+    ['char_oak', 'brute', '21c7d472-17f0-4b55-a5ec-087913ca9a95', 'shadow,stone,bronze,iron,torch'],
+    ['smolder', 'brute', '5ab35d99-840a-4dbd-8ebb-7c5599dbd06c', 'shadow,stone,earth,moss,torch']]
+    .map(([id, cls, object, ramps]) => ({ set: 'charfolk', id, cls, ramps, object, name: 'CW ' + id.replace(/_/g, ' '), all: `${G14}/charwood-final/${id}`,
+      /* the Reek's south-west breath shifts its smoke foot 2 px ([step]): its idles hold the still's base */
+      ...(id === 'reek' ? { holdLegs: true } : {}) })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
-import { stepPatches, bakeDecals } from './ground-finish.mjs';
+import { stepPatches, bakeDecals, hash2, noise } from './ground-finish.mjs';
 import MAP from '../../src/data/grounds/bellstone_cut/map.js';
 import GRID from '../../src/data/grounds/bellstone_cut/grid.js';
 
@@ -55,12 +55,13 @@ export function bellstoneGround(run, finish = FINISH) {
     '--material', 'native']);
   const file = join(ROOT, ART_DIR, SET, GROUND + '.png');
   const img = decodePNG(readFileSync(file));
+  const turned = turnDust(img, grid);
   let moved = 0;
   for (const [chars, scale, cut, seed, map] of finish.patches) moved += stepPatches(img, { rows: grid, on: chars.startsWith('deep') ? deepIn(grid, +chars.slice(4)) : (ch) => chars.includes(ch), scale, cut, seed, map });
   const laid = bakeDecals(img, { rows: grid, seed: finish.seed, every: finish.every, decals: finish.decals, skip: objectCells(MAP) });
   writeFileSync(file, encodePNG(img));
   const jp = file.replace(/\.png$/, '.json'), sc = JSON.parse(readFileSync(jp, 'utf8'));
-  sc.notes += ' Wear (tools/world-art/ground-finish.mjs): ' + moved + ' px stepped one value (the bedrock behind the cut faces, twice where it lies deep, shade in broad patches on the blocks, damp patches on the dust), so the cut blocks do not read as one even wall of masonry; ' + laid.length + ' kept decals baked on a jittered grid (' + [...new Set(laid.map((d) => d.id))].join(', ') + ').';
+  sc.notes += ' The dust: ' + turned.blocks + ' plain dust tiles each laid in one of its eight turns and flips, and ' + turned.swept + ' px of flecks swept to the fill in broad patches, so the tile\'s flecks never line up in diagonals. Wear (tools/world-art/ground-finish.mjs): ' + moved + ' px stepped one value (the bedrock behind the cut faces, twice where it lies deep, shade in broad patches on the blocks, damp patches on the dust), so the cut blocks do not read as one even wall of masonry; ' + laid.length + ' kept decals baked on a jittered grid (' + [...new Set(laid.map((d) => d.id))].join(', ') + ').';
   writeFileSync(jp, JSON.stringify(sc, null, 2) + '\n');
   console.log('  ✓ ' + SET + '/' + GROUND + ': wear ' + moved + ' px, ' + laid.length + ' decals');
 }
@@ -82,6 +83,44 @@ function objectCells(map) {
   const s = new Set(map.objects.map((o) => o.x + ',' + o.y));
   return (x, y) => s.has(x + ',' + y);
 }
+/**
+ * THE DUST NEVER REPEATS (2026-12-15: laid plain, the dust tile's flecks lined up in diagonals across every pocket). The tile is
+ * flecks on one fill with no light side, so each plain dust tile of the dual grid (a vertex with dust on all four cells) is laid
+ * in one of its eight turns and flips, picked by a hash; then, in broad patches, its flecks are swept to the fill (trodden dust).
+ * No pixel is drawn: every one is the tile's own, moved, or the tile's fill. Returns { blocks, swept }.
+ */
+function turnDust(img, grid, seed = 147) {
+  const h = grid.length, w = grid[0].length, HALF = T >> 1;
+  const at = (x, y) => (grid[y] || [])[x];
+  const px = (x, y) => (y * img.width + x) * 4;
+  let blocks = 0, swept = 0;
+  for (let vy = 1; vy < h; vy++) for (let vx = 1; vx < w; vx++) {
+    if (![at(vx - 1, vy - 1), at(vx, vy - 1), at(vx - 1, vy), at(vx, vy)].every((c) => c === 'D')) continue;
+    const x0 = vx * T - HALF, y0 = vy * T - HALF, src = new Uint8Array(T * T * 4);
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) src.set(img.data.subarray(px(x0 + x, y0 + y), px(x0 + x, y0 + y) + 4), (y * T + x) * 4);
+    const k = Math.floor(hash2(vx, vy, seed) * 8);
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+      let sx = x, sy = y;
+      if (k & 1) sx = T - 1 - sx;
+      if (k & 2) sy = T - 1 - sy;
+      if (k & 4) [sx, sy] = [sy, sx];
+      img.data.set(src.subarray((sy * T + sx) * 4, (sy * T + sx) * 4 + 4), px(x0 + x, y0 + y));
+    }
+    blocks++;
+  }
+  const fill = [0x63, 0x5c, 0x55];
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+    if (at(Math.floor(x / T), Math.floor(y / T)) !== 'D' || at(Math.floor((x + HALF) / T), Math.floor((y + HALF) / T)) !== 'D' || at(Math.floor((x - HALF) / T), Math.floor((y - HALF) / T)) !== 'D') continue;
+    if (noise(x, y, 120, seed + 1) <= 0.5 + (hash2(x, y, seed + 2) - 0.5) * 0.3) continue;
+    const p = px(x, y);
+    if (img.data[p] === fill[0] && img.data[p + 1] === fill[1] && img.data[p + 2] === fill[2]) continue;
+    if (hash2(x, y, seed + 3) < 0.3) continue;
+    img.data[p] = fill[0]; img.data[p + 1] = fill[1]; img.data[p + 2] = fill[2];
+    swept++;
+  }
+  return { blocks, swept };
+}
+const T = 32;
 const FINISH = Object.freeze({
   /* [cells, lattice px, cut, seed, map] */
   patches: [['deep1', 64, 0, 141, DOWN], ['deep3', 64, 0, 146, DOWN], ['B', 150, 0.52, 142, DOWN],

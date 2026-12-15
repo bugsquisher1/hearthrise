@@ -52,8 +52,10 @@ begin
     raise exception 'flame-sell-rest §0: hr_flame_net is not 1074''s image'; end if;
   if position('BAG-FULL-BURNED' in (select prosrc from pg_proc where oid = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure)) = 0 then
     raise exception 'flame-sell-rest §0: hr_hunt_settle_session has no BAG-FULL-BURNED splice (1169 first)'; end if;
-  if position('''units'', x.units)' in (select prosrc from pg_proc where oid = 'public.hr_flame_view(uuid,integer)'::regprocedure)) = 0 then
-    raise exception 'flame-sell-rest §0: hr_flame_view is not 1074''s image'; end if;
+  -- 1074's image, or this file's own on a retried apply (its `units` line gains sold_gold, so 1074's closing anchor is gone)
+  if position('''units'', x.units)' in (select prosrc from pg_proc where oid = 'public.hr_flame_view(uuid,integer)'::regprocedure)) = 0
+     and position('FLAME-SELL-REST (1250-flame-sell-rest.sql)' in (select prosrc from pg_proc where oid = 'public.hr_flame_view(uuid,integer)'::regprocedure)) = 0 then
+    raise exception 'flame-sell-rest §0: hr_flame_view is neither 1074''s image nor this file''s'; end if;
   if position('p_intent = ''vendor_cover''' in (select prosrc from pg_proc where oid = 'public.hr_ledger_fold_model(text,text)'::regprocedure)) = 0 then
     raise exception 'flame-sell-rest §0: hr_ledger_fold_model is not 1047''s image'; end if;
   if public.hr_gold_kind('hunt', 'loot_sell', gen_random_uuid()) is distinct from 'hunt_sale' then
@@ -351,11 +353,19 @@ end $mig$;
 -- (b) Off with sell_rest: all 5 sold at the bid, one loot_sell row, the purse up by 5 x bid, hunt_flame.sold, the section, the member lands none;
 -- (c) Keep full on an empty fire with sell_rest: what burned plus what sold is 5, and the member lands none;
 -- (d) a locked item is never sold; (e) the cover's spare is never sold (the cover sells it);
+-- (g) SERVER PRICE ONLY: a member carrying forged prices (beside its claims, in `hunt`, in its delta) is paid the catalogue bid alone,
+--     and a claim carrying a fifth (price) element is refused bad_flame before anything sells;
+-- (h) QUANTITY HELD TO OWNERSHIP, THE PER-CALL CLAMP: claims past the member's own delta are refused flame_over before anything sells;
+--     a delta past the kill bound (kills 0: the per-kill fuel cap is 0) walks nothing and sells nothing, the member lands all of it
+--     for hr_hunt_apply_member's bound to judge;
+-- (i) A LEDGER ROW PER SALE: every loot_sell row is hunt_sale gold on the probe's session, its gold the sum of qty x the catalogue bid
+--     it names, its qty minus the units, its purse the wallet; the wallet moved by exactly the sum of those rows (no unjournalled gold);
 -- (f) the sale row folds into its hour; the bag_full splice is in; no probe row leaked; no client role reaches the functions.
 do $chk$
 declare
   c_u constant uuid := '000000c0-0000-4000-a000-000000001250';
   v jsonb; v_hunt text; v_s uuid; v_m jsonb; v_to timestamptz := now(); v_at bigint; v_burn jsonb; v_sold jsonb; v_unit bigint; v_p0 bigint; v_p1 bigint;
+  v_pS bigint; v_mf jsonb; v_rows bigint; v_ok boolean;
   v_rule constant jsonb := '{"keep": "off", "own_first": true, "buy_per_day": 0, "cap_hours_pm": 0, "sell_rest": false}'::jsonb;
 begin
   select sp.hunt_id into v_hunt from public.hr_hunt_ground_spawns sp join public.hr_hunt_kill_bounds b on b.monster_id = sp.monster_id
@@ -379,6 +389,7 @@ begin
              'delta', jsonb_build_object('items', jsonb_build_object('bones', 5), 'journal', jsonb_build_object('meta', jsonb_build_object('kills', 100))),
              'hunt', jsonb_build_object('to', v_to));
     insert into public.company_flame (user_id, stoke) values (c_u, v_rule) on conflict (user_id) do update set stoke = excluded.stoke;
+    v_pS := coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0);   -- (i): the wallet before any probe sale
     -- (a) CONTROL
     perform public.hr_flame_settle(gen_random_uuid(), v_hunt, jsonb_build_array(v_m));
     v_sold := nullif(current_setting('hr.flame_sold', true), '')::jsonb;
@@ -395,8 +406,9 @@ begin
     if (v_sold->>'bones')::int is distinct from 5 then raise exception 'flame-sell-rest §7(b): Off + sell_rest sold %', v_sold; end if;
     if v_p1 - v_p0 <> 5 * v_unit then raise exception 'flame-sell-rest §7(b): the purse moved % (want %)', v_p1 - v_p0, 5 * v_unit; end if;
     if (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell' and l.kind = 'hunt' and l.session_id = v_s and l.slot = 0
-          and l.gold = 5 * v_unit and l.qty = -5 and l.meta->>'reason' = 'flame_sell') <> 1 then
-      raise exception 'flame-sell-rest §7(b): want one loot_sell row of % gold', 5 * v_unit; end if;
+          and l.gold = 5 * v_unit and l.qty = -5 and l.meta->>'reason' = 'flame_sell' and l.purse = v_p1
+          and (l.meta->'items'->'bones'->>'unit')::bigint = v_unit and (l.meta->'items'->'bones'->>'qty')::bigint = 5) <> 1 then
+      raise exception 'flame-sell-rest §7(b): want one loot_sell row of % gold at the bid %, purse %', 5 * v_unit, v_unit, v_p1; end if;
     if (select (h.sold->>'bones')::int from public.hunt_flame h where h.session_id = v_s) is distinct from 5
        or (select h.sold_gold from public.hunt_flame h where h.session_id = v_s) is distinct from 5 * v_unit then
       raise exception 'flame-sell-rest §7(b): hunt_flame keeps %', (select to_jsonb(h) from public.hunt_flame h where h.session_id = v_s); end if;
@@ -426,6 +438,60 @@ begin
     if (v_sold->>'bones')::int is distinct from 2 then raise exception 'flame-sell-rest §7(e): a cover of 3 of 5 sold %', v_sold; end if;
     if (public.hr_flame_net(jsonb_set(v_m, '{hunt,cover}', '{"bones": 3}'::jsonb))->'items'->>'bones')::int is distinct from 3 then
       raise exception 'flame-sell-rest §7(e): the member lands %, the cover sells 3', public.hr_flame_net(v_m)->'items'; end if;
+    -- (g) SERVER PRICE ONLY: forged prices beside the claims, in `hunt` and in the delta are never read; the catalogue bid pays
+    update public.company_flame set stoke = v_rule || '{"sell_rest": true}'::jsonb, height_mpts = 0, flame_points = 0, carry_ms = 0 where user_id = c_u;
+    v_mf := v_m || '{"unit": 1000000, "price": 1000000, "gold": 1000000}'::jsonb;
+    v_mf := jsonb_set(jsonb_set(v_mf, '{hunt,sell}', '{"bones": 1000000}'::jsonb), '{hunt,unit}', '1000000'::jsonb);
+    v_mf := jsonb_set(jsonb_set(v_mf, '{delta,gold}', '1000000'::jsonb), '{delta,journal,meta,unit}', '1000000'::jsonb);
+    v_p0 := coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0);
+    perform public.hr_flame_settle(gen_random_uuid(), v_hunt, jsonb_build_array(v_mf));
+    v_p1 := coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0);
+    if v_p1 - v_p0 <> 5 * v_unit then
+      raise exception 'flame-sell-rest §7(g): forged prices moved the purse % (want 5 x the bid %)', v_p1 - v_p0, v_unit; end if;
+    if (select (l.meta->'items'->'bones'->>'unit')::bigint from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell'
+         order by l.id desc limit 1) is distinct from v_unit then
+      raise exception 'flame-sell-rest §7(g): the sale row names a unit other than the catalogue bid %', v_unit; end if;
+    v_ok := null;
+    begin
+      perform public.hr_flame_settle(gen_random_uuid(), v_hunt, jsonb_build_array(jsonb_set(v_m, '{flame,0}', jsonb_build_array(v_at, 1, 'bones', 2, 1000000))));
+      v_ok := false;
+    exception when sqlstate 'HR000' then v_ok := (sqlerrm = 'bad_flame');
+    end;
+    if v_ok is not true then raise exception 'flame-sell-rest §7(g): a claim carrying a price was not refused bad_flame'; end if;
+    if coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0) <> v_p1 then
+      raise exception 'flame-sell-rest §7(g): a refused claim moved the purse'; end if;
+    -- (h) QUANTITY HELD TO OWNERSHIP AND THE PER-CALL CLAMP
+    v_rows := (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell');
+    v_ok := null;
+    begin
+      perform public.hr_flame_settle(gen_random_uuid(), v_hunt, jsonb_build_array(jsonb_set(v_m, '{flame,1,3}', '4'::jsonb)));
+      v_ok := false;
+    exception when sqlstate 'HR000' then v_ok := (sqlerrm = 'flame_over');
+    end;
+    if v_ok is not true then raise exception 'flame-sell-rest §7(h): claims of 6 on a delta of 5 were not refused flame_over'; end if;
+    perform public.hr_flame_settle(gen_random_uuid(), v_hunt, jsonb_build_array(jsonb_set(v_m, '{delta,journal,meta,kills}', '0'::jsonb)));
+    v_sold := nullif(current_setting('hr.flame_sold', true), '')::jsonb;
+    if v_sold is distinct from '{}'::jsonb then
+      raise exception 'flame-sell-rest §7(h): a delta past the kill bound sold %', v_sold; end if;
+    if (public.hr_flame_net(jsonb_set(v_m, '{delta,journal,meta,kills}', '0'::jsonb))->'items'->>'bones')::int is distinct from 5 then
+      raise exception 'flame-sell-rest §7(h): a delta past the kill bound lands % (want all 5 for the member bound)',
+        public.hr_flame_net(jsonb_set(v_m, '{delta,journal,meta,kills}', '0'::jsonb))->'items'; end if;
+    if (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell') <> v_rows
+       or coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0) <> v_p1 then
+      raise exception 'flame-sell-rest §7(h): a refused or unwalked settle journalled or paid a sale'; end if;
+    -- (i) A LEDGER ROW PER SALE, AND NO GOLD WITHOUT ONE
+    if exists (select 1 from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell'
+                and (l.kind <> 'hunt' or l.gold_kind is distinct from 'hunt_sale' or l.session_id is distinct from v_s or l.slot <> 0 or l.gold <= 0
+                     or l.gold is distinct from (select sum((e.value->>'qty')::bigint * (e.value->>'unit')::bigint) from jsonb_each(l.meta->'items') e)
+                     or -l.qty is distinct from (select sum((e.value->>'qty')::bigint) from jsonb_each(l.meta->'items') e)
+                     or exists (select 1 from jsonb_each(l.meta->'items') e
+                                 where (e.value->>'unit')::bigint is distinct from (select vv.unit from public.hr_hunt_vendor_value vv where vv.item_id = e.key)))) then
+      raise exception 'flame-sell-rest §7(i): a sale row is not its own catalogue-priced sum'; end if;
+    if coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0) - v_pS
+       <> (select coalesce(sum(l.gold), 0) from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell') then
+      raise exception 'flame-sell-rest §7(i): the wallet moved % but the sale rows journal %',
+        coalesce((select w.gold from public.account_wallet w where w.user_id = c_u), 0) - v_pS,
+        (select coalesce(sum(l.gold), 0) from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell'); end if;
     -- (f) the sale rows fold into their hour
     if exists (select 1 from public.player_ledger l where l.user_id = c_u and l.intent = 'loot_sell'
                 and coalesce((public.hr_ledger_meta_plan(public.hr_ledger_fold_model(l.kind, l.intent), l.meta)->>'ok')::boolean, false) is not true) then

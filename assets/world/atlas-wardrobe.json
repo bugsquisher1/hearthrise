@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe.png",
   "size": [2048,1300],
-  "pixels": "34826ac63046561e11888e2132bed2f5cd39d31de9535a4f7671def87201a84e",
+  "pixels": "965fd20deed7703c8e720ebd8bc3b9c24decc22d13d290c74a4aef2d558d19d7",
   "sprites": {
     "outfit_bargeman_oilskins": {
       "class": "character",

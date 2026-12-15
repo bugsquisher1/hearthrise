@@ -1,0 +1,11 @@
+{
+ "about": "lane/v0312-anim 2026-12-15: the Copper Delver's south-east walk re-rolled (the 12-05 roll drops the pick's head after frame 1; anim-audit [weapon] walk/se). Subscription generations only (plx.mjs guard).",
+ "calls": {
+  "copper_delver-walk": {
+   "object": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+   "action": "walking forward at a steady pace, both feet lift in turn, the copper mining pick stays gripped low in the same hand at its side the whole time with its steel head always showing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+   "directions": ["south-east"],
+   "frames": 8
+  }
+ }
+}

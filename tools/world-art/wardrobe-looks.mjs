@@ -89,7 +89,7 @@ export const WARDROBE_LOOKS = Object.freeze([
         e: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/east' },
         n: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/north' },
         w: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/west' },
-        se: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/south-east' },
+        se: { dir: A + 'gen-2026-12-15/anim-lane/copper_delver-walk/south-east' },   // re-rolled 12-15 (lane/v0312-anim): the 12-05 roll dropped the pick's head after frame 1
         sw: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/south-west' },
         ne: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/north-east' },
         nw: { dir: A + 'gen-2026-12-05/d7-outfits/copper_delver/walk/north-west' },
@@ -207,7 +207,7 @@ export const WARDROBE_LOOKS = Object.freeze([
       hit: {
         s: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south', lay: [0, 1, 2, 3, 4] },
         e: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/east', lay: [0, 1, 2, 3, 4] },
-        n: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north', lay: [0, 1, 2, 3, 4] },
+        n: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/north', lay: [0, 1, 2, 3, 6] },
         w: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/west', lay: [0, 1, 2, 3, 4] },
         se: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south-east', lay: [0, 1, 2, 3, 4] },
         sw: { dir: A + 'gen-2026-12-05/d7-outfits/bargeman_oilskins/hit/south-west', lay: [0, 1, 2, 3, 4] },
@@ -357,7 +357,7 @@ export const WARDROBE_LOOKS = Object.freeze([
       hit: {
         s: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south', lay: [0, 1, 2, 3, 4] },
         e: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/east', lay: [0, 1, 2, 3, 4] },
-        n: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north', lay: [0, 1, 2, 3, 4] },
+        n: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/north', lay: [0, 1, 2, 3, 6] },
         w: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/west', lay: [0, 1, 2, 3, 4] },
         se: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south-east', lay: [0, 1, 2, 3, 4] },
         sw: { dir: A + 'gen-2026-12-14/ward-clean/bellstone_quarryman/hit/south-west', lay: [0, 1, 2, 3, 4] },
@@ -505,7 +505,7 @@ export const WARDROBE_LOOKS = Object.freeze([
         nw: { dir: A + 'gen-2026-12-14/ward3-clean/bellstone_champion/attack-r2/north-west', lay: [0, 1, 3, 5, 6, 8] },
       },
       hit: {
-        s: { dir: A + 'gen-2026-12-14/ward3-clean/bellstone_champion/hit/south', lay: [0, 1, 2, 3, 4] },
+        s: { dir: A + 'gen-2026-12-14/ward3-clean/bellstone_champion/hit/south', lay: [0, 1, 1, 1, 0] },
         e: { dir: A + 'gen-2026-12-14/ward3-clean/bellstone_champion/hit/east', lay: [0, 1, 2, 3, 4] },
         n: { dir: A + 'gen-2026-12-14/ward3-clean/bellstone_champion/hit/north', lay: [0, 1, 2, 3, 4] },
         w: { dir: A + 'gen-2026-12-14/ward3-clean/bellstone_champion/hit/west', lay: [0, 1, 2, 3, 4] },

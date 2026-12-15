@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe2.png",
   "size": [2048,1300],
-  "pixels": "5e8dfbc1f5ad6ed378a43091b46659f23cb1aef3b10004b4afc61c93f2e27cbf",
+  "pixels": "b71ff535ab986dfb28c60aa67c019ccad07d8aee0e91f39010b9f2682ae58089",
   "sprites": {
     "outfit_bellstone_quarryman": {
       "class": "character",

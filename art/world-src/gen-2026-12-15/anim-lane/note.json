@@ -1,0 +1,41 @@
+{
+ "calls": {
+  "copper_delver-walk": {
+   "object": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+   "action": "walking forward at a steady pace, both feet lift in turn, the copper mining pick stays gripped low in the same hand at its side the whole time with its steel head always showing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south-east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "c0c05fff-3eda-490b-a448-883e2520985d",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "copper_delver-walk",
+    "description": "walking forward at a steady pace, both feet lift in turn, the copper mining pick stays gripped low in the same hand at its side the whole time with its steel head always showing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "object_id": "a2bb0084-00b9-4807-8879-5039019f2ba2",
+    "submissions": [
+     {
+      "direction": "south-east",
+      "status": "queued",
+      "background_job_id": "422be19b-db3a-43a0-bb87-becedefde96d",
+      "animation_id": "a081c41a-330d-418b-8073-1a44d3e5347a"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 4587,
+   "balance_after_submit": 4587,
+   "usage": 1,
+   "dirs": {
+    "south-east": {
+     "job": "422be19b-db3a-43a0-bb87-becedefde96d",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  }
+ },
+ "balance_after_all": 4586
+}

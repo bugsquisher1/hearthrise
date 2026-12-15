@@ -13,8 +13,6 @@ export const SHOP_TEXT = Object.freeze({
   wd_tab: 'Wardrobe',
   wd_place: 'Place looks',
   wd_show: 'Showpieces',
-  /* the looks this hero's weapon has no version of, on a shelf of their own under the two (the designer 2026-12-15): what they are
-     for, never a broken card */
   wd_other: 'Other weapons',
   wd_for: 'For: {weapon} heroes',
   wd_for_only: '{weapon} heroes only',
@@ -37,10 +35,7 @@ export const SHOP_TEXT = Object.freeze({
   wd_preview: 'Look preview',
   wd_saving: 'Saving…',
   wd_saved: 'Saved.',
-  /* the worn look's own press: back to the hero's own outfit (hr_outfit_set with no look) */
   wd_take_off: 'Take off',
-  wd_taking_off: 'Taking off…',
-  wd_taken_off: 'Taken off.',
   wd_keeping: 'Keeping…',
   /* a Works gift the server had already taken, asked about again (its totals are not kept) */
   works_gave: 'Gave {gold}',

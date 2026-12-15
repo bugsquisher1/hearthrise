@@ -175,7 +175,7 @@ export function patchWardrobe(root, ctx, sc, repaint) {
   attr(eq, 'data-off-why', f.canEquip ? null : f.why);
   const off = root.querySelector('[data-hs-act="wd-off"]');
   prop(off, 'hidden', !f.canTakeOff);
-  prop(off, 'disabled', sc.pending || !f.canTakeOff);
+  prop(off, 'disabled', !!sc.pending);
   /* KEEP, only while the store is open: its Crowns on the button, the balance under it; off with its why */
   const kb = root.querySelector('[data-hs-act="wd-keep"]');
   cls(kb, 'is-on', f.keep.shown);
@@ -204,7 +204,7 @@ export function actWardrobe(ctx, sc, action, ev, el, repaint) {
     return true;
   }
   if (action === 'wd-off') {
-    if (f && f.canTakeOff) runIntent(sc, repaint, () => cs.saveOutfit(null), t('shop.wd_taking_off'), () => t('shop.wd_taken_off'), cs);
+    if (f && f.canTakeOff) runIntent(sc, repaint, () => cs.saveOutfit(null), t('shop.wd_saving'), () => t('shop.wd_saved'), cs);
     return true;
   }
   if (action === 'wd-keep') {

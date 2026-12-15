@@ -28,8 +28,13 @@ export function premiumGives() {
     t('shop.premium_reset'),
   ];
   if (PREMIUM_PERKS.analyzer) out.push(t('shop.premium_analyzer'));
-  const looks = Object.values(OUTFIT_ROWS).filter((o) => o && o.premium === true).map((o) => o.label);
+  /* Premium dresses a hero in every `premium` row while it runs (hr_outfit_owned). The outfits are named; the Wardrobe's shop looks
+     (a `shop` shelf) are counted, since the Shop's Wardrobe tab shows each one, and Crowns keep one for good (account_looks), not Premium */
+  const premium = Object.values(OUTFIT_ROWS).filter((o) => o && o.premium === true);
+  const looks = premium.filter((o) => !o.shop).map((o) => o.label);
+  const shelf = premium.filter((o) => !!o.shop).length;
   if (PREMIUM_PERKS.outfits && looks.length) out.push(t('shop.premium_outfits', { names: listWords(looks, looks.length) }));
+  if (PREMIUM_PERKS.outfits && shelf) out.push(t('shop.premium_wardrobe', { count: shelf }));
   return out;
 }
 

@@ -73,7 +73,7 @@ const W = (metric, op, value, subject) => Object.freeze(subject === undefined ? 
 const on = (effect) => W('effect_missing', 'has_effect', effect, 'target');
 /** @param {{n: number, name: string, slot: string, raises: string, key: string, source: string, seat: string, tip: string, scope?: string,
     move?: string, trade?: boolean, when: {metric: string, op: string, value: any, subject?: string}, fixedOn?: Record<string, number>,
-    startMin?: {subject: string, value: number}}} row  the header's fields */
+    startMin?: {subject: string, value: number}, movesTo?: string}} row  the header's fields */
 const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.freeze({ seat, ground: o.source }) });
 
 /* In the candidates doc's order (its numbers in the comments). */

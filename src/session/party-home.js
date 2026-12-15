@@ -132,8 +132,8 @@ async function planEnd(account, cs, heroes, o) {
     if (p && p.state === 'done') {
       const all = typeof account.characters === 'function' ? account.characters() : heroes;
       await Promise.all(all.filter((h) => h && h.status !== 'closed' && typeof h.load === 'function' && !heroes.includes(h)).map((h) => h.load()));
-      const res = p.result || {};
-      return { ok: true, cameHome: true, joined: res.joined || [], passed: res.passed || [], ...(res.invited ? { invited: res.invited } : {}) };
+      const res = p.result;
+      return { ok: true, cameHome: true, joined: (res && res.joined) || [], passed: (res && res.passed) || [], ...(res && res.invited ? { invited: res.invited } : {}) };
     }
     if (p && p.state === 'dropped') return { ok: false, error: p.why || 'refused', cameHome: true, name: nameOf(cs) };
     if (!p || i >= tries) return { ok: true, pending: true };

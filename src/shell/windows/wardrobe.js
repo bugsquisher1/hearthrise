@@ -53,7 +53,9 @@ export function lookFacts(id, o, role, c) {
   const state = !o ? 'unknown' : !fits ? 'no_version' : o.worn === id ? 'worn' : owned ? (kept ? 'kept' : 'premium') : 'needs_premium';
   const why = state === 'no_version' ? noVersion
     : state === 'needs_premium' ? t('shop.wd_needs_premium') : state === 'worn' ? t('shop.wd_worn') : null;
-  const word = { worn: t('shop.wd_worn'), premium: t('shop.wd_premium'), kept: t('shop.wd_kept'), needs_premium: t('shop.wd_needs_premium') }[state]
+  /** @type {Record<string, string>} */
+  const wordOf = { worn: t('shop.wd_worn'), premium: t('shop.wd_premium'), kept: t('shop.wd_kept'), needs_premium: t('shop.wd_needs_premium') };
+  const word = wordOf[state]
     || (state === 'no_version' ? why : '');
   /* THE STORE, only while the server says it is open: its price, the account's balance and the day's buys */
   const offer = c && c.open ? c.store.get(id) || null : null;

@@ -59,6 +59,7 @@ export const SHOP_TEXT = Object.freeze({
   premium_reset: 'First Talent reset each day: free',
   premium_analyzer: 'Hunt report: every figure',
   premium_outfits: 'Outfits: {names}',
+  premium_wardrobe: { one: 'Wardrobe: 1 Shop look to wear', other: 'Wardrobe: {count} Shop looks to wear' },
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */
   bless_confirm_label: 'Confirm the Blessing',

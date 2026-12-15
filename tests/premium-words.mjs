@@ -16,6 +16,7 @@
 //   PW-READ    the server's `premium` section read: on with no end (the beta's null, or an end already past), on to a date, off, none
 //   PW-STATUS  the status line: the beta's "no end date", days left and the date, hours on the last day, ended with the free day, off
 //   PW-GIVES   what it gives reads the data that grants it: the 12 h and 10 h days, the free reset, the full report, the three outfits
+//              named, and the Wardrobe's shop looks counted (a `shop` row is worn while Premium runs, kept only for Crowns), never named
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -52,7 +53,7 @@ async function pure(base) {
   }
   { // PW-GIVES
     is('PW-GIVES', W.premiumGives(), ['Hunting day: 12 h (free: 10 h)', 'Town work: 10 h a day (free: 8 h)', 'First Talent reset each day: free', 'Hunt report: every figure',
-      'Outfits: Quarry Brute, Hedge Witch and Dawnward'], 'what Premium gives');
+      'Outfits: Quarry Brute, Hedge Witch and Dawnward', 'Wardrobe: 16 Shop looks to wear'], 'what Premium gives');
   }
   return fails;
 }
@@ -63,6 +64,8 @@ const MUTANTS = [
   ['PW-STATUS days left rounded up', 'src/shell/premium-words.js', 'Math.floor(left / DAY_MS)', 'Math.ceil(left / DAY_MS)'],
   ['PW-GIVES the work day the free one', 'src/shell/premium-words.js', 'on: Math.round((WORK_DAY.freeMin + WORK_DAY.premiumExtraMin) / 60)', 'on: Math.round(WORK_DAY.freeMin / 60)'],
   ['PW-GIVES the outfits left out', 'src/shell/premium-words.js', 'if (PREMIUM_PERKS.outfits && looks.length)', 'if (false)'],
+  ['PW-GIVES the Wardrobe looks named as outfits', 'src/shell/premium-words.js', "premium.filter((o) => !o.shop).map", 'premium.map'],
+  ['PW-GIVES the Wardrobe looks left out', 'src/shell/premium-words.js', 'if (PREMIUM_PERKS.outfits && shelf)', 'if (false)'],
 ];
 
 process.exit(await runPureGuard({ guard: GUARD, green: 'Premium says it is on, when it ends and what it gives',

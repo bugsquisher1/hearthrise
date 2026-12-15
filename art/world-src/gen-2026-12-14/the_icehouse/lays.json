@@ -1,0 +1,98 @@
+{
+ "ice_cutter": {
+  "post": [
+   "frost"
+  ],
+  "lay": "rimed by script (designer ask): greys two steps up the cool frost greys, pale frost on the two pixels under every top edge, the dark outline kept"
+ },
+ "ice_cutter/idle/east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/south-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/south-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "sleet_sprite/idle/south-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/walk/north": {
+  "stride": true
+ },
+ "ice_cutter/walk/north-east": {
+  "from": "ice_cutter/walk-r1/north-east",
+  "stride": true,
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ },
+ "ice_cutter/walk/north-west": {
+  "stride": true
+ },
+ "ice_cutter/walk/west": {
+  "stride": true
+ },
+ "sleet_sprite/walk/east": {
+  "stride": true
+ },
+ "sleet_sprite/walk/west": {
+  "stride": true
+ },
+ "ice_cutter/attack/north": {
+  "arc": true,
+  "lay": "pale saw swoosh stripped"
+ },
+ "ice_cutter/attack/north-east": {
+  "arc": true,
+  "lay": "pale saw swoosh stripped"
+ },
+ "ice_cutter/attack/east": {
+  "arc": true,
+  "lay": "pale saw swoosh stripped"
+ },
+ "ice_cutter/attack/north-west": {
+  "arc": true,
+  "lay": "pale saw swoosh stripped"
+ },
+ "sleet_sprite": {
+  "post": [
+   "lift1"
+  ],
+  "lay": "value lift: snow greys one warm-grey step up so the sprite separates from the sawdust and snow (1x contrast)"
+ }
+}

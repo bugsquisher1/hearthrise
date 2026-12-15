@@ -4,7 +4,7 @@
  "tiles": {
   "a": {
    "lower": "frozen dark grey-brown mud with a thin white rime of frost in its cracks and hollows, very dark and dim, low contrast, winter dusk, no green",
-   "upper": "the surface of a frozen cutting pond, dim dusk-blue ice scored by straight saw lines in a square grid of blocks, dark, never white, no glow"
+   "upper": "a flat sheet of frozen pond ice filling the whole area edge to edge, dark dusk-blue ice crossed by thin straight darker saw-cut lines in a square grid of blocks, no mud, no stones, no water, dim, never white, no glow"
   },
   "chain": [
    {
@@ -74,5 +74,6 @@
    "atk": "winds up with both arms drawn back, then leans forward and breathes out a short cloud of freezing white breath, then straightens",
    "dead": "the same dead keeper has fallen and lies across the bottom of the frame, the fur coat spread, the black book beside him"
   }
- }
+ },
+ "tiles_a_v1": "first base pair drew its pond as a blue pool inside mud on the all-pond tile, no saw lines; re-rolled once"
 }

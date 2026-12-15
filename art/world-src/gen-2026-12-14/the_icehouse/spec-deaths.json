@@ -1,0 +1,685 @@
+{
+ "conc": 8,
+ "jobs": {
+  "ice_block-death-south": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-south-west": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-west": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-north-west": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-north": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-north-east": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-east": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_block-death-south-east": {
+   "path": "/objects/eacda766-9d4d-4947-b4fb-a557ed344ac6/animations",
+   "max": 4,
+   "out": "ice_block/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the ice block staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_block/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-south": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-south-west": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-west": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-north-west": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-north": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-north-east": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-east": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "ice_cutter-death-south-east": {
+   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "max": 4,
+   "out": "ice_cutter/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead ice cutter staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/ice_cutter/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-south": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-south-west": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-west": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-north-west": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-north": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-north-east": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-east": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "sleet_sprite-death-south-east": {
+   "path": "/objects/64f28a89-2c19-4499-b559-3fd257a8ac95/animations",
+   "max": 4,
+   "out": "sleet_sprite/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the sleet sprite staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/sleet_sprite/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-south": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-south-west": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-west": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-north-west": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-north": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-north-east": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-east": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "frozen_pikeman-death-south-east": {
+   "path": "/objects/ce07984e-2a09-41ea-94bd-951a4114bd23/animations",
+   "max": 4,
+   "out": "frozen_pikeman/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the frozen pikeman staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/frozen_pikeman/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-south": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-south-west": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-west": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-north-west": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-north": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-north-east": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-east": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  },
+  "coldwell-death-south-east": {
+   "path": "/objects/efbfb73f-3a68-4afa-94bf-c497e723fbea/animations",
+   "max": 4,
+   "out": "coldwell/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "Coldwell staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "the_icehouse/coldwell/dead/0.png"
+    }
+   }
+  }
+ }
+}

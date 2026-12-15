@@ -1,0 +1,50 @@
+{
+ "ground": "the_icehouse",
+ "brief": "art/briefs/ground-the_icehouse.txt (ed48281ab1)",
+ "balance_before": 2157,
+ "balance_after": 1780,
+ "generations_by_kind": {
+  "icons": 20,
+  "bodies": 30,
+  "clips": 185,
+  "deaths": 40,
+  "tiles": 45,
+  "tiles-rejected": 15,
+  "pieces": 20,
+  "props": 20,
+  "re-rolls": 2
+ },
+ "total": 377,
+ "tilesets": [
+  "8b1a09d4-dacd-4ff6-8dcc-d06d032ec8a8",
+  "babfbe66-46a9-4d1e-9426-31e08f532846",
+  "18b02ae6-f6e7-4774-a492-551f08c2b1c3"
+ ],
+ "designer_2026_12_15": {
+  "ice_cutter": "rimed by script (value-fx frost: cool frost greys two steps up, pale frost on the top edges, dark outline kept), 0 gens, no re-roll",
+  "heads": "sleet sprite and frozen pikeman heads kept: at 1x a shaggy snow face and a dark face in ice, not skulls",
+  "frozen_pikeman": "kept, ~46 px body, pike is kit"
+ },
+ "lineup_south_px": {
+  "ice_block": 34,
+  "sleet_sprite": 40,
+  "ice_cutter": 42,
+  "frozen_pikeman": "56 with the pike (~46 body)",
+  "coldwell": 51
+ },
+ "checks": {
+  "idle_box_alive": "0 FAIL (12 calm lays)",
+  "walk_box": "0 FAIL except [frames] on 6 stride-cut loops (ice_cutter N/NE/NW/W, sleet_sprite E/W)",
+  "stride": "0/40 fail, none exempt",
+  "palette": "picks and tiles 0 px off",
+  "contrast_x1": "min 0.049 (coldwell on snow); every body >= 0.03 on mud, pond, sawdust and snow, the_icehouse-contrast-x1-x3.png"
+ },
+ "value_pass": "sawdust and snow ramps set a step down, sleet_sprite lift1: before, sleet_sprite on sawdust 0.010 and coldwell on snow 0.013",
+ "vs_cobalt_delvings": "the_icehouse-vs-cobalt_delvings-floor.png: dark frozen-mud floor with blue saw-grid pond ice, an ochre sawdust cross and grey snow, against the Delvings grey stone with blue ore gravel; the pond ice is the nearest to the Delvings blue gravel (flat grid ice, not speckle)",
+ "weak": [
+  "six walk facings are short stride-cut loops (6-8 frames)",
+  "the sleet sprite reads close to a shaggy ghost at 1x",
+  "the snow tile is a grey speckle that could pass for gravel",
+  "frozen pikeman pike tops the boss by 5 px"
+ ]
+}

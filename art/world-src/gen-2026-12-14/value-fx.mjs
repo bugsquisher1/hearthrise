@@ -25,3 +25,13 @@ export const rim = (im) => { const W = im.width, H = im.height, d = im.data, o =
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!op(x, y)) continue; const i = (y * W + x) * 4, [, s, v] = hsv(d[i], d[i + 1], d[i + 2]); if (s >= 0.35 || v < 0.1) continue;
     if ((isLine(x, y - 1) && !op(x, y - 2)) || (isLine(x - 1, y) && !op(x - 2, y))) o.data.set(hx('#8a867d'), i); } return o; };
 POST.rim = rim;
+// frost  rime on upper surfaces (the Icehouse's dead ice cutter): low-saturation pixels go two steps up the palette's cool frost greys (by value), and the two pixels
+//        under any top edge (an outline pixel with background above it) take pale frost #c4ccd2 then #969aa1. The outline stays dark.
+const COOL = ['#0b0a0c', '#2c2e33', '#4a4d54', '#6e727a', '#969aa1', '#c4ccd2'].map(hx);
+const coolLift = (n) => (im) => each(im, (p) => { const [, s, v] = hsv(...p); if (s >= 0.35 || v < 0.1) return null; let bi = 0, bd = 1e9; COOL.forEach((r, i) => { const d = Math.abs(V(r) - v); if (d < bd) { bd = d; bi = i; } }); return COOL[Math.min(COOL.length - 1, bi + n)]; });
+export const frost = (im) => { const a = coolLift(2)(im), W = a.width, H = a.height, d = a.data, src = im.data, o = { width: W, height: H, data: new Uint8Array(d) }, op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && src[(y * W + x) * 4 + 3] >= 128;
+  const V = (x, y) => hsv(src[(y * W + x) * 4], src[(y * W + x) * 4 + 1], src[(y * W + x) * 4 + 2]);
+  const topLine = (x, y) => op(x, y) && V(x, y)[2] < 0.12 && !op(x, y - 1);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!op(x, y)) continue; const [, s, v] = V(x, y); if (v < 0.12 || s >= 0.4) continue; const i = (y * W + x) * 4;
+    if (topLine(x, y - 1)) o.data.set(hx('#c4ccd2'), i); else if (topLine(x, y - 2) && op(x, y - 1) && V(x, y - 1)[2] >= 0.12) o.data.set(hx('#969aa1'), i); } return o; };
+POST.frost = frost;

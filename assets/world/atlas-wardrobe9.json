@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe9.png",
   "size": [2048,1300],
-  "pixels": "2d5852c8db45a4a4969088c0da07cf12d91df26423fcf1359e2c8cf807841d9a",
+  "pixels": "07b0563bcca7e7ab75fd0f9c39f14a7d5836ca0ecb463f5c190f69675a649b84",
   "sprites": {
     "outfit_frost_reaver": {
       "class": "character",

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe6-masks.png",
   "size": [2048,1300],
-  "pixels": "b4bf6a71a7cc2cd7588671db4af80b50e154626dc0fcb600da1ac5c7e4b32d28",
+  "pixels": "83f36fcdd9df72ce6e32efd788859fe0e0f1ae47bc04883bcbef4d674bbb0888",
   "sprites": {
     "outfit_bellfounder_bow_mask": {
       "class": "character",

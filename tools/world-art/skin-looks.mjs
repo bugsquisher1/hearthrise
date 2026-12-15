@@ -48,6 +48,16 @@ export const SKINS = Object.freeze([
 ]);
 export const SKIN_SETS = Object.freeze(SKINS.map(([, , set]) => set));
 
+/* WALKS THAT DO NOT COME HOME (anim-audit [box]): the Mosslight Stalker's bow swings from upright to level over the south and east walks'
+   last frames, so those two facings walk their first frames there and back (raw 0 1 3 4 3 1) in place of wardrobe-looks.mjs WALK_PICK. */
+export const WALK_PICKS = Object.freeze({ outfit_mosslight_stalker_bow: Object.freeze({ s: [0, 1, 3, 4, 3, 1], e: [0, 1, 3, 4, 3, 1] }) });
+/* IDLES THAT REACH PAST THE STILL (anim-audit [box], limit 4 px): a cape hem or a weapon tip the v3 roll swings wide. In these facings every
+   idle frame but the still keeps only the pixels inside the still's own box grown by IDLE_REACH (import-wardrobe-2026-12-14.mjs trimIdle). */
+export const IDLE_REACH = 2;
+export const IDLE_TRIM = Object.freeze({
+  outfit_bellfounder_bow: ['e'], outfit_bellfounder_staff: ['nw'], outfit_mosslight_stalker: ['e'], outfit_mosslight_stalker_twohand: ['w', 'ne'], outfit_frost_reaver: ['n', 'nw'],
+});
+
 const fixesOf = (skin) => { const f = join(ROOT, A, skin, 'fixes.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; };
 /** The accepted folder of one clip facing (the lane's skins5-pick.mjs `src`). */
 const src = (skin, fixes, v, clip, f) => { const k = `${v}/${clip}/${NAME[f]}`; return `${A}${skin}/clean/${fixes[k] || k}`; };
@@ -65,6 +75,7 @@ export const SKIN_LOOKS = Object.freeze(SKINS.flatMap(([key, label, set]) => {
     const dirs = (clip, fs, lay) => Object.fromEntries(fs.map((f) => [f, { dir: src(key, fixes, v, clip, f), ...(lay ? { lay: lay(f) } : {}) }]));
     return Object.freeze({
       id, key: key + suffix, look: key, version: v, label, set, shop: 'show', swing, object: objectOf(key, v),
+      walkPick: WALK_PICKS[id] || null, idleTrim: IDLE_TRIM[id] || null,
       stills: Object.freeze(Object.fromEntries(FACINGS.map((f) => [f, src(key, fixes, v, 'idle', f) + '/0.png']))),
       clips: {
         idle: dirs('idle', FACINGS), walk: dirs('walk', FACINGS),

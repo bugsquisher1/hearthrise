@@ -1093,9 +1093,9 @@ async function check(M) {
       const early = [...loads].filter((s) => worn.has(s));
       ok('A3', !early.length, row.id + ' loads the worn set ' + early.join(', ') + ' with the scene: every player would fetch the faction looks');
     }
-    /* non-vacuity: a worn set exists, it is a hero set, and every sprite it lists is a worn outfit the book draws from it (else A3 proves nothing) */
+    /* non-vacuity: a worn set exists, it is a hero set, and every sprite it lists is a worn outfit's, or a weapon version's of one (hunt-outfits.js OUTFIT_SPRITES), that the book draws from it (else A3 proves nothing) */
     const wornIds = Object.entries(M.atlasSets.WORN_SETS).flatMap(([set, ids]) => ids.map((id) => [set, id]));
-    ok('A3', wornIds.length > 0 && wornIds.every(([set, id]) => M.atlasSets.HERO_SETS.includes(set) && Object.values(M.outfits.OUTFITS).includes(id) && setOf(id) === set),
+    ok('A3', wornIds.length > 0 && wornIds.every(([set, id]) => M.atlasSets.HERO_SETS.includes(set) && M.outfits.OUTFIT_SPRITES.includes(id) && setOf(id) === set),
       'the worn sets ' + JSON.stringify(M.atlasSets.WORN_SETS) + ' are not hero sets whose outfits the book draws from them');
     /* ...and no client module reads every set: the World's first open, the Hunts window's creatures and the rest read FIRST_OPEN_SETS */
     ok('A3', !M.atlasReaders.length, 'src/' + M.atlasReaders.join(', src/') + ' reads ATLAS_SETS, the worn sets included: every player would fetch the faction looks\' manifest (read FIRST_OPEN_SETS)');

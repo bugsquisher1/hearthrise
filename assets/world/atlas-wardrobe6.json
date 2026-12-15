@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe6.png",
   "size": [2048,1300],
-  "pixels": "cbc0198e7e1a30590349be29e19fe0063aca90ffc9e400942649ece066c3c3f8",
+  "pixels": "b53a545a3939a3b09178476f8078c91bea40b630bb28a297a76daefd7f7f6074",
   "sprites": {
     "outfit_bellfounder": {
       "class": "character",

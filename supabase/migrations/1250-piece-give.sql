@@ -21,6 +21,8 @@
 --   · the two accounts are friends now (friend_links, accepted);
 --   · the piece was never given before, by anyone (trait_piece_gifts: one row a piece, ever);
 --   · at most day_max (3) gives a UTC day an account, counted under the account's give key.
+--   · at most day_max (3) gifts RECEIVED a UTC day an account, from all givers, counted under the receiver's key 'piece_got:<user>'
+--     (coordinator's ruling 2026-12-15: a main cannot funnel three alts' Rares, 9 a day, into one account).
 -- The piece is the row: user_id := the receiver, found_slot := the receiving hero, unworn. Nothing is created and nothing is priced:
 -- no gold, no stack, no third party, no piece from another hunt.
 --
@@ -51,7 +53,7 @@
 --     (that hero was not in the instance at the drop, the caller's account is not the finder, or no such hero) · give_expired {until_ms} ·
 --     not_friend ·
 --     piece_twin (that hero holds a piece of the very same kill: trait_pieces_kill_once, checked and then fenced by the index) ·
---     give_day_cap {given, max}. Each refusal after the gate is noted (hr_note_rejection 'piece_give'); none moves anything.
+--     give_day_cap {given, max}, receive_day_cap {got, max}. Each refusal after the gate is noted (hr_note_rejection 'piece_give'); none moves anything.
 --   OK: the piece moves; the seats of the piece go; one gift row; ONE player_ledger row on EACH account (kind 'trait', no gold, no
 --   stack quantity, item_id the base): the giver's intent piece_give:<piece> on hero p_slot, the receiver's piece_got:<piece> on the
 --   receiving hero, each meta { reason, piece: the piece as it was, to | from: the other side }; the giver's hero version moves; the
@@ -165,7 +167,8 @@ create table if not exists public.trait_piece_gifts (
   constraint trait_piece_gifts_other check (to_user <> from_user)
 );
 create index if not exists trait_piece_gifts_by_giver on public.trait_piece_gifts (from_user, at desc);
-create index if not exists trait_piece_gifts_by_receiver on public.trait_piece_gifts (to_user);
+drop index if exists public.trait_piece_gifts_by_receiver;
+create index if not exists trait_piece_gifts_by_receiver_day on public.trait_piece_gifts (to_user, at desc);
 comment on table public.trait_piece_gifts is '1250-piece-give.sql: one row a piece given (the primary key: a piece is given once, ever), append-only (no function updates or deletes it; no foreign key to the piece, so a later sale never lowers the giver''s day count). Written only by hr_piece_give. Server only; no client read.';
 
 do $mig$
@@ -340,6 +343,12 @@ begin
   select count(*)::int into v_n from public.trait_piece_gifts g where g.from_user = v_uid and g.at >= public.hr_utc_day_start(now());
   if v_max is null or v_n >= v_max then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'give_day_cap', 'given', v_n, 'max', v_max)); end if;
+  -- THE RECEIVER'S DAY FUSE: an account takes at most day_max gifts a UTC day from everyone, so a main cannot funnel alts' Rares (the
+  -- receiver's own key, taken after the giver's: 'piece_got:' never nests a 'piece_give:' key, so two friends giving each other never wait in a ring)
+  perform pg_advisory_xact_lock(hashtextextended('piece_got:' || p_to_user::text, 0));
+  select count(*)::int into v_n from public.trait_piece_gifts g where g.to_user = p_to_user and g.at >= public.hr_utc_day_start(now());
+  if v_n >= v_max then
+    return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'receive_day_cap', 'got', v_n, 'max', v_max)); end if;
   -- THE GIVE: the row changes owner (the kill index fences a twin the probe above missed), the seats go, the gift and both journals
   v_was := jsonb_build_object('piece', v_p.id, 'base', v_p.base, 'slot', v_p.slot, 'rarity', v_p.rarity, 'traits', v_p.traits, 'il', v_p.item_level,
                               'ground', v_p.hunt_id, 'depth', v_p.depth, 'found_by', v_p.found_slot, 'at_ms', v_p.at_ms, 'instance', v_p.instance_id);

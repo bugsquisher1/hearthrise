@@ -214,6 +214,14 @@ async function giveCase(boot) {
   const cap = await give(db, A, 0, fourth, B, 0);
   if (!cap || cap.error !== 'give_day_cap' || cap.given !== 3 || await ownerOf(db, fourth) !== A + ':0:-') problems.push('PG-1 the fourth give of a day answered ' + short(cap));
 
+  /* the receiver's day fuse (coordinator 2026-12-15): B took three today from anyone, so a give from a giver with gifts left is refused */
+  await db.query("delete from public.trait_piece_gifts where from_user = $1", [A]);   // A's own fuse out of the way
+  for (let i = 0; i < 3; i++) await db.query("insert into public.trait_piece_gifts (piece_id, from_user, from_slot, to_user, to_slot) values (gen_random_uuid(), $1, 0, $2, 0)", [C, B]);
+  const flood = await drop();
+  const rcap = await give(db, A, 0, flood, B, 0);
+  if (!rcap || rcap.error !== 'receive_day_cap' || rcap.got !== 3 || await ownerOf(db, flood) !== A + ':0:-') problems.push('PG-1 the fourth gift B received in a day answered ' + short(rcap));
+  await db.query("delete from public.trait_piece_gifts where from_user = $1", [C]);
+
   /* no longer friends: the give is refused. The section still names the seat: friendship is the verb's to check and the client's
      friend list's to show (src/social/friends.js), so friend_links stays off the envelope and the friend verbs answer their own result
      (rule 11, tests/write-answers-state.mjs) */
@@ -320,6 +328,7 @@ const MUTANTS = [
   { name: 'the give has no deadline', fn: GIVE, find: '  if v_seat.until_at <= now() then', repl: '  if false then', want: /^PG-1 a give past 48 h/, test: giveCase },
   { name: 'a piece is given twice', fn: GIVE, find: '  if exists (select 1 from public.trait_piece_gifts g where g.piece_id = v_p.id) then', repl: '  if false then', want: /^PG-1 the given piece was given again/, test: giveCase },
   { name: 'the give keeps the seats', fn: GIVE, find: '  delete from public.trait_piece_seats where user_id = v_uid and piece_id = v_p.id;', repl: '', want: /^PG-1 the given piece keeps its seats/, test: giveCase },
+  { name: 'the receiver has no day fuse', fn: GIVE, find: '  if v_n >= v_max then', repl: '  if false then', want: /^PG-1 the fourth gift B received/, test: giveCase },
   { name: 'the give has no day fuse', fn: GIVE, find: '  if v_max is null or v_n >= v_max then', repl: '  if false then', want: /^PG-1 the fourth give of a day/, test: giveCase },
   { name: 'the give asks no friendship', fn: GIVE, find: '  if not exists (select 1 from public.friend_links f where f.user_lo = least(v_uid, p_to_user)', repl: '  if false and not exists (select 1 from public.friend_links f where f.user_lo = least(v_uid, p_to_user)', want: /^PG-1 a give to a hero no longer a friend's/, test: giveCase },
   { name: 'the give moves a worn piece', fn: GIVE, find: '  if v_p.worn_slot is not null then', repl: '  if false then', want: /^PG-1 a worn piece/, test: giveCase },

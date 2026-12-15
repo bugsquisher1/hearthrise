@@ -339,6 +339,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_friend: 'Not on your friends list',
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'No gifts left today',
+  receive_day_cap: 'They have had 3 gifts today',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
   signature: 'A Signature cannot be carried over',
   no_trait: 'No Trait to carry over',

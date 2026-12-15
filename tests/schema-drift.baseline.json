@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-15",
- "digest": "d95e6c80084ada9b32c58c9e56012c3a9c74696f9ad29945515d613a1007ed2a",
+ "digest": "1434100af97f89c1a1c6ac10bf5fd9ab81408ab247d44673cb8a9c76474531d9",
  "counts": {
   "relations": 410,
   "functions": 1121,
@@ -2257,7 +2257,7 @@
    "trade_jobs_pkey",
    "trade_jobs_user_id_idem_key",
    "trait_piece_gifts_by_giver",
-   "trait_piece_gifts_by_receiver",
+   "trait_piece_gifts_by_receiver_day",
    "trait_piece_gifts_pkey",
    "trait_piece_seats_by_finder",
    "trait_piece_seats_by_hero",

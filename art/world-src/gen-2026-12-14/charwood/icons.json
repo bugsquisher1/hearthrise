@@ -1,0 +1,27 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "cw-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and shoulders only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, dark and dim colours with orange only for fire, no skulls, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png", "../../../assets/icons-bundle/pixel/heads/yoke_ox.png"],
+   "items": {
+    "soot_devil": "a small whirl of black and dark grey soot like a funnel with a darker knot at its heart and two tiny orange sparks, no face, no eyes",
+    "reek": "a hunched lump of thick grey-brown smoke with two small dull red glints for eyes",
+    "char_oak": "the top of a burned oak trunk, black charred bark split open with glowing orange cracks, two broken black branches, no face",
+    "smolder": "a huge hunched head and shoulders of stacked black charcoal lumps with glowing orange cracks, no horns, a thin smoke wisp rising behind"
+   }
+  },
+  "cw-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "soot_knot": "a hard black knot of soot with one small orange spark in it",
+    "collier_rake_tine": "a single long bent iron rake tine, sooty",
+    "reek_jar": "a small stoppered clay jar with grey smoke swirling inside",
+    "char_oak_knot": "a black charred oak knot split open with a glowing orange crack",
+    "smolder_coal": "a lump of black charcoal glowing orange in its cracks",
+    "smolders_poker": "a long iron fire poker staff, diagonal, with a hook at its end holding a small glowing orange coal",
+    "colliers_hood": "a soot-black leather hood with a long neck flap"
+   }
+  }
+ }
+}

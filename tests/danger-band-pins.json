@@ -503,6 +503,26 @@
     "tools/balance-program/redesign/grounds/gallowgate-floor.json"
    ],
    "hand": "the designer 2026-12-15 (last-pool grounds, pay on fours): refKillsHead 127 by hand, not the measured refKillsHead 135. Held fours (hfour mid and the recruit four bis, 3 seeds x 3 h, /tmp pay script from /mnt/project-files/new-ground/hobbs-fell-payrun/run.mjs) read the ground at least 1.10x its predecessor's XP and gold one Level past the predecessor's topLevel (vs the Flooded Wing at 161: XP about 1.29x, 1.10x at 127 (scaled by 121/127 from the reading at 121: 1.35x, 1.16x; 127 keeps level-curve C7 at its refLevel under 1.2x); gold 1.47x, 1.27x); the predecessor fades 20 steps a Level past its top. Floor, reference and top stand as measured"
+  },
+  "charwood": {
+   "refStep": 80,
+   "floorStep": 15,
+   "topStep": 105,
+   "refKillsHead": 125,
+   "coinPm": 5700,
+   "print": "ed7f9333df96f2ae",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 136,
+    "top": 150,
+    "mid": 142
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/charwood-ref.json",
+    "tools/balance-program/redesign/grounds/charwood-top.json",
+    "tools/balance-program/redesign/grounds/charwood-floor.json"
+   ]
   }
  }
 }

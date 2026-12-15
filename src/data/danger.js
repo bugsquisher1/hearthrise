@@ -356,6 +356,8 @@ export const DANGER_GROUNDS = Object.freeze({
   /* COBALT DELVINGS (the designer, 2026-12-15): the second cobalt ground, 136-148, between Wyvern Roost and the Flooded Wing. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
   cobalt_delvings: ground({ refStep: 150, floorStep: 75, topStep: 180, coinPm: 3700, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
+  /* THE CHARWOOD (the designer, 2026-12-15): the Delvings' First Flame partner at the same Levels, so it starts on their row; measured at staged */
+  charwood: ground({ refStep: 80, floorStep: 15, topStep: 105, refKillsHead: 125, coinPm: 5700, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, fadeSteps: 20, topLevel: 161, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),

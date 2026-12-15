@@ -11,6 +11,7 @@
 /* pack imports (tools/pack.mjs index) */
 import pack_bellstone_cut from './bellstone_cut/pack.js';
 import pack_carters_rest from './carters_rest/pack.js';
+import pack_charwood from './charwood/pack.js';
 import pack_cobalt_delvings from './cobalt_delvings/pack.js';
 import pack_gallowgate from './gallowgate/pack.js';
 import pack_hasks_ford from './hasks_ford/pack.js';
@@ -31,6 +32,7 @@ export const GROUND_PACKS = Object.freeze([
   /* pack rows (tools/pack.mjs index) */
   pack_bellstone_cut,
   pack_carters_rest,
+  pack_charwood,
   pack_cobalt_delvings,
   pack_gallowgate,
   pack_hasks_ford,

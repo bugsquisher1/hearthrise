@@ -114,7 +114,9 @@ export const TRAITS = Object.freeze({
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% damage while 2+ party members are below 70% health' }),
   /* helmet */
   keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'mill_cellar', seat: 'healer',
-    when: W('ally_hp_pct', 'lt', 50, 'lowest'), tip: '+{pct}% healing on targets below 50% health' }),
+    when: W('ally_hp_pct', 'lt', 50, 'lowest'), tip: '+{pct}% healing on targets below 50% health',
+    /* fixed on the Charwood's Collier's Hood (28-named-pieces.md (b), 2026-12-15) */
+    fixedOn: Object.freeze({ colliers_hood: 3 }) }),
   full_wick: T({ n: 16, name: 'Full Wick', slot: 'helmet', raises: 'offense', move: 'spell', key: 'mana', source: 'mill_cellar', seat: 'mage',
     when: W('self_mana_pct', 'gt', 80), tip: '+{pct}% spell damage above 80% mana' }),
   paupers_share: T({ n: 17, name: 'Pauper\'s Share', slot: 'helmet', raises: 'defense', key: 'dry_healer', source: 'catacomb_bone_wing', seat: 'tank',
@@ -197,6 +199,15 @@ export const TRAITS = Object.freeze({
     when: W('allies_below', 'gte', 2, 'under_50'), tip: '−{pct}% damage taken while 2+ party members are below 50% health' }),
   short_drop: T({ n: 50, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
     when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% damage below 50% health' }),
+  /* THE THREE GROUNDS AFTER (the designer, 2026-12-15, next-grounds-2026-12-15.md: six new Traits, two a ground, on slots each ground
+     drops, no moves). THE CHARWOOD's two. The first weapon Trait that raises healing: Smolder's Poker carries it fixed (a healer's
+     staff, review row 11), and a healer's plain staff rolls it there. Collier's Hood, the second chase, carries the Mill Cellar's
+     rescue rule fixed at its top rank */
+  damped_down: T({ n: 51, name: 'Damped Down', slot: 'weapon', raises: 'heal', key: 'forewarn', source: 'charwood', seat: 'healer',
+    when: W('enemy_casting', 'gte', 2, 'any'), tip: '+{pct}% healing while 2+ enemies are casting',
+    fixedOn: Object.freeze({ smolders_poker: 3 }) }),
+  ash_walker: T({ n: 52, name: 'Ash Walker', slot: 'boots', raises: 'defense', key: 'brace', source: 'charwood', seat: 'tank',
+    when: W('target_winding_up', 'eq', true), tip: '−{pct}% damage taken while your target is winding up' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

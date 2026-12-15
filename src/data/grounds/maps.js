@@ -13,6 +13,7 @@
 /* map imports (tools/pack.mjs index) */
 import map_bellstone_cut from './bellstone_cut/map.js';
 import map_carters_rest from './carters_rest/map.js';
+import map_charwood from './charwood/map.js';
 import map_cobalt_delvings from './cobalt_delvings/map.js';
 import map_gallowgate from './gallowgate/map.js';
 import map_hasks_ford from './hasks_ford/map.js';
@@ -33,6 +34,7 @@ export const PACK_MAPS = Object.freeze({
   /* map rows (tools/pack.mjs index) */
   bellstone_cut: map_bellstone_cut,
   carters_rest: map_carters_rest,
+  charwood: map_charwood,
   cobalt_delvings: map_cobalt_delvings,
   gallowgate: map_gallowgate,
   hasks_ford: map_hasks_ford,

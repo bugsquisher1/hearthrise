@@ -44,6 +44,12 @@ const pngs = (dir) => readdirSync(abs(dir)).filter((f) => /^\d+\.png$/.test(f)).
 function body(b) {
   const idle = sourcesOf(b, 'idle'), walk = sourcesOf(b, 'walk');
   const stage = mkdtempSync(join(tmpdir(), 'hr-zones-'));
+  /* THE STRIDE CUT (the owner 2026-12-15, "the splitting of the legs"; lane stride-check.mjs, 9a5d533/9164c40): a facing whose split frames
+     the lane dropped loops shorter than its siblings, and anim-audit [frames] wants one count a walk. Each facing's laid frames are stretched
+     in time to the longest facing's count by holding frames evenly (nearest frame, never a new pixel), so every facing keeps one cadence */
+  const laidOf = (d) => { const raw = pngs(walk[d]), wk = (b.walkKeep || {})[d]; return wk ? wk.map((i) => raw[i]) : raw.slice(1); };
+  const walkLen = Math.max(...FACING_NAMES.map((f) => (walk[SHORT[f]] ? laidOf(SHORT[f]).length : 0)));
+  const fit = (list) => (list.length === walkLen ? list : Array.from({ length: walkLen }, (_, i) => list[Math.floor((i * list.length) / walkLen)]));
   try {
     for (const f of FACING_NAMES) {
       const d = SHORT[f];
@@ -51,8 +57,8 @@ function body(b) {
       if (!walk[d]) throw new Error(b.id + ': no kept walk ' + d);
       copyFileSync(abs(b.flight ? `${b.all}/rot/${f}.png` : `${idle[d]}/0.png`), join(stage, f + '.png'));
       mkdirSync(join(stage, 'walk', f), { recursive: true });
-      const raw = pngs(walk[d]), wk = (b.walkKeep || {})[d];   // walkKeep: the raw frames (past the still) a facing's walk lays, in order
-      (wk ? wk.map((i) => raw[i]) : raw.slice(1)).forEach((file, i) => copyFileSync(abs(`${walk[d]}/${file}`), join(stage, 'walk', f, i + '.png')));
+      // walkKeep: the raw frames (past the still) a facing's walk lays, in order; then stretched to the body's one count (above)
+      fit(laidOf(d)).forEach((file, i) => copyFileSync(abs(`${walk[d]}/${file}`), join(stage, 'walk', f, i + '.png')));
       if (!b.flight) {
         mkdirSync(join(stage, 'idle', f), { recursive: true });
         const keep = (b.idleKeep || {})[d];
@@ -122,6 +128,8 @@ export const HEADS = Object.freeze([
   ...['kobold_lamper', 'blue_cap', 'cobalt_beetle', 'vein_creeper', 'gaffer_nibb'].map((id) => [id, `${G14}/cobalt_delvings/picks/icons/${id}.png`]),
   /* Gallowgate's four drawn heads (b1f45ba; the ox drawn new, black in harness); the Gibbet Crow's is a re-pour of the Carrion Crow's, with its body */
   ...['body_taker', 'resurrection_woman', 'gravedigger_ox', 'hangman_crale'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
+  /* the Charwood's four drawn heads (lane f73f506); the Dead Collier's comes with its re-poured body */
+  ...['soot_devil', 'reek', 'char_oak', 'smolder'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
@@ -137,6 +145,7 @@ export const ICONS = Object.freeze([
   ...['candle_cap', 'lamp_oil_flask', 'spore_sac', 'prop_root', 'nibbs_ore', 'beetle_shell', 'nibbs_pickblade'].map((id) => [id, `${G14}/cobalt_delvings/picks/icons/${id}.png`]),
   /* Gallowgate's six (b1f45ba; Crale's Drop a black-wood crossbow with an iron stirrup and a knot on the string) */
   ...['oilskin_scarf', 'crossbow_bolt_bundle', 'gibbet_feather', 'ox_yoke_pin', 'crales_noose', 'crales_drop'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
+  ...['soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal', 'smolders_poker', 'colliers_hood'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

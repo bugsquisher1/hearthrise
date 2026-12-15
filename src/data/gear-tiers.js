@@ -109,7 +109,7 @@ const STEP_TIERS = [
   /* item Level 140, worn from 130. Wyvern Roost: cobalt the blue ore of the crags (the miners named it for the kobolds they blamed for it),
      juniper the twisted wood that grows on the ledges, drakehide off the wyverns, samite the silk the wyverns carry up to their nests */
   { step: 7, id: 'cobalt', name: 'Cobalt', wood: ['juniper', 'Juniper'], leather: ['drakehide', 'Drakehide'], cloth: ['samite', 'Samite'],
-    homes: ['wyvern_roost', 'cobalt_delvings'],
+    homes: ['wyvern_roost', 'cobalt_delvings', 'charwood'],   // the Charwood, the Delvings' faction partner, drops the whole base too (never split by slot)
     parts: { ring: 'gizzard_stone', earrings: 'tail_spur', necklace: 'fire_gland', cape: 'stolen_fleece' } },
   /* item Level 160, worn from 150. The Catacombs under Havora: wolfram is the heavy grey ore the vault cutters struck (its old name, wolf's
      foam), rowan the tree hung over the dead to keep them down, eelskin the hide of what lives in the Flooded Wing, cerecloth the waxed linen

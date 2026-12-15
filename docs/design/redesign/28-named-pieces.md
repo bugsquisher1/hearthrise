@@ -301,3 +301,14 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 5. The Fowling Bow comes out | `src/data/tower-weapons.js` fowling_bow, item Level 20, +1, File Breaker I (`traits.js` fixedOn). Its card: +1.5% area damage when hitting 3+ enemies (`gear-steps.js` shownPct rank I) | Yes |
 | 6. Wear it | Item Level 20 is worn from Level 10 (`gear-steps.js` wearAhead 10) | Yes |
 | 7. Shoot into a pack | Raking Shot (`abilities.js`, from Ranged 5, a 4-tile line) and Flame Volley (an area) are the bow's area moves. A hit on 3 or more monsters lands harder and names File Breaker: on Mosslight Glade at Level 23 it holds on 33% to 37% of the bow's blows (the Lab, 6 seeds) | Yes |
+
+## 8. The Charwood's two named pieces (b), 2026-12-15
+
+Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project-files/new-ground/next-grounds-2026-12-15.md` section 1 and the rules review rows 11 and 12.
+
+**How it plays:** the Charwood is the First Flame's cobalt ground, and its two chases are both a healer's. Smolder's Poker, the boss's rare, is a cobalt staff with a new healing rule fixed on it at rank III: heals land harder while two or more monsters are casting. Collier's Hood, the Dead Collier's rare, is a cobalt-tier cloth helmet that carries the Mill Cellar's rescue rule at rank III. No bane on either: a healer feels a heal, not a blow.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `smolders_poker` | Smolder's Poker | weapon, 140 | Charwood, Smolder | (b) | Damped Down III |
+| 2 | `colliers_hood` | Collier's Hood | helmet, 140 | Charwood, Dead Collier | (b) | Keeper's Carry III |

@@ -301,6 +301,22 @@ Best for: Melee
 Added 2026-12-15 (the designer, the five grounds for the last art pool; the rules review found all 40 homed): ten new Traits, two on each
 new ground, on slots its tier base drops and on two seats. Staged with their grounds.
 
+## Weapon
+
+**51. Damped Down** · Charwood
++1.5 / 2.5 / 3.5% healing while 2+ enemies are casting
+Best for: Healer
+
+## Boots
+
+**52. Ash Walker** · Charwood
+−1.5 / 2.5 / 3.5% damage taken while your target is winding up
+Best for: Tank
+
+Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): the first two of six new Traits for the three grounds after
+the last pool, two a ground. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
+Charwood.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

@@ -22,7 +22,8 @@
  "mother_brannock/walk/south-west": {
   "strip": "flame",
   "lay": "a stray red flame over the head stripped by script",
-  "steady": true
+  "steady": true,
+  "stride": true
  },
  "tanyard_flesher/attack/south": {
   "strip": "gold",
@@ -63,5 +64,30 @@
  "hide_slinger/attack/east": {
   "from": "hide_slinger/attack-r2/east",
   "lay": "re-rolled without the yellow sparkle (0 sparkle pixels by script)"
+ },
+ "hide_slinger/walk/east": {
+  "stride": true,
+  "from": "hide_slinger/walk-r1/east",
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ },
+ "hide_slinger/walk/north": {
+  "stride": true
+ },
+ "hide_slinger/walk/south": {
+  "stride": true
+ },
+ "hide_slinger/walk/west": {
+  "stride": true
+ },
+ "tanyard_flesher/walk/east": {
+  "stride": true,
+  "from": "tanyard_flesher/walk-r1/east",
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ },
+ "tanyard_flesher/walk/north-west": {
+  "stride": true
+ },
+ "tanyard_flesher/walk/west": {
+  "stride": true
  }
 }

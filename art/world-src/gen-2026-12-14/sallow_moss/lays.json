@@ -277,5 +277,26 @@
  "bog_soldier/walk/south-east": {
   "steady": true,
   "lay": "importer [box]: the walk swung 12x15 px"
+ },
+ "bog_soldier/walk/south-west": {
+  "stride": true
+ },
+ "bog_soldier/walk/west": {
+  "stride": true
+ },
+ "old_sallow/walk/south-east": {
+  "stride": true
+ },
+ "old_sallow/walk/south-west": {
+  "stride": true
+ },
+ "old_sallow/walk/west": {
+  "stride": true
+ },
+ "peat_brute/walk/east": {
+  "stride": true
+ },
+ "peat_brute/walk/west": {
+  "stride": true
  }
 }

@@ -228,7 +228,9 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* Gallowgate's four drawn heads (b1f45ba), staged with the ground; the Gibbet Crow's comes with its re-poured body */
   'body_taker', 'resurrection_woman', 'gravedigger_ox', 'hangman_crale',
   /* the Gibbet Crow's head, re-poured from the carrion crow (gallowgate-gibbet-crow-2026-12-15.mjs) */
-  'gibbet_crow']);
+  'gibbet_crow',
+  /* the Charwood's four drawn heads (f73f506), staged with the ground; the Dead Collier's comes with its re-poured body */
+  'soot_devil', 'reek', 'char_oak', 'smolder']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

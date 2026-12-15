@@ -231,5 +231,11 @@
  "vein_creeper/walk/north-east": {
   "steady": true,
   "lay": "steady walk for anim-audit [box] (12 px)"
+ },
+ "gaffer_nibb/walk/east": {
+  "stride": true
+ },
+ "vein_creeper/walk/east": {
+  "stride": true
  }
 }

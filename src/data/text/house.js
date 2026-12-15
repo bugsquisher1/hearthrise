@@ -98,6 +98,8 @@ export const HOUSE_TEXT = Object.freeze({
   built: '{name} built',
   buying: 'Buying…',
   bought: 'Bought the {name}',
+  /* a deed's answer, with the rooms it opened (critic 2026-12-13 C1-F13); {rooms} deed_opens_room's, joined */
+  bought_opens: 'Bought the {name} · Opens {rooms}',
 
   /* THE HALL'S WORKS (src/shell/windows/house-works.js, 12-targets 9.5): shown once the account holds the House deed (12-targets 9.5b). {name} a work
      (src/data/hall-works.js), {price} the server's quote, {n} the server's daily limit. */

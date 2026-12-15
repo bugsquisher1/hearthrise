@@ -814,6 +814,12 @@ async function runTests(M) {
     /* at 10 it is gearBuy's plain buy (the armory alone on the shelf here: a cheaper jewel the Level now wears goes first, the cheapest rule) */
     const arms = { offers: offers.filter((o) => SB.SHOP_ARMORY.items.includes(o.item)), bids: new Map() };
     eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
+    /* critics 2026-12-13 C1-F7 / C2-F14: at Level 10 with 83,220 gold the whole Shop named a 390 gp ring over the covered Iron Warhammer (+16 damage):
+       the weapon the purse covers comes first. C2-F19: one already in the bag is never the buy again */
+    const ten = at({ level: 10, purse: 83220, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
+    eq(ten && ten.title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 with the whole Shop, the covered weapon before a ring');
+    const held = at({ bag: [{ id: 'iron_warhammer', qty: 1 }] });
+    eq(held && held.icon !== 'iron_warhammer', true, 'a hammer already in the bag is never the next buy: ' + (held && held.title));
     eq(at({ level: 5 }) && at({ level: 5 }).kind !== 'weapon', true, 'never more than three Levels ahead');
     eq(at({ equipment: { ...club, weapon: 'iron_warhammer' } }) && at({ equipment: { ...club, weapon: 'iron_warhammer' } }).kind !== 'weapon', true, 'worn already: never again');
     const bow = at({ equipment: { ...club, weapon: 'practice_bow' }, skills: { ranged: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } } });
@@ -948,6 +954,12 @@ async function runTests(M) {
     ok(poor && poor.kind !== 'deed', 'short of the House: never the House, ' + JSON.stringify(poor && poor.title));
     /* the Shop: the House is the buy, so no second House row */
     eq(goals().filter((g) => /House/.test(g.title)).length, 1, 'the Shop names the House once');
+    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
+    /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
+    const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
+    eq(hg && [hg.title, hg.words.startsWith('Buy in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
+    eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
     const owned = { home: { tier: 1, tiers: tiers(1), rooms: [] }, works: open, purse: workGold + 1000 };
     const after = buy(owned);
@@ -1640,12 +1652,12 @@ const MUTANTS = [
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */
   { test: 'T13', file: NEXT, from: "const covered = big.concat(all.filter((r) => !big.includes(r)));", to: 'const covered = all;' },
   { test: 'T13', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse && worthIt(o.purse)(x)) || ", to: 'const front = ' },
-  { test: 'T13', file: NEXT, from: "  return [buy, hall || save, block].filter(Boolean);", to: '  return [buy, hall, block].filter(Boolean);' },
+  { test: 'T13', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: '  return [ready(buy), hall, block].filter(Boolean);' },
   /* T14 idle gold names the hall (newcomer audit v0.3.10): small-change gear holds the line again, the deed left to the shelf, an uncovered deed named, no Shop row */
   { test: 'T14', file: NEXT, from: "  const small = (r) => !!deed && !worthIt(o.purse)(r);", to: '  const small = () => false;' },
   { test: 'T14', file: NEXT, from: "  if (deed) return deed;\n", to: '' },
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
-  { test: 'T14', file: NEXT, from: "  return [buy, hall || save, block].filter(Boolean);", to: '  return [buy, save, block].filter(Boolean);' },
+  { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: '  return [ready(buy), save, block].filter(Boolean);' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
   { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },
@@ -1691,12 +1703,18 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
+  /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */
+  { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: "  return [buy, hall || save, block].filter(Boolean);" },
+  { test: 'T14', file: NEXT, from: "Object.assign({}, ready(h), { kind: 'hall' }", to: "Object.assign({}, h, { kind: 'hall' }" },
+  /* T12 power first and never a piece the bag holds (critics 2026-12-13 C1-F7, C2-F19) */
+  { test: 'T12', file: NEXT, from: "(Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || ", to: '' },
+  { test: 'T12', file: NEXT, from: "ITEMS[x.id].slot === 'weapon' && !inBag(o, x.id));", to: "ITEMS[x.id].slot === 'weapon');" },
   /* T11 the Shop's goal line (12-targets 26.5 SG-1) */
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { refill: null })" },
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
   { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
   { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
-  { test: 'T11', file: NEXT, from: '  return [buy, hall || save, block].filter(Boolean);', to: '  return [buy, hall || save].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '  return [ready(buy), hall || save, block].filter(Boolean);', to: '  return [ready(buy), hall || save].filter(Boolean);' },
   { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 

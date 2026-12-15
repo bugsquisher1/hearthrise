@@ -27,7 +27,7 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js';
 import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
-import { dangerOf, onScale, depthOf, STANCE_IDS } from '../../session/danger-sections.js';
+import { dangerOf, onScale, depthOf, heldAtTop, STANCE_IDS } from '../../session/danger-sections.js';
 import { setRisk } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { estimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
@@ -78,12 +78,15 @@ export function patchStance(det, ctx, o) {
   /* UNDER THE ENTRY NEITHER RISK'S PAY IS WHAT ITS LINE SAYS (QA pass 12: "Lower pay" on Careful, which made 2,927 an hour where Steady made 1,638;
      12-targets section 22: Careful out-earned Steady in 358 of 402 cells, and Bold dies): the line leaves the pay out, the warning says it */
   const lv = goldEstimateLevelOf(ctx.character), under = lv && risk !== 'steady' && lv < DANGER_GROUNDS[o.hunt].entryLevel;
+  /* THE TOP HELD (critics 2026-12-13 C1-F11, C2-F16: Bold on a ground already held at Depth 20 of 20 added nothing and nobody said so): the engine
+     climbs no step past the band's top, so there Bold goes no deeper, the server's held step (or the open hunt's) against the ground's own top */
+  const top = !!d && (live ? live.step >= DANGER_GROUNDS[o.hunt].topStep : heldAtTop(d, o.hunt));
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
-    : t((under ? 'hunts.stance_under_' : 'hunts.stance_line_') + risk) + (live && live.from !== live.risk ? ' · ' + t('hunts.stance_after') : '') + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
+    : t(top && risk === 'bold' ? 'hunts.stance_top_bold' : (under ? 'hunts.stance_under_' : 'hunts.stance_line_') + risk) + (live && live.from !== live.risk ? ' · ' + t('hunts.stance_after') : '') + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
-  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
+  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) + (top && risk !== 'bold' ? ' · ' + t('hunts.bold_no_deeper') : '') : t('hunts.depth_new'));
   /* ...on Steady, the Risk it was measured on: the other two say so */
   const est = risk ? estimateOf(ctx.character, o.hunt) : null, party = partyMembershipOf(ctx.character);
   text(box.querySelector('.hw-stance-gold'), est ? t(risk === 'steady' ? 'hunts.est_hour' : 'hunts.est_steady', { xp: whole(est.xp), gold: whole(est.gold), each: party && party.seats.length > 1 ? t('hunts.est_each') : '' }) : '');

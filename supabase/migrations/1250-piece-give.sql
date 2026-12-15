@@ -200,7 +200,7 @@ begin
   -- reaches the purse, so a prune that waited would deadlock the settle against that sale (the header's LOCK ORDER).
   select r.window_h into v_h from public.hr_piece_give_rules() r;
   delete from public.trait_piece_seats s
-   where (s.piece_id, s.to_user, s.to_slot) in (
+   where s.user_id = new.user_id and (s.piece_id, s.to_user, s.to_slot) in (
      select e.piece_id, e.to_user, e.to_slot from public.trait_piece_seats e
       where e.user_id = new.user_id and e.until_at < now()
         for update skip locked);

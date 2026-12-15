@@ -3,8 +3,8 @@
 --   HOME (lane/k9778z-leave, backend-architect, 2026-12-15; Fable blind playthroughs 2026-12-14 fixes.md "Still open, needs a server lane" 1).
 --
 -- STATUS: supabase/migration-notes/1268-leave-then.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (set/v0.3.11, 1249 the last). Another
---   lane from the same base took 1250 for the piece give (hr_piece_give, trait_pieces): no function in common, so the two order by name.
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (set/v0.3.12, 1266 the last; renumbered
+--   from 1250 on merge, 1251-1260 held for a grounds lane). 1267-piece-give.sql (hr_piece_give, trait_pieces) shares no function with it.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §8 self-check.
 --
 -- ── THE BUG ──────────────────────────────────────────────────────────────────
@@ -28,7 +28,8 @@
 --   One row a press that had to wait: the hero (user_id, slot), kind join | invite, args (join: invite id + the bring list; invite: the
 --   target's account and hero, resolved at the press), slots (the hero first, then the heroes that came home with it), waits (their open
 --   hunts at the press), name (who the follow-up names, from hunt_party_invites / hr_character_name, never the client), state
---   waiting | done | dropped, why, result (the verb's names), idem, created_at, done_at. Finished rows are kept two days.
+--   waiting | done | dropped, why, result (the verb's names), idem, created_at, tried_at (the last finish that answered a transient
+--   refusal or raised: the queue's order), done_at. Finished rows are kept two days.
 -- hr_hunt_leave_join(p_slot int, p_invite uuid, p_bring int[], p_leave int[], p_idem uuid) -> jsonb   NEW, authenticated. "Join" on a
 --   hero out hunting: the invite to p_slot is answered with hr_hunt_party_join_with(p_slot, p_invite, p_bring) once p_slot and the heroes
 --   p_leave (each in p_bring, each once, at most three) are home. ok: { ok, pending: true, leave_then: <section>, envelopes: { slot: state } }
@@ -46,7 +47,9 @@
 --   plan naming this hero (as the asker or a hero it brought home) that waits, else the one finished last in the last ten minutes, else null:
 --   { id, kind, state, actor, heroes, name, why, at, done_at, result }. Every envelope replaces it.
 -- hr_leave_then_run(plan) -> jsonb | null, hr_leave_then_sweep(limit) -> int   owner-only. THE FINISH: the cron job hr-leave-then runs the
---   sweep every 10 seconds (a waiting plan whose heroes are all home, or past 30 minutes). hr_leave_then_key, hr_leave_then_open internal.
+--   sweep every 10 seconds (a waiting plan whose heroes are all home, or past 30 minutes), longest untried first: by
+--   coalesce(tried_at, created_at), so a plan its door keeps refusing for now (rate_limited, intent_in_flight) or that raises goes to the
+--   back of the queue each time and never holds the front for 30 minutes (Security S-113 C-1). hr_leave_then_key, hr_leave_then_open internal.
 --
 -- ── WHY THE FINISH IS NOT INSIDE THE SETTLE ──────────────────────────────────
 -- The settle holds the instance, every member's hero lock and the account purses (hr_hunt_apply_instance). A Join or an invite takes the
@@ -58,15 +61,21 @@
 --   settle that brings the last hero home, the same whether anybody watches.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
--- Lock order. A press: the account's plan key (hr_leave_then_key, an advisory xact lock), then EITHER the follow-up's own door (nobody out:
---   its party rows, then its hero locks) OR each named hero's hunt lock in slot order (hr_hunt_lock, then hr_hunt_leave_pending re-enters it),
---   every gate read under them before any write. The finish: the plan row (for update skip locked), the account's plan key (TRY: a press of
---   that account in flight leaves the plan to the next sweep), then the door (party rows, hero locks). So the plan key is always first and
---   the finish waits on nothing a press holds. A settle takes neither the plan key nor a plan row.
+-- Lock order. A press: its client key's own lock (hr_intent_replay: a try, it never waits), then the account's plan key (hr_leave_then_key,
+--   an advisory xact lock) BEFORE its rate gate (hr_rpc_gate('party'): hr_rate_ok's UPSERT holds the account's 'party' counter row to
+--   commit), then EITHER the follow-up's own door (nobody out: its own key, the same counter row, its party rows, then its hero locks) OR
+--   each named hero's hunt lock in slot order (hr_hunt_lock, then hr_hunt_leave_pending re-enters it), every gate read under them before
+--   any write, then the hero's waiting plan row (replaced). The finish: the plan row (for update skip locked), the account's plan key (TRY:
+--   a press of that account in flight leaves the plan to the next sweep), then the door (its key, the 'party' counter row, party rows, hero
+--   locks). So the plan key comes before the counter row on both sides (Security S-113 C-2: a press that took the counter row first and
+--   then waited on the key a finish held, while that finish's door waited on the row, was a deadlock), and the finish waits on nothing a
+--   press holds. The sweep's stamp of a plan whose finish raised takes the row only if no one holds it (skip locked). A settle takes
+--   neither the plan key nor a plan row.
 -- Keys. The press: hr_intent_replay on the client key and a verb string naming every argument (a key replayed for other arguments is
 --   intent_mismatch); a stored answer is replayed and writes nothing. The door it calls at once runs on md5('leave_then_now:' || key);
 --   the finish's on md5('leave_then:' || plan id), so a finish that ran answers its receipt and seats nobody twice. A plan leaves
---   `waiting` once (where state = 'waiting'); a transient refusal (rate_limited, intent_in_flight) keeps it waiting for the next sweep.
+--   `waiting` once (where state = 'waiting'); a transient refusal (rate_limited, intent_in_flight) or a finish that raises keeps it waiting
+--   and stamps tried_at, which sends it behind every plan not tried since (the sweep's order).
 --   Two sweeps never finish one plan twice (the row lock, skip locked). One waiting plan a hero: a unique partial index.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
@@ -128,13 +137,14 @@ create table if not exists public.hunt_leave_plans (
   result     jsonb check (result is null or (jsonb_typeof(result) = 'object' and octet_length(result::text) <= 2048)),
   idem       uuid not null,
   created_at timestamptz not null default now(),
+  tried_at   timestamptz,
   done_at    timestamptz,
   constraint hunt_leave_plans_char_fk foreign key (user_id, slot) references public.player_state (user_id, slot) on delete cascade,
   constraint hunt_leave_plans_done_ck check ((state = 'waiting') = (done_at is null))
 );
 create unique index if not exists hunt_leave_plans_one_waiting on public.hunt_leave_plans (user_id, slot) where state = 'waiting';
 create index if not exists hunt_leave_plans_recent on public.hunt_leave_plans (user_id, created_at desc);
-create index if not exists hunt_leave_plans_due on public.hunt_leave_plans (created_at) where state = 'waiting';
+create index if not exists hunt_leave_plans_due on public.hunt_leave_plans ((coalesce(tried_at, created_at)), id) where state = 'waiting';
 create index if not exists hunt_leave_plans_done on public.hunt_leave_plans (done_at) where state <> 'waiting';
 alter table public.hunt_leave_plans enable row level security;
 revoke all on public.hunt_leave_plans from public, anon, authenticated, service_role;
@@ -224,6 +234,8 @@ begin
   v_verb := c_verb || ':' || p_invite::text || ':' || array_to_string(v_bring, ',') || ':' || array_to_string(v_leave, ',');
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
+  -- THE PLAN KEY BEFORE THE RATE GATE (the header's lock order: the finish holds this key when its door takes the 'party' counter row)
+  perform public.hr_leave_then_key(v_uid, true);
   if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
@@ -233,7 +245,6 @@ begin
   if v_i.created_at <= now() - public.hr_party_invite_ttl()
      or not exists (select 1 from public.hunt_parties p where p.id = v_i.party_id and p.closed_at is null) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'invite_expired')); end if;
-  perform public.hr_leave_then_key(v_uid, true);
   v_slots := array[p_slot] || v_leave;
   if not exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.slot = any (v_slots) and h.ended_at is null) then
     -- NOBODY OUT: the Join goes now, through its own door (its party rows, its hero locks, its gates, its answer and envelopes).
@@ -276,6 +287,8 @@ begin
   v_verb := c_verb || ':' || coalesce(p_target::text || ':' || coalesce(p_target_slot::text, '-'), 'name:' || left(md5(lower(btrim(p_name))), 16));
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
+  -- THE PLAN KEY BEFORE THE RATE GATE (the header's lock order)
+  perform public.hr_leave_then_key(v_uid, true);
   if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
@@ -291,7 +304,6 @@ begin
   if not exists (select 1 from public.player_state where user_id = v_tu and slot = v_ts) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_player')); end if;
   if v_tu = v_uid and v_ts = p_slot then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'self')); end if;
-  perform public.hr_leave_then_key(v_uid, true);
   -- THE HERO COMES HOME ONLY WHEN THE INVITE NEEDS IT: another account's hero, this hero in no party, out hunting (the first invite makes
   --   the party, in town: hr_party_invite_core's hunt_open). An own hero is planned in by the door; a hero in a party invites from a hunt.
   if v_tu = v_uid or public.hr_hunt_party_of(v_uid, p_slot) is not null
@@ -317,8 +329,8 @@ end $fn$;
 
 -- ── §5 THE FINISH ────────────────────────────────────────────────────────────
 -- ONE PLAN: due when every hero it waits on is home. The follow-up runs through its own door as the plan's player, on a key derived from
--- the plan. Answers { state, why } once the plan has left `waiting`, { state: 'waiting', why } on a transient refusal, null when not due
--- (or held by another finish or a press of the account).
+-- the plan. Answers { state, why } once the plan has left `waiting`, { state: 'waiting', why } on a transient refusal (the plan stamped
+-- tried_at: the back of the sweep's queue), null when not due (or held by another finish or a press of the account).
 create or replace function public.hr_leave_then_run(p_plan uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 -- LEAVE-THEN (1268-leave-then.sql)
@@ -356,7 +368,9 @@ begin
                                             'passed', coalesce(v_r->'passed', '[]'::jsonb))
                     else jsonb_build_object('invited', v_r->'invited') end;
     elsif v_r->>'error' in ('rate_limited', 'intent_in_flight') then
-      return jsonb_build_object('state', 'waiting', 'why', v_r->>'error');   -- the next sweep asks again (bounded by plan_expired)
+      -- the next sweep asks again (bounded by plan_expired), behind every plan not tried since (Security S-113 C-1)
+      update public.hunt_leave_plans set tried_at = now() where id = v_p.id and state = 'waiting';
+      return jsonb_build_object('state', 'waiting', 'why', v_r->>'error');
     else
       v_why := left(regexp_replace(lower(coalesce(v_r->>'error', 'refused')), '[^a-z_]', '_', 'g'), 48);
     end if;
@@ -368,7 +382,8 @@ begin
   return jsonb_build_object('state', case when v_why is null then 'done' else 'dropped' end, 'why', v_why);
 end $fn$;
 
--- THE SWEEP (cron hr-leave-then, every 10 seconds): each due plan in its own subtransaction, oldest first; then retention.
+-- THE SWEEP (cron hr-leave-then, every 10 seconds): each due plan in its own subtransaction, longest untried first (coalesce(tried_at,
+-- created_at): a plan its door refused for now or that raised waits behind the rest, Security S-113 C-1); then retention.
 create or replace function public.hr_leave_then_sweep(p_limit integer default 50)
 returns integer language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 -- LEAVE-THEN (1268-leave-then.sql)
@@ -378,14 +393,17 @@ begin
                where p.state = 'waiting'
                  and (p.created_at <= now() - interval '30 minutes'
                       or not exists (select 1 from public.hunt_sessions h where h.id = any (p.waits) and h.ended_at is null))
-               order by p.created_at, p.id
+               order by coalesce(p.tried_at, p.created_at), p.id
                limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
     begin
       v_r := public.hr_leave_then_run(v_id);
       if v_r is not null and v_r->>'state' <> 'waiting' then v_n := v_n + 1; end if;
     exception when others then
-      -- one plan can never stop the others': it stays waiting, the next sweep tries again, plan_expired bounds it
+      -- one plan can never stop the others': it stays waiting, the next sweep tries again behind every plan not tried since (tried_at;
+      -- the row only if no one holds it), plan_expired bounds it
       raise warning 'hr_leave_then_sweep: % for plan %', sqlerrm, v_id;
+      update public.hunt_leave_plans set tried_at = now()
+       where id = (select q.id from public.hunt_leave_plans q where q.id = v_id and q.state = 'waiting' for update skip locked);
     end;
   end loop;
   -- RETENTION: the section reads a finished plan for ten minutes; the row is kept two days (what came of a press), then deleted.
@@ -433,7 +451,8 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 
 -- ── §8 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the two verbs signed-in only, pinned search_path, in the client baseline, hygiene STRICT; every helper in no client's
---     hands; the table RLS on with no client privilege; the section registered; the cron scheduled where pg_cron is
+--     hands; the table RLS on with no client privilege; the section registered; the cron scheduled where pg_cron is; each press takes
+--     the plan key before its rate gate (the lock order: one backend cannot play the deadlock, so it is read off the bodies)
 -- (b) JOIN FROM A HUNT, nobody watching: two accounts with a company of four each, A's in town (A0 leads, full), B's hunting as one party.
 --     A0 invites B0; B presses ONE hr_hunt_leave_join for B0 bringing B1 home (bring 1,2,3; leave 1): B0 and B1 are leaving, B2 and B3
 --     hunt on, one plan waits naming A0, the answer carries both envelopes; the same key replays and writes nothing. The sweep runs nothing
@@ -445,13 +464,16 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 --     player sent out again drops it moved_on; a plan past 30 minutes drops plan_expired; a second press replaces the first
 -- (e) INVITE FROM A HUNT: B3, hunting in no party, presses hr_hunt_leave_invite for A2: it waits, home it invites (B3 leads a new party, the
 --     invite names A2); a hero in a party invites at once (now), and a press with nobody out runs at once
+-- (g) THE QUEUE (Security S-113 C-1): a plan whose door answers a transient refusal (A's 'party' bucket kept spent) and one whose finish
+--     raises stand ahead of an honest plan. Each finish that leaves a plan waiting sends it to the back (tried_at), so with a sweep of ONE
+--     the honest plan finishes on the third sweep, the first after each had its turn (50 such ahead of one, a sweep of 50: the next sweep)
 -- (f) nothing leaked: no plan row, no probe account
 do $chk$
 declare
   c_a constant uuid := '000000d7-0000-4000-a000-0000000125a0';
   c_b constant uuid := '000000d7-0000-4000-a000-0000000125b0';
   v jsonb; v_u uuid; v_pa uuid; v_pb uuid; v_pn uuid; v_inv uuid; v_inv2 uuid; v_inv3 uuid; v_key uuid; v_r text; v_sl int; v_ids text;
-  v_s0 uuid; v_s1 uuid; v_plan uuid; v_n int;
+  v_s0 uuid; v_s1 uuid; v_plan uuid; v_n int; v_t1 uuid; v_t2 uuid; v_h uuid; v_src text;
 begin
   -- (a)
   foreach v_r in array array['anon', 'service_role', 'hr_engine', 'hr_tick'] loop
@@ -486,6 +508,12 @@ begin
   if to_regclass('cron.job') is not null and to_regprocedure('cron.schedule(text,text,text)') is not null
      and not exists (select 1 from cron.job where jobname = 'hr-leave-then') then
     raise exception 'leave-then §8(a): hr-leave-then is not scheduled'; end if;
+  foreach v_r in array array['public.hr_hunt_leave_join(integer,uuid,integer[],integer[],uuid)', 'public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)'] loop
+    v_src := (select prosrc from pg_proc where oid = v_r::regprocedure);
+    if position('perform public.hr_leave_then_key(v_uid, true);' in v_src) = 0
+       or position('perform public.hr_leave_then_key(v_uid, true);' in v_src) > position('hr_rpc_gate(''party'')' in v_src) then
+      raise exception 'leave-then §8(a): % takes its rate gate before the plan key (Security S-113 C-2: a deadlock with the finish)', v_r; end if;
+  end loop;
   perform public.hr_assert_grant_hygiene(true);
 
   begin
@@ -665,6 +693,31 @@ begin
     v := public.hr_hunt_leave_invite(1, c_b, 1, null, gen_random_uuid());
     if coalesce(v->>'now', '') <> 'true' or exists (select 1 from public.hunt_leave_plans where user_id = c_a) then
       raise exception 'leave-then §8(e): a press with nobody out did not run at once: %', left(v::text, 300); end if;
+
+    -- (g) the queue: A2's plan meets A's spent 'party' bucket (rate_limited), A3's raises (an invite id that is no uuid), B1's is honest
+    --     (its door decides it, whatever it answers); waits empty, so all three are due
+    delete from public.hr_rate_counters where user_id in (c_a, c_b);
+    perform public.hr_rpc_gate('party') from generate_series(1, 200);   -- as A: the bucket spent for the rest of the minute
+    insert into public.hunt_leave_plans (user_id, slot, kind, args, slots, waits, name, idem, created_at)
+      values (c_a, 2, 'invite', jsonb_build_object('user', c_b, 'slot', 0), array[2], '{}', 'probe', gen_random_uuid(), now() - interval '3 minutes')
+      returning id into v_t1;
+    insert into public.hunt_leave_plans (user_id, slot, kind, args, slots, waits, name, idem, created_at)
+      values (c_a, 3, 'join', jsonb_build_object('invite', 'not-a-uuid', 'bring', '[]'::jsonb), array[3], '{}', 'probe', gen_random_uuid(), now() - interval '2 minutes')
+      returning id into v_t2;
+    insert into public.hunt_leave_plans (user_id, slot, kind, args, slots, waits, name, idem, created_at)
+      values (c_b, 1, 'invite', jsonb_build_object('user', c_a, 'slot', 3), array[1], '{}', 'probe', gen_random_uuid(), now() - interval '1 minute')
+      returning id into v_h;
+    perform set_config('request.jwt.claim.sub', '', true);
+    if public.hr_leave_then_sweep(1) <> 0 or public.hr_leave_then_sweep(1) <> 0 or (select state from public.hunt_leave_plans where id = v_h) <> 'waiting' then
+      raise exception 'leave-then §8(g)-harness: the two plans ahead did not hold the first two sweeps of one (A2 %, A3 %, B1 %)',
+        (select state || ':' || coalesce(why, '-') from public.hunt_leave_plans where id = v_t1), (select state || ':' || coalesce(why, '-') from public.hunt_leave_plans where id = v_t2),
+        (select state || ':' || coalesce(why, '-') from public.hunt_leave_plans where id = v_h); end if;
+    v_n := public.hr_leave_then_sweep(1);
+    if v_n <> 1 or (select state from public.hunt_leave_plans where id = v_h) = 'waiting'
+       or (select count(*) from public.hunt_leave_plans where id in (v_t1, v_t2) and state = 'waiting' and tried_at is not null) <> 2 then
+      raise exception 'leave-then §8(g): an honest plan behind a refused-for-now plan and a raising one did not finish on the next sweep (finished %, it reads %, the two %)',
+        v_n, (select to_jsonb(p) from public.hunt_leave_plans p where p.id = v_h),
+        (select jsonb_agg(jsonb_build_object('state', p.state, 'tried', p.tried_at is not null)) from public.hunt_leave_plans p where p.id in (v_t1, v_t2)); end if;
     raise exception using errcode = 'HRL50', message = 'leave-then §8 ok';
   exception when sqlstate 'HRL50' then
     null;

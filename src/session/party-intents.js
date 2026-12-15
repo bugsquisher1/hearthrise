@@ -32,7 +32,7 @@
 //                                       account's others that can come, by bringOrder; the inviter's newest seats step out
 //   leaveThenJoin(account, cs, inv, leave)   the same Join pressed on a hero out hunting (1268-leave-then.sql): `cs` and the
 //                                       own heroes `leave` come home and the SERVER joins once they are, page open or closed
-//   leaveThenInvite(account, cs, target)    an invite pressed on a hero out hunting (1250): the server brings it home first
+//   leaveThenInvite(account, cs, target)    an invite pressed on a hero out hunting (1268): the server brings it home first
 //                                       only when the invite needs it, then invites
 //   leaveParty(account, cs)             Leave party: from a friend's party, this account's heroes there leave together
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then

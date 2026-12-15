@@ -4,8 +4,9 @@
 --   backend-architect, 2026-12-14; critic audit 2026-12-13 fixes.md "Design: handing a piece to a friend", 13-security-list.md S-114).
 --
 -- STATUS: supabase/migration-notes/1267-piece-give.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (1249). It restates ONE body,
---   hr_trait_pieces_view (§0 pins 1072-piece-verbs.sql's image); every other function and both tables are new.
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (set/v0.3.12, 1266 the last; renumbered
+--   from 1250 on merge, 1251-1260 held for a grounds lane). It restates ONE body, hr_trait_pieces_view (§0 pins 1072-piece-verbs.sql's
+--   image); every other function and both tables are new. 1268-leave-then.sql shares no function with it.
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §7 self-check.
 --
 -- ── HOW IT PLAYS ─────────────────────────────────────────────────────────────
@@ -18,11 +19,14 @@
 --   · the receiving hero had a session in the SAME hunt instance whose window covered the drop (trait_pieces.instance_id / at_ms), as
 --     recorded AT THE DROP (below), and the caller's account is the one it dropped for;
 --   · within window_h (48) hours of the drop;
+--   · the piece is still what dropped: the base and item Level the seat recorded at the drop (a carry-over rewrites both in place,
+--     1144-carry-over.sql, onto a base from the giver's own bag or Storage, with the giver's fee and parts: Security S-114 C-1);
 --   · the two accounts are friends now (friend_links, accepted);
 --   · the piece was never given before, by anyone (trait_piece_gifts: one row a piece, ever);
 --   · at most day_max (3) gives a UTC day an account, counted under the account's give key.
 --   · at most day_max (3) gifts RECEIVED a UTC day an account, from all givers, counted under the receiver's key 'piece_got:<user>'
---     (coordinator's ruling 2026-12-15: a main cannot funnel three alts' Rares, 9 a day, into one account).
+--     (coordinator's ruling 2026-12-15). It caps what an account receives at 3 a day; it does not stop alts: one alt account can
+--     still roughly double a main's Rare intake (Security S-114, accepted).
 -- The piece is the row: user_id := the receiver, found_slot := the receiving hero, unworn. Nothing is created and nothing is priced:
 -- no gold, no stack, no third party, no piece from another hunt.
 --
@@ -30,7 +34,8 @@
 -- TABLE trait_piece_seats (server only: RLS on, no policy, every client role revoked): who a piece may go to.
 --   piece_id -> trait_pieces (on delete cascade: a sold piece takes its seats) · user_id (the OWNER: the account the piece dropped for,
 --   its finder) · to_user -> auth.users (on delete cascade), to_slot (a hero of ANOTHER account in the piece's instance at the drop; the
---   account, never the hero row: see LOCK ORDER) · until_at (the drop + window_h). PK (piece_id, to_user, to_slot). Written ONLY by the
+--   account, never the hero row: see LOCK ORDER) · until_at (the drop + window_h) · base, item_level (the piece AS IT DROPPED: a give
+--   of a piece that no longer reads them is piece_changed). PK (piece_id, to_user, to_slot). Written ONLY by the
 --   trigger below; a give empties its piece's rows (bound to the caller, the owner); the finder's rows past until_at go at the finder's
 --   next drop (bound to the new row's owner), passing over any row another transaction holds. hunt_sessions keeps each hero's last ~20
 --   sessions only (hr_hunt_open_session RETENTION), so who was there is recorded when the piece lands, never read back at the give.
@@ -51,7 +56,7 @@
 --     account, a slot out of range) · intent_in_flight / intent_mismatch (the key's) · rate_limited · no_character · unknown_piece (not
 --     the account's) · not_giftable (a Signature) · piece_worn {worn} · piece_escrowed · piece_given (given once already) · not_shared
 --     (that hero was not in the instance at the drop, the caller's account is not the finder, or no such hero) · give_expired {until_ms} ·
---     not_friend ·
+--     piece_changed (its base or item Level is not what dropped: carried over since) · not_friend ·
 --     piece_twin (that hero holds a piece of the very same kill: trait_pieces_kill_once, checked and then fenced by the index) ·
 --     give_day_cap {given, max}, receive_day_cap {got, max}. Each refusal after the gate is noted (hr_note_rejection 'piece_give'); none moves anything.
 --   OK: the piece moves; the seats of the piece go; one gift row; ONE player_ledger row on EACH account (kind 'trait', no gold, no
@@ -60,7 +65,7 @@
 --   receiver's open heroes are nudged to read themselves (hr_hero_nudge, a courtesy: no state in it). The answer is hr_state_of of the
 --   giver's hero (rule 11): the piece gone from its section.
 -- THE SECTION `pieces` (hr_trait_pieces_view, RESTATED WHOLE from 1072's image, lines PIECE-GIVE): each piece also carries
---   `give` { until_ms, to: [{ user, slot, name }] } while it can be given NOW (free, a live seat, no twin; one hero an account, its
+--   `give` { until_ms, to: [{ user, slot, name }] } while it can be given NOW (free, a live seat, still what dropped, no twin; one hero an account, its
 --     lowest seated slot), else null; the press renders only what this lists AND only for an account the client's friend list (the
 --     server's hr_social_state, src/social/friends.js) names, failing safe to none. Friendship is NOT read here: friend_links stays off
 --     the envelope, so the friend verbs keep answering their own result (rule 11, tests/write-answers-state.mjs); the verb re-reads it;
@@ -101,7 +106,8 @@
 -- reviewer should try: a Game Master's walled account giving or receiving (the door refuses the verb: it is not on hr_gm_wall_allow; the
 -- gift row carries hr_gm_wall_guard; a walled account can be in no party and no friendship with a real one), a give to a hero that was
 -- not in the instance (or joined after the drop, or left before it), a second give of a
--- given piece (back to the giver, or onward), a give of a piece bought or carried from elsewhere, a fourth give in a UTC day from four
+-- given piece (back to the giver, or onward), a give of a piece bought or carried from elsewhere, a piece carried over onto another
+-- base after the drop (piece_changed), a fourth give in a UTC day from four
 -- heroes at once, a replayed key for another piece or target, a give racing a sale, a wear or a carry of the same piece.
 --
 -- ── COST (100x: 2,000 accounts x 4 heroes x 12 h) ───────────────────────────
@@ -150,12 +156,14 @@ create table if not exists public.trait_piece_seats (
   to_user  uuid not null references auth.users (id) on delete cascade,
   to_slot  int  not null check (to_slot >= 0),
   until_at timestamptz not null,
+  base       text not null,
+  item_level int  not null,
   primary key (piece_id, to_user, to_slot),
   constraint trait_piece_seats_other check (to_user <> user_id)
 );
 create index if not exists trait_piece_seats_by_finder on public.trait_piece_seats (user_id, until_at);
 create index if not exists trait_piece_seats_by_hero on public.trait_piece_seats (to_user, to_slot);
-comment on table public.trait_piece_seats is '1267-piece-give.sql: the heroes of OTHER accounts that sat in a Rare''s or Very Rare''s hunt instance when it dropped (the give''s receivers), until the drop + 48 h. Written only by the trigger hr_piece_seats_note at the drop; a give empties its piece''s rows. Server only; no client read.';
+comment on table public.trait_piece_seats is '1267-piece-give.sql: the heroes of OTHER accounts that sat in a Rare''s or Very Rare''s hunt instance when it dropped (the give''s receivers), until the drop + 48 h, with the piece''s base and item Level as it dropped (a piece carried over since is not given). Written only by the trigger hr_piece_seats_note at the drop; a give empties its piece''s rows. Server only; no client read.';
 
 create table if not exists public.trait_piece_gifts (
   piece_id  uuid primary key,
@@ -197,7 +205,8 @@ declare
   v_h  int;
 begin
   -- PIECE-GIVE (1267-piece-give.sql): a Rare or a Very Rare just landed. Every hero of ANOTHER account with a session in its instance
-  -- that had entered by the drop and had not ended before it may receive it until the drop + window_h. The instance's sessions are read
+  -- that had entered by the drop and had not ended before it may receive it until the drop + window_h, while the piece still reads the
+  -- base and item Level it dropped with (both recorded on the seat: a carry-over rewrites them in place). The instance's sessions are read
   -- NOW, inside the land, because hunt_sessions keeps only a hero's last ~20. The finder's seats past their time go first (pruning), but
   -- only the rows no other transaction holds: the settle holds its accounts' purses here, and a sale holds its piece's seats until it
   -- reaches the purse, so a prune that waited would deadlock the settle against that sale (the header's LOCK ORDER).
@@ -207,8 +216,8 @@ begin
      select e.piece_id, e.to_user, e.to_slot from public.trait_piece_seats e
       where e.user_id = new.user_id and e.until_at < now()
         for update skip locked);
-  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at)
-    select distinct new.id, new.user_id, h.user_id, h.slot, v_at + make_interval(hours => v_h)
+  insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level)
+    select distinct new.id, new.user_id, h.user_id, h.slot, v_at + make_interval(hours => v_h), new.base, new.item_level
       from public.hunt_sessions h
      where h.instance_id = new.instance_id and h.user_id <> new.user_id
        and h.entered_at <= v_at and (h.ended_at is null or h.ended_at >= v_at)
@@ -234,7 +243,8 @@ begin
   -- PIECE-VERBS (1072-piece-verbs.sql): RESTATED WHOLE. Each piece also carries `sell`, what the store pays for it now (hr_piece_store_bid,
   -- null where it buys none: the Sell press sends exactly this back), and the section `sell_left`, the sales the account has left today.
   -- PIECE-GIVE (1267-piece-give.sql): RESTATED WHOLE. Each piece also carries `give` { until_ms, to: [{ user, slot, name }] } while it
-  -- can be given now (free, a live seat of another account's hero, no piece of the same kill on that hero; one hero an account, its
+  -- can be given now (free, a live seat of another account's hero, the piece still the base and item Level it dropped with, no piece of the
+  -- same kill on that hero; one hero an account, its
   -- lowest seated slot), else null, and `given` { by, at_ms } on a piece this account received; the section `give_left`, the gives left
   -- today. Friendship is the verb's to check and the client's friend list's to show (friend_links stays off the envelope: rule 11).
   if not public.hr_flag_on('trait_pieces') then return null; end if;
@@ -252,7 +262,7 @@ begin
                                order by x.to_slot, x.to_user)) as give
         from (select distinct on (s.piece_id, s.to_user) s.piece_id, s.to_user, s.to_slot, s.until_at
                 from public.trait_piece_seats s
-                join public.trait_pieces p on p.id = s.piece_id and p.user_id = p_user
+                join public.trait_pieces p on p.id = s.piece_id and p.user_id = p_user and p.base = s.base and p.item_level = s.item_level
                where s.user_id = p_user and s.until_at > now() and p.worn_slot is null and p.escrow is null
                  and not exists (select 1 from public.trait_pieces q
                                   where q.instance_id = p.instance_id and q.user_id = s.to_user and q.found_slot = s.to_slot
@@ -288,7 +298,8 @@ declare
   v_max int; v_n int; v_was jsonb; v_s int;
 begin
   -- PIECE-GIVE (1267-piece-give.sql): one free Rare or Very Rare of the caller's account to a friend's hero that sat in the hunt when it
-  -- dropped (the seats the trigger recorded then), within 48 h, once ever, three a day an account. Nothing is created or priced.
+  -- dropped (the seats the trigger recorded then), the piece still as it dropped, within 48 h, once ever, three a day an account (and
+  -- three received a day). Nothing is created or priced.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -333,6 +344,10 @@ begin
   if v_seat.until_at <= now() then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'give_expired',
       'until_ms', floor(extract(epoch from v_seat.until_at) * 1000)::bigint)); end if;
+  -- STILL WHAT DROPPED (Security S-114 C-1): a carry-over rewrites base and item Level in place, onto a base the giver bought or made
+  -- and paid to carry; only the piece the hunt found may cross to another account
+  if v_p.base is distinct from v_seat.base or v_p.item_level is distinct from v_seat.item_level then
+    return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'piece_changed')); end if;
   if not exists (select 1 from public.friend_links f where f.user_lo = least(v_uid, p_to_user) and f.user_hi = greatest(v_uid, p_to_user)) then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'not_friend')); end if;
   if exists (select 1 from public.trait_pieces q where q.instance_id = v_p.instance_id and q.user_id = p_to_user and q.found_slot = p_to_slot
@@ -343,8 +358,9 @@ begin
   select count(*)::int into v_n from public.trait_piece_gifts g where g.from_user = v_uid and g.at >= public.hr_utc_day_start(now());
   if v_max is null or v_n >= v_max then
     return public.hr_note_rejection('piece_give', p_slot, jsonb_build_object('ok', false, 'error', 'give_day_cap', 'given', v_n, 'max', v_max)); end if;
-  -- THE RECEIVER'S DAY FUSE: an account takes at most day_max gifts a UTC day from everyone, so a main cannot funnel alts' Rares (the
-  -- receiver's own key, taken after the giver's: 'piece_got:' never nests a 'piece_give:' key, so two friends giving each other never wait in a ring)
+  -- THE RECEIVER'S DAY FUSE: an account takes at most day_max gifts a UTC day from everyone (it caps receiving; one alt can still
+  -- roughly double a main's Rares). The receiver's own key, taken after the giver's: 'piece_got:' never nests a 'piece_give:' key, so
+  -- two friends giving each other never wait in a ring
   perform pg_advisory_xact_lock(hashtextextended('piece_got:' || p_to_user::text, 0));
   select count(*)::int into v_n from public.trait_piece_gifts g where g.to_user = p_to_user and g.at >= public.hr_utc_day_start(now());
   if v_n >= v_max then
@@ -411,7 +427,8 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 -- (b) THE SECTION: the Rare's `give` names the friend's lowest seated hero once, by name, with the deadline; give_left is day_max; dark,
 --     the section is null and the verb answers pieces_dark.
 -- (c) THE REFUSALS, each moving nothing: bad_target (own account), unknown_piece, not_giftable, piece_worn, piece_escrowed, not_shared (the
---     stranger), not_friend (the section still naming the seat: friendship stays off the envelope, rule 11), give_expired, piece_twin.
+--     stranger), not_friend (the section still naming the seat: friendship stays off the envelope, rule 11), give_expired, piece_twin,
+--     piece_changed (a Rare carried over onto another base after the drop, as hr_carry_over writes it: the section offers it to nobody).
 -- (d) THE GIVE: the piece is the friend's, found by the receiving hero, unworn; its seats are gone; one gift row; one `trait` ledger row
 --     on each side; the giver's version moved and its envelope no longer lists the piece; the receiver's section says who gave it; a
 --     replayed key moves nothing; the receiver giving it back (or on) is piece_given; the fourth give of a day is give_day_cap.
@@ -429,7 +446,7 @@ declare
   v_flags jsonb; v jsonb; v_t0 timestamptz := now() - interval '1 hour';
   v_drop  bigint := floor(extract(epoch from now() - interval '30 minutes') * 1000)::bigint;   -- the first drops: t0 + 30 min
   v_drop2 bigint := floor(extract(epoch from now() - interval '10 minutes') * 1000)::bigint;   -- the later ones: t0 + 50 min
-  v_p uuid; v_late uuid; v_sig uuid; v_worn uuid; v_esc uuid; v_twin uuid; v_more uuid[] := '{}'; v_ver bigint; v_base text; v_q uuid; i int;
+  v_p uuid; v_late uuid; v_sig uuid; v_worn uuid; v_esc uuid; v_twin uuid; v_carry uuid; v_more uuid[] := '{}'; v_ver bigint; v_base text; v_q uuid; i int;
   ins constant text := 'insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms) values ($1, $2, $3, ''body'', 60, $4, $5::jsonb, $6, $7, 0, 1, $8, $9, $10) returning id';
 begin
   select jsonb_object_agg(key, enabled) into v_flags from public.hr_flags where key in ('trait_pieces', 'signatures', 'trait_drops');
@@ -525,6 +542,16 @@ begin
     if public.hr_piece_give(0, v_p, v_o, 0, gen_random_uuid())->>'error' is distinct from 'give_expired' then
       raise exception 'VERIFY(c): a give past its 48 h answered otherwise'; end if;
     update public.trait_piece_seats set until_at = to_timestamp(v_drop / 1000.0) + interval '48 hours' where user_id = v_u and piece_id = v_p;
+    -- carried over since the drop (hr_carry_over's own statement, 1144-carry-over.sql: base and item Level in place): offered to nobody, refused
+    execute ins into v_carry using v_u, 0, v_base, 'rare', '[{"id": "first_rank", "rank": 1}]', null::text, v_hunt, v_ins, 8, v_drop;
+    if (select count(*) from public.trait_piece_seats s where s.piece_id = v_carry and s.base = v_base and s.item_level = 60) <> 1 then
+      raise exception 'VERIFY(c): the seat does not record the piece as it dropped: %', (select jsonb_agg(s) from public.trait_piece_seats s where s.piece_id = v_carry); end if;
+    update public.trait_pieces set base = (select max(b.item_id) from public.hr_item_slots b where b.equip_slot = 'body' and b.item_id <> v_base), item_level = 80
+     where id = v_carry;
+    if (select p->'give' from jsonb_array_elements(public.hr_trait_pieces_view(v_u, 0)->'pieces') p where p->>'id' = v_carry::text) <> 'null'::jsonb
+       or public.hr_piece_give(0, v_carry, v_o, 0, gen_random_uuid())->>'error' is distinct from 'piece_changed'
+       or (select user_id from public.trait_pieces where id = v_carry) <> v_u then
+      raise exception 'VERIFY(c): a piece carried over since the drop was offered or given (Security S-114 C-1)'; end if;
     if exists (select 1 from public.trait_piece_gifts g where g.from_user = v_u)
        or exists (select 1 from public.player_ledger l where l.user_id in (v_u, v_o) and l.kind = 'trait' and l.intent like 'piece_g%') then
       raise exception 'VERIFY(c): a refusal moved something'; end if;

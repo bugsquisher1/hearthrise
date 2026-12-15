@@ -336,6 +336,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_given: 'Already given once',
   not_shared: 'Not in that hunt',
   give_expired: 'Too late, 48 hours passed',
+  piece_changed: 'Carried over since it dropped',
   not_friend: 'Not on your friends list',
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'No gifts left today',

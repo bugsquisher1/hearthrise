@@ -4,7 +4,7 @@
 //
 //   node tests/piece-give-db.mjs            the guard
 //   node tests/piece-give-db.mjs --mutate   the proof: each planted SQL defect turns its case red
-//   node tests/piece-give-db.mjs --case=<give|paths>   one case
+//   node tests/piece-give-db.mjs --case=<give|carry|paths>   one case
 //
 // THE MEASURE: the replayed chain (PGlite). Every press goes in as the CLIENT ROLE (`authenticated`, the JWT subject), so the grants are
 // exercised, not assumed. Never a lone hero: the party is FOUR heroes of TWO accounts, made, befriended, grouped and started through the
@@ -18,6 +18,10 @@
 //        entered, a give after 48 h, the same piece again (back from B), a worn piece, a Signature, the fourth give of a UTC day, a hero
 //        no longer a friend's (hr_friend_remove: the section still names the seat, friendship is the client's friend list's to show, so
 //        friend_links stays off the envelope, rule 11), the switch off; a replayed key answers the envelope and moves nothing.
+//   PG-1 A CARRIED PIECE (Security S-114 C-1, the reviewer's probe kept): a Rare that dropped with a friend in the instance is carried over
+//        by the real hr_carry_over onto a higher-tier plain base from the giver's own bag (base and item Level rewritten in place, the fee
+//        paid). Before the carry the section offers it to the friend; after it the section offers it to nobody and the give is refused
+//        piece_changed, moving nothing: only the piece the hunt found crosses to another account.
 //   PG-3 THE SETTLE NEVER WAITS ON A SEAT (the review of 2026-12-15): the seats' trigger runs in the settle after it holds every member's
 //        hero and purse, so (a) no seat key reaches a hero row (a foreign key to player_state key-shares a hero the settle does not hold),
 //        and (b) the prune of the finder's old seats takes only rows no other transaction holds (a sale's DELETE holds its piece's seats
@@ -33,7 +37,7 @@
 //        given to a friend who sat in that hunt.
 //
 // mutant-anchors: supabase/migrations/1267-piece-give.sql
-// ci-step: db-replay-17 | Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1250)
+// ci-step: db-replay-17 | Piece give - a Rare to a friend who sat in the hunt, once, three a day, both paths (1267)
 // ci-run: node tests/piece-give-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-give-db.mjs --mutate
 import { isMain } from './_is-main.mjs';
@@ -177,7 +181,7 @@ async function giveCase(boot) {
     ['B\'s piece by A', async () => give(db, A, 0, await drop({ uid: B, slot: 0 }), B, 0), 'unknown_piece'],
     ['a give past 48 h', async () => { const x = await drop(); await db.query("update public.trait_piece_seats set until_at = now() - interval '1 second' where piece_id = $1", [x]); return give(db, A, 0, x, B, 0); }, 'give_expired'],
     /* a seat names the receiving ACCOUNT, not its hero row (PG-3): a slot with no hero is the verb's to refuse */
-    ['a hero that does not exist', async () => { const x = await drop(); await db.query("insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at) values ($1, $2, $3, 3, now() + interval '1 hour')", [x, A, B]); return give(db, A, 0, x, B, 3); }, 'not_shared'],
+    ['a hero that does not exist', async () => { const x = await drop(); await db.query("insert into public.trait_piece_seats (piece_id, user_id, to_user, to_slot, until_at, base, item_level) select p.id, $2, $3, 3, now() + interval '1 hour', p.base, p.item_level from public.trait_pieces p where p.id = $1", [x, A, B]); return give(db, A, 0, x, B, 3); }, 'not_shared'],
   ];
   for (const [what, call, code] of refusals) {
     let r;
@@ -239,6 +243,47 @@ async function giveCase(boot) {
   if (!dark || dark.error !== 'pieces_dark' || await section(db, A) !== null) problems.push('PG-1 a dark give answered ' + short(dark));
   await db.query("update public.hr_flags set enabled = true where key = 'trait_pieces'");
   if (await ownerOf(db, lone) !== A + ':0:-') problems.push('PG-1 a refused give moved the piece');
+  return problems;
+}
+
+/* PG-1 A CARRIED PIECE: the reviewer's probe (Security S-114 C-1), kept. Two Level 60 heroes, friends, home from one shared instance; a
+   Rare Steel body (item Level 40) dropped for A with B seated; A carries it over onto a Rune body from A's own bag, then gives it to B. */
+async function carryCase(boot) {
+  const problems = [];
+  const { db } = await boot();
+  const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
+  const M = await H.loadEdge(H.ROOT);
+  const [a, b] = H.UIDS;
+  await db.query('begin');
+  for (const uid of [a, b]) await H.character(db, M, uid, { level: 60, gold: 10000000 });
+  await db.query('commit');
+  await db.query("update public.hr_flags set enabled = true where key in ('trait_pieces', 'carry_over')");
+  await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid)) on conflict do nothing', [a, b]);
+  /* the shared hunt, both heroes home again (a carry is a town verb): entered an hour ago, ended ten minutes ago */
+  const ins = '000000c0-0000-4000-a000-0000000ca001';
+  await db.query("insert into public.hunt_instances (id, hunt_id, kind) values ($1, $2, 'party')", [ins, MUSTER]);
+  for (const uid of [a, b]) {
+    await db.query(`insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id, ended_at, end_reason)
+                    values ($1, 0, $2, now() - interval '1 hour', now() - interval '1 hour', now() - interval '10 minutes', now() - interval '10 minutes', $3, now() - interval '10 minutes', 'left')`, [uid, MUSTER, ins]);
+  }
+  const p = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+                           values ($1, 0, 'steel_platebody', 'body', 40, 'rare', '[{"id": "first_rank", "rank": 2}]'::jsonb, $2, 600, 3, $3, 1, $4) returning id`,
+    [a, MUSTER, ins, Date.now() - 30 * 60000]);
+  const before = await rowOf(db, a, p);
+  if (!before || !before.give || !before.give.to.some((x) => x.user === b && x.slot === 0)) problems.push('PG-1 CONTROL: before the carry the section reads ' + JSON.stringify(before && before.give) + ', want B0');
+  /* the giver's own plain base and parts (as carry-over-db CO-2 stocks them), then the real carry at the server's own quote */
+  await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'rune_platebody', 1), ($1, 0, 'orchard_boar_tusk', 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty", [a]);
+  await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'loft_web', 5) on conflict (user_id, item_id) do update set qty = excluded.qty", [a]);
+  const quotes = await asClient(db, a, 'select public.hr_carry_quotes(0, $1::uuid)', [p]);
+  const t = ((quotes && quotes.targets) || []).find((x) => x.base === 'rune_platebody');
+  const carry = t && t.quote ? await asClient(db, a, 'select public.hr_carry_over(0, $1::uuid, $2, $3::bigint, $4::uuid)', [p, 'rune_platebody', t.quote.fee, idem()]) : null;
+  const was = (await db.query('select base, item_level from public.trait_pieces where id = $1', [p])).rows[0];
+  if (!carry || carry.ok !== true || !was || was.base !== 'rune_platebody') return [...problems, 'PG-1 CONTROL: the carry refused ' + short(carry || quotes) + ' (the piece reads ' + JSON.stringify(was) + ')'];
+  const after = await rowOf(db, a, p);
+  if (!after || after.give !== null) problems.push('PG-1 the section offers a carried piece: ' + JSON.stringify(after && after.give));
+  const g = await give(db, a, 0, p, b, 0);
+  if (!g || g.error !== 'piece_changed' || await ownerOf(db, p) !== a + ':0:-') problems.push('PG-1 a carried piece was given (or refused otherwise): ' + short(g) + ', it reads ' + await ownerOf(db, p));
+  if ((await journal(db)).length || Number(await one(db, 'select count(*) from public.trait_piece_gifts')) !== 0) problems.push('PG-1 a refused give of a carried piece moved something');
   return problems;
 }
 
@@ -323,6 +368,9 @@ const MUTANTS = [
     also: "insert into public.hr_gm_wall_allow (rpc, why) values ('hr_piece_give', 'a mutant')" },
   { name: 'the gifts carry no row lock', want: /^PG-4 a gift naming a Game Master/, test: giveCase,
     also: 'drop trigger hr_gm_wall on public.trait_piece_gifts' },
+  { name: 'the give asks not what dropped (a carried piece crosses)', fn: GIVE, find: '  if v_p.base is distinct from v_seat.base or v_p.item_level is distinct from v_seat.item_level then', repl: '  if false then',
+    want: /^PG-1 a carried piece was given/, test: carryCase },
+  { name: 'the section offers a carried piece', fn: VIEW, find: ' and p.base = s.base and p.item_level = s.item_level', repl: '', want: /^PG-1 the section offers a carried piece/, test: carryCase },
   { name: 'the give asks no hero', fn: GIVE, find: ' or not exists (select 1 from public.player_state ps where ps.user_id = p_to_user and ps.slot = p_to_slot) then', repl: ' then', want: /^PG-1 a hero that does not exist/, test: giveCase },
   { name: 'the give asks no seat', fn: GIVE, find: '  if v_seat.piece_id is null or not exists', repl: '  if false and v_seat.piece_id is null or not exists', want: /^PG-1 C, who hunted elsewhere/, test: giveCase },
   { name: 'the give has no deadline', fn: GIVE, find: '  if v_seat.until_at <= now() then', repl: '  if false then', want: /^PG-1 a give past 48 h/, test: giveCase },
@@ -376,13 +424,13 @@ async function main() {
   const boot = () => bootReplay();
   const problems = [];
   const only = (process.argv.find((x) => x.startsWith('--case=')) || '').slice(7);
-  for (const [name, c] of [['give', giveCase], ['paths', pathsCase]]) {
+  for (const [name, c] of [['give', giveCase], ['carry', carryCase], ['paths', pathsCase]]) {
     if (only && name !== only) continue;
     problems.push(...await c(boot));
     await closeReplays();
   }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'piece-give-db: ' + problems.length + ' FAILED' : 'piece-give-db: green (a Rare to a friend who sat in the hunt: the seats at the drop, once ever, three a day, every refusal, both paths)');
+  console.log(problems.length ? 'piece-give-db: ' + problems.length + ' FAILED' : 'piece-give-db: green (a Rare to a friend who sat in the hunt: the seats at the drop, once ever, three a day, every refusal, never a carried piece, both paths)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

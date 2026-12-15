@@ -41,7 +41,7 @@ function planOf(p) {
   });
 }
 
-/** The section, or null when the server has not sent it (a server older than 1250: a press reads only its own answer). */
+/** The section, or null when the server has not sent it (a server older than 1268: a press reads only its own answer). */
 export function leaveThenOf(cs) {
   const s = cs && typeof cs.read === 'function' ? cs.read('leave_then') : undefined;
   if (!isObj(s) || !Object.prototype.hasOwnProperty.call(s, 'plan')) return null;

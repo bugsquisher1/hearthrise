@@ -30,10 +30,15 @@
 //              hr_hunt_leave_join (never hr_hunt_leave, never a second Join), the page reads the waiting plan from the answer's envelope,
 //              then (the tick and the sweep between its reads) reads how it ended: B0 and its mate joined. Then an Invite from a hunt, the
 //              same: ONE hr_hunt_leave_invite, read back `invited`
+//   LT-QUEUE   THE QUEUE AND THE LOCK ORDER (Security S-113 C-1, C-2): the sweep serves the plan longest untried first. A plan whose door
+//              answers a refusal for now (its account's own 'party' bucket kept spent: rate_limited) and one whose finish raises stand
+//              ahead of an honest plan; with a sweep of ONE each goes to the back when its turn leaves it waiting (tried_at), so the honest
+//              plan finishes on the third sweep, the first after each had its turn (50 such ahead of one, the cron's 50: the next sweep).
+//              And each press takes the account's plan key before its rate gate (read off the bodies: one backend cannot play a deadlock)
 //
 // TRUE CONCURRENCY is not here (PGlite is one backend): the finish takes the plan row (skip locked) and the account's plan key (try), a
-// press takes the key first; the §8 self-check of 1250 proves the replay, the refusals and the gates at the finish (plan_replaced,
-// moved_on, plan_expired) one statement at a time.
+// press takes the key first, before its rate gate (LT-QUEUE reads that order off the bodies); the §8 self-check of 1268-leave-then.sql
+// proves the replay, the refusals, the gates at the finish (plan_replaced, moved_on, plan_expired) and the queue one statement at a time.
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -316,7 +321,45 @@ async function viewedArm(db, M) {
   return bad;
 }
 
-const ARMS = { closed: closedArm, invite: inviteArm, viewed: viewedArm };
+/* ── LT-QUEUE ──────────────────────────────────────────────────────────── */
+const PRESSES = ['hr_hunt_leave_join(integer,uuid,integer[],integer[],uuid)', 'hr_hunt_leave_invite(integer,uuid,integer,text,uuid)'];
+async function queueArm(db) {
+  return H.inTx(db, async () => {
+    const bad = [];
+    /* THE LOCK ORDER: a press that took the 'party' counter row and then waited on the plan key a finish held, while that finish's door
+       waited on the row, was a deadlock (40P01). The key comes first. */
+    for (const fn of PRESSES) {
+      const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', ['public.' + fn])).split('\r').join('');
+      const key = def.indexOf('perform public.hr_leave_then_key(v_uid, true);'), gate = def.indexOf("hr_rpc_gate('party')");
+      if (key < 0 || gate < 0 || key > gate) bad.push('LT-QUEUE ' + fn.split('(')[0] + ' takes its rate gate before the plan key (a press and a finish of one account can deadlock)');
+    }
+    /* THE QUEUE: three plans due at once (nothing to wait on), planted as the press writes them; A's 'party' bucket spent for the minute */
+    await four(db, A);
+    await four(db, B);
+    const plant = (uid, slot, kind, args, ago) => one(db, `insert into public.hunt_leave_plans (user_id, slot, kind, args, slots, waits, name, idem, created_at)
+        values ($1, $2, $3, $4::jsonb, array[$2]::int[], '{}', 'probe', gen_random_uuid(), now() - make_interval(mins => $5)) returning id`, [uid, slot, kind, JSON.stringify(args), ago]);
+    const busy = await plant(A, 1, 'invite', { user: B, slot: 0 }, 3);              // its door answers rate_limited
+    const raises = await plant(A, 2, 'join', { invite: 'not-a-uuid', bring: [] }, 2);   // its finish raises (no uuid)
+    const honest = await plant(B, 1, 'invite', { user: A, slot: 3 }, 1);            // B1, in town, invites A3: its door decides it
+    await db.query('delete from public.hr_rate_counters where user_id = any ($1::uuid[])', [[A, B]]);
+    await asUser(db, A);
+    await one(db, "select count(*)::text from generate_series(1, 200) g where public.hr_rpc_gate('party')");
+    await asUser(db, '');
+    const read = (id) => one(db, "select state || ':' || coalesce(why, '-') || ':' || (tried_at is not null) from public.hunt_leave_plans where id = $1", [id]);
+    const once = async () => Number(await one(db, 'select public.hr_leave_then_sweep(1)::text'));
+    const first = [await once(), await once()];
+    const held = await read(honest);
+    const n = await once();
+    const end = await read(honest);
+    if (first.join() !== '0,0' || !held.startsWith('waiting:')) bad.push('LT-QUEUE CONTROL: the two sweeps of one ahead finished ' + first + ' and left B1\'s plan ' + held);
+    if (n !== 1 || end.startsWith('waiting:') || /rate_limited|intent_in_flight/.test(end)) bad.push('LT-QUEUE an honest plan behind a refused-for-now plan and a raising one did not finish on the next sweep (finished ' + n + ', it reads ' + end + ')');
+    const ahead = [await read(busy), await read(raises)];
+    if (ahead.join() !== 'waiting:-:true,waiting:-:true') bad.push('LT-QUEUE the plans ahead read ' + ahead.join(' / ') + ', want both still waiting, each tried');
+    return bad;
+  });
+}
+
+const ARMS = { closed: closedArm, invite: inviteArm, viewed: viewedArm, queue: queueArm };
 
 /* ── --mutate: each planted defect must turn its arm red ─────────────── */
 const MUTANTS = [
@@ -339,6 +382,18 @@ const MUTANTS = [
     find: 'where p.user_id = p_user and p_slot = any (p.slots)', replace: 'where p.user_id = p_user and p_slot = p.slot' },
   { name: 'an invite from a hunt goes at once (hunt_open)', arm: 'invite', want: /LT-INVITE the press answered/, fn: 'public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)',
     find: '     or not exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.slot = p_slot and h.ended_at is null) then', replace: '     or true then' },
+  { name: 'the sweep serves the oldest press first (a refused plan holds the front)', arm: 'queue', want: /LT-QUEUE an honest plan behind/, fn: 'public.hr_leave_then_sweep(integer)',
+    find: '               order by coalesce(p.tried_at, p.created_at), p.id', replace: '               order by p.created_at, p.id' },
+  { name: 'a refusal for now keeps its place in the queue', arm: 'queue', want: /LT-QUEUE an honest plan behind/, fn: 'public.hr_leave_then_run(uuid)',
+    find: "      update public.hunt_leave_plans set tried_at = now() where id = v_p.id and state = 'waiting';\n", replace: '' },
+  { name: 'a finish that raises keeps its place in the queue', arm: 'queue', want: /LT-QUEUE an honest plan behind/, fn: 'public.hr_leave_then_sweep(integer)',
+    find: "      update public.hunt_leave_plans set tried_at = now()\n       where id = (select q.id from public.hunt_leave_plans q where q.id = v_id and q.state = 'waiting' for update skip locked);\n", replace: '' },
+  { name: 'the Join press takes its rate gate before the plan key', arm: 'queue', want: /LT-QUEUE hr_hunt_leave_join takes its rate gate/, fn: 'public.hr_hunt_leave_join(integer,uuid,integer[],integer[],uuid)',
+    find: "  perform public.hr_leave_then_key(v_uid, true);\n  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n",
+    replace: "  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n  perform public.hr_leave_then_key(v_uid, true);\n" },
+  { name: 'the Invite press takes its rate gate before the plan key', arm: 'queue', want: /LT-QUEUE hr_hunt_leave_invite takes its rate gate/, fn: 'public.hr_hunt_leave_invite(integer,uuid,integer,text,uuid)',
+    find: "  perform public.hr_leave_then_key(v_uid, true);\n  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n",
+    replace: "  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n  perform public.hr_leave_then_key(v_uid, true);\n" },
   { name: 'the finish invites nobody', arm: 'invite', want: /LT-INVITE the sweep finished/, fn: 'public.hr_leave_then_run(uuid)',
     find: "      v_r := public.hr_hunt_party_invite_player(v_p.slot, (v_p.args->>'user')::uuid, (v_p.args->>'slot')::int, v_key);",
     replace: "      v_r := jsonb_build_object('ok', true, 'invited', 'Wren');" },

@@ -1,8 +1,8 @@
 {
  "schema": "hearthrise.level-pace/1",
- "generated": "2026-12-13T23:59:48.513Z",
- "commit": "5836ac9e3",
- "version": "0.3.10",
+ "generated": "2026-12-15T01:49:14.785Z",
+ "commit": "2c3d7acab",
+ "version": "0.3.11",
  "curve": {
   "first": 210,
   "brackets": [
@@ -98,8 +98,8 @@
   "axes",
   "bow",
   "crossbow",
-  "mage",
-  "healer"
+  "healer",
+  "mage"
  ],
  "rate": {
   "1": 21180,
@@ -591,67 +591,6 @@
     }
    }
   },
-  "mage": {
-   "party": [
-    "mage",
-    "tank",
-    "healer",
-    "bow"
-   ],
-   "density": null,
-   "hours": 682.25,
-   "reached": [
-    110,
-    110,
-    110,
-    110
-   ],
-   "hoursTo": {
-    "2": 0.01,
-    "5": 0.14,
-    "10": 2.03,
-    "15": 8.86,
-    "20": 23.42,
-    "25": 44.67,
-    "30": 70.25,
-    "40": 117.53,
-    "50": 175.19,
-    "100": 588.81
-   },
-   "deaths": 0,
-   "grounds": [
-    "mill_cellar",
-    "meadowbrook_thicket",
-    "wickstead",
-    "mosslight_glade",
-    "coppercap_warrens",
-    "hasks_ford",
-    "the_slake",
-    "muster_barrows",
-    "pyre_field",
-    "krells_hold"
-   ],
-   "skillsAt": {
-    "10": {
-     "melee": 1,
-     "ranged": 1,
-     "magic": 11,
-     "defense": 6
-    },
-    "25": {
-     "melee": 1,
-     "ranged": 1,
-     "magic": 24,
-     "defense": 10
-    },
-    "49": {
-     "melee": 1,
-     "ranged": 1,
-     "magic": 40,
-     "defense": 16
-    }
-   }
-  },
   "healer": {
    "party": [
     "healer",
@@ -709,6 +648,67 @@
      "melee": 1,
      "ranged": 1,
      "magic": 63,
+     "defense": 16
+    }
+   }
+  },
+  "mage": {
+   "party": [
+    "mage",
+    "tank",
+    "healer",
+    "bow"
+   ],
+   "density": null,
+   "hours": 682.25,
+   "reached": [
+    110,
+    110,
+    110,
+    110
+   ],
+   "hoursTo": {
+    "2": 0.01,
+    "5": 0.14,
+    "10": 2.03,
+    "15": 8.86,
+    "20": 23.42,
+    "25": 44.67,
+    "30": 70.25,
+    "40": 117.53,
+    "50": 175.19,
+    "100": 588.81
+   },
+   "deaths": 0,
+   "grounds": [
+    "mill_cellar",
+    "meadowbrook_thicket",
+    "wickstead",
+    "mosslight_glade",
+    "coppercap_warrens",
+    "hasks_ford",
+    "the_slake",
+    "muster_barrows",
+    "pyre_field",
+    "krells_hold"
+   ],
+   "skillsAt": {
+    "10": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 11,
+     "defense": 6
+    },
+    "25": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 24,
+     "defense": 10
+    },
+    "49": {
+     "melee": 1,
+     "ranged": 1,
+     "magic": 40,
      "defense": 16
     }
    }

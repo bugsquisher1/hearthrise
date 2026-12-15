@@ -1133,6 +1133,11 @@
         "bytes": 3841707,
         "on": "2026-12-15",
         "why": "lane/v0312-grounds-design: the owner's no-dogs rule (5abebe3ce4 cherry-picked): the Fell's Camp Boar for the Fell Hound with its Wheat and tusk rows, the Pyre Field's Ash Wolf and Brass Tag words with their one-line reasons; +311 B"
+      },
+      {
+        "bytes": 3844497,
+        "on": "2026-12-15",
+        "why": "v0.3.12 merge: the wardrobe's outfit rows (1262/1264/1266 data the engine reads in items/outfits) and the new grounds' danger, hunt and trade rows each raised the ceiling on their own lane; together they add 2790 B more than either lane measured"
       }
     ]
   }

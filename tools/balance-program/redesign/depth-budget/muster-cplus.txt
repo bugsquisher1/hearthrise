@@ -1,36 +1,40 @@
 
 V1 on muster_barrows (6 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-back:steady       687.1 +- 3.4     -0.3  59.6  89.4     10    0.7     3.4     56.7      0     0  0 (0/0/0)                       6  {"hold":2280,"climb":1085,"fall":30}
-back:bold         743.8 +- 6.3      0.7  30.5  45.9    6.5    0.3       1     51.9      6     0  21 (6/0/19)                   1.1  {"hold":1984,"climb":1087,"fall":33,"death":6} first deaths at h 7.7,7.1,2.8,2.4,4.1,3.4
+back:steady       722.1 +- 8.4      6.7  54.4  80.4   11.9    1.6       2     51.2      0     0  10 (0/1/10)                     6  {"hold":1946,"climb":1044,"fall":74}
+back:bold         748.2 +- 7.1     -0.9    49  72.8    8.8    1.2     1.7     50.9      4     0  81 (4/6/45)                   3.1  {"hold":1930,"climb":1059,"fall":56,"death":4} first deaths at h 4.7,7,3.6,7
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  back:steady         1.3x  sd 0.02  n 6  window 6 h  seeds 1.3 1.27 1.31 1.29 1.32 1.31
-  back:bold          1.33x  sd 0.08  n 3  window 1.1 h  seeds 1.28 1.29 1.42
+  back:steady       1.1285x  sd 0.0307  n 6  window 6 h  seeds 1.1087 1.1682 1.1165 1.1133 1.0977 1.1664
+  back:bold         1.2288x  sd 0.0236  n 5  window 3.1 h  seeds 1.2044 1.2184 1.2179 1.2384 1.2649
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  back:steady       L75  coin 20203 +- 323  income 23240 +- 414  store 7733  kit share 0.33 (meal 185, drink 3246, charge 1900, shot 2402)  loot by band: common 380, uncommon 198, scarce 2459, other 0  n 6
-  back:bold         L75  coin 22863 +- 667  income 26103 +- 738  store 10343  kit share 0.4 (meal 415, drink 4725, charge 2467, shot 2737)  loot by band: common 401, uncommon 208, scarce 2630, other 0  n 6
+  back:steady       L75  coin 16976 +- 432  income 19727 +- 505  store 5054  kit share 0.26 (meal 212, drink 2390, charge 1179, shot 1273)  loot by band: common 286, uncommon 179, scarce 1159, other 1127  n 6
+  back:bold         L75  coin 17750 +- 933  income 20504 +- 979  store 5793  kit share 0.28 (meal 337, drink 2833, charge 1271, shot 1352)  loot by band: common 288, uncommon 189, scarce 1150, other 1126  n 6
 
 power moves (paired seeds): the held step at the changed power minus at base
 
-the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  back:steady       hammer 0.736  bow 0.211  mage 0.048  healer 0.004
-  back:bold         hammer 0.292  bow 0.369  mage 0.204  healer 0.135
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  back:steady       tank 0.915  bow 0.07  mage 0.006  healer 0.008
+  back:bold         tank 0.61  bow 0.193  mage 0.105  healer 0.092
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  back:steady       hammer dps 18.93 land 52.05% hit 41.6 (4640.33/h) | bow dps 20.33 land 75.58% hit 30.14 (1840/h) | mage dps 25.21 land 70.12% hit 44.51 (284.5/h) | healer dps 11.14 land 100% hit 149.61 (7.17/h)
-                    barrow_pikeman(swarm) 207.2/h 26.9 s 550 | cairn_wight(stalker) 98.5/h 42.9 s 387 | muster_knight(brute) 98.4/h 39.1 s 866 | captain_hask(brute) 8/h 132.5 s 3123
-                    broke off by: fall:muster_knight@0 15, fall:barrow_pikeman@0 14, fall:muster_knight@1 1
-  back:bold         hammer dps 18.31 land 52.33% hit 43.23 (4366.67/h) | bow dps 19.59 land 76.73% hit 43.17 (2727.5/h) | mage dps 26.31 land 70.72% hit 46.99 (1396/h) | healer dps 11.48 land 76.25% hit 54.57 (791.17/h)
-                    barrow_pikeman(swarm) 177.2/h 32.3 s 819 | cairn_wight(stalker) 86.5/h 38.6 s 431 | muster_knight(brute) 83.6/h 49.7 s 1325 | captain_hask(brute) 7.3/h 138.3 s 3888
-                    broke off by: fall:muster_knight@1 11, fall:barrow_pikeman@0 8, fall:captain_hask@1 5, fall:muster_knight@0 4, death:barrow_pikeman@0 4, death:muster_knight@0 2, fall:cairn_wight@1 1, fall:muster_knight@3 1, fall:captain_hask@0 1, fall:muster_knight@2 1, fall:barrow_pikeman@2 1
+  back:steady       tank dps 12.27 land 45.08% hit 36.78 (7104.67/h) | bow dps 21.54 land 75.95% hit 32.04 (624.5/h) | mage dps 28.88 land 69.8% hit 27.3 (64.83/h) | healer dps 12.22 land 76.7% hit 42.41 (57/h)
+                    barrow_pikeman(swarm) 189.1/h 37 s 688 | cairn_wight(stalker) 87.3/h 45.5 s 386 | muster_knight(brute) 81.7/h 63.4 s 1277 | captain_hask(brute) 6.2/h 131.1 s 2810
+                    broke off by: fall:barrow_pikeman@0 42, fall:muster_knight@0 24, fall:captain_hask@0 6, fall:cairn_wight@0 1, fall:muster_knight@3 1
+  back:bold         tank dps 12.14 land 45.3% hit 37.97 (6945.83/h) | bow dps 20.82 land 76.85% hit 41.32 (1410.5/h) | mage dps 27.98 land 70.28% hit 41.81 (718.67/h) | healer dps 12.02 land 77.57% hit 52.12 (545.33/h)
+                    barrow_pikeman(swarm) 179.1/h 37.4 s 810 | cairn_wight(stalker) 84.7/h 41.6 s 409 | muster_knight(brute) 78/h 63.2 s 1465 | captain_hask(brute) 6.2/h 136.6 s 3463
+                    broke off by: fall:barrow_pikeman@0 25, fall:muster_knight@0 14, fall:muster_knight@1 7, death:barrow_pikeman@0 3, fall:captain_hask@1 2, fall:muster_knight@2 2, fall:barrow_pikeman@2 2, fall:cairn_wight@0 1, death:muster_knight@0 1, fall:captain_hask@0 1, fall:barrow_pikeman@3 1, fall:captain_hask@2 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  back:steady       tank dealt {"brute":436,"swarm":345,"stalker":219} taken {"none":1000} | bow dealt {"swarm":367,"stalker":337,"brute":296} taken {"none":1000} | mage dealt {"swarm":421,"brute":329,"stalker":249} taken {"none":1000} | healer dealt {"brute":411,"swarm":364,"stalker":225} taken {"none":1000}
+  back:bold         tank dealt {"brute":440,"swarm":348,"stalker":212} taken {"none":1000} | bow dealt {"swarm":357,"stalker":345,"brute":298} taken {"none":1000} | mage dealt {"swarm":420,"brute":341,"stalker":239} taken {"none":1000} | healer dealt {"brute":418,"swarm":342,"stalker":240} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  back:steady       abs 75.6 (depth 18)  free 97  spell 875  food 29  taken 19.13 pm/s
-  back:bold         abs 86.5 (depth 20)  free 81  spell 875  food 44  taken 27.19 pm/s
+  back:steady       abs 77.1 (depth 18)  free 81  spell 875  food 44  taken 20.82 pm/s
+  back:bold         abs 82.9 (depth 20)  free 77  spell 865  food 58  taken 24.92 pm/s
 
-wall 163 s
+wall 174 s

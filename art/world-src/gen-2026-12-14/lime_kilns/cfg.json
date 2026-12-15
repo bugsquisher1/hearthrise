@@ -1,0 +1,83 @@
+{
+ "id": "lime_kilns",
+ "tiles": {
+  "a": {
+   "lower": "loose white-grey chalk rubble ground, small broken chalk lumps and grit, dim and low contrast, chalky off-white with grey shadows, never bright white",
+   "upper": "flat grey wood and lime ash ground, soft dull grey dust with a few dark cinders, low contrast"
+  },
+  "chain": [
+   {
+    "key": "blocks-rubble",
+    "lower": "paving of large square cut chalk blocks laid in rows with thin dark joints, off-white and grey, worn and dull, low contrast",
+    "upper": "base:lower"
+   },
+   {
+    "key": "scarp-rubble",
+    "lower": "the top of a raised white chalk cliff face, a rough flat chalk mass with dark cracks and a few grey streaks, dull off-white, never bright",
+    "upper": "base:lower"
+   },
+   {
+    "key": "blocks-ash",
+    "lower": "paving of large square cut chalk blocks laid in rows with thin dark joints, off-white and grey, worn and dull, low contrast",
+    "upper": "base:upper",
+    "lower_from": "blocks-rubble"
+   }
+  ]
+ },
+ "pieces": {
+  "lk_draw_kiln": "pixel art game map landmark, an old round lime kiln tower built of rough grey and chalk-white stone, wider at the base, a short squat cylinder with an open top, an arched draw-hole at its foot glowing hot orange inside, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, white and grey with one hot orange point, nothing else appears in the frame",
+  "lk_chalk_crane": "pixel art game map landmark, a timber hoist crane for a chalk quarry: an upright post braced with struts and a long jib arm with a pulley, a chain hanging down holding one big square cut block of white chalk, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dark weathered timber and chalk white, nothing else appears in the frame"
+ },
+ "bodies": {
+  "kiln_mote": {
+   "size": 48,
+   "ref": "d5-sx/stills/gray_whelp/south.png",
+   "refnote": "the same outline, angle and size as this small beast; a lump of rock of about the same size",
+   "subj": "the slag lump",
+   "desc": "a living rolling lump of kiln slag rock, round and knobbly, a thick dark charcoal-grey crust broken by glowing orange cracks of heat inside, two small glowing orange eye-cracks, a rock not a flame, no flames, no legs, sitting on the ground",
+   "hold": "the rock sitting heavy on the ground",
+   "atk": "rolls forward hard into the target and its orange cracks flare bright",
+   "dead": "the same slag lump has cracked apart into a few dark crusted pieces lying on the ground across the bottom of the frame, the orange glow gone dull"
+  },
+  "lime_burner": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same size, outline and angle as this soldier; a dead workman of the same height",
+   "subj": "the dead burner",
+   "desc": "a dead lime-kiln worker risen: gaunt, skin bleached chalk-white by lime, sunken dark eyes, a stiff brown leather hood over the head and shoulders, a scorched leather apron over ragged grey clothes, holding a long iron kiln rake with a toothed head in both hands, standing",
+   "hold": "the long iron rake held slanted across the body in both hands",
+   "atk": "swings the long iron rake in a wide low raking sweep across the front",
+   "dead": "the same dead burner has collapsed and lies on his back across the bottom of the frame, limp, the iron rake dropped beside him"
+  },
+  "chalk_golem": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same outline and angle as this brute and the same big heavy build",
+   "subj": "the chalk giant",
+   "desc": "a huge heavy man-shaped golem built of stacked square cut blocks of off-white chalk with dark cracks between them, blocky arms and big square fists, a small block head with no face but two dark slits, a square kiln mouth in the middle of its chest glowing hot orange, standing",
+   "hold": "the big block fists hanging at its sides",
+   "atk": "raises both big block fists together over its head and hammers them straight down in front",
+   "dead": "the same chalk golem has collapsed into a heap of loose cut chalk blocks lying across the bottom of the frame, its chest glow gone dull"
+  },
+  "quicklime_wight": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same size, outline and angle as this soldier; a gaunt dead man of the same height",
+   "subj": "the wight",
+   "desc": "a gaunt dead man in a long ragged grey burial shroud stained white with lime, a hood of shroud over a thin skull-like grey face with pale dead eyes, bony bare hands, a cloth sack of white quicklime powder at the hip, standing",
+   "hold": "the bony hands hanging at its sides",
+   "atk": "dips one hand into the sack at the hip and throws a handful forward with a low underarm throw",
+   "dead": "the same wight has collapsed and lies flat across the bottom of the frame, a crumpled heap of lime-stained shroud"
+  },
+  "the_burnmaster": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same outline and angle as this brute and the same big heavy build, a little bigger",
+   "subj": "the burnmaster",
+   "desc": "the old master of the lime kilns risen dead, a huge broad man, one half of his body crusted chalk-white with lime and the other half charred black cinder with orange glowing cracks, a scorched leather apron, an iron kiln firing door chained to his left forearm as a shield, a big square iron coal hammer with a charred wooden haft in his right hand, standing",
+   "hold": "the coal hammer held low in one hand and the iron door shield on the other arm",
+   "atk": "lifts the square coal hammer high over his head and brings it down in a heavy overhead blow in front, the door shield kept on his arm",
+   "dead": "the same burnmaster has fallen and lies on his back across the bottom of the frame, limp, the coal hammer dropped beside him, the iron door still on his arm"
+  }
+ }
+}

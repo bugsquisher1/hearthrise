@@ -1,0 +1,27 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "lk-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/carrion_crow.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png", "../../../assets/icons-bundle/pixel/heads/drover.png"],
+   "items": {
+    "kiln_mote": "a round knobbly lump of dark grey slag rock with glowing orange cracks and two small glowing eye-cracks, a rock, no flame",
+    "lime_burner": "a dead man's gaunt chalk-white face with sunken dark eyes under a stiff brown leather hood",
+    "chalk_golem": "a blocky head made of a square cut white chalk block with two dark slit eyes and cracks, on block shoulders",
+    "quicklime_wight": "a thin skull-like grey dead face with pale eyes inside a ragged lime-stained white shroud hood",
+    "the_burnmaster": "a big dead man's head, the left half crusted chalk-white and the right half black cinder with glowing orange cracks, a scorched leather collar"
+   }
+  },
+  "lk-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "slag_core": "a small round lump of dark slag with a bright glowing orange core showing through cracks",
+    "burners_rake_tine": "a single bent iron rake tine, a long dark iron spike with a hooked end, scorched",
+    "chalk_heart": "a small carved square block of white chalk with a glowing hot orange centre",
+    "lime_shroud": "a folded piece of grey burial cloth stained with white lime",
+    "kiln_door_hinge": "a heavy black iron door hinge strap with two rivets, scorched",
+    "burnmasters_maul": "a square-headed iron coal hammer with a long charred black wooden haft"
+   }
+  }
+ }
+}

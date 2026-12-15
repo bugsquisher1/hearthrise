@@ -31,11 +31,13 @@
 //         lower ground of base tier 1 or more (29-tuning-pass.md 7.5 read for K-6 as for C-2 and V4; lane/scale-grounds-2): out of
 //         tier 0, the starting kit, both companies wear that kit and the handover is the Levels between the bands, not a strength skip
 //   BD-8  THE READING'S MIDDLE IS A HOLD (lane/depth-reading-fix, 12-targets 3.1a; at the band's grain, lane/monster-roles-ford-wings): a
-//         formula ground's middle (refHeld, else refStep) is its pin's MID four's hold to BAND_RULE.topTo; a ground carrying refHeld (its
+//         formula ground's middle (refHeld, else refStep) is its pin's depth four's hold to BAND_RULE.topTo (the held cell, src/data/danger.js
+//         DEPTH_FOUR, lane/v0313-depth; a ground no four hunts, its MID cell); a ground carrying refHeld (its
 //         refStep is the chosen anchor, not where the reference four holds), a whole step inside its band; refHeldOf reads it, else refStep
 //   BD-9  AN ORDINARY CLIMB READS RIGHT, ON THE MEASURED COMPANIES (12-targets 3.1 and 3.1a): on every pinned ground the arriving company
-//         (its pin's floor evidence, one tier back at the entry Level) reads at most ARRIVE_MAX and the reference company (its MID evidence)
-//         reads within one depth of its share of the band; on Muster Barrows (tools/balance-program/redesign/depth-budget) the arriving
+//         (its pin's floor evidence, one tier back at the entry Level) reads at most ARRIVE_MAX and the reference company (the depth four's
+//         MID, its held evidence: the four every account hunts as, so the given four at the refLevel reads the middle and not Depth 20 of 20,
+//         lane/v0313-depth) reads within one depth of its share of the band; on Muster Barrows (tools/balance-program/redesign/depth-budget) the arriving
 //         four, the plain grown four, the strong four on Steady and on Bold read a climb (arriving <= 6, strong >= 16, Bold >= 19). Red on
 //         the floor cut two tiers back (arriving depth 9) and on a reading whose middle is the anchor refStep (8). Nothing here caps a
 //         company: these read measured holds, they never hold a step back (Tyler 2026-11-23)
@@ -254,7 +256,10 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
      not refStep (the Thicket 113.2, the Mill Cellar 55.2, the Flooded Wing 453.5: 110, 60 and 450 to the pay's grain), refStep where it is
      (lane/monster-roles-ford-wings: the Ford holds on its anchor, the Bone Wing's refStep is cut from its hold) */
   if (g.monsters === 'formula') {
-    const ev = BD8_PINS[id] && Array.isArray(BD8_PINS[id].evidence) ? BD8_PINS[id].evidence[0] : null;
+    /* the reference four is the depth four (src/data/danger.js DEPTH_FOUR, lane/v0313-depth): its pin's held cell, the fourth report; a
+       ground no four hunts (the Mill Cellar, tests/new-ground.mjs NG-11) reads its MID cell */
+    const pe = BD8_PINS[id] && Array.isArray(BD8_PINS[id].evidence) ? BD8_PINS[id].evidence : null;
+    const ev = pe ? pe[pe.length === 4 ? 3 : 0] : null;
     const c = ev ? JSON.parse(readFileSync(join(ROOT, ev), 'utf8')).cells['base:steady'] : null;
     const held = c && c.held ? Math.round(c.held.mean / BAND_RULE.topTo) * BAND_RULE.topTo : NaN;
     ok(B.refHeldOf(id) === held, 'BD-8 ' + id + ' plays the monster formula and the middle of its reading ' + B.refHeldOf(id) + ' is not the hold of its reference four ' + held + ' (' + ev + '; node tools/new-ground.mjs ' + id + ' ... --write)');
@@ -273,16 +278,19 @@ const report = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 const heldIn = (rel, cell = 'base:steady') => { const r = report(rel); const c = r.cells[cell]; return c && c.held ? c.held.mean : NaN; };
 const readAt = (id, held) => (Number.isFinite(held) ? B.depthAt(id, Math.round(held)) : null);
 for (const [id, pin] of Object.entries(PINS)) {
-  if (!DANGER_GROUNDS[id] || !Array.isArray(pin.evidence) || pin.evidence.length !== 3) continue;
-  const [refRel, , floorRel] = pin.evidence, b = B.bandAbs(id);
+  if (!DANGER_GROUNDS[id] || !Array.isArray(pin.evidence) || ![3, 4].includes(pin.evidence.length)) continue;
+  /* the reference company is the depth four's MID (the held cell, lane/v0313-depth): the four every account hunts as reads the middle */
+  const [mixedRel, , floorRel, heldRel] = pin.evidence, refRel = heldRel || mixedRel, b = B.bandAbs(id);
   const arrive = readAt(id, heldIn(floorRel)), ref = readAt(id, heldIn(refRel));
   ok(arrive !== null && arrive <= ARRIVE_MAX, 'BD-9 ' + id + ': the arriving company (' + floorRel + ') reads depth ' + arrive + ', over ' + ARRIVE_MAX);
   ok(ref !== null && Math.abs(ref - shareOf(b)) <= 1, 'BD-9 ' + id + ': the reference company (' + refRel + ') reads depth ' + ref + ', its share of the band is ' + shareOf(b));
 }
 {
   const M = 'muster_barrows', DB = 'tools/balance-program/redesign/depth-budget/';
-  const arrive = readAt(M, heldIn(DB + 'muster-a.json')), grown = readAt(M, heldIn(DB + 'muster-c.json', 'back:steady'));
-  const strong = readAt(M, heldIn(DB + 'muster-cplus.json', 'back:steady')), bold = readAt(M, heldIn(DB + 'muster-cplus.json', 'back:bold'));
+  /* the arriving four is the floor's company (the mixed four, one tier back); the grown and strong fours are the depth four (src/data/danger.js
+     DEPTH_FOUR, lane/v0313-depth), the company the middle and the top are cut on: muster-c-four and muster-cplus-four, 6 seeds x 10 h free */
+  const arrive = readAt(M, heldIn(DB + 'muster-a.json')), grown = readAt(M, heldIn(DB + 'muster-c-four.json', 'back:steady'));
+  const strong = readAt(M, heldIn(DB + 'muster-cplus-four.json', 'back:steady')), bold = readAt(M, heldIn(DB + 'muster-cplus-four.json', 'back:bold'));
   const climb = 'arriving ' + arrive + ', grown ' + grown + ', strong ' + strong + ', Bold ' + bold;
   ok(arrive !== null && arrive <= ARRIVE_MAX, 'BD-9 Muster Barrows: the arriving four (the Ford\'s kit at Level 55) reads depth ' + arrive + ', over ' + ARRIVE_MAX + ' (' + climb + ')');
   ok(strong >= 16 && bold >= 19, 'BD-9 Muster Barrows: the strong four does not reach the top on its own drops (' + climb + ')');

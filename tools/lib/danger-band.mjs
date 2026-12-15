@@ -82,16 +82,18 @@ export function coinLevelFrom(R, coin) {
 export const anchorOf = (row) => (row && row.monsters === 'formula' && !Number.isInteger(row.formulaStep) ? row.refStep : null);
 
 /**
- * The band from three reports: `ref` (MID kits, middle Level), `top` (BIS kits, top Level), `floor` (LOW kits, entry Level).
+ * The band from three reports: `ref` (MID kits, middle Level), `top` (BIS kits, top Level), `floor` (LOW kits, entry Level), and a fourth,
+ * `held` (MID kits, middle Level, played on danger.js DEPTH_FOUR, the four the game hands every account; lane/v0313-depth): where it is given
+ * the depth reading's middle (refHeld) is ITS hold, and `ref` keeps the pay (refStep, refKillsHead, coinPm). `top` is played on DEPTH_FOUR too.
  * `pay` is danger.js PAY, `depths` danger.js DEPTHS, `rule` danger.js BAND_RULE. `anchorStep`: a formula ground's chosen refStep (above),
  * kept. refHeld: the MID four's hold at the band's grain where it is not refStep. `coin`: the ground's coin read (coinLevelFrom). Returns { band, verdict, notes, info, cells }.
  */
-export function bandFromReports({ ref, top, floor }, pay, depths, rule, abs = null, { anchorStep = null, coin = null } = {}) {
+export function bandFromReports({ ref, top, floor, held: heldReport = null }, pay, depths, rule, abs = null, { anchorStep = null, coin = null } = {}) {
   if (!floor) throw new Error('bandFromReports: no LOW cell (the floor is where a fresh company at the entry Level holds, 12-targets 3.1)');
   if (!rule || ![rule.floorUnder, rule.floorTo, rule.refTo, rule.topTo].every((x) => Number.isInteger(x) && x >= 0) || !(rule.floorTo > 0 && rule.refTo > 0 && rule.topTo > 0)) throw new Error('bandFromReports: no band rule (src/data/danger.js BAND_RULE)');
   if (anchorStep !== null && !Number.isInteger(anchorStep)) throw new Error('bandFromReports: the anchor ' + anchorStep + ' is not a whole step');
-  const R = steadyCell(ref), T = steadyCell(top), F = steadyCell(floor);
-  const held = round(R.held.mean, rule.refTo), heldAt = round(R.held.mean, rule.topTo);
+  const R = steadyCell(ref), T = steadyCell(top), F = steadyCell(floor), H = heldReport ? steadyCell(heldReport) : R;
+  const held = round(R.held.mean, rule.refTo), heldAt = round(H.held.mean, rule.topTo);
   const refStep = anchorStep === null ? held : anchorStep;
   const topStep = Math.min(round(T.held.mean, rule.topTo), refStep + pay.gapMax);
   const floorStep = floorOf(F, rule, topStep, depths);
@@ -113,7 +115,7 @@ export function bandFromReports({ ref, top, floor }, pay, depths, rule, abs = nu
   band._lowDepth = depthOf(lowestSeed(F), band, depths);
   if (abs) absoluteChecks(abs, R, notes, info);
   const verdict = deaths.length ? 'STAGED' : notes.length ? 'REVIEW' : 'OPEN';
-  return { band, verdict, notes, info, cells: { ref: { L: R.L, held: R.held.mean, killsPerH: R.killsPerH, ...(R.sustain ? { sustain: R.sustain } : {}) }, top: { L: T.L, held: T.held.mean }, floor: { L: F.L, held: F.held.mean, lowest: lowestSeed(F) } } };
+  return { band, verdict, notes, info, cells: { ref: { L: R.L, held: R.held.mean, killsPerH: R.killsPerH, ...(R.sustain ? { sustain: R.sustain } : {}) }, top: { L: T.L, held: T.held.mean }, held: { L: H.L, held: H.held.mean }, floor: { L: F.L, held: F.held.mean, lowest: lowestSeed(F) } } };
 }
 
 /* THE ABSOLUTE BAND'S CHECKS (lane/foundations-block; src/data/bands.js, src/core/bands.js bandAbs). The band is a FORMULA of the ground's

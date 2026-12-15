@@ -1,0 +1,31 @@
+
+V1 on carters_rest (4 seeds x 12 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
+base:steady         203 +- 3.3     -1.4  63.7  96.4   13.1    1.1     0.9     56.3      0     0  2 (0/0/2)                       8  {"hold":2012,"climb":642,"fall":46}
+
+pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.1695x  sd 0.0086  n 4  window 8 h  seeds 1.1568 1.1747 1.1743 1.1723
+
+gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
+  base:steady       L117  coin 10907 +- 78  income 15839 +- 90  store 3259  kit share 0.21 (meal 442, drink 965, charge 704, shot 1147)  loot by band: common 795, uncommon 528, scarce 604, other 3004  n 4
+
+power moves (paired seeds): the held step at the changed power minus at base
+
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.752  bow 0.089  mage 0.067  healer 0.092
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:steady       tank dps 24.94 land 59.83% hit 55.92 (6890.5/h) | bow dps 36.82 land 97.18% hit 146.96 (309.75/h) | mage dps 52.68 land 98.1% hit 129.6 (263/h) | healer dps 25.38 land 97.6% hit 160.09 (295.75/h)
+                    troll_picker(swarm) 210.1/h 27.1 s 849 | stable_troll(brute) 82.7/h 39 s 1314 | slate_thrower(shooter) 82.9/h 26.2 s 440 | troll_brewer(caster) 55.3/h 28.9 s 3173 | the_landlord(brute) 9.2/h 47.9 s 1475
+                    broke off by: fall:troll_picker@0 17, fall:stable_troll@0 14, fall:troll_brewer@2 6, fall:troll_brewer@1 3, fall:the_landlord@0 2, fall:slate_thrower@0 2, fall:troll_brewer@3 1, fall:troll_brewer@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"swarm":371,"brute":289,"shooter":205,"caster":135} taken {"none":892,"ember":108} | bow dealt {"swarm":395,"shooter":226,"brute":214,"caster":164} taken {"ember":914,"none":86} | mage dealt {"swarm":401,"shooter":251,"brute":190,"caster":157} taken {"ember":975,"none":25} | healer dealt {"swarm":389,"brute":266,"shooter":205,"caster":140} taken {"ember":907,"none":93}
+
+held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
+that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
+  base:steady       abs 120.6 (depth 20)  free 103  spell 853  food 44  taken 25.38 pm/s
+
+wall 100 s

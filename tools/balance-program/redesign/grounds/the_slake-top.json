@@ -6,7 +6,7 @@
   70
  ],
  "seeds": 4,
- "hours": 10,
+ "hours": 12,
  "settleFromH": 4,
  "levers": {
   "DANGER": {
@@ -16,7 +16,8 @@
    "respawnMs": 15000,
    "stepMax": 4000,
    "readyPm": 800,
-   "startMargin": 20
+   "startMargin": 20,
+   "woundsMs": 60000
   },
   "CLIMB": {
    "cleanRun": 2,
@@ -40,7 +41,8 @@
     "fallPm": 80,
     "cleanPm": 300,
     "afterDeath": "steady",
-    "breakOff": false
+    "breakOff": false,
+    "lastPm": 70
    }
   }
  },
@@ -53,206 +55,280 @@
    "start": 0,
    "seedsRead": 4,
    "payX": {
-    "mean": 1.26,
-    "sd": 0.01,
+    "mean": 1.2481,
+    "sd": 0.0144,
     "n": 4,
     "perSeed": [
-     1.27,
-     1.27,
-     1.26,
-     1.26
+     1.2639,
+     1.2308,
+     1.255,
+     1.2427
+    ],
+    "exact": [
+     1.26389,
+     1.2308,
+     1.25496,
+     1.24267
     ],
     "fromH": 4,
-    "windowH": 6
+    "windowH": 8
    },
    "held": {
-    "mean": 146.7,
-    "sd": 5.1,
-    "se": 2.5,
+    "mean": 164.3,
+    "sd": 4.5,
+    "se": 2.3,
     "perSeed": [
-     140,
-     146,
-     151,
-     150
+     163,
+     160,
+     164,
+     171
     ]
    },
-   "drift": -6.1,
-   "within10": 53.4,
-   "within20": 93.5,
-   "changesPerH": 12,
-   "fallsPerH": 1.1,
-   "reachH": 0.9,
-   "pullsPerH": 59.3,
-   "killsPerH": 465,
-   "xpPerHeroH": 405380,
+   "drift": -6.2,
+   "within10": 43.1,
+   "within20": 75.6,
+   "changesPerH": 13.7,
+   "fallsPerH": 1.3,
+   "reachH": 1.3,
+   "pullsPerH": 52.4,
+   "killsPerH": 409,
+   "xpPerHeroH": 404872,
    "gold": {
     "coinPerHeroH": {
-     "mean": 14285,
-     "sd": 238,
+     "mean": 13302,
+     "sd": 223,
      "n": 4
     },
     "incomePerHeroH": {
-     "mean": 15553,
-     "sd": 230,
+     "mean": 14363,
+     "sd": 224,
      "n": 4
     },
     "storePerHeroH": {
-     "mean": 8331,
-     "sd": 85,
+     "mean": 5110,
+     "sd": 83,
      "n": 4
     },
     "commonPerHeroH": {
-     "mean": 309,
-     "sd": 10,
+     "mean": 231,
+     "sd": 12,
      "n": 4
     },
     "uncommonPerHeroH": {
-     "mean": 176,
-     "sd": 11,
+     "mean": 154,
+     "sd": 5,
      "n": 4
     },
     "scarcePerHeroH": {
-     "mean": 783,
-     "sd": 6,
+     "mean": 332,
+     "sd": 30,
      "n": 4
     },
     "otherPerHeroH": {
-     "mean": 0,
-     "sd": 0,
+     "mean": 345,
+     "sd": 22,
      "n": 4
     }
    },
    "kit": {
-    "meal": 290,
-    "drink": 4239,
-    "charge": 2130,
-    "shot": 1672
+    "meal": 188,
+    "drink": 2892,
+    "charge": 1210,
+    "shot": 820
    },
    "kitIds": {
-    "salted_lobster": 12.1,
-    "plain_mithril_arrows": 835.8,
-    "plain_scored_fire_rune": 63.4,
-    "thin_carrot_juice": 264.9,
-    "plain_carved_fire_rune": 62.1,
-    "plain_carved_ice_rune": 164.4,
-    "plain_earth_rune": 24.4,
-    "plain_carved_poison_rune": 60.7,
-    "plain_carved_earth_rune": 70.4,
-    "plain_carved_water_rune": 302
+    "plain_scored_fire_rune": 84.2,
+    "salted_lobster": 12.5,
+    "plain_mithril_arrows": 410.1,
+    "thin_carrot_juice": 289.2,
+    "plain_carved_fire_rune": 38.7,
+    "plain_carved_ice_rune": 84.8,
+    "plain_earth_rune": 14.2,
+    "plain_carved_poison_rune": 31.9,
+    "plain_carved_earth_rune": 35.1,
+    "plain_carved_water_rune": 152.1
    },
    "deaths": 0,
    "wipes": 0,
    "seedsWithADeath": 0,
-   "huntedH": 10,
-   "fourH": 6,
+   "huntedH": 12,
+   "fourH": 8,
    "firstDeathH": [],
-   "nearWipes": 0,
+   "nearWipes": 1,
    "nearWithDeath": 0,
    "nearWarned": 0,
-   "nearFellAfter": 0,
+   "nearFellAfter": 1,
    "whys": {
-    "hold": 1820,
-    "climb": 511,
-    "fall": 36
+    "hold": 1795,
+    "climb": 664,
+    "fall": 52
    },
    "takenShare": [
     {
-     "style": "hammer",
-     "mean": 0.616
+     "style": "tank",
+     "mean": 0.637
     },
     {
      "style": "bow",
-     "mean": 0.225
+     "mean": 0.152
     },
     {
      "style": "mage",
-     "mean": 0.066
+     "mean": 0.09
     },
     {
      "style": "healer",
-     "mean": 0.093
+     "mean": 0.12
     }
    ],
    "causes": {
-    "fall:bargeman@1": 23,
-    "fall:mudlark@1": 7,
-    "fall:color_sergeant@0": 2,
-    "fall:greened_pikeman@0": 2,
-    "fall:bargeman@0": 2
+    "fall:bargeman@1": 31,
+    "fall:bargeman@2": 8,
+    "fall:mudlark@1": 6,
+    "fall:bargeman@0": 2,
+    "fall:mudlark@2": 1,
+    "fall:color_sergeant@0": 1,
+    "fall:greened_pikeman@0": 3
    },
    "seats": [
     {
-     "style": "hammer",
-     "dps": 19.08,
-     "landedPct": 55.55,
-     "dmgPerSwing": 38.23,
-     "swingsPerH": 5278.75,
-     "takenPerH": 201835
+     "style": "tank",
+     "dps": 12.16,
+     "landedPct": 48.75,
+     "dmgPerSwing": 32.72,
+     "swingsPerH": 6383,
+     "takenPerH": 208846,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "challenge": 274.9,
+      "flame_strike": 418.2,
+      "power_strike": 406.4,
+      "mend": 47.2
+     },
+     "dealtByRole": {
+      "brute": 445,
+      "swarm": 377,
+      "stalker": 178
+     },
+     "takenByElement": {
+      "none": 815,
+      "frost": 185
+     }
     },
     {
      "style": "bow",
-     "dps": 22.67,
-     "landedPct": 78.97,
-     "dmgPerSwing": 34.68,
-     "swingsPerH": 2127.5,
-     "takenPerH": 73785.5
+     "dps": 20.81,
+     "landedPct": 84.73,
+     "dmgPerSwing": 65.57,
+     "swingsPerH": 759,
+     "takenPerH": 49777.5,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 255,
+      "hunters_mark": 283.3,
+      "precision_shot": 437.9,
+      "raking_shot": 233
+     },
+     "dealtByRole": {
+      "stalker": 368,
+      "swarm": 349,
+      "brute": 283
+     },
+     "takenByElement": {
+      "frost": 764,
+      "none": 236
+     }
     },
     {
      "style": "mage",
-     "dps": 25.51,
-     "landedPct": 99.63,
-     "dmgPerSwing": 81.28,
-     "swingsPerH": 264,
-     "takenPerH": 21450
+     "dps": 28.14,
+     "landedPct": 89.33,
+     "dmgPerSwing": 63.72,
+     "swingsPerH": 464.25,
+     "takenPerH": 29592.75,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "fireball": 309.3,
+      "hoarfrost": 228,
+      "frost_lance": 450.2,
+      "arcane_barrier": 113.7
+     },
+     "dealtByRole": {
+      "swarm": 415,
+      "brute": 311,
+      "stalker": 273
+     },
+     "takenByElement": {
+      "frost": 907,
+      "none": 93
+     }
     },
     {
      "style": "healer",
-     "dps": 11.47,
-     "landedPct": 99.57,
-     "dmgPerSwing": 114.6,
-     "swingsPerH": 265.5,
-     "takenPerH": 30427
+     "dps": 11.4,
+     "landedPct": 91.48,
+     "dmgPerSwing": 88.18,
+     "swingsPerH": 447.25,
+     "takenPerH": 39435,
+     "healOutPerH": 245393.25,
+     "castsPerH": {
+      "green_sickness": 255,
+      "protective_ward": 280.8,
+      "circle_of_renewal": 228.3,
+      "spring_tide": 52.9,
+      "greater_mend": 935.6,
+      "mend": 3
+     },
+     "dealtByRole": {
+      "brute": 428,
+      "swarm": 340,
+      "stalker": 232
+     },
+     "takenByElement": {
+      "frost": 886,
+      "none": 114
+     }
     }
    ],
    "kinds": {
     "greened_pikeman": {
      "role": "swarm",
-     "killsPerH": 213.3,
-     "ttkS": 25.4,
-     "takenPerKill": 427
+     "killsPerH": 187.7,
+     "ttkS": 30.6,
+     "takenPerKill": 480
     },
     "bargeman": {
      "role": "brute",
-     "killsPerH": 116.5,
-     "ttkS": 35.7,
-     "takenPerKill": 1447
+     "killsPerH": 102.5,
+     "ttkS": 44.3,
+     "takenPerKill": 1868
     },
     "mudlark": {
      "role": "stalker",
-     "killsPerH": 106,
-     "ttkS": 48.4,
-     "takenPerKill": 386
+     "killsPerH": 93.2,
+     "ttkS": 44.8,
+     "takenPerKill": 309
     },
     "color_sergeant": {
      "role": "brute",
-     "killsPerH": 29.1,
-     "ttkS": 46.7,
-     "takenPerKill": 924
+     "killsPerH": 25.6,
+     "ttkS": 40.3,
+     "takenPerKill": 680
     }
    },
    "abs": {
-    "level": 62,
+    "level": 68.4,
     "depth": 20
    },
    "sustain": {
-    "freePm": 100,
-    "spellPm": 868,
-    "foodPm": 32,
-    "takenPmS": 26.91
+    "freePm": 99,
+    "spellPm": 867,
+    "foodPm": 33,
+    "takenPmS": 26.92
    }
   }
  },
- "wallS": 84,
+ "wallS": 133,
  "candidate": "top-free",
  "moves": {
   "levels:careful": null,

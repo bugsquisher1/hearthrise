@@ -31,6 +31,11 @@
 //         cap at the scale's stepMax (report.candidate 'top-free'), never under the top the last cut set (a capped strong four reads a few
 //         steps under its cap, so each re-cut lowered the top: Carter's Rest 75 -> 70 while its four held 98 free); the candidate's one edit
 //         is the engine's cap line, found exactly once in src/core/hunt/danger.js, and nothing else (the row, its depth reading, the pay)
+//   NG-11 THE DEPTH FOUR (the designer, lane/v0313-depth, 2026-12-15; 12-targets C-10, section 35): every pin of a ground a four hunts carries a
+//         fourth report, `held` (MID at the refLevel), and its top and held cells were played on src/data/danger.js DEPTH_FOUR, the four the game
+//         hands every account (a shield, a bow, a mage, a healer); the cut reads the reading's middle from the held cell, never from the pay's
+//         mixed four (v0.3.12 did, and the given four stood at Depth 20 of 20 on Hask's Ford and Wickstead in its first sitting). A ground whose
+//         band ends under src/data/recruits.js RECRUITS.atLevel (the Mill Cellar) is the first hero's alone and keeps three reports
 //   NG-10 THE OPENING (lane/v0312-grounds-design): tools/new-ground.mjs --open writes a staged ground's OPENING_MOVES (src/data/danger.js) onto
 //         the moved rows alone, each keeping its other band fields; a move onto no row, or of a field that is not a band field, writes nothing
 //
@@ -49,7 +54,8 @@ import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLeve
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { DANGER_GROUNDS, PAY, DEPTHS, BAND_RULE, OPENING_MOVES } = await imp('src/data/danger.js');
+const { DANGER_GROUNDS, PAY, DEPTHS, BAND_RULE, OPENING_MOVES, DEPTH_FOUR } = await imp('src/data/danger.js');
+const { RECRUITS } = await imp('src/data/recruits.js');
 const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
 const { bandAbs } = await imp('src/core/bands.js');
@@ -61,9 +67,11 @@ const PINS = JSON.parse(readFileSync(join(ROOT, 'tests', 'danger-band-pins.json'
 const json = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 const R10 = 'tools/balance-program/redesign/r10/';
 const cut = (set) => bandFromReports(set, PAY, DEPTHS, BAND_RULE);
-/* a pin's evidence: [ref, top, floor] as new-ground writes it, or the grounds/<id>-{floor,top,ref}.json pattern */
+/* a pin's evidence: [ref, top, floor, held] as new-ground writes it ([ref, top, floor] for a ground no four hunts, NG-11), or the
+   grounds/<id>-{floor,top,ref}.json pattern */
 const evidenceOf = (g, pin) => {
   const ev = pin.evidence || [];
+  if (ev.length === 4) return { ref: json(ev[0]), top: json(ev[1]), floor: json(ev[2]), held: json(ev[3]) };
   if (ev.length === 3) return { ref: json(ev[0]), top: json(ev[1]), floor: json(ev[2]) };
   const base = String(ev[0] || '').replace('{floor,top,ref}.json', '');
   return { ref: json(base + 'ref.json'), top: json(base + 'top.json'), floor: json(base + 'floor.json') };
@@ -152,7 +160,9 @@ ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, re
 /* NG-7 (lane/depth-reading-fix, 12-targets 3.1a): a formula ground's cut keeps its chosen refStep, caps the top at it + gapMax and pins the
    MID four's hold as refHeld; a rows ground's cut carries no refHeld (its refStep is that hold) */
 {
-  const ev = evidenceOf('muster_barrows', PINS.muster_barrows), held = Math.round(ev.ref.cells['base:steady'].held.mean / BAND_RULE.topTo) * BAND_RULE.topTo;
+  /* the three-report cut (no held cell): the middle is the ref cell's hold (NG-11 reads the held cell's) */
+  const { ref: r0, top: t0, floor: f0 } = evidenceOf('muster_barrows', PINS.muster_barrows), ev = { ref: r0, top: t0, floor: f0 };
+  const held = Math.round(ev.ref.cells['base:steady'].held.mean / BAND_RULE.topTo) * BAND_RULE.topTo;
   /* a rows ground's refStep is the hold at the pay's grain (BAND_RULE.refTo), and it pins refHeld only where the hold at the band's grain
      is another step (lane/refhero-recut: Muster's four holds 606, refStep 610 and refHeld 605) */
   const refAt = Math.round(ev.ref.cells['base:steady'].held.mean / BAND_RULE.refTo) * BAND_RULE.refTo;
@@ -200,7 +210,7 @@ ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, re
   for (const [g, pin] of Object.entries(PINS)) {
     if (pin.hand) continue;
     const ev = evidenceOf(g, pin);
-    for (const cell of ['floor', 'ref', 'top']) ok(ev[cell].candidate === TOP_FREE_ID, 'NG-9 ' + g + ' ' + cell + ' cell was played as ' + JSON.stringify(ev[cell].candidate) + ', not free of the top (' + TOP_FREE_ID + '): node tools/new-ground.mjs ' + g + ' ... --write');
+    for (const cell of ['floor', 'ref', 'top', ...(ev.held ? ['held'] : [])]) ok(ev[cell].candidate === TOP_FREE_ID, 'NG-9 ' + g + ' ' + cell + ' cell was played as ' + JSON.stringify(ev[cell].candidate) + ', not free of the top (' + TOP_FREE_ID + '): node tools/new-ground.mjs ' + g + ' ... --write');
   }
 }
 /* NG-5 */
@@ -239,6 +249,32 @@ for (const [g, pin] of Object.entries(PINS)) {
     const bad = bandFromReports(withSustain({ ...inBand, [field]: SUSTAIN[k].band[1] + 1 }), PAY, DEPTHS, BAND_RULE, absOf(g, { refLevel: ev.ref.levels[0] }));
     ok(bad.verdict === 'REVIEW' && bad.notes.some((x) => x.includes(k)), 'NG-6 a reference ' + k + ' over its band was not a note');
   }
+}
+
+/* NG-11 */
+{
+  const steady = (rep) => rep.cells['base:steady'] || Object.values(rep.cells)[0];
+  const seatsOf = (rep) => (steady(rep).seats || []).map((s) => s.style).join(',');
+  const want = DEPTH_FOUR.join(','), lone = (pin) => pin.levels && pin.levels.top < RECRUITS.atLevel;
+  ok(DEPTH_FOUR.length === 4 && DEPTH_FOUR.includes('tank') && RECRUITS.jobs.includes('tank'), 'NG-11 the depth four ' + want + ' is not a four with the shield src/data/recruits.js gives every account');
+  for (const [g, pin] of Object.entries(PINS)) {
+    if (!DANGER_GROUNDS[g]) continue;
+    const n = Array.isArray(pin.evidence) ? pin.evidence.length : 0;
+    if (lone(pin)) { ok(n === 3, 'NG-11 ' + g + ' ends under Level ' + RECRUITS.atLevel + ' (the first hero alone) and carries a held cell'); continue; }
+    ok(n === 4, 'NG-11 ' + g + '\'s pin has no held cell (the depth four\'s MID): node tools/new-ground.mjs ' + g + ' --entry ' + (pin.levels && pin.levels.entry) + ' --top ' + (pin.levels && pin.levels.top) + ' --write');
+    if (n !== 4) continue;
+    const ev = evidenceOf(g, pin);
+    ok(seatsOf(ev.top) === want && seatsOf(ev.held) === want, 'NG-11 ' + g + ' top and held cells played on ' + seatsOf(ev.top) + ' / ' + seatsOf(ev.held) + ', not the depth four ' + want);
+    ok(steady(ev.held).L === DANGER_GROUNDS[g].refLevel && steady(ev.top).L === pin.levels.top, 'NG-11 ' + g + ' held cell at Level ' + steady(ev.held).L + ' (refLevel ' + DANGER_GROUNDS[g].refLevel + '), top cell at ' + steady(ev.top).L + ' (top ' + pin.levels.top + ')');
+  }
+  /* the cut's middle is the held cell's hold, the pay's anchors the ref cell's: on the Ford's evidence, with the held cell and without */
+  const ev = evidenceOf('hasks_ford', PINS.hasks_ford), a = { anchorStep: anchorOf(DANGER_GROUNDS.hasks_ford) };
+  if (ev.held) {
+    const at = (rep) => Math.round(steady(rep).held.mean / BAND_RULE.topTo) * BAND_RULE.topTo;
+    const withHeld = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, null, a).band, mixed = bandFromReports({ ref: ev.ref, top: ev.top, floor: ev.floor }, PAY, DEPTHS, BAND_RULE, null, a).band;
+    ok(withHeld.refHeld === at(ev.held) && mixed.refHeld === at(ev.ref) && withHeld.refHeld > mixed.refHeld, 'NG-11 the Ford\'s middle does not read its held cell: ' + withHeld.refHeld + ' (held ' + at(ev.held) + '), the mixed four\'s ' + mixed.refHeld);
+    ok(['refStep', 'floorStep', 'topStep', 'refKillsHead', 'coinPm'].every((k) => withHeld[k] === mixed[k]), 'NG-11 the held cell moved a pay anchor or the floor: ' + JSON.stringify(withHeld) + ' against ' + JSON.stringify(mixed));
+  } else ok(false, 'NG-11 the Ford\'s pin has no held cell');
 }
 
 if (fails.length) { console.error('new-ground: ' + fails.length + ' failed\n  ' + fails.join('\n  ')); process.exit(1); }

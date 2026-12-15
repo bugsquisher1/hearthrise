@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { judgePiece } from '../core/upgrade-pick.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
-import { spareSale, upgradeWanted, isRareOnly } from './bag-model.js';
+import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
@@ -56,6 +56,21 @@ export function lootForWords(f) {
   if (f.verdict === 'later') return t('summary.for_later', { name: f.name });
   const trade = f.before && f.after ? [gainsOf(f.before, f.after)[0], gainsOf(f.before, f.after, true)[0]].filter(Boolean).map((g) => g.text).join(', ') : '';
   return trade ? t('summary.for_side_trade', { name: f.name, trade }) : t('summary.for_side', { name: f.name });
+}
+
+/**
+ * TOP LOOT, AS THE END CARD LISTS IT: each find `[item, count]` of the card (its own order, best first: summary-model.js rankLoot) with who
+ * it is for (lootFor, the viewed hero first in `heroes`; none on an older card), the finds a hero can use first (an upgrade, a sidegrade,
+ * one it grows into), then the rest in the card's order, and Junk last, never at the head (blind playthrough 2026-12-13, C1-F17: a 7 gp
+ * Junk drop led Top loot; C2-F22: a sell-only drop sat above the Iron pieces). Stable. Pure over the sections.
+ * @returns {{it:string, n:number, use:string}[]}
+ */
+export function topLoot(heroes, loot) {
+  const rows = (loot || []).map(([it, n], i) => {
+    const f = heroes && heroes.length ? lootFor(heroes, it) : null;
+    return { it, n, use: lootForWords(f), i, r: f ? RANK[f.verdict] : kindOf(it) === 'junk' ? 4 : 3 };
+  });
+  return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use }) => ({ it, n, use }));
 }
 
 /** The bag's pieces this hero has a use for that Equip upgrades would not put on: its sidegrades and what it grows into. A Set of ids. */

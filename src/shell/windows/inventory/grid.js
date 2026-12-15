@@ -28,7 +28,7 @@ import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
-import { primaryOf, confirmWords, huntLoot, eatBlock } from './state.js';
+import { primaryOf, confirmWords, huntLoot, eatBlock, sameAsWorn } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
@@ -154,7 +154,7 @@ export function freeSpaces(st, phone) {
   return !phone && st.loaded && st.prefs.cat === 'all' && !st.sc.query && free > 0 ? free : 0;
 }
 
-/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Rare pick with the account's free Rare pieces held (the strip
+/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Valuables pick with the account's free Rare pieces held (the strip
     under the grid, doll.js patchPieceStrip), it points at them (fast-forward round 3, pass G: "No matches" over the piece). Pure. */
 export function noneWords(st) {
   if (!st.loaded) return '';
@@ -195,7 +195,9 @@ export function patchTools(root, st, ctx) {
   text(pick.querySelector('b'), cur ? itemName(cur) : '');
   const traitLead = cur ? traitWords(cur) : '';
   /* The count every action here spends is the server's. */
-  text(pick.querySelector('small'), cur ? (traitLead ? traitLead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
+  /* a copy of the worn piece says so first (state.js sameAsWorn: its press is Sell, never Equip) */
+  const lead = [cur && sameAsWorn(st, cur) ? t('bag.same_as_worn') : '', traitLead].filter(Boolean).join(' · ');
+  text(pick.querySelector('small'), cur ? (lead ? lead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
   const prim = primaryOf(st, cur);
   const pb = pick.querySelector('[data-hs-act="primary"]');
   text(pb, prim ? prim[1] : '');

@@ -10,6 +10,7 @@ import { LOOT_CHOICES, planBlock } from '../../loot-dispatch.js';
 import { namedBlock } from './bury.js';
 import { wearBlock } from '../../gear-gate.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
+import { tradingShut } from '../market-door.js';
 
 /** The item's context menu, as markup: every entry the stack has, an entry that is off with its reason on its own visible line under it
     (Tyler 10-25: "if I try to do something and can't, tell me why"; a title is not enough on a phone). A press in flight says nothing:
@@ -43,7 +44,9 @@ export function menuHtml(ctx, st, id) {
   /* "Sell now", never a second "Sell": the Loot plan below holds Sell too (UI audit 2026-11-18) */
   const lockedWhy = locked ? t('bag.locked_first') : '';
   h += item('m-sell', t('controls.sell_now'), !locked && !sellWhy, '', lockedWhy || sellWhy);
-  h += item('m-market', t('controls.list_on_market'), !locked, '', lockedWhy);
+  /* trading off by the server's last market answer: one plain off line, never a press into a paused Weighhouse (market-door.js tradingShut) */
+  if (tradingShut(st.cs)) h += item('m-market', t('bag.trading_later'), false, ' data-off-why="' + esc(t('bag.trading_later')) + '"', '');
+  else h += item('m-market', t('controls.list_on_market'), !locked, '', lockedWhy);
   h += item('m-lock', locked ? t('controls.unlock') : t('controls.lock'), !!st.rules);
   h += item('m-select', sc.sel.has(id) ? t('controls.deselect') : t('controls.select'), true);
   h += item('m-link', t('bag.link'), !!(ctx.account && ctx.account.social));

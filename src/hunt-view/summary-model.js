@@ -214,6 +214,12 @@ export function bestFind(rows, was = {}) {
   return top && standout(top.item) ? top.item : null;
 }
 
+/** Every find that stands out (gear or a Rare) past the counts `was` had, best first (rankLoot): the away card picks its Best find among
+    them, the first one a hero can use or one that sells high (../shell/away-party.js bestOf). Item ids. */
+export function findsOf(rows, was = {}) {
+  return rankLoot(rows.filter((l) => l.count > (was[l.item] || 0) && standout(l.item))).map((l) => l.item);
+}
+
 /**
  * The hunt section's session, read tolerantly. Null when there is no session
  * or it is still open (`ended` false).

@@ -20,7 +20,7 @@
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
-import { lootFor, lootForWords } from '../loot-for.js';
+import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { runIntent } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
@@ -293,7 +293,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    const loot = cur.loot.map(([it, n]) => ({ it, n, use: heroes.length ? lootForWords(lootFor(heroes, it)) : '' }));
+    const loot = topLoot(heroes, cur.loot);
     const finds = roomFinds(ctx, cs, cur);
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
     const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
@@ -442,7 +442,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
     });
     return;
   }
-  if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops }).then(mark); return; }
+  if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops, wear: s.wear }, ctx.account).then(mark); return; }
   /* Sell, and Sell spare gear (the outgrown pieces: nothing to plan after, a piece is never junk), each sold on until its stacks are gone */
   if (step === 'sell' || step === 'spare') {
     const lines = s.lines, fresh = s.fresh || [];

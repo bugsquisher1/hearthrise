@@ -114,7 +114,7 @@ export function kindWords(id, piece) {
   const imb = imbueOfItem(id);
   if (imb) return t('item.kind_imbue', { slot: slotLabel(imbueSlotOf(imb)) });
   if (k === 'material') return t('item.kind_material');
-  /* a Rare drop kept for itself (bag-model.js kindOf: never Junk), named as the bag's chip names it */
+  /* a Rare drop kept for itself (bag-model.js kindOf: never Junk), named as the bag's chip names it (Valuables: "Rare" is a Trait piece's) */
   if (k === 'rare' && !it.type) return t('item.kind_rare');
   return typeWord(it.type, 'item.type_item');
 }

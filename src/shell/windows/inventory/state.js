@@ -122,12 +122,20 @@ export function foodToBar(st, id) {
     && s.action.type === 'consume' && CONSUMABLES[s.action.id] && CONSUMABLES[s.action.id].source === 'store' && CONSUMABLES[s.action.id].kind === c.kind));
 }
 
+/** A copy of the very piece the hero wears where it would go (bag-model.js equipSlotFor: a second ring beside the first is no copy):
+    Equip would change nothing (blind playthrough 2026-12-13, C1-F18). Pure. */
+export function sameAsWorn(st, id) {
+  const s = id ? equipSlotFor(id, st.eq || {}) : null;
+  return !!s && !!st.eq && st.eq[s] === id;
+}
+
 /** The one primary action for a stack: [verb, label], or null. */
 export function primaryOf(st, id) {
   if (!id || !st.qty.has(id)) return null;
   const k = kindOf(id);
-  /* a press that has asked about the other hand reads its answer (actions.js wear; QA pass 10 F4: it still said Equip over the ask) */
-  if (k === 'gear') { const s = equipSlotFor(id, st.eq); return s ? ['equip', equipWord(st.sc, s, id)] : null; }
+  /* a press that has asked about the other hand reads its answer (actions.js wear; QA pass 10 F4: it still said Equip over the ask); a copy
+     of the worn piece leads with Sell, or nothing, never an Equip that changes nothing (sameAsWorn) */
+  if (k === 'gear' && !sameAsWorn(st, id)) { const s = equipSlotFor(id, st.eq); return s ? ['equip', equipWord(st.sc, s, id)] : null; }
   /* a food the bar never names while it buys the store's (fast-forward playtest 2026-12-06: 400 Cooked Shark carried 26 h, 3,111 store
      Lobster eaten): Put on the bar, in front of that store slot (bar-assign.js); Eat stays in the menu */
   if (k === 'food') return foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')];

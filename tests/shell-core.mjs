@@ -1724,6 +1724,35 @@ async function runTests(mods) {
       } finally { Date.now = real; }
     });
 
+    /* R3v THE VIEWED HERO IS ON THE CARD (live playthrough v0.3.12: a tab hidden an hour, the card listed Sol, Kett and Cade and a total short
+       of Wrennick's 11,966 gp). The hero on screen streams on for awayAfterMs after the page hides; a read in those seconds judged its return
+       (nothing away yet) and took it off the returning set, so the page shown again judged every hero but it. Hidden, nothing is judged. */
+    t('R3v a page hidden an hour tells every hero, the viewed one too, and the party gold is every hero\'s', () => {
+      const party = ['Wren', 'Sol'].map((name, slot) => {
+        const env = { name, level: { xp: XP57, level: 57, into: 0, need: 1 },
+          hunt: { session_id: 's-' + slot, hunt_id: 'wickstead', ended: false, session: {}, hero: {}, pose: { units: [] } },
+          hunt_analyzer: { hero: { kills: 5, coins: 100, waste: 10 } } };
+        return Object.assign(heroOf(env, { s: 's-' + slot, at: T0, xp: XP57, lv: 57, h: 'wickstead', gold: 100, sp: 10, kills: 5 }, T0 + 5000), { slot });
+      });
+      const centre = AL.createAlertCenter({ viewed: 0, character: (s) => party[s], characters: () => party, subscribe: () => () => {} }, { track: () => {}, clock: () => 0 });
+      const say = (cs) => { for (const fn of cs.subs) fn(cs, 'changed'); };
+      centre.leaving({ hidden: true });
+      /* the viewed hero's live read 10 s into the hidden page */
+      party[0].serverNow = () => T0 + 10000;
+      say(party[0]);
+      /* an hour on, the page is shown and each hero's catch-up lands */
+      party.forEach((cs, i) => {
+        cs.serverNow = () => T0 + H;
+        cs.env = Object.assign({}, cs.env, { level: { xp: XP57 + 900, level: 57, into: 0, need: 1 }, hunt_analyzer: { hero: { kills: 300, coins: 12100 + i, waste: 110 } } });
+      });
+      if (typeof centre.shown === 'function') centre.shown();
+      for (const cs of party) say(cs);
+      const card = centre.list().filter((a) => a.kind === 'away').sort((a, b) => a.slot - b.slot).map((a) => [a.slot, a.facts.gold]);
+      eq(card, [[0, 11900], [1, 11901]], 'the card tells both heroes, the viewed one first');
+      eq(card.reduce((n, r) => n + r[1], 0), 23801, 'and the party gold is every hero\'s');
+      centre.destroy();
+    });
+
     /* R7 (audit 2026-11-18 A17): a fuel run watched to its end said what it burned. The runs retired with the old Inner Flame skill
        (lane/cloud-retire-flame-skill, 2026-12-05): a pointer the server still names from before says nothing, running or ended. */
     t('R7 a retired fuel run\'s pointer, watched to its end, raises no town line', () => {

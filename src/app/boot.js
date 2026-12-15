@@ -471,6 +471,8 @@ function startApp(win) {
   doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });
   /* A phone's tab may never run again once hidden, and a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */
   doc.addEventListener('visibilitychange', () => { if (alerts && doc.hidden) alerts.leaving({ hidden: true }); });
+  /* ...and shown again, the return is judged on each hero's next read, the viewed one's too (alerts.js shown) */
+  doc.addEventListener('visibilitychange', () => { if (alerts && !doc.hidden) alerts.shown(); });
   win.addEventListener('pagehide', () => { if (alerts) alerts.leaving(); });
   /* THE TAB LEFT OPEN (Tyler 2026-12-07: "I clicked back to the browser that was running my game... I don't know where to look"): the window's
      focus gone with the page still showing is the player looking elsewhere, its focus back the return (alerts.js attend: a hunt that ended

@@ -262,8 +262,10 @@ export const DANGER_GROUNDS = Object.freeze({
   /* RE-CUT 40-52 (the designer, 2026-12-13; one-hunt-ladder.md section 2: grounds every 5-10 Levels, the Ford opens 5 sooner): new-ground.mjs
      --entry 40 --top 52 (OPEN, no Steady death). refKillsHead 141, not the measured 135: C7 (tests/level-curve.mjs) read the hammer four at the
      band's top (52) 1.25 of the hours at 135 (3 seeds x 2 h), 1.19 at 46; at 141 the two read about 1.19 and 1.14. coinPm 7137 -> 7500: the four's Ford paid 1.08x the Warrens' gold at
-     40; now 1.12x at 40 and 1.16x at 43 (XP 1.10x and 1.09x), ground-pay.js re-measured */
-  hasks_ford: ground({ refStep: 590, floorStep: 555, topStep: 660, refKillsHead: 141, refHeld: 610, coinPm: 7500, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
+     40; now 1.12x at 40 and 1.16x at 43 (XP 1.10x and 1.09x), ground-pay.js re-measured.
+     ON THE TANK FOUR (12-targets 35): its monsters keep the anchor they were fitted at (formulaStep 590, as Muster's), so the cut reads refStep from
+     the tank four's hold, as every other ground's: kept at 590, the pay's reference would sit 70 steps under the four that sets it */
+  hasks_ford: ground({ refStep: 590, floorStep: 555, topStep: 660, refKillsHead: 141, refHeld: 610, coinPm: 7500, rowsKillsHead: 235, formulaStep: 590, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
   catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
@@ -377,12 +379,16 @@ export const DEPTHS = 20;
      ref              the MID four at the middle Level, to the nearest refTo (unchanged: the pay anchor)
      top (depth 20)   the BIS four at the top Level, to the nearest topTo, held to ref + PAY.gapMax (unchanged)
    The depths are cut evenly from floor to top, so the band under the reference is as wide as the fresh four is far behind: a company
-   entering at the floor climbs most of the band as it Levels, and the MID four reads about depth 13 to 14 where R10 had it at 10.5. */
+   entering at the floor climbs most of the band as it Levels, and the MID four reads about depth 13 to 14 where R10 had it at 10.5.
+     company          THE FOUR EVERY CELL PLAYS (the designer, 2026-12-15; 12-targets 35): the tank four (tank, bow, mage, healer), the four the
+                      game teaches (8.9.1: a tank and a healer are how a four goes deep). Cut on the hammer four, every band stood 7 to 12
+                      depths under it, so a Level 13 four held Wickstead's depth 20 inside 76 minutes. It is the pay's reference company too:
+                      a four with no tank holds shallower and is paid by its depth. tools/new-ground.mjs plays it and pins it on every cut */
 /* where a never-held hero opens (1105): openStep, else the floor. The start ground opens at 0 (designer, 2026-12-08) */
 export const openStepOf = (g) => (g && Number.isInteger(g.openStep) ? g.openStep : g ? g.floorStep : 0);
 /* the pay's reference step: a start ground's openStep + PAY.openGap, else refStep */
 export const payRefOf = (g) => (g && Number.isInteger(g.openStep) ? g.openStep + PAY.openGap : g ? g.refStep : 0);
-export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });
+export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5, company: Object.freeze(['tank', 'bow', 'mage', 'healer']) });
 
 /**
  * THE ITEM LEVELS A SCALE GROUND'S DROPS CARRY (lane/r10-more-grounds; 12-targets.md 3.3 and 8: the ground fixes the base, so every piece

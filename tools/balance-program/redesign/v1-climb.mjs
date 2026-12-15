@@ -359,7 +359,8 @@ process.stderr.write('V1: ' + jobs.length + ' seed jobs (' + cells.length + ' ce
 const { out, errors } = await playAll(jobs, WORKERS);
 if (errors.length) { console.error('V1 harness errors:\n' + errors.map((e) => '  ' + e.id + ': ' + e.error).join('\n')); }
 
-const report = { ground: GROUND, levels: [L, L + 3, L2], seeds: SEEDS, hours: HOURS, settleFromH: SETTLE_H, levers: { DANGER, CLIMB, RISKS: RISK_ROWS }, cells: {}, wallS: 0, candidate: CAND_ID };
+/* styles: the four every cell played, seat by seat (--styles; tools/new-ground.mjs pins the band's company from it, 12-targets 35) */
+const report = { ground: GROUND, levels: [L, L + 3, L2], styles: STYLES, seeds: SEEDS, hours: HOURS, settleFromH: SETTLE_H, levers: { DANGER, CLIMB, RISKS: RISK_ROWS }, cells: {}, wallS: 0, candidate: CAND_ID };
 TREE.done();
 for (const c of cells) {
   const seeds = [];

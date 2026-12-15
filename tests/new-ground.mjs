@@ -33,6 +33,12 @@
 //         is the engine's cap line, found exactly once in src/core/hunt/danger.js, and nothing else (the row, its depth reading, the pay)
 //   NG-10 THE OPENING (lane/v0312-grounds-design): tools/new-ground.mjs --open writes a staged ground's OPENING_MOVES (src/data/danger.js) onto
 //         the moved rows alone, each keeping its other band fields; a move onto no row, or of a field that is not a band field, writes nothing
+//   NG-11 THE BAND'S COMPANY IS THE TANK FOUR (the designer, 2026-12-15; 12-targets 35): every measured pin was cut on src/data/danger.js
+//         BAND_RULE.company and says so (pin.company), each of its three reports played that four (v1-climb.mjs report.styles), and its coin was
+//         read by the same four on the band as pinned (coinEvidence: its refStep, personal loot); tools/new-ground.mjs --write refuses another
+//         four, and a four that is not four seats. Cut on the hammer four, every band stood 7 to 12 depths under the four the game teaches
+//   (NG-1 reads a pin's coinPm back from its coinEvidence where it has one: the coin cell new-ground --write plays on the cut band, the
+//   hour a player is paid, EL-PAY, 12-targets 34 and 35; the ref cell's party roll no longer sets the coin)
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Content coherence - grounds, Traits, moves and Signatures have their homes (29 mutants)"):
 //  THE CONTENT PIPELINE (lane/content-pipeline, docs/design/redesign/24-content-pipeline.md): every scale ground has its band,
@@ -45,7 +51,8 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening } from '../tools/lib/danger-band.mjs';
+import { spawnSync } from 'node:child_process';
+import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening, steadyCell } from '../tools/lib/danger-band.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -83,10 +90,16 @@ for (const [g, pin] of Object.entries(PINS)) {
   /* a pin cut with the ground's coin level (it carries coinPm) is read back with it, as tools/new-ground.mjs read it */
   /* read with its absolute band as the tool cut it, so a verdict the absolute checks set (a sustain share out of its band) reads back too */
   const ev = evidenceOf(g, pin);
+  /* (12-targets 35) a pin whose coin the coin cell read: the band from the three cells, the coin from that cell, as new-ground --write cut them */
+  const coinEv = pin.coinEvidence ? json(pin.coinEvidence) : null;
   const c = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, pin.hand ? null : absOf(g, { refLevel: ev.ref.levels[0] }), { anchorStep: anchorOf(row),
-    coin: pin.coinPm !== undefined ? coinOf(row) : null });
+    coin: !coinEv && pin.coinPm !== undefined ? coinOf(row) : null });
+  if (coinEv) {
+    const cl = coinLevelFrom(steadyCell(coinEv), { wage: wage(levelStep(row.refLevel)), played: coinEv.played, payCoinPm: PAY.coinPm });
+    if (cl && cl.coinPm !== null) c.band.coinPm = cl.coinPm;
+  }
   const keys = pin.hand ? ['floorStep'] : BAND_KEYS;
-  for (const k of keys) ok(c.band[k] === row[k], 'NG-1 ' + g + ' ' + k + ' cuts ' + c.band[k] + ' from its evidence, the row says ' + row[k]);
+  for (const k of keys) ok(c.band[k] === row[k], 'NG-1 ' + g + ' ' + k + ' cuts ' + c.band[k] + ' from its evidence' + (k === 'coinPm' && coinEv ? ' (' + pin.coinEvidence + ')' : '') + ', the row says ' + row[k]);
   ok(c.verdict === pin.verdict, 'NG-1 ' + g + ' verdict ' + c.verdict + ', its pin says ' + pin.verdict);
 }
 /* NG-2 */
@@ -141,9 +154,9 @@ ok(Object.keys(OPENING_MOVES).length > 0 && applyOpening(src, DANGER_GROUNDS, { 
 ok(applyOpening(src, DANGER_GROUNDS, { pyre_field: { gearLevel: 1 } }) === null, 'NG-10 a move of a field that is not a band field was written');
 /* refHeld (lane/depth-reading-fix): added after refKillsHead when the band carries it, dropped when it does not, nothing else moved */
 const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235, refHeld: 600 });
-ok(h && /topStep: 710, refKillsHead: 235, refHeld: 600, (?:rowsKillsHead: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
+ok(h && /topStep: 710, refKillsHead: 235, refHeld: 600, (?:rowsKillsHead: \d+, )?(?:formulaStep: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
 const h2 = h && rewriteRow(h, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235 });
-ok(h2 && /topStep: 710, refKillsHead: 235, (?:rowsKillsHead: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
+ok(h2 && /topStep: 710, refKillsHead: 235, (?:rowsKillsHead: \d+, )?(?:formulaStep: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
 /* a band field past the row's own fields (lane/regen-throw: the Cellar's coinPm after its rowsKillsHead and hpPm was written a second time,
    and the old one, the later key, won): every band field is written once, at the head, and the row's own fields stay */
 const split = '  split_field: ground({ refStep: 60, floorStep: 0, topStep: 125, refKillsHead: 340, rowsKillsHead: 135, hpPm: 400, coinPm: 114400, gearLevel: tierLevel(0) }),\n';
@@ -202,6 +215,47 @@ ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, re
     const ev = evidenceOf(g, pin);
     for (const cell of ['floor', 'ref', 'top']) ok(ev[cell].candidate === TOP_FREE_ID, 'NG-9 ' + g + ' ' + cell + ' cell was played as ' + JSON.stringify(ev[cell].candidate) + ', not free of the top (' + TOP_FREE_ID + '): node tools/new-ground.mjs ' + g + ' ... --write');
   }
+}
+/* NG-11 (12-targets 35): every measured pin, its reports and its coin read on the band rule's company. Pure over (pins, company, read) */
+function companyFails(pins, company, read) {
+  const out = [], same = (st) => Array.isArray(st) && st.length === company.length && st.every((x, i) => x === company[i]);
+  for (const [g, pin] of Object.entries(pins)) {
+    if (pin.hand) continue;
+    if (!same(pin.company)) { out.push('NG-11 ' + g + ' was cut on ' + JSON.stringify(pin.company || null) + ', not the band rule\'s company ' + company.join(', ') + ': node tools/new-ground.mjs ' + g + ' ... --write'); continue; }
+    const ev = read.evidence(g, pin);
+    for (const cell of ['floor', 'ref', 'top']) if (!same(ev[cell].styles)) out.push('NG-11 ' + g + ' ' + cell + ' report played ' + JSON.stringify(ev[cell].styles || null) + ', its pin says ' + company.join(', '));
+    const row = read.row(g);
+    if (!pin.coinEvidence) { if (row && Number.isInteger(row.refLevel)) out.push('NG-11 ' + g + ' has no coin read on its band (coinEvidence): its coin was not read on the hour a player is paid'); continue; }
+    const ce = read.json(pin.coinEvidence);
+    if (!same(ce.styles) || ce.personalLoot !== true || !row || ce.refStep !== row.refStep || ce.L !== row.refLevel) out.push('NG-11 ' + g + ' coin read on ' + JSON.stringify({ styles: ce.styles, personalLoot: ce.personalLoot, refStep: ce.refStep, L: ce.L })
+      + ', not this company with personal loot on refStep ' + (row && row.refStep) + ' at Level ' + (row && row.refLevel));
+  }
+  return out;
+}
+{
+  const read = { evidence: evidenceOf, row: (g) => DANGER_GROUNDS[g], json };
+  const company = BAND_RULE.company;
+  ok(Array.isArray(company) && company.length === 4, 'NG-11 BAND_RULE.company is not a four: ' + JSON.stringify(company));
+  for (const f of companyFails(PINS, company, read)) fails.push(f);
+  /* the arm bites: a pin cut on the hammer four, a report of another four, a coin read off the band (planted on copies of a real pin) */
+  const [g0, p0] = Object.entries(PINS).find(([, p]) => !p.hand && p.coinEvidence) || [];
+  if (!g0) fails.push('NG-11 no pin carries a coin read to plant on');
+  else {
+    const hammer = ['hammer', ...company.slice(1)];
+    const plant = (pin, rd = read) => companyFails({ [g0]: pin }, company, rd).length > 0;
+    ok(!plant(p0), 'NG-11 the control pin ' + g0 + ' reads red');
+    ok(plant({ ...p0, company: hammer }), 'NG-11 a pin cut on the hammer four reads green');
+    ok(plant(p0, { ...read, evidence: (g, p) => { const e = evidenceOf(g, p); return { ...e, top: { ...e.top, styles: hammer } }; } }), 'NG-11 a report of another four reads green');
+    ok(plant(p0, { ...read, json: (f) => ({ ...json(f), refStep: json(f).refStep + 10 }) }), 'NG-11 a coin read off the pinned band reads green');
+    ok(plant(p0, { ...read, json: (f) => ({ ...json(f), personalLoot: false }) }), 'NG-11 a coin read on the party roll reads green');
+    ok(plant({ ...p0, coinEvidence: undefined }), 'NG-11 a pin with no coin read reads green');
+  }
+  /* --write refuses another four, and a party that is not four seats, before any cell plays */
+  const tool = (extra) => spawnSync(process.execPath, [join(ROOT, 'tools', 'new-ground.mjs'), 'wickstead', '--entry', '10', '--top', '18', ...extra], { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
+  const other = tool(['--styles', 'hammer,bow,mage,healer', '--write']);
+  ok(other.status === 1 && /band rule's company/.test(other.stderr), 'NG-11 new-ground --write on the hammer four exited ' + other.status + ': ' + (other.stderr || '').trim().slice(0, 160));
+  const pair = tool(['--styles', 'tank,healer']);
+  ok(pair.status === 2 && /a four/.test(pair.stderr), 'NG-11 new-ground on a pair exited ' + pair.status + ': ' + (pair.stderr || '').trim().slice(0, 160));
 }
 /* NG-5 */
 const g = HUNT_GROUNDS.muster_barrows, base = packPrint(g, MONSTERS, monstersOn);

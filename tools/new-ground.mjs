@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/new-ground.mjs — PUT A GROUND ON THE DANGER SCALE IN ONE COMMAND (lane/content-pipeline, 2026-11-22).
 //
-//   node tools/new-ground.mjs <ground> --entry L --top L [--mid L] [--seeds 4] [--hours 12] [--settle 4] [--hold-level] [--workers 6] [--write]
+//   node tools/new-ground.mjs <ground> --entry L --top L [--mid L] [--styles a,b,c,d] [--seeds 4] [--hours 12] [--settle 4] [--hold-level] [--workers 6] [--write]
 //   node tools/new-ground.mjs <ground> --ref a.json --top-report b.json --floor c.json [--write]     (read reports already run)
 //
 // THE BAND IS A FORMULA, THIS IS ITS MEASURING CHECK (lane/foundations-block, 2026-11-23; src/data/bands.js): a ground's band in absolute
@@ -12,7 +12,7 @@
 // at the row's refLevel, and the reference company's sustain shares inside src/data/sustain.js's bands.
 // docs/design/redesign/24-content-pipeline.md section 2. R10 cut three bands by hand: three v1-climb runs a ground (LOW kits at the
 // entry Level, BIS at the top Level, MID at the middle), then the rounding and the cap read off by eye into src/data/danger.js. This
-// runs the same three cells (tools/balance-program/redesign/v1-climb.mjs, the Steady mixed four, held from hour 4), cuts the band by
+// runs the same three cells (tools/balance-program/redesign/v1-climb.mjs, the Steady band company, held from hour 4), cuts the band by
 // the band rule (src/data/danger.js BAND_RULE: the floor where the fresh LOW four holds, lane/band-floor; tools/lib/danger-band.mjs),
 // and prints the verdict:
 //   OPEN     no Steady death in any cell and the band is ordered (the LOW four holds depth 1 by the rule)
@@ -23,6 +23,16 @@
 //          row yet gets the row printed to paste: its gear base (gearLevel), drop home (ladderTier or named) and Trait pool are the
 //          designer's, never a tool's. Paste it and run again with --write.
 // Reports land in tools/balance-program/redesign/grounds/<ground>-{floor,top,ref}.{json,txt}.
+// THE COMPANY IS THE TANK FOUR (the designer, 2026-12-15; 12-targets 35): every cell plays src/data/danger.js BAND_RULE.company (tank, bow,
+// mage, healer), the four the game teaches; cut on the hammer four every band stood 7 to 12 depths under it. --styles plays another four for a
+// dry run (always four seats: every party is a four); --write refuses any four but the rule's, and the pin records the company it was cut on
+// (tests/new-ground.mjs NG-11 holds every pin and its three reports to it).
+// THE COIN IS READ ON THE CUT BAND, ON THE HOUR A PLAYER IS PAID (12-targets 34 and 35, EL-PAY): --write sets the band on the row, then plays a
+// fourth cell on it: the same company at the row's refLevel, its MID kit (its own tier on a one-tier ground), Steady, from its held start
+// (refStep - DANGER.startMargin), the Level held, personal loot (each hero's own drops of its own way), --coin-seeds 4 x --coin-hours 3. Its coin
+// and loot at the store's price a head, over wage(refLevel), inside EL-PAY's 0.95 to 1.05 keeps the row's coinPm; outside it, the one multiple
+// that puts the hour on the wage (tools/lib/danger-band.mjs coinLevelFrom). Its report is grounds/<ground>-coin.json, pinned as coinEvidence
+// (NG-1 reads the coinPm back from it). The ref cell's coin (the party's one roll, the climb from step 0 in it) no longer sets the coin.
 // THE CLIMB IS MEASURED FREE (lane/designer-bd9, 12-targets 8.10): on a ground with a row every cell plays a scratch copy whose climb
 // stops only at DANGER.stepMax (tools/lib/danger-band.mjs topFreeCandidate, v1-climb --candidate; the row and its depth reading as they
 // stand), so the top is the strong four's hold, never the cap the last cut set (a capped climb reads a few steps under its cap, and the
@@ -40,7 +50,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, wr
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, packPrint, rewriteRow, anchorOf, topFreeCandidate, applyOpening } from './lib/danger-band.mjs';
+import { bandFromReports, packPrint, rewriteRow, anchorOf, topFreeCandidate, applyOpening, coinLevelFrom } from './lib/danger-band.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -57,6 +67,13 @@ const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
 const { SUSTAIN } = await imp('src/data/sustain.js');
 const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
+/* THE BAND'S COMPANY (12-targets 35): the rule's four unless --styles names another, which a --write refuses */
+const { MAIN: STYLE_MAIN } = await imp('tools/balance-program/progression-grid.mjs');
+const COMPANY = BAND_RULE.company;
+const STYLES = arg('styles') ? arg('styles').split(',') : [...COMPANY];
+if (STYLES.length !== 4 || STYLES.some((x) => !Object.prototype.hasOwnProperty.call(STYLE_MAIN, x))) die('--styles names a four, seat by seat, of ' + Object.keys(STYLE_MAIN).join(', ') + ' (every party is a four)');
+const onRule = (st) => Array.isArray(st) && st.length === COMPANY.length && st.every((x, i) => x === COMPANY[i]);
+if (argv.includes('--write') && !onRule(STYLES)) die('--write cuts a band on the band rule\'s company alone (src/data/danger.js BAND_RULE.company: ' + COMPANY.join(', ') + '), not ' + STYLES.join(', '), 1);
 const ground = HUNT_GROUNDS[G];
 if (!ground) die(G + ' is not a ground (src/data/hunt-grounds.js HUNT_GROUNDS): author its pack first (node tools/pack.mjs new ...)');
 
@@ -79,12 +96,18 @@ if (argv.includes('--open')) {
 if (MOVES) console.log('opening moves (src/data/danger.js OPENING_MOVES, applied by --open the day ' + G + ' opens): ' + movesText(MOVES));
 
 const OUT = join(ROOT, 'tools', 'balance-program', 'redesign', 'grounds');
+const OWN_TIER = insideOneTier(G);
 const readJson = (p) => JSON.parse(readFileSync(resolve(p), 'utf8'));
 let reports, levels;
 if (arg('ref')) {
   if (!arg('top-report') || !arg('floor')) die('--ref needs --top-report and --floor (the floor is where the fresh LOW four holds, danger.js BAND_RULE)');
   reports = { ref: readJson(arg('ref')), top: readJson(arg('top-report')), floor: readJson(arg('floor')) };
   levels = { entry: reports.floor.levels[0], top: reports.top.levels[0], mid: reports.ref.levels[0] };
+  /* reports already run carry the four they played (v1-climb.mjs report.styles): the three must agree, and a --write must be the rule's */
+  const played = ['ref', 'top', 'floor'].map((c) => reports[c].styles);
+  if (!played.every((st) => Array.isArray(st) && st.join(',') === played[0].join(','))) die('the three reports played different fours, or name none (v1-climb.mjs report.styles): ' + played.map((st) => (st || ['?']).join(',')).join(' / '));
+  STYLES.splice(0, STYLES.length, ...played[0]);
+  if (argv.includes('--write') && !onRule(STYLES)) die('--write cuts a band on the band rule\'s company alone (src/data/danger.js BAND_RULE.company: ' + COMPANY.join(', ') + '), these reports played ' + STYLES.join(', '), 1);
 } else {
   const entry = Number(arg('entry')), top = Number(arg('top'));
   if (!(entry > 0 && top > entry)) die('--entry and --top are the ground\'s Level band (entry < top)');
@@ -93,7 +116,6 @@ if (arg('ref')) {
   levels = { entry, top, mid };
   mkdirSync(OUT, { recursive: true });
   const V1 = join(ROOT, 'tools', 'balance-program', 'redesign', 'v1-climb.mjs');
-  const OWN_TIER = insideOneTier(G);
   /* THE CLIMB IS MEASURED FREE (lane/designer-bd9; tools/lib/danger-band.mjs topFreeCandidate): on a ground with a row, every cell plays a
      copy whose climb stops only at the scale's stepMax (the row untouched), so no cell measures the cap its last cut set */
   const FREE = DANGER_GROUNDS[G] ? topFreeCandidate(readFileSync(join(ROOT, 'src', 'core', 'hunt', 'danger.js'), 'utf8')) : null;
@@ -107,7 +129,7 @@ if (arg('ref')) {
     process.stderr.write('new-ground: ' + G + ' ' + cell + ' (' + gear + ' kits, Level ' + L + ')\n');
     /* --hold-level (lane/scale-early-grounds): each company stays at its Level all day (v1-climb.mjs --hold-level), for a ground whose
        Levels come faster than a measuring day (under about Level 20) or whose hunt ends at a Level (the Mill Cellar's at 5) */
-    const txt = execFileSync(process.execPath, [V1, '--ground', G, '--level', String(L), '--gear', gear, '--seeds', arg('seeds', '4'), '--hours', arg('hours', '12'),
+    const txt = execFileSync(process.execPath, [V1, '--ground', G, '--level', String(L), '--gear', gear, '--styles', STYLES.join(','), '--seeds', arg('seeds', '4'), '--hours', arg('hours', '12'),
       '--settle', arg('settle', '4'), '--workers', arg('workers', '6'), '--only', 'base:steady', '--json', json, ...(argv.includes('--hold-level') ? ['--hold-level'] : []), ...(FREE ? ['--candidate', FREE_JSON] : []),
       /* A GROUND INSIDE ONE GEAR TIER (src/core/bands.js insideOneTier; 29-tuning-pass.md 7.5): every cell in the ground's own tier's kit */
       ...(OWN_TIER ? ['--max-il', String(DANGER_GROUNDS[G].gearLevel + GEAR_STEPS.tierSteps - 1)] : [])],
@@ -131,17 +153,19 @@ const anchorStep = anchorOf(DANGER_GROUNDS[G]);
 const { wage, levelStep } = await imp('src/core/wage.js');
 const coin = DANGER_GROUNDS[G] && Number.isInteger(DANGER_GROUNDS[G].refLevel)
   ? { wage: wage(levelStep(DANGER_GROUNDS[G].refLevel)), played: Number.isInteger(DANGER_GROUNDS[G].coinPm) ? DANGER_GROUNDS[G].coinPm : PAY.coinPm, payCoinPm: PAY.coinPm } : null;
-const cut = bandFromReports(reports, PAY, DEPTHS, BAND_RULE, abs, { anchorStep, coin });
+/* the band is cut without the coin: the coin cell reads it on the cut band (above), and until it has the row keeps the coin it has */
+const cut = bandFromReports(reports, PAY, DEPTHS, BAND_RULE, abs, { anchorStep });
+if (DANGER_GROUNDS[G] && Number.isInteger(DANGER_GROUNDS[G].coinPm)) cut.band.coinPm = DANGER_GROUNDS[G].coinPm;
 const { _lowDepth, ...band } = cut.band;
 const print = packPrint(ground, MONSTERS, monstersOn, DANGER_GROUNDS[G] && DANGER_GROUNDS[G].monsters, DANGER_GROUNDS[G] && DANGER_GROUNDS[G].formulaStep);
 const row = DANGER_GROUNDS[G];
-console.log('\n' + G + ' on the Danger scale (the Steady mixed four, v1-climb.mjs): ' + cut.verdict);
+console.log('\n' + G + ' on the Danger scale (the Steady four of ' + STYLES.join(', ') + (onRule(STYLES) ? ', the band rule\'s company' : ', NOT the band rule\'s company') + ', v1-climb.mjs): ' + cut.verdict);
 console.log('  MID  Level ' + cut.cells.ref.L + ': held ' + cut.cells.ref.held + ', ' + cut.cells.ref.killsPerH + ' kills an hour');
 console.log('  BIS  Level ' + cut.cells.top.L + ': held ' + cut.cells.top.held);
 console.log('  LOW  Level ' + cut.cells.floor.L + ': held ' + cut.cells.floor.held + ', lowest seed ' + cut.cells.floor.lowest + ' (depth ' + _lowDepth + ' of ' + DEPTHS + ')');
 console.log('  band refStep ' + band.refStep + (anchorStep === null ? '' : ' (the formula\'s anchor, kept)') + '  floorStep ' + band.floorStep + '  topStep ' + band.topStep + (band.refKillsHead ? '  refKillsHead ' + band.refKillsHead : '  refKillsHead (PAY.refKillsHead ' + PAY.refKillsHead + ')')
   + (band.refHeld !== undefined ? '  refHeld ' + band.refHeld + ' (the reference four\'s hold, the depth reading\'s middle)' : '')
-  + (band.coinPm !== undefined ? '  coinPm ' + band.coinPm + ' (the ground\'s coin level)' : ''));
+  + (band.coinPm !== undefined ? '  coinPm ' + band.coinPm + ' (the ground\'s coin level as it stands: --write reads it on the cut band)' : ''));
 if (row) console.log('  today  refStep ' + row.refStep + '  floorStep ' + row.floorStep + '  topStep ' + row.topStep + '  refKillsHead ' + (row.refKillsHead || '-') + '  refHeld ' + (row.refHeld === undefined ? '-' : row.refHeld));
 for (const n of cut.notes) console.log('  note: ' + n);
 for (const n of cut.info) console.log('  info: ' + n);
@@ -149,7 +173,7 @@ console.log('  print of the rows measured: ' + print);
 /* the measured holds read through the row's bridge as absolute steps (src/core/bands.js absPmOf): where each company sits in Levels of strength */
 if (row) console.log('  as absolute steps on the row: LOW ' + (absPmOf(G, Math.round(cut.cells.floor.held)) / 1000).toFixed(1) + ', MID ' + (absPmOf(G, Math.round(cut.cells.ref.held)) / 1000).toFixed(1) + ', BIS ' + (absPmOf(G, Math.round(cut.cells.top.held)) / 1000).toFixed(1) + ' (refLevel ' + row.refLevel + '); depths LOW ' + depthAt(G, Math.round(cut.cells.floor.lowest)) + ' (lowest seed), MID ' + depthAt(G, Math.round(cut.cells.ref.held)) + ', BIS ' + depthAt(G, Math.round(cut.cells.top.held)));
 
-if (!argv.includes('--write')) { console.log('\n(dry run: --write sets the band on the row and pins it in tests/danger-band-pins.json)'); process.exit(0); }
+if (!argv.includes('--write')) { console.log('\n(dry run: --write sets the band on the row, reads its coin on it and pins both in tests/danger-band-pins.json)'); process.exit(0); }
 if (!row) {
   console.log('\nNo DANGER_GROUNDS row for ' + G + ' yet. Paste this into src/data/danger.js (the gear base, drop home and Trait pool are yours),');
   console.log('then run again with --write so the pin records the print:\n');
@@ -159,11 +183,35 @@ if (!row) {
   process.exit(1);
 }
 const DJS = join(ROOT, 'src', 'data', 'danger.js');
-const next = rewriteRow(readFileSync(DJS, 'utf8'), G, band);
-if (next === null) die('the ' + G + ' row in src/data/danger.js is not on one line in the refStep, floorStep, topStep order: set it by hand, then pin', 1);
-writeFileSync(DJS, next);
+const writeBand = (b) => {
+  const next = rewriteRow(readFileSync(DJS, 'utf8'), G, b);
+  if (next === null) die('the ' + G + ' row in src/data/danger.js is not on one line in the refStep, floorStep, topStep order: set it by hand, then pin', 1);
+  writeFileSync(DJS, next);
+};
+writeBand(band);
+/* THE COIN CELL (header): played on the tree with the band just written (its workers load the rows from disk), from the held start */
+let coinEvidence;
+if (coin) {
+  const { playCells } = await imp('tools/balance-program/redesign/held-four.mjs');
+  const start = Math.max(0, band.refStep - DANGER.startMargin), seeds = Number(arg('coin-seeds', '4')), hours = Number(arg('coin-hours', '3'));
+  process.stderr.write('new-ground: ' + G + ' coin (mid kits, Level ' + row.refLevel + ' held, personal loot, from step ' + start + ', ' + seeds + ' seeds x ' + hours + ' h)\n');
+  const got = (await playCells(ROOT, [{ id: 'coin', ground: G, L: row.refLevel, styles: STYLES, risk: 'steady', hours, seeds, holdLevel: true, windowMs: 30000, personalLoot: true, start,
+    ...(OWN_TIER ? { maxIl: row.gearLevel + GEAR_STEPS.tierSteps - 1 } : {}) }], { workers: Number(arg('workers', '6')) })).coin;
+  const report = { ground: G, styles: STYLES, L: row.refLevel, seeds, hours, start, refStep: band.refStep, played: coin.played, personalLoot: true, wage: coin.wage,
+    cells: { 'base:steady': { L: row.refLevel, deaths: got.deaths, held: { mean: Math.round(got.held * 10) / 10, perSeed: got.heldSeeds },
+      gold: { coinPerHeroH: { mean: Math.round(got.coinHeadH) }, incomePerHeroH: { mean: Math.round(got.incomeHeadH) }, storePerHeroH: { mean: Math.round(got.storeHeadH) } } } } };
+  coinEvidence = 'tools/balance-program/redesign/grounds/' + G + '-coin.json';
+  writeFileSync(join(ROOT, coinEvidence), JSON.stringify(report, null, 1) + '\n');
+  const cl = coinLevelFrom(report.cells['base:steady'], coin);
+  if (cl && cl.coinPm !== null) band.coinPm = cl.coinPm; else delete band.coinPm;
+  console.log('  coin: the four at Level ' + row.refLevel + ' from step ' + start + ' held ' + report.cells['base:steady'].held.mean + ', ' + report.cells['base:steady'].gold.incomePerHeroH.mean + ' a head an hour (coin '
+    + report.cells['base:steady'].gold.coinPerHeroH.mean + '), ' + (cl ? cl.ratio.toFixed(3) : '?') + ' of wage(' + row.refLevel + ') ' + coin.wage + ' at coinPm ' + coin.played + ': coinPm ' + (band.coinPm === undefined ? '(PAY.coinPm ' + PAY.coinPm + ')' : band.coinPm)
+    + (got.deaths ? '  note: C-3, the coin cell\'s four died ' + got.deaths + ' times' : ''));
+  writeBand(band);
+}
 const PINS = join(ROOT, 'tests', 'danger-band-pins.json');
 const pins = existsSync(PINS) ? readJson(PINS) : { _why: '', grounds: {} };
-pins.grounds[G] = { ...band, print, verdict: cut.verdict, levels, measured: new Date().toISOString().slice(0, 10), evidence: arg('ref') ? [arg('ref'), arg('top-report'), arg('floor')] : ['ref', 'top', 'floor'].map((c) => 'tools/balance-program/redesign/grounds/' + G + '-' + c + '.json') };
+pins.grounds[G] = { ...band, company: STYLES, print, verdict: cut.verdict, levels, measured: new Date().toISOString().slice(0, 10), evidence: arg('ref') ? [arg('ref'), arg('top-report'), arg('floor')] : ['ref', 'top', 'floor'].map((c) => 'tools/balance-program/redesign/grounds/' + G + '-' + c + '.json'),
+  ...(coinEvidence ? { coinEvidence } : {}) };
 writeFileSync(PINS, JSON.stringify(pins, null, 1) + '\n');
 console.log('\nwrote the band to src/data/danger.js and the pin to tests/danger-band-pins.json. Review the diff; the server catalogue: node tools/gen-danger.mjs');

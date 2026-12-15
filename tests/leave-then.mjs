@@ -23,7 +23,7 @@
 //              ONE waiting plan; B2 and B3 are never touched. The sweep waits while either is out. The world tick's engine lands both Leaves;
 //              the sweep then seats B0 and B1 in A's party (A's newest seats step out), the plan reads done in each hero's envelope, B2
 //              and B3 hunt on in B's company, a second sweep moves nothing. An invite that runs out on the walk home drops the plan
-//              `invite_expired` and seats nobody
+//              `invite_expired` and seats nobody; a plan whose hero is not home in half an hour drops `plan_expired`, nothing sent
 //   LT-INVITE  THE BROWSER CLOSED: B's four each hunt alone. B0's Invite of A0 from the hunt waits; the tick brings B0 home; the sweep
 //              invites (B0 leads a new party, the invite open to A0) and the plan reads `invited`. B1..B3 hunt on
 //   LT-VIEWED  BOTH PATHS, THE HUNT VIEWED: the real client (CharacterSession over the server, party-home.js homeThenJoin) sends ONE
@@ -158,8 +158,10 @@ async function closedArm(db, M) {
     if (out.filter((o) => o.leaving).map((o) => o.slot).join() !== '0,1') bad.push('LT-CLOSED the press sent home ' + JSON.stringify(out) + ', want B0 and B1 only');
     const again = await as(db, B, 'select public.hr_hunt_leave_join(0, $1::uuid, $2::int[], $3::int[], $4::uuid)', [invite, [1, 2, 3], [1], key]);
     if (!again || again.ok !== true || Number(await one(db, 'select count(*)::text from public.hunt_leave_plans where user_id = $1', [B])) !== 1) bad.push('LT-CLOSED a replayed key answered ' + JSON.stringify(again).slice(0, 200) + ' or wrote a second plan');
-    /* nobody home yet: the sweep runs nothing */
+    /* nobody home yet: the sweep runs nothing, and the finish itself refuses to run early whoever calls it */
     if (await sweep(db) !== 0 || (await seatsOf(db, pa)) !== 'A0,A1,A2,A3') bad.push('LT-CLOSED the plan ran before the heroes were home: ' + await seatsOf(db, pa));
+    const early = await one(db, 'select public.hr_leave_then_run(id) from public.hunt_leave_plans where user_id = $1 and state = $2', [B, 'waiting']);
+    if (early !== null || (await seatsOf(db, pa)) !== 'A0,A1,A2,A3') bad.push('LT-CLOSED the plan ran before the heroes were home (the finish called): ' + JSON.stringify(early));
     /* THE WORLD TICK lands both Leaves (nobody watching); B2 and B3 hunt on */
     await tick(db, M, B);
     const after = await openOf(db, B);
@@ -186,6 +188,19 @@ async function closedArm(db, M) {
     await sweep(db);
     const v = await viewOf(db, B, 0);
     if ((await seatsOf(db, pa)) !== 'A0,A1,A2,A3' || !v || !v.plan || v.plan.state !== 'dropped' || v.plan.why !== 'invite_expired') bad.push('LT-CLOSED an invite that ran out seated ' + await seatsOf(db, pa) + ' and reads ' + JSON.stringify(v));
+  });
+  /* A HERO THAT NEVER COMES HOME (its Leave stuck behind a settle that does not run): half an hour on the plan drops `plan_expired`, nothing
+     sent, and a hero that lands home later is never seated by it */
+  await H.inTx(db, async () => {
+    const { pa, invite } = await friends(db, M);
+    const press = await as(db, B, 'select public.hr_hunt_leave_join(0, $1::uuid, $2::int[], $3::int[], $4::uuid)', [invite, [1, 2, 3], [1], idem()]);
+    if (!press || press.pending !== true) { bad.push('LT-CLOSED HARNESS: the third press answered ' + JSON.stringify(press).slice(0, 200)); return; }
+    await db.query(`update public.hunt_leave_plans set created_at = now() - interval '31 minutes' where user_id = $1`, [B]);
+    const n = await sweep(db);
+    const v = await viewOf(db, B, 0);
+    await tick(db, M, B);
+    await sweep(db);
+    if (n !== 1 || !v || !v.plan || v.plan.state !== 'dropped' || v.plan.why !== 'plan_expired' || (await seatsOf(db, pa)) !== 'A0,A1,A2,A3') bad.push('LT-CLOSED a plan past half an hour (' + n + ' finished) reads ' + JSON.stringify(v) + ', A\'s party ' + await seatsOf(db, pa));
   });
   return bad;
 }
@@ -307,8 +322,10 @@ const ARMS = { closed: closedArm, invite: inviteArm, viewed: viewedArm };
 const MUTANTS = [
   { name: 'the finish runs while a hero is still out', arm: 'closed', want: /LT-CLOSED the plan ran before/, fn: 'public.hr_leave_then_run(uuid)',
     find: '  elsif exists (select 1 from public.hunt_sessions h where h.id = any (v_p.waits) and h.ended_at is null) then\n    return null;\n', replace: '' },
-  { name: 'the sweep finishes a plan before its heroes are home', arm: 'closed', want: /LT-CLOSED the plan ran before/, fn: 'public.hr_leave_then_sweep(integer)',
-    find: 'or not exists (select 1 from public.hunt_sessions h where h.id = any (p.waits) and h.ended_at is null))', replace: 'or true)' },
+  { name: 'a plan whose hero never comes home waits forever', arm: 'closed', want: /LT-CLOSED a plan past half an hour/, fn: 'public.hr_leave_then_sweep(integer)',
+    find: "and (p.created_at <= now() - interval '30 minutes'\n                      or not exists", replace: "and (false\n                      or not exists" },
+  { name: 'a plan past half an hour runs its Join anyway', arm: 'closed', want: /LT-CLOSED a plan past half an hour/, fn: 'public.hr_leave_then_run(uuid)',
+    find: "  if v_p.created_at <= now() - interval '30 minutes' then\n    v_why := 'plan_expired';\n  elsif", replace: '  if' },
   { name: 'the press sends no mate home', arm: 'closed', want: /LT-CLOSED the press sent home/, fn: 'public.hr_hunt_leave_join(integer,uuid,integer[],integer[],uuid)',
     find: '  v_slots := array[p_slot] || v_leave;', replace: '  v_slots := array[p_slot];' },
   { name: 'the press leaves the hunt but records nothing', arm: 'closed', want: /LT-CLOSED (the press answered|the sweep finished)/, fn: 'public.hr_leave_then_open(uuid,integer,text,jsonb,integer[],text,uuid)',

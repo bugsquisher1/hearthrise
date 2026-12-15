@@ -1,0 +1,13 @@
+{
+ "soot_devil": ["cw-heads", "c00", "pass", "black soot funnel with a dark knot and two orange sparks, no face", "head"],
+ "reek": ["cw-heads", "c01", "pass", "hunched lump of grey smoke with two dull red glints", "head"],
+ "char_oak": ["cw-heads", "c02", "pass", "burned oak trunk split with orange cracks, broken branches, no face", "head"],
+ "smolder": ["cw-heads", "c03", "pass", "hunched charcoal lumps with orange cracks, no horns", "head"],
+ "soot_knot": ["cw-parts", "c00", "pass", "black soot knot with an orange spark", "part"],
+ "collier_rake_tine": ["cw-parts", "c01", "pass", "long sooty iron tine (reads plain at x1)", "part"],
+ "reek_jar": ["cw-parts", "c02", "pass", "stoppered clay jar with grey smoke inside", "part"],
+ "char_oak_knot": ["cw-parts", "c03", "pass", "charred oak knot split by an orange crack", "part"],
+ "smolder_coal": ["cw-parts", "c04", "pass", "charcoal lump glowing in its cracks", "part"],
+ "smolders_poker": ["cw-parts", "c05", "pass", "long iron fire poker with a coal in its hook", "item"],
+ "colliers_hood": ["cw-parts", "c06", "pass", "soot-black leather hood with a neck flap", "item"]
+}

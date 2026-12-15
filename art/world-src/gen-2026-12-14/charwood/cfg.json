@@ -1,0 +1,75 @@
+{
+ "id": "charwood",
+ "brief": "art/briefs/ground-charwood.txt (from claude/project-thread-8bqco0 at 279977c721)",
+ "tiles": {
+  "a": {
+   "lower": "burned forest floor of black-brown char earth with small grains of black charcoal grit and a few tiny black twigs, very dark and dim, low contrast, no green, no moss",
+   "upper": "a path of soft cold grey wood ash, fine powdery grey ash with faint footprints and a few small black cinders, dim, never white, never cream"
+  },
+  "chain": [
+   {
+    "key": "turf-char",
+    "lower": "the dark skin of a charcoal burner's mound, packed blackened turf and soil with a few thin glowing orange cracks of fire, very dark, dim",
+    "upper": "base:lower"
+   },
+   {
+    "key": "leaves-char",
+    "lower": "a forest floor of dead dry brown oak leaves lying thickly, dull brown and dark tan, dim, no green",
+    "upper": "base:lower"
+   }
+  ]
+ },
+ "pieces": {
+  "cw_great_clamp": "pixel art game map landmark, a big low dome of dark packed turf over stacked wood, a charcoal burner's clamp, thin glowing orange seams in the turf, grey smoke rising from three small vents on top, a short wooden ladder leaning up its side, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, black, dark brown and grey with thin orange cracks, nothing else appears in the frame",
+  "cw_cord_stack": "pixel art game map landmark, a long low rank of cut oak logs, cordwood stacked neatly waist-high between upright stakes at each end, pale cut log ends facing out, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, oak brown and pale wood ends, dim, nothing else appears in the frame"
+ },
+ "bodies": {
+  "soot_devil": {
+   "size": 48,
+   "ref": "d5-sx/stills/goblin_digger/south.png",
+   "refnote": "the same angle and size as this small creature",
+   "subj": "the soot whirl",
+   "desc": "a small spinning whirl of black and dark grey soot like a little dust devil, a funnel shape wide at the top and narrow at the ground, a darker knot of soot at its heart, a few tiny orange sparks in it, no face, no eyes, not a flame, grey-black",
+   "hold": "spinning in place, its base touching the ground",
+   "atk": "spins forward fast into the target and back, the funnel leaning forward",
+   "dead": "the same soot whirl has collapsed into a low flat scatter of black soot on the ground across the bottom of the frame"
+  },
+  "reek": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same angle and about the same height as this man",
+   "subj": "the smoke column",
+   "desc": "a hunched column of thick grey-brown smoke shaped like a stooped figure, two small dull red glints for eyes, one long smoky arm, its lower half trailing down into the ground with no legs, soft lumpy smoke edges drawn as solid pixel shapes, never purple",
+   "hold": "hunched, the smoky arm hanging",
+   "atk": "draws the long smoky arm back and throws overarm, then sinks back",
+   "dead": "the same smoke column has sunk into a low flat drift of grey-brown smoke on the ground across the bottom of the frame"
+  },
+  "char_oak": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same angle and heavy build as this brute",
+   "subj": "the burned oak",
+   "desc": "a burned oak tree walking on its thick roots, its trunk black charred bark split open with glowing orange cracks inside, two broken black limbs for arms, a few broken black branches on top, no leaves, no face",
+   "hold": "standing on its roots, the broken limbs hanging",
+   "atk": "raises both broken limbs high and slams them down in front",
+   "dead": "the same burned oak has toppled and lies on its side across the bottom of the frame, the orange cracks gone dark"
+  },
+  "smolder": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same angle as this brute but much wider and heavier: he fills the frame from side to side",
+   "subj": "the charcoal giant",
+   "desc": "Smolder, a huge hunched wide giant built of stacked black charcoal lumps and patches of dark turf, no horns, no tail, a small smoking vent in his back like a charcoal mound with a thin grey smoke wisp, glowing orange cracks across his chest, a long iron fire poker with a hook in one fist, standing",
+   "hold": "the long iron poker held low in one fist",
+   "atk": "swings the long iron poker in a heavy sweep forward, then draws it back",
+   "dead": "the same charcoal giant has collapsed into a heap of black charcoal lumps across the bottom of the frame, the orange cracks gone dark, the poker beside it"
+  }
+ },
+ "repour": {
+  "dead_collier": {
+   "source": "art/world/oxroadfolk/dead_teamster",
+   "change": "scripted recolor of the shipped dead_teamster to soot-black, palette-locked; the brief's leather apron and iron rake in place of the whip are not drawn (0 gens re-pour as the coordinator set it); head re-poured the same way",
+   "gens": 0
+  }
+ }
+}

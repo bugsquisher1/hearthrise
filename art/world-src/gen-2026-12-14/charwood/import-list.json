@@ -1,0 +1,179 @@
+{
+ "rows": [
+  {
+   "set": "charwood",
+   "id": "soot_devil",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/soot_devil.png",
+   "verdict": "pass",
+   "size": "21x24",
+   "pixellab": {
+    "job": "d8bf271d-f02f-4941-93da-237cc438e62d",
+    "object": "d9bb2403-385a-407c-8b90-e1ae1d84e186",
+    "candidate": "cw-heads/c00"
+   },
+   "reason": "black soot funnel with a dark knot and two orange sparks, no face"
+  },
+  {
+   "set": "charwood",
+   "id": "reek",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/reek.png",
+   "verdict": "pass",
+   "size": "32x26",
+   "pixellab": {
+    "job": "d8bf271d-f02f-4941-93da-237cc438e62d",
+    "object": "d9bb2403-385a-407c-8b90-e1ae1d84e186",
+    "candidate": "cw-heads/c01"
+   },
+   "reason": "hunched lump of grey smoke with two dull red glints"
+  },
+  {
+   "set": "charwood",
+   "id": "char_oak",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/char_oak.png",
+   "verdict": "pass",
+   "size": "30x30",
+   "pixellab": {
+    "job": "d8bf271d-f02f-4941-93da-237cc438e62d",
+    "object": "d9bb2403-385a-407c-8b90-e1ae1d84e186",
+    "candidate": "cw-heads/c02"
+   },
+   "reason": "burned oak trunk split with orange cracks, broken branches, no face"
+  },
+  {
+   "set": "charwood",
+   "id": "smolder",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/smolder.png",
+   "verdict": "pass",
+   "size": "32x27",
+   "pixellab": {
+    "job": "d8bf271d-f02f-4941-93da-237cc438e62d",
+    "object": "d9bb2403-385a-407c-8b90-e1ae1d84e186",
+    "candidate": "cw-heads/c03"
+   },
+   "reason": "hunched charcoal lumps with orange cracks, no horns"
+  },
+  {
+   "set": "charwood",
+   "id": "soot_knot",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/soot_knot.png",
+   "verdict": "pass",
+   "size": "26x24",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c00"
+   },
+   "reason": "black soot knot with an orange spark"
+  },
+  {
+   "set": "charwood",
+   "id": "collier_rake_tine",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/collier_rake_tine.png",
+   "verdict": "pass",
+   "size": "27x27",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c01"
+   },
+   "reason": "long sooty iron tine (reads plain at x1)"
+  },
+  {
+   "set": "charwood",
+   "id": "reek_jar",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/reek_jar.png",
+   "verdict": "pass",
+   "size": "20x28",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c02"
+   },
+   "reason": "stoppered clay jar with grey smoke inside"
+  },
+  {
+   "set": "charwood",
+   "id": "char_oak_knot",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/char_oak_knot.png",
+   "verdict": "pass",
+   "size": "26x26",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c03"
+   },
+   "reason": "charred oak knot split by an orange crack"
+  },
+  {
+   "set": "charwood",
+   "id": "smolder_coal",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/smolder_coal.png",
+   "verdict": "pass",
+   "size": "24x22",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c04"
+   },
+   "reason": "charcoal lump glowing in its cracks"
+  },
+  {
+   "set": "charwood",
+   "id": "smolders_poker",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/smolders_poker.png",
+   "verdict": "pass",
+   "size": "28x28",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c05"
+   },
+   "reason": "long iron fire poker with a coal in its hook"
+  },
+  {
+   "set": "charwood",
+   "id": "colliers_hood",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/charwood/picks/icons/colliers_hood.png",
+   "verdict": "pass",
+   "size": "22x28",
+   "pixellab": {
+    "job": "e50990c1-1dbd-426e-9741-0408ee819d7c",
+    "object": "5f7da31d-bc2b-4167-ba53-0cd69dec543d",
+    "candidate": "cw-parts/c06"
+   },
+   "reason": "soot-black leather hood with a neck flap"
+  },
+  {
+   "set": "charwood",
+   "id": "dead_collier",
+   "clip": "all",
+   "verdict": "repour",
+   "source_id": "art/world/oxroadfolk/dead_teamster",
+   "change": "scripted recolor of the shipped dead_teamster to soot-black, palette-locked; the brief's leather apron and iron rake in place of the whip are not drawn (0 gens re-pour as the coordinator set it); head re-poured the same way",
+   "head": "assets/icons-bundle/pixel/heads/dead_teamster.png re-poured the same way (no new head drawn)",
+   "gens": 0
+  }
+ ]
+}

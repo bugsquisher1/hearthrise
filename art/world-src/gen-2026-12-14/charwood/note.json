@@ -1,0 +1,73 @@
+{
+ "calls": {
+  "char_oak": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "1a1945fb-72c1-4227-8dda-0b253f1ab64d"
+    ]
+   ],
+   "object": "21c7d472-17f0-4b55-a5ec-087913ca9a95",
+   "balance_before": 2567,
+   "balance_after_submit": 2567,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2543
+  },
+  "smolder": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "df4b989e-b40b-4777-a536-5f317b9dd60d"
+    ]
+   ],
+   "object": "5ab35d99-840a-4dbd-8ebb-7c5599dbd06c",
+   "balance_before": 2567,
+   "balance_after_submit": 2567,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2545
+  },
+  "soot_devil": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "76765d69-ee7f-4dde-80f6-9a034d071d71"
+    ]
+   ],
+   "object": "d62b9cde-1b78-4257-8701-aa203f2d3959",
+   "balance_before": 2567,
+   "balance_after_submit": 2567,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2543
+  },
+  "reek": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6f60bb3f-af5b-459d-96c6-ffa1c8866145"
+    ]
+   ],
+   "object": "4e8f2f5e-fcf1-4a47-8210-b73de0298de0",
+   "balance_before": 2567,
+   "balance_after_submit": 2567,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2546
+  }
+ },
+ "balance_after_all": 2543
+}

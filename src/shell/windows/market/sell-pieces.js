@@ -151,14 +151,16 @@ async function runList(o) {
   sc.pending = false;
   if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
   dropGesture(sc);
-  /* the server's ceiling for this piece, once it said it: the sheet shows it from now on */
-  if (!r.ok && r.error === 'price_above_cap' && r.figures && Number.isSafeInteger(r.figures.ceiling)) f.ceil.set(g.piece, r.figures.ceiling);
-  if (r.ok) {
+  if (!r.ok) {
+    sc.msg = refusalText(r, cs);
+    /* the server's ceiling for this piece, once it said it: the sheet shows it from now on */
+    if (r.error === 'price_above_cap' && r.figures && Number.isSafeInteger(r.figures.ceiling)) f.ceil.set(g.piece, r.figures.ceiling);
+  } else {
     const fee = goldWords(r.receipt && Number.isSafeInteger(r.receipt.fee) ? r.receipt.fee : sc.rules ? feeOf(sc.rules, 1, g.ask) : 0);
     sc.msg = t('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
     f.piece = null; f.pask = '';
     sc.paged = false;
-  } else sc.msg = refusalText(r, cs);
+  }
   repaint();
   await rereadAll(ctx, cs, sc);
 }

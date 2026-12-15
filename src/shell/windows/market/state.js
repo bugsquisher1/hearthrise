@@ -197,7 +197,7 @@ export function readLow(ctx, cs, sc, piece) {
   if (sc.sell.low && sc.sell.low.key === key) return Promise.resolve();
   return once(sc, 'rares-low', async () => {
     const r = await marketPieces(cs, { slot: piece.slot || undefined, rarity: piece.rarity, limit: RARES_PAGE });
-    if (!r.ok) return r;
+    if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     sc.sell.low = { key, rows: piecesPageOf(r.body).rows };
     ctx.refresh('market');

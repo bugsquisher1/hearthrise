@@ -14,7 +14,7 @@
    },
    {
     "key": "leaves-char",
-    "lower": "a forest floor of dead dry brown oak leaves lying thickly, dull brown and dark tan, dim, no green",
+    "lower": "a thick carpet of fallen dead oak leaves, each leaf a clear small lobed oak leaf shape in dull brown, rust and dark tan, overlapping, with dark gaps between them, dim, no green, no grass",
     "upper": "base:lower"
    }
   ]
@@ -71,5 +71,6 @@
    "change": "scripted recolor of the shipped dead_teamster to soot-black, palette-locked; the brief's leather apron and iron rake in place of the whip are not drawn (0 gens re-pour as the coordinator set it); head re-poured the same way",
    "gens": 0
   }
- }
+ },
+ "leaves_v1": "first leaf set read as plain brown dirt speckle, no leaf shapes; re-rolled once"
 }

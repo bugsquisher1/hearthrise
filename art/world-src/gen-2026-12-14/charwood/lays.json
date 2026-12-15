@@ -1,0 +1,99 @@
+{
+ "smolder/attack/south": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/south-west": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/west": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/north-west": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/north": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/north-east": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/east": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "smolder/attack/south-east": {
+  "arc": true,
+  "lay": "pale poker swoosh stripped"
+ },
+ "reek/attack/south-west": {
+  "arc": true,
+  "lay": "pale smoke rings stripped"
+ },
+ "reek/attack/north-east": {
+  "arc": true,
+  "lay": "pale swoosh stripped"
+ },
+ "char_oak/attack/south": {
+  "from": "char_oak/attack-r1/south",
+  "lay": "re-rolled: the first roll drew blue swooshes"
+ },
+ "char_oak/attack/north-west": {
+  "from": "char_oak/attack-r1/north-west",
+  "lay": "re-rolled: the first roll drew cyan ice sparks"
+ },
+ "char_oak/attack/south-east": {
+  "arc": true,
+  "lay": "pale sparks stripped"
+ },
+ "char_oak/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "reek/idle/east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "reek/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "reek/idle/south-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "reek/idle/west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "smolder/idle/east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "smolder/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "smolder/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "smolder/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "smolder/idle/west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "smolder/walk/east": {
+  "from": "smolder/walk-r1/east",
+  "stride": true,
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
+ }
+}

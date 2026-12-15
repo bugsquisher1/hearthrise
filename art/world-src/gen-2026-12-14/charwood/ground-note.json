@@ -1,0 +1,40 @@
+{
+ "ground": "charwood",
+ "brief": "art/briefs/ground-charwood.txt (279977c721)",
+ "balance_before": 2567,
+ "balance_after": 2157,
+ "note_balance": "the Gallowgate polish (75) and the five-ground walk re-rolls (7) ran in between and are not counted here",
+ "generations_by_kind": {
+  "bodies": 24,
+  "clips": 128,
+  "deaths": 52,
+  "tiles": 45,
+  "tiles-rejected": 15,
+  "pieces": 20,
+  "re-rolls": 3,
+  "icons": 20,
+  "props": 20
+ },
+ "total": 327,
+ "repour": [
+  "dead_collier (dead_teamster, soot-black; body and head, 0 gens)"
+ ],
+ "tilesets": [
+  "69ad0e95-1948-4d44-892f-53ccb58f5127",
+  "8c4a7375-f427-45f9-88dc-6e2bef3b1cf0",
+  "9910ea52-b129-4625-bc41-cc4b4dbf0717"
+ ],
+ "checks": {
+  "idle_box_alive": "0 FAIL (10 calm lays)",
+  "walk_box": "0 FAIL except smolder east [frames] 6/9 (stride-cut re-roll, noted)",
+  "stride": "0/8 fail; exempt soot_devil, reek (legless), char_oak (roots)",
+  "palette": "picks 0 px off"
+ },
+ "vs_sallow_moss": "charwood-vs-sallow_moss-floor.png: a near-black char floor with a grey ash cross and orange-cracked turf against the Moss orange-brown sphagnum; the leaf-litter patch is the nearest to the Moss in tone (darker, leaf-blotched)",
+ "weak": [
+  "the leaf litter is the closest thing to the Moss",
+  "cord stack log ends are bright cream for a dim ground",
+  "char_oak bark reads brown with tan cracks more than black with orange",
+  "smolder east walk is a 6-frame loop"
+ ]
+}

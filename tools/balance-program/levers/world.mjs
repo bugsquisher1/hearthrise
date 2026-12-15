@@ -331,7 +331,7 @@ export const WORLD = [
     ev: 'MEASURED (the Steady four at Level 60 held 589.5 +- 14, 2 seeds x 6 h)' }),
   /* (lane/monster-roles-ford-wings, 2026-11-23) two bridges a formula ground can need beside its band */
   L('danger.formula-step', 'monster-stats', 'exception-intentional', 'Where a formula ground\'s reference monsters stand', {
-    at: [at(DZ, 'formulaStep: 520', { count: 18 })],
+    at: [at(DZ, 'formulaStep: 520', { count: 19 })],
     rows: rows('the scale grounds whose measured reference company holds off the formula\'s anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell\'s Hold, Wickstead, the Sewer, Carter\'s Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep; and the staged Bellstone Cut, Hobb\'s Fell and the Saltings, cut by tools/new-ground.mjs, 2026-12-13/14)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'a formula ground\'s monsters are written at a gap of 0 for the formula\'s reference company here, and its pull is sized from here (src/core/hunt/danger.js formulaStepOf, read by monster-formula.js and formulaBasePull); absent, the row\'s refStep. refStep stays the pay\'s reference, cut by the band rule where the MEASURED reference company holds: held at one step, a ground whose company holds far off the anchor paid every stance under the pay floor',
     range: 'a whole step inside the scale (tools/gen-danger.mjs refuses one off it). A bridge like refStep: it goes when bands, monsters and pay are all in absolute steps (27 stage 6)',
@@ -351,8 +351,8 @@ export const WORLD = [
     flags: [flag('redundant', 'A per-ground number for coin until coin is written in hours (LR-1)', '27 stage 9; JUDGMENT')],
     ev: 'MEASURED (lane/monster-roles-ford-wings: on its hand rows the Ford\'s Steady four killed 232 a head an hour and earned 12,243 coin a hero-hour; on the formula 134 and 6,783, 8 seeds x 10 h, tools/balance-program/redesign/tuning/roles)' }),
   L('danger.band-rule', 'monster-rewards', 'global', 'How every ground\'s band is cut from its three Lab cells', {
-    at: [at(DZ, 'export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });')],
-    def: 'tools/new-ground.mjs cuts a ground\'s band by it (tools/lib/danger-band.mjs bandFromReports): the floor (depth 1) is the fresh LOW four\'s lowest seed less floorUnder, down to floorTo; refStep the MID four to refTo; topStep the BIS four to topTo, held to refStep + PAY.gapMax',
+    at: [at(DZ, 'export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5, company: Object.freeze([\'tank\', \'bow\', \'mage\', \'healer\']) });')],
+    def: 'tools/new-ground.mjs cuts a ground\'s band by it (tools/lib/danger-band.mjs bandFromReports): the floor (depth 1) is the fresh LOW four\'s lowest seed less floorUnder, down to floorTo; refStep the MID four to refTo; topStep the BIS four to topTo, held to refStep + PAY.gapMax; every cell plays `company` (the tank four since 12-targets 35; --write refuses another, tests/new-ground.mjs NG-11)',
     range: 'whole steps. floorUnder 0 to one fall back (CLIMB.fallSteps): 0 opens a first hunt on its edge, a fall back under it the climb takes a pull or two to find',
     touches: 'where depth 1 and depth 20 sit on every ground, so the depth a player reads, the Trait rank and Rare odds by depth, and the top where pay stops climbing', out: PACE, f: ['P02'],
     tests: [['tests/new-ground.mjs', 'NG-1 and NG-3: every pinned band cuts back from its evidence, the floor under every fresh four']], testReads: ['BAND_RULE'],

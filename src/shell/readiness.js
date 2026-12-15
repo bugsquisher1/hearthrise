@@ -41,7 +41,7 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
   const checks = [];
   const short = [];
   if (!carried) return { name, ready: false, checks: [{ id: 'loading', ok: false, text: t('prep.ready_loading') }], short: [t('prep.ready_short_loading')] };
-  const eq = equipmentOf(cs) || {};
+  const eq = /** @type {Record<string, string>} */ (equipmentOf(cs) || {});
   const better = eq.weapon ? betterWeaponOf(cs) : null;
   checks.push({ id: 'weapon', ok: !!eq.weapon && !better, text: !eq.weapon ? t('prep.ready_no_weapon')
     : better ? t('prep.ready_weapon_better', { item: itemName(eq.weapon), better: listWords(better, 3, 'or') }) : t('prep.ready_weapon', { item: itemName(eq.weapon) }) });

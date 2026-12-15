@@ -143,7 +143,7 @@ export function townSteps(o) {
   /* choose: the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`), never the gold press. A tie of pieces that each beat the worn
      one is settled here, one press a piece (`opts`: upgrade-plan.js choicePress, named first); a worn bane or resistance's trade opens the bag */
   const pick = choicePress(plan);
-  const ties = pick ? [...((plan && plan.choices) || [])].sort((a, b) => (b.slot === pick.slot) - (a.slot === pick.slot)) : (plan && plan.choices) || [];
+  const ties = pick ? [...((plan && plan.choices) || [])].sort((a, b) => Number(b.slot === pick.slot) - Number(a.slot === pick.slot)) : (plan && plan.choices) || [];
   add({ id: 'choose', count: ties.length, title: t('summary.choose_n', { count: ties.length }),
     /* (the tie the presses settle is named by its slot alone: its pieces are the presses) */
     words: ties.slice(0, 2).map((c, i) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + (pick && !i ? '' : ': ' + listWords(c.ids.map(itemName), 3, 'or'))).join(' · '),

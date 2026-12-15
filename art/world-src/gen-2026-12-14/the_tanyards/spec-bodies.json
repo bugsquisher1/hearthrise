@@ -1,13 +1,13 @@
 {
  "conc": 4,
  "jobs": {
-  "tanyard_flesher": {
+  "hide_slinger-r2": {
    "path": "/create-object-pro-flash",
    "max": 30,
-   "out": "tanyard_flesher",
+   "out": "hide_slinger-r2",
    "body": {
-    "description": "a tanner of a riverside tannery: a long stained brown leather apron over a dirty linen shirt with the sleeves rolled up, wooden clogs, a cloth cap, holding a long curved two-handled fleshing knife across the body in both hands, standing, single color black outline, nothing else appears in the frame",
-    "name": "tanyard_flesher",
+    "description": "a lean young man who works in a tannery: brown hair, a short stained brown leather apron over a dirty tan linen shirt, bare forearms, dark trousers, wooden clogs, a leather sling hanging from one hand and a small leather pouch at the hip, standing, single color black outline, nothing else appears in the frame",
+    "name": "hide_slinger",
     "view": "high top-down",
     "image_size": {
      "width": 64,
@@ -82,7 +82,7 @@
       "width": 64,
       "height": 64
      },
-     "usage_description": "the same size, outline and angle as this soldier; a working tanner of the same height"
+     "usage_description": "the same size, outline and angle as this soldier; a lean young tanner a little shorter"
     }
    }
   }

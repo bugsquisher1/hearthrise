@@ -1,4 +1,4 @@
-// src/data/grounds/cobalt_delvings/pack.js — COBALT DELVINGS, Levels 136-148, the second cobalt ground, between Wyvern Roost and the Catacombs
+// src/data/grounds/cobalt_delvings/pack.js — COBALT DELVINGS, Levels 136-150, the second cobalt ground, between Wyvern Roost and the Catacombs
 // (the designer, 2026-12-15; /mnt/project-files/new-ground/one-hunt-ladder.md: a new ground every 5-10 Levels, each paying at least 1.10x
 // the one before, built and measured for the company's four). Shape: src/data/grounds/shape.js. Cut from Hobb's Fell by
 // `node tools/pack.mjs new cobalt_delvings --like hobbs_fell --band 133,145`, moved to 136-148 by the rules review (cobalt at the reference Level, no hole at 146-149); the stat lines are the formula's
@@ -36,7 +36,7 @@ export default definePack({
   hunt: {
     region: 'morrow_hills',
     name: 'Cobalt Delvings', theme: 'Kobolds took the cobalt mines back, and blue fungus grows on the old mine timbers.',
-    band: [136, 148],
+    band: [136, 150],   // 148 -> 150 (bands BD-7, 2026-12-15): the Roost now tops at 141, so the Delvings hand the cobalt tier to wolfram; at 150 the strong four wears wolfram
     spawns: [{ monster: A, w: 8, rarity: 'common' }, { monster: F, w: 5, rarity: 'common' }, { monster: B, w: 4, rarity: 'common' }, { monster: C, w: 4, rarity: 'uncommon' },
       { monster: D, w: 2, rarity: 'uncommon' }, { monster: E, w: 1, rarity: 'rare' }],
     family: 'Humanoid', art: A, travelS: 0, pull: 4, respawnMs: 60000,

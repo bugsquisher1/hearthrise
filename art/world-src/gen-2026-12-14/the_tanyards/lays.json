@@ -1,0 +1,30 @@
+{
+ "mother_brannock/attack/west": {
+  "from": "mother_brannock/attack-r2/west",
+  "lay": "re-rolled (first roll shot backwards)"
+ },
+ "mother_brannock/attack/north-east": {
+  "from": "mother_brannock/attack-r2/north-east",
+  "lay": "re-rolled (first roll shot backwards)"
+ },
+ "mother_brannock/attack/south-west": {
+  "mirror": "mother_brannock/attack/south-east",
+  "lay": "script-laid: mirror of the south-east attack (two rolls shot the wrong way)"
+ },
+ "mother_brannock/walk/east": {
+  "from": "mother_brannock/walk-r2/east",
+  "lay": "re-rolled (first roll turned to the viewer)"
+ },
+ "mother_brannock/walk/south-east": {
+  "from": "mother_brannock/walk-r2/south-east",
+  "lay": "re-rolled (first roll turned to the viewer)"
+ },
+ "mother_brannock/walk/south-west": {
+  "strip": "flame",
+  "lay": "a stray red flame over the head stripped by script"
+ },
+ "tanyard_flesher/attack/south": {
+  "strip": "gold",
+  "lay": "the blade flashed gold on the down-scrape; recoloured to steel by script"
+ }
+}

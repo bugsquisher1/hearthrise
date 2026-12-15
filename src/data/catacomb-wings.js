@@ -42,7 +42,7 @@ const WINGS = Object.freeze([
   /* the Flooded Wing opens first (12-targets 8.4 row 3): Levels 150-170, reference 160, where Wolfram is worn and the Roost hands over.
      It walks the Bone Room too (lane/a29-grounds): on three rooms a lone hero out-earned the four's head
      (tests/party-pay.mjs gold 1.06, XP 1.00); on four, 0.80 and 0.76 */
-  Object.freeze({ id: 'catacomb_flooded_wing', name: 'Flooded Wing', pockets: Object.freeze([5, 4, 3, 2]), valueToday: 14496, band: Object.freeze([150, 160]),   /* 170 -> 160 (Gallowgate takes 157-168, the designer 2026-12-15): fades past 160 (danger.js topLevel) */
+  Object.freeze({ id: 'catacomb_flooded_wing', name: 'Flooded Wing', pockets: Object.freeze([5, 4, 3, 2]), valueToday: 14496, band: Object.freeze([150, 161]),   /* 170 -> 161 (Gallowgate takes 157-168, the designer 2026-12-15): fades past 161 (danger.js topLevel); one past its gear tier's Level 160, so the strong four out-rates the reference (bands BD-4) */
     theme: 'The river seeps into the lowest vaults. Keeper Dunn still reads the names out down there.',
     /* down the hoist shaft into the Carters' yard */
     start: Object.freeze([[4, 17], [3, 17], [5, 17], [4, 18]]) }),

@@ -72,14 +72,18 @@
 //   · never breaks a tie on a worn slot for the player: when two pieces for one slot trade off
 //     (each better at something), the slot is left and named in `choices`. A tie between
 //     weights goes to the weight preferredWeight names (designer 2026-11-04); with none of it,
-//     a bare armor slot takes the piece that guards most, so it never waits (played 2026-11-04)
+//     a bare armor slot takes the piece that guards most, so it never waits (played 2026-11-04).
+//     Every piece such a tie names beats what the slot wears, so its line is an upgrade to pick,
+//     never "No clear upgrade" (v0.3.12 playthrough: a Level 40 hero in the Practice Sword with a
+//     Steel Sword and a True Steel Sword in the bag); only a trade with the worn piece (its bane or
+//     resistance, `keeps`) is no clear upgrade. The server's Start (company-wear.js) wears the same
+//     core pick, so it leaves the same tie: the client says it, it never breaks it
 // Display and intent NAMES only: nothing here is a gate the server trusts.
 // ════════════════════════════════════════════════════════════════════════
-import { ITEMS } from '../data/items.js';
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
-import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf, weightOf } from '../core/upgrade-pick.js';
+import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
 import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
@@ -173,23 +177,26 @@ const listWords = (parts, last = ' and ') => (parts.length < 2 ? parts.join('') 
 
 /** The preview: "Upgrade: Leather Gloves +1 Melee accuracy and Bronze Belt +2 Defense" naming at most `names` pieces
     with `gains` gains each (the button's title passes more). A slot left for the player says so after it. With
-    nothing to put on but a tie standing, the line says why the button is off and which pieces trade off (playtest
-    2026-10-29 #11: it said nothing). '' when there is neither. */
+    nothing to put on but a tie standing, the line says why the button is off and which pieces it is between (playtest
+    2026-10-29 #11: it said nothing): pieces that each beat the worn one are an upgrade to pick, a trade with the worn
+    one is no clear upgrade. '' when there is neither. */
 export function upgradeWords(plan, names = 2, gains = 1) {
   if (!plan) return '';
   if (!plan.picks.length) {
     if (!Array.isArray(plan.choices) || !plan.choices.length) return '';
     /* a worn bane against a plain stronger weapon: the plain one hits harder, the worn one's bane in the tooltip's own words (item.bane_more) */
     /* a worn resistance against a plain piece that adds a number: what the plain one adds, and what the worn one keeps off ("fire damage by 10%") */
-    const ties = plan.choices.map((c) => (c.keeps && !c.lost.some((l) => l.cls)
+    const tieOf = (c) => (c.keeps && !c.lost.some((l) => l.cls)
       ? t('shop.upgrade_tie_resist', { plain: listWords(c.ids.map(itemName), ' or '), gain: c.gain || '', worn: itemName(c.keeps),
         cuts: listWords(c.lost.filter((l) => l.resist).map((l) => t('shop.upgrade_resist_cut', { element: elementWord(l.resist).toLowerCase(), pct: l.pct }))) })
       : c.keeps
         ? t('shop.upgrade_tie_bane', { plain: listWords(c.ids.map(itemName), ' or '), bane: itemName(c.keeps),
           more: listWords(c.lost.filter((l) => l.cls).map((l) => t('item.bane_more', { pct: l.pct, kind: baneKindName(l.cls) }))) })
-        : ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), ' or ')));
-    const weights = plan.choices.some((c) => new Set(c.ids.map((id) => weightOf(ITEMS[id]))).size > 1);
-    return t(weights ? 'shop.upgrade_tie_weights' : 'shop.upgrade_tie', { ties: ties.join('. ') });
+        : ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), ' or '));
+    /* A TIE OF UPGRADES IS AN UPGRADE (the header): with no `keeps`, every piece named beats what the slot wears, so the player picks one */
+    const ups = plan.choices.filter((c) => !c.keeps), trades = plan.choices.filter((c) => c.keeps);
+    return [ups.length ? t('shop.upgrade_pick', { ties: ups.map(tieOf).join('. ') }) : '',
+      trades.length ? t('shop.upgrade_tie', { ties: trades.map(tieOf).join('. ') }) : ''].filter(Boolean).join('. ');
   }
   const byId = new Map();
   /* a free Rare is one piece of its own (its `piece` id), never grouped with its plain base */

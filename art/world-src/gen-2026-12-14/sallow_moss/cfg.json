@@ -37,7 +37,9 @@
    "desc": "a small floating cold flame hovering above the ground, pale green-white glow with a brighter white core, soft wispy tails trailing behind it, a cold ghostly marsh light, not a fire",
    "hold": "hovering in place",
    "atk": "flares brighter and lunges forward at the target",
-   "dead": "the same marsh light has shrunk to a tiny dim pale wisp low on the ground, fading out"
+   "dead": "the same marsh light has shrunk to a tiny dim pale wisp low on the ground, fading out",
+   "walk": "the marsh light drifts forward, floating above the ground, its wispy tails trailing behind it, the same pale glow throughout",
+   "idle": "the marsh light hovers in place, bobbing very slightly, its wispy tails flickering, the same pale glow throughout"
   },
   "turf_imp": {
    "size": 48,
@@ -47,7 +49,8 @@
    "desc": "a small squat demon whose body is a block of cut black-brown peat turf, a patch of rust-red and olive moss growing on its back, two small glowing ember-orange eyes, very long thin arms reaching to the ground with clawed hands, short stubby legs, standing",
    "hold": "the long arms hanging to the ground",
    "atk": "swings both long arms together and slaps them down hard in front",
-   "dead": "the same turf imp has fallen apart into a crumbled heap of black peat lying on the ground across the bottom of the frame, its ember eyes gone dark"
+   "dead": "the same turf imp has fallen apart into a crumbled heap of black peat lying on the ground across the bottom of the frame, its ember eyes gone dark",
+   "idle": "the turf imp stands perfectly still in place, feet planted, arms not moving, the long arms hanging to the ground and kept still, only a very slight breath in the chest"
   },
   "moss_hag": {
    "size": 64,
@@ -57,7 +60,8 @@
    "desc": "a bent old demon woman made of wet rust-red and olive sphagnum moss, long stringy hair of pale cotton grass tufts, thin knobbly arms, two small dim eyes, leaning on an old peat-cutting spade used as a staff with its flat iron blade up, standing hunched",
    "hold": "leaning on the spade staff",
    "atk": "raises the spade staff high overhead and thrusts it forward to cast",
-   "dead": "the same hag has collapsed into a sodden heap of moss and cotton grass lying across the bottom of the frame, the spade dropped beside it"
+   "dead": "the same hag has collapsed into a sodden heap of moss and cotton grass lying across the bottom of the frame, the spade dropped beside it",
+   "idle": "the hag stands perfectly still in place, feet planted, arms not moving, leaning on the spade staff and kept still, only a very slight breath in the chest"
   },
   "bog_soldier": {
    "size": 64,
@@ -67,7 +71,8 @@
    "desc": "a drowned dead soldier risen from a bog, dark sodden grey-brown skin stained black with bog water, a dented rusted iron helmet with a strand of weed hanging from it, a torn faded red company tabard over rusted mail, holding a broken pike with a rusty head in both hands, standing",
    "hold": "the broken pike held upright in both hands",
    "atk": "lowers the broken pike and thrusts it hard straight forward",
-   "dead": "the same drowned soldier has collapsed and lies on his back across the bottom of the frame, limp, the broken pike dropped beside him"
+   "dead": "the same drowned soldier has collapsed and lies on his back across the bottom of the frame, limp, the broken pike dropped beside him",
+   "idle": "the drowned soldier stands perfectly still in place, feet planted, arms not moving, the broken pike held upright in both hands and kept still, only a very slight breath in the chest"
   },
   "peat_brute": {
    "size": 64,
@@ -77,7 +82,8 @@
    "desc": "a huge walking slab of black-brown cut peat shaped like a hulking man with no neck, thick twisted black bog oak roots for arms and hands, rust-red moss on its shoulders, dark water dripping down its sides, two small dim eyes, standing",
    "hold": "the root arms hanging at its sides",
    "atk": "leans forward and falls into a heavy slam, both root arms crashing down in front, then pushes back up",
-   "dead": "the same peat giant has collapsed into a broken heap of wet peat and roots lying across the bottom of the frame"
+   "dead": "the same peat giant has collapsed into a broken heap of wet peat and roots lying across the bottom of the frame",
+   "idle": "the peat giant stands perfectly still in place, feet planted, arms not moving, the root arms hanging at its sides and kept still, only a very slight breath in the chest"
   },
   "old_sallow": {
    "size": 64,
@@ -87,7 +93,8 @@
    "desc": "Old Sallow, a tall gaunt bog demon made of black peat and draped in rust-red moss, long thin limbs, a narrow dark face with two cold pale eyes, a crown of black twisted bog oak antlers, an old iron lantern with a cold pale green flame inside hanging from a cord in one long hand, standing",
    "hold": "the iron lantern hanging from one hand",
    "atk": "swings the iron lantern on its cord in a wide hard arc forward",
-   "dead": "the same bog demon has collapsed into a heap of black peat and red moss lying across the bottom of the frame, the antlers broken, the lantern dropped and dark"
+   "dead": "the same bog demon has collapsed into a heap of black peat and red moss lying across the bottom of the frame, the antlers broken, the lantern dropped and dark",
+   "idle": "old sallow stands perfectly still in place, feet planted, arms not moving, the iron lantern hanging from one hand and kept still, only a very slight breath in the chest"
   }
  }
 }

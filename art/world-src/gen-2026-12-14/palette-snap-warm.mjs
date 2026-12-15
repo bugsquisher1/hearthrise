@@ -13,7 +13,13 @@ export function snapWarm(im) { let moved = 0, off = 0, blue = 0;
     if (!inPalette(im.data[i], im.data[i + 1], im.data[i + 2])) off++; if (isBlue(im.data[i], im.data[i + 1], im.data[i + 2])) blue++; }
   return { im, moved, off, blue }; }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) for (const file of process.argv.slice(2)) { const r = snapWarm(decodePNG(readFileSync(file))); writeFileSync(file, encodePNG(r.im)); console.log(file.split('/').pop(), 'moved', r.moved, 'off', r.off, 'blue', r.blue); }
-// cyanToGreen(im): turns cyan/blue pixels (hue 150-260, saturation > 0.08) into a cold green-white of the same value (hue 115,
-// saturation capped at 0.45), then snapWarm. For the Moss's marsh lights, which PixelLab draws ice-cyan where the brief asks green-white.
-const hsvRgb = (h, s, v) => { const f = (n) => { const k = (n + h / 60) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255); }; return [f(5), f(3), f(1)]; };
-export function cyanToGreen(im) { for (let i = 0; i < im.data.length; i += 4) { if (im.data[i + 3] < 128) continue; const [h, s, v] = hsv(im.data[i], im.data[i + 1], im.data[i + 2]); if (h > 150 && h < 260 && s > 0.08) im.data.set(hsvRgb(115, Math.min(0.45, s * 0.85), v), i); } return snapWarm(im); }
+// cyanToGreen(im): snaps ice-cyan/blue pixels (hue 175-260, saturation > 0.08) and any off-palette pixel onto the nearest palette colour
+// outside that band. The palette's cold mint white (#c8e6e0, hue 168) stays allowed, so a marsh light keeps its cold green-white glow.
+// For the Moss's marsh lights and wisps, which PixelLab draws ice-cyan where the brief asks green-white.
+const isIce = (r, g, b) => { const [h, s] = hsv(r, g, b); return h >= 175 && h < 260 && s > 0.08; };
+const COLD = PALETTE.map(rgbOf).filter((c) => !isIce(...c)).map((c) => [c, lab(...c)]), memo2 = new Map();
+export function cyanToGreen(im) { let moved = 0, off = 0, blue = 0;
+  for (let i = 0; i < im.data.length; i += 4) { if (im.data[i + 3] < 128) { im.data[i + 3] = 0; continue; } im.data[i + 3] = 255; const p = [im.data[i], im.data[i + 1], im.data[i + 2]];
+    if (isIce(...p) || !inPalette(...p)) { const k = p.join(); let best = memo2.get(k); if (!best) { const [L, A, B] = lab(...p); let bd = Infinity; for (const [c, q] of COLD) { const d = (L - q[0]) ** 2 * 1.3 + (A - q[1]) ** 2 + (B - q[2]) ** 2; if (d < bd) { bd = d; best = c; } } memo2.set(k, best); } im.data.set(best, i); moved++; }
+    if (!inPalette(im.data[i], im.data[i + 1], im.data[i + 2])) off++; if (isIce(im.data[i], im.data[i + 1], im.data[i + 2])) blue++; }
+  return { im, moved, off, blue }; }

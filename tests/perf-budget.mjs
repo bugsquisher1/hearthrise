@@ -73,6 +73,24 @@ const TOWN_TAIL_MS = 60000;
    and the still town is judged from townAfterMs past the end, never before (the page reads the end, sums it up and walks back). */
 const DEATH = Object.freeze({ share: 6, hit: 0.6, withinMs: 60000, townAfterMs: 20000 });
 const SHOW_ANSWER_HELD_MS = 1500;   // PB-AWAY: the show's answer waits this long, so its catch-up is at the route first on every run (scenario)
+const WARM_MIN_MS = 15000;           // the warm-up's floor: atlases, the first start point, both heroes open (scenario)
+const WARM_MAX_MS = 45000;           // ...and its ceiling: what it waits for (warmedUp) not on screen by then is a page error
+
+/** A FAILED PRESS SAYS WHY (run 49535557191 perf: "chat: page.click: Timeout 2500ms exceeded." and nothing else, so the red named no
+    cause): its first line, then the call log's last distinct steps (the control it waited for, and what it found: not visible, not
+    stable, another element taking the pointer). Pure. */
+function pressWhy(e) {
+  const lines = String((e && e.message) || e).replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim().replace(/^-\s*/, '').trim()).filter(Boolean);
+  const steps = lines.slice(1).filter((l) => l !== 'Call log:' && !/^retrying |^waiting \d+ ?ms$/.test(l));
+  return [lines[0] || 'no message', ...[...new Set(steps)].slice(-4)].join(' · ');
+}
+
+/** WHAT THE WARM-UP WAITS FOR, read in the page: both heroes' tabs (the party's two), the hunt's clock on screen, and the page painting
+    (a frame in the last 250 ms). The setup presses that follow (Chat, the analyzer) are pressed on that page, never on one still coming up. */
+const warmedUp = () => {
+  const P = window.__perf, last = P && P.nf ? P.frames[P.nf - 1] : -Infinity;
+  return document.querySelectorAll('.char-tab').length >= 2 && !!(document.querySelector('.ht-clock') || {}).textContent && performance.now() - last < 250;
+};
 const IDLE_STAND = STATIONS.find((s) => s.kind === 'idle');
 /* THE BUDGETS (Chromium, 1440x900, the 4-minute CI scenario), from the measured numbers plus margin. */
 const BUDGET = Object.freeze({
@@ -728,15 +746,21 @@ async function scenario(o) {
     await page.click('[data-app="play"][data-slot="0"]');
     await page.waitForSelector('.hs-launchers');
     const showAnalyzer = async () => { if (await page.$('.ha-analyzer') === null || !(await page.isVisible('.ha-analyzer'))) {
-      const b = await page.$('[data-hs-act="details"]'); if (b) await b.click({ timeout: 5000 }).catch((e) => errors.push('analyzer: ' + e.message.split('\n')[0])); } };
+      const b = await page.$('[data-hs-act="details"]'); if (b) await b.click({ timeout: 5000 }).catch((e) => errors.push('analyzer: ' + pressWhy(e))); } };
     /* a phone shows one sheet at a time: there the analyzer is the one open (the combat log is the desktop's second window) */
     const phone = o.width <= 1024 && o.height <= 540;
     /* the combat log open on its tab (players watch it fight): its lines are the page's longest list */
     const showLog = async () => {
-      if (!(await page.isVisible('.hc-chat').catch(() => false))) await pressBar(page, 'chat').catch((e) => errors.push('chat: ' + e.message.split('\n')[0]));
+      if (!(await page.isVisible('.hc-chat').catch(() => false))) await pressBar(page, 'chat').catch((e) => errors.push('chat: ' + pressWhy(e)));
       await page.click('.hc-chat [data-hs-act="tab"][data-tab="combat"]').catch(() => null);
     };
-    await page.waitForTimeout(15000);   // warm-up: atlases, the first start point, both heroes open
+    /* THE WARM-UP: its floor, then what it is for (warmedUp), checked rather than assumed from the clock: run 49535557191 perf ran its
+       scenario 30 s longer than its green neighbours, and its Chat press at the bare 15 s timed out (the page at `w0` held 1554 nodes, its
+       neighbours 1624-1703 with the combat log open); the press after the hero switch opened it */
+    const warm0 = Date.now();
+    await page.waitForTimeout(WARM_MIN_MS);
+    await page.waitForFunction(warmedUp, null, { timeout: Math.max(1, WARM_MAX_MS - (Date.now() - warm0)), polling: 100 })
+      .catch(() => errors.push('warm-up: ' + Math.round((Date.now() - warm0) / 1000) + ' s and still not both heroes\' tabs, the hunt clock and a painted frame'));
     if (!phone) await showLog();
     await showAnalyzer();
     await page.waitForTimeout(1000);
@@ -760,7 +784,7 @@ async function scenario(o) {
     if (cdp && o.profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
     const t0 = Date.now();
     const at = async (ms) => { const d = t0 + ms - Date.now(); if (d > 0) await page.waitForTimeout(d); };
-    const tab = (slot) => page.click('.char-tab[data-slot="' + slot + '"]').catch((e) => errors.push('switch: ' + e.message.split('\n')[0]));
+    const tab = (slot) => page.click('.char-tab[data-slot="' + slot + '"]').catch((e) => errors.push('switch: ' + pressWhy(e)));
     await at(D * 0.15); await page.evaluate(() => window.__perf.mark('switch B')); await tab(1);
     await at(D * 0.25); await page.evaluate(() => window.__perf.mark('switch A')); await tab(0); if (!phone) await showLog(); await showAnalyzer();
     await at(D * 0.35); await page.evaluate(() => window.__perf.mark('storm')); srv.S.storm = true;

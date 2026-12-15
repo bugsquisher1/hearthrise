@@ -379,4 +379,6 @@ export const ITEM_ART_AHEAD = Object.freeze([
   'slake_waders', 'stokers_ring', 'throwers_ring', 'the_cold_candle', 'fledgling_claw', 'riverstone_earrings', 'vault_leech_ring', 'the_cellar_key',
   'teamsters_mitts', 'drowned_signet', 'night_carters_boots', 'bulls_tooth', 'ledger_ring', 'sergeants_sash', 'gatekeepers_plate',
   'lychgate_leggings', 'hearth_masons_cloak', 'brood_bracers', 'pyre_priests_hood', 'convoy_bell', 'lead_rein', 'stable_trolls_maul',
-  'ledgehide_breeches', 'troll_pickers_hooks']);
+  'ledgehide_breeches', 'troll_pickers_hooks',
+  /* batch 6, the last-pool grounds' five (re-dyed placeholders: tools/world-art/last-pool-part-icons.mjs) */
+  'fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern']);

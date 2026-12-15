@@ -217,8 +217,10 @@ const cases = {
     /* BATCH 5 (lane/signatures-batch-5, 15 "Batch 5: the rows and their moves": Stagger's, Parry's and Gash's new rows; #18, #26, #33, #42 and
        #38 rewritten in place, #29 re-read as built, #25 reshaped on `saves.of`) */
     const BATCH_5 = ['stable_trolls_maul', 'ledgehide_breeches', 'troll_pickers_hooks'];
+    /* BATCH 6 (the designer, 2026-12-15, 15 "Batch 6": one a last-pool ground, each on a piece already built) */
+    const BATCH_6 = ['fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern'];
     const ids = Object.keys(M.SG.SIGNATURES);
-    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 5';
+    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 6';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
     if (BATCH_4.length + 5 > 20) return 'batch 4 is ' + (BATCH_4.length + 5) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     if (BATCH_5.length + 7 > 20) return 'batch 5 is ' + (BATCH_5.length + 7) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
@@ -1747,6 +1749,79 @@ const cases = {
     if (u.signature !== undefined || u.reacts !== undefined) return 'a hero with no Signature got a field';
     return null;
   },
+  /* BATCH 6 (the designer, 2026-12-15; 15 "Batch 6": one a last-pool ground, each a built piece in a new pairing) */
+  'strop-armor-break': (M) => {
+    /* #49 Flesher's Strop: a Precision Shot hit breaks its target's armor (-25%, 6 s); another move's hit nothing */
+    const r = H(M, 1, 10, 3, 'ranger'), m = E(M, 10, 0, 14, 3, 1, { hp: 9000, maxHp: 9000 });
+    const inst = fight(M, [r, m]);
+    wear(M, r, 'fleshers_strop');
+    const sc = sc2(M, 81);
+    blowAt(M, inst, sc, r, m, 5, 'raking_shot'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(m, 'armor_break').length) return 'another move\'s hit broke armor';
+    blowAt(M, inst, sc, r, m, 5, 'precision_shot'); M.RX.drainReactions(inst, sc);
+    const ab = stacksOf(m, 'armor_break');
+    if (ab.length !== 1 || ab[0].left !== 6000 || M.SE.effectPm(m, 'armorPm') !== -250) return 'a Precision Shot hit: ' + JSON.stringify(m.statuses) + ' (want Armor Break -25% for 6 s)';
+    return null;
+  },
+  'tally-chilled-weaken': (M) => {
+    /* #50 Burnmaster's Tally: a Fireball hit on a Chilled monster Weakens it (-8% dealt, 8 s); on an unchilled one, or another move's hit
+       on a chilled one, nothing */
+    const u = H(M, 1, 8, 3, 'mage'), cold = E(M, 10, 0, 13, 3, 1, { hp: 9000, maxHp: 9000 }), warm = E(M, 11, 0, 13, 5, 1, { hp: 9000, maxHp: 9000 });
+    const inst = fight(M, [u, cold, warm]);
+    wear(M, u, 'burnmasters_tally');
+    cold.statuses = [{ s: 'chill', src: 1, left: 3000, next: 0, scale: 1000 }];
+    const sc = sc2(M, 82);
+    blowAt(M, inst, sc, u, cold, 5, 'frost_lance'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(cold, 'weakened').length) return 'another move\'s hit on a Chilled monster Weakened it';
+    blowAt(M, inst, sc, u, warm, 5, 'fireball'); M.RX.drainReactions(inst, sc);
+    if (stacksOf(warm, 'weakened').length) return 'a Fireball on an unchilled monster Weakened it';
+    blowAt(M, inst, sc, u, cold, 5, 'fireball'); M.RX.drainReactions(inst, sc);
+    const w = stacksOf(cold, 'weakened');
+    if (w.length !== 1 || w[0].left !== 8000) return 'a Fireball on a Chilled monster: ' + JSON.stringify(cold.statuses) + ' (want Weakened 8 s)';
+    return null;
+  },
+  'sickness-party-heal': (M) => {
+    /* #51 Sallow's Wreath: a Green Sickness cast heals every living hero of the party 2% of its own max health; another move nothing */
+    const play = (move) => {
+      const g = H(M, 1, 10, 3, 'healer', { hp: 500, maxHp: 1000, mana: 2000, maxMana: 2000, maxHit: 60 }), a = H(M, 2, 11, 3, 'tank', { hp: 1000, maxHp: 5000 });
+      const m = E(M, 10, 0, 12, 3, 2, { hp: 90000, maxHp: 90000 });
+      const inst = fight(M, [g, a, m]);
+      inst.heroes = { 1: entry(M, [move], 8) };
+      g.target = 10;
+      wear(M, g, 'sallows_wreath');
+      const sc = sc2(M, 83);
+      M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
+      return { cast: sc.events.filter((e) => e.type === 'cast' && e.ability === move).length, g: g.hp, a: a.hp };
+    };
+    const gs = play('green_sickness');
+    if (gs.cast !== 1) return 'CONTROL: Green Sickness cast ' + gs.cast + ' times';
+    if (gs.g !== 520 || gs.a !== 1100) return 'a Green Sickness cast left the party at ' + gs.g + ', ' + gs.a + ' (want 2% of each one\'s max: 520, 1100)';
+    return null;
+  },
+  'idol-kill-reset': (M) => {
+    /* #52 Kobold Idol: a Flame Strike kill takes 3 s off Turning Cut, at most 3 s a cycle (capMs defaults to ms); another move's kill nothing */
+    const u = H(M, 1, 12, 3, 'melee_dps'), ms = [0, 1, 2].map((i) => E(M, 10 + i, 0, 13, 3 + i, 1, { hp: 1, maxHp: 1 }));
+    const inst = fight(M, [u, ...ms]);
+    wear(M, u, 'kobold_idol');
+    const sc = sc2(M, 84);
+    u.cds = { turning_cut: 8000 };
+    blowAt(M, inst, sc, u, ms[0], 5, 'power_strike'); M.RX.drainReactions(inst, sc);
+    if (u.cds.turning_cut !== 8000) return 'another move\'s kill cut Turning Cut';
+    blowAt(M, inst, sc, u, ms[1], 5, 'flame_strike'); blowAt(M, inst, sc, u, ms[2], 5, 'flame_strike'); M.RX.drainReactions(inst, sc);
+    if (u.cds.turning_cut !== 5000) return 'two Flame Strike kills left Turning Cut at ' + u.cds.turning_cut + ' (want 8000 less the 3 s cap)';
+    return null;
+  },
+  'lantern-pull-weaken': (M) => {
+    /* #53 Grave Lantern: a pull's start Weakens every monster of its pack (-8% dealt, 8 s), none outside it */
+    const k = H(M, 1, 12, 3, 'tank'), a = E(M, 10, 0, 18, 3, 1), b = E(M, 11, 0, 19, 4, 1), c = E(M, 12, 0, 13, 4, 1);
+    const inst = fight(M, [k, a, b, c]);
+    wear(M, k, 'grave_lantern');
+    const sc = sc2(M, 85);
+    M.RQ.queueOn(inst, k, 'pull', { list: [a, b], n: 2 }); M.RX.drainReactions(inst, sc);
+    const got = [a, b, c].map((m) => stacksOf(m, 'weakened').map((x) => x.left).join('/') || '-');
+    if (got.join() !== '8000,8000,-') return 'Weakened after a pull of two: ' + got + ' (want 8000,8000,-)';
+    return null;
+  },
 };
 
 /* one declaration a line: tests/mutant-anchors.mjs resolves a file constant by its own line (four on one line read as the last, damage.js) */
@@ -1950,6 +2025,12 @@ const mutants = [
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
   { name: 'another server file hands a Signature', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornSignature = null;\nexport function accrueHunt(inp) {']] },
   { name: 'the settle hands a Signature of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', "_wornSignature: typeof m.worn_signature === 'string' && m.worn_signature ? m.worn_signature : null,", "_wornSignature: 'cairn_belt',"]] },
+  /* BATCH 6 (the designer, 2026-12-15) */
+  { name: 'the Strop breaks armor on every hit', case: 'strop-armor-break', edits: [[SG, "{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }", "{ on: 'hit', do: 'status', status: 'armor_break' }"]] },
+  { name: 'the Tally ignores the Chill', case: 'tally-chilled-weaken', edits: [[SG, "of: 'fireball', has: 'chill', do: 'status', status: 'weakened'", "of: 'fireball', do: 'status', status: 'weakened'"]] },
+  { name: 'the Wreath heals only its wearer', case: 'sickness-party-heal', edits: [[SG, "do: 'heal', to: 'party', pm: 20 }", "do: 'heal', to: 'self', pm: 20 }"]] },
+  { name: 'the Idol cuts 6 s', case: 'idol-kill-reset', edits: [[SG, "move: 'turning_cut', ms: 3000 }", "move: 'turning_cut', ms: 6000 }"]] },
+  { name: 'the Lantern Chills instead', case: 'lantern-pull-weaken', edits: [[SG, "{ on: 'pull', do: 'status', status: 'weakened' }", "{ on: 'pull', do: 'status', status: 'chill', ms: 8000 }"]] },
 ];
 
 const R = makeReport('signature-rules');

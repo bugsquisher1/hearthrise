@@ -348,6 +348,35 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'troll_picker' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'Gash hits 3 or more: your next Rend deals 40% more damage',
     reacts: [{ on: 'cast', of: 'gash', min: 3, do: 'boon', to: 'self', status: 'whetted' }] }),
+  /* THE LAST-POOL GROUNDS' FIVE (the designer, 2026-12-15; one a ground, coordinator OK 2026-12-15): each on an engine piece already built,
+     in a pairing no other Signature has, sized on its own ground (signature-depth/batch6.sh, 15 "Batch 6"). All five grounds are staged, so
+     none has a SIGNATURE_DROPS row yet: the opening adds it (bases named on each row's comment, the ground's tier) */
+  /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
+  fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
+    home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
+    tip: 'Precision Shot: its target loses 25% armor for 6 s',
+    reacts: [{ on: 'hit', of: 'precision_shot', do: 'status', status: 'armor_break' }] }),
+  /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
+     chilled monster cracks it */
+  burnmasters_tally: sig({ id: 'burnmasters_tally', n: 50, name: 'Burnmaster\'s Tally', slot: 'necklace', move: 'fireball',
+    home: { kind: 'monster', id: 'the_burnmaster' }, best: { seat: 'mage', ground: 'lime_kilns' },
+    tip: 'Fireball on a Chilled monster: it deals 8% less damage for 8 s',
+    reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'status', status: 'weakened' }] }),
+  /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
+  sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
+    home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
+    tip: 'Green Sickness: every hero of your party heals 2% of max health',
+    reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 20 }] }),
+  /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
+  kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
+    home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
+    tip: 'Flame Strike on a kill: takes 3 s off Turning Cut\'s cooldown',
+    reacts: [{ on: 'kill', of: 'flame_strike', do: 'reset', move: 'turning_cut', ms: 3000 }] }),
+  /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
+  grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',
+    home: { kind: 'monster', id: 'hangman_crale' }, best: { seat: 'tank', ground: 'gallowgate' },
+    tip: 'When a pack turns on your party: every monster in it deals 8% less damage for 8 s',
+    reacts: [{ on: 'pull', do: 'status', status: 'weakened' }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`

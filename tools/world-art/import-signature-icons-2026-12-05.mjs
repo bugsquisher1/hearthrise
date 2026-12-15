@@ -17,6 +17,7 @@ import { encodePNG } from './png.mjs';
 import { iconOf } from './import-drop-icons-2026-11-17.mjs';
 import { SIGNATURES } from '../../src/data/signatures.js';
 import { isMain } from '../../tests/_is-main.mjs';
+import { DRAW as LAST_POOL_PLACEHOLDERS } from './last-pool-part-icons.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
@@ -28,7 +29,10 @@ export const PICKS_S4 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd8-s4'
 const SECOND = new Set(['charred_sabre']);
 
 /** Every Signature's piece, in the data's order. */
-export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id));
+/* (the designer, 2026-12-15) batch 6's five, homed on staged grounds, wear re-dyed placeholders (last-pool-part-icons.mjs, held by pixel-icons'
+   drawn rule) until their PixelLab picks land here; an id leaves that script when its pick does */
+export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id)
+  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id)));
 
 /** One Signature's icon from its pick, finished and checked. */
 export const signaturePick = (id) => iconOf(id, SECOND.has(id) ? PICKS_S4 : PICKS);

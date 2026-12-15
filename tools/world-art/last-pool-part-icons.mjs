@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/last-pool-part-icons.mjs — THE FIVE LAST-POOL GROUNDS' PARTS AND NAMED PIECES: PLACEHOLDER ICONS, RE-DYED FROM SHIPPED
-// ONES (the designer, 2026-12-15; the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and Gallowgate, all staged). The Art
+// ONES (the designer, 2026-12-15; with their five Signatures; the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings and Gallowgate, all staged). The Art
 // Director judges each and replaces it with bespoke art when its ground's art lands (art/briefs/ground-<id>.txt draws every part icon);
 // then its row leaves this script.
 //
@@ -62,6 +62,12 @@ const ROWS = Object.freeze({
   ox_yoke_pin: ['barrow_nail', 'rowan'],             // the gravedigger ox's yoke pin
   crales_noose: ['snare_wire', 'juniper'],           // Hangman Crale's noose
   crales_drop: ['drovers_crossbow', 'wolfram'],      // Crale's Drop, his named ranged piece
+  /* the five grounds' Signatures (src/data/signatures.js batch 6; ITEM_ART_AHEAD until their ITEMS rows land with the drop) */
+  fleshers_strop: ['dragonhide_belt', 'rowan'],      // Mother Brannock's honing strop
+  burnmasters_tally: ['ledger_leaf', 'ember'],       // the Burnmaster's tally of the burned
+  sallows_wreath: ['mosslight_clump', 'dawn'],       // Old Sallow's bog cotton wreath
+  kobold_idol: ['goblin_totem', 'cobalt'],           // Gaffer Nibb's idol
+  grave_lantern: ['the_cold_candle', 'wolfram'],     // Hangman Crale's lantern
 });
 /** id -> () => the icon. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, [src, ramp]]) => {

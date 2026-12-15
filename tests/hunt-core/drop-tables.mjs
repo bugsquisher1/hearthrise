@@ -81,7 +81,10 @@ const TOTAL_TODAY = Object.freeze({ mill_cellar: 1869, millrace_sewer: 3822, mea
      interpolated at Wickstead's L8 (lane b-greenhaven-6, designer 2026-10-28): 2285 + (3834 - 2285) x 3/11.
      RE-PINNED 2026-12-12 (was 2707): Wickstead's floor moved to Level 10 (the level curve's L8 -> 9 step, C6), so the same rule reads at L10:
      2285 + (3834 - 2285) x 5/11 = 2989. Its formula rows re-written for a Level 10 floor pay 3565 g a hero-hour, +19% on it */
-  wickstead: 2989 });
+  wickstead: 2989,
+  /* Bellstone Cut (designer, 2026-12-15, v0.3.12): a NEW ground, pinned by its neighbours by floor as Wickstead was: the Glade (L16, 6214) to the
+     Warrens (L32, 7424) at the Cut's L24: 6214 + (7424 - 6214) x 8/16 = 6819. Its rows pay 5242 g a hero-hour (-23%) */
+  bellstone_cut: 6819 });
 const BUILD_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots']);
 const WEIGHTS = Object.freeze(['heavy', 'medium', 'light']);
 const SLOT_WORD = Object.freeze({ helmet: 'helmet', body: 'body', pants: 'legs', boots: 'boots' });

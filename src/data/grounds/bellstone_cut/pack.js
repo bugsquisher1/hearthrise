@@ -67,46 +67,48 @@ export default definePack({
   monsters: {
     banded_deserter: {
       name: 'Banded Deserter', icon: '🗡️', tier: 2, level: 24, cls: 'human', family: 'Human', speed: 3400,
-      /* the common majority: a pikeman in a steel cap who ran with the spare weapons. The swords and hatchets off the wagon, and the shield */
+      /* the common majority: a pikeman in a steel cap who ran with the spare weapons. Whatever came off the wagon: a caster's wand, the boots and the caps */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.03, ch: 0.615, band: 'common' }, { id: 'deserters_buckle', everyHours: 0.2, ch: 0.0923, band: 'uncommon' },
-        { id: 'iron_sword', everyHours: 1, ch: 0.0185, band: 'scarce' }, { id: 'iron_hatchets', everyHours: 1, ch: 0.0185, band: 'scarce' }, { id: 'ironbound_shield', everyHours: 1, ch: 0.0185, band: 'scarce' },
-        { id: 'iron_boots', everyHours: 1.5, ch: 0.0123, band: 'scarce' }, { id: 'studded_boots', everyHours: 1.5, ch: 0.0123, band: 'scarce' }, { id: 'adept_boots', everyHours: 1.5, ch: 0.0123, band: 'scarce' },
-        { id: 'iron_helm', everyHours: 1.5, ch: 0.0123, band: 'scarce' }, { id: 'studded_helmet', everyHours: 1.5, ch: 0.0123, band: 'scarce' }, { id: 'adept_helmet', everyHours: 1.5, ch: 0.0123, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.037, ch: 0.499, band: 'common' }, { id: 'bone_chips', everyHours: 0.062, ch: 0.298, band: 'common' },
+        { id: 'deserters_buckle', everyHours: 0.2, ch: 0.0923, band: 'uncommon' },
+        { id: 'iron_boots', everyHours: 2.06, ch: 0.00896, band: 'scarce' }, { id: 'studded_boots', everyHours: 2.06, ch: 0.00896, band: 'scarce' }, { id: 'adept_boots', everyHours: 2.06, ch: 0.00896, band: 'scarce' },
+        { id: 'iron_helm', everyHours: 2.06, ch: 0.00896, band: 'scarce' }, { id: 'studded_helmet', everyHours: 2.06, ch: 0.00896, band: 'scarce' }, { id: 'adept_helmet', everyHours: 2.06, ch: 0.00896, band: 'scarce' },
+        { id: 'oak_wand', everyHours: 2.7, ch: 0.00684, band: 'scarce' }],
       hp: 38, atk: 14, aim: 45, evasion: 13, def: 1, xp: 173, gp: [6, 16], formula: true },
     cut_jackdaw: {
       name: 'Cut Jackdaw', icon: '🐦', tier: 2, level: 26, cls: 'vermin', family: 'Vermin', speed: 4400,
-      /* the swarm in the air: they nest in the treadwheel and steal anything that shines. The deserters' wands and staves, stolen back */
+      /* the swarm in the air: they nest in the treadwheel and steal anything that shines. The brass-clasped spellbook a deserter caster lost, dragged into the nest */
       role: 'swarm',
       drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.923, band: 'common' }, { id: 'jackdaw_hoard', everyHours: 0.25, ch: 0.148, band: 'uncommon' },
-        { id: 'oak_wand', everyHours: 1, ch: 0.0369, band: 'scarce' }, { id: 'oak_staff', everyHours: 1, ch: 0.0369, band: 'scarce' }, { id: 'oak_spellbook', everyHours: 1, ch: 0.0369, band: 'scarce' }],
+        { id: 'oak_spellbook', everyHours: 1, ch: 0.0369, band: 'scarce' }],
       hp: 41, atk: 14, aim: 46, evasion: 14, def: 1, xp: 193, gp: [6, 18], formula: true },
     turncoat_bowman: {
       name: 'Turncoat Bowman', icon: '🏹', tier: 2, level: 29, cls: 'human', family: 'Human', speed: 3400,
-      /* the glass: shoots down from the ledges and falls fast. The bows and crossbows, and the legs */
+      /* the glass: shoots down from the ledges and falls fast. The longbow, and the legs */
       role: 'shooter',
-      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.462, band: 'common' }, { id: 'bowmans_fletching', everyHours: 0.4, ch: 0.0923, band: 'uncommon' },
-        { id: 'longbow', everyHours: 1, ch: 0.0369, band: 'scarce' }, { id: 'oak_crossbow', everyHours: 1, ch: 0.0369, band: 'scarce' },
-        { id: 'iron_platelegs', everyHours: 1.5, ch: 0.0246, band: 'scarce' }, { id: 'studded_pants', everyHours: 1.5, ch: 0.0246, band: 'scarce' }, { id: 'adept_pants', everyHours: 1.5, ch: 0.0246, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.08, ch: 0.462, band: 'common' }, { id: 'bone_chips', everyHours: 0.15, ch: 0.246, band: 'common' },
+        { id: 'bowmans_fletching', everyHours: 0.4, ch: 0.0923, band: 'uncommon' },
+        { id: 'iron_platelegs', everyHours: 2.7, ch: 0.0137, band: 'scarce' }, { id: 'studded_pants', everyHours: 2.7, ch: 0.0137, band: 'scarce' }, { id: 'adept_pants', everyHours: 2.7, ch: 0.0137, band: 'scarce' },
+        { id: 'longbow', everyHours: 3.2, ch: 0.0115, band: 'scarce' }],
       hp: 42, atk: 20, aim: 65, evasion: 15, def: 1, xp: 248, gp: [6, 19], formula: true },
     pit_drowned: {
       name: 'Pit Drowned', icon: '🧟', tier: 2, level: 30, cls: 'undead', family: 'Undead', speed: 2400,
       /* the tank: deserters who drowned when the pit flooded. Slow and heavy. The warhammer, the bodies, and the road's first grave dust */
       role: 'stalker',
       drops: [{ id: 'bones', everyHours: 0.06, ch: 0.879, band: 'common' }, { id: 'grave_dust', everyHours: 0.15, ch: 0.352, band: 'common' }, { id: 'pit_silt', everyHours: 0.5, ch: 0.105, band: 'uncommon' },
-        { id: 'iron_warhammer', everyHours: 1, ch: 0.0527, band: 'scarce' },
-        { id: 'iron_platebody', everyHours: 1.5, ch: 0.0352, band: 'scarce' }, { id: 'studded_body', everyHours: 1.5, ch: 0.0352, band: 'scarce' }, { id: 'adept_body', everyHours: 1.5, ch: 0.0352, band: 'scarce' }],
+        { id: 'iron_platebody', everyHours: 1.5, ch: 0.0352, band: 'scarce' }, { id: 'studded_body', everyHours: 1.5, ch: 0.0352, band: 'scarce' }, { id: 'adept_body', everyHours: 1.5, ch: 0.0352, band: 'scarce' },
+        { id: 'iron_warhammer', everyHours: 1.6, ch: 0.033, band: 'scarce' }],
       hp: 69, atk: 15, aim: 41, evasion: 23, def: 7, xp: 378, gp: [10, 31], formula: true },
     sergeant_brill: {
       name: 'Sergeant Brill', icon: '🚩', tier: 3, level: 35, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the sergeant who led the deserters up here. His men rally to him. Kill him first.
-         The gloves and belts, and the Banded Signet off his own hand */
+         The gloves and belts, the shield, and his own crossbow */
       role: 'warder',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'brills_tally', everyHours: 2, ch: 0.185, band: 'uncommon' },
-        { id: 'iron_gauntlets', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'studded_gloves', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'adept_gloves', everyHours: 20, ch: 0.0185, band: 'rare' },
-        { id: 'iron_belt', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'studded_belt', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'adept_belt', everyHours: 20, ch: 0.0185, band: 'rare' },
-        { id: 'brills_crossbow', everyHours: 15, ch: 0.0246, band: 'rare' },
-        { id: 'banded_signet', everyHours: 20, ch: 0.0185, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 1.47, ch: 0.251, band: 'common' }, { id: 'brills_tally', everyHours: 3.66, ch: 0.101, band: 'uncommon' },
+        { id: 'ironbound_shield', everyHours: 8, ch: 0.0462, band: 'scarce' },
+        { id: 'iron_gauntlets', everyHours: 95, ch: 0.00389, band: 'rare' }, { id: 'studded_gloves', everyHours: 95, ch: 0.00389, band: 'rare' }, { id: 'adept_gloves', everyHours: 95, ch: 0.00389, band: 'rare' },
+        { id: 'iron_belt', everyHours: 95, ch: 0.00389, band: 'rare' }, { id: 'studded_belt', everyHours: 95, ch: 0.00389, band: 'rare' }, { id: 'adept_belt', everyHours: 95, ch: 0.00389, band: 'rare' },
+        { id: 'brills_crossbow', everyHours: 95, ch: 0.00389, band: 'rare' }],
       hp: 106, atk: 28, aim: 58, evasion: 28, def: 11, xp: 646, gp: [16, 46], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },

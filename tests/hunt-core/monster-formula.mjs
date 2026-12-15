@@ -63,7 +63,7 @@ const MUSTER_OFF = [MUSTER_ON[0], MUSTER_ON[2], MUSTER_ON[1]];
 /* EVERY SCALE GROUND ON THE FORMULA (lane/monster-roles-ford-wings, 2026-11-23): Hask's Ford and both Catacomb wings switched on once each of
    their monsters carried a role. The switch's off side (switch, dial-off) needs a scale ground on its rows, so the Ford is planted back on
    its rows there; the off view (derive, dial-off, tower, data, play-off) plants both Muster and the Ford off */
-const FORD_ON = ['src/data/danger.js', "entryLevel: 45, refLevel: 52, monsters: 'rows' })", "entryLevel: 45, refLevel: 52, monsters: 'formula' })"];
+const FORD_ON = ['src/data/danger.js', "entryLevel: 40, refLevel: 46, monsters: 'rows' })", "entryLevel: 40, refLevel: 46, monsters: 'formula' })"];
 const FORD_OFF = [FORD_ON[0], FORD_ON[2], FORD_ON[1]];
 const OFF_VIEW = [MUSTER_OFF, FORD_OFF];
 const SWITCHED = Object.freeze(['hasks_ford', 'catacomb_bone_wing', 'catacomb_flooded_wing']);

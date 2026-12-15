@@ -692,7 +692,8 @@ async function checks(overrides, shots, opts) {
           'mosslight_glade::Levels 16–31:far:Far above level::No record yet:Players: 1 to 4',
           'coppercap_warrens::Levels 32–50:far:Far above level::No record yet:Players: 1 to 4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
-          'hasks_ford::Levels 45–60:far:Far above level::No record yet:Players: 1 to 4',
+          /* the Ford from Level 40 since its 40-52 re-cut (Bellstone lane, 2026-12-13) */
+          'hasks_ford::Levels 40–52:far:Far above level::No record yet:Players: 1 to 4',
           'the_slake::Levels 50–65:far:Far above level::No record yet:Players: 1 to 4',
           'muster_barrows::Levels 55–75:far:Far above level::No record yet:Players: 1 to 4',
           'pyre_field::Levels 70–90:far:Far above level::No record yet:Players: 1 to 4',

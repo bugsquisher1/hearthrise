@@ -3,10 +3,10 @@
  "generatedBy": "tools/balance-program/levers.mjs --write",
  "baseline": {
   "ref": "origin/baseline/overhaul-start",
-  "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
-  "ruleCodeSameAsBaseline": false
+  "commit": "861ae52e3",
+  "found": false
  },
- "authored": "5171fb335669caf7",
+ "authored": "2b1553d80e56fb78",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 791,
-  "typed": 24988,
-  "files": 298,
-  "lever": 305,
-  "notLever": 486,
+  "bindings": 794,
+  "typed": 24016,
+  "files": 301,
+  "lever": 306,
+  "notLever": 488,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
+      "rows": 1155,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -4510,8 +4510,8 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 190,
-     "carrying": 363,
+     "rows": 195,
+     "carrying": 371,
      "distinct": 3,
      "low": -15,
      "high": 50
@@ -4558,9 +4558,9 @@
     "homes": [],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 190,
-     "carrying": 114,
-     "values": 116
+     "rows": 195,
+     "carrying": 118,
+     "values": 120
     }
    },
    "flags": [
@@ -6278,8 +6278,8 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 190,
-     "formulaRows": 72,
+     "rows": 195,
+     "formulaRows": 77,
      "handRows": 118,
      "note": "formulaRows sit on a GROUND_ROSTER and are written by formulaStats (tools/gen-ground-stats.mjs); 70 of 72 equal the formula on hp/atk/aim/evasion/def, the two named in FORMULA_EXCEPTIONS differ (roster-drift.mjs). handRows are typed by hand"
     }
@@ -6416,15 +6416,15 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 190,
-      "carrying": 81,
+      "rows": 195,
+      "carrying": 86,
       "distinct": 12,
       "low": 2400,
       "high": 4600
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 190,
+      "rows": 195,
       "carrying": 3,
       "distinct": 1,
       "low": 5,
@@ -6661,7 +6661,7 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 190,
+      "rows": 195,
       "carrying": 5,
       "distinct": 4,
       "low": 1150,
@@ -6669,7 +6669,7 @@
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 190,
+      "rows": 195,
       "carrying": 2,
       "distinct": 1,
       "low": 800,
@@ -7017,8 +7017,8 @@
     ],
     "today": {
      "table": "src/data/hunt-grounds.js HUNT_GROUNDS",
-     "rows": 17,
-     "carrying": 17,
+     "rows": 18,
+     "carrying": 18,
      "distinct": 3,
      "low": 32000,
      "high": 90000
@@ -7107,14 +7107,14 @@
     "today": [
      {
       "table": "src/data/hunt-grounds.js HUNT_GROUNDS",
-      "rows": 17,
-      "carrying": 17,
-      "values": 209
+      "rows": 18,
+      "carrying": 18,
+      "values": 222
      },
      {
       "table": "src/data/hunts.js HUNTS",
-      "rows": 20,
-      "carrying": 83,
+      "rows": 21,
+      "carrying": 88,
       "distinct": 13,
       "low": 1,
       "high": 16
@@ -7697,7 +7697,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 362,
+     "line": 374,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7766,19 +7766,19 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 369,
+     "line": 381,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 370,
+     "line": 382,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 371,
+     "line": 383,
      "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),",
      "binding": "RISKS"
     }
@@ -7847,7 +7847,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 400,
+     "line": 412,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -8133,85 +8133,91 @@
     },
     {
      "file": "src/data/danger.js",
-     "line": 263,
+     "line": 267,
      "text": "catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 268,
+     "line": 272,
      "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, fadeSteps: 55, topLevel: 15, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 283,
+     "line": 287,
      "text": "wickstead: ground({ refStep: 80, floorStep: 35, topStep: 145, refKillsHead: 140, coinPm: 15700, fadeSteps: 36, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 10, refLevel: 13, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 284,
+     "line": 288,
      "text": "millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, fadeSteps: 55, topLevel: 19, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 290,
+     "line": 294,
      "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 295,
+     "line": 299,
      "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130, refKillsHead: 140, refHeld: 55, coinPm: 7900, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 296,
+     "line": 307,
+     "text": "bellstone_cut: ground({ refStep: 150, floorStep: 110, topStep: 200, refKillsHead: 130, coinPm: 11300, fadeSteps: 14, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),",
+     "binding": "DANGER_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "line": 308,
      "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 299,
+     "line": 311,
      "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 145, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 300,
+     "line": 312,
      "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 301,
+     "line": 313,
      "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 305,
+     "line": 317,
      "text": "carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 306,
+     "line": 318,
      "text": "ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 307,
+     "line": 319,
      "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 310,
+     "line": 322,
      "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8275,7 +8281,7 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the scale grounds whose measured reference company holds off the formula's anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell's Hold, Wickstead, the Sewer, Carter's Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep)",
+    "what": "the scale grounds whose measured reference company holds off the formula's anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, Bellstone Cut, the Warrens, the Slake, the Pyre Field, Krell's Hold, Wickstead, the Sewer, Carter's Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep)",
     "homes": [
      "src/data/danger.js#DANGER_GROUNDS"
     ]
@@ -8296,13 +8302,13 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 262,
-     "text": "hasks_ford: ground({ refStep: 590, floorStep: 535, topStep: 650, refKillsHead: 146, refHeld: 595, coinPm: 7137, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 45, refLevel: 52, monsters: 'formula' }),",
+     "line": 266,
+     "text": "hasks_ford: ground({ refStep: 590, floorStep: 555, topStep: 660, refKillsHead: 141, refHeld: 610, coinPm: 7500, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 290,
+     "line": 294,
      "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8383,7 +8389,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 332,
+     "line": 344,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -10207,7 +10213,7 @@
     ],
     "today": {
      "table": "src/data/grounds/*/pack.js",
-     "packs": 9,
+     "packs": 10,
      "carrying": 8,
      "values": [
       "carters_rest 0.96",
@@ -10342,9 +10348,10 @@
     ],
     "today": {
      "table": "src/data/grounds/*/pack.js",
-     "packs": 9,
-     "carrying": 9,
+     "packs": 10,
+     "carrying": 10,
      "values": [
+      "bellstone_cut 0.7",
       "carters_rest 0.7",
       "hasks_ford 0.7",
       "krells_hold 0.7",
@@ -10421,16 +10428,16 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 190,
-      "carrying": 190,
-      "distinct": 164,
+      "rows": 195,
+      "carrying": 195,
+      "distinct": 169,
       "low": 0,
       "high": 21720
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 190,
-      "carrying": 380,
+      "rows": 195,
+      "carrying": 390,
       "distinct": 172,
       "low": 0,
       "high": 700
@@ -10494,8 +10501,8 @@
       "common",
       "uncommon"
      ],
-     "rows": 226,
-     "distinct": 77,
+     "rows": 240,
+     "distinct": 88,
      "low": 0.06,
      "high": 1
     }
@@ -10602,7 +10609,7 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 190,
+     "rows": 195,
      "carrying": 7,
      "distinct": 1,
      "low": 1.15,
@@ -10729,8 +10736,8 @@
       "key",
       "trophy"
      ],
-     "rows": 319,
-     "distinct": 94,
+     "rows": 343,
+     "distinct": 102,
      "low": 0.0005,
      "high": 0.05
     }
@@ -11689,7 +11696,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
+      "rows": 1155,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11697,7 +11704,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
+      "rows": 1155,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11790,15 +11797,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
-      "carrying": 867,
+      "rows": 1155,
+      "carrying": 868,
       "distinct": 35,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
+      "rows": 1155,
       "carrying": 541,
       "distinct": 94,
       "low": -1,
@@ -11881,11 +11888,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
+     "tests/first-rare.mjs",
      "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs",
-     "tests/ground-advice.mjs"
+     "tests/gear-steps.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12043,11 +12050,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
+     "tests/first-rare.mjs",
      "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs",
-     "tests/ground-advice.mjs"
+     "tests/gear-steps.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12142,11 +12149,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
+     "tests/first-rare.mjs",
      "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs",
-     "tests/ground-advice.mjs"
+     "tests/gear-steps.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12447,11 +12454,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
+     "tests/first-rare.mjs",
      "tests/gear-stats.mjs",
-     "tests/gear-steps.mjs",
-     "tests/ground-advice.mjs"
+     "tests/gear-steps.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12545,7 +12552,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 268,
+     "line": 272,
      "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 41100, fadeSteps: 55, topLevel: 15, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -12627,7 +12634,7 @@
     {
      "file": "src/data/gear-steps.js",
      "line": 105,
-     "text": "rankFrom: Object.freeze([1, 45, 85]),",
+     "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
    ],
@@ -12683,7 +12690,7 @@
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14259,7 +14266,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
+      "rows": 1155,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -14267,7 +14274,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1149,
+      "rows": 1155,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -18538,6 +18545,7 @@
     "pullDist",
     "qty",
     "range",
+    "reqLv",
     "respawnMs",
     "room",
     "route",
@@ -18552,7 +18560,7 @@
     "xp",
     "y"
    ],
-   "bindings": 9
+   "bindings": 10
   },
   "src/data/monster-spells.js#MONSTER_SPELLS": {
    "pin": "keys",

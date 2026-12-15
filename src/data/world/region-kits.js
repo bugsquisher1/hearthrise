@@ -65,6 +65,15 @@ export const REGION_KITS = Object.freeze({
           4f2763d2-3871-44c9-9905-779a05ed4800 577ffa4d-5edd-4573-aa6d-cc4974c0de37 344c8c76-fde8-4536-b86a-b6583ea2e550`),
         maps: ids(''),
       }),
+      /* BELLSTONE CUT, THE OLD QUARRY (the designer 2026-12-13, art 2026-12-14/15): packed stone dust, squared blocks of cut bedrock and the
+         black water of the flooded pit, three pro tilesets born on hr-world-56-v2 and chained on their base tiles
+         (gen-2026-12-14/bellstone/cut-tiles, tools/world-art/bellstone-ground.mjs). */
+      cut: Object.freeze({
+        terrains: Object.freeze({ dust: '49ec6be2-7abe-426a-8631-835a6e590252', blocks: '6b022f92-6904-4e4a-8ef9-d911e309eee2', water: 'c88e371e-7aaa-4b00-b399-5fb2f8b7d29c' }),
+        /* dust/blocks, water/dust, water/blocks */
+        tilesets: ids('46e30720-600d-46c1-99b0-5d63e6780ea2 7c4026df-f283-473d-a518-2e821063bb65 15990bbd-9361-4d50-afda-d86c6e9fcbd9'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
@@ -96,14 +105,18 @@ export const REGION_KITS = Object.freeze({
       cw_pot_heap cw_snapped_pick cw_goblin_supper
       sw_rat_bones sw_lost_coins sw_sludge_pool sw_bent_grate sw_tosher_boot mg_snare_wire mg_bear_tracks mg_crow_feathers mg_glow_mushrooms mg_sluice_pan
       cw_ore_spill cw_torn_bedroll cw_candle_stubs cw_broken_cart cw_bone_dice mc_burst_sack mc_slime_trail mc_rat_nest mc_dropped_sieve mc_broken_lamp
-      mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill`),
+      mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill
+      bc_block_stack bc_split_block bc_stone_sledge bc_quarry_tools bc_windlass bc_water_butt bc_spear_stack bc_arms_crate bc_lean_to bc_cookpot
+      bc_chip_heap bc_wedges bc_rope_hook bc_dropped_shield bc_bedroll bc_jackdaw_nest bc_drill_line bc_pit_puddle bc_arrow_spill bc_dice_game`),
     units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
-      shrouded_pauper keeper_dunn night_carter vault_leech bone_wall`),
+      shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
+      banded_deserter cut_jackdaw turncoat_bowman pit_drowned sergeant_brill`),
     /* vaultdead and vaultliving: the Unmarked Catacombs' bodies, its own dead and what came in from outside; vault: its painted floor and its two
        signature pieces (lane/a-catacomb-art, tools/world-art/import-catacombs-2026-11-16.mjs) */
-    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault'),
+    /* bellstone: Bellstone Cut's five bodies; quarry: its painted floor and its two signature pieces (tools/world-art/import-bellstone-2026-12-14.mjs) */
+    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
@@ -115,6 +128,8 @@ export const REGION_KITS = Object.freeze({
       wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge wk_old_barn') }),
       /* STAGED (src/data/grounds/unmarked_catacombs): the Wood Book on its lectern in the Keepers' Room, and the ossuary's bone wall */
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),
+      /* STAGED (src/data/grounds/bellstone_cut): the treadwheel crane over the pit and the Banded Company's weapon wagon */
+      bellstone_cut: Object.freeze({ family: 'cut', signature: ids('bc_treadwheel bc_weapon_wagon') }),
     }),
     /* the vault kit's four props any later ground under Havora may place (the candle niche and the iron sconce on a wall face, the stone bier,
        the Carters' hoist): art/briefs/ground-unmarked_catacombs.txt. The two signature pieces landed in set vault (lane/a-catacomb-art). */
@@ -185,6 +200,22 @@ export const REGION_KITS = Object.freeze({
           473b8931-ad81-48ae-b5c5-3b2996b995c2`),
         maps: ids(''),
       }),
+      /* THE FELL FAMILY (Hobb's Fell, lane/art-gen-2026-12-14 batch 4, fell-tiles): pine duff, the sawpit's sawdust and the fell's bare rock.
+         The two pairs are not chained (each rolled its own duff), so the floor is painted cell by cell from one fill each and every border
+         is redrawn from the fills' own pixels (tools/world-art/zone-grounds-2026-12-14.mjs), never from a pair's transition tiles. */
+      fell: Object.freeze({
+        terrains: Object.freeze({ duff: '76ca9885-18ba-4cf8-beb1-48477735b548', sawdust: 'b050359d-ed20-4ecd-b8da-7187670f30e3', rock: '651a18d4-b529-45c5-94b0-60d08be1e1a7' }),
+        tilesets: ids('561ea2d8-0ca9-4f59-9116-86bfeffe706b 9fc58670-9a4a-47ac-9a5e-f89783ee38b9'),
+        maps: ids(''),
+      }),
+      /* THE SALT FAMILY (the Saltings, batch 5 and r2, the script-dimmed copies so a body reads 3:1 on the crust): salt crust, standing
+         brine, the marsh's black mud and the bleached plank walk, painted the same way. */
+      salt: Object.freeze({
+        terrains: Object.freeze({ crust: '9d25367a-2f6e-4441-bafa-e0315e0612b8', brine: 'cdb90af6-d433-4fe4-9d88-6c0b699a2c9e', mud: 'b8d9c2a0-03d7-4353-83ef-18a9e3b33ad4',
+          plank: 'a0269c29-d3f5-4c32-ae31-d441f53f462a' }),
+        tilesets: ids('f809fce7-da15-4d7d-9d1f-7bcccbbcc056 ebbd297f-f2a2-4f53-9087-955e7c691b99 4bc6117b-a1f8-4159-b2af-5206c58d7463'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
@@ -215,10 +246,17 @@ export const REGION_KITS = Object.freeze({
       kh_ration_bowl kh_dropped_halberd
       hf_tally_sticks hf_river_net hf_soaked_boots hf_toll_bell kh_dice_cup kh_dropped_helm kh_broken_crossbow kh_key_ring kh_spilled_wine
       pf_ash_ring pf_spent_torch pf_scorched_shield pf_oil_jar pf_crawl_marks
-      mu_grave_lantern mu_bone_scatter mu_torn_shroud mu_rusted_sword mu_dug_earth sl_eel_trap sl_sunk_oar sl_mud_prints sl_drowned_lamp sl_rotten_rope`),
+      mu_grave_lantern mu_bone_scatter mu_torn_shroud mu_rusted_sword mu_dug_earth sl_eel_trap sl_sunk_oar sl_mud_prints sl_drowned_lamp sl_rotten_rope
+      fell_log_single fell_stump fell_stump_old fell_wedge_maul fell_pitch_pot fell_salt_sacks fell_log_stack fell_wood_cart fell_bunk_tent pine
+      salt_pan_cracked salt_rake salt_brine_buckets salt_sacks salt_cone salt_cart salt_coal_barrow salt_drying_rack salt_gull_post salt_lectern`),
+    /* fell_*, salt_*: Hobb's Fell's and the Saltings' props (tools/world-art/import-zone-props-2026-12-14.mjs); pine (art/world/common, style 1): the
+       Fell is a pine slope, so the kit takes the Meadowbrook's pine for it, on the rock rim where no Greenhaven ground stands it */
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant
-      charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell`),
-    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep'),
+      charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell
+      ogre_bucker ogre_hurler foreman_hobb pitch_pine camp_boar salt_boiler pan_priest_ancel brine_spirit pan_fire pan_gull`),
+    /* fellfolk, saltfolk: Hobb's Fell's and the Saltings' bodies (tools/world-art/import-zones-2026-12-14.mjs); fell, saltings: their painted floors and
+       signature pieces (zone-grounds-2026-12-14.mjs). Staged with their grounds */
+    sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep fellfolk saltfolk fell saltings'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
       muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
@@ -227,6 +265,10 @@ export const REGION_KITS = Object.freeze({
       pyre_field: Object.freeze({ family: 'ash', signature: ids('pf_great_pyre pf_burnt_pyre') }),
       /* the gatehouse stands over the cart gate (class gate, open: its towers on the map's rock either side of a three-tile passage) */
       krells_hold: Object.freeze({ family: 'hold', signature: ids('kh_gatehouse kh_hall_fire') }),
+      /* STAGED (src/data/grounds/hobbs_fell): the sawpit beside the yard and the log flume on the north rock */
+      hobbs_fell: Object.freeze({ family: 'fell', signature: ids('fell_sawpit fell_log_flume') }),
+      /* STAGED (src/data/grounds/the_saltings): the boiling shed over the pan walk and the brine well */
+      the_saltings: Object.freeze({ family: 'salt', signature: ids('salt_boiling_shed salt_brine_well') }),
     }),
     /* art/briefs/gen-2026-11-07/: the Slake's two signature pieces (03, 04), its one new body (01), the three re-poured
        bodies (scripted from banded_pikeman, fordsunk and bannerman: new names, new pixels, no generation) and the river

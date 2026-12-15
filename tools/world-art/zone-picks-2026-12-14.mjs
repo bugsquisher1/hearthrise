@@ -1,0 +1,108 @@
+// ════════════════════════════════════════════════════════════════════════
+// tools/world-art/zone-picks-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' BODIES AND CLIPS (data for import-zones-2026-12-14.mjs and
+// import-clips.mjs, beside catacomb-clips.mjs).
+//
+// The two grounds of thread "Build the next hunting zones" (src/data/grounds/hobbs_fell, the_saltings), generated on lane/art-gen-2026-12-14
+// (batches 4 and 5, re-rolls r2) and read there at x2: art/world-src/gen-2026-12-14/import-list.json holds one row per clip facing. This file
+// reads that list and keeps only what the read kept: a pass or a weak pass, never a refusal, never a row a later r2 row replaces. A facing
+// the list refused is ABSENT, and the hunt's hook plays nothing there that is not drawn (src/hunt-view/clip-hook.js H2).
+//
+// Raw layout: <body>/<clip>/<facing>/0.png … 8.png, frame 0 the still the v3 clip started from (so it registers itself).
+//   swing   six frames at 10 fps, the blow on index 3: the raw frame furthest from frame 0 (2..n-2), two frames up to it, two after, the last
+//   fall    six frames ending on the last raw frame (the corpse is the fall's last frame, import-clips.mjs)
+//   flinch  the still and four frames, 12 fps, home by the engine
+// Every swing is six frames (anim-audit [frames]): a scripted roll (Hobb's north-west, eight frames: stance 2, swing 4, stance 2) and a
+// cut one (the Pan Fire's south, seven) are laid the same way.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { decodePNG } from './png.mjs';
+import { ROOT } from './build.mjs';
+import { ALPHA_CUT } from '../../src/data/world/palette.js';
+
+export const G14 = 'art/world-src/gen-2026-12-14';
+export const LIST = `${G14}/import-list.json`;
+const SHORT = Object.freeze({ south: 's', east: 'e', north: 'n', west: 'w', 'south-east': 'se', 'south-west': 'sw', 'north-east': 'ne', 'north-west': 'nw' });
+export const FACING_NAMES = Object.freeze(Object.keys(SHORT));
+
+/* The bodies ported from their own frames (port-pixellab.mjs unit): set, class (src/data/world/art-budget.js CLASSES, measured on the
+   south still: the ogres and the pine 47-51 px brute, the Boiler and Ancel 42-43 brute, the Brine Spirit 40 character, the Pan Fire a
+   hovering flame 24 px across (vermin_flier, by its shorter side; as a vermin it measured 24, under 28), the Pan Gull a 44x25 flier), the PixelLab object, the ramps its pixels sit on (each over about 1% of its stills). No lift yet:
+   both grounds still stand on the Ford's painted floor; the lift is measured the day their own floors are painted. */
+export const ZONE_BODIES = Object.freeze([
+  { set: 'fellfolk', id: 'ogre_bucker', cls: 'brute', ramps: 'shadow,stone,earth,bronze,iron', object: '6df98419-8a23-4ce9-85dc-831a46f1234e', name: 'HF Ogre Bucker' },
+  { set: 'fellfolk', id: 'ogre_hurler', cls: 'brute', ramps: 'shadow,earth,stone,bronze,bone', object: 'b659bd13-27d8-41bd-9c72-9045a70e8bda', name: 'HF Ogre Hurler' },
+  { set: 'fellfolk', id: 'foreman_hobb', cls: 'brute', ramps: 'shadow,earth,stone,bronze,iron,mithril', object: '31abe797-7826-4823-a894-105f4c50600b', name: 'HF Hobb' },
+  { set: 'fellfolk', id: 'pitch_pine', cls: 'brute', ramps: 'leaf,shadow,earth,stone', object: '2fad2097-6c58-43fe-8d5e-3d5d21f842ac', name: 'HF Pitch Pine' },
+  { set: 'saltfolk', id: 'salt_boiler', cls: 'brute', ramps: 'shadow,earth,bronze,iron,stone,torch,steel,bone', object: 'fba6fb0f-be3b-4c0b-a351-d4402eba3041', name: 'TS Salt Boiler' },
+  { set: 'saltfolk', id: 'pan_priest_ancel', cls: 'brute', ramps: 'stone,shadow,bone,cloth,earth,skin', object: 'c8469022-46d2-4d44-91ce-c6657053ca57', name: 'TS Ancel' },
+  { set: 'saltfolk', id: 'brine_spirit', cls: 'character', ramps: 'steel,shadow,mithril,water,bone,stone,iron', object: '9a4deb7a-2c6f-4ac2-88df-472ca6fc8456', name: 'TS Brine Spirit' },
+  { set: 'saltfolk', id: 'pan_fire', cls: 'vermin_flier', hover: 6, ramps: 'shadow,stone,blood,earth,cloth,torch,gold', object: '4004092f-beef-450f-9d56-a19059bb1f3e', name: 'TS Pan Fire' },
+  { set: 'saltfolk', id: 'pan_gull', cls: 'vermin_flier', ramps: '', object: 'f528e3dc-38c6-46e6-be9c-d9cec8fa40c4', name: 'TS Pan Gull', flight: true,
+    all: `${G14}/salt-r2/pan_gull` },
+]);
+/* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
+   copied whole into art/world/<set>/. */
+export const ZONE_SHEETS = Object.freeze([
+]);
+
+let cache = null;
+/** The list's kept rows for the zone grounds: { id: { clip: { facing: source } } } (the latest row a facing has, a replaced row dropped). */
+export function keptRows() {
+  if (cache) return cache;
+  const rows = JSON.parse(readFileSync(join(ROOT, LIST), 'utf8')).rows;
+  const replaced = new Set(rows.filter((r) => r.replaces).map((r) => Number(String(r.replaces).replace(/\D/g, ''))));
+  const out = {};
+  rows.forEach((r, i) => {
+    if (!/hobbs_fell|the_saltings/.test(r.set || '') || replaced.has(i) || !r.facing) return;
+    if (!['idle', 'walk', 'attack', 'hit', 'death'].includes(r.clip)) return;
+    const slot = ((out[r.id] = out[r.id] || {})[r.clip] = out[r.id][r.clip] || {});
+    if (r.verdict === 'pass' || r.verdict === 'weak') slot[r.facing] = r.source; else delete slot[r.facing];
+  });
+  return (cache = out);
+}
+
+const on = (im, p) => im.data[p + 3] >= ALPHA_CUT;
+const frame = (dir, i) => decodePNG(readFileSync(join(ROOT, dir, i + '.png')));
+function countFrames(dir) { let n = 0; try { for (;; n++) readFileSync(join(ROOT, dir, n + '.png')); } catch { /* end */ } return n; }
+/** The blow: the raw frame (2..n-2) whose opaque pixels differ most from frame 0's. */
+function blowOf(dir, n) {
+  const f0 = frame(dir, 0);
+  let best = 2, most = -1;
+  for (let i = 2; i <= n - 2; i++) {
+    const f = frame(dir, i);
+    let d = 0;
+    for (let p = 0; p < f.data.length; p += 4) if (on(f, p) !== on(f0, p)) d++;
+    if (d > most) { most = d; best = i; }
+  }
+  return best;
+}
+const uniq = (a) => a.map((v, i) => (i && v <= a[i - 1] ? Math.min(a[i - 1] + 1, a[a.length - 1]) : v));
+export function swingLay(dir) {
+  const n = countFrames(dir), last = n - 1;
+  if (n <= 6) return Array.from({ length: n }, (_, i) => i);
+  const b = Math.max(3, Math.min(last - 2, blowOf(dir, n)));
+  return uniq([0, Math.round(b / 3), Math.round((2 * b) / 3), b, Math.round((b + last) / 2), last]);
+}
+export function fallLay(dir) {
+  const n = countFrames(dir), last = n - 1;
+  return n <= 6 ? Array.from({ length: n }, (_, i) => i) : [0, Math.round(last / 4), Math.round(last / 2), Math.round((5 * last) / 8), Math.round((3 * last) / 4), last];
+}
+const FLINCH = [0, 1, 2, 3, 4];
+
+/** A body's kept sources for one clip, by short facing. A body read whole (one `all` row, the Pan Gull) has every facing of its folder. */
+export function sourcesOf(b, clip) {
+  if (b.all) return Object.fromEntries(FACING_NAMES.filter((n) => existsSync(join(ROOT, b.all, clip, n))).map((n) => [SHORT[n], `${b.all}/${clip}/${n}`]));
+  return (keptRows()[b.id] || {})[clip] || {};
+}
+const dirsOf = (b, clip, lay) => Object.fromEntries(Object.entries(sourcesOf(b, clip)).map(([f, src]) => [f, { dir: src, lay: lay(src) }]));
+
+/** The clip rows (hunt-clips.mjs shape) of every ported zone body. */
+export function zoneClips() {
+  return ZONE_BODIES.map((b) => ({ set: b.set, id: b.id, clips: {
+    attack: { fps: 10, hit: 3, dirs: dirsOf(b, 'attack', swingLay) },
+    death: { fps: 10, dirs: dirsOf(b, 'death', fallLay) },
+    hit: { fps: 12, dirs: dirsOf(b, 'hit', () => FLINCH) },
+  } }));
+}
+export { SHORT };

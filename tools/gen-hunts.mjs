@@ -71,7 +71,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-05-08-catacombs-hunts-catalogue is APPLIED history. WICKSTEAD FROM LEVEL 10 (2026-12-12, one kind of hunt; level-curve C6: a four sent to Wickstead at
    Level 8 took 2.04x its Level 7 to make Level 9, the first hours of a new ground climbing from its floor; kept in the Thicket through Level 9, every step is
    1.6-1.85x): one hr_hunts row moves (wickstead band_min 8 -> 10, hr_hunt_below_range's warning); no spawn row moves. */
-export const OUT_NAME = '1220-wickstead-from-ten-hunts-catalogue.generated.sql';
+/* 1220-wickstead-from-ten-hunts-catalogue is APPLIED history; 1252-new-grounds-hunts-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged rows
+   of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1245). */
+export const OUT_NAME = '1252-new-grounds-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

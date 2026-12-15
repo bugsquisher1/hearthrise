@@ -1,0 +1,84 @@
+{
+ "calls": {
+  "bc-heads": {
+   "slots_n": 64,
+   "job": "a5ceb495-6f30-47e3-94ec-8e922426f4de",
+   "object": "e5603672-617b-4520-9f24-b18870cf9ff5",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "ids": [
+    "banded_deserter",
+    "turncoat_bowman",
+    "pit_drowned",
+    "sergeant_brill",
+    "cut_jackdaw"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 9833,
+   "balance_after_submit": 9833,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "bc-parts": {
+   "slots_n": 64,
+   "job": "e38aba21-0089-4af1-a45f-b7e1e32729ee",
+   "object": "afc81359-a553-43e7-a6d3-83e7ff1b9369",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "deserters_buckle",
+    "jackdaw_hoard",
+    "bowmans_fletching",
+    "pit_silt",
+    "brills_tally",
+    "banded_signet",
+    "brills_crossbow"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 9833,
+   "balance_after_submit": 9833,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9780,
+ "override": {
+  "banded_deserter": "bc-heads c00",
+  "turncoat_bowman": "bc-heads c01",
+  "pit_drowned": "bc-heads c02",
+  "sergeant_brill": "bc-heads c03",
+  "cut_jackdaw": "bc-heads c04",
+  "deserters_buckle": "bc-parts c00",
+  "jackdaw_hoard": "bc-parts c01",
+  "bowmans_fletching": "bc-parts c02",
+  "pit_silt": "bc-parts c03",
+  "brills_tally": "bc-parts c04",
+  "banded_signet": "bc-parts c05",
+  "brills_crossbow": "bc-parts c06"
+ },
+ "lane": "Bellstone Cut: the five head portraits and the seven part icons (the brief listed the parts as have; brills_crossbow and brills_tally were red re-dyes, so all seven were redrawn as one family)",
+ "read": "row 0 of both calls in slot order, all 12 PASS: deserter (dented cap, striped collar), bowman (hood down, bowstring), drowned (grey-green, weed, sagging cap), Brill (red plume, scarred jaw), jackdaw (pale nape, brass button); buckle with striped cloth, stolen-shiny hoard, red-tied fletching, pit silt, notched tally, striped signet ring, dark army crossbow",
+ "picks": {
+  "banded_deserter": "bc-heads c00 (by eye)",
+  "turncoat_bowman": "bc-heads c01 (by eye)",
+  "pit_drowned": "bc-heads c02 (by eye)",
+  "sergeant_brill": "bc-heads c03 (by eye)",
+  "cut_jackdaw": "bc-heads c04 (by eye)",
+  "deserters_buckle": "bc-parts c00 (by eye)",
+  "jackdaw_hoard": "bc-parts c01 (by eye)",
+  "bowmans_fletching": "bc-parts c02 (by eye)",
+  "pit_silt": "bc-parts c03 (by eye)",
+  "brills_tally": "bc-parts c04 (by eye)",
+  "banded_signet": "bc-parts c05 (by eye)",
+  "brills_crossbow": "bc-parts c06 (by eye)"
+ }
+}

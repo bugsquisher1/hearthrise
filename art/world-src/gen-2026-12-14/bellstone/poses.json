@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "deserter-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/banded_deserter-west",
+   "body": {
+    "image": {
+     "$file": "bellstone/banded_deserter/rot/west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same soldier facing exactly the same way, the short sword raised high overhead ready to chop down, the round shield still on the other arm, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "drowned-south-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/pit_drowned-south",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned soldier facing the viewer, his right fist raised high over his head ready to smash down, empty-handed, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

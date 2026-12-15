@@ -1,0 +1,14 @@
+{
+ "calls": {
+  "collar-west": {
+   "tool": "edit-image-pro-flash",
+   "src": "fell-r2/hound-cut/idle/west/0.png",
+   "description": "the same hound, same brindle brown coat, same size, pose and facing, now wearing a heavy black iron collar with short pale steel spikes around its neck, the collar clearly visible, nothing else changed, single color black outline, nothing else appears in the frame",
+   "job": "cb664380-73aa-4a6a-92d6-1b225b0a7090",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 8027,
+   "balance_after": 7987
+  }
+ }
+}

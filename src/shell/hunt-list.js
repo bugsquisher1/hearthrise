@@ -114,8 +114,10 @@ const FAR_WORDS = t('hunts.far_above_level');
    read "loses gold" and made it). EACH GROUND'S OWN LINES, MEASURED on the real engine at 13 steps (12-targets section 22: a lone hammer, bow, mage and
    shield and the starter four, the bar a new hero is given and a veteran's, 1 h x 2 seeds, 700 cells, store uses at the server's price; again on the Level's food, 12-targets 22.8), in Levels
    under the entry, [Steady loses, Careful loses, Careful can lose]: every cell from there down lost gold; from "can lose" some did. 0: never. On Steady
-   any ground can lose from FAR_UNDER_LEVELS. tests/far-ground.mjs plays cells of it. A ground with no row can lose (nothing measured promises pay). */
-export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 13], coppercap_warrens: [16, 27, 10], hasks_ford: [20, 0, 11], the_slake: [20, 30, 10],
+   any ground can lose from FAR_UNDER_LEVELS. tests/far-ground.mjs plays cells of it. A ground with no row can lose (nothing measured promises pay).
+   Hask's Ford measured again on its 40-52 re-cut (lane/v0312-grounds, 2026-12-14, the same 280 cells from its floor 555): Steady every cell lost
+   from 23 under (at 20 a veteran's hammer made 301), Careful never every cell, Careful some from 11 (10 under: 0 of 10 lost). */
+export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 13], coppercap_warrens: [16, 27, 10], hasks_ford: [23, 0, 11], the_slake: [20, 30, 10],
   muster_barrows: [30, 0, 10], pyre_field: [20, 30, 10], krells_hold: [25, 35, 10] });
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';

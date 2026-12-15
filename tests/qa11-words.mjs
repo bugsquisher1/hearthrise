@@ -61,7 +61,7 @@ async function pure(base) {
     const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, low pay', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
     const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [24, CAN], [25, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [10, CAN], [34, CAN], [35, LOSES]]],
       ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[25, CAN], [29, CAN], [30, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
-      ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[19, CAN], [20, LOSES]]], ['the_slake', 'careful', [[10, CAN], [29, CAN], [30, LOSES]]],
+      ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[10, CAN], [29, CAN], [30, LOSES]]],
       ['mosslight_glade', 'steady', [[9, NEAR], [11, CAN], [15, CAN]]], ['mosslight_glade', 'careful', [[12, LOW], [13, CAN]]], ['pyre_field', 'steady', [[19, CAN], [20, LOSES]]], ['pyre_field', 'careful', [[29, CAN], [30, LOSES]]], ['coppercap_warrens', 'careful', [[26, CAN], [27, LOSES]]]];
     for (const [hunt, risk, list] of want) for (const [under, words] of list) if (at(hunt, under, risk) !== words) fails.push('QW-GOLD ' + under + ' Levels under ' + hunt + ' on ' + risk + ' reads ' + JSON.stringify(at(hunt, under, risk)));
     /* every ground a hero can stand 10 Levels under has its own lines, and one with none promises no pay */

@@ -1,0 +1,261 @@
+{
+ "calls": {
+  "sergeant_brill-attack-west-r2": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "jobs": [
+    [
+     "west",
+     "9a8d6587-41bd-4e7e-9183-48121d649e26"
+    ]
+   ],
+   "object": "eec59b62-43a7-41d9-918a-e49526a2d72b",
+   "group": "10942230-af85-4593-a1ed-aadf6e65ef99",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9631
+  },
+  "sergeant_brill-attack-north-r2": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "jobs": [
+    [
+     "north",
+     "2eaa2df4-9277-4b46-8f5d-085c9394ffc4"
+    ]
+   ],
+   "object": "eec59b62-43a7-41d9-918a-e49526a2d72b",
+   "group": "f675c8c7-7469-4125-a1e4-5cbf8e98ed80",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9624
+  },
+  "turncoat_bowman-idle-south-r2": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "jobs": [
+    [
+     "south",
+     "fb67891f-3474-4adb-91a0-334783e4e4dc"
+    ]
+   ],
+   "object": "d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a",
+   "group": "f1906b14-4ad8-404b-9209-94f9c5868310",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9634
+  },
+  "turncoat_bowman-attack-east-r2": {
+   "path": "/objects/d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a/animations",
+   "jobs": [
+    [
+     "east",
+     "208230ec-6f4e-41db-9686-1411335baf9e"
+    ]
+   ],
+   "object": "d4e4b663-3e74-4265-bd9f-d7b84c2e7e7a",
+   "group": "bfd5a6ea-43e4-4559-832e-0297b7a9efad",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9629
+  },
+  "pit_drowned-attack-south-r2": {
+   "path": "/objects/d5ce203c-26d5-48c4-a2ce-9cd4affbf495/animations",
+   "jobs": [
+    [
+     "south",
+     "2d25dbee-c965-4ba7-b1ad-1a5f28b1c1a1"
+    ]
+   ],
+   "object": "d5ce203c-26d5-48c4-a2ce-9cd4affbf495",
+   "group": "28c46726-8d2d-4e99-b8db-a0f0af6ed9f2",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9633
+  },
+  "sergeant_brill-attack-south-r2": {
+   "path": "/objects/eec59b62-43a7-41d9-918a-e49526a2d72b/animations",
+   "jobs": [
+    [
+     "south",
+     "6642553a-811f-46aa-a551-447c22e25c2d"
+    ]
+   ],
+   "object": "eec59b62-43a7-41d9-918a-e49526a2d72b",
+   "group": "32f0d588-05ee-4a5d-aa4d-2ee26b10d39c",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9619
+  },
+  "banded_deserter-attack-west-r2": {
+   "path": "/objects/8c45525c-e97d-4d59-8710-d1a93d73f340/animations",
+   "jobs": [
+    [
+     "west",
+     "8e6ec21a-a157-4482-8d82-0f4a29615da4"
+    ]
+   ],
+   "object": "8c45525c-e97d-4d59-8710-d1a93d73f340",
+   "group": "24f12092-d063-4992-9511-176f0b5f543c",
+   "balance_before": 9641,
+   "balance_after_submit": 9641,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9627
+  },
+  "deserter-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "5171c63f-781a-47e7-a702-395581c82427"
+    ]
+   ],
+   "balance_before": 9615,
+   "balance_after_submit": 9615,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9600
+  },
+  "drowned-south-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "46e63a78-4ba9-4cbc-98a5-23d5c7886358"
+    ]
+   ],
+   "balance_before": 9615,
+   "balance_after_submit": 9615,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9606
+  },
+  "jackdaw-attack-sw-r2": {
+   "path": "/objects/cb4c47f8-8a9b-4f86-ac02-171b6ea3f665/animations",
+   "jobs": [
+    [
+     "south-west",
+     "e190589a-4d95-48ee-9e54-0f2fb7056721"
+    ]
+   ],
+   "object": "cb4c47f8-8a9b-4f86-ac02-171b6ea3f665",
+   "group": "f232aeb6-2ec5-43be-8e45-20e638827d29",
+   "balance_before": 9587,
+   "balance_after_submit": 9587,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 9561
+  },
+  "drowned-north-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d811ed0b-72ce-4a39-b52d-4a503aff7e69"
+    ]
+   ],
+   "balance_before": 9587,
+   "balance_after_submit": 9587,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9562
+  },
+  "drowned-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4d508ebe-8fc5-4e51-9afe-af6eefce5bad"
+    ]
+   ],
+   "balance_before": 9587,
+   "balance_after_submit": 9587,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9562
+  },
+  "drowned-south-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "e439e83f-49ee-48cf-b06e-3888173739c6"
+    ]
+   ],
+   "balance_before": 9587,
+   "balance_after_submit": 9587,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9562
+  },
+  "drowned-south-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7946739b-e81b-43c4-a717-767d8f467b4b"
+    ]
+   ],
+   "balance_before": 9587,
+   "balance_after_submit": 9587,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9562
+  },
+  "drowned-north-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "43e91a8f-c72c-4ddf-8724-849d86cfbdd9"
+    ]
+   ],
+   "balance_before": 9587,
+   "balance_after_submit": 9587,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 9562
+  }
+ },
+ "balance_after_all": 9561
+}

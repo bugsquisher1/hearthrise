@@ -1,0 +1,35 @@
+{
+  "id": "fell_sawpit",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "fell_sawpit.png",
+  "frame": [
+    128,
+    126
+  ],
+  "anchor_px": [
+    64,
+    125
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "0a1616a1-7e65-4fe5-af09-8765af6bb6cf",
+    "name": "HF Sawpit"
+  },
+  "notes": "Ported from PixelLab object 0a1616a1-7e65-4fe5-af09-8765af6bb6cf (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

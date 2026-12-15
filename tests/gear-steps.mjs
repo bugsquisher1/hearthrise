@@ -7,7 +7,7 @@
 //   GS-1  THE SLOT WEIGHTS: one positive whole permille for every equip slot (src/data/gathering.js EQUIP_SLOTS, ammo excluded) and no
 //         other, summing to exactly 1000, so a whole kit at item Level X is a gear part of X. A two-handed weapon names real slots
 //   GS-2  THE TIER: tierSteps a positive whole number, tierLevel(t) = t x tierSteps, wearAhead whole and inside one tier
-//         GS-3 also: the Trait rank a ground rolls by its entry Level (maxRankAt, rankFrom: ranks open at entry 1, 45, 85) and carry-over
+//         GS-3 also: the Trait rank a ground rolls by its entry Level (maxRankAt, rankFrom: ranks open at entry 1, 40, 85) and carry-over
 //         onto the same slot at the same tier or higher; GS-5: every scale ground's entryLevel is its hunt's band floor and maxRank maxRankAt's
 //   GS-3  THE TRAIT BUDGET (04 section 10's five guards as numbers): three ranks rising, rank 1 to rank 3 under a third of a tier (so a
 //         rank 3 on an old base loses to a rank 1 on the next), conditionalStepsMax at least rank 3 and at most a tier, the average
@@ -74,7 +74,7 @@ const IMPORTERS = Object.freeze({
 const HOMES = new Set(['src/data/gear-steps.js', 'src/data/traits.js']);
 /* the doc's words for a ground and a slot heading */
 const DOC_GROUNDS = Object.freeze({
-  'Muster Barrows': 'muster_barrows', 'Pyre Field': 'pyre_field', 'Krell\'s Hold': 'krells_hold', 'Carter\'s Rest': 'carters_rest',
+  'Muster Barrows': 'muster_barrows', 'Bellstone Cut': 'bellstone_cut', 'Hobb\'s Fell': 'hobbs_fell', 'The Saltings': 'the_saltings', 'Pyre Field': 'pyre_field', 'Krell\'s Hold': 'krells_hold', 'Carter\'s Rest': 'carters_rest',
   'Ox Road': 'ox_road', 'Wyvern Roost': 'wyvern_roost', 'Hask\'s Ford': 'hasks_ford', 'The Slake': 'the_slake', 'Bone Wing': 'catacomb_bone_wing', 'Flooded Wing': 'catacomb_flooded_wing',
   /* the early homes (lane loot-choices 2026-12-12): every ground rolls a Rare from Level 1 */
   'Mill Cellar': 'mill_cellar', 'Millrace Sewer': 'millrace_sewer', 'Meadowbrook Thicket': 'meadowbrook_thicket', 'Wickstead': 'wickstead',
@@ -150,7 +150,7 @@ export function problems(d) {
   if (rd.length !== ts.length || rd[0] !== 1 || !rd.every((x, i) => Number.isInteger(x) && x <= d.DEPTHS && (i === 0 || x > rd[i - 1]))) out.push('GS-3 rankDepths is not one rising start a rank from depth 1');
   if (!G.pity || G.pity.rare !== true) out.push('GS-3 the Rare roll has no pity');
   /* THE RANK A GROUND ROLLS (lane loot-choices 2026-12-12, replacing 19 section 2's ramp gate): rank r iff entry >= rankFrom[r - 1], the
-     table rising whole Levels with rank 1 at Level 1, so every ground rolls a Rare; the design note's readings (rank 2 from entry 45, rank 3
+     table rising whole Levels with rank 1 at Level 1, so every ground rolls a Rare; the design note's readings (rank 2 from entry 40 since the Ford opens there, 2026-12-13; rank 3
      from 85) at the starting values */
   const rf = G.rankFrom || [];
   if (rf.length !== ts.length || rf[0] !== 1 || !rf.every((x, i) => Number.isInteger(x) && (i === 0 || x > rf[i - 1]))) out.push('GS-3 rankFrom is not one rising entry Level a rank from Level 1');
@@ -158,7 +158,7 @@ export function problems(d) {
     const want = Number.isInteger(e) && e >= 1 ? rf.filter((x) => e >= x).length : 0;
     if (d.maxRankAt(e) !== want) out.push('GS-3 maxRankAt(' + e + ') is ' + d.maxRankAt(e) + ', rankFrom gives ' + want);
   }
-  if ([0, 1, 44, 45, 84, 85].map((e) => d.maxRankAt(e)).join() !== '0,1,1,2,2,3') out.push('GS-3 ranks do not open at entry 1, 45 and 85');
+  if ([0, 1, 39, 40, 84, 85].map((e) => d.maxRankAt(e)).join() !== '0,1,1,2,2,3') out.push('GS-3 ranks do not open at entry 1, 40 and 85');
   /* CARRY-OVER (L3): onto the same slot, a tier the same or higher, as data */
   const co = G.carryOver || {};
   if (co.slot !== 'same' || !Number.isInteger(co.tierMin) || co.tierMin < 0) out.push('GS-3 carry-over is not onto the same slot at the same tier or higher');
@@ -312,7 +312,7 @@ const MUTANTS = [
   ['GS-2 wearAhead past a tier', (d) => { d.GEAR_STEPS.wearAhead = d.GEAR_STEPS.tierSteps + 1; }],
   ['GS-3 every rank on every ground', (d) => { d.maxRankAt = () => 3; }],
   ['GS-3 the old ramp gate (no Rare under entry 40)', (d) => { d.maxRankAt = (e) => d.GEAR_STEPS.traitSteps.filter((s) => s * 200 <= d.GEAR_STEPS.conditionalStepsMax * Math.min(e, 200)).length; }],
-  ['GS-3 rank 1 not from Level 1', (d) => { d.GEAR_STEPS.rankFrom = [5, 45, 85]; }],
+  ['GS-3 rank 1 not from Level 1', (d) => { d.GEAR_STEPS.rankFrom = [5, 40, 85]; }],
   ['GS-3 carry-over onto a lower tier', (d) => { d.GEAR_STEPS.carryOver = { slot: 'same', tierMin: -1 }; }],
   ['GS-3 carry-over across slots', (d) => { d.GEAR_STEPS.carryOver = { slot: 'any', tierMin: 0 }; }],
   ['GS-5 an entry Level off its band', (d) => { d.DANGER_GROUNDS.muster_barrows.entryLevel = 70; }],

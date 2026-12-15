@@ -64,7 +64,7 @@ export default Object.freeze({
     { id: 'pf_water_buckets', x: 10, y: 3 }, { id: 'pf_pitch_pot', x: 4, y: 8 }, { id: 'ma_fire_rake', x: 9, y: 9 },
     { id: 'ma_log_stack', x: 18, y: 3 }, { id: 'ma_ash_barrow', x: 23, y: 4 }, { id: 'pf_shovel_ash', x: 24, y: 5 },
     { id: 'pf_ash_mound', x: 23, y: 6 }, { id: 'barrels', x: 23, y: 10 },
-    /* P3 the Kennels: the burnt-out pits the company's dogs den in, and what they dragged there */
+    /* P3 the Kennels: the burnt-out pits the Ash Wolves den in, and what they dragged there */
     { id: 'pf_charred_stump', x: 37, y: 3 }, { id: 'bones', x: 41, y: 4 }, { id: 'bone_pile', x: 50, y: 4 }, { id: 'skull', x: 51, y: 5 },
     { id: 'pf_burnt_stakes', x: 52, y: 4 },
     /* P4 the Ash Heaps: a corner of the last fight before the burning, the dead's iron still where it fell, and the company's pay */

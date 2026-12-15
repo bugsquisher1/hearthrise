@@ -30,7 +30,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    ground is a Trait home, so a Level 0 piece rides to Level 160; tests/carry-over-db.mjs CO-7) */
 /* 1231 is applied history: thread "Add real sell-or-use loot choices" (2026-12-13, 30-gear-cuts.md) moved it to 1234, hr_item_levels gains
    every cut at its base's item Level (a cut is its base's piece: Temper and carry read it the same) */
-export const OUT_NAME = '1246-gear-cuts-flame-temper-catalogue.generated.sql';
+/* 1246-gear-cuts-flame-temper-catalogue is APPLIED history (v0.3.11); 1253-new-grounds-flame-temper-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford
+   re-cut 40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1246). */
+export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

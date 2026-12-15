@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// ═════════════════════════════════════════════════════════════════
+// tools/world-art/import-zone-props-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' PROPS (art/world-src/gen-2026-12-14/{fell,salt}-final/props,
+// the picks of lane/art-gen-2026-12-14, import-list.json) → art/world/fell and art/world/saltings. The pattern of
+// import-ground-props-2026-12-06.mjs: each pick cut to its opaque box (width padded even so the anchor centres), anchored bottom-centre,
+// pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
+// the picks. Then: build.mjs --set fell / saltings.
+//
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings]
+//
+// Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
+//   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
+//            laid by each ground's dressing rows (src/data/world/dressing/hobbs_fell.js, the_saltings.js)
+//   STANDING what stands up (the bunk tent, the carts, the log stack, the salt cone, the rack, the posts): solid on one tile, the class
+//            the art budget measures it in (wreck, wagon, stall, fixture), placed by hand in each map row's objects, its tile written
+//            into the grid by tools/grid-blocks.mjs and the maskHash re-pinned
+// ═════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { decodePNG, encodePNG, createImage, blit } from './png.mjs';
+import { ROOT, ART_DIR } from './build.mjs';
+import { importMaterial } from './lock.mjs';
+import { isMain } from '../../tests/_is-main.mjs';
+
+const SRC = 'art/world-src/gen-2026-12-14';
+
+/* set → id → [pick (under SRC), class, material if not palette-locked]. Ids are unique across sets (tests/world-assets.mjs). */
+export const ZONE_PROPS = Object.freeze({
+  fell: Object.freeze({
+    fell_log_single: ['fell-final/props/fell_log_single.png', 'decal', 'wood'],
+    fell_stump: ['fell-final/props/fell_stump.png', 'decal', 'wood'],
+    fell_stump_old: ['fell-final/props/fell_stump_old.png', 'decal', 'wood'],
+    fell_wedge_maul: ['fell-final/props/fell_wedge_maul.png', 'decal', 'wood'],
+    fell_pitch_pot: ['fell-final/props/fell_pitch_pot.png', 'decal', 'wood'],
+    fell_salt_sacks: ['fell-final/props/fell_salt_sacks.png', 'decal', 'cloth'],
+    fell_log_stack: ['fell-final/props/fell_log_stack.png', 'wreck', 'wood'],
+    fell_wood_cart: ['fell-final/props/fell_wood_cart.png', 'wreck', 'wood'],
+    fell_bunk_tent: ['fell-final/props/fell_bunk_tent.png', 'wagon', 'cloth'],
+  }),
+  saltings: Object.freeze({
+    salt_pan_cracked: ['salt-final/props/iron_pan_cracked.png', 'decal', 'iron'],
+    salt_rake: ['salt-final/props/salt_rake.png', 'decal', 'wood'],
+    salt_brine_buckets: ['salt-final/props/brine_bucket_pair.png', 'decal', 'wood'],
+    salt_sacks: ['salt-final/props/salt_sacks.png', 'decal', 'cloth'],
+    salt_cone: ['salt-final/props/salt_cone.png', 'wreck', 'stone'],
+    salt_cart: ['salt-final/props/salt_cart.png', 'wreck', 'wood'],
+    salt_coal_barrow: ['salt-final/props/coal_barrow.png', 'wreck', 'wood'],
+    salt_drying_rack: ['salt-final/props/drying_rack_baskets.png', 'wagon', 'wood'],
+    salt_gull_post: ['salt-final/props/gull_post.png', 'fixture', 'wood'],
+    salt_lectern: ['salt-final/props/chapel_lectern.png', 'fixture', 'wood'],
+  }),
+});
+
+/** The pick's opaque box as a padded-even frame, or null when blank. */
+function cut(img) {
+  let x0 = img.width, y0 = img.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (img.data[(y * img.width + x) * 4 + 3] >= 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return null;
+  let w = x1 - x0 + 1; const h = y1 - y0 + 1;
+  const pad = w % 2;
+  w += pad;
+  const out = createImage(w, h);
+  blit(out, img, x0, y0, w - pad, h, 0, 0);
+  return out;
+}
+
+export function importZoneProps(only) {
+  for (const [set, ids] of Object.entries(ZONE_PROPS)) {
+    if (only && only !== set) continue;
+    const dir = join(ROOT, ART_DIR, set);
+    mkdirSync(dir, { recursive: true });
+    for (const [id, [pick, klass, material]] of Object.entries(ids)) {
+      const img = cut(decodePNG(readFileSync(join(ROOT, SRC, pick))));
+      if (!img) throw new Error(id + ': ' + pick + ' is blank');
+      writeFileSync(join(dir, id + '.png'), encodePNG(img));
+      const standing = klass !== 'decal';
+      const sc = {
+        id, class: klass, style: 's1', material: importMaterial(img, material), source: id + '.png',
+        frame: [img.width, img.height], anchor_px: [img.width / 2, img.height - 1], footprint: [1, 1],
+        anims: [{ name: 'idle', fps: 0, loop: false, dirs: { s: 1 } }],
+        pixellab: { tool: 'create_1_direction_object', image: 'gen-2026-12-14/' + pick.replace(/.png$/, '') },
+        notes: 'A ground prop (art/world-src/gen-2026-12-14/' + pick + ', import-list.json), ' + (standing ? 'standing, solid on its one tile' : 'flat, a decal, never solid') +
+          ', cut to its opaque box by tools/world-art/import-zone-props-2026-12-14.mjs; pixels unscaled.',
+      };
+      writeFileSync(join(dir, id + '.json'), JSON.stringify(sc, null, 2) + '\n');
+      console.log('  ✓ ' + set + '/' + id + ' (' + klass + ', ' + img.width + 'x' + img.height + ')');
+    }
+  }
+}
+
+if (isMain(import.meta.url)) {
+  const i = process.argv.indexOf('--set');
+  try { importZoneProps(i > 0 ? process.argv[i + 1] : null); } catch (e) { console.error('import-zone-props: ' + (e && e.stack || e)); process.exit(2); }
+}

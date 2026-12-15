@@ -2385,7 +2385,14 @@ async function pureRules(M, base) {
     const { OUT_NAME } = await import(pathToFileURL(join(ROOT, 'tools/gen-hunt-sessions.mjs')).href);
     /* the server catalogue is never under mutation (the mutants copy src/ only): read it from the tree */
     const sql = readFileSync(join(ROOT, 'supabase/migrations', OUT_NAME), 'utf8');
-    for (const id of [...wands, ...staves]) {
+    /* A STAGED ground pack's weapon is served by no file yet (lane/v0312-grounds: the Saltings' Ancel's Censer, the first staged wand): the
+       whole file carries the base and the folded packs only, and tools/pack.mjs ship re-renders it with the pack folded in
+       (tools/pack/whole.mjs). From then on its weapon is checked here. An open pack is checked folded or not. */
+    const { foldedPacks } = await import(pathToFileURL(join(ROOT, 'tools/pack/whole.mjs')).href);
+    const { GROUND_PACKS } = await import(M.U('src/data/grounds/index.js'));
+    const folded = new Set(foldedPacks(OUT_NAME, ROOT));
+    const unserved = new Set(GROUND_PACKS.filter((p) => p.status === 'staged' && !folded.has(p.id)).flatMap((p) => Object.keys(p.items || {})));
+    for (const id of [...wands, ...staves].filter((x) => !unserved.has(x))) {
       const m = new RegExp(`\\('${id}', '([a-z_]+)'\\)`).exec(sql);
       if (!m || m[1] !== R.roleWeaponOf(ITEMS[id])) return `hr_hunt_weapons says ${id} is ${m && m[1]}, the engine says ${R.roleWeaponOf(ITEMS[id])}`;
     }
@@ -2998,6 +3005,9 @@ const PURE_MUTANTS = [
   ['a scale ground reads no party line (PR-CLASS, the audit R-05)', 'src/shell/windows/party-roster.js', "t('party.depth_pay', { place: huntName(hunt) }) : ''", "'' : ''"],
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
   ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = (p.hunt && !partyOutgrew(p.hunt, r.members) ? p.hunt : null) || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level)).row || {}).hunt;', 'const hunt = p.hunt;'],
+  /* PR-2 only a STAGED pack's weapon waits for its ship (lane/v0312-grounds): the Saltings open on a ship file no whole file folds must read red, its Censer unserved.
+     When the Saltings ships (tools/pack.mjs: its status reads open), move this anchor to the next staged pack that carries a wand or staff */
+  ['a staged pack opens with its wand unserved (PR-2)', 'src/data/grounds/the_saltings/pack.js', "  status: 'staged',\n  sql: null,", "  status: 'open',\n  sql: \"1261-pack-the_saltings.generated.sql\","],
   ['a party line names a ground the party outgrew (PR-CLASS, QA pass 15)', 'src/shell/windows/party-roster.js', '(p.hunt && !partyOutgrew(p.hunt, r.members) ? p.hunt : null)', 'p.hunt'],
   ['a seen end stays in the lines (AL-3, party panel 2026-11-03)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
   ['a closed line whose id the saved list drops comes back on a reload (AL-QA9)', 'src/shell/alerts.js', '    c.id = alertSeenId(c.id); ', '    '],

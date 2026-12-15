@@ -135,6 +135,12 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'coffin_nail', 'urn_shard', 'sergeant_spur', 'hasks_coin',
   'pike_ferrule', 'rake_tine', 'kennel_tag', 'shroud_pin', 'warrant_seal',
   'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain',
+  /* Bellstone Cut's five (the designer, 2026-12-13), the same promise */
+  'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally',
+  /* Hobb's Fell's five (the designer, 2026-12-14), the same promise */
+  'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt',
+  /* the Saltings' five (the designer, 2026-12-14), the same promise */
+  'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',
@@ -235,6 +241,13 @@ export const UNREACHABLE = Object.freeze({
     'eggshell', 'gizzard_stone', 'tail_spur', 'fire_gland', 'stolen_fleece',
     /* UNMARKED CATACOMBS, staged (lane/d-catacombs, 2026-11-15): five imbuement items and the Vault Leech's Live Leech */
     'owing_tag', 'leech_jaw', 'lime_mortar', 'carters_hook', 'candle_snuffer', 'live_leech',
+    /* BELLSTONE CUT, staged until its art lands (the designer, 2026-12-13): five imbuement items and Sergeant Brill's named crossbow */
+    'deserters_buckle', 'jackdaw_hoard', 'bowmans_fletching', 'pit_silt', 'brills_tally', 'brills_crossbow',
+    /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items and Hobb's Crosscut (the Warlord's
+       Necklace stays `later`: no body drops a jewel, tests/jewelry-sources.mjs JS1, lane/v0312-grounds-design) */
+    'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut',
+    /* THE SALTINGS, staged until its art lands (the designer, 2026-12-14): five imbuement items and Ancel's Censer */
+    'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle', 'ancels_censer',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.
        Wyvern Roost: the Crag Wyvern's Burnt Crag Leg Plates. The Catacomb wings: the Bone Wall's Limewashed Plate, the Shrouded Pauper's
        Shroud and Watchman's Sword, Keeper Dunn's Leg Plates and Mallet */

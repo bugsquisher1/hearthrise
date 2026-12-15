@@ -1,0 +1,35 @@
+{
+  "id": "bc_dropped_shield",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "bc_dropped_shield.png",
+  "frame": [
+    32,
+    30
+  ],
+  "anchor_px": [
+    16,
+    29
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "72ec751f-02a8-45c6-b9e3-9b05a30cc979",
+    "name": "BC dropped shield"
+  },
+  "notes": "Ported from PixelLab object 72ec751f-02a8-45c6-b9e3-9b05a30cc979 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

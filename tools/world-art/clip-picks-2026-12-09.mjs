@@ -117,6 +117,4 @@ export const D9_PICKS = Object.freeze([
   ['slake', 'mudlark', 'hit', 's', 'b6/mudlark/south-r1', [0, 1, 2, 1, 0]],
   ['slake', 'mudlark', 'hit', 'sw', 'b6/mudlark/south-west-r1', [0, 1, 2, 3, 4]],
   ['slake', 'mudlark', 'hit', 'w', 'b6/mudlark/west-r1', [0, 1, 2, 1, 0]],
-  ['pyrefolk', 'lurcher', 'hit', 'ne', 'b6/lurcher/north-east-r2', [0, 1, 2, 1, 0]],
-  ['pyrefolk', 'lurcher', 'hit', 'nw', 'b6/lurcher/north-west-r1', [0, 1, 2, 1, 0]],
 ]);

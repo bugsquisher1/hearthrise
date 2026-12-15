@@ -31,6 +31,8 @@
 //         cap at the scale's stepMax (report.candidate 'top-free'), never under the top the last cut set (a capped strong four reads a few
 //         steps under its cap, so each re-cut lowered the top: Carter's Rest 75 -> 70 while its four held 98 free); the candidate's one edit
 //         is the engine's cap line, found exactly once in src/core/hunt/danger.js, and nothing else (the row, its depth reading, the pay)
+//   NG-10 THE OPENING (lane/v0312-grounds-design): tools/new-ground.mjs --open writes a staged ground's OPENING_MOVES (src/data/danger.js) onto
+//         the moved rows alone, each keeping its other band fields; a move onto no row, or of a field that is not a band field, writes nothing
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Content coherence - grounds, Traits, moves and Signatures have their homes (29 mutants)"):
 //  THE CONTENT PIPELINE (lane/content-pipeline, docs/design/redesign/24-content-pipeline.md): every scale ground has its band,
@@ -43,11 +45,11 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE } from '../tools/lib/danger-band.mjs';
+import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening } from '../tools/lib/danger-band.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
-const { DANGER_GROUNDS, PAY, DEPTHS, BAND_RULE } = await imp('src/data/danger.js');
+const { DANGER_GROUNDS, PAY, DEPTHS, BAND_RULE, OPENING_MOVES } = await imp('src/data/danger.js');
 const { HUNT_GROUNDS, monstersOn } = await imp('src/data/hunt-grounds.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
 const { bandAbs } = await imp('src/core/bands.js');
@@ -122,6 +124,21 @@ ok(b && /topStep: 710, /.test(lineOf(b, 'hasks_ford')) && !/refKillsHead/.test(l
 ok(rewriteRow(src, 'hasks_ford', DANGER_GROUNDS.hasks_ford) === src, 'NG-4 the same band is not a no-op');
 ok(rewriteRow(src, 'muster_barrows', DANGER_GROUNDS.muster_barrows) === src, 'NG-4 the same band with its refHeld is not a no-op');
 ok(rewriteRow(src, 'nowhere_field', { refStep: 1, floorStep: 0, topStep: 2 }) === null, 'NG-4 a ground with no row was written');
+/* NG-10 THE OPENING (lane/v0312-grounds-design, new-ground --open): a staged ground's OPENING_MOVES land on the moved rows alone, each row
+   keeping every band field it carries; a move onto a ground with no row, or of a key that is not a band field, writes nothing */
+for (const [sg, moves] of Object.entries(OPENING_MOVES)) {
+  const o = applyOpening(src, DANGER_GROUNDS, moves);
+  ok(o != null, 'NG-10 ' + sg + '\'s opening wrote nothing');
+  for (const g of Object.keys(DANGER_GROUNDS)) {
+    const want = moves[g] ? { ...Object.fromEntries(BAND_KEYS.filter((k) => DANGER_GROUNDS[g][k] !== undefined).map((k) => [k, DANGER_GROUNDS[g][k]])), ...moves[g] } : null;
+    if (!o || !lineOf(src, g)) continue;
+    if (!want) { ok(lineOf(o, g) === lineOf(src, g), 'NG-10 ' + sg + '\'s opening moved ' + g); continue; }
+    const line = lineOf(o, g);
+    ok(BAND_KEYS.every((k) => (want[k] === undefined ? !new RegExp('\\b' + k + ': ').test(line) : new RegExp('\\b' + k + ': ' + want[k] + ',').test(line))), 'NG-10 ' + sg + ' opens ' + g + ' as ' + line.slice(0, 140));
+  }
+}
+ok(Object.keys(OPENING_MOVES).length > 0 && applyOpening(src, DANGER_GROUNDS, { nowhere_field: { refKillsHead: 1 } }) === null, 'NG-10 a move onto a ground with no row was written');
+ok(applyOpening(src, DANGER_GROUNDS, { pyre_field: { gearLevel: 1 } }) === null, 'NG-10 a move of a field that is not a band field was written');
 /* refHeld (lane/depth-reading-fix): added after refKillsHead when the band carries it, dropped when it does not, nothing else moved */
 const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235, refHeld: 600 });
 ok(h && /topStep: 710, refKillsHead: 235, refHeld: 600, (?:rowsKillsHead: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));

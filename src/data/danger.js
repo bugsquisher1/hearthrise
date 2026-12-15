@@ -259,7 +259,11 @@ export const DANGER_GROUNDS = Object.freeze({
      tier back at 175 moves 16.2 and 9.3 steps, 2 depths each (C-2) */
   muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 9900, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),
   /* refKillsHead 146, coinPm 7137 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay; coinPm keeps the coin hour (rowsKeptOf) */
-  hasks_ford: ground({ refStep: 590, floorStep: 535, topStep: 650, refKillsHead: 146, refHeld: 595, coinPm: 7137, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 45, refLevel: 52, monsters: 'formula' }),
+  /* RE-CUT 40-52 (the designer, 2026-12-13; one-hunt-ladder.md section 2: grounds every 5-10 Levels, the Ford opens 5 sooner): new-ground.mjs
+     --entry 40 --top 52 (OPEN, no Steady death). refKillsHead 141, not the measured 135: C7 (tests/level-curve.mjs) read the hammer four at the
+     band's top (52) 1.25 of the hours at 135 (3 seeds x 2 h), 1.19 at 46; at 141 the two read about 1.19 and 1.14. coinPm 7137 -> 7500: the four's Ford paid 1.08x the Warrens' gold at
+     40; now 1.12x at 40 and 1.16x at 43 (XP 1.10x and 1.09x), ground-pay.js re-measured */
+  hasks_ford: ground({ refStep: 590, floorStep: 555, topStep: 660, refKillsHead: 141, refHeld: 610, coinPm: 7500, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 40, refLevel: 46, monsters: 'formula' }),
   catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),
   /* THE FIRST GROUNDS ON THE FORMULA (lane/scale-early-grounds; 27 stage 6): roles on their rows, bands by new-ground.mjs --hold-level, drops
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
@@ -293,10 +297,49 @@ export const DANGER_GROUNDS = Object.freeze({
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
      the C-target cells in grounds/c-targets). The Glade's fresh four holds step 8, so its floor is the scale's first step */
   mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130, refKillsHead: 140, refHeld: 55, coinPm: 7900, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
+  /* BELLSTONE CUT (the designer, 2026-12-13; one-hunt-ladder.md section 4): the second iron ground, 24-35, between the Glade and the Warrens.
+     Iron (item Level 20, ladder tier 2) as the Glade: steel at 24 could not be worn until 30. Band, kill rate and coin level by
+     tools/new-ground.mjs on the Steady four */
+  /* coinPm 11300, not new-ground's 6200 (the designer, 2026-12-13): on the C7 four (hammer, bow, mage, healer; mid kits; Level held) the Cut paid
+     8.2k gold a head at 24-27 where the Glade pays 12.7k, so moving up lost gold. x1.83 puts its coin at 1.1x the Glade's at the same Levels.
+     fadeSteps 14 (after lane/ladder-10-30's fade): at PAY.levelSteps the Warrens paid the four only 1.02x the Cut's XP from 35 to 43; at 14 one Level past
+     (36) reads about 1.15x XP and 1.4x gold, 38 1.32x and 1.76x (C7 four, 3 seeds x 3 h). Inside 24-35 nothing moves */
+  bellstone_cut: ground({ refStep: 150, floorStep: 110, topStep: 200, refKillsHead: 130, coinPm: 11300, fadeSteps: 14, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),
+  /* HOBB'S FELL (the designer, 2026-12-14): the second mithril ground, 62-70, between the Muster Barrows and the Pyre Field. Mithril (item
+     Level 60, ladder tier 4) as the Muster: rune at 62 could not be worn until 70. Band, kill rate and coin level by tools/new-ground.mjs on
+     the Steady four */
+  /* refStep 670, refKillsHead 121 and coinPm 18300 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3), not new-ground's 680, 125
+     and 14900. On the C7 four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) the first cut paid 1.02x the Muster's XP at
+     62-65, so moving up paid nothing. A kill can't pay more than PAY.refKillsHead's share (CC-1), so the Fell got quicker bodies (Buckers and
+     Boars over Pitch Pines), its kill rate is read at that ceiling and its reference at the first cut's 670 (the MID four held 670-680 over
+     three cuts). It pays 1.14x the Muster's XP and 1.18x its gold a head at 62-65. Top 70, fading past it at 20 a Level (2026-12-14
+     playtest: at Bellstone's 14 the Fell's pay rows, measured at 71, told a four back at its hold 880 against the Pyre Field's 947, under
+     MOVE_ON_PM, tests/ground-advice.mjs GA-STEP; the held four at 71 drops about 4% of its XP at 20, the Pyre Field pays it 1.13x+).
+     topStep 770 (was 725, 2026-12-14): a geared four (bis kits, tank/healer/bow/club) sat at Depth 20 of 20 and earned 0.99x the Muster's
+     XP; at 770 it holds 725-770 and earns 1.06-1.12x. The mid four holds under 725, so its pay and C7 do not move.
+     refHeld 680 (lane/v0312-grounds-design, BD-8): the MID four held 680 on the measured cut, and the hand refStep 670 is not its hold, so
+     the depth reading's middle is the hold the reference four made (the Saltings' way).
+     coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
+     1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
+  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, refHeld: 680, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 4100, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */
   the_slake: ground({ refStep: 100, floorStep: 45, topStep: 145, coinPm: 5600, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),
+  /* THE SALTINGS (the designer, 2026-12-14): the third rune ground, 77-88, between the Pyre Field and Krell's Hold. Rune (item Level 80,
+     ladder tier 5) as both: ember at 77 could not be worn until 90. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
+  /* refKillsHead 130 and coinPm 4400 by hand (the designer, 2026-12-14; one-hunt-ladder.md section 3), not new-ground's 145 and 2700. On the C7
+     four (hammer, bow, mage, healer; mid kits; Level held; 3 seeds x 3 h) the measured cut paid 0.99x the Pyre Field's XP and 0.72x its gold at
+     77-80, so moving up paid nothing. At 130 it pays 1.10-1.13x the Pyre's XP at 77-80 and Krell's Hold still pays 1.09-1.12x its XP at 85-88;
+     4400 puts its gold a head (net of supplies) at 1.1x the Pyre's at 77.
+     2026-12-14 playtest: refKillsHead 130 -> 139 (level-curve C7 read 1.26x the hours table at 82, band 1.2; now 1.20) with the Pyre Field
+     cooled the same way (140 -> 148, OPENING_MOVES: the day the Saltings opens) so the ladder holds (the mid four 1.08x the Pyre's XP at
+     77, 1.10-1.16x at 80-88); topStep 140 -> 175
+     so a geared four is not capped at Depth 20 of 20 (it held 131-140 and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x) */
+  the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 175, refKillsHead: 139, refHeld: 85, coinPm: 4400, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
+  /* refKillsHead 140 as measured (the designer, 2026-12-14, lane/v0312-grounds-design): the Saltings' lane cooled it to 148 (the Pyre read 1.19x
+     the hours table at 77 and 1.30x at 70, so a next ground 1.10x over it could not stay inside C7's 1.2). That cut is the Saltings' and
+     rides its opening (OPENING_MOVES below): a staged ground takes no pay from a ground players hunt */
   pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 3200, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),
   krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
@@ -308,6 +351,16 @@ export const DANGER_GROUNDS = Object.freeze({
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+});
+
+/* OPENING MOVES (the designer, 2026-12-14, lane/v0312-grounds-design): the band numbers a STAGED ground moves on the grounds players hunt the
+   day it opens, { stagedGround: { openGround: { bandKey: value } } }. A ground still waiting on its art takes nothing away from an open one, so
+   the move waits here and the open row keeps its measured number. The lane that opens the ground sets each number on its row (re-pinned by
+   hand, tests/danger-band-pins.json) and deletes the entry: tests/content-coherence.mjs CC-9 is red while an entry names an open ground.
+   (A Trait's move to a staged ground is the same rule, on its own row: src/data/traits.js movesTo.)
+   The Saltings: the Pyre Field cools 140 -> 148 kills a head, so the Saltings' 1.10x over it stays inside C7's 1.2 */
+export const OPENING_MOVES = Object.freeze({
+  the_saltings: Object.freeze({ pyre_field: Object.freeze({ refKillsHead: 148 }) }),
 });
 
 /* The depths a ground's band is cut into (12-targets.md 3.1). */

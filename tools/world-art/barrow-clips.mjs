@@ -79,9 +79,7 @@ export const BARROW_CLIPS = Object.freeze([
   { set: 'pyrefolk', id: 'stoker', clips: {
     ...pyreSwing('b7-pyre-bodies', 'stoker'), ...pyreFall('b7-pyre-bodies', 'stoker', { n: [0, 1, 3, 4, 5, 6] }),
     ...pyreHit('stoker', ['ne', 'nw', 'se', 'sw', 'w']) } },
-  { set: 'pyrefolk', id: 'lurcher', clips: {
-    ...pyreSwing('b7-pyre-bodies', 'lurcher'), ...pyreFall('b7-pyre-bodies', 'lurcher', { s: null }),
-    ...pyreHit('lurcher', ['s', 'se', 'e', 'sw', 'w', 'n']) } },
+  /* the lurcher's rows left with the dog (no dogs, the owner 2026-12-15): its sheet is the Ash Wolf, tools/world-art/no-dogs-2026-12-15.mjs */
   { set: 'pyrefolk', id: 'pyre_wraith', clips: {
     attack: { fps: 10, hit: 3, dirs: Object.fromEntries(ALL8.map((f) => [f, { dir: `${P('b8-pyre-wraith', 'pyre_wraith')}/attack/${NAME[f]}`, still: `${P('b8-pyre-wraith', 'pyre_wraith')}/${NAME[f]}.png` }])) },
     ...pyreFall('b8-pyre-wraith', 'pyre_wraith', { s: null }), ...pyreHit('pyre_wraith', ALL8) } },

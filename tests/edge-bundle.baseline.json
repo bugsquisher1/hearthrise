@@ -1113,6 +1113,26 @@
         "bytes": 3782570,
         "on": "2026-12-14",
         "why": "cut locked in (32617 bytes)"
+      },
+      {
+        "bytes": 3834950,
+        "on": "2026-12-15",
+        "why": "lane/v0312-grounds (claude/project-thread-iyvgdp on v0.3.11): three staged ground packs (Bellstone Cut, Hobb's Fell, the Saltings: pack rows, grid each), their danger and ground-pay rows, the Ford 40-52 re-cut and the Pyre Field's refKillsHead ride src/data into hr-accrue; +52380 B on main's locked 3782570 (the branch raised +56133 on its own base)"
+      },
+      {
+        "bytes": 3835070,
+        "on": "2026-12-15",
+        "why": "lane/v0312-grounds: Hask's Ford's three body rows 0.56 -> 0.6 h with their one-line why (the 40-52 floor hour read 0.71 h, under the Scarce band); the Pyre Field's and the Saltings' ch re-derived from their hours (gen-drop-hours --write)"
+      },
+      {
+        "bytes": 3841396,
+        "on": "2026-12-15",
+        "why": "lane/v0312-grounds-design: the three staged packs' loot on the standing loot rules (every armour slot in three weights at Scarce, a Common of each body's own, Rares for Shop-free weapons, valueToday pins), traits.js movesTo on seven Traits, danger.js OPENING_MOVES and the Fell's refHeld 680, the Cut's map on its own painted floor (art import 62b0379a43); +6326 B"
+      },
+      {
+        "bytes": 3841707,
+        "on": "2026-12-15",
+        "why": "lane/v0312-grounds-design: the owner's no-dogs rule (5abebe3ce4 cherry-picked): the Fell's Camp Boar for the Fell Hound with its Wheat and tusk rows, the Pyre Field's Ash Wolf and Brass Tag words with their one-line reasons; +311 B"
       }
     ]
   }

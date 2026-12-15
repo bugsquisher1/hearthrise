@@ -194,6 +194,24 @@ export function rewriteRow(src, id, band) {
 }
 
 /**
+ * A STAGED GROUND OPENS (lane/v0312-grounds-design, the designer 2026-12-15): the band numbers it moves on open grounds the day it opens
+ * (src/data/danger.js OPENING_MOVES[ground], { openGround: { bandKey: value } }) written onto those rows' lines. Each row keeps every band
+ * field it carries, the moved keys take their new values, and no other row moves. Returns the new source, or null when a moved ground has
+ * no one-line row or a key is not a band field (tests/new-ground.mjs NG-10).
+ */
+export function applyOpening(src, rows, moves) {
+  let out = src;
+  for (const [og, keys] of Object.entries(moves || {})) {
+    const row = rows[og];
+    if (!row || Object.keys(keys).some((k) => !BAND_KEYS.includes(k))) return null;
+    const band = Object.fromEntries(BAND_KEYS.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]));
+    out = rewriteRow(out, og, { ...band, ...keys });
+    if (out == null) return null;
+  }
+  return out;
+}
+
+/**
  * THE CLIMB IS MEASURED FREE (the designer, lane/designer-bd9, 2026-11-27; 12-targets 8.10). The engine climbs no step past a row's
  * topStep (src/core/hunt/danger.js stepOn), so a cell played on the tree measures the old top, not the four: the strong four holds a few
  * steps under the cap it falls from and climbs back to, every re-cut rounds that down, and the top ratchets (Carter's Rest 75 -> 70 while

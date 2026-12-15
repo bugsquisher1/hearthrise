@@ -76,7 +76,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* GEAR CUTS (thread "Add real sell-or-use loot choices", 2026-12-13, 30-gear-cuts.md): every cut armor piece is a wearable in her slots at its
    base's tier, so hr_tally_tiers gains their rows in this forward file (without it her pick reads a hero in a Reinforced Iron Helm as wearing no
    helmet). 1193 is applied history. No task, piece, material or gold moves. ORDER: after 1232. */
-export const OUT_FILE = '1248-gear-cuts-tally-catalogue.generated.sql';
+/* 1248-gear-cuts-tally-catalogue is APPLIED history (v0.3.11); 1254-new-grounds-tally-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut
+   40-52 and the staged rows of Bellstone Cut, Hobb's Fell and the Saltings, on top of the gear cuts (re-derived from claude/project-thread-iyvgdp's 1247). */
+export const OUT_FILE = '1254-new-grounds-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

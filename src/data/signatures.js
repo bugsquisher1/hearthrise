@@ -158,7 +158,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'Turning Cut hits: gain a shield for 6% of max health',
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }] }),
-  lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Lurcher\'s Collar', slot: 'necklace', move: 'hunters_mark',
+  lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
     home: { kind: 'monster', id: 'lurcher' }, best: { seat: 'ranger', ground: 'muster_barrows' },
     tip: 'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every 2 s)',
     reacts: [{ on: 'hit', marked: true, do: 'status', status: 'bleed', clockMs: 2000 }] }),

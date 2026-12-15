@@ -15,14 +15,14 @@
 // Krell's Binders carried them up onto the high field and burned them on long rows of pyres, so they would not rise. They rose
 // anyway: Krell's rite bound them to the fire instead of freeing them (Krell's Hold, 85-110, is the region's end). The Hold's
 // woodmen who fed the pyres, the Stokers, died at their work and still feed them, and forged in the pyres' heat: the Emberforged
-// gear is theirs. The company's camp dogs, the Lurchers, never left their dead and live off the ash. The Hearth lays the dead to
-// rest: their Bone Chips burn at Inner Flame 40, Grave Dust at 46, a Lurcher's Razor Claw at 52, a Wraith Veil at 72.
+// gear is theirs. Gray wolves, the Ash Wolves (id lurcher), came down to the pyres and live off the ash. The Hearth lays the dead to
+// rest: their Bone Chips burn at Inner Flame 40, Grave Dust at 46, an Ash Wolf's Razor Claw at 52, a Wraith Veil at 72.
 //
 // THE FIRE IS THIS GROUND'S LESSON. The class is Undead (a hammer breaks it, fire does 15% more, frost 25% less, poison 50% less).
 // The pyres already burned the Charred Pikemen, the Stokers and the Provosts once: each overrides the ELEMENT axis, so fire does
 // 25% less to them and frost does full (monster-classes.js: a stated profile replaces the class's). Two bodies differ the other
 // way: the Pyre Wraith keeps the class's elements and overrides the WEAPON axis (a spell breaks Krell's binding: weak to magic),
-// and the Lurchers are living dogs (Mammal: an arrow's ground, fire does 15% more). So the Mage brings Frost Lance and Chalked Ice
+// and the Ash Wolves are living beasts (Mammal: an arrow's ground, fire does 15% more). So the Mage brings Frost Lance and Chalked Ice
 // Runes here, and a sword-and-shield hero's Flame Strike earns less than it does at the Slake (the bag guide below says so).
 // A weakness is +20% damage and +15% accuracy (combat.js WEAKNESS_BONUS); a resistance is the bestiary's words only (no engine
 // reads weaponResist, flagged to Systems by the Slake). Weights at density 4: hammer-weak 16 of 24, ranged-weak 4, magic-weak 4.
@@ -79,7 +79,7 @@ export default definePack({
     /* on the road in, one tile a seat */
     start: [[29, 38], [30, 38], [28, 38], [31, 38]],
     pockets: [
-      /* P0 the Gate Pyres: the first pull, the dead the carts left by the gate, and a dog among them */
+      /* P0 the Gate Pyres: the first pull, the dead the carts left by the gate, and a wolf among them */
       box([10, 29, 27, 37], [20, 32], [CP, CP], [LU, CP, ST, CP, PW, CP]),
       /* P1 the Shroud Rows: the dead laid out for a pyre that never came, and the Wraiths rising out of their shrouds */
       box([3, 15, 22, 26], [9, 20], [PW, PW], [CP, CP, CP, ST, CP, LU]),
@@ -135,12 +135,13 @@ export default definePack({
         { id: 'rune_belt', everyHours: 26.3, ch: 0.00163, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 26.3, ch: 0.00163, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 26.3, ch: 0.00163, band: 'rare' }],
       hp: 162, atk: 52, aim: 67, evasion: 44, def: 18, xp: 1274, gp: [24, 71], formula: true },
     lurcher: {
-      name: 'Lurcher', icon: '🐕', tier: 5, level: 72, cls: 'mammal', family: 'Mammal', speed: 4600,
+      name: 'Ash Wolf', icon: '🐺', tier: 5, level: 72, cls: 'mammal', family: 'Mammal', speed: 4600,
       role: 'stalker',
-      /* the skirmisher: the company's camp dogs, lean and quick enough to run down a kiter, who never left their dead. Living, so the
+      /* the skirmisher: gray wolves come down to the pyres, lean and quick enough to run down a kiter, gray with the ash they roll in
+         (no dogs, the owner 2026-12-15: the Lurcher, a camp dog, is gone; its id stays, it is live). Living, so the
          Mammal class with no override: an arrow's mark, fire does more. They worry the helmets off the dead, chew the gloves, and
          dig the claws sharp in the ash. THE RUNEBOUND SHIELD'S HOME (lane/d-drop-homes, designer 2026-11-18; Tyler 2026-11-18: shields
-         drop at every tier): the dogs drag their dead masters' shields off the rows, about hourly (about 16 met an hour, so the 5% ceiling). */
+         drop at every tier): the wolves drag the dead men's shields off the rows, about hourly (about 16 met an hour, so the 5% ceiling). */
       drops: [{ id: 'bones', everyHours: 0.1, ch: 0.429, band: 'common' }, { id: 'razor_claw', everyHours: 0.25, ch: 0.171, band: 'common' }, { id: 'kennel_tag', everyHours: 0.625, ch: 0.0686, band: 'uncommon' },
         { id: 'rune_helm', everyHours: 1, ch: 0.0429, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1, ch: 0.0429, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1, ch: 0.0429, band: 'scarce' },
         { id: 'runebound_shield', everyHours: 1, ch: 0.0429, band: 'scarce' },
@@ -182,7 +183,7 @@ export default definePack({
   items: {
     pike_ferrule: { n: 'Pike Ferrule', icon: '🔩', v: 140, raw: true, part: true },
     rake_tine: { n: 'Rake Tine', icon: '🪝', v: 148, raw: true, part: true },
-    kennel_tag: { n: 'Kennel Tag', icon: '🏷️', v: 144, raw: true, part: true },
+    kennel_tag: { n: 'Brass Tag', icon: '🏷️', v: 144, raw: true, part: true }, /* was 'Kennel Tag' (no dogs, the owner 2026-12-15); the id is live */
     shroud_pin: { n: 'Shroud Pin', icon: '📍', v: 152, raw: true, part: true },
     warrant_seal: { n: 'Warrant Seal', icon: '🔘', v: 160, raw: true, part: true },
   },
@@ -198,7 +199,7 @@ export default definePack({
   itemText: {
     pike_ferrule: 'The metal cap off the end of a Charred Pikeman\'s spear. The fire burned the rest of it',
     rake_tine: 'A bent prong off a Stoker\'s fire rake. It\'s black from years in the fire',
-    kennel_tag: 'The brass tag off a Lurcher\'s collar. It still has Hask\'s mark on it',
+    kennel_tag: 'A brass tag an Ash Wolf tore off a dead soldier\'s pack. It still has Hask\'s mark on it',
     shroud_pin: 'The bone pin that held a Pyre Wraith\'s burial cloth shut',
     warrant_seal: 'The lead seal off a Provost\'s hanging order. The paper burned, but the seal didn\'t',
   },

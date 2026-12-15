@@ -45,7 +45,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1063-trade-formulas-catalogue.generated.sql';
+/* 1063-trade-formulas-catalogue is APPLIED history; 1258-new-grounds-trade-formulas-catalogue (lane/v0312-grounds, 2026-12-14): the trade ground bands of Bellstone Cut,
+   Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1250 and 1252, one file). */
+export const OUT_NAME = '1258-new-grounds-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

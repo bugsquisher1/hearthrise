@@ -1,0 +1,35 @@
+{
+  "id": "salt_boiling_shed",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "salt_boiling_shed.png",
+  "frame": [
+    128,
+    120
+  ],
+  "anchor_px": [
+    64,
+    119
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "aaa8a0e3-d875-44b9-a845-940c60857ea8",
+    "name": "TS Boiling Shed"
+  },
+  "notes": "Ported from PixelLab object aaa8a0e3-d875-44b9-a845-940c60857ea8 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

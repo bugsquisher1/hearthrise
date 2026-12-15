@@ -1,4 +1,4 @@
-// src/data/grounds/hasks_ford/pack.js — HASK'S FORD, Levels 45-60, solo first: the Barrow March's first ground, brought into a
+// src/data/grounds/hasks_ford/pack.js — HASK'S FORD, Levels 40-52 (re-cut 2026-12-13, was 45-60; one-hunt-ladder.md): the Barrow March's first ground, brought into a
 // ground pack (lane/b-slake-and-ford, designer 2026-11-10). Built first on lane/b-hasks-ford (2026-10-29) in the old data files,
 // then held. Tyler lifted the hold on 2026-11-09 ("Yes lift the hold"). Shape: src/data/grounds/shape.js. The stat lines are the
 // formula's (`node tools/pack.mjs propose hasks_ford --write`).
@@ -74,7 +74,7 @@ export default definePack({
   hunt: {
     region: 'barrow_march',
     name: 'Hask\'s Ford', theme: 'Captain Hask sold this river crossing to Lord Krell. Krell\'s men killed Hask\'s soldiers here, and they came back as undead.',
-    band: [45, 60],
+    band: [40, 52],
     spawns: [{ monster: PK, w: 12, rarity: 'common' }, { monster: FS, w: 6, rarity: 'uncommon' },
       { monster: LW, w: 4, rarity: 'uncommon' }, { monster: BN, w: 2, rarity: 'rare' }],
     family: 'Undead', art: PK, travelS: 0, pull: 4, respawnMs: 60000,
@@ -145,8 +145,9 @@ export default definePack({
       /* THE CASTER (monster-roles.js; the scale only): it reads out of its ledger from the back of the file, and the Hex lands on the whole
          party (the role's wind-up). The first Caster on an open ground (20-v030 C2) */
       role: 'caster',
+      /* bodies 0.6 h, was 0.56: at the 40-52 floor they came every 0.71 h, under the Scarce band (drop-tables gear-pace) */
       drops: [{ id: 'bones', everyHours: 0.0545, ch: 0.468, band: 'common' }, { id: 'grave_dust', everyHours: 0.091, ch: 0.281, band: 'common' }, { id: 'ledger_leaf', everyHours: 0.341, ch: 0.0749, band: 'uncommon' },
-        { id: 'steel_platebody', everyHours: 0.56, ch: 0.0456, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.56, ch: 0.0456, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.56, ch: 0.0456, band: 'scarce' }],
+        { id: 'steel_platebody', everyHours: 0.6, ch: 0.0426, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.6, ch: 0.0426, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.6, ch: 0.0426, band: 'scarce' }],
       hp: 71, atk: 40, aim: 83, evasion: 22, def: 2, xp: 601, gp: [10, 32], formula: true },
     bannerman: {
       name: 'Bannerman', icon: '🚩', tier: 4, level: 56, cls: 'undead', family: 'Undead', speed: 3000,

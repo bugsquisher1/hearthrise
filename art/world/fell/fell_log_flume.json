@@ -1,0 +1,35 @@
+{
+  "id": "fell_log_flume",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "fell_log_flume.png",
+  "frame": [
+    128,
+    94
+  ],
+  "anchor_px": [
+    64,
+    93
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "2fbf79e4-469c-444a-993a-0cd44cf9abe1",
+    "name": "HF Log Flume"
+  },
+  "notes": "Ported from PixelLab object 2fbf79e4-469c-444a-993a-0cd44cf9abe1 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

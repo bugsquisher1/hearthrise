@@ -1,0 +1,29 @@
+{
+ "conc": 1,
+ "jobs": {
+  "pit-water-blocks": {
+   "path": "/tilesets",
+   "max": 20,
+   "out": "pit-water-blocks",
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "still dark green-black water filling a flooded quarry pit, flat and calm, a narrow pale cut-stone rim along its edge, low contrast, no waves, no foam, no ripples, no reflections",
+    "upper_description": "squared blocks of cut grey bedrock with straight saw-cut edges and drill lines, slightly darker than the dust",
+    "style_image": {
+     "$file": "styles/ford128.png"
+    },
+    "lower_base_tile_id": "c88e371e-7aaa-4b00-b399-5fb2f8b7d29c",
+    "upper_base_tile_id": "6b022f92-6904-4e4a-8ef9-d911e309eee2"
+   }
+  }
+ }
+}

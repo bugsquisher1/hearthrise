@@ -1,0 +1,35 @@
+{
+  "id": "bc_drill_line",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "bc_drill_line.png",
+  "frame": [
+    32,
+    21
+  ],
+  "anchor_px": [
+    16,
+    20
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "5d7dc391-cfc9-4d03-ade6-f7352f19e5dd",
+    "name": "BC drill line"
+  },
+  "notes": "Ported from PixelLab object 5d7dc391-cfc9-4d03-ade6-f7352f19e5dd (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

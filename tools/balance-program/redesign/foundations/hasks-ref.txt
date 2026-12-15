@@ -1,39 +1,59 @@
 
 V1 on hasks_ford (6 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":120,"cleanPm":300,"afterDeath":"steady"}} readyPm 800
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:careful      525.2 +- 2.4      6.9  43.2    75   47.5    5.7     0.6      188      0     0  0 (0/0/0)                       6  {"hold":8213,"climb":2752,"fall":313}
-base:steady       589.5 +- 2.5      4.6  46.2  77.7   39.6    5.2     0.6    162.8      0     0  6 (0/0/6)                       6  {"hold":7111,"climb":2378,"fall":277}
-base:bold          null +- 0          0     0     0      0      0       0    157.5     12     0  48 (12/9/48)                    0  {"hold":6806,"climb":2355,"fall":272,"death":12} first deaths at h 0.8,0.9,3.4,1,3.4,2.1
-skill:steady      571.7 +- 1.2      1.5  57.4  88.7   37.3    4.5     0.7    156.4      0     0  7 (0/2/7)                       6  {"hold":6871,"climb":2272,"fall":233}
+base:careful      494.8 +- 1.3      0.4  73.8    99   15.9    1.3     1.1     93.7      0     0  0 (0/0/0)                       6  {"hold":4315,"climb":1234,"fall":69}
+base:steady       608.6 +- 2.5      0.4  88.3  98.4    5.4    0.3       2     74.4      0     0  0 (0/0/0)                       6  {"hold":3623,"climb":825,"fall":10}
+base:bold         659.6 +- 0.6      0.8  98.2   100    0.5    0.1     1.4     64.8      0     0  4 (0/0/2)                       6  {"hold":2254,"climb":1623,"fall":2}
+skill:steady        595 +- 4.3      4.4  91.8  99.5    5.1    0.2     2.6     76.8      0     0  0 (0/0/0)                       6  {"hold":3771,"climb":820,"fall":8}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:careful       0.65x  sd 0.01  n 6  window 6 h  seeds 0.65 0.65 0.64 0.66 0.64 0.64
-  base:steady        0.98x  sd 0.01  n 6  window 6 h  seeds 0.99 0.99 1 0.98 0.97 0.98
-  base:bold          nullx  sd 0  n 0  window 0 h  seeds 
-  skill:steady        0.8x  sd 0.01  n 6  window 6 h  seeds 0.8 0.8 0.8 0.8 0.78 0.8
+  base:careful      0.7152x  sd 0.0021  n 6  window 6 h  seeds 0.7145 0.7166 0.7137 0.7186 0.7131 0.7145
+  base:steady       1.1901x  sd 0.0104  n 6  window 6 h  seeds 1.1749 1.1895 1.1881 1.1988 1.2043 1.1851
+  base:bold         1.4554x  sd 0.0044  n 6  window 6 h  seeds 1.4538 1.4589 1.458 1.4598 1.4539 1.4482
+  skill:steady      1.1215x  sd 0.0172  n 6  window 6 h  seeds 1.1354 1.1002 1.1066 1.1251 1.1163 1.1455
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:careful      L52  coin 8650 +- 33  income 10790 +- 99  store 2353  kit share 0.22 (meal 1, drink 687, charge 650, shot 1015)  loot by band: common 471, uncommon 171, scarce 1498, other 0  n 6
-  base:steady       L52  coin 11812 +- 173  income 15004 +- 207  store 2926  kit share 0.2 (meal 115, drink 1041, charge 724, shot 1046)  loot by band: common 657, uncommon 235, scarce 2301, other 0  n 6
-  base:bold         L52  coin 11988 +- 440  income 15183 +- 597  store 3178  kit share 0.21 (meal 149, drink 1460, charge 1065, shot 504)  loot by band: common 679, uncommon 236, scarce 2280, other 0  n 6
-  skill:steady      L52  coin 10019 +- 69  income 12573 +- 120  store 2437  kit share 0.19 (meal 159, drink 980, charge 763, shot 535)  loot by band: common 543, uncommon 201, scarce 1810, other 0  n 6
+  base:careful      L46  coin 7528 +- 77  income 8942 +- 88  store 2003  kit share 0.22 (meal 4, drink 1139, charge 495, shot 366)  loot by band: common 335, uncommon 149, scarce 462, other 468  n 6
+  base:steady       L46  coin 14107 +- 91  income 16264 +- 119  store 2743  kit share 0.17 (meal 178, drink 1587, charge 589, shot 389)  loot by band: common 523, uncommon 230, scarce 732, other 673  n 6
+  base:bold         L46  coin 17666 +- 102  income 20321 +- 111  store 3460  kit share 0.17 (meal 621, drink 1812, charge 631, shot 396)  loot by band: common 600, uncommon 288, scarce 907, other 860  n 6
+  skill:steady      L46  coin 12799 +- 232  income 14806 +- 232  store 2755  kit share 0.19 (meal 193, drink 1585, charge 588, shot 389)  loot by band: common 479, uncommon 219, scarce 670, other 639  n 6
 
 power moves (paired seeds): the held step at the changed power minus at base
-  skill:steady         -18 steps (sd 2.3, se 0.9, n 6)
+  skill:steady       -13.3 steps (sd 5.9, se 2.4, n 6)
 
 the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:careful      hammer 1  bow 0  mage 0  healer 0
-  base:steady       hammer 1  bow 0  mage 0  healer 0
-  base:bold         hammer 0.318  bow 0.11  mage 0.572  healer 0
-  skill:steady      hammer 1  bow 0  mage 0  healer 0
+  base:careful      hammer 0.573  bow 0.141  mage 0.109  healer 0.177
+  base:steady       hammer 0.641  bow 0.122  mage 0.1  healer 0.137
+  base:bold         hammer 0.649  bow 0.12  mage 0.095  healer 0.136
+  skill:steady      hammer 0.654  bow 0.117  mage 0.097  healer 0.132
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:careful      hammer dps 14.65 land 67.67% hit 22.26 (4280/h) | bow dps 13.75 land 84% hit 20.84 (1123.17/h) | mage dps 17.15 land 86.25% hit 25.6 (709.33/h) | healer dps 7.98 land 82.38% hit 20.14 (1459.5/h)
+                    banded_pikeman(swarm) 319.7/h 15.3 s 158 | fordsunk(brute) 140.1/h 20.8 s 215 | bannerman(warder) 34.6/h 10 s 37 | ledger_wight(caster) 117.4/h 27 s 718
+                    broke off by: fall:ledger_wight@1 52, fall:banded_pikeman@0 12, fall:ledger_wight@0 4, fall:fordsunk@0 1
+  base:steady       hammer dps 16.5 land 66.75% hit 29.27 (5442.33/h) | bow dps 15.36 land 84.17% hit 26.77 (1132.17/h) | mage dps 19.5 land 82.2% hit 23.56 (1059/h) | healer dps 8.69 land 85.22% hit 33.65 (1009/h)
+                    banded_pikeman(swarm) 290.8/h 23.4 s 297 | fordsunk(brute) 125.7/h 29.6 s 415 | bannerman(warder) 35/h 16.7 s 91 | ledger_wight(caster) 93.3/h 33.7 s 1146
+                    broke off by: fall:banded_pikeman@0 5, fall:fordsunk@3 2, fall:fordsunk@0 1, fall:ledger_wight@3 1, fall:fordsunk@1 1
+  base:bold         hammer dps 17.03 land 66.72% hit 36.05 (5642.83/h) | bow dps 15.54 land 84.23% hit 32.4 (1157.5/h) | mage dps 19.92 land 82.03% hit 27.51 (1086.33/h) | healer dps 8.97 land 85.48% hit 41.22 (1037/h)
+                    banded_pikeman(swarm) 251.1/h 28.3 s 444 | fordsunk(brute) 108.2/h 35.4 s 606 | bannerman(warder) 30.4/h 20.5 s 139 | ledger_wight(caster) 80.2/h 40.6 s 1649
+                    broke off by: fall:ledger_wight@3 1, fall:banded_pikeman@3 1
+  skill:steady      hammer dps 16.24 land 72.8% hit 30.38 (5358.17/h) | bow dps 15.12 land 84.33% hit 25.86 (1128.17/h) | mage dps 19.14 land 82.68% hit 23.12 (1039.17/h) | healer dps 8.53 land 85.12% hit 31.52 (1043.17/h)
+                    banded_pikeman(swarm) 298.6/h 22.4 s 302 | fordsunk(brute) 129.2/h 28.3 s 407 | bannerman(warder) 35.7/h 15.9 s 91 | ledger_wight(caster) 96.5/h 32.5 s 1066
+                    broke off by: fall:ledger_wight@3 3, fall:banded_pikeman@3 2, fall:fordsunk@0 2, fall:banded_pikeman@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:careful      hammer dealt {"swarm":530,"brute":270,"caster":136,"warder":65} taken {"none":1000} | bow dealt {"swarm":370,"caster":359,"brute":208,"warder":63} taken {"none":1000} | mage dealt {"swarm":438,"brute":252,"caster":243,"warder":67} taken {"none":1000} | healer dealt {"swarm":423,"brute":310,"caster":195,"warder":73} taken {"none":1000}
+  base:steady       hammer dealt {"swarm":515,"brute":268,"caster":143,"warder":75} taken {"none":1000} | bow dealt {"swarm":415,"caster":301,"brute":219,"warder":65} taken {"none":1000} | mage dealt {"swarm":463,"brute":255,"caster":205,"warder":77} taken {"none":1000} | healer dealt {"swarm":417,"brute":309,"caster":186,"warder":89} taken {"none":1000}
+  base:bold         hammer dealt {"swarm":520,"brute":267,"caster":138,"warder":74} taken {"none":1000} | bow dealt {"swarm":407,"caster":303,"brute":223,"warder":67} taken {"none":1000} | mage dealt {"swarm":469,"brute":249,"caster":206,"warder":76} taken {"none":1000} | healer dealt {"swarm":421,"brute":311,"caster":180,"warder":87} taken {"none":1000}
+  skill:steady      hammer dealt {"swarm":517,"brute":267,"caster":141,"warder":75} taken {"none":1000} | bow dealt {"swarm":414,"caster":303,"brute":219,"warder":64} taken {"none":1000} | mage dealt {"swarm":456,"brute":256,"caster":211,"warder":77} taken {"none":1000} | healer dealt {"swarm":420,"brute":308,"caster":185,"warder":88} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:careful      abs 38.7 (depth 5)  free 299  spell 700  food 0  taken 8.08 pm/s
-  base:steady       abs 46 (depth 10)  free 190  spell 780  food 29  taken 11.93 pm/s
-  base:bold         abs n/a  free 219  spell 734  food 45  taken 10.21 pm/s
-  skill:steady      abs 44 (depth 9)  free 185  spell 779  food 36  taken 13.04 pm/s
+  base:careful      abs 38.4 (depth 1)  free 202  spell 797  food 1  taken 17.98 pm/s
+  base:steady       abs 41.5 (depth 10)  free 135  spell 825  food 39  taken 26.88 pm/s
+  base:bold         abs 43 (depth 20)  free 118  spell 777  food 105  taken 33.92 pm/s
+  skill:steady      abs 41.1 (depth 8)  free 137  spell 820  food 43  taken 26.92 pm/s
 
-wall 105 s
+wall 124 s

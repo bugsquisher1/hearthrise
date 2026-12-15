@@ -13,8 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { marketMine } from '../session/market-intents.js';
 import { noticesSince, noticeLines } from './market-news.js';
-import { rulesOf } from './market-model.js';
-import { noteTrading } from './windows/market-door.js';
+import { noteTradingRules } from './windows/market-door.js';
 
 const EVERY_MS = 60 * 1000;
 
@@ -36,8 +35,7 @@ export function mountMarketWatch(win, account, alerts) {
     busy = false;
     if (gone || !r || !r.ok) return;
     /* the rules are the market's, the same for every hero: the bag's List on market reads them (windows/market-door.js tradingShut) */
-    const rules = rulesOf(r.body.rules);
-    if (rules) for (const c of account.characters()) noteTrading(c, rules.enabled);
+    for (const c of account.characters()) noteTradingRules(c, r.body.rules);
     open = Array.isArray(r.body.listings) ? r.body.listings.length : 0;
     const history = Array.isArray(r.body.history) ? r.body.history : [];
     const seen = seenOf();

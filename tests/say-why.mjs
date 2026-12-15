@@ -23,7 +23,8 @@
 //        Bones above the old Inner Flame skill, left with the Hearth's fuel runs:
 //        lane/cloud-retire-flame-skill, 2026-12-05.)
 //   SW-5 TRADING OFF IS SAID IN THE BAG (pure; blind playthrough 2026-12-13, C2-F3): while the server's last market answer says trading
-//        is off (windows/market-door.js tradingShut), the item menu's List on market is ONE off line, "Trading opens with the Market"
+//        is off (windows/market-door.js tradingShut; the window's reads or the page's market watch, noteTradingRules), the item menu's List
+//        on market is ONE off line, "Trading opens with the Market"
 //   SW-4 ON SCREEN (play.html, stubbed server): the item menu offers no Burn all (no
 //        fuel run is left); the loot plan's Sell on a starting-kit item is off WITH its
 //        visible line; a Shop buy short of gold says how much more.
@@ -326,7 +327,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/doll.js': [
     /* the yard turns every gear press off; in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
     { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: the yard is running, or in a hunt gear comes off in town' },
-    { cond: 'locked || short || !!rule', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting")' },
+    { cond: 'locked || !!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
     { cond: 'o.locked || short', words: 'short ? need.text : o && o.locked ? o.lockWhy', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level, or that Rares go on in town (a hunt) or the yard\'s words; where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
     { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
@@ -573,6 +574,16 @@ async function pure(base = ROOT) {
   const off = entry();
   if (!/>List on market</.test(before) || / disabled>/.test(before) || !/>List on market</.test(on) || / disabled>/.test(on)) fails.push('SW-5 (CONTROL) trading on, the bag\'s entry reads ' + JSON.stringify([before, on]));
   if (!/ disabled>Trading opens with the Market</.test(off)) fails.push('SW-5 trading off, the bag\'s entry reads ' + JSON.stringify(off));
+  /* ...and the page's market watch (market-watch.js) says it from the server's raw rules, with the window's model never loaded: rules it
+     cannot read leave the last answer standing (CONTROL) */
+  const hero2 = { slot: 1, read: () => null };
+  const st2 = Object.assign({}, st, { cs: hero2, sc: IST.scratchOf(hero2) });
+  const entry2 = () => (MN.menuHtml({ account: null }, st2, 'copper_ore').match(/<button[^>]*data-hs-act="m-market"[^>]*>[^<]*<\/button>/) || [''])[0];
+  const rawNote = typeof MD.noteTradingRules === 'function' ? MD.noteTradingRules : () => {};
+  rawNote(hero2, { enabled: false, fee_bp: 100, cut_bp: 200 });
+  const rawOff = entry2();
+  rawNote(hero2, {});
+  if (!/ disabled>Trading opens with the Market</.test(rawOff) || rawOff !== entry2()) fails.push('SW-5 the market watch\'s rules leave the bag reading ' + JSON.stringify([rawOff, entry2()]));
   return fails;
 }
 
@@ -723,6 +734,7 @@ const MUTANTS = [
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],
   ['the market window never tells the bag', 'src/shell/windows/market-door.js', 'SHUT.set(cs, open === false);', 'SHUT.set(cs, false);'],
+  ['the market watch never tells the bag', 'src/shell/windows/market-door.js', "typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);", "typeof raw.enabled === 'boolean') noteTrading(cs, true);"],
 ];
 
 async function main() {

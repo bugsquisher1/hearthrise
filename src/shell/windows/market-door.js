@@ -29,6 +29,12 @@ export function noteTrading(cs, open) {
   if (cs && typeof cs === 'object') SHUT.set(cs, open === false);
 }
 
+/** The same from the server's raw rules (hr_market_rules `enabled`), for a reader loaded with the page (../market-watch.js): the window's
+    model (../market-model.js rulesOf) loads on need (tests/module-preload.mjs MP-7). Rules it cannot read say nothing. */
+export function noteTradingRules(cs, raw) {
+  if (raw && typeof raw === 'object' && typeof raw.enabled === 'boolean') noteTrading(cs, raw.enabled);
+}
+
 /** Is trading off for this hero, by the server's last market answer? Pure read. */
 export const tradingShut = (cs) => !!cs && SHUT.get(cs) === true;
 

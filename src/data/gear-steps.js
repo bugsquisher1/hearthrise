@@ -17,7 +17,7 @@
 // wears that ground's base, and a kit can never run more than wearAhead steps past its hero (04 section 10). FIXED at every Level (Tyler
 // 2026-11-22, dropping lane L2's min(10, floor(L / 6)): "I don't want to punish people who are theory crafting or getting lucky with drops").
 // THE RANK A GROUND ROLLS (lane loot-choices, 2026-12-12, replacing 19 section 2's ramp gate on drops): rank r rolls on a ground once its
-// entry Level reaches GEAR_STEPS.rankFrom[r - 1]: rank 1 on every ground, rank 2 from entry 40, rank 3 from entry 85 (maxRankAt; src/data/
+// entry Level reaches GEAR_STEPS.rankFrom[r - 1]: rank 1 on every ground, rank 2 from entry 45, rank 3 from entry 85 (maxRankAt; src/data/
 // danger.js DANGER_GROUNDS maxRank). The gate is on what DROPS, never on what a hero wears; depth still opens ranks inside a ground (rankDepths).
 // CARRY-OVER (02 package 2, 19 section 5 L3): a crafter moves one Trait from an old piece onto a new base of the SAME slot whose tier is
 // the old one's or higher (carryOver below), so a Trait never travels down to an easier base. The bench is wave 4's; this is its rule.
@@ -98,11 +98,11 @@ export const GEAR_STEPS = Object.freeze({
   dominanceMaxPm: 400,
   rankDepths: Object.freeze([1, 8, 15]),
   /* THE ENTRY LEVEL EACH RANK FIRST ROLLS AT (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md;
-     replaces 19 section 2 rule 2's ramp gate on drops): rank 1 on every ground from Level 1, rank 2 from entry 40 (Hask's Ford on, which opens at 40 since 2026-12-13), rank 3
+     replaces 19 section 2 rule 2's ramp gate on drops): rank 1 on every ground from Level 1, rank 2 from entry 45 (Hask's Ford on), rank 3
      from entry 85 (Krell's Hold on). Tyler 2026-12-12: "when I get back from a hunt I expect some upgrades and choices to make". Under the
      ramp gate the first 45 Levels found no Rare at all. Rising whole Levels, one a rank, rank 1 at Level 1. The gear slice cap
      (conditionalStepsMax) is untouched, so a whole kit a tier up still beats any kit a tier down */
-  rankFrom: Object.freeze([1, 40, 85]),
+  rankFrom: Object.freeze([1, 45, 85]),
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),
   /* how many Traits a piece of each rarity carries (02 package 2: a Very Rare's second Trait waits until one Trait a piece has been

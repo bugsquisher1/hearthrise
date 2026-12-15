@@ -476,7 +476,7 @@ const CASES = {
     /* (at the row's refLevel, 60, and at Levels under the entry: what the Level moves between and past them is the case level) */
     for (const L of [1, 9, 40, 60]) {
       const toNext = M.xp.charXpForLevel(L + 1) - M.xp.charXpForLevel(L);
-      const perHour = M.danger.levelShareXp(L, ref, g) * PAY.refKillsHead;
+      const perHour = M.danger.levelShareXp(L, ref, g) * (Number.isInteger(MR.refKillsHead) ? MR.refKillsHead : PAY.refKillsHead); /* its own rate (the arm below) */
       if (Math.abs(perHour * M.danger.hoursForLevel(L) / toNext - 1) > 1e-9) return 'Level ' + L + ' at the reference step earns ' + perHour + ' an hour, the table ' + (toNext / M.danger.hoursForLevel(L));
       const deeper = M.danger.levelShareXp(L, ref + 1, g) / M.danger.levelShareXp(L, ref, g);
       if (Math.abs(deeper - (1 + PAY.payStepXp)) > 1e-9) return 'a step deeper pays x' + deeper;

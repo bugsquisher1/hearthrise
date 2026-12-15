@@ -302,8 +302,11 @@ export const DANGER_GROUNDS = Object.freeze({
   /* ON THE TANK FOUR (12-targets 35): its band re-cut (75 / 120 / 170 -> 120 / 170 / 225, the four holds 166 at Level 3), its pay dials kept:
      the start ground pays from openStep + PAY.openGap (120), never its band's refStep (payRefOf, tests/early-pace.mjs EP-6), so its kill rate
      (250, measured there) and its coin level (120000) stay the first hour's. Read at the four's hold they cut to 215 and 76000: that is the
-     hold paying 46 steps over the opening's reference, which the first hour's pace (EP-1, EP-2) is tuned on. Pinned by hand with the reason */
-  mill_cellar: ground({ refStep: 170, floorStep: 120, topStep: 225, refKillsHead: 250, refHeld: 165, coinPm: 120000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
+     hold paying 46 steps over the opening's reference, which the first hour's pace (EP-1, EP-2) is tuned on. Pinned by hand with the reason.
+     fadeSteps 3 from topLevel 8 (its hunt's band top): the top 225 stands 105 steps over the pay's reference (120), so a Level 48 hero, two tiers
+     past the band, read 1.11x the table at Depth 20 (tests/hunt-core/danger.mjs level, F-1); at 3 a Level past 8 it reads 0.84x. No hero
+     plays it: the Cellar's hunt ends at Level 5 (hunt-grounds.js endsAtLevel) */
+  mill_cellar: ground({ refStep: 170, floorStep: 120, topStep: 225, refKillsHead: 250, refHeld: 165, coinPm: 120000, fadeSteps: 3, topLevel: 8, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
@@ -359,7 +362,9 @@ export const DANGER_GROUNDS = Object.freeze({
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
   carters_rest: ground({ refStep: 210, floorStep: 65, topStep: 255, refKillsHead: 115, refHeld: 205, coinPm: 5600, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
   ox_road: ground({ refStep: 120, floorStep: 15, topStep: 205, refKillsHead: 105, coinPm: 4200, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
-  wyvern_roost: ground({ refStep: 120, floorStep: 0, topStep: 220, refKillsHead: 125, refHeld: 125, coinPm: 3100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
+  /* fadeSteps 3 from topLevel 150 (lane/depth-recut, 12-targets 35): its top on the tank four, 195 -> 220, stands 100 steps over refStep, so a Level
+     190 hero, two tiers past the band, read the table (1.00x) at Depth 20 (tests/hunt-core/danger.mjs level, F-1); at 3 a Level past 150, 0.76x */
+  wyvern_roost: ground({ refStep: 120, floorStep: 0, topStep: 220, refKillsHead: 125, refHeld: 125, coinPm: 3100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 510, floorStep: 425, topStep: 555, refKillsHead: 140, refHeld: 515, coinPm: 5100, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),

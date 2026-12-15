@@ -24,14 +24,6 @@ const DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
 
 /* id -> [the shipped icon its shape is, the ramp its colour is] */
 const ROWS = Object.freeze({
-  /* the Cobalt Delvings */
-  candle_cap: ['the_cold_candle', 'cobalt'],         // a kobold's candle hat
-  beetle_shell: ['void_chitin', 'cobalt'],           // a cobalt beetle's back
-  spore_sac: ['venom_sac', 'dawn'],                  // a blue cap's spores
-  lamp_oil_flask: ['mirewort_drops', 'ember'],       // a lamper's oil
-  prop_root: ['duskwood_log', 'eelskin'],              // a vein creeper's root, thick as a pit prop
-  nibbs_ore: ['seam_jasper', 'cobalt'],              // Gaffer Nibb's blue ore
-  nibbs_pickblade: ['mithril_sword', 'cobalt'],      // Nibb's named sword
   /* Gallowgate */
   oilskin_scarf: ['sweeps_coat_bundle', 'eelskin'],      // a body taker's oilskin scarf
   gibbet_feather: ['crow_quill', 'wolfram'],         // a gibbet crow's feather

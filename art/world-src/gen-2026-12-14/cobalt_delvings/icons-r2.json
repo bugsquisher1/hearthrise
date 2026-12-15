@@ -1,0 +1,12 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "cd-parts-r2": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "prop_root": "a short splinter of broken brown timber with a pale twisted root coiled tightly around it, no bones",
+    "nibbs_pickblade": "a long straight single-edged sword blade made from an old saw, a row of jagged saw teeth along the whole back edge, a plain wrapped grip with two cobalt-blue rivets"
+   }
+  }
+ }
+}

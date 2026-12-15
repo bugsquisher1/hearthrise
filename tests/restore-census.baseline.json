@@ -2080,8 +2080,8 @@
   },
   "hr_outfits": {
    "class": "seeded",
-   "replay": 31,
-   "note": "The outfit catalogue (2026-10-25-character-sheet.sql, mirrors src/data/outfits.js; tests/character-window.mjs CW-D1): id, premium, the regions its masks define. Rebuilt from repo, never restored; nothing player-owned. 31 IN THE REPLAY: 2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql added the six staged faction looks (hr_outfits.pieces; lane/c-faction-outfit-path) and 1262-wardrobe-looks-outfits-catalogue.generated.sql the sixteen wardrobe looks (lane/wardrobe-art). STAGED, NOT APPLIED: production stays at 9 until the Coordinator applies it. Updated BY HAND, not --write (this row only)."
+   "replay": 36,
+   "note": "The outfit catalogue (2026-10-25-character-sheet.sql, mirrors src/data/outfits.js; tests/character-window.mjs CW-D1): id, premium, the regions its masks define. Rebuilt from repo, never restored; nothing player-owned. 36 IN THE REPLAY: 2027-05-19-faction-outfit-path-outfits-catalogue.generated.sql added the six faction looks (hr_outfits.pieces; lane/c-faction-outfit-path), 1262-wardrobe-looks-outfits-catalogue.generated.sql the sixteen wardrobe looks (lane/wardrobe-art; 31 rows, live since 1266 applied 2026-12-15) and 1269-all-weapon-looks-outfits-catalogue.generated.sql the five all-weapon looks (STAGED, NOT APPLIED: production stays at 31 until the Coordinator applies it). Re-pinned 31 -> 36 by --write, only this row moved (Security S-117, lane/v0313-s117)."
   },
   "hr_piece_bases": {
    "class": "seeded",

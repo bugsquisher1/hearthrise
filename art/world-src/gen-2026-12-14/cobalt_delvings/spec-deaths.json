@@ -1,0 +1,685 @@
+{
+ "conc": 8,
+ "jobs": {
+  "kobold_lamper-death-south": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-south-west": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-west": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-north-west": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-north": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-north-east": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-east": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "kobold_lamper-death-south-east": {
+   "path": "/objects/57e0ac81-b8ab-4ee6-953a-ac566420f06d/animations",
+   "max": 4,
+   "out": "kobold_lamper/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/kobold_lamper/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-south": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-south-west": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-west": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-north-west": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-north": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-north-east": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-east": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "blue_cap-death-south-east": {
+   "path": "/objects/3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3/animations",
+   "max": 4,
+   "out": "blue_cap/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the toadstool staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/blue_cap/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-south": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-south-west": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-west": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-north-west": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-north": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-north-east": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-east": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "cobalt_beetle-death-south-east": {
+   "path": "/objects/3a9aa674-bdd4-4260-9b9b-adbfe15203ff/animations",
+   "max": 4,
+   "out": "cobalt_beetle/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the beetle staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/cobalt_beetle/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-south": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-south-west": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-west": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-north-west": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-north": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-north-east": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-east": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "vein_creeper-death-south-east": {
+   "path": "/objects/c18eed02-5c6c-4fdf-857e-181e5e6494b7/animations",
+   "max": 4,
+   "out": "vein_creeper/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the root mass staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/vein_creeper/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-south": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-south-west": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-west": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-north-west": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-north": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-north-east": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-east": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  },
+  "gaffer_nibb-death-south-east": {
+   "path": "/objects/f963ac01-4da8-4f30-ba34-b3c8fe184b98/animations",
+   "max": 4,
+   "out": "gaffer_nibb/death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old kobold staggers, falls over and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "cobalt_delvings/gaffer_nibb/dead/0.png"
+    }
+   }
+  }
+ }
+}

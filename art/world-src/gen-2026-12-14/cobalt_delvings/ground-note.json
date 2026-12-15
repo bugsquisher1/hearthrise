@@ -1,0 +1,43 @@
+{
+ "ground": "cobalt_delvings",
+ "brief": "art/briefs/ground-cobalt_delvings.txt",
+ "balance_before": 3341,
+ "balance_after": 2944,
+ "note_balance": "the gap item icons (20 gens, items-gaps) were drawn inside this window and are not counted here",
+ "generations_by_kind": {
+  "bodies": 30,
+  "clips": 185,
+  "deaths": 40,
+  "tiles": 45,
+  "pieces": 20,
+  "re-rolls": 7,
+  "icons": 30,
+  "props": 20
+ },
+ "total": 377,
+ "repour": {
+  "kobold_delver": "re-pour of art/world/hunt/kobold_tosher, scripted recolor to grey-blue (0 gens), head re-poured the same way"
+ },
+ "held": [
+  "kobold_idol (Signature)"
+ ],
+ "tilesets": {
+  "tiles-a": "d5798fb5-5c54-42f3-b722-4514a425f7b4",
+  "tiles-plank-floor": "56c7c824-65cc-4824-b878-900eb21e5c42",
+  "tiles-crag-floor": "b86e671b-ef6e-4f91-aa75-ddb725b568cb"
+ },
+ "objects": {
+  "blue_cap": "3bce6dac-9c17-45bc-9cf5-ff7fc51f6cc3",
+  "cobalt_beetle": "3a9aa674-bdd4-4260-9b9b-adbfe15203ff",
+  "kobold_lamper": "57e0ac81-b8ab-4ee6-953a-ac566420f06d",
+  "vein_creeper": "c18eed02-5c6c-4fdf-857e-181e5e6494b7",
+  "gaffer_nibb": "f963ac01-4da8-4f30-ba34-b3c8fe184b98"
+ },
+ "weak": [
+  "crag tiles read as rough cobble floor, not a raised wall mass, and show no cobalt veins",
+  "blue_cap attack is script-laid (dip and the cap flares pale) because the rolls lost the cap",
+  "vein_creeper attacks are mild in west and north (a sway more than a lash)",
+  "cd_pick_rack reads a little like a gate",
+  "no matte versions of the pieces"
+ ]
+}

@@ -12,7 +12,8 @@ const key = (t) => ['NW', 'NE', 'SW', 'SE'].map((c) => (t.corners[c] === 'upper'
 const lum = (p) => 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], hx = (x) => [1, 3, 5].map((k) => parseInt(x.slice(k, k + 2), 16)), snap = (p) => hx(PALETTE[nearest(p[0], p[1], p[2])]);
 const ramp = (L) => L.map(([q, x]) => [q, snap(hx(x))]);
 const CHAR = ramp([[0.1, '#0b0a0c'], [0.35, '#17141a'], [0.65, '#231d1f'], [0.9, '#2f2723'], [1.01, '#3a3a3e']]);
-const ASH = ramp([[0.15, '#2f2723'], [0.45, '#3a3a3e'], [0.85, '#4f4e52'], [1.01, '#6a6865']]);
+// darkened one step (2026-12-15 value pass) so the lifted bodies read on the path too
+const ASH = ramp([[0.15, '#231d1f'], [0.45, '#2f2723'], [0.85, '#3a3a3e'], [1.01, '#4f4e52']]);
 const LEAF = ramp([[0.25, '#2a1c14'], [0.5, '#3d2a1d'], [0.75, '#553a26'], [0.93, '#6e4c30'], [1.01, '#7a4f26']]);
 // the turf's glowing cracks: hot pixels (red well over green) go to the palette's two oranges by brightness, not the nearest red
 const hot = (p) => (p[0] > 90 && p[0] > p[1] * 1.6 ? (p[0] > 170 ? hx('#f2a03a') : hx('#a8743a')) : snap(p));

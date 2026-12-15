@@ -35,7 +35,7 @@
   "the leaf litter is the closest thing to the Moss",
   "smolder east walk is a 6-frame loop",
   "char_oak on clamp turf is close in look (both black with orange)",
-  "on the ash path the bodies read by outline, not by value"
+  "char_oak on the ash path is low in value contrast (0.016); it reads by its orange cracks"
  ],
  "value_pass_2026_12_15": {
   "gens": 0,
@@ -75,5 +75,30 @@
   "char_oak": "bark remapped cleanly to char greys with orange cracks; it now sits close to the clamp turf (also black with orange)",
   "smoke": "Smolder back-vent curl to #6a6865",
   "cord": "log ends dulled to #a88457/#8a6440/#6e4c30"
+ },
+ "ash_pass_2026_12_15": {
+  "ash_luminance": "0.0693->0.0384",
+  "contrast_after": {
+   "soot_devil": {
+    "char": 0.0727,
+    "ash": 0.0497,
+    "turf": 0.0664
+   },
+   "reek": {
+    "char": 0.0803,
+    "ash": 0.0573,
+    "turf": 0.074
+   },
+   "smolder": {
+    "char": 0.0564,
+    "ash": 0.0335,
+    "turf": 0.0501
+   },
+   "char_oak": {
+    "char": 0.0386,
+    "ash": 0.0156,
+    "turf": 0.0323
+   }
+  }
  }
 }

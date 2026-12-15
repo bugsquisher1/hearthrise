@@ -183,7 +183,7 @@
    "tileset": "69ad0e95-1948-4d44-892f-53ccb58f5127",
    "source": "art/world-src/gen-2026-12-14/charwood/tiles/69ad0e95-1948-4d44-892f-53ccb58f5127.json",
    "verdict": "pass",
-   "reason": "char earth (lower) / grey wood-ash path (upper): the base pair; the base drew mid-brown and is re-ranked onto a near-black char ramp (floor luminance 0.0155), the ash onto dim neutral greys; by charwood/match-bases.mjs (raw responses in tiles/raw)"
+   "reason": "char earth (lower) / grey wood-ash path (upper): the base pair; the base drew mid-brown and is re-ranked onto a near-black char ramp (floor luminance 0.0155), the ash onto dim neutral greys, one step darker after the value pass (path luminance 0.0384) so the soot bodies read on it; by charwood/match-bases.mjs (raw responses in tiles/raw)"
   },
   {
    "set": "charwood",

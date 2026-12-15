@@ -1031,9 +1031,10 @@
    "clip": "walk",
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/lime_burner/walk/west",
-   "from": "lime_kilns/lime_burner/walk/west",
+   "from": "mirror of lime_burner/walk/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "laid",
+   "lay": "importer [box]: width climbed 24 to 41 px; script-laid as a mirror of the steady east walk (the rake moves to the other hand, a monster has no weapon layer)"
   },
   {
    "set": "lime_kilns",
@@ -1555,7 +1556,8 @@
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/chalk_golem/walk/east",
    "from": "lime_kilns/chalk_golem/walk/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "importer [box]: width swung 15-17 px; steady walk from raw frames 0,1,4,5,6"
   },
   {
    "set": "lime_kilns",
@@ -2554,9 +2556,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/east",
    "from": "lime_kilns/the_burnmaster/walk-r2/east",
-   "frames": 6,
+   "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled; the last 3 frames turned the door shield to the viewer and are cut (6-frame loop)"
+   "lay": "re-rolled; the last 3 frames turned the door shield to the viewer, so the loop is laid from frames 1-5 and back (still + 8, as its siblings)"
   },
   {
    "set": "lime_kilns",

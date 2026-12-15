@@ -21,7 +21,8 @@
  },
  "mother_brannock/walk/south-west": {
   "strip": "flame",
-  "lay": "a stray red flame over the head stripped by script"
+  "lay": "a stray red flame over the head stripped by script",
+  "steady": true
  },
  "tanyard_flesher/attack/south": {
   "strip": "gold",

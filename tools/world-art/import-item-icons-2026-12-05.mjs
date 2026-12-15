@@ -40,7 +40,8 @@ export const ITEM_PICK_IDS_D4 = Object.freeze(`archmage_cloak cobalt_belt cobalt
 /** Batch 5 (d5-remap): the wolfram armour, the batch 4 picks moved by script onto the gray wolfram ramp. The drakehide set's remap was refused (flat, one
     bright green); batch 6 re-rolled it. */
 export const PICKS_D5 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd5-remap');
-export const ITEM_PICK_IDS_D5 = Object.freeze(['wolfram_belt', 'wolfram_boots', 'wolfram_gauntlets', 'wolfram_helm', 'wolfram_platebody', 'wolfram_platelegs']);
+/* wolfram_platelegs left this list 2026-12-15: its remap wore the cobalt legs' shape, and D15 below gives it its own */
+export const ITEM_PICK_IDS_D5 = Object.freeze(['wolfram_belt', 'wolfram_boots', 'wolfram_gauntlets', 'wolfram_helm', 'wolfram_platebody']);
 const D5 = new Set(ITEM_PICK_IDS_D5);
 /** Batch 6 (d6-icons/picks): the drakehide set re-rolled, small scales shaded from forest green to leaf green. */
 export const PICKS_D6 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd6-icons', 'picks');
@@ -55,23 +56,31 @@ export const ITEM_PICK_IDS_D4B = Object.freeze(`burnt_crag_leg_plates limewashed
   temper_salts fine_temper_salts mithril_temper_salts rune_temper_salts ember_temper_salts dawn_temper_salts cobalt_temper_salts wolfram_temper_salts
   imbue_brute_edge imbue_fire_edge imbue_fire_ward imbue_life_leech imbue_mana_leech
   iron_hatchets dawn_hatchets ember_hatchets rune_hatchets duskwood_codex`.split(/\s+/));
-const PICKED = new Set([...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]);
+/** 2026-12-15 (gen-2026-12-14/items-own, import-list.json): OWN ART FOR ITEMS THAT WORE ANOTHER ITEM'S SHAPE (the owner: "make sure that there are
+    sprites for all of the existing items ... and they look good"): the upper crossbows, spellbooks, arrowheads, wands (also the wands drawn
+    as 14 px specks), rings, earrings and a dozen materials. ladder-icons, step-tier-icons, job-face-icons and arrowhead-icons stop drawing
+    these ids (withoutPicks). Held on the read: the five rupture runes (flat slabs with no tier numeral beside the fire runes' tier stones),
+    road_carnelian (drawn as a ring) and cobalt_platelegs (the shape's first owner keeps it). */
+export const PICKS_D15 = join(ROOT, 'art', 'world-src', 'gen-2026-12-14', 'items-own', 'picks');
+export const ITEM_PICK_IDS_D15 = Object.freeze(`apprentice_primer apprentice_wand cobalt_earrings cobalt_ring dawn_arrowheads den_knot duskwood_crossbow duskwood_wand ember_arrowheads ember_earrings ember_ring ember_whetstone juniper_wand kingstooth lamp_jelly maple_crossbow maple_spellbook maple_wand mithril_arrowheads mithril_hatchets mosslight_clump oak_wand pithwood queens_comb rat_kings_knot rowan_wand rune_arrowheads runewood_codex runewood_crossbow runewood_wand seam_jasper steel_arrowheads verdigris_cake void_chitin warlord_badge willow_spellbook willow_wand wolfram_platelegs wolfram_ring woolen_cloak yew_crossbow yew_spellbook yew_wand`.split(/\s+/));
+const D15 = new Set(ITEM_PICK_IDS_D15);
+const PICKED = new Set([...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]);
 /** A drawing tool's table without the ids a pick replaced (it no longer draws them, so its `drawn` rule holds nothing of them). Frozen. */
 export const withoutPicks = (draw) => Object.freeze(Object.fromEntries(Object.entries(draw).filter(([id]) => !PICKED.has(id))));
 const D4 = new Set([...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B]);
 
 /** One item's icon from its pick, finished and checked. */
-export const itemPick = (id) => iconOf(id, D6.has(id) ? PICKS_D6 : D5.has(id) ? PICKS_D5 : D4.has(id) ? PICKS_D4 : PICKS);
+export const itemPick = (id) => iconOf(id, D15.has(id) ? PICKS_D15 : D6.has(id) ? PICKS_D6 : D5.has(id) ? PICKS_D5 : D4.has(id) ? PICKS_D4 : PICKS);
 
 function main() {
   const check = process.argv.includes('--check');
   let stale = 0;
-  for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]) {
+  for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]) {
     const png = encodePNG(itemPick(id)), file = join(OUT, id + '.png');
     if (check) { const cur = existsSync(file) ? readFileSync(file) : null; if (!cur || !cur.equals(png)) { console.error('stale: ' + id + '.png'); stale++; } }
     else writeFileSync(file, png);
   }
-  const tail = ' (' + (ITEM_PICK_IDS.length + ITEM_PICK_IDS_D4.length + ITEM_PICK_IDS_D4B.length + ITEM_PICK_IDS_D5.length + ITEM_PICK_IDS_D6.length) + ' item icons)';
+  const tail = ' (' + (ITEM_PICK_IDS.length + ITEM_PICK_IDS_D4.length + ITEM_PICK_IDS_D4B.length + ITEM_PICK_IDS_D5.length + ITEM_PICK_IDS_D6.length + ITEM_PICK_IDS_D15.length) + ' item icons)';
   if (check) { console.log((stale ? 'import-item-icons --check: ' + stale + ' stale' : 'import-item-icons --check: fresh') + tail); process.exit(stale ? 1 : 0); }
   console.log('import-item-icons: wrote' + tail);
 }

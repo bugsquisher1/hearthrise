@@ -25,6 +25,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createImage, encodePNG } from './png.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
@@ -143,7 +144,8 @@ const IDS = Object.freeze({ iron_arrowheads: 'iron', steel_arrowheads: 'steel',
   mithril_arrowheads: 'mithril', rune_arrowheads: 'rune', ember_arrowheads: 'ember',
   dawn_arrowheads: 'dawn' });
 /** id -> () => the icon's grid. */
-export const DRAW = Object.freeze(Object.fromEntries(Object.entries(IDS).map(([id, tier]) => [id, () => drawGrid(tier)])));
+/* 2026-12-15: the five upper arrowheads have their own picks (import-item-icons ITEM_PICK_IDS_D15); iron keeps the drawn head */
+export const DRAW = withoutPicks(Object.fromEntries(Object.entries(IDS).map(([id, tier]) => [id, () => drawGrid(tier)])));
 
 if (isMain(import.meta.url)) {
   const i = process.argv.indexOf('--out'), dir = i > 0 ? process.argv[i + 1] : DEFAULT_DIR;

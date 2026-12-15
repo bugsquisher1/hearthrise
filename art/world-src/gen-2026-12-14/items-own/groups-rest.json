@@ -1,0 +1,69 @@
+{
+ "description": "a single game item icon, 32 px pixel art filling most of the frame, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "io-wands": {
+   "styles": [
+    "chandlers_wand",
+    "hall_fire_wand",
+    "lamplighters_wand",
+    "oak_staff"
+   ],
+   "items": {
+    "juniper_wand": "a twisted gnarled juniper wand, green-brown wood with a small sprig of blue-green juniper berries at the tip, long diagonal",
+    "rowan_wand": "a red rowan wood wand with a tied cluster of bright red rowan berries and a knotted cord at the tip, long diagonal",
+    "yew_wand": "a dark red-brown yew wand with a faint violet humming glow around a pointed tip, long diagonal",
+    "duskwood_wand": "an ornate near-black purple duskwood wand with gold bands and a small gold crown cap holding a pale gem, long diagonal",
+    "maple_wand": "a smooth lathe-turned pale honey maple wand with turned rings and a worn darker grip, long diagonal",
+    "oak_wand": "a sturdy straight brown oak wand with a pointed brass tip and a leather grip wrap, long diagonal",
+    "runewood_wand": "a grey-violet runewood wand carved along its length with glowing teal rune lines, long diagonal",
+    "willow_wand": "a thin whippy pale green willow wand bending slightly, two small willow leaves near the tip, long diagonal",
+    "apprentice_wand": "a short plain pale beech wand with a simple round knob end, a beginner wand, long diagonal"
+   }
+  },
+  "io-gear": {
+   "styles": [
+    "copper_ring",
+    "dawn_earrings",
+    "iron_platelegs",
+    "graypelt_cloak"
+   ],
+   "items": {
+    "ember_ring": "a thick ring of glowing red-hot emberforged metal, orange glowing seams, a small ember stone",
+    "cobalt_ring": "a deep blue cobalt metal ring with a faceted pale ice blue stone set on top",
+    "wolfram_ring": "a heavy wide flat band ring of dark grey wolfram metal with hammered facets and rivets",
+    "ember_earrings": "a pair of hanging earrings of glowing red-hot emberforged metal shaped like small flames, orange glow",
+    "cobalt_earrings": "a pair of deep blue cobalt metal hoop earrings each with a small pale blue drop stone",
+    "cobalt_platelegs": "a pair of deep blue cobalt plate armour leg guards, front view, frost blue highlights on the knee plates",
+    "wolfram_platelegs": "a pair of heavy dark grey wolfram plate armour leg guards with thick riveted knee plates, front view",
+    "mithril_hatchets": "a crossed pair of light pale blue-silver mithril hand axes on oak handles, slim curved blades",
+    "kingstooth": "a long yellowed curved rat incisor tooth used as a dagger blade set in a dark iron hilt",
+    "woolen_cloak": "a plain folded grey-brown wool cloak with a simple wooden toggle clasp, soft fabric folds"
+   }
+  },
+  "io-mats": {
+   "styles": [
+    "scored_fire_rune",
+    "seam_jasper_band",
+    "dragon_gem",
+    "bones"
+   ],
+   "items": {
+    "scored_rupture_rune": "a grey stone rune tablet scored with a red ragged tear mark like torn hide",
+    "etched_rupture_rune": "a blue-grey slate rune tablet with thin etched wet-looking red lines splitting across it",
+    "carved_rupture_rune": "a dark granite rune tablet with a deep carved red jagged tear through its middle",
+    "road_carnelian": "a polished oval red-orange carnelian gem pried from a gold signet ring setting, a bit of broken gold claw on it",
+    "seam_jasper": "a rough broken chunk of banded red and brown jasper stone with a streak of copper ore",
+    "ember_whetstone": "a dark slate whetstone slab with glowing orange emberforged grit along its top edge",
+    "mosslight_clump": "a soft clump of glowing blue-green moss with tiny bright luminous spots",
+    "rat_kings_knot": "a knotted tangle of several pink-grey rat tails tied together in a ball",
+    "warlord_badge": "a dented iron and brass warlord badge with a broken chain loop and a red enamel skull-free crest of two crossed axes",
+    "lamp_jelly": "a wobbly translucent amber-yellow blob of jelly glistening like lamp oil",
+    "void_chitin": "a curved black-violet shell plate with a glossy purple sheen and sharp edges",
+    "pithwood": "a soft pale cream-green pithy wood chunk with spongy fibrous end grain",
+    "queens_comb": "a chunk of golden honeycomb wax with dripping honey",
+    "den_knot": "a lump of deep amber pine resin with pine needles and grey wolf fur stuck in it",
+    "verdigris_cake": "a flat crumbly cake of bright copper-green verdigris scraped off a copper pot, with a copper fleck"
+   }
+  }
+ }
+}

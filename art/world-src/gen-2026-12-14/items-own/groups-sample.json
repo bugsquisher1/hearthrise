@@ -1,0 +1,31 @@
+{
+ "description": "a single game item icon, 32 px pixel art filling most of the frame, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "io-sample": {
+   "styles": [
+    "oak_crossbow",
+    "oak_spellbook",
+    "iron_arrowheads",
+    "chalked_fire_rune"
+   ],
+   "items": {
+    "maple_crossbow": "a maple crossbow, pale honey-gold maple stock with a straight shoulder stock, short thick steel limbs, a shield-bearer ranger crossbow, diagonal",
+    "yew_crossbow": "a captain crossbow, dark red-brown yew stock with a burned brand mark, long recurved limbs, a brass stirrup at the front, diagonal",
+    "runewood_crossbow": "a runewood crossbow, grey-violet runewood stock carved with glowing teal runes, heavy iron limbs, a cranked windlass at the back, diagonal",
+    "duskwood_crossbow": "a lord's duskwood crossbow, near-black purple wood stock inlaid with gold, swept-back curved limbs, ornate gold fittings, diagonal",
+    "apprentice_primer": "a small thin dog-eared beginner book of spells, worn tan paper cover with a simple string tie, bent corners",
+    "willow_spellbook": "a spellbook with pale green willow covers, willow-leaf shaped pages sticking out of the edge, a leaf emblem",
+    "maple_spellbook": "a spellbook with warm orange-brown maple covers and a big brass clasp strap across it",
+    "yew_spellbook": "a spellbook with dark red-brown yew covers lying half open, a red ribbon bookmark, silver corner caps",
+    "runewood_codex": "a very thick heavy codex bound in grey-violet runewood boards, iron corner plates and teal glowing runes on the spine",
+    "steel_arrowheads": "a small pile of three narrow needle-sharp steel bodkin arrowheads, long thin square points",
+    "mithril_arrowheads": "a small pile of three wide pale blue mithril broadhead arrowheads, flat triangular blades",
+    "rune_arrowheads": "a small pile of three teal rune-metal barbed arrowheads with hooked back barbs",
+    "ember_arrowheads": "a small pile of three glowing red-hot emberforged leaf-shaped arrowheads, orange glowing edges",
+    "dawn_arrowheads": "a small pile of three bright pale gold dawnsteel crescent arrowheads, curved half-moon blades",
+    "chalked_rupture_rune": "a small rough pale chalk stone rune tablet with a red jagged tear mark like a fresh scratch",
+    "graven_rupture_rune": "a dark polished stone rune tablet with a deep blood red split groove gouged across it, cracked"
+   }
+  }
+ }
+}

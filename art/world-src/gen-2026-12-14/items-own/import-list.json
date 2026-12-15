@@ -1,0 +1,605 @@
+{
+ "about": "items-own, 12-14: own 32 px icons for items that shared another item's shape; palette hr-world-56-v2 forced; candidates, not wired",
+ "rows": [
+  {
+   "id": "maple_crossbow",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/maple_crossbow.png",
+   "replaces": "assets/icons-bundle/pixel/items/maple_crossbow.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c00"
+   },
+   "read": "pale maple stock with a straight shoulder stock; distinct from the oak one by wood and stock"
+  },
+  {
+   "id": "yew_crossbow",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/yew_crossbow.png",
+   "replaces": "assets/icons-bundle/pixel/items/yew_crossbow.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c01"
+   },
+   "read": "dark red yew, recurved limbs, brass stirrup"
+  },
+  {
+   "id": "runewood_crossbow",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/runewood_crossbow.png",
+   "replaces": "assets/icons-bundle/pixel/items/runewood_crossbow.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c02"
+   },
+   "read": "grey runewood stock with teal rune glow, heavy limbs"
+  },
+  {
+   "id": "duskwood_crossbow",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/duskwood_crossbow.png",
+   "replaces": "assets/icons-bundle/pixel/items/duskwood_crossbow.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c03"
+   },
+   "read": "near-black duskwood with gold fittings, swept limbs"
+  },
+  {
+   "id": "apprentice_primer",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/apprentice_primer.png",
+   "replaces": "assets/icons-bundle/pixel/items/apprentice_primer.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c04"
+   },
+   "read": "small dog-eared tan book with a string tie"
+  },
+  {
+   "id": "willow_spellbook",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/willow_spellbook.png",
+   "replaces": "assets/icons-bundle/pixel/items/willow_spellbook.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c05"
+   },
+   "read": "green willow covers with leaf pages and leaf emblem"
+  },
+  {
+   "id": "maple_spellbook",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/maple_spellbook.png",
+   "replaces": "assets/icons-bundle/pixel/items/maple_spellbook.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c06"
+   },
+   "read": "orange-brown maple covers with a big brass clasp strap"
+  },
+  {
+   "id": "yew_spellbook",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/yew_spellbook.png",
+   "replaces": "assets/icons-bundle/pixel/items/yew_spellbook.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c07"
+   },
+   "read": "dark yew covers, red ribbon, silver corners"
+  },
+  {
+   "id": "runewood_codex",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/runewood_codex.png",
+   "replaces": "assets/icons-bundle/pixel/items/runewood_codex.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c08"
+   },
+   "read": "thick grey runewood codex, iron corners, teal runes"
+  },
+  {
+   "id": "steel_arrowheads",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/steel_arrowheads.png",
+   "replaces": "assets/icons-bundle/pixel/items/steel_arrowheads.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c09"
+   },
+   "read": "three long needle bodkins"
+  },
+  {
+   "id": "mithril_arrowheads",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/mithril_arrowheads.png",
+   "replaces": "assets/icons-bundle/pixel/items/mithril_arrowheads.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c10"
+   },
+   "read": "pale blue flat broadheads"
+  },
+  {
+   "id": "rune_arrowheads",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/rune_arrowheads.png",
+   "replaces": "assets/icons-bundle/pixel/items/rune_arrowheads.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c11"
+   },
+   "read": "teal barbed heads"
+  },
+  {
+   "id": "ember_arrowheads",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/ember_arrowheads.png",
+   "replaces": "assets/icons-bundle/pixel/items/ember_arrowheads.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c12"
+   },
+   "read": "red-hot leaf heads with orange glow"
+  },
+  {
+   "id": "dawn_arrowheads",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/dawn_arrowheads.png",
+   "replaces": "assets/icons-bundle/pixel/items/dawn_arrowheads.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c13"
+   },
+   "read": "pale gold crescent heads"
+  },
+  {
+   "id": "chalked_rupture_rune",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/chalked_rupture_rune.png",
+   "replaces": "assets/icons-bundle/pixel/items/chalked_rupture_rune.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c14"
+   },
+   "read": "pale chalk tablet, red scratch glyph (fire rune keeps the flame glyph)"
+  },
+  {
+   "id": "graven_rupture_rune",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/graven_rupture_rune.png",
+   "replaces": "assets/icons-bundle/pixel/items/graven_rupture_rune.png",
+   "pixellab": {
+    "job": "514b84f2-9b93-4534-ad8f-fbaa276e9baa",
+    "object": "2a25de07-5f2f-421b-bf5e-47c9aaf94e86",
+    "candidate": "io-sample/c15"
+   },
+   "read": "dark stone tablet, deep red split groove"
+  },
+  {
+   "id": "juniper_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/juniper_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/juniper_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c00"
+   },
+   "read": "twisted green-brown wand with blue berries, fills the tile"
+  },
+  {
+   "id": "rowan_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/rowan_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/rowan_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c01"
+   },
+   "read": "red rowan wand with a berry cluster"
+  },
+  {
+   "id": "yew_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/yew_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/yew_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c02"
+   },
+   "read": "dark red yew wand"
+  },
+  {
+   "id": "duskwood_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/duskwood_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/duskwood_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c03"
+   },
+   "read": "black duskwood with gold bands and a crown cap"
+  },
+  {
+   "id": "maple_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/maple_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/maple_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c04"
+   },
+   "read": "pale lathe-turned maple, darker grip"
+  },
+  {
+   "id": "oak_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/oak_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/oak_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c05"
+   },
+   "read": "brown oak wand with a brass tip"
+  },
+  {
+   "id": "runewood_wand",
+   "verdict": "weak",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/runewood_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/runewood_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c06"
+   },
+   "read": "grey-blue runewood rod; the rune lines are faint, reads a little like a stone stick"
+  },
+  {
+   "id": "willow_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/willow_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/willow_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c07"
+   },
+   "read": "thin pale green willow switch with leaves"
+  },
+  {
+   "id": "apprentice_wand",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/apprentice_wand.png",
+   "replaces": "assets/icons-bundle/pixel/items/apprentice_wand.png",
+   "pixellab": {
+    "job": "9bf619cb-55a3-403e-8d97-3ae94f01ec58",
+    "object": "f6cbe0a5-b65f-4aaf-9774-d8fc75101c05",
+    "candidate": "io-wands/c08"
+   },
+   "read": "plain pale beech wand with a knob end"
+  },
+  {
+   "id": "ember_ring",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/ember_ring.png",
+   "replaces": "assets/icons-bundle/pixel/items/ember_ring.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c00"
+   },
+   "read": "thick glowing red-orange ring"
+  },
+  {
+   "id": "cobalt_ring",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/cobalt_ring.png",
+   "replaces": "assets/icons-bundle/pixel/items/cobalt_ring.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c01"
+   },
+   "read": "deep blue band with a pale blue stone"
+  },
+  {
+   "id": "wolfram_ring",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/wolfram_ring.png",
+   "replaces": "assets/icons-bundle/pixel/items/wolfram_ring.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c02"
+   },
+   "read": "heavy flat dark grey band"
+  },
+  {
+   "id": "ember_earrings",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/ember_earrings.png",
+   "replaces": "assets/icons-bundle/pixel/items/ember_earrings.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c03"
+   },
+   "read": "pair of flame drop earrings"
+  },
+  {
+   "id": "cobalt_earrings",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/cobalt_earrings.png",
+   "replaces": "assets/icons-bundle/pixel/items/cobalt_earrings.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c04"
+   },
+   "read": "pair of blue hoops with drop stones"
+  },
+  {
+   "id": "cobalt_platelegs",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/cobalt_platelegs.png",
+   "replaces": "assets/icons-bundle/pixel/items/cobalt_platelegs.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c05"
+   },
+   "read": "deep blue plate legs, frost highlights"
+  },
+  {
+   "id": "wolfram_platelegs",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/wolfram_platelegs.png",
+   "replaces": "assets/icons-bundle/pixel/items/wolfram_platelegs.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c06"
+   },
+   "read": "dark grey riveted plate legs"
+  },
+  {
+   "id": "mithril_hatchets",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/mithril_hatchets.png",
+   "replaces": "assets/icons-bundle/pixel/items/mithril_hatchets.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c07"
+   },
+   "read": "crossed pale mithril hatchets on oak"
+  },
+  {
+   "id": "kingstooth",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/kingstooth.png",
+   "replaces": "assets/icons-bundle/pixel/items/kingstooth.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c08"
+   },
+   "read": "yellowed curved rat tooth blade in an iron hilt"
+  },
+  {
+   "id": "woolen_cloak",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/woolen_cloak.png",
+   "replaces": "assets/icons-bundle/pixel/items/woolen_cloak.png",
+   "pixellab": {
+    "job": "7aec7f19-4ca8-4bf6-b58a-ffb85cab938d",
+    "object": "81b1efc5-2d07-4ff1-aa95-737a4f2f3802",
+    "candidate": "io-gear/c09"
+   },
+   "read": "plain grey-brown wool cloak with a toggle"
+  },
+  {
+   "id": "scored_rupture_rune",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/scored_rupture_rune.png",
+   "replaces": "assets/icons-bundle/pixel/items/scored_rupture_rune.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c00"
+   },
+   "read": "grey tablet, red ragged tear"
+  },
+  {
+   "id": "etched_rupture_rune",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/etched_rupture_rune.png",
+   "replaces": "assets/icons-bundle/pixel/items/etched_rupture_rune.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c01"
+   },
+   "read": "blue-grey slate, thin red split lines"
+  },
+  {
+   "id": "carved_rupture_rune",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/carved_rupture_rune.png",
+   "replaces": "assets/icons-bundle/pixel/items/carved_rupture_rune.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c02"
+   },
+   "read": "dark granite, deep red jagged tear"
+  },
+  {
+   "id": "road_carnelian",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/road_carnelian.png",
+   "replaces": "assets/icons-bundle/pixel/items/road_carnelian.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c03"
+   },
+   "read": "red carnelian in a broken gold signet"
+  },
+  {
+   "id": "seam_jasper",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/seam_jasper.png",
+   "replaces": "assets/icons-bundle/pixel/items/seam_jasper.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c04"
+   },
+   "read": "banded red-brown jasper chunk with a copper streak"
+  },
+  {
+   "id": "ember_whetstone",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/ember_whetstone.png",
+   "replaces": "assets/icons-bundle/pixel/items/ember_whetstone.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c05"
+   },
+   "read": "slate whetstone with glowing orange grit"
+  },
+  {
+   "id": "mosslight_clump",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/mosslight_clump.png",
+   "replaces": "assets/icons-bundle/pixel/items/mosslight_clump.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c06"
+   },
+   "read": "glowing blue-green moss clump"
+  },
+  {
+   "id": "rat_kings_knot",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/rat_kings_knot.png",
+   "replaces": "assets/icons-bundle/pixel/items/rat_kings_knot.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c07"
+   },
+   "read": "knotted ball of grey rat tails"
+  },
+  {
+   "id": "warlord_badge",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/warlord_badge.png",
+   "replaces": "assets/icons-bundle/pixel/items/warlord_badge.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c08"
+   },
+   "read": "dented iron badge with a red crest and broken chain"
+  },
+  {
+   "id": "lamp_jelly",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/lamp_jelly.png",
+   "replaces": "assets/icons-bundle/pixel/items/lamp_jelly.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c09"
+   },
+   "read": "translucent amber jelly blob"
+  },
+  {
+   "id": "void_chitin",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/void_chitin.png",
+   "replaces": "assets/icons-bundle/pixel/items/void_chitin.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c10"
+   },
+   "read": "curved glossy black-violet shell plate"
+  },
+  {
+   "id": "pithwood",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/pithwood.png",
+   "replaces": "assets/icons-bundle/pixel/items/pithwood.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c11"
+   },
+   "read": "pale spongy wood chunk"
+  },
+  {
+   "id": "queens_comb",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/queens_comb.png",
+   "replaces": "assets/icons-bundle/pixel/items/queens_comb.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c12"
+   },
+   "read": "golden honeycomb dripping"
+  },
+  {
+   "id": "den_knot",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/den_knot.png",
+   "replaces": "assets/icons-bundle/pixel/items/den_knot.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c13"
+   },
+   "read": "amber resin lump with needles and fur"
+  },
+  {
+   "id": "verdigris_cake",
+   "verdict": "pass",
+   "source": "art/world-src/gen-2026-12-14/items-own/picks/verdigris_cake.png",
+   "replaces": "assets/icons-bundle/pixel/items/verdigris_cake.png",
+   "pixellab": {
+    "job": "d2b6a6ef-633e-45fb-a4d4-54d78e3c7bfd",
+    "object": "98b01c44-db13-459a-81eb-a10605c885e8",
+    "candidate": "io-mats/c14"
+   },
+   "read": "flat copper-green verdigris cake"
+  }
+ ]
+}

@@ -13,7 +13,8 @@
 //   OM-1 cover     every outfit (src/data/hunt-outfits.js OUTFITS) is either masked (OUTFIT_MASKS) or HELD with a
 //                  reason, never both; a masked outfit's sprite has its <sprite>_mask in the mask set of the hero set its
 //                  sheet is in (atlas-hunt-masks for `heroes`, atlas-factionwear-masks for `factionwear`), a held
-//                  outfit's has none, and no mask atlas carries anything else
+//                  outfit's has none, and no mask atlas carries anything else; a look drawn in several weapon versions
+//                  (OUTFIT_VERSIONS) is masked in every one of its sprites
 //   OM-2 align     each mask is laid out like its sprite (frame, anchor, clips, facings, frames per facing), and frame
 //                  by frame no mask pixel sits on a transparent pixel of the shipped sprite
 //   OM-3 keys      every opaque mask pixel is exactly one of the four region keys (src/data/outfits.js MASK_COLOURS,
@@ -51,7 +52,7 @@ import { OUTFIT_MASKS, HELD, ROOT } from '../tools/world-art/outfit-masks.mjs';
 import { WEAPON_MASKS, NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
 import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../src/data/world/atlas-sets.js';
 import { atlasPaths } from '../src/data/world/art-budget.js';
-import { OUTFITS } from '../src/data/hunt-outfits.js';
+import { OUTFITS, OUTFIT_VERSIONS } from '../src/data/hunt-outfits.js';
 import { MASK_COLOURS, WEAPON_KEY } from '../src/data/outfits.js';
 import { isMain } from './_is-main.mjs';
 
@@ -82,7 +83,10 @@ function committed() {
 }
 export function readTree() {
   return {
-    outfits: { ...OUTFITS }, masked: Object.keys(OUTFIT_MASKS), held: { ...HELD },
+    outfits: { ...OUTFITS },
+    /* every sprite an outfit is drawn with: its own, then its weapon versions (a dye masks each, OM-1) */
+    sprites: Object.fromEntries(Object.keys(OUTFITS).map((o) => [o, [...new Set([OUTFITS[o]].concat(Object.values(OUTFIT_VERSIONS[o] || {})))]])),
+    masked: Object.keys(OUTFIT_MASKS), held: { ...HELD },
     /* one pair a mask set: the mask atlas and the hero atlas it masks (hunt-masks first: the selftest plants there) */
     pairs: Object.keys(MASK_SETS).map((set) => ({ set, base: MASK_SETS[set], maskAtlas: atlasOf(set), baseAtlas: atlasOf(MASK_SETS[set]) })),
     /* the weapon keys: armed outfits (src/data/world/atlas-sets.js WEAPON_SETS holds their sheets), and the reason each unarmed one has none */
@@ -103,11 +107,14 @@ function cover(t) {
     if (m && h) out.push(`OM-1 ${o} is both masked and held`);
     if (!m && !h) out.push(`OM-1 ${o} is neither masked nor held (tools/world-art/outfit-masks.mjs)`);
     if (h && !(typeof t.held[o] === 'string' && t.held[o].length > 20)) out.push(`OM-1 ${o} is held with no reason and touch-up`);
-    const id = t.outfits[o] + '_mask', pair = pairOf(t.outfits[o]);
-    if (m && !pair) { out.push(`OM-1 ${o} is masked but its sprite is in no hero set with a mask set`); continue; }
-    if (m && !pair.maskAtlas.manifest.sprites[id]) out.push(`OM-1 ${o} is masked but atlas-${pair.set} has no ${id}`);
-    if (m) want.get(pair.set).add(id);
-    for (const p of t.pairs) if (h && p.maskAtlas.manifest.sprites[id]) out.push(`OM-1 ${o} is held but atlas-${p.set} still ships ${id}`);
+    /* each sprite the outfit is drawn with: a look's weapon versions are masked or held together */
+    for (const sprite of (t.sprites && t.sprites[o]) || [t.outfits[o]]) {
+      const id = sprite + '_mask', pair = pairOf(sprite);
+      if (m && !pair) { out.push(`OM-1 ${o} is masked but its sprite ${sprite} is in no hero set with a mask set`); continue; }
+      if (m && !pair.maskAtlas.manifest.sprites[id]) out.push(`OM-1 ${o} is masked but atlas-${pair.set} has no ${id}`);
+      if (m) want.get(pair.set).add(id);
+      for (const p of t.pairs) if (h && p.maskAtlas.manifest.sprites[id]) out.push(`OM-1 ${o} is held but atlas-${p.set} still ships ${id}`);
+    }
   }
   for (const p of t.pairs) for (const id of Object.keys(p.maskAtlas.manifest.sprites)) if (!want.get(p.set).has(id)) out.push(`OM-1 atlas-${p.set} carries ${id}, which masks no masked outfit of ${p.base}`);
   return out;
@@ -268,6 +275,8 @@ export const SELFTEST_MUTANTS = [
   ['a held outfit that still ships a mask', 'OM-1', (t) => ({ ...t, held: { ...t.held, [t.masked[0]]: 'held for the selftest, with a reason long enough' } })],
   ['a held outfit with no reason', 'OM-1', (t) => ({ ...t, held: Object.fromEntries(Object.keys(t.held).map((k) => [k, ''])) })],
   ['a masked outfit missing from the atlas', 'OM-1', (t) => withMaskManifest(t, (m) => { delete m.sprites[Object.keys(m.sprites)[0]]; })],
+  ['a masked look whose bow version ships no mask', 'OM-1', (t) => { const at = t.pairs.findIndex((p) => p.base === 'wardrobe5');
+    return withMaskManifest(t, (m) => { delete m.sprites.outfit_barrow_king_bow_mask; }, at); }],
   ['a second run one byte different', 'OM-4', (t) => { const b = new Map(t.runs[1]); const [n, buf] = [...b][0]; const c = Buffer.from(buf); c[c.length - 1] ^= 1; b.set(n, c); return { ...t, runs: [t.runs[0], b] }; }],
   ['a committed sidecar edited by hand', 'OM-4', (t) => { const c = new Map(t.committed); const n = [...c.keys()].find((k) => k.endsWith('.json')); c.set(n, Buffer.concat([c.get(n), Buffer.from(' ')])); return { ...t, committed: c }; }],
   ['a committed mask with one pixel repainted', 'OM-4', (t) => {

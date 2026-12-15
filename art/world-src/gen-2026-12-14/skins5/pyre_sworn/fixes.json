@@ -1,0 +1,6 @@
+{
+ "sword/attack/south": "sword/attack-ff/south",
+ "sword/attack/south-west": "sword/attack-ff/south-west",
+ "sword/attack/south-east": "sword/attack-ff/south-east",
+ "twohand/attack/north-east": "twohand/attack-ff/north-east"
+}

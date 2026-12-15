@@ -151,6 +151,8 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
   /* the Icehouse's five (the designer, 2026-12-15), the same promise */
   'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
+  /* the Ash Gardens' five (the designer, 2026-12-15), the same promise */
+  'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',
@@ -269,6 +271,8 @@ export const UNREACHABLE = Object.freeze({
     'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal', 'smolders_poker', 'colliers_hood',
     /* THE ICEHOUSE, staged until its art lands (the designer, 2026-12-15): five imbuement items, Coldwell's Daybook and Cutter's Mitts */
     'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts',
+    /* THE ASH GARDENS, staged until its art lands (the designer, 2026-12-15): five imbuement items, Marl's Billhooks and Sower's Apron */
+    'briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown', 'marls_billhooks', 'sowers_apron',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.
        Wyvern Roost: the Crag Wyvern's Burnt Crag Leg Plates. The Catacomb wings: the Bone Wall's Limewashed Plate, the Shrouded Pauper's
        Shroud and Watchman's Sword, Keeper Dunn's Leg Plates and Mallet */

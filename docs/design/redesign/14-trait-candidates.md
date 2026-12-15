@@ -332,6 +332,21 @@ Best for: Mage
 Added 2026-12-15 (the designer, the Icehouse, next-grounds-2026-12-15.md section 2): the steel ground drops helmets and boots, so its two
 new Traits are a tank's boots and a mage's helmet. Staged with the Icehouse.
 
+## Weapon
+
+**55. Pruning Cut** · The Ash Gardens
++1.5 / 2.5 / 3.5% damage vs targets below 50% health
+Best for: Melee
+
+## Legs
+
+**56. Deep Roots** · The Ash Gardens
+−1.5 / 2.5 / 3.5% damage taken while 1+ party member is below 70% health
+Best for: Tank
+
+Added 2026-12-15 (the designer, the Ash Gardens, next-grounds-2026-12-15.md section 3): the rune ground drops bodies, legs, swords and
+hatchets, so its two new Traits are a sword's weapon and a tank's legs. Staged with the Ash Gardens.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

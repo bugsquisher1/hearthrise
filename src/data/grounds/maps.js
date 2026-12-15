@@ -11,6 +11,7 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 /* map imports (tools/pack.mjs index) */
+import map_ash_gardens from './ash_gardens/map.js';
 import map_bellstone_cut from './bellstone_cut/map.js';
 import map_carters_rest from './carters_rest/map.js';
 import map_charwood from './charwood/map.js';
@@ -33,6 +34,7 @@ import map_wyvern_roost from './wyvern_roost/map.js';
 
 export const PACK_MAPS = Object.freeze({
   /* map rows (tools/pack.mjs index) */
+  ash_gardens: map_ash_gardens,
   bellstone_cut: map_bellstone_cut,
   carters_rest: map_carters_rest,
   charwood: map_charwood,

@@ -340,7 +340,7 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE TANYARDS (the designer, 2026-12-15): the first Emberforged ground, 95-104, between Krell's Hold and the Lime Kilns. Emberforged
      (item Level 100, ladder tier 6) as Carter's Rest: worn from 90. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
   the_tanyards: ground({ refStep: 110, floorStep: 55, topStep: 180, refKillsHead: 121, refHeld: 105, coinPm: 5200, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
-  krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3600, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),
+  krells_hold: ground({ refStep: 50, floorStep: 0, topStep: 100, coinPm: 2900, fadeSteps: 20, topLevel: 94, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 90, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
@@ -361,6 +361,9 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE ICEHOUSE (the designer, 2026-12-15): the third steel ground, 45-54, between Hask's Ford (cut to 40-48) and the Slake. Band, kill rate and
      coin level by tools/new-ground.mjs on the Steady four */
   the_icehouse: ground({ refStep: 170, floorStep: 125, topStep: 210, refHeld: 175, coinPm: 10500, fadeSteps: 20, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),
+  /* THE ASH GARDENS (the designer, 2026-12-15): the third rune ground, 90-99, between Krell's Hold (cut to 85-94) and the Tanyards. Band, kill
+     rate and coin level by tools/new-ground.mjs on the Steady four */
+  ash_gardens: ground({ refStep: 80, floorStep: 35, topStep: 110, refKillsHead: 140, refHeld: 75, coinPm: 4400, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
   catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 133, coinPm: 3800, fadeSteps: 20, topLevel: 161, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),

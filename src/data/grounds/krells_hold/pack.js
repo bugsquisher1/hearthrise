@@ -54,7 +54,7 @@ export default definePack({
   hunt: {
     region: 'barrow_march',
     name: 'Krell\'s Hold', theme: 'Lord Krell lives here. His men guard the walls, and the officers he dug up out of the Muster Barrows guard the crypt.',
-    band: [85, 110],
+    band: [85, 94],   // 110 -> 94 (the designer, 2026-12-15): the Ash Gardens take 90-99, next-grounds-2026-12-15.md section 3; the hall keeps its own band
     spawns: [{ monster: LV, w: 7, rarity: 'common' }, { monster: WD, w: 5, rarity: 'uncommon' },
       { monster: PK, w: 3, rarity: 'uncommon' }, { monster: BD, w: 3, rarity: 'uncommon' }, { monster: CS, w: 2, rarity: 'rare' }],
     family: 'Human', art: LV, travelS: 0, pull: 4, respawnMs: 60000,
@@ -132,7 +132,7 @@ export default definePack({
         { id: 'rune_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 23.1, ch: 0.0012, band: 'rare' }],
       hp: 200, atk: 86, aim: 79, evasion: 50, def: 22, xp: 1889, gp: [29, 89], formula: true },
     pyre_priest: {
-      name: 'Pyre Priest', icon: '📿', tier: 6, level: 95, cls: 'human', family: 'Human', speed: 3000,
+      name: 'Pyre Priest', icon: '📿', tier: 6, level: 92, cls: 'human', family: 'Human', speed: 3000,
       role: 'warder',
       /* the regular: one of Krell's priests, the men who said the rite over the Pyre Field and tied the dead to his fire. Hooded, ash-gray,
          a knotted cord at his belt. Living, Human, no override. The pyre coal on his hands, his cord, the Runewood Staff, and the Pyre Priests' own
@@ -141,9 +141,9 @@ export default definePack({
       drops: [{ id: 'bones', everyHours: 0.1333, ch: 0.5, band: 'common' }, { id: 'coal', everyHours: 0.1333, ch: 0.5, band: 'common' }, { id: 'priests_cord', everyHours: 0.833, ch: 0.08, band: 'uncommon' },
         { id: 'yew_staff', everyHours: 1.36, ch: 0.049, band: 'scarce' }, // 0.045 -> 0.049 and the two Rares 0.0035 -> 0.0037 (lane/d-harder-monsters 2026-11-19: a tenth more HP, fewer Priests met an hour: 1.59 h and 20.4 h)
         { id: 'yew_wand', everyHours: 18, ch: 0.0037, band: 'rare' }, { id: 'yew_spellbook', everyHours: 18, ch: 0.0037, band: 'rare' }],
-      hp: 172, atk: 110, aim: 108, evasion: 38, def: 8, xp: 1496, gp: [25, 76], formula: true },
+      hp: 167, atk: 107, aim: 105, evasion: 37, def: 7, xp: 1434, gp: [25, 73], formula: true },
     gatekeeper: {
-      name: 'Gatekeeper', icon: '🗝️', tier: 6, level: 100, cls: 'human', family: 'Human', speed: 2800,
+      name: 'Gatekeeper', icon: '🗝️', tier: 6, level: 94, cls: 'human', family: 'Human', speed: 2800,
       role: 'brute',
       /* the elite and the rare carrier: Krell's steward, in plate with a mace and a ring of keys. He keeps the castle, its stores and the toll.
          A man in plate, so a blade skids off him and a hammer gets through (one override, the weapon axis). The toll gold he keeps, a link of
@@ -155,7 +155,7 @@ export default definePack({
         { id: 'rune_platebody', everyHours: 3.333, ch: 0.05, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 3.333, ch: 0.05, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 3.333, ch: 0.05, band: 'scarce' },
         { id: 'rune_warhammer', everyHours: 3.333, ch: 0.05, band: 'scarce' },
         { id: 'hall_key', everyHours: 6.4, ch: 0.026, band: 'key' }],
-      hp: 290, atk: 115, aim: 112, evasion: 59, def: 32, xp: 2961, gp: [43, 128], formula: true },
+      hp: 273, atk: 109, aim: 107, evasion: 56, def: 30, xp: 2720, gp: [40, 121], formula: true },
   },
   roster: {
     farmhand: 'swarm',          // the common majority

@@ -323,3 +323,14 @@ Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project
 |---|---|---|---|---|---|---|
 | 1 | `coldwells_daybook` | Coldwell's Daybook | offhand, 40 | the Icehouse, Coldwell | (c) | Bane: Undead |
 | 2 | `cutters_mitts` | Cutter's Mitts | gloves, 40 | the Icehouse, Ice Cutter | (b) | Seam Sense I |
+
+## 10. The Ash Gardens' two named pieces, 2026-12-15
+
+Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project-files/new-ground/next-grounds-2026-12-15.md` section 3.
+
+**How it plays:** the Ash Gardens are the sword seat's rune ground. Marl's Billhooks, the boss's rare, are the game's first named hatchets, with Bane: Vermin (section 2.5's grammar, a (c) row) for the Tanyards' rats next on the road. Sower's Apron, the Ash Sower's rare, is a rune-tier cloth body that carries the Pyre Field's healing rule at rank II, a healer's chase.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `marls_billhooks` | Marl's Billhooks | weapon, 80 | the Ash Gardens, Sister Marl | (c) | Bane: Vermin |
+| 2 | `sowers_apron` | Sower's Apron | body, 80 | the Ash Gardens, Ash Sower | (b) | Pyre Tender II |

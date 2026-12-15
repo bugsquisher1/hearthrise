@@ -131,7 +131,8 @@ export const HEADS = Object.freeze([
   /* the Charwood's four drawn heads (lane f73f506); the Dead Collier's comes with its re-poured body */
   ...['soot_devil', 'reek', 'char_oak', 'smolder'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
   /* the Icehouse's five (lane 10a3fc2, pushed early ahead of the bodies) */
-  ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),
+  ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' four drawn heads (lane a34d18b); the Ash Carrier's comes with its re-poured body */
+  ...['ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
@@ -149,7 +150,8 @@ export const ICONS = Object.freeze([
   ...['oilskin_scarf', 'crossbow_bolt_bundle', 'gibbet_feather', 'ox_yoke_pin', 'crales_noose', 'crales_drop'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
   ...['soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal', 'smolders_poker', 'colliers_hood'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
   /* the Icehouse's seven (lane 10a3fc2; Coldwell's Daybook a black daybook on an iron chain, Cutter's Mitts wool with leather palms) */
-  ...['ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),
+  ...['ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' seven (lane a34d18b; Marl's Billhooks two crossed grey billhooks on green-stained handles) */
+  ...['briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown', 'marls_billhooks', 'sowers_apron'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

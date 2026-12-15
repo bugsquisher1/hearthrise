@@ -213,19 +213,18 @@
    ]
   },
   "krells_hold": {
-   "refStep": 40,
+   "refStep": 50,
    "floorStep": 0,
-   "topStep": 130,
-   "coinPm": 3600,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
-   "print": "693ccf7e0438cc65",
-   "verdict": "OPEN",
+   "topStep": 100,
+   "coinPm": 2900,
+   "print": "5beed1fbb029040a",
+   "verdict": "REVIEW",
    "levels": {
     "entry": 85,
-    "top": 110,
-    "mid": 97
+    "top": 94,
+    "mid": 90
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-15",
    "evidence": [
     "tools/balance-program/redesign/grounds/krells_hold-ref.json",
     "tools/balance-program/redesign/grounds/krells_hold-top.json",
@@ -544,6 +543,28 @@
     "tools/balance-program/redesign/grounds/the_icehouse-floor.json"
    ],
    "hand": "the designer 2026-12-15 (zones lane): coinPm 10500, not the measured 6500. On the C7 four (hfour, mid kits, 3 seeds x 3 h) at 6500 the Icehouse paid 10.6-11.7k gold a head at 45-49 where Hask's Ford pays 15.8-16.9k, so moving on lost gold; at 10500 it pays 17.3-18.8k (1.09x the Ford's top at 48). XP stands at PAY.refKillsHead (the measured 112 a head is under 120): 1.02 of the hours table at 49, 1.04x the faded Ford (1.14x for the recruit four)"
+  },
+  "ash_gardens": {
+   "refStep": 80,
+   "floorStep": 35,
+   "topStep": 110,
+   "refKillsHead": 140,
+   "refHeld": 75,
+   "coinPm": 4400,
+   "print": "37808d4a94a06fa7",
+   "verdict": "REVIEW",
+   "levels": {
+    "entry": 90,
+    "top": 99,
+    "mid": 95
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/ash_gardens-ref.json",
+    "tools/balance-program/redesign/grounds/ash_gardens-top.json",
+    "tools/balance-program/redesign/grounds/ash_gardens-floor.json"
+   ],
+   "hand": "the designer 2026-12-15 (zones lane): coinPm 4400, not the measured 4700. On the C7 four (hfour, mid kits, 3 seeds x 3 h) at 4700 the Ash Gardens paid 24.4k gold a head at 99 where the Tanyards pay 23.4k, so moving on lost gold; at 4400 the Tanyards pay about 1.02x at 99 and 1.26x at 100, and the Gardens still pay 1.5-1.8x the cooled Krell's Hold at 90-94. XP 1.03-1.08x Krell's Hold at 90-94, Tanyards 1.11x at 99"
   }
  }
 }

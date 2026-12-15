@@ -1,0 +1,52 @@
+{
+ "calls": {
+  "ag-heads": {
+   "slots_n": 64,
+   "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+   "object": "285090a0-d422-466f-ba61-1727527a268a",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png",
+    "../../../assets/icons-bundle/pixel/heads/yoke_ox.png"
+   ],
+   "ids": [
+    "ash_briar",
+    "seed_spitter",
+    "ash_sower",
+    "sister_marl"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 1729,
+   "balance_after_submit": 1729,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ag-parts": {
+   "slots_n": 64,
+   "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+   "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "briar_hook",
+    "spitter_seed",
+    "sowers_bag",
+    "carrier_strap",
+    "marls_thorn_crown",
+    "marls_billhooks",
+    "sowers_apron"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 1729,
+   "balance_after_submit": 1729,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1709
+}

@@ -104,7 +104,8 @@ export const TRAITS = Object.freeze({
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'wickstead', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
-    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health' }),
+    when: W('allies_below', 'gte', 2, 'under_50'), tip: '+{pct}% healing while 2+ party members are below 50% health',
+    fixedOn: Object.freeze({ sowers_apron: 2 }) }),
   /* legs */
   empty_wagon: T({ n: 12, name: 'Empty Wagon', slot: 'pants', raises: 'heal', key: 'dry_heal', source: 'wickstead', seat: 'healer',
     when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
@@ -215,6 +216,13 @@ export const TRAITS = Object.freeze({
     when: W('self_hp_pct', 'gt', 90), tip: '−{pct}% damage taken while above 90% health' }),
   clear_head: T({ n: 54, name: 'Clear Head', slot: 'helmet', raises: 'offense', key: 'clear', source: 'the_icehouse', seat: 'mage',
     when: W('enemy_casting', 'eq', 0, 'self'), tip: '+{pct}% damage while no monster is casting at you' }),
+  /* THE ASH GARDENS (the designer, 2026-12-15, next-grounds-2026-12-15.md section 3): the rune ground at 90-99 drops bodies, legs, swords and
+     hatchets, so its two are a sword's weapon and a tank's legs. A pruning cut finishes what is already cut back; deep roots hold while the
+     party is hurt */
+  pruning_cut: T({ n: 55, name: 'Pruning Cut', slot: 'weapon', raises: 'offense', key: 'prune', source: 'ash_gardens', seat: 'melee_dps',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% damage vs targets below 50% health' }),
+  deep_roots: T({ n: 56, name: 'Deep Roots', slot: 'pants', raises: 'defense', key: 'rooted', source: 'ash_gardens', seat: 'tank',
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while 1+ party member is below 70% health' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

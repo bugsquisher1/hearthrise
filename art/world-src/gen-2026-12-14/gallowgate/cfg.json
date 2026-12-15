@@ -2,8 +2,8 @@
  "id": "gallowgate",
  "tiles": {
   "a": {
-   "lower": "thin dull winter grass, short pale grey-green and dun blades over cold dark earth, dim and cold, low contrast, never bright green",
-   "upper": "a packed dirt crossroads road, hard cold grey-brown earth with a few small stones and faint cart ruts, dim, low contrast"
+   "lower": "dead winter grass seen from above, dense short tufts of thin dry grass blades in dull grey-green and pale straw, clearly grass blades and tufts, no stones, no pebbles, cold and dim, low contrast, never bright green",
+   "upper": "a bare packed dirt crossroads road, hard cold grey-brown earth, a few faint cart ruts, smooth, dim, low contrast"
   },
   "chain": [
    {
@@ -13,7 +13,7 @@
    },
    {
     "key": "wall-grass",
-    "lower": "the flat top of a raised mass of old grey town wall stones, big rough cold grey blocks with dark mortar gaps and a little lichen, dim",
+    "lower": "the flat top of a raised mass of old grey town wall masonry, big rough grey stone blocks fitted tightly with thin dark mortar lines, solid stone, dim",
     "upper": "base:lower"
    }
   ]
@@ -73,5 +73,6 @@
  },
  "repour_rejected": {
   "gravedigger_ox": "the yoke_ox re-pour was tried by script (gallowgate/repour/ox-black-rejected.mjs): its pale face and rib marks stayed pale and read as a skull, so the ox is drawn new"
- }
+ },
+ "tiles_v1_rejected": "the first tiles (a2afbc51/4cc48c79/295cb1be) drew the winter grass as pale beige pebble speckle that read as gravel; kept in tiles/ with their raw responses"
 }

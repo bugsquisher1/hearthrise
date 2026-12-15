@@ -187,7 +187,8 @@ const MUTANTS = [
   ['a line row skips its steps', 'src/data/world/dressing/dress.js', 'for (let i = 0; i <= n; i += every) {', 'for (let i = 0; i <= n; i += every + 1) {'],
   ['a beneath row lays one tile too high', 'src/data/world/dressing/dress.js', 'const dy = (r.dy || 1), x = o.x, y = o.y + dy;', 'const dy = (r.dy || 1), x = o.x, y = o.y + dy - 1;'],
   ['the map index shows the undressed maps', 'src/data/world/maps/index.js', 'Object.freeze(AUTHORED_MAPS.map(dressed))', 'Object.freeze(AUTHORED_MAPS)'],
-  ['a ground loses its dressing', 'src/data/world/dressing/index.js', '  muster_barrows, pyre_field, the_slake, wickstead,\n', '  pyre_field, the_slake, wickstead,\n'],
+  /* the line carries the Saltings since its dressing joined (lane/v0312-grounds) */
+  ['a ground loses its dressing', 'src/data/world/dressing/index.js', '  muster_barrows, pyre_field, the_saltings, the_slake, wickstead,\n', '  pyre_field, the_saltings, the_slake, wickstead,\n'],
   ['the floor picks its plain tile for every cell', 'src/world/core/ground-variety.js', '  return h % VARIETY.micro;', '  return 0;'],
 ];
 

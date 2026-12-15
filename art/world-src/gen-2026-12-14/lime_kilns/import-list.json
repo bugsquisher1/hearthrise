@@ -2006,9 +2006,9 @@
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/west",
    "from": "lime_kilns/quicklime_wight/walk/west",
-   "frames": 9,
+   "frames": 8,
    "verdict": "pass",
-   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue); stride: split frames 7 dropped, loop now 8 of 9 frames (raw 0,1,2,3,4,5,6,8)"
   },
   {
    "set": "lime_kilns",
@@ -2017,9 +2017,9 @@
    "facing": "north-west",
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/north-west",
    "from": "lime_kilns/quicklime_wight/walk/north-west",
-   "frames": 9,
+   "frames": 8,
    "verdict": "pass",
-   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue); stride: split frames 4 dropped, loop now 8 of 9 frames (raw 0,1,2,3,5,6,7,8)"
   },
   {
    "set": "lime_kilns",
@@ -2050,9 +2050,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/quicklime_wight/walk/east",
    "from": "lime_kilns/quicklime_wight/walk/east",
-   "frames": 9,
+   "frames": 5,
    "verdict": "pass",
-   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+   "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue); stride: split frames 2,3,4,8 dropped, loop now 5 of 9 frames (raw 0,1,5,6,7)"
   },
   {
    "set": "lime_kilns",
@@ -2556,9 +2556,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/lime_kilns-final/the_burnmaster/walk/east",
    "from": "lime_kilns/the_burnmaster/walk-r2/east",
-   "frames": 9,
+   "frames": 5,
    "verdict": "pass",
-   "lay": "re-rolled; the last 3 frames turned the door shield to the viewer, so the loop is laid from frames 1-5 and back (still + 8, as its siblings)"
+   "lay": "re-rolled; the last 3 frames turned the door shield to the viewer, so the loop is laid from frames 1-5 and back (still + 8, as its siblings); stride: split frames 2,3,7,8 dropped, loop now 5 of 9 frames (raw 0,1,4,5,6)"
   },
   {
    "set": "lime_kilns",

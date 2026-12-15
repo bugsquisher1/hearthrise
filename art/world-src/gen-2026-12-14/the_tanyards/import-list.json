@@ -563,8 +563,9 @@
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/west",
    "from": "the_tanyards/tanyard_flesher/walk/west",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 5,
+   "verdict": "pass",
+   "lay": "stride: split frames 2,3,7,8 dropped, loop now 5 of 9 frames (raw 0,1,4,5,6)"
   },
   {
    "set": "the_tanyards",
@@ -573,8 +574,9 @@
    "facing": "north-west",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/north-west",
    "from": "the_tanyards/tanyard_flesher/walk/north-west",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 7,8 dropped, loop now 7 of 9 frames (raw 0,1,2,3,4,5,6)"
   },
   {
    "set": "the_tanyards",
@@ -603,8 +605,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/east",
    "from": "the_tanyards/tanyard_flesher/walk/east",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 5,
+   "verdict": "pass",
+   "lay": "stride: split frames 1,2,3,7 dropped, loop now 5 of 9 frames (raw 0,4,5,6,8)"
   },
   {
    "set": "the_tanyards",
@@ -1018,8 +1021,9 @@
    "facing": "south",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/south",
    "from": "the_tanyards/hide_slinger/walk/south",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 1 dropped, loop now 8 of 9 frames (raw 0,2,3,4,5,6,7,8)"
   },
   {
    "set": "the_tanyards",
@@ -1038,8 +1042,9 @@
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/west",
    "from": "the_tanyards/hide_slinger/walk/west",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 4,
+   "verdict": "pass",
+   "lay": "stride: split frames 1,2,3,6,7,8 dropped, loop now 4 of 9 frames (raw 0,4,5,4)"
   },
   {
    "set": "the_tanyards",
@@ -1058,8 +1063,9 @@
    "facing": "north",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/north",
    "from": "the_tanyards/hide_slinger/walk/north",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 2 dropped, loop now 8 of 9 frames (raw 0,1,3,4,5,6,7,8)"
   },
   {
    "set": "the_tanyards",
@@ -1078,8 +1084,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/east",
    "from": "the_tanyards/hide_slinger/walk/east",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 4,
+   "verdict": "pass",
+   "lay": "stride: split frames 1,2,3,7,8 dropped, loop now 4 of 9 frames (raw 0,4,5,6)"
   },
   {
    "set": "the_tanyards",
@@ -1978,9 +1985,9 @@
    "facing": "south-west",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/mother_brannock/walk/south-west",
    "from": "the_tanyards/mother_brannock/walk/south-west",
-   "frames": 9,
+   "frames": 8,
    "verdict": "pass",
-   "lay": "a stray red flame over the head stripped by script; steady walk from raw frames 0,1,2,3,4,5,6,8"
+   "lay": "a stray red flame over the head stripped by script; steady walk from raw frames 0,1,2,3,4,5,6,8; stride: split frames 2 dropped, loop now 8 of 9 frames (raw 0,1,3,4,5,6,7,8)"
   },
   {
    "set": "the_tanyards",

@@ -68,7 +68,8 @@
    3,
    2
   ],
-  "lay": "re-rolled; the last 3 frames turned the door shield to the viewer, so the loop is laid from frames 1-5 and back (still + 8, as its siblings)"
+  "lay": "re-rolled; the last 3 frames turned the door shield to the viewer, so the loop is laid from frames 1-5 and back (still + 8, as its siblings)",
+  "stride": true
  },
  "the_burnmaster/attack/north-west": {
   "arc": true,
@@ -271,5 +272,14 @@
  "lime_burner/walk/west": {
   "mirror": "lime_burner/walk/east",
   "lay": "importer [box]: width climbed 24 to 41 px; script-laid as a mirror of the steady east walk (the rake moves to the other hand, a monster has no weapon layer)"
+ },
+ "quicklime_wight/walk/east": {
+  "stride": true
+ },
+ "quicklime_wight/walk/north-west": {
+  "stride": true
+ },
+ "quicklime_wight/walk/west": {
+  "stride": true
  }
 }

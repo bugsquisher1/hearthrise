@@ -2051,8 +2051,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/cobalt_delvings-final/vein_creeper/walk/east",
    "from": "cobalt_delvings/vein_creeper/walk/east",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 7,
+   "verdict": "pass",
+   "lay": "stride: split frames 4,5 dropped, loop now 7 of 9 frames (raw 0,1,2,3,6,7,8)"
   },
   {
    "set": "cobalt_delvings",
@@ -2536,8 +2537,9 @@
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/cobalt_delvings-final/gaffer_nibb/walk/east",
    "from": "cobalt_delvings/gaffer_nibb/walk/east",
-   "frames": 9,
-   "verdict": "pass"
+   "frames": 8,
+   "verdict": "pass",
+   "lay": "stride: split frames 1 dropped, loop now 8 of 9 frames (raw 0,2,3,4,5,6,7,8)"
   },
   {
    "set": "cobalt_delvings",

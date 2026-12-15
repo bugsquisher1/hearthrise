@@ -1,0 +1,184 @@
+{
+ "rows": [
+  {
+   "set": "the_icehouse",
+   "id": "ice_block",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/ice_block.png",
+   "verdict": "pass",
+   "size": "30x29",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c00"
+   },
+   "reason": "cut block of murky ice with straw and a dark shape inside, no face"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_cutter",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/ice_cutter.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c01"
+   },
+   "reason": "rimed workman, dark scarf over the face, wool cap"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_sprite",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/sleet_sprite.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c02"
+   },
+   "reason": "packed grey snow head, icicle beard, dark eye holes (reads close to a ghost face at x1)"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "frozen_pikeman",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/frozen_pikeman.png",
+   "verdict": "pass",
+   "size": "29x32",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c03"
+   },
+   "reason": "dead soldier's face frozen in an ice block, red collar, pike shaft"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/coldwell.png",
+   "verdict": "pass",
+   "size": "32x30",
+   "pixellab": {
+    "job": "f0c364b0-21a2-4d93-b6e8-6735265f3bf3",
+    "object": "4092bce9-04e3-40ee-9c22-309adc9fbc1c",
+    "candidate": "ih-heads/c04"
+   },
+   "reason": "frost-white beard, rimed skin, dark fur collar"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "ice_shard",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/ice_shard.png",
+   "verdict": "pass",
+   "size": "26x24",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c00"
+   },
+   "reason": "pale blue wedge of ice"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "cutters_tongs",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/cutters_tongs.png",
+   "verdict": "pass",
+   "size": "28x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c01"
+   },
+   "reason": "iron ice tongs"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "sleet_ball",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/sleet_ball.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c02"
+   },
+   "reason": "packed ball of grey snow"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "pikemans_tabard",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/pikemans_tabard.png",
+   "verdict": "pass",
+   "size": "22x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c03"
+   },
+   "reason": "frozen torn red tabard scrap"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwell_key",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/coldwell_key.png",
+   "verdict": "pass",
+   "size": "26x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c04"
+   },
+   "reason": "frosted iron ice-house key"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "coldwells_daybook",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/coldwells_daybook.png",
+   "verdict": "pass",
+   "size": "24x28",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c05"
+   },
+   "reason": "black daybook with an iron chain and frosted clasp"
+  },
+  {
+   "set": "the_icehouse",
+   "id": "cutters_mitts",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/the_icehouse/picks/icons/cutters_mitts.png",
+   "verdict": "pass",
+   "size": "28x27",
+   "pixellab": {
+    "job": "42e19f07-af8e-4d00-8db3-2c640363a4c9",
+    "object": "f7c5c577-42a0-4415-ad38-2e30696f70f1",
+    "candidate": "ih-parts/c06"
+   },
+   "reason": "grey wool mitts with leather palms"
+  }
+ ]
+}

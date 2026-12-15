@@ -27,7 +27,7 @@ if ((process.argv[1] || '').endsWith('skin-masks.mjs')) { const skin = process.a
     const FIN = existsSync(`${R.dir}/fixes-fin.json`) ? JSON.parse(readFileSync(`${R.dir}/fixes-fin.json`, 'utf8')) : {};
     for (const c of readdirSync(base)) { if (!/^(idle|walk|attack|hit|death)$/.test(c)) continue; for (const d of readdirSync(`${base}/${c}`)) { const sd = FIN[`${v}/${c}/${d}`] ? `${R.dir}/clean/${FIN[`${v}/${c}/${d}`]}` : `${base}/${c}/${d}`; const fs = readdirSync(sd).filter((f) => f.endsWith('.png')); const ns = [];
       const out = `${R.dir}/${v}/mask/${c}/${d}`; mkdirSync(out, { recursive: true });
-      for (const f of fs) { const im = decodePNG(readFileSync(`${sd}/${f}`)); const { cls, weaponN } = classify(skin, im); writeFileSync(`${out}/${f}`, encodePNG(maskOf(im, cls))); ns.push(weaponN); }
+      for (const f of fs) { const im = decodePNG(readFileSync(`${sd}/${f}`)); const { cls, weaponN } = classify(skin, im); const wk = `${sd}/wkey/${parseInt(f)}.bin`; if (existsSync(wk)) { const k = readFileSync(wk); for (let i = 0; i < k.length; i++) if (k[i]) cls[i] = k[i] === 2 ? 'hair' : 'weapon'; } writeFileSync(`${out}/${f}`, encodePNG(maskOf(im, cls))); ns.push(weaponN); }
       const med = ns.slice().sort((a, b) => a - b)[ns.length >> 1]; const b = ns.filter((n) => n === 0 || Math.abs(n - med) > med * 0.5).length; frames += ns.length; bleed += b; if (['idle', 'walk', 'attack'].includes(c)) per[c] = (per[c] || 0) + b; } }
     rep[v] = { frames, bleed, ...per }; }
   console.log(skin, JSON.stringify(rep)); }

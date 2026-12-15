@@ -12,9 +12,10 @@
 //   minePieceOf(raw)            one of this account's: { id, ask, fee, hero, expiresAt, piece } (market_mine `pieces`)
 //   (pieceFactsOf and pieceTitle, the piece a read names and its name, are market-news.js's: History reads them with the window shut)
 //   slotPicks() · rarityPicks()  the Rares view's two filters, from the catalogue's own slots and the server's rarities
-//   pieceTitle(p) · pieceLines(p, o)   a row's name and its small lines
-//   pieceAskStep(ask, row, purse)      Buy asks once at the shown price, then buys (the house confirm)
-//   pieceSheet(o)               the Sell sheet's why, terms, warning and press for one piece at one price
+//   pieceLines(p, suits) · pieceLeftWords(l, now)   a row's small lines, and its time left
+//   pieceAskStep(held, row)     Buy asks once at the shown price, then buys (the house confirm)
+//   pieceSheet(o) · pieceChips(rules, piece, last) · lowestOther(rows, piece)   the Sell sheet: its why, terms, warning and press for one
+//                               piece at one price; the chips no other account can steer; the cheapest other listing, printed only
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
 import { EQUIP_SLOTS, EQUIP_SLOT_META, expandItemSlot } from '../data/gathering.js';

@@ -6128,6 +6128,12 @@ jobs:
         run: |
           node tests/lost-answers.mjs
           node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate
+      # tests/market-pieces-client.mjs
+      - name: Rares on the Weighhouse in the browser - ids and the seller's price only, the server's band on the sheet, rows ask once, refusals name their number
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-client.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-client.mjs --mutate
       # tests/market-read-wait.mjs
       - name: A refused market read waits instead of asking again on every repaint
         if: ${{ !cancelled() }}
@@ -6647,6 +6653,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/market-pieces-window.mjs
+      - name: Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/market-pieces-window.mjs
+          node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
       # tests/tower-window.mjs
       - name: Tower window, mutants shard 2 of 2 (play.html)
         if: ${{ !cancelled() }}

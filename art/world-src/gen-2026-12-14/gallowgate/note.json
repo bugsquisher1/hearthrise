@@ -1,0 +1,73 @@
+{
+ "calls": {
+  "gravedigger_ox": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "4a072eea-7d30-4baf-a568-0180306ef8a7"
+    ]
+   ],
+   "object": "9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f",
+   "balance_before": 2905,
+   "balance_after_submit": 2905,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2899
+  },
+  "resurrection_woman": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ee2f7ba6-99c1-43c2-9711-4f9de36c4f67"
+    ]
+   ],
+   "object": "8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375",
+   "balance_before": 2943,
+   "balance_after_submit": 2943,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2926
+  },
+  "body_taker": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ed3e2b24-d94a-44ad-af50-64419a78bac9"
+    ]
+   ],
+   "object": "2566cbce-310d-4976-91c2-af1b1687c0ae",
+   "balance_before": 2943,
+   "balance_after_submit": 2943,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2926
+  },
+  "hangman_crale": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "50d62c95-b2a3-4063-98c6-be72923196dc"
+    ]
+   ],
+   "object": "c7da1d12-6d03-4e51-bb8a-87556b54636a",
+   "balance_before": 2943,
+   "balance_after_submit": 2943,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2925
+  }
+ },
+ "balance_after_all": 2899
+}

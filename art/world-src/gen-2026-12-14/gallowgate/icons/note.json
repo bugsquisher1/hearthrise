@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "gg-heads": {
+   "slots_n": 64,
+   "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+   "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/bannerman.png",
+    "../../../assets/icons-bundle/pixel/heads/yoke_ox.png",
+    "../../../assets/icons-bundle/pixel/heads/fordsunk.png"
+   ],
+   "ids": [
+    "body_taker",
+    "resurrection_woman",
+    "gravedigger_ox",
+    "hangman_crale"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 2943,
+   "balance_after_submit": 2943,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "gg-parts": {
+   "slots_n": 64,
+   "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+   "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/items/bones.png",
+    "../../../assets/icons-bundle/pixel/items/longbow.png",
+    "../../../assets/icons-bundle/pixel/items/iron_belt.png"
+   ],
+   "ids": [
+    "oilskin_scarf",
+    "crossbow_bolt_bundle",
+    "gibbet_feather",
+    "ox_yoke_pin",
+    "crales_noose",
+    "crales_drop"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2943,
+   "balance_after_submit": 2943,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2905
+}

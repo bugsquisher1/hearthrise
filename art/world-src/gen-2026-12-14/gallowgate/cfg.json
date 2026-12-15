@@ -1,0 +1,77 @@
+{
+ "id": "gallowgate",
+ "tiles": {
+  "a": {
+   "lower": "thin dull winter grass, short pale grey-green and dun blades over cold dark earth, dim and cold, low contrast, never bright green",
+   "upper": "a packed dirt crossroads road, hard cold grey-brown earth with a few small stones and faint cart ruts, dim, low contrast"
+  },
+  "chain": [
+   {
+    "key": "grave-grass",
+    "lower": "freshly dug loose dark grave earth, dark brown-black clods and crumbs of soil, dim, low contrast",
+    "upper": "base:lower"
+   },
+   {
+    "key": "wall-grass",
+    "lower": "the flat top of a raised mass of old grey town wall stones, big rough cold grey blocks with dark mortar gaps and a little lichen, dim",
+    "upper": "base:lower"
+   }
+  ]
+ },
+ "pieces": {
+  "gg_gibbet_row": "pixel art game map landmark, three tall dark wooden gibbets in a row standing on a low grassy earth mound, each an upright post with a crossbeam and empty hanging iron chains and an empty iron cage, nothing hanging in them, no bodies, no bones, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, cold grey-green and dark weathered wood, nothing else appears in the frame",
+  "gg_body_cart": "pixel art game map landmark, a two-wheeled wooden handcart loaded with a long lumpy shape covered by a tied dull grey-green tarpaulin, a tall pole at its front with a small iron lantern hanging with a warm flame, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dun and cold grey-green with one warm lantern point, nothing else appears in the frame"
+ },
+ "bodies": {
+  "body_taker": {
+   "size": 64,
+   "ref": "d5-sx/stills/turncoat/south.png",
+   "refnote": "the same outline, angle and size as this man",
+   "subj": "the body-taker",
+   "desc": "a gaunt thin man in a long dark oilskin coat down to his shins, a dull grey scarf wrapped over his nose and mouth, a low cap, holding a short spade, standing",
+   "hold": "the short spade held low in both hands",
+   "atk": "jabs the short spade hard forward blade first, then pulls it back",
+   "dead": "the same man has fallen and lies on his back across the bottom of the frame, limp, the spade dropped beside him"
+  },
+  "resurrection_woman": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_ranger/south.png",
+   "refnote": "the same outline, angle and size as this figure",
+   "subj": "the woman",
+   "desc": "a lean woman in a long hooded dun cloak with the hood up, a dark scarf, dark gloves, holding a small light wooden crossbow, standing",
+   "hold": "the light crossbow held low in both hands",
+   "atk": "raises the light crossbow to her shoulder, aims, looses with a small kick, then lowers it",
+   "dead": "the same woman has fallen and lies on her side across the bottom of the frame, limp, the crossbow dropped beside her"
+  },
+  "gravedigger_ox": {
+   "size": 64,
+   "ref": "the_tanyards-final/yard_bull/rot/south.png",
+   "refnote": "the same outline, angle and size as this bull",
+   "subj": "the ox",
+   "desc": "a big black ox with short pale horns and a dark coat, a worn leather cart harness and collar on its shoulders, one broken wooden cart shaft still strapped to its side dragging on the ground, living, never skeletal, standing",
+   "hold": "standing on its four legs",
+   "atk": "lowers its head and charges forward horns first, then pulls up",
+   "dead": "the same black ox has fallen onto its side across the bottom of the frame, still, the broken shaft beside it"
+  },
+  "hangman_crale": {
+   "size": 64,
+   "ref": "d5-sx/stills/outfit_brute/south.png",
+   "refnote": "the same outline and angle as this big man, the same tall heavy build: taller than an ordinary man",
+   "subj": "the hangman",
+   "desc": "Crale, a very tall broad hangman in a black leather hood with eye holes covering his whole head, a long black leather coat, a thick coil of rope over one shoulder, holding a big heavy black wooden crossbow with an iron stirrup, standing",
+   "hold": "the heavy crossbow held across his body",
+   "atk": "raises the heavy crossbow, aims steadily, looses with a heavy kick, then lowers it",
+   "dead": "the same tall hangman has fallen and lies on his back across the bottom of the frame, limp, the heavy crossbow and the rope coil beside him"
+  }
+ },
+ "repour": {
+  "gibbet_crow": {
+   "source": "art/world/glade/carrion_crow",
+   "change": "scripted re-pour of the shipped carrion crow (already black, pale-eyed): coat a step blacker, palette-locked; its head re-poured the same way",
+   "gens": 0
+  }
+ },
+ "repour_rejected": {
+  "gravedigger_ox": "the yoke_ox re-pour was tried by script (gallowgate/repour/ox-black-rejected.mjs): its pale face and rib marks stayed pale and read as a skull, so the ox is drawn new"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "body_taker": ["gg-heads", "c00", "pass", "gaunt man, grey scarf over nose and mouth, low cap", "head"],
+ "resurrection_woman": ["gg-heads", "c01", "pass", "dun hood up, dark scarf below the eyes", "head"],
+ "gravedigger_ox": ["gg-heads", "c02", "pass", "black ox, short pale horns, leather collar, living", "head"],
+ "hangman_crale": ["gg-heads", "c03", "pass", "black leather hangman's hood with eye holes, rope coil", "head"],
+ "oilskin_scarf": ["gg-parts", "c00", "pass", "folded grey-green oilskin scarf", "part"],
+ "crossbow_bolt_bundle": ["gg-parts", "c01", "pass", "tied bundle of iron-headed bolts", "part"],
+ "gibbet_feather": ["gg-parts", "c02", "pass", "long ragged black feather", "part"],
+ "ox_yoke_pin": ["gg-parts", "c03", "pass", "wooden yoke pin with an iron ring", "part"],
+ "crales_noose": ["gg-parts", "c04", "pass", "short coil of rope in a hangman's knot", "part"],
+ "crales_drop": ["gg-parts", "c05", "pass", "heavy black-wood crossbow, iron stirrup, knot on the string", "item"]
+}

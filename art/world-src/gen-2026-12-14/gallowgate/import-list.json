@@ -1,0 +1,164 @@
+{
+ "rows": [
+  {
+   "set": "gallowgate",
+   "id": "body_taker",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/body_taker.png",
+   "verdict": "pass",
+   "size": "29x31",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c00"
+   },
+   "reason": "gaunt man, grey scarf over nose and mouth, low cap"
+  },
+  {
+   "set": "gallowgate",
+   "id": "resurrection_woman",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/resurrection_woman.png",
+   "verdict": "pass",
+   "size": "30x31",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c01"
+   },
+   "reason": "dun hood up, dark scarf below the eyes"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gravedigger_ox",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/gravedigger_ox.png",
+   "verdict": "pass",
+   "size": "31x29",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c02"
+   },
+   "reason": "black ox, short pale horns, leather collar, living"
+  },
+  {
+   "set": "gallowgate",
+   "id": "hangman_crale",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/hangman_crale.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "efeba300-2073-41bf-a88e-5b96fa7714d2",
+    "object": "cada84ca-279c-4c66-8370-dcf3b48b3de9",
+    "candidate": "gg-heads/c03"
+   },
+   "reason": "black leather hangman's hood with eye holes, rope coil"
+  },
+  {
+   "set": "gallowgate",
+   "id": "oilskin_scarf",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/oilskin_scarf.png",
+   "verdict": "pass",
+   "size": "26x26",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c00"
+   },
+   "reason": "folded grey-green oilskin scarf"
+  },
+  {
+   "set": "gallowgate",
+   "id": "crossbow_bolt_bundle",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/crossbow_bolt_bundle.png",
+   "verdict": "pass",
+   "size": "24x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c01"
+   },
+   "reason": "tied bundle of iron-headed bolts"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gibbet_feather",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/gibbet_feather.png",
+   "verdict": "pass",
+   "size": "26x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c02"
+   },
+   "reason": "long ragged black feather"
+  },
+  {
+   "set": "gallowgate",
+   "id": "ox_yoke_pin",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/ox_yoke_pin.png",
+   "verdict": "pass",
+   "size": "25x26",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c03"
+   },
+   "reason": "wooden yoke pin with an iron ring"
+  },
+  {
+   "set": "gallowgate",
+   "id": "crales_noose",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/crales_noose.png",
+   "verdict": "pass",
+   "size": "14x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c04"
+   },
+   "reason": "short coil of rope in a hangman's knot"
+  },
+  {
+   "set": "gallowgate",
+   "id": "crales_drop",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/icons/crales_drop.png",
+   "verdict": "pass",
+   "size": "28x28",
+   "pixellab": {
+    "job": "0f09f34a-b723-40b4-94d7-c3934792e778",
+    "object": "1244bb85-d1f5-40e5-964a-c5e675bf88bb",
+    "candidate": "gg-parts/c05"
+   },
+   "reason": "heavy black-wood crossbow, iron stirrup, knot on the string"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gibbet_crow",
+   "clip": "all",
+   "verdict": "repour",
+   "source_id": "art/world/glade/carrion_crow",
+   "change": "scripted re-pour of the shipped carrion crow (already black, pale-eyed): coat a step blacker, palette-locked; its head re-poured the same way",
+   "head": "assets/icons-bundle/pixel/heads/carrion_crow.png re-poured the same way (no new head drawn)",
+   "gens": 0
+  }
+ ]
+}

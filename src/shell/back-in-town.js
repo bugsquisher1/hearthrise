@@ -46,7 +46,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { THE_PATH } from '../data/the-path.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { moveStorageMany } from '../session/storage-intents.js';
-import { huntOf, sessionModeOfHunt, huntBestsOf } from '../session/hunt-sections.js';
+import { huntOf, sessionModeOfHunt, huntBestsOf, serverNowOf } from '../session/hunt-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
@@ -100,7 +100,7 @@ function crewOf(cs) {
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
- *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number,
+ *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           spare?: {lines:{item:string,qty:number}[]}|null }} o
  *        spare: Sell spare gear's sale (loot-for.js spareOf);
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
@@ -110,6 +110,7 @@ function crewOf(cs) {
  *        outgrown: the hunt ended `outgrown` (hunt-grounds.js endsAtLevel), so it has no Hunt again and the next ground is the press;
  *        party: the account still has heroes to make when a ground is outgrown (the Path's first_level_5, designer D-1): Build your party is
  *        the press, and the next ground stays as the second, "Go on alone";
+ *        led: the hero sits in a party it does not lead (its leader picks the hunt);
  *        crew: the seats of the hero's party as the server holds it (party-sections.js partyMembershipOf), 1 alone. A hero already in a party
  *        of two or more is offered no recruits and never told to go on alone (audit 2026-11-29 R-12: four one-hero accounts in one party
  *        each read "Recruit your party" and "Go on alone to The Sewer")
@@ -127,7 +128,9 @@ export function townSteps(o) {
   const plan = o && o.plan;
   const picks = plan && Array.isArray(plan.picks) ? plan.picks : [];
   add({ id: 'equip', count: picks.length, title: t('summary.equip_n', { count: picks.length }), words: picks.length ? upgradeWords(plan) : '',
-    verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {} });
+    verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {},
+    /* a free Rare its seat suits goes on by its own verb (upgrade-line.js wearPlan) */
+    wear: plan && Array.isArray(plan.wear) ? plan.wear.slice() : [] });
   /* choose: the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`); opens the bag, never the gold press */
   const ties = (plan && plan.choices) || [];
   if (ties.length) {
@@ -177,8 +180,10 @@ export function townSteps(o) {
   const purse = o && Number.isFinite(o.purse) ? o.purse : null;
   const can = missing.length > 0 && (purse === null || purse >= missing[0].price);
   /* ...never after a hunt whose mode takes nothing for a death (`free`: the Tower), where a Blessing has nothing to cut (QA gate 2026-11-17) */
-  const offer = can && !(o && o.free);
   const cost = missing.reduce((n, x) => n + x.price, 0);
+  /* ...and a FREE one is said on one card a day, not on every card (critic 1 F20, 2026-12-13: "Not blessed · Free until Level 30 · Bless" sat on
+     all 15 return cards): `blessQuiet` is townStepsOf's blessDay; a press on this card keeps its row (did) */
+  const offer = can && !(o && o.free) && !(cost === 0 && o && o.blessQuiet && !(o.did && o.did.has('bless')));
   /* WHAT A BLESSING DOES, one line (retention dive R6: "Bless I, II and III. Free until Level 30" and nothing said what one is): the cut a death
      takes with every tier on (the server's top tier's permille, each tier's row counts the ones under it), and that a death uses them up */
   const top = b && b.tiers.length ? b.tiers[b.tiers.length - 1].permille : null;
@@ -223,18 +228,34 @@ export function townSteps(o) {
      the card's press is the next ground, where the hero goes now, ahead of the chores (audit 2026-11-19 L2: the chores' gold row lay under the
      sticky foot, which led with a greyed Hunt again); each chore keeps its own press */
   if (party) return { steps: out, primary: 'party' };
+  /* ...but a seat its leader moves (`led`) cannot go there itself (friends playthrough 2026-12-13 F6: a gold "Go to Meadowbrook Thicket" over "Party:
+     Bramwell picks the hunt"): the next ground stays a row, never the press */
+  if (o && o.outgrown && o.led) return { steps: out, primary: first ? first.id : 'again' };
   if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
 /** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch). */
-export function townStepsOf(cs, did, sold) {
+export function townStepsOf(cs, did, sold, card) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h),
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs) });
+  const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
+}
+
+/* THE CARD A HERO'S FREE BLESSING IS SAID ON TODAY (critic 1 F20): hero -> { day, card }, this page's memory (display only; a reload says it once more). */
+const BLESS_DAY = new WeakMap();
+/** May card `card` say a free Blessing? The first card a hero shows on a UTC day (the server's day) takes it, and keeps it on every repaint;
+    any other card that day is quiet. `memo` is a WeakMap of hero -> { day, card }. Pure but for `memo`. */
+export function blessDay(memo, cs, card, nowMs) {
+  const day = Number.isFinite(nowMs) ? new Date(nowMs).toISOString().slice(0, 10) : '';
+  const had = memo.get(cs);
+  if (had && had.day === day) return had.card === card;
+  memo.set(cs, { day, card });
+  return true;
 }
 
 /**

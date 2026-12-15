@@ -142,6 +142,13 @@ check('DC-9', pickOf(undefined).pressed.length === 0, 'no section, nothing press
 const held = pickOf({ risk: null, held: { [M]: 590 }, playing: null }).depth;
 check('DC-10', /^Last held Depth \d+ of 20$/.test(held) && !/depth\W+depth/i.test(held), 'the held line reads ' + JSON.stringify(held));
 
+// DC-10 (critics 2026-12-13 C1-F11, C2-F16): held at the ground's top Depth, Bold goes no deeper there and the pick says so
+const topStep = DANGER_GROUNDS[M].topStep;
+const atTop = pickOf({ risk: 'steady', held: { [M]: topStep }, playing: null }), boldTop = pickOf({ risk: 'bold', held: { [M]: topStep }, playing: null });
+const belowTop = pickOf({ risk: 'steady', held: { [M]: topStep - 1 }, playing: null });
+check('DC-10', /^Last held Depth 20 of 20 · Bold goes no deeper$/.test(atTop.depth) && boldTop.note === HUNTS_TEXT.stance_top_bold && !/deeper/.test(belowTop.depth),
+  'the top held reads ' + JSON.stringify([atTop.depth, boldTop.note, belowTop.depth]));
+
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_line_careful', 'stance_line_steady', 'stance_line_bold', 'stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
 check('DC-11', pickLines.every((s) => typeof s === 'string' && !/[.!?]\s|[.;:—–]$|:\s[a-z]/.test(s)), 'the pick\'s lines read ' + JSON.stringify(pickLines));

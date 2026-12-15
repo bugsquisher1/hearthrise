@@ -73,6 +73,18 @@ function piecesInput(raw) {
 }
 /* the piece worn in `slot` now: one the input names whose base the slot still holds (the server's own join, hr_worn_traits_of) */
 const pieceIn = (o, slot, cur) => (o.pieces && o.pieces[slot] && cur && o.pieces[slot].base === cur ? o.pieces[slot] : null);
+/* THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait,
+   was never offered): [{ id, base, rarity, traits }] the caller chose (the shell: the ones whose Trait's seat is this hero's). A Rare or a
+   Very Rare only (a Signature is the player's call). Each weighs as its base's numbers and its steps, as a worn piece does (pieceStepsPm),
+   so a same-base Rare beats its plain twin by its Traits and a plain piece of more steps still beats it. */
+function freeInput(raw) {
+  const out = [];
+  for (const p of Array.isArray(raw) ? raw : []) {
+    if (!p || typeof p.id !== 'string' || typeof p.base !== 'string' || !ITEMS[p.base] || (p.rarity !== 'rare' && p.rarity !== 'very_rare') || p.signature) continue;
+    out.push({ id: p.id, base: p.base, rarity: p.rarity, traits: Array.isArray(p.traits) ? p.traits : [], signature: null });
+  }
+  return out;
+}
 
 /** A skill or Level requirement against the server's numbers: the hero's Level for gear (`LEVEL_REQ`, Tyler 2026-10-24), else the skill's
     level; null when the server has not sent it (item-lore.js and Next buy read it too). */
@@ -268,7 +280,8 @@ const beats = (x, c) => (x.carries || c.carries
   ? (dominates(x.after, c.after) && x.at >= c.at) || (x.at > c.at && same(x.after, c.after)) : dominates(x.after, c.after));
 
 /* The best piece in the bag for one slot, or { choice } when two trade off (`keeps`: the worn bane or resistance a plain stronger piece would lose), or null. */
-/** @returns {{ choice?: string[], keeps?: any, lost?: any, gainFrom?: any, gainTo?: any, id?: string, before?: any, after?: any, moved?: boolean }|null}  `moved`: a move to the chosen weight */
+/** @returns {{ choice?: string[], keeps?: any, lost?: any, gainFrom?: any, gainTo?: any, id?: string, piece?: any, before?: any, after?: any, moved?: boolean }|null}
+    `moved`: a move to the chosen weight; `piece`: a free Rare (freeInput) goes on, `id` its base */
 function bestFor(slot, worn, left, o) {
   const cur = worn[slot] || null;
   const curIt = cur ? ITEMS[cur] : null;
@@ -280,21 +293,25 @@ function bestFor(slot, worn, left, o) {
   const traited = !!piece || carries(cur);
   /* a worn piece off the chosen weight moves to it (weightFits) without beating the worn one on every number */
   const move = offWeight(curIt, o.chosen);
+  /* may an item of the catalogue go in this slot for this hero: its slot, its Level, the weight rule, the hands, the off-hand's kind */
+  const goes = (id) => {
+    const it = ITEMS[id];
+    return !!it && !!it.slot && expandItemSlot(it.slot).includes(slot) && !unpriced(it) && meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen)
+      && !(slot === 'weapon' && !sameHands(id, cur, worn)) && !(STYLE_SLOTS.has(slot) && !sameOffhand(id, cur, worn));
+  };
   const fits = [], at = new Map();
   for (const [id, n] of left) {
-    const it = ITEMS[id];
-    if (n < 1 || !it || !it.slot || !expandItemSlot(it.slot).includes(slot) || unpriced(it) || !meets(it, o.skills, o.level)) continue;
-    if (!weightFits(curIt, it, o.chosen)) continue;
-    if (slot === 'weapon' && !sameHands(id, cur, worn)) continue;
-    if (STYLE_SLOTS.has(slot) && !sameOffhand(id, cur, worn)) continue;
+    if (n < 1 || !goes(id)) continue;
     /* a Trait on either side: more steps than the worn one, the bag's own fixed Traits counted */
     const its = itemStepsPm(slot, id);
     if (its === null || ((traited || carries(id)) && !(its > wornAt))) continue;
     at.set(id, its);
     fits.push(id);
   }
+  /* a free Rare of the account's (freeInput): always Traited, so only one of more steps than the worn piece, never one another slot took */
+  const free = (o.free || []).filter((p) => !(o.used && o.used.has(p.id)) && goes(p.base) && pieceStepsPm(slot, p) > wornAt);
   /* A tier step in the bag: every piece for this slot is judged with the set bonus out of both sides (the header). */
-  const set = !fits.some((id) => tierStep(ITEMS[id], curIt));
+  const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));
   const now = numbersOf(worn, o.level, set, o.skills);
   const better = [];
   for (const id of fits) {
@@ -302,6 +319,11 @@ function bestFor(slot, worn, left, o) {
     /* the move, like every swap here, never trades away a resistance where it plays (the header); a Tower weapon goes on at the worn
        numbers, its Trait the gain */
     if (move ? !resistsLost(now, after).length : dominates(after, now) || (carries(id) && same(after, now))) better.push({ id, after, at: at.get(id), carries: carries(id) });
+  }
+  /* ...and a free Rare the same way: at its base's numbers its Traits are the gain, so a same-base Rare beats the worn plain twin */
+  for (const p of free) {
+    const after = numbersOf(Object.assign({}, worn, { [slot]: p.base }), o.level, set, o.skills);
+    if (move ? !resistsLost(now, after).length : dominates(after, now) || same(after, now)) better.push({ id: p.base, piece: p, after, at: pieceStepsPm(slot, p), carries: true });
   }
   let front = better.filter((c) => !better.some((x) => x !== c && beats(x, c)));
   if (!front.length) return tradeOf(slot, cur, now, fits, worn, o, set);
@@ -315,15 +337,16 @@ function bestFor(slot, worn, left, o) {
        here, the piece that guards most goes on. Every piece in `front` beats bare, and the worn piece moves to the chosen weight later (weightFits). */
     else if (!curIt && ARMOUR_SLOTS.includes(slot)) front = [front.reduce((a, c) => (c.after.def > a.after.def || (c.after.def === a.after.def && c.id < a.id) ? c : a))];
   }
-  front.sort((a, b) => (a.id < b.id ? -1 : 1));
+  const key = (c) => c.id + (c.piece ? ':' + c.piece.id : '');
+  front.sort((a, b) => (key(a) < key(b) ? -1 : 1));
   if (front.some((c) => !same(c.after, front[0].after))) return { choice: front.map((c) => c.id) };
   /* ONE PRESS DOES WHAT TWO WOULD: a bare slot's pick off the chosen weight is followed by the move the next press would make (a heavy bow hero's
      bare boots take the Leather Boots that beat bare, and the next press would move them to the Bronze Boots), so the line never shows again. */
-  if (!curIt && offWeight(ITEMS[front[0].id], o.chosen)) {
+  if (!curIt && !front[0].piece && offWeight(ITEMS[front[0].id], o.chosen)) {
     const moved = bestFor(slot, Object.assign({}, worn, { [slot]: front[0].id }), left, o);
-    if (moved && moved.id) return { id: moved.id, before: now, after: moved.after, moved: true };
+    if (moved && moved.id) return { id: moved.id, ...(moved.piece ? { piece: moved.piece } : {}), before: now, after: moved.after, moved: true };
   }
-  return { id: front[0].id, before: now, after: front[0].after, ...(move ? { moved: true } : {}) };
+  return { id: front[0].id, ...(front[0].piece ? { piece: front[0].piece } : {}), before: now, after: front[0].after, ...(move ? { moved: true } : {}) };
 }
 
 /**
@@ -338,12 +361,14 @@ export function preferredWeight(chosen, equipment, role) {
 /**
  * WHAT "WEAR UPGRADES" PUTS ON: the pick, no words (the shell's upgrade-plan.js upgradePlan words it; the Start's server half,
  * supabase/functions/hr-accrue/company-wear.js, wears its `ops`).
- * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null }} o
+ * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
  *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: the armor weight the hero picked
  *        at Tamsin's, the only weight a worn piece is moved to, `prefer`: preferredWeight's, which settles a tie, and `pieces`: the Trait
- *        pieces this hero wears, { equip slot: { base, rarity, traits, signature } }, weighed in steps: the header above bestFor's helpers)
- * @returns {{ ops: object, picks: {slot:string, id:string, replaces:string|null, before:any, after:any, moved?:boolean, ends?:number}[],
- *             choices: {slot:string, ids:string[], keeps?:string, lost?:any[], gainFrom?:any, gainTo?:any}[] }}  `ops` is the ONE `equip` delta
+ *        pieces this hero wears, { equip slot: { base, rarity, traits, signature } }, weighed in steps: the header above bestFor's helpers;
+ *        `free`: the account's free Rares this hero may put on, freeInput's)
+ * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, replaces:string|null, before:any, after:any, moved?:boolean, ends?:number}[],
+ *             choices: {slot:string, ids:string[], keeps?:string, lost?:any[], gainFrom?:any, gainTo?:any}[] }}  `ops` is the ONE `equip` delta;
+ *             a pick with `piece` (a free Rare's id, `id` its base) is no part of it: it goes on by its own verb (hr_piece_wear)
  */
 export function pickUpgrades(o) {
   const worn = Object.assign({}, (o && o.equipment) || {});
@@ -354,6 +379,8 @@ export function pickUpgrades(o) {
   const ctx = { skills: (o && o.skills) || null, level: Math.max(1, Math.floor(num(o && o.level)) || 1),
     /* the Trait pieces this hero wears, weighed in steps (the header above slotWeightPm) */
     pieces: piecesInput(o && o.pieces),
+    /* the free Rares it may put on, each at most once (`used`) */
+    free: freeInput(o && o.free), used: new Set(),
     chosen, prefer: chosen || (o && PREFER.has(o.prefer) ? o.prefer : null) };
   const ops = {}, picks = [], choices = [];
   /* THE QUIVER (playtest 2026-12-06): the highest rung the weapon looses and the hero meets (bag-model.js shotToLoad's rule) */
@@ -364,7 +391,8 @@ export function pickUpgrades(o) {
     ops.ammo = worn.ammo = shot;
   }
   /* Empty slots first (the second ring goes beside the first, never over it), then worn ones, by the weight rule (weightFits). */
-  for (const pass of [(s) => !worn[s], (s) => !!worn[s] && !(s in ops)]) {
+  const took = new Set();
+  for (const pass of [(s) => !worn[s], (s) => !!worn[s] && !took.has(s)]) {
     for (const slot of UPGRADE_SLOTS.concat(OFFHAND)) {
       if (!pass(slot)) continue;
       const b = bestFor(slot, worn, left, ctx);
@@ -372,10 +400,13 @@ export function pickUpgrades(o) {
       if (b.choice) { choices.push({ slot, ids: b.choice, ...(b.keeps ? { keeps: b.keeps, lost: b.lost } : {}), ...(b.gainFrom ? { gainFrom: b.gainFrom, gainTo: b.gainTo } : {}) }); continue; }
       /* the set bonus this pick ends, if it ends one (the set's own critical chance, so a piece's own that a move gives up is a cost, not a set) */
       const lost = setCritOf(worn) - setCritOf(Object.assign({}, worn, { [slot]: b.id }));
-      picks.push({ slot, id: b.id, replaces: worn[slot] || null, before: b.before, after: b.after, ...(b.moved ? { moved: true } : {}),
+      picks.push({ slot, id: b.id, ...(b.piece ? { piece: b.piece.id } : {}), replaces: worn[slot] || null, before: b.before, after: b.after, ...(b.moved ? { moved: true } : {}),
         ...(lost > EPS ? { ends: lost } : {}) });
-      ops[slot] = b.id;
+      took.add(slot);
       worn[slot] = b.id;
+      /* a free Rare goes on by its own verb, never the `equip` delta; the slot then wears it, weighed in steps like any worn piece */
+      if (b.piece) { ctx.used.add(b.piece.id); ctx.pieces[slot] = b.piece; continue; }
+      ops[slot] = b.id;
       left.set(b.id, left.get(b.id) - 1);
     }
   }

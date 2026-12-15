@@ -20,7 +20,7 @@
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
-import { lootFor, lootForWords } from '../loot-for.js';
+import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { runIntent } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
@@ -96,7 +96,7 @@ const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.
 const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
 /* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
    the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-const ownTown = (h, sc, id) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot));
+const ownTown = (h, sc, id) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id);
 const townOf = (ctx, cs, sc, id) => companyTown([cs, ...crewOf(ctx.peers(), cs)].map((h) => ({ slot: h.slot, name: nameOf(h) || '', town: ownTown(h, sc, id) })));
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it: a
@@ -175,14 +175,15 @@ export function renderHuntSummary() {
        figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
-    /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, right under why it ended */
-    + riskHtml()
     /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight) */
     + '<h4 class="hw-ledger-head hsum-h-loot">Top loot</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. After the result and the loot (UI audit 2026-11-18 #1);
        the window grows to its content, so they are in view as it opens. */
     + '<section class="hsum-town"><h4 class="hw-ledger-head hsum-h-town is-on">' + esc(t('summary.town_head')) + '</h4><ul class="hsum-steps"></ul></section>'
+    /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24,
+       2026-12-13: on a 900 px screen it pushed Back in town out of the first view), with the details */
+    + riskHtml()
     /* the details, quiet, right over the presses (under them they peeked from below a sticky foot, AW-66) */
     + '<dl class="hsum-stats">' + STATS.map(([k, label]) => '<div class="hsum-stat"><dt>' + label + '</dt><dd data-stat="' + k + '"></dd></div>').join('') + '</dl>'
     /* The presses and their answer stay in reach: the reason and the numbers pushed them under a 1366x768 window's fold, so a hunt that
@@ -293,7 +294,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    const loot = cur.loot.map(([it, n]) => ({ it, n, use: heroes.length ? lootForWords(lootFor(heroes, it)) : '' }));
+    const loot = topLoot(heroes, cur.loot);
     const finds = roomFinds(ctx, cs, cur);
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
     const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
@@ -442,7 +443,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
     });
     return;
   }
-  if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops }).then(mark); return; }
+  if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops, wear: s.wear }, ctx.account).then(mark); return; }
   /* Sell, and Sell spare gear (the outgrown pieces: nothing to plan after, a piece is never junk), each sold on until its stacks are gone */
   if (step === 'sell' || step === 'spare') {
     const lines = s.lines, fresh = s.fresh || [];

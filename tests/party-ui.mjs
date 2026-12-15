@@ -21,11 +21,15 @@
 //         every colour a token; a party member's rare raises no line (so no Share); no other kind has a card
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
+//   UI-PRESENCE (friends playthrough F20) a friend's seat reads Offline while the friends list says its player is
+//   UI-LEAVE-ASK (friends playthrough F9) Leave party asks first, as Disband and Remove do: the second press sends
 //   UI-LEAVE-OWN (newcomer audit v0.3.10) one press on the party board, armed then sent, leaves every own hero out in the party (never a friend's)
+//   AL-BOLD (friends playthrough F5) a friend's Bold pick is said on the member's own screen, with Blessings while it holds none
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
 //   UI-NAMES (QA pass 16) a reader hears one "Party leader", the leader's seat, and no "Not in a party" beside the seats
+//   UI-RECRUIT (critic 2026-12-13 C1-F27) while the server says the recruits are ready, the strip has its own Recruit press beside All characters
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
 //         always, F12): its button is the Hunt summary; a lone hero's is the restart still
@@ -183,6 +187,7 @@ async function load(base, gen = 0) {
     PH: await import(u('src/session/party-home.js')),
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
     PT: await import(u('src/render/player-text.js')),
+    STRIP: await import(u('src/app/character-strip.js')),
     TP: await import(u('src/session/town-poll.js')),
     CFG: await import(u('src/session/config.js')),
   };
@@ -920,6 +925,17 @@ async function pureRules(M, base) {
     sec = party(false);
     mono += 10 * POLL;
     if (M.TP.settleAwaySeat(cs) || loads !== 2) return 'a party with no away seat was read again (' + loads + ')';
+    /* F21 (friends playthrough 2026-12-13: a friend came home and the leader's Hunts kept "still hunting" until reopened): a friend's seat hunting while
+       this hero is in town is read again too; this hero hunting (its answers flow) is not */
+    const hunts = (self) => { const x = party(false); x.members[1].hunting = true; x.members[0].hunting = self; return x; };
+    sec = hunts(false);
+    mono += 10 * POLL;
+    const town = M.TP.settleAwaySeat(cs);
+    await settled();
+    if (!town || loads !== 3) return 'a friend hunting while this hero stood in town asked no read (' + loads + ')';
+    sec = hunts(true);
+    mono += 10 * POLL;
+    if (M.TP.settleAwaySeat(cs) || loads !== 3) return 'a hero hunting with its party was read again (' + loads + ')';
     return true;
   });
 
@@ -1126,6 +1142,43 @@ async function pureRules(M, base) {
     if (M.PS.bringable(kip, viewer)) return 'Bring offers a hero seated with a friend';
     if (M.HGO.freeHeroes(viewer, [viewer, pell]).map((x) => x.slot).join() !== '2') return 'Bring all lists ' + JSON.stringify(M.HGO.freeHeroes(viewer, [viewer, pell]));
     return true;
+  });
+
+  /* UI-PRESENCE (friends playthrough 2026-12-13 F20: no online or offline mark for a friend): a friend's seat reads Offline while the friends list
+     says its player is (the server's presence, already on the client); online, an own seat and a player who is no friend read as before. */
+  await t('UI-PRESENCE', async () => {
+    const PID = '66666666-0000-4000-8000-000000000031', FRIEND = '99999999-0000-4000-8000-000000000031';
+    const people = [{ seat: 0, user: UID, slot: 0, name: 'Bramwell' }, { seat: 1, user: FRIEND, slot: 0, name: 'Annika' }];
+    const hero = { slot: 0, status: 'open', read: (k) => (k === 'party' ? { id: PID, hunt: 'millrace_sewer', max: 4, open: false, self_seat: 0, leader_seat: 0, hold_seat: null,
+      members: [0, 1].map((n) => ({ seat: n, hunting: true, name: people[n].name, level: 8, weapon: 'club', hp: 1, hp_max: 1, away: false })) }
+      : k === 'party_people' ? people : k === 'name' ? 'Bramwell' : undefined) };
+    const board = (online) => {
+      const dom = fakeDom();
+      const social = online === null ? null : { friends: { friends: () => [{ id: FRIEND, name: 'Annika', online }] } };
+      M.PP.renderPartyPanel.patch(dom.el, { character: hero, account: { userId: UID, characters: () => [hero], social }, doc: dom.doc, glyphs: {} });
+      return dom.el.querySelector('.hp-members').kids.map((li) => li.querySelector('.hp-state').textContent).join('|');
+    };
+    const got = [board(false), board(true), board(null)];
+    if (JSON.stringify(got) !== JSON.stringify(['|Offline', '|', '|'])) return 'the board reads offline, online, no friends list as ' + JSON.stringify(got);
+    return M.PP.seatWords({ away: true, seatMs: 60000 }, true) === 'Away, seat kept 1 min' || 'an away seat reads ' + M.PP.seatWords({ away: true, seatMs: 60000 }, true);
+  });
+
+  /* UI-LEAVE-ASK (friends playthrough 2026-12-13 F9: "Leave party" was one press with no question, as Disband and Remove are not): the first press
+     asks ("Leave the party?", the button reads Sure?) and sends nothing; the second sends ONE hr_hunt_party_leave for this slot. */
+  await t('UI-LEAVE-ASK', async () => {
+    const srv = fakeServer();
+    const acc = account(M, srv), cs = (await acc.open(0)).session;
+    const sc = { pending: false, msg: '' };
+    const leaves = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_leave').length;
+    const before = leaves();
+    M.PP.leaveOrDisband({ account: acc }, cs, sc, () => {}, 'leave');
+    await new Promise((r) => setTimeout(r, 20));
+    if (leaves() !== before || sc.msg !== 'Leave the party?' || M.PP.leaveWord(sc) !== 'Sure?') return 'the first press reads ' + JSON.stringify([leaves() - before, sc.msg, M.PP.leaveWord(sc)]);
+    M.PP.leaveOrDisband({ account: acc }, cs, sc, () => {}, 'leave');
+    for (let i = 0; i < 50 && sc.pending !== false; i++) await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 20));
+    const sent = srv.calls.filter((c) => c[0] === 'hr_hunt_party_leave').slice(before);
+    return (sent.length === 1 && sent[0][1].p_slot === 0 && M.PP.leaveWord(sc) === 'Leave party') || 'the second press sent ' + JSON.stringify(sent.map((c) => c[1])) + ', the button reads ' + M.PP.leaveWord(sc);
   });
 
   /* UI-LEAVE-OWN (newcomer audit v0.3.10: "the leader's Leave brought only the leader home, the other three kept hunting"; PRIORITY_BOARD
@@ -1797,6 +1850,40 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-BOLD (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type). Once the hunt runs on
+     Bold under another player's lead, the member's own screen says so, with the Blessings press while it holds none (Shop on Services for the hero on
+     screen); a Risk that falls back, an own leader and the leader itself read nothing. */
+  await t('AL-BOLD', async () => {
+    const read = async ({ from = 'bold', held = false, people = null, seat = 1 } = {}) => {
+      const srv = fakeServer();
+      const e = srv.env[0];
+      Object.assign(e, { name: 'Annika', danger: { risk: from, held: {}, playing: { hunt: e.hunt.hunt_id, from, risk: from, start: 0, step: 3 } },
+        blessings: { tiers: [{ tier: 1, price: 0, permille: 100, held }], permille: held ? 100 : 0, free_until: 30 } });
+      e.party.self_seat = seat;
+      e.party.members = [Object.assign({}, e.party.members[0], { name: 'Bramwell' }), Object.assign({}, e.party.members[1], { name: 'Annika' })];
+      if (people) e.party_people = people;
+      const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      await (await acc.open(0)).session.load();
+      return centre.list().find((a) => a.id.startsWith('boldpick:')) || null;
+    };
+    const bare = await read();
+    if (!bare || bare.text !== 'Bramwell picked Bold · Annika can die here · Not blessed' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
+    const blessed = await read({ held: true });
+    if (!blessed || blessed.text !== 'Bramwell picked Bold · Annika can die here' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
+    for (const [why, o] of [['on Steady', { from: 'steady' }], ['as the leader', { seat: 0 }],
+      ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
+      const got = await read(o);
+      if (got) return why + ' a member reads ' + JSON.stringify(got.text);
+    }
+    const opened = [], hero = { slot: 0, read: () => undefined };
+    const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero] }, peers: () => [hero], goTo: () => opened.push('goTo'),
+      wm: { openTab: (w, tab) => opened.push(w + ':' + tab) }, alerts: { list: () => [Object.assign({}, bare, { key: 'k', slot: 0 })], dismiss: () => {}, mark: () => {} } };
+    const keep = M.WA.renderAlerts.patch;
+    M.WA.renderAlerts.patch = () => {};
+    try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => 'k' }); } finally { M.WA.renderAlerts.patch = keep; }
+    return opened.join() === 'shop:services' || 'Blessings opened ' + JSON.stringify(opened);
+  });
+
   /* AL-QA11 (QA pass 11). ONE END, ONE LINE, AND A DOOR THAT IS THERE. An own hero's end that brings its party home ("Party came home · Torr Holt
      spat out" over "Torr Holt: spat out of the Burning Tower", an ordinary death and a leave the same way) is the party's line alone, whichever
      record says it first; the hero alone, an older end and a kind the others do not show are its own line. Its button, "See the hunt" over four
@@ -2246,6 +2333,19 @@ async function pureRules(M, base) {
       const m = new RegExp(`\\('${id}', '([a-z_]+)'\\)`).exec(sql);
       if (!m || m[1] !== R.roleWeaponOf(ITEMS[id])) return `hr_hunt_weapons says ${id} is ${m && m[1]}, the engine says ${R.roleWeaponOf(ITEMS[id])}`;
     }
+    return true;
+  });
+
+  /* UI-RECRUIT (critic 2026-12-13 C1-F27): past the end card the only way to Recruit was "All characters". While the server's `recruits`
+     section says an open hero's recruits are ready, the strip has its own press naming them; not before the Level, and not with none. */
+  await t('UI-RECRUIT', async () => {
+    const hero = (r) => ({ read: (k) => (k === 'recruits' ? r : null) });
+    const offer = (ready) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['guard', 'mender', 'archer'] });
+    const n = M.STRIP.recruitsReady;
+    if (n([hero(offer(true))]) !== 3) return 'a ready offer of three reads ' + n([hero(offer(true))]);
+    if (n([hero(null), hero(offer(true))]) !== 3) return 'a ready offer on the second open hero is missed';
+    if (n([hero(offer(false))]) !== 0) return 'an offer under its Level shows the press';
+    if (n([hero(null)]) !== 0 || n([]) !== 0) return 'no offer shows the press';
     return true;
   });
   return fails;
@@ -2726,6 +2826,10 @@ async function pageRules(overrides, shots) {
           }
           await shot('party-town');
           const lv = sent(s, 'hr_hunt_party_leave').length;
+          /* it asks first (UI-LEAVE-ASK): the first press reads Sure? and sends nothing */
+          const asked = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.textContent; }, P);
+          await page.waitForTimeout(200);
+          if (asked !== 'Sure?' || sent(s, 'hr_hunt_party_leave').length !== lv) fails.push('UI-9 [' + tag + '] Leave party\'s first press reads ' + JSON.stringify(asked) + ' and sent ' + (sent(s, 'hr_hunt_party_leave').length - lv));
           const off = await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="leave"]'); b.click(); return b.disabled; }, P);
           await page.waitForTimeout(700);
           const l = sent(s, 'hr_hunt_party_leave').slice(lv);
@@ -2745,11 +2849,15 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
+  ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
-  ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
+  ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
-  ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
+  ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
+  /* ...and a party that hunts while this hero is in town is read too (friends playthrough 2026-12-13 F21) */
+  ['a party hunting while this hero is in town is never read (PR-AWAY)', 'src/session/town-poll.js', 'const seatsMove = (p) => p.anyAway || (p.anyHunting', 'const seatsMove = (p) => p.anyAway || (false'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
   ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
   ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],

@@ -146,6 +146,9 @@ export const COACH_TEXT = Object.freeze({
      server offers, {hours} a hunting block, {price} the next one's price (the server's) */
   offer_title: 'Extra hunting time',
   offer: 'Your purse is filling up. Gold can buy extra hunting time every day.',
+  /* ...once the purse covers the House deed or the next hall work, the card names it first (critic 2026-12-13 C1-F26): {name} the deed, the server's */
+  offer_goal: 'Your purse covers the {name}. Gold can also buy extra hunting time every day.',
+  offer_goal_work: 'Your purse covers the next hall work. Gold can also buy extra hunting time every day.',
   offer_block: 'Hunting block · +{hours} each',
   offer_block_price: 'Hunting block · +{hours} for {price}',
   offer_block_when: 'Bought only while hunting',

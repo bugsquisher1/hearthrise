@@ -55,6 +55,7 @@ import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 import { resultsOf, jobsOf, bestOf, endedLineOf, nextOf, storeBillOf, awayTalentOf, tallyPaidOf } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js';
+import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js';
 
 /* THE COOK LINE: the shown hero first, then the card's heroes in order, the first whose bar buys store food while it holds raw food a Cook
@@ -301,7 +302,9 @@ renderAway.patch = function patchAway(body, ctx) {
     patch: (tr, r) => { const c = tr.children; text(c[0], r.name); text(c[1], r.job); text(c[2], r.result); text(c[3], r.xp); },
   });
   /* a Trait piece the absence found leads it, "Rare" in the Rare ink, its Traits and who found it (blind newcomer audit v0.3.10) */
-  const best = bestOf(list, (a) => blocks.get(a).pieces), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
+  /* ...else the find a hero of the account can use, or one that sells high, never a copy of what they wear (../loot-for.js lootFor) */
+  const heroes = [ctx.character].concat(ctx.peers().filter((p) => p !== ctx.character)).filter(Boolean);
+  const best = bestOf(list, (a) => blocks.get(a).pieces, (id) => lootFor(heroes, id)), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
   prop(find, 'hidden', !best);
   const icoKey = best ? (best.piece ? best.piece.id : best.id) : '';
   if (ico.getAttribute('data-ico') !== icoKey) { ico.setAttribute('data-ico', icoKey); ico.innerHTML = best ? itemIconHtml(ctx.glyphs, best.piece || best.id) : ''; }
@@ -310,7 +313,8 @@ renderAway.patch = function patchAway(body, ctx) {
   const finder = best ? heroOf(ctx, best.a) : null;
   text(find.querySelector('b'), !best ? '' : best.piece ? pieceName(best.piece) + (traitWords(best.piece) ? ' · ' + traitWords(best.piece) : '')
     : finder ? withNeed(finder, best.id, itemName(best.id)) : itemName(best.id));
-  text(find.querySelector('.haway-find-who'), best && best.a.facts.name ? best.a.facts.name : '');
+  /* who it is for ("Upgrade for Orla"), else who found it */
+  text(find.querySelector('.haway-find-who'), best && best.use ? lootForWords(best.use) : best && best.a.facts.name ? best.a.facts.name : '');
   const paid = tallyPaidOf(list, own), tallyEl = root.querySelector('.haway-tally');
   text(tallyEl, paid);
   prop(tallyEl, 'hidden', !paid);

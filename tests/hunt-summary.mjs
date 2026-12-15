@@ -37,7 +37,7 @@
 //       them, each with its real count and value: Equip names the plan's picks; Sell names every stack the LOOT PLAN marks
 //       Sell (never a locked stack, the kit or a stack with no bid, one sale's worth of lines); Deposit names the plan's
 //       Deposit stacks with their worth; Bless names the tiers not on, only while the purse covers the next; a step with
-//       nothing to do is not listed, and nothing to do at all lists nothing
+//       nothing to do is not listed, and nothing to do at all lists nothing; a FREE Blessing is said on one card a day (critic 1 F20)
 //   T2  ONE GOLD PRESS: the first open step is the card's gold press, else Hunt again
 //   T3  DONE STAYS: a step pressed on this card that now has nothing left reads Done with the title it was pressed with; one
 //       with something left is open again
@@ -741,6 +741,14 @@ async function runTests(M) {
     eq(steps({ blessings: dear, purse: null }).steps.length, 4, 'a purse not read yet is not a refusal');
     /* after a hunt whose death costs nothing (the Tower: QA gate 2026-11-17, the climb's card upsold Bless I/II/III) there is no Bless step */
     eq(steps({ free: true }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'no Bless step after a free-death mode');
+    /* critic 1 F20 (2026-12-13): a FREE Blessing is said on one card a day, not on all 15; a press on that card keeps its row, a priced one is
+       still offered on every card. blessDay: the first card a hero shows on a UTC day takes it, any other card that day is quiet */
+    eq(steps({ blessQuiet: true }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'a free Blessing already said today is not a step');
+    eq(steps({ blessQuiet: true, did: new Map([['bless', 'Bless I, II and III']]) }).steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'pressed on this card, its row stays');
+    eq(steps({ blessQuiet: true, blessings: dear, purse: 900 }).steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'a priced Blessing is offered on every card');
+    const memo = new WeakMap(), hero = {}, D1 = Date.parse('2026-12-13T09:00:00Z'), D2 = Date.parse('2026-12-14T09:00:00Z');
+    eq([TN.blessDay(memo, hero, 'a', D1), TN.blessDay(memo, hero, 'a', D1 + 60000), TN.blessDay(memo, hero, 'b', D1 + 3600000), TN.blessDay(memo, hero, 'b', D2), TN.blessDay(memo, {}, 'c', D2)],
+      [true, true, false, true, true], 'the first card of a day says it on every repaint, a later card that day does not, the next day does, another hero has its own');
     /* nothing to do at all: no steps, Hunt again is the press (no plan, and no junk: the Rat Tail and the Sticky Core, a part no imbuement
        names, lane/tp-im-steps, are the bag's junk, T7) */
     const none = steps({ plan: { ops: {}, picks: [], choices: [] }, bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'sticky_core'), rules: { locked: new Set(), loot: {} }, blessings: { tiers: dear.tiers.map((x) => ({ ...x, held: true })), freeUntil: null } });
@@ -814,6 +822,12 @@ async function runTests(M) {
     /* at 10 it is gearBuy's plain buy (the armory alone on the shelf here: a cheaper jewel the Level now wears goes first, the cheapest rule) */
     const arms = { offers: offers.filter((o) => SB.SHOP_ARMORY.items.includes(o.item)), bids: new Map() };
     eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
+    /* critics 2026-12-13 C1-F7 / C2-F14: at Level 10 with 83,220 gold the whole Shop named a 390 gp ring over the covered Iron Warhammer (+16 damage):
+       the weapon the purse covers comes first. C2-F19: one already in the bag is never the buy again */
+    const ten = at({ level: 10, purse: 83220, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
+    eq(ten && ten.title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 with the whole Shop, the covered weapon before a ring');
+    const held = at({ bag: [{ id: 'iron_warhammer', qty: 1 }] });
+    eq(held && held.icon !== 'iron_warhammer', true, 'a hammer already in the bag is never the next buy: ' + (held && held.title));
     eq(at({ level: 5 }) && at({ level: 5 }).kind !== 'weapon', true, 'never more than three Levels ahead');
     eq(at({ equipment: { ...club, weapon: 'iron_warhammer' } }) && at({ equipment: { ...club, weapon: 'iron_warhammer' } }).kind !== 'weapon', true, 'worn already: never again');
     const bow = at({ equipment: { ...club, weapon: 'practice_bow' }, skills: { ranged: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } } });
@@ -948,6 +962,12 @@ async function runTests(M) {
     ok(poor && poor.kind !== 'deed', 'short of the House: never the House, ' + JSON.stringify(poor && poor.title));
     /* the Shop: the House is the buy, so no second House row */
     eq(goals().filter((g) => /House/.test(g.title)).length, 1, 'the Shop names the House once');
+    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
+    /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
+    const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
+    eq(hg && [hg.title, hg.words.startsWith('Buy in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
+    eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
     const owned = { home: { tier: 1, tiers: tiers(1), rooms: [] }, works: open, purse: workGold + 1000 };
     const after = buy(owned);
@@ -1157,6 +1177,10 @@ async function runTests(M) {
       ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 19] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
     eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next ground: The Sewer'],
       'a hero in a full party gets no Recruit your party and no Go on alone');
+    /* friends playthrough 2026-12-13 F6: a member home from the outgrown Cellar read a gold "Go to Meadowbrook Thicket" its leader's pick kept it from */
+    const led = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
+      ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [4, 5] }, crew: 2, led: true });
+    eq([led.primary, led.steps.map((s) => s.id)], ['again', ['ground']], 'a seat its leader moves keeps the next ground as a row, never the gold press');
   });
 
   /* ── THE END CARD SELLS (balance program L03, 30-plan.md; economy dive change 1: hunt one paid 130 gold in coin and left 501 unsold, and one real
@@ -1513,7 +1537,7 @@ const MUTANTS = [
   { test: 'T10', file: CHORES, from: "      if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };", to: '      if (!a) continue;' },
   /* ...and each hero's count said bare again, or every count in one unit (qa-late-1211 c) */
   { test: 'T10', file: 'src/data/text/summary.js', from: "  crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },", to: "  crew_stacks: '{name} {n}'," },
-  { test: 'T10', file: CHORES, from: "{ equip: 'summary.crew_pieces', sell: 'summary.crew_stacks',", to: "{ equip: 'summary.crew_stacks', sell: 'summary.crew_stacks'," },
+  { test: 'T10', file: CHORES, from: "{ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks',", to: "{ equip: 'summary.crew_stacks', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks'," },
   { test: 'T10', file: CHORES, from: 'n: whole(p.step.count) }).replace(/ /g, NBSP)).join(', to: 'n: whole(p.step.count) })).join(' },
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
@@ -1594,13 +1618,14 @@ const MUTANTS = [
   /* one sale's worth of lines: sellPlan stops at SELL_LINES_MAX (audit F18 moved the cap there, where every bulk sale reads it) */
   { test: 'T1', file: 'src/shell/bag-model.js', from: "    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n", to: '' },
   { test: 'T1', file: TOWN, from: "const can = missing.length > 0 && (purse === null || purse >= missing[0].price);", to: "const can = missing.length > 0;" },
-  { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free);', to: 'const offer = can;' },
+  { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free) && ', to: 'const offer = can && ' },
+  { test: 'T1', file: TOWN, from: '&& !(cost === 0 && o && o.blessQuiet && ', to: '&& !(o && o.blessQuiet && ' },
   { test: 'T1', file: TOWN, from: "if (step.count > 0) out.push(Object.assign(step, { done: false }));", to: "if (step.count >= 0) out.push(Object.assign(step, { done: false }));" },
-  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out[0];" },
-  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out.find((s) => !s.done && s.id !== 'ground');" },
+  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out[0];" },
+  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'ground' && s.id !== 'choose');" },
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
-  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out.find((s) => !s.done && s.id !== 'buy');" },
+  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'choose');" },
   { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: advice.levels.slice(0, 1) }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },
@@ -1636,12 +1661,12 @@ const MUTANTS = [
   /* GOLD WALKS THE BANDS (designer 2026-12-11, lane/gold-economy): small change, the Saving for row, the late shelf and its gates */
   { test: 'T13', file: NEXT, from: "const covered = big.concat(all.filter((r) => !big.includes(r)));", to: 'const covered = all;' },
   { test: 'T13', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse && worthIt(o.purse)(x)) || ", to: 'const front = ' },
-  { test: 'T13', file: NEXT, from: "  return [buy, hall || save, block].filter(Boolean);", to: '  return [buy, hall, block].filter(Boolean);' },
+  { test: 'T13', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: '  return [ready(buy), hall, block].filter(Boolean);' },
   /* T14 idle gold names the hall (newcomer audit v0.3.10): small-change gear holds the line again, the deed left to the shelf, an uncovered deed named, no Shop row */
   { test: 'T14', file: NEXT, from: "  const small = (r) => !!deed && !worthIt(o.purse)(r);", to: '  const small = () => false;' },
   { test: 'T14', file: NEXT, from: "  if (deed) return deed;\n", to: '' },
   { test: 'T14', file: NEXT, from: "deedRows(o).filter((r) => !r.waits)).filter((r) => r.gold <= o.purse);", to: 'deedRows(o).filter((r) => !r.waits));' },
-  { test: 'T14', file: NEXT, from: "  return [buy, hall || save, block].filter(Boolean);", to: '  return [buy, save, block].filter(Boolean);' },
+  { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: '  return [ready(buy), save, block].filter(Boolean);' },
   { test: 'T13', file: NEXT, from: "Number.isSafeInteger(r.offer.gold) && keyed ?", to: 'Number.isSafeInteger(r.offer.gold) ?' },
   { test: 'T13', file: NEXT, from: "w && w.open && w.next", to: 'w && w.next' },
   { test: 'T13', file: NEXT, from: "glow: weaponGlowOf(cs),", to: 'glow: null,' },
@@ -1687,12 +1712,18 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
+  /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */
+  { test: 'T14', file: NEXT, from: "  return [ready(buy), hall || save, block].filter(Boolean);", to: "  return [buy, hall || save, block].filter(Boolean);" },
+  { test: 'T14', file: NEXT, from: "Object.assign({}, ready(h), { kind: 'hall' }", to: "Object.assign({}, h, { kind: 'hall' }" },
+  /* T12 power first and never a piece the bag holds (critics 2026-12-13 C1-F7, C2-F19) */
+  { test: 'T12', file: NEXT, from: "(Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || ", to: '' },
+  { test: 'T12', file: NEXT, from: "ITEMS[x.id].slot === 'weapon' && !inBag(o, x.id));", to: "ITEMS[x.id].slot === 'weapon');" },
   /* T11 the Shop's goal line (12-targets 26.5 SG-1) */
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { refill: null })" },
   { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
   { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
   { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
-  { test: 'T11', file: NEXT, from: '  return [buy, hall || save, block].filter(Boolean);', to: '  return [buy, hall || save].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '  return [ready(buy), hall || save, block].filter(Boolean);', to: '  return [ready(buy), hall || save].filter(Boolean);' },
   { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 

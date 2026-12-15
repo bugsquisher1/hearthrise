@@ -365,7 +365,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const at = (peer) => { C.patchCatacombs(pane, member, S.catacombOf(member), { pending: false }, () => [], [member, peer]);
           const b = pane.querySelector('[data-hs-act="leave-party"]'); return [pane.querySelector('.tk-off-why').textContent, !!b && !b.hidden && b.getClientRects().length > 0]; };
         const idle = at(free), busy = at(boss), b = pane.querySelector('[data-hs-act="leave-party"]');
-        if (b) b.click();
+        if (b) { b.click(); b.click(); } /* Leave party asks first (Sure?), the second press leaves */
         return { idle, busy };
       }, catSection());
       if (JSON.stringify(held.busy) !== JSON.stringify(['Party leader Brenna is working: Catch Shrimp · Leave party to go alone', true])) fails.push('CT-3 a member held by its leader\'s job reads ' + JSON.stringify(held.busy));

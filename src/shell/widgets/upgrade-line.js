@@ -12,11 +12,13 @@
 // the hero's hunt open the button is off and the line says so (gear-gate.js):
 // the engine refuses every equip mid-hunt.
 // ════════════════════════════════════════════════════════════════════════
-import { bagOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { bagOf, equipmentOf, skillsOf, roleOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
-import { wornPiecesOf } from '../../session/piece-sections.js';
+import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
+import { wearPiece } from '../../session/piece-intents.js';
+import { pieceSeats } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
@@ -25,13 +27,22 @@ import { t as tx } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
 import { whyLine } from './why-line.js';
 
-/** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces and the weight
-    a tie goes to, all from the server's sections. `over`: { bag, equipment } read instead (upgradeOf's own). Shared with ../loot-for.js. */
+/** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
+    Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
+    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer. [] before the server has said the seat. */
+export function freeFor(cs) {
+  const seat = (roleOf(cs) || {}).id;
+  return seat ? freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat)) : [];
+}
+
+/** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces, the free Rares
+    its seat suits (freeFor) and the weight a tie goes to, all from the server's sections. `over`: { bag, equipment } read instead
+    (upgradeOf's own), with no free Rare (the company's Start wears the `equip` delta only). Shared with ../loot-for.js. */
 export function wearInput(cs, over) {
   const lv = levelOf(cs), t = tallyOf(cs), s = settingsOf(cs);
   const eq = (over && over.equipment) || equipmentOf(cs) || {};
   return { bag: (over && over.bag) || bagOf(cs) || [], equipment: eq, skills: skillsOf(cs), level: lv ? lv.level : null, pieces: wornPiecesOf(cs),
-    chosen: t ? t.weight : null, prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };
+    free: over ? [] : freeFor(cs), chosen: t ? t.weight : null, prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };
 }
 
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights
@@ -79,17 +90,36 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
  * `account`: the signed-in account, whose link sends a hunt's press (hunt-equip-intents.js).
  */
 export function equipUpgrades(cs, sc, repaint, plan, account) {
-  const slots = Object.keys(plan.ops);
-  if (!slots.length || sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
+  const slots = Object.keys(plan.ops || {});
+  /* a free Rare in the plan goes on by its own verb (hr_piece_wear), in town only: a hunt's plan carries none (gear-gate.js huntPlan) */
+  const wear = Array.isArray(plan.wear) ? plan.wear : [];
+  if ((!slots.length && !wear.length) || sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   sc.msgAt = 'upgrade';
   const locked = gearLockWhy(cs, 'upgrades');
   if (locked) { sc.msg = locked; repaint(); return Promise.resolve({ ok: false, error: 'hunt_open' }); }
-  sc.wearing = { slots, items: slots.map((s) => plan.ops[s]) };
-  const n = slots.length;
+  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]) };
+  const n = slots.length + wear.length;
   /* in a hunt ONE hr_hunt_equip (the plan is already cut to the hunt's rules: upgradeOf); the pieces go on at the seed horizon */
   const hunt = huntGear(cs);
   return runIntent(sc, repaint, async () => {
     if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
-    try { return await cs.edgeIntent('equip', { equip: Object.assign({}, plan.ops) }); } finally { sc.wearing = null; }
+    try { return await wearPlan(account, cs, plan.ops, wear); } finally { sc.wearing = null; }
   }, 'Putting it on…', () => { sc.msgAt = null; return hunt ? tx('bag.hunt_goes_on') : n === 1 ? 'Equipped 1 piece' : 'Put on ' + n + ' pieces.'; }, cs);
+}
+
+/** A TOWN PLAN PUT ON: ONE `equip` intent for its plain picks (none when it has none), then ONE hr_piece_wear a free Rare it names
+    (`wear`: [{ slot, piece }]), each the server's to judge; the first refusal is the answer and stops the rest. */
+export async function wearPlan(account, cs, ops, wear) {
+  let r = { ok: true };
+  if (ops && Object.keys(ops).length) {
+    const a = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });
+    if (!a || !a.ok) return a;
+    r = a;
+  }
+  for (const w of wear || []) {
+    const b = await wearPiece(account, cs, { id: w.piece }, w.slot);
+    if (!b || !b.ok) return b;
+    r = b;
+  }
+  return r;
 }

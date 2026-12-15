@@ -15,6 +15,9 @@
 //   GC-5  THE CARD: Sell spare gear is its own Back in town row (the loot-for.js sale), never naming a stack the Sell row already sells; the
 //         company folds it into ONE row with each hero's count; a find's words say whose it is: "Upgrade for X", "Sidegrade for X · +n ...",
 //         "X grows into it"
+//   GC-6  TOP LOOT NEVER HEADS WITH JUNK (blind playthrough 2026-12-13, C1-F17, C2-F22; loot-for.js topLoot): a find a hero can use first,
+//         with whose it is, then the card's order, Junk last; and the bag files a sell-only Rare drop under Valuables, never "Rare", the
+//         word a Trait piece stands as
 //
 //   node tests/gear-cuts.mjs           the cases, then every planted mutant (each must turn its case red)
 //
@@ -31,7 +34,8 @@ import { judgePiece } from '../src/core/upgrade-pick.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
-import { lootForWords } from '../src/shell/loot-for.js';
+import { lootForWords, topLoot } from '../src/shell/loot-for.js';
+import { BAG_CATS } from '../src/shell/bag-model.js';
 
 const HERO = { bag: [], equipment: { weapon: 'iron_sword', helmet: 'iron_helm' }, skills: { defense: { level: 15, xp: 0 }, melee: { level: 15, xp: 0 } }, level: 15, pieces: [], chosen: 'heavy', prefer: 'heavy' };
 
@@ -114,10 +118,22 @@ export function check(o) {
     o.words(Object.assign({ name: 'Wren' }, o.judge(HERO, 'iron_helm_reinforced')))];
   const wantWords = ['Upgrade for Mirela', 'Hollis grows into it', 'Sidegrade for Wren · +1 Absorb armor, -1 Melee accuracy'];
   if (words.join('|') !== wantWords.join('|')) out.push('GC-5 the find words read ' + JSON.stringify(words) + ', want ' + JSON.stringify(wantWords));
+  /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
+  const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };
+  const orla = { slot: 0, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
+  const top = o.top([orla], [['rooks_moss_charm', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['iron_platebody', 1]]);
+  const order = top.map((x) => x.it + (x.use ? ' (' + x.use + ')' : ''));
+  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'bronze_platebody', 'crown_shard', 'rooks_moss_charm'];
+  if (order.join('|') !== wantOrder.join('|')) out.push('GC-6 Top loot reads ' + JSON.stringify(order) + ', want ' + JSON.stringify(wantOrder));
+  const older = o.top([], [['rooks_moss_charm', 3], ['crown_shard', 1]]).map((x) => x.it);
+  if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
+  const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
+  if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
   return out;
 }
 
-const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords });
+const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
+  top: topLoot, cats: BAG_CATS });
 
 const MUTANTS = [
   ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
@@ -132,6 +148,8 @@ const MUTANTS = [
   ['GC-5', 'the company leaves the spare row to the viewed hero', (o) => { o.company = (list) => companyTown(list.map((h, i) => (i ? { ...h, town: { ...h.town, steps: h.town.steps.filter((s) => s.id !== 'spare') } } : h))); }],
   ['GC-5', 'the tied slots stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'choose') }; }; }],
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],
+  ['GC-6', 'Top loot keeps the card\'s order, Junk at its head', (o) => { o.top = (h, loot) => loot.map(([it, n]) => ({ it, n, use: '' })); }],
+  ['GC-6', 'the bag\'s Rare chip holds sell-only drops', (o) => { o.cats = BAG_CATS.map(([id, l]) => [id, id === 'rare' ? 'Rare' : l]); }],
 ];
 
 if (isMain(import.meta.url)) {

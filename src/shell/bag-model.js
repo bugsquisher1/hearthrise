@@ -53,13 +53,15 @@ import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
 
-/* The category row, in reading order. `all` first; the rest are kinds. */
+/* The category row, in reading order. `all` first; the rest are kinds. The `rare` kind (a Rare drop kept for itself, a trophy, a named fuel:
+   kindOf) reads VALUABLES: "Rare" is a piece that carries a Trait (item-standing.js), never a sell-only drop (blind playthrough 2026-12-13,
+   C1-F17: the Grate-Iron Sliver sat under Rare and read "Sell it at the shop"). */
 export const BAG_CATS = Object.freeze([
   ['all', 'All'], ['gear', 'Gear'], ['food', 'Food'], ['drink', 'Drinks'], ['ammo', 'Ammo & runes'],
-  ['junk', 'Junk'], ['material', 'Materials'], ['rare', 'Rare'], ['other', 'Other'],
+  ['junk', 'Junk'], ['material', 'Materials'], ['rare', 'Valuables'], ['other', 'Other'],
 ]);
 export const BAG_SORTS = Object.freeze([['type', 'Type'], ['value', 'Value'], ['newest', 'Newest'], ['count', 'Count'], ['name', 'Name']]);
-/* A non-gear item at these rungs, or a trophy / cosmetic / quest piece, files under Rare (it is kept, not spent). */
+/* A non-gear item at these rungs, or a trophy / cosmetic / quest piece, files under Valuables (kind 'rare': it is kept, not spent). */
 const RARE_RUNGS = new Set(['epic', 'legendary', 'mythic']);
 const RARE_TAGS = new Set(['trophy', 'cosmetic', 'quest']);
 const KIND_ORDER = new Map(BAG_CATS.map(([id], i) => [id, i]));
@@ -177,7 +179,7 @@ export function kindOf(id) {
      too (the bench cut, 09-crafting 4.17, left no tools) */
   if (madeSet().has(id)) return 'material';
   /* A RARE IS NEVER JUNK (audit 2026-11-18 A16: "Sell all junk" sold the Alpha Fang the away card had just called the Best find): a drop that is a
-     Rare somewhere (isRareItem, the Best find's own test) files under Rare, so no bulk sale sweeps it unasked */
+     Rare somewhere (isRareItem, the Best find's own test) files under Valuables, so no bulk sale sweeps it unasked */
   if (dropSet().has(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
   if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';
   if (RARE_RUNGS.has(it.rarity)) return 'rare';
@@ -309,7 +311,7 @@ function aboveWorn(id, worn) {
 }
 
 /** What Equip upgrades would put on (src/shell/upgrade-plan.js: its picks and every choice's pieces): no bulk sale or selection takes one. Pure. */
-export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).map((p) => p.id), ...((up && up.choices) || []).flatMap((c) => c.ids)]);
+export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter((p) => !p.piece).map((p) => p.id), ...((up && up.choices) || []).flatMap((c) => c.ids)]);
 
 /**
  * GEAR THE HERO HAS OUTGROWN, of any weight or weapon family: never what Equip upgrades would put on (`o.wanted`: upgradeWanted), an empty slot's

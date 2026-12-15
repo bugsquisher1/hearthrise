@@ -41,7 +41,8 @@ export const TALLY_TEXT = Object.freeze({
   once: '{items}: paid once, to the first task done',
   done_hunting: 'Done, collect in town',
   done_town: 'Done, collecting now',
-  done_tomorrow: 'Done, collect tomorrow',
+  /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */
+  done_tomorrow: 'Done, paid after reset',
   done_bag: 'Done, bag full',
   counting_here: 'Counting in {ground}',
   not_here: 'Not here',
@@ -62,6 +63,11 @@ export const TALLY_TEXT = Object.freeze({
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelParts), alone ({solo}: "1.5–2.5") and in a party of four */
   board_time: '{time} hunt',
   board_times: '{solo} h ({four} h party)',
+  /* on every board row while her day's pay is used up: a task taken now is paid after the reset (critic 1 F8) */
+  board_after_reset: 'Paid after reset',
+  /* a task far above the hero's Level (hunt-list.js FAR_UNDER_LEVELS, as the Hunts list says it): the row says so and Take asks once (critic 1 F21) */
+  board_far: 'Far above level',
+  far_ask: 'Far above level · Press again to take',
   take_held_why: 'Task already held',
   no_weight: 'Pick an armor weight first',
 

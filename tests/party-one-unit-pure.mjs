@@ -113,6 +113,9 @@ async function pure(base) {
     if (said !== 'Brenna:me:1000:120 Ferrin:own:900:100 Wen:ally::') fails.push('PU-4 the rows read ' + said);
     if (M.PR.partyResultRows(hero(5, { now: NOW, name: 'Solo' }), cur, [], () => []).length) fails.push('PU-4 a hero alone has party rows');
     if (M.PR.partySpotHead('millrace_sewer') !== '' || rows.some((r) => r.spot !== null)) fails.push('PU-4 a hunting ground has a floor column');
+    /* critic 1 F23 (2026-12-13): a card with no start stamp (a hero not on screen as the hunt began) reads its Level now, never a dash */
+    const lv = [{ lvFrom: null, lvTo: 7 }, { lvFrom: 5, lvTo: 6 }, { lvFrom: 6, lvTo: 6 }, { lvFrom: null, lvTo: null }].map((r) => M.PR.levelWords(r)).join('|');
+    if (lv !== '7|5 → 6|6|–') fails.push('PU-4 the Level cells read ' + lv);
   }
 
   { // PU-4 a climb (qa-mid-1211 e: Corwen and Brask out at Floor 30, Mirela and Tobin climbed on, and the card listed only the first two)

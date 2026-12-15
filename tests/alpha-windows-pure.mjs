@@ -1150,7 +1150,9 @@ async function itemTruthRules(base) {
     const st = (cat, pieces, query = '') => ({ loaded: true, items: [{ id: 'bones', qty: 3 }], prefs: { cat }, sc: { query }, cs: csWith(pieces) });
     const said = [noneWords(st('rare', [PIECE])), noneWords(st('rare', [])), noneWords(st('gear', [PIECE])), noneWords(st('rare', [PIECE], 'bone')),
       noneWords(st('rare', [{ ...PIECE, worn: { slot: 0, equip_slot: 'earrings' } }])), noneWords({ ...st('rare', [PIECE]), items: [] })];
-    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches', 'No matches', 'Rare pieces: 1, shown below'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
+    /* ...and a search that finds nothing under its pick names the picks it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
+    said.push(noneWords(st('gear', [], 'bone')), noneWords(st('gear', [], 'rook')));
+    if (JSON.stringify(said) !== JSON.stringify(['Rare pieces: 1, shown below', 'No matches', 'No matches', 'No matches · Found in Materials', 'No matches', 'Rare pieces: 1, shown below', 'No matches · Found in Materials', 'No matches'])) fails.push('AW-60 the Rare pick\'s empty grid reads ' + JSON.stringify(said));
   }
   /* Smaller lines of the same report. */
   if (/Next at level 12: Blank Rune/.test(nextUnlock('runecrafting', 11))) fails.push('AW-60 ' + nextUnlock('runecrafting', 11));
@@ -1605,7 +1607,7 @@ const MUTANTS = [
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
-  ['item truth: the Rare pick says No matches over the Rare pieces (FF round 3 pass G)', 'src/shell/windows/inventory/grid.js', "return st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st) ?", "return false ?"],
+  ['item truth: the Rare pick says No matches over the Rare pieces (FF round 3 pass G)', 'src/shell/windows/inventory/grid.js', "if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return", "if (false) return"],
   ['item truth: Before you go offers no Put on the bar (FF round 3 pass G)', 'src/shell/hunt-go.js', 'out.push({ id: kind, take, ...(spareId ? { bar: spareId } : {}), ...(cook ? { cook: cook.job } : {}), text:', 'out.push({ id: kind, take, ...(cook ? { cook: cook.job } : {}), text:'],
   ['item truth: panel: a pending friend request or invite is saved as seen (FF round 3 pass I)', 'src/shell/alerts.js', 'if (!c.transient && !WAITS.has(c.kind) && c.kind !== \'away\') keepSeenByAll(cs, stored, ids);', 'if (!c.transient && c.kind !== \'away\') keepSeenByAll(cs, stored, ids);'],
   ['item truth: panel: an id an older page saved silences a waiting line', 'src/shell/alerts.js', 'if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;', 'if (wasSeen(cs, c.id)) return false;'],
@@ -1614,13 +1616,13 @@ const MUTANTS = [
   ['plans: AW-21 a hero with no weight stays bare (played 2026-11-04)', 'src/core/upgrade-pick.js', "return chosen || wornWeightOf(equipment || {}) || WEIGHT_FOR_ROLE[role] || null;", "return chosen || null;"],
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, undoing the 139 audit's B6): (1) a bare armor slot takes any weight that beats bare, and with
      no piece of the hero's weight in a tie the one that guards most; (2) a worn piece off the weight chosen at Tamsin's moves to it, never to a lower tier */
-  ['plans: AW-21 a bare armor slot waits for the hero\'s weight (B6 back, ruling 2b)', 'src/core/upgrade-pick.js', "    if (!weightFits(curIt, it, o.chosen)) continue;\n", "    if (!weightFits(curIt, it, o.chosen) || (!curIt && o.prefer && ARMOUR_SLOTS.includes(slot) && weightOf(it) !== o.prefer)) continue;\n"],
+  ['plans: AW-21 a bare armor slot waits for the hero\'s weight (B6 back, ruling 2b)', 'src/core/upgrade-pick.js', "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen)\n", "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen) && !(!curIt && o.prefer && ARMOUR_SLOTS.includes(slot) && weightOf(it) !== o.prefer)\n"],
   ['plans: AW-21 a bare slot waits for a weight the bag doesn\'t hold', 'src/core/upgrade-pick.js', "else if (!curIt && ARMOUR_SLOTS.includes(slot)) front = [front.reduce(", "else if (false) front = [front.reduce("],
   ['plans: AW-21 a worn piece off the chosen weight never moves (ruling 2b)', 'src/core/upgrade-pick.js', "  if (offWeight(cur, chosen)) return weightOf(it) === chosen && notLower(it, cur);\n", ''],
   ['plans: AW-21 a worn piece off the chosen weight moves to a lower tier (ruling 2b)', 'src/core/upgrade-pick.js', " && notLower(it, cur);\n", ";\n"],
   ['plans: AW-21 a move to the chosen weight hides what it gives up (ruling 2b)', 'src/shell/upgrade-plan.js', '.concat((p.costs || []).slice(0, gains))', ''],
   ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(t ? t.weight : null, eq, s ? s.role : null) };", "prefer: t ? t.weight : null };"],
-  ['plans: Equip upgrades lets a set bonus hold a hero below the next tier', 'src/core/upgrade-pick.js', '  const set = !fits.some((id) => tierStep(ITEMS[id], curIt));', '  const set = true;'],
+  ['plans: Equip upgrades lets a set bonus hold a hero below the next tier', 'src/core/upgrade-pick.js', '  const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));', '  const set = true;'],
   ['plans: AW-21 a piece\'s resistance is not on its card (lane/c-krell-uniques)', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });\n", ''],
   ['plans: AW-21 the card reads a resistance as a tenth of itself', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });", "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v / 10) });"],
   ['plans: AW-21 the comparison never names a resistance', 'src/shell/bag-model.js', "    if (d) out.push({ label: resistLabel(k), delta: d, text: (d > 0 ? '−' : '+') + cutWords(d) });\n", ''],
@@ -1709,7 +1711,7 @@ const MUTANTS = [
   ['plans: AW-70 spare gear overrides a Keep plan', 'src/shell/bag-model.js', "    && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);", "    ).map((r) => r.id);"],
   ['plans: AW-70 a sale past the engine\'s line cap', 'src/shell/bag-model.js', '    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n', ''],
   ['plans: AW-21 a better weapon stays in the bag', 'src/core/upgrade-pick.js', "const STYLE_SLOTS = new Set(['shield', 'ammo']);", "const STYLE_SLOTS = new Set(['weapon', 'shield', 'ammo']);"],
-  ['plans: AW-21 Equip upgrades changes the style', 'src/core/upgrade-pick.js', "    if (slot === 'weapon' && !sameHands(id, cur, worn)) continue;\n", ''],
+  ['plans: AW-21 Equip upgrades changes the style', 'src/core/upgrade-pick.js', "      && !(slot === 'weapon' && !sameHands(id, cur, worn)) && ", "      && "],
   ['plans: AW-21 a bow turns into a crossbow', 'src/core/upgrade-pick.js', ' && !!ITEMS[id].twoHanded === !!ITEMS[cur].twoHanded', ''],
   ['plans: AW-64 a slot switched Off is said as spending', 'src/shell/hunt-go.js', 'if (!sl || sl.empty || sl.enabled === false) return null;', 'if (!sl || sl.empty) return null;'],
   ['plans: Hunt prep says stamina with no amount', 'src/shell/readiness.js', "t('prep.ready_stamina', { left: hoursWords(st.shownMs) })", "'Stamina left'"],

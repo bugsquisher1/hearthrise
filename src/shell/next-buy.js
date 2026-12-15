@@ -4,10 +4,10 @@
 // Audit 2026-11-15 F12/F20: a hero banked a million gold by Level 50 and wore the Practice Shield to 87, and the
 // hunt summary's Back in town card said nothing once the bag was sorted. It names ONE buy, never a wall of options
 // (lane/a-next-steps; the designer's handoff, board "2026-11-15 The audit's balance findings" F8 and F12: gear ahead as power):
-//   weapon   the Shop's armory weapon of the hero's family it wears within WEAPON_AHEAD Levels (designer 2026-12-11), covered: right after gear;
+//   weapon   the Shop's armory weapon of the hero's family it wears within WEAPON_AHEAD Levels (designer 2026-12-11), covered: gear's, ahead of the rest;
 //            short: on the shelf, so the nearest names it with how much more it needs
 //   gear     a Shop piece Equip upgrades would put on (upgrade-plan.js upgradePlan, the one plan every Equip press uses,
-//            over the worn set after the bag's own upgrades go on): a bare slot first, then the cheapest. Its weight rule
+//            over the worn set after the bag's own upgrades go on): a weapon first, then a bare slot, then the cheapest, never one the bag holds. Its weight rule
 //            is the plan's (weightFits, designer ruling 2b of 2026-11-18): a bare slot any weight, a worn piece off the
 //            weight chosen at Tamsin's only that weight at its tier or higher, so a better piece of a worn off weight is never the buy
 //   find     no Shop piece fills a bare armor slot, or one worn off the chosen weight: the piece of the hero's weight the plan
@@ -85,6 +85,10 @@ function findOffhand(o) {
 
 const weightOf = (it) => (it && ARMOUR_WEIGHT[it.armourClass]) || null;
 
+/* BOUGHT AND NOT WORN (critic 2026-12-13 C2-F19: the Shop named its next piece while the last one sat in the bag): a piece the bag already
+   holds is never the buy; Equip upgrades or the hero's Level is what it waits on, never more gold. */
+const inBag = (o, id) => (o.bag || []).some((r) => r && r.id === id && r.qty > 0);
+
 /* NEVER A PIECE FAR BEHIND THE HERO (designer, 12-targets 23.8 (1), QA pass 15: "Next buy: Fang Studs (195 gp)" at Level 100). A piece is
    named only within TIERS_BEHIND gear tiers of the highest MATERIAL_TIERS row the hero's Level wears; past that the line is a find of the
    hero's own piece. A row's tier is its `tier`, else the tier its Level is worn at, so a new tier row moves the rule with no code. */
@@ -102,10 +106,11 @@ function gearBuy(o) {
   const price = new Map(offers.map((x) => [x.item, x.price]));
   const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
-  const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level));
+  const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));
   if (!picks.length) return null;
-  /* a bare slot first, then the cheapest, then by id (one answer for one envelope) */
-  picks.sort((a, b) => (Number(!!a.replaces) - Number(!!b.replaces)) || (price.get(a.id) - price.get(b.id)) || (a.id < b.id ? -1 : 1));
+  /* POWER FIRST (critics 2026-12-13 C1-F7, C2-F14: "Banded Signet (390 gp)" named from Level 10 to 21 while the Iron Warhammer, +16 damage,
+     sat covered and unnamed): the weapon the purse covers, then a bare slot, then the cheapest, then by id (one answer for one envelope) */
+  picks.sort((a, b) => (Number(b.slot === 'weapon') - Number(a.slot === 'weapon')) || (Number(!!a.replaces) - Number(!!b.replaces)) || (price.get(a.id) - price.get(b.id)) || (a.id < b.id ? -1 : 1));
   const p = picks[0];
   /* a move to the chosen weight names what it gives up too, as the Equip upgrades line does (upgrade-plan.js `costs`) */
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
@@ -128,7 +133,7 @@ function weaponRows(o) {
   const price = new Map(offers.map((x) => [x.item, x.price]));
   const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: level + WEAPON_AHEAD,
     pieces: o.pieces || null, prefer: o.prefer, chosen: o.chosen });
-  const p = plan.picks.find((x) => price.has(x.id) && ITEMS[x.id].slot === 'weapon');
+  const p = plan.picks.find((x) => price.has(x.id) && ITEMS[x.id].slot === 'weapon' && !inBag(o, x.id));
   if (!p) return [];
   const it = ITEMS[p.id], now = meets(it, o.skills, level);
   const gains = p.gains.slice(0, 2).map((g) => g.text).join(', ');
@@ -384,13 +389,20 @@ export function shopGoals(o) {
     icon: ahead.icon || null, glyph: ahead.glyph, place: ahead.place, short: ahead.gold - o.purse } : null;
   /* THE HALL'S GOAL (newcomer audit v0.3.10): the House deed or the next work the purse covers, when the buy above names something else */
   const h = hallRows(shelf)[0];
-  const hall = h && (!buy || buy.what !== h.what) ? Object.assign({}, h, { kind: 'hall', title: t('shop.goal_hall', { what: h.what }) }) : null;
+  const hall = h && (!buy || buy.what !== h.what) ? Object.assign({}, ready(h), { kind: 'hall' }, h.kind === 'deed' ? {} : { title: t('shop.goal_hall', { what: h.what }) }) : null;
   const q = o.block;
   const block = q && q.available === true && Number.isSafeInteger(q.price) && q.price > 0 && q.price <= o.purse
     ? { kind: 'block', title: t('shop.goal_block', { price: gold(q.price) }), words: t('summary.buy_refill_words', { time: hoursWords(q.blockMs) }),
       icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
-  /* at most three rows: a goal the purse covers stands before one it saves for */
-  return [buy, hall || save, block].filter(Boolean);
+  /* at most three rows: a goal the purse covers stands before one it saves for; the House deed it saved for stays named until it is bought,
+     as ready, with where (critic 2026-12-13 C1-F13: "Saving for: House" became "Saving for: Weapon glow" the moment the purse covered it) */
+  return [ready(buy), hall || save, block].filter(Boolean);
+}
+
+/* A deed the purse covers, its materials in hand: "Ready to buy: House (26,000 gp)" and where it is bought. Any other row as it is. */
+function ready(r) {
+  if (!r || r.kind !== 'deed' || r.waits || !r.what || Number.isSafeInteger(r.short)) return r;
+  return Object.assign({}, r, { title: t('shop.goal_ready', { what: r.what }), words: [t('shop.goal_where_house'), r.words].filter(Boolean).join(' · ') });
 }
 
 /** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */

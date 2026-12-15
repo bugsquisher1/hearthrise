@@ -18,7 +18,7 @@
 // action is ONE intent with the controls off until the server answers
 // (actions.js). Patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
-import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved, view as bagView, kindOf } from '../../bag-model.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { usePlaces, wherePlaces } from '../../item-lore.js';
 import { patchParts, placeLink } from '../../goto.js';
@@ -28,7 +28,7 @@ import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
-import { primaryOf, confirmWords, huntLoot, eatBlock } from './state.js';
+import { primaryOf, confirmWords, huntLoot, eatBlock, sameAsWorn } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
@@ -154,12 +154,16 @@ export function freeSpaces(st, phone) {
   return !phone && st.loaded && st.prefs.cat === 'all' && !st.sc.query && free > 0 ? free : 0;
 }
 
-/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Rare pick with the account's free Rare pieces held (the strip
+/** The empty grid's line: '' unloaded, Bag empty, No matches; under the Valuables pick with the account's free Rare pieces held (the strip
     under the grid, doll.js patchPieceStrip), it points at them (fast-forward round 3, pass G: "No matches" over the piece). Pure. */
 export function noneWords(st) {
   if (!st.loaded) return '';
   if (!st.items.length && !(st.prefs.cat === 'rare' && rarePieces(st))) return 'Bag empty';
-  return st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st) ? t('bag.rares_below', { n: whole(rarePieces(st)) }) : 'No matches';
+  if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return t('bag.rares_below', { n: whole(rarePieces(st)) });
+  /* a search keeps its category (the chip and the search narrow together), so one that finds nothing there names where it does find */
+  const found = st.sc.query && st.prefs.cat !== 'all' ? /** @type {Set<string>} */ (new Set(bagView(st.items, { query: st.sc.query }).map((r) => kindOf(r.id)))) : null;
+  const cats = found ? BAG_CATS.filter(([id]) => found.has(id)).map(([, label]) => label) : [];
+  return cats.length ? t('bag.none_found_in', { cats: cats.join(', ') }) : 'No matches';
 }
 const rarePieces = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs).length : 0);
 
@@ -195,7 +199,9 @@ export function patchTools(root, st, ctx) {
   text(pick.querySelector('b'), cur ? itemName(cur) : '');
   const traitLead = cur ? traitWords(cur) : '';
   /* The count every action here spends is the server's. */
-  text(pick.querySelector('small'), cur ? (traitLead ? traitLead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
+  /* a copy of the worn piece says so first (state.js sameAsWorn: its press is Sell, never Equip) */
+  const lead = [cur && sameAsWorn(st, cur) ? t('bag.same_as_worn') : '', traitLead].filter(Boolean).join(' · ');
+  text(pick.querySelector('small'), cur ? (lead ? lead + ' · ' : '') + withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
   const prim = primaryOf(st, cur);
   const pb = pick.querySelector('[data-hs-act="primary"]');
   text(pb, prim ? prim[1] : '');

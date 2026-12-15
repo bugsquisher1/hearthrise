@@ -4,7 +4,8 @@
 //
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press opens this panel under the line:
 //     Carry over · <the piece's Traits and ranks>                      every one of them moves
-//     Destroys: Steel Sword · Work: 1 h of 8 h 40 m left today          the server's work-hour and the hero's town day
+//     Moves its Traits onto a plain piece from bag or Storage · Destroys: Steel Sword · Costs 1 h of Work · 8 h 40 m left today
+//                                                                       what moves to what, the server's work-hour and the hero's town day
 //     [icon] To: Rune Sword · Item Level 80                             one row a base in the bag or Storage that fits the slot
 //            Needs: 3 parts from The Muster Barrows (have 7) · 35,452 gp   [Carry over]
 // EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece); nothing here prices, counts
@@ -41,6 +42,14 @@ const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || nu
 const askKey = (piece, base) => 'carry:' + piece + ':' + base;
 const partsWords = (parts) => parts.map((p) => t('bag.carry_parts', { need: whole(p.need), ground: huntName(p.ground), have: whole(p.have) })).join(', ');
 
+/** THE PANEL'S LINE UNDER ITS HEAD: what moves to what, what it destroys and the Work it costs against the hero's town day left (blind
+    playthrough 2026-12-13, C1-F22, C2-F17: "Work: 1 h of 10 h left today" read as one hour left, and nothing said what moved where).
+    `c` the held answer (carryOf). Pure. */
+export function carrySubWords(p, c) {
+  const work = c.work.needMs !== null && c.work.leftMs !== null ? t('bag.carry_work', { need: hoursWords(c.work.needMs), left: hoursWords(c.work.leftMs) }) : '';
+  return [t('bag.carry_moves'), t('bag.carry_destroys', { name: pieceName(p) }), work].filter(Boolean).join(' · ');
+}
+
 /** WHY A TARGET'S CARRY OVER IS OFF, in words, or '' when it may go (the server judges the press): `c` the held answer (carryOf), `q` the
     target's quote, `o` the slot line's lock. Every input is the server's: the answer, the purse it last stated. */
 export function carryOffWhy(st, c, q, o) {
@@ -67,8 +76,7 @@ export function patchCarry(line, st, ctx, o) {
   askCarry(st.account, st.cs, p.id, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
   const c = carryOf(st.cs, p.id);
   text(box.querySelector('.hw-carry-head'), t('bag.carry_head', { traits: traitWords(p) }));
-  const work = c.work.needMs !== null && c.work.leftMs !== null ? t('bag.carry_work', { need: hoursWords(c.work.needMs), left: hoursWords(c.work.leftMs) }) : '';
-  text(box.querySelector('.hw-carry-sub'), [t('bag.carry_destroys', { name: pieceName(p) }), work].filter(Boolean).join(' · '));
+  text(box.querySelector('.hw-carry-sub'), carrySubWords(p, c));
   const said = sc.msgAt === 'carry' && !!sc.msg;
   const why = said ? sc.msg : c.loading ? t('bag.carry_asking') : c.off ? refusalWords(c.why) : c.pieceWhy ? refusalWords(c.pieceWhy)
     : !c.targets.length ? t('bag.carry_none') : '';

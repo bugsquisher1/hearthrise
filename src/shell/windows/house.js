@@ -257,6 +257,14 @@ renderHouse.patch = function patchHouse(body, ctx) {
   patchDummy(root, ctx);
 };
 
+/** "Bought the House · Opens the Garden": a deed's answer names the rooms the server's `home` says it opened (critic 2026-12-13 C1-F13: buying
+    the House changed nothing a player could see), read from the envelope the answer carried; a room rung's answer is its name alone. Pure. */
+export function boughtWords(home, offer, label) {
+  const tier = home && Array.isArray(home.tiers) ? home.tiers.find((x) => x.offer === offer) : null;
+  const opens = tier ? home.rooms.filter((r) => r.opens === tier.tier && !r.held).map((r) => t('house.deed_opens_room', { room: r.name })) : [];
+  return opens.length ? t('house.bought_opens', { name: label, rooms: opens.join(', ') }) : t('house.bought', { name: label });
+}
+
 /* The step an ask names, re-read from the CURRENT sections (a quote never outlives the envelope it came from). */
 function stepOf(home, chests, ask) {
   if (ask.kind === 'chest') {
@@ -290,7 +298,7 @@ renderHouse.act = function actHouse(ctx, body, action, ev, el) {
     sc.ask = null;
     if (!step || step.gold !== ask.gold) { repaint(); return true; }
     if (ask.kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, ask.id, step.gold), t('house.building'), () => t('house.built', { name: step.label }));
-    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => t('house.bought', { name: step.label }));
+    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => boughtWords(homeOf(cs), ask.id, step.label));
     return true;
   }
   return false;

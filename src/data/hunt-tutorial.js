@@ -476,7 +476,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* PAID, AND BACK DOWN: after "Wear what you found" and the Hearth (reactive, above), and ahead of the hunt's own lessons, which wait for the hunt.
      The second trip, at the minute the designer would have quit. */
   step('back_down', t('coach.back_down_title', RATS_WORDS), t('coach.back_down', RATS_WORDS),
-    'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }],
+    'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }, { kind: 'party_under', below: CELLAR_END || HUNT_INDEX[THICKET].band[0] }],
       inWindow: t('coach.back_down_in', RATS_WORDS) }),
   /* ── B. The first hunt, the bar while it fights ────────────────────── */
   step('bar_intro', 'Action bar',
@@ -783,6 +783,8 @@ const FACTS = Object.freeze({
   kills: (p, f) => f.levelXp > 0,
   level: (p, f) => f.charLevel >= 2,
   level_at: (p, f) => f.charLevel >= p.at && (!p.below || f.charLevel < p.below),
+  /* every seat of this hero's party under Level `below` (the server's `partyTop`; friends playthrough 2026-12-13 F6: no tip to a greyed Enter). Out of a party: true */
+  party_under: (p, f) => !Number.isInteger(f.partyTop) || f.partyTop < p.below,
   /* the Weighhouse trades with this hero by either of the server's routes: its Level, or its best bench skill as the server sent it (a bench
      not sent opens nothing: never "open" on a guess) */
   market_open: (p, f) => (f.charLevel >= WEIGHHOUSE_LEVEL || (Number.isInteger(f.benchLevel) && f.benchLevel >= WEIGHHOUSE_BENCH)) && (!p.below || f.charLevel < p.below),
@@ -933,7 +935,7 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
@@ -1020,12 +1022,12 @@ export function validate(rows = HUNT_TUTORIAL) {
 const guideCap = (rows) => Math.max(...rows.filter((r) => r.done.kind === 'enter').map((r) => HUNT_INDEX[r.done.hunt].band[1]));
 /* Has another hero on this account lived through the first hour? (the roster's Levels, the shell's) */
 const secondHero = (f) => (heroesOn(f) || []).some((h) => h.slot !== f.self && Number.isInteger(h.level) && h.level > KNOWN_LEVEL);
-/* Is this card on this hero's way? A party card: only in a party of 2+ whose Level opens its hunt. A chain card: only
+/* Is this card on this hero's way? A party card: only in a party of 2+ whose Level opens its hunt, and not while the list recommends another. A chain card: only
    up to the top of the solo chain's last ground (a hero who out-levelled the Thicket is past the first hour; "What
    next" speaks to them). A reactive card: its own facts alone. Every card: its `when`, all of it. (A card that finishes
    on a read the shell cannot record judges `done` null, which passes it by: never a wall.) */
 function onWay(r, f, caps) {
-  if (r.party) { if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0])) return false; } else if ((!r.reactive || r.dayOne) && f.charLevel > caps.solo) return false;
+  if (r.party) { if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && f.advised !== r.done.hunt)) return false; } else if ((!r.reactive || r.dayOne) && f.charLevel > caps.solo) return false;
   if (r.knowledge && secondHero(f)) return false;
   return (r.when || []).every((w) => judge(w, f, { id: r.id }) === true);
 }

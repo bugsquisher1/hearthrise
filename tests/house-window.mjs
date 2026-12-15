@@ -35,6 +35,8 @@
 //         both together cannot is short and off; the confirmation names each material's real source (QA pass 7: the bag, Storage, or the split)
 //   HW-8  A SHORTFALL IN THE SERVER'S NUMBERS: a build refused insufficient_item says
 //         the bag and Storage counts the server sent
+//   HW-10 THE DEED SAYS WHAT IT OPENED (critic 2026-12-13 C1-F13: buying the House changed nothing a player could see): the answer reads
+//         "Bought the House · Opens the Garden" from the server's rooms, never a held room; a room rung's answer is its name alone
 //   HW-9  A HELD ROOM IS NOT SOLD (src/data/homestead-tiers.js HELD_HOME_ROOMS: the Trophy
 //         Room hangs nothing): the server still lists its next rung, open and payable,
 //         and the window says nothing is to build, claims no perk and offers no purchase;
@@ -148,6 +150,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     return { t: li.textContent, short: [...li.querySelectorAll('.hw-mat.is-short')].map((m) => m.textContent), btn: b && b.classList.contains('is-on') ? (b.disabled ? 'off' : 'on') : 'none' };
   }), W + list);
   const idle = (page) => wait(page, () => !document.querySelector('[data-hs-win="house"] .hw-house.is-pending'), null, 4000);
+  { // HW-10, pure: the module's own answer words over the fixture's home
+    const H = await import(new URL('../src/shell/windows/house.js', import.meta.url).href);
+    const HS = await import(new URL('../src/session/home-sections.js', import.meta.url).href);
+    const home = HS.homeOf({ read: (k) => clone(SECTIONS)[k] });   // as the window reads it: the held rooms marked (HELD_HOME_ROOMS)
+    const said = [H.boughtWords(home, 'property.homestead', 'House'), H.boughtWords(home, 'room.garden.2', 'Garden: Herb Rows')];
+    if (JSON.stringify(said) !== JSON.stringify(['Bought the House · Opens the Garden', 'Bought the Garden: Herb Rows'])) fails.push('HW-10 the deed\'s answer reads ' + JSON.stringify(said));
+  }
   try {
     {
       const { ctx, page, errors, s, opened } = await open(clone(SECTIONS));
@@ -265,7 +274,7 @@ const MUTANTS = [
   ['a room the home has not opened is offered', 'src/shell/windows/house.js', 'const buyable = open && useful && n && !gated;', 'const buyable = useful && n;'],
   ['a held room\'s next rung reaches the window', 'src/session/home-sections.js', 'const held = r.held === true || HELD_HOME_ROOMS.includes(r.room);', 'const held = r.held === true;'],
   ['a held room still claims its perk', 'src/shell/windows/house.js', 'const idle = r.held || (open && !useful);', 'const idle = open && !useful;'],
-  ['the deed still says it opens a held room', 'src/shell/windows/house.js', 'r.opens === tier.tier && !r.held', 'r.opens === tier.tier'],
+  ['the deed still says it opens a held room', 'src/shell/windows/house.js', "r.opens === tier.tier && !r.held).map((r) => t('house.deed_opens_room', { room: r.name }));", "r.opens === tier.tier).map((r) => t('house.deed_opens_room', { room: r.name }));"],
   ['the reader invents a home', 'src/session/home-sections.js', "  const h = read(cs, 'home');\n", "  const h = read(cs, 'home') || { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Home', tier: 1, need: 0, gold: 1, items: {} }], rooms: [] };\n"],
   ['the room rung goes to the wrong verb', 'src/session/home-intents.js', "cs.edgeIntent('unlock_buy', { offer, shown: shownGold })", "cs.edgeIntent('shop_buy', { offer, qty: 1, shown: shownGold })"],
   ['the Storage is not counted (the bag alone pays)', 'src/shell/windows/house.js', 'const inStorage = stored ? stored.get(it.id) || 0 : null;', 'const inStorage = null;'],

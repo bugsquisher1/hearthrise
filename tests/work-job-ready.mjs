@@ -15,7 +15,7 @@
 //
 //   (WJ-FIRST, a job's first amount at an hour, is retired: the first amount is the whole day, tests/alpha-windows-work.mjs AW-22)
 //   WJ-READY   Collect is on only when the server's section says `due`; past the end on this screen's clock it reads "finishing" and an
-//              off Collect says why; under a minute left reads seconds, never "Collect in 0 m"
+//              off Collect says why; it stands only from the end (C1-F25); under a minute left reads seconds, never "Collect in 0 m"
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -32,12 +32,12 @@ async function pure(base) {
     const WJ = await imp('src/shell/windows/work-jobs.js');
     const job = (endsAt, due) => ({ name: 'Mine Copper Ore', endsAt, due });
     const t0 = 1_000_000;
-    const at = (j, now) => { const l = WJ.jobLineOf(j, now); return [l.words.replace(/ /g, ' '), l.collect, l.why]; };
-    is('WJ-READY', at(job(t0 + 45000, false), t0), ['Mine Copper Ore · Collect in 45 s', false, 'Not done yet · 45 s left'], 'under a minute left');
-    is('WJ-READY', at(job(t0 + 3 * 60000, false), t0), ['Mine Copper Ore · Collect in 3 m', false, 'Not done yet · 3 m left'], 'minutes left');
-    is('WJ-READY', at(job(t0 - 5000, false), t0), ['Mine Copper Ore: finishing', false, 'Finishing · Collect in a moment'], 'past the end, the server not yet');
-    is('WJ-READY', at(job(t0 + 5000, true), t0), ['Mine Copper Ore: done', true, null], 'the server says done');
-    is('WJ-READY', at(null, t0), ['', false, null], 'no job');
+    const at = (j, now) => { const l = WJ.jobLineOf(j, now); return [l.words.replace(/ /g, ' '), l.collect, l.why, l.shown]; };
+    is('WJ-READY', at(job(t0 + 45000, false), t0), ['Mine Copper Ore · Collect in 45 s', false, 'Not done yet · 45 s left', false], 'under a minute left');
+    is('WJ-READY', at(job(t0 + 3 * 60000, false), t0), ['Mine Copper Ore · Collect in 3 m', false, 'Not done yet · 3 m left', false], 'minutes left');
+    is('WJ-READY', at(job(t0 - 5000, false), t0), ['Mine Copper Ore: finishing', false, 'Finishing · Collect in a moment', true], 'past the end, the server not yet');
+    is('WJ-READY', at(job(t0 + 5000, true), t0), ['Mine Copper Ore: done', true, null, true], 'the server says done');
+    is('WJ-READY', at(null, t0), ['', false, null, false], 'no job');
   }
   return fails;
 }
@@ -45,7 +45,8 @@ async function pure(base) {
 const MUTANTS = [
   ['WJ-READY Collect on the screen clock', 'src/shell/windows/work-jobs.js', '  if (job.due) return {', '  if (job.due || now >= job.endsAt) return {'],
   ['WJ-READY 0 m again', 'src/shell/windows/work-jobs.js', 'export const leftWords = (ms) => (ms < 60000 ?', 'export const leftWords = (ms) => (false ?'],
-  ['WJ-READY an off Collect is silent', 'src/shell/windows/work-jobs.js', "collect: false, why: t('work.job_wait_server') };", 'collect: false, why: null };'],
+  ['WJ-READY a grey Collect stands hours before the end', 'src/shell/windows/work-jobs.js', "why: t('work.job_wait_left', { left: leftWords(left) }), shown: false };", "why: t('work.job_wait_left', { left: leftWords(left) }), shown: true };"],
+  ['WJ-READY an off Collect is silent', 'src/shell/windows/work-jobs.js', "why: t('work.job_wait_server'), shown: true };", "why: null, shown: true };"],
 ];
 
 process.exit(await runPureGuard({ guard: GUARD, green: 'Collect waits for the server, seconds under a minute',

@@ -20,6 +20,7 @@ import { nameOf } from '../session/item-sections.js';
 import { piecesFoundIn } from '../session/piece-sections.js';
 import { SALES_PER_PRESS, alwaysSell, depositPlanned } from './back-in-town.js';
 import { runIntent } from './intent-words.js';
+import { wearPlan } from './widgets/upgrade-line.js';
 import { gold, whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
@@ -126,7 +127,7 @@ export async function companyPress(ctx, cs, sc, repaint, s, leftOf) {
 
 /* ONE HERO'S OWN INTENT for its own step of a folded row, its answer handed up to companyPress's runIntent. */
 function heroIntent(ctx, id, h, step, leftOf) {
-  if (id === 'equip') return h.edgeIntent('equip', { equip: Object.assign({}, step.ops) });
+  if (id === 'equip') return wearPlan(ctx.account, h, step.ops, step.wear);
   if (id === 'sell' || id === 'spare') return sellOut((ls) => h.edgeIntent('vendor_sell_many', { lines: ls }), () => leftOf(h, id), step.lines);
   if (id === 'always') return alwaysSell(h, step.items || []);
   return depositPlanned(ctx.account, h, step.lines);

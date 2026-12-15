@@ -21,7 +21,7 @@
 //   Close                Farm, All characters, the legal reader, every window's corner
 //   Back                 Hunts, Market (was Back to the list), Settings (was All settings), Gathering and crafting
 //                        (was All skills), Create a hero (was Back to your characters)
-//   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up)
+//   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up); a task far above the hero's Level asks Take anyway
 //   Enter                Hunts: Enter, Enter anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
 //                        that asks first answers with Enter anyway (src/shell/go-ask.js), Set as next hunt with Set anyway
 //   Sure?                the second press of Equip (a two-handed swap) and of Disband
@@ -64,6 +64,7 @@ export const CONTROLS_TEXT = Object.freeze({
   load_failed: 'Not loaded, trying again',
   loading: 'Loading…',
   take: 'Take',
+  take_anyway: 'Take anyway',
   abandon: 'Abandon',
   enter: 'Enter',
   enter_anyway: 'Enter anyway',

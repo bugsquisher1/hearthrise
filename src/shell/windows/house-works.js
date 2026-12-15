@@ -44,6 +44,8 @@ export const WORKS_HTML = '<section class="hk-works" hidden></section>';
 
 /* the server's word that the hall is whole */
 const hallWhole = (cs) => { const w = raw(cs); return !!w && w.open === true; };
+/** The server's word that the works are open (the House deed held, 1228), false while unsaid. */
+export const worksOpen = (cs) => hallWhole(cs);
 
 /** Paint the works; hidden while the hall is not whole, and until the section has loaded. */
 export function patchWorks(root, ctx, repaint) {

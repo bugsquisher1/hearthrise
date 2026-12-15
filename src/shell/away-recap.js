@@ -96,7 +96,7 @@ import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
-import { bestFind, standoutsOf, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
+import { bestFind, findsOf, standoutsOf, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { t } from '../render/player-text.js';
 import { afterHuntOf, afterHuntWords, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
 import { afterDoneWords } from './hunt-after.js';
@@ -312,6 +312,9 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   /* the absence's best find, gear or a Rare (designer re-read 2026-11-11: the card never named the Iron Platebody): the server's loot tally less what
      it held at the stamp (QA pass 11: one Iron Sword told at 1 h and again at 5 h). A stamp that kept none (the server's mark) names none. */
   const best = a && a.hero && was.b ? bestFind(a.hero.loot, was.b) : null;
+  /* ...and every find of the absence, best first: the card's Best find is the first one a hero can use or one that sells high, never a copy
+     of what the heroes wear (blind playthrough 2026-12-13, C1-F6, C2-F12: away-party.js bestOf) */
+  const finds = best ? findsOf(a.hero.loot, was.b) : [];
   /* the yard that took over: how the hunt ended when the server knows (a death), then the yard and what it trained */
   const then = over ? t('away.done_started', { name, skill: skillWord(trainedBy(h.huntId).skill) }) : '';
   const tail = over ? [died, then, train ? trainWords(train).join(', ') : ''].filter(Boolean).join(SEP) : '';
@@ -322,7 +325,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended,
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
     facts: { name, hunt, place: yard ? yard.doing : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
-      ...(gold || { gold: null }), kills, best,
+      ...(gold || { gold: null }), kills, best, finds,
       train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
       /* `ask`: the session whose tally the line still waits for; `deathSession`: a death during the absence (the card's Bless again) */
       ask: over && !a ? was.s : null, deathSession: over ? (deathRow ? was.s : null) : h.ended && h.endReason === 'died' ? h.sessionId : null },

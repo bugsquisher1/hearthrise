@@ -19,6 +19,8 @@ export const PARTY_TEXT = Object.freeze({
   recruit_ready: 'Recruit · Ready in town',
   lead_words: 'Leader: {name} (walks in front, picks the hunt)',
   kick_ask: 'Remove {name} from the party?',
+  /* Leave party's first press (widgets/party-panel.js leaveOrDisband): the second leaves */
+  leave_ask: 'Leave the party?',
   kicked: '{name} removed from the party',
   lead_pin: 'Lead',
   lead_unpin: 'Let the front lead',
@@ -55,9 +57,14 @@ export const PARTY_TEXT = Object.freeze({
   leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
+  /* a friend's seat whose player is offline (the friends list's presence; widgets/party-panel.js seatWords) */
+  offline: 'Offline',
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */
   seat_removed: 'Removed by {name}',
   seat_died: 'Died',
+  /* A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5): the members' own line once the hunt runs (party-end-lines.js boldPickLine) */
+  bold_pick: '{who} picked Bold · {name} can die here',
+  bold_pick_bare: '{who} picked Bold · {name} can die here · Not blessed',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */

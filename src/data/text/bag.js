@@ -156,8 +156,16 @@ export const BAG_TEXT = Object.freeze({
   selling: 'Selling…',
   /* a Trait piece (inventory/doll.js): the strip, its Sell, the rules that hold Sell off */
   piece_strip: 'Rares',
-  /* the Rare pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
+  /* a fit row's change against the worn piece (inventory/doll.js fitDeltaHtml): none, the very piece worn, a Rare at its worn base's stats */
+  no_change: 'No change',
+  same_as_worn: 'Same as worn',
+  same_stats: 'Same stats',
+  /* the item menu's List on market while the server says trading is off (inventory/menu.js; windows/market-door.js tradingShut) */
+  trading_later: 'Trading opens with the Market',
+  /* the Valuables pick's empty grid while the strip under it holds the account's Rare pieces (inventory/grid.js noneWords) */
   rares_below: 'Rare pieces: {n}, shown below',
+  /* a search under a category that finds nothing there names the categories it does find in (critic 2 F23, 2026-12-13: "Rook" on Gear read No matches) */
+  none_found_in: 'No matches · Found in {cats}',
   piece_sell_ask: 'Sell for {gold}?',
   /* WHO OF THE ACCOUNT A FREE RARE SUITS (src/shell/piece-suits.js): on its row, the press that puts it on that hero, and Sell's second words */
   piece_suits: 'Suits {name}',
@@ -187,7 +195,9 @@ export const BAG_TEXT = Object.freeze({
   carry: 'Carry over',
   carry_head: 'Carry over · {traits}',
   carry_destroys: 'Destroys: {name}',
-  carry_work: 'Work: {need} of {left} left today',
+  /* what moves, to what, and what it costs (blind playthrough 2026-12-13, C1-F22, C2-F17: "Work: 1 h of 10 h left today" read as 1 h left) */
+  carry_moves: 'Moves its Traits onto a plain piece from bag or Storage',
+  carry_work: 'Costs {need} of Work · {left} left today',
   carry_to: 'To: {name} · Item Level {level}',
   carry_needs: 'Needs: {parts} · {gold}',
   carry_parts: '{need} parts from {ground} (have {have})',

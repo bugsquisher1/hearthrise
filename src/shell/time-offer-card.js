@@ -19,8 +19,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { timeOfferOf } from '../session/time-sections.js';
-import { huntBlockOf } from '../session/item-sections.js';
-import { nextWorkPrice } from './windows/house-works.js';
+import { huntBlockOf, goldOf } from '../session/item-sections.js';
+import { homeOf } from '../session/home-sections.js';
+import { nextWorkPrice, worksOpen } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
 import { hoursWords, gold } from '../render/format.js';
 import { runIntent } from './intent-words.js';
@@ -43,6 +44,18 @@ export function offerShown(cs) {
   return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;
 }
 
+/** THE GOLD'S FIRST ANSWER (critic 2026-12-13 C1-F26: "+2 h for 222,304 gp · Your purse is filling up" while the House sat unbought): the
+    hunting card's sentence names the House deed the purse covers (gold alone, its tier reached) or, the works open, the next work it covers,
+    so the block is never pushed as what the gold is for. Words only: every price and gate is the server's section. Null for none. Pure over cs. */
+export function goldFirstWords(cs) {
+  const purse = goldOf(cs), home = homeOf(cs);
+  if (!Number.isSafeInteger(purse)) return null;
+  const deed = home ? home.tiers.find((x) => !x.owned) : null;
+  if (deed && deed.need <= home.tier && !deed.items.length && deed.gold <= purse) return t('coach.offer_goal', { name: deed.name });
+  const wp = worksOpen(cs) ? nextWorkPrice(cs) : null;
+  return wp && wp <= purse ? t('coach.offer_goal_work') : null;
+}
+
 /** The card's markup in the coach's own box (.hs-pointer), or '' when the server offers nothing. Buttons off while an answer is out. */
 export function offerCardHtml(cs) {
   const o = offerShown(cs);
@@ -59,7 +72,7 @@ export function offerCardHtml(cs) {
      46 px scroll box, under the offer's sentence): it stands under the title, outside the box that scrolls (shell.css .hs-coach-price). */
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : '') + '">'
     + '<b>' + esc(title) + '</b> ' + (block ? '<small class="hs-coach-sub hs-coach-price">' + esc(block) + '</small>' : '')
-    + '<span class="hs-coach-text">' + esc(t(works ? 'coach.offer_works' : 'coach.offer'))
+    + '<span class="hs-coach-text">' + esc(works ? t('coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))
     + (q ? '<small class="hs-coach-sub">' + esc(t('coach.offer_block_when')) + '</small>' : '')
     + (works ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
     + (sc.msg ? '<small class="hs-coach-sub hs-coach-say" role="status">' + esc(sc.msg) + '</small>' : '') + '</span>'

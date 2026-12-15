@@ -35,6 +35,9 @@
 //         point spent as suggested" standing, each Level's line replacing the last in the same words): through the real alert centre, three
 //         Levels in view stand as ONE talent line saying every point since the first, naming the roads; once it is closed the next Level is
 //         told alone
+//   RC-15 THE BEST FIND IS ONE A HERO CAN USE OR SELL HIGH (blind playthrough 2026-12-13, C1-F6, C2-F12: "Best find: Bronze Platebody" when
+//         every hero wore one): a copy of worn gear is no Best find and the line is left out; a hero's upgrade leads with who it is for, over
+//         a dearer valuable; with no use, a valuable that sells high; a Trait piece still leads
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -42,6 +45,7 @@
 // ci-run: node tests/return-card.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { storeBillOf, awayTalentOf, resultsOf, jobsOf, bestOf, endedLineOf, nextOf, tallyPaidOf, BILL_SHARE } from '../src/shell/away-party.js';
+import { lootFor, lootForWords } from '../src/shell/loot-for.js';
 import { ALERT_INDEX } from '../src/data/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
@@ -274,6 +278,26 @@ const hero = (slot, o = {}) => {
   cs.sections = { ...cs.sections, talents: sec(5, { ...road, 'fireball.r2': true, 'fireball.r3': true, 'fireball.r4': true }) }; await say();
   check('RC-14', JSON.stringify(lines()) === '["Hale: 1 Talent point spent as suggested (Fireball)"]', 'after the line is closed the next Level is told alone (' + JSON.stringify(lines()) + ')');
   centre.destroy();
+}
+
+/* RC-15 */
+{
+  /* Orla, Level 20, wears a Bronze Platebody: another one is no find for her, the Iron one is her upgrade (../src/shell/loot-for.js lootFor,
+     the Equip upgrades read), the Grate-Iron Sliver a valuable that sells high */
+  const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };
+  const orla = { slot: 0, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
+  const useOf = (id) => lootFor([orla], id);
+  const of = (finds) => bestOf([line(0, 'Orla', { best: finds[0], finds })], () => [], useOf);
+  const copy = of(['bronze_platebody']);
+  check('RC-15', copy === null, 'a copy of what the heroes wear is no Best find: the line is left out (' + JSON.stringify(copy && copy.id) + ')');
+  const up = of(['crown_shard', 'bronze_platebody', 'iron_platebody']);
+  check('RC-15', !!up && up.id === 'iron_platebody' && !!up.use && up.use.verdict === 'upgrade' && lootForWords(up.use) === 'Upgrade for Orla',
+    'a hero\'s upgrade leads, over a dearer valuable (' + JSON.stringify(up && [up.id, up.use && lootForWords(up.use)]) + ')');
+  const sells = of(['bronze_platebody', 'crown_shard']);
+  check('RC-15', !!sells && sells.id === 'crown_shard' && sells.use === null, 'with no use, a valuable that sells high (' + JSON.stringify(sells && sells.id) + ')');
+  const rare = { id: 'p9', base: 'bronze_helm', rarity: 'rare', traits: [{ id: 'keen', rank: 1 }] };
+  const piece = bestOf([line(0, 'Orla', { best: 'iron_platebody', finds: ['iron_platebody'] })], () => [rare], useOf);
+  check('RC-15', !!piece && piece.piece === rare, 'a Trait piece still leads (CONTROL)');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

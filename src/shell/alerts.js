@@ -61,7 +61,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, boldPickLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -456,6 +456,9 @@ export function createAlertCenter(account, opts) {
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
     const ended = jobDone(cs);
     if (ended) now.push(ended);
+    /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
+    const bold = boldPickLine(account, cs, who);
+    if (bold) now.push(bold);
     const titled = titleNewsOf(cs, (id) => wasSeen(cs, id));
     if (titled) now.push(titled);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */

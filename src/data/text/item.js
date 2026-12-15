@@ -49,7 +49,7 @@ export const ITEM_TEXT = Object.freeze({
   /* a made imbuement (src/data/items.js tag 'imbue'; 21-flame-temper-imbue-loot.md 3.6): the slot it goes on, what it does for this hero */
   kind_imbue: 'Imbuement, {slot}',
   imbue_effect: 'Effect',
-  kind_rare: 'Rare',
+  kind_rare: 'Valuable',
 
   /* A piece's resistance, one stat line a kind (src/shell/bag-model.js statLines): {element} is the monster page's own word for it
      (monster.el_ember "Fire", monster.el_physical "Physical"), and the number beside it is how much less the wearer takes. */

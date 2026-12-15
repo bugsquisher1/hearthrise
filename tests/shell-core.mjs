@@ -1483,6 +1483,14 @@ async function runTests(mods) {
     eq(came({ state: 'waited', why: 'chose_wait' }), 'Wrenna waited in town', 'chose to wait');
     eq(came({ state: 'resumed', kind: 'artisan', id: 'fuel_bones' }), '', 'back on the job: the pointer\'s own line says it');
     eq(came({ state: 'started', skill: 'melee' }, 's-0'), '', 'another hunt\'s summary says nothing of this one');
+    /* A PARTY HERO (first-day playthrough 2026-12-13 F10: "Train Melee at the yard" offered, then "heading to the yard" while he idled): the yard's
+       quote refuses a hero in a party, so it is offered none, a yard pick the server holds waits in town saying why, and a pending one is no walk */
+    const PARTY = { id: '11111111-0000-4000-8000-0000000000aa', self_seat: 1, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Bramwick' }, { seat: 1, name: 'Wrenna' }] };
+    const seat = (after) => ({ read: (k) => ({ hunt_after: after, training: TR, party: PARTY })[k] });
+    const inParty = HA.afterChoices(seat({ choice: 'train', skill: 'melee', job: null }));
+    eq(JSON.stringify(inParty.options.map((o) => o.value)) + ' · ' + inParty.picked + ' · ' + inParty.note, '["wait"] · wait · Leave the party to train', 'a party hero\'s choices');
+    eq(HA.afterDoneWords(seat({ choice: 'wait', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done: { state: 'pending', skill: 'melee', place: 'yard' } } }), 's-1', 'Wrenna'),
+      'Wrenna waited in town · Leave the party to train', 'a party hero\'s yard pick never reads as heading there');
   });
 
   /* ── R3g-R3j: THE RETURN NEVER LIES OR GOES SILENT (full-game audit 2026-11-18, A2 A6 A22 A23; src/shell/away-recap.js) ── */
@@ -2028,6 +2036,16 @@ async function runTests(mods) {
       ok(/<dt>Coins<\/dt><dd data-stat="gold">/.test(html) && !/<dt>Gold<\/dt><dd data-stat="gold">/.test(html), 'the coins row is labelled Coins');
       ok(/<dt>Coins and loot value per hour<\/dt><dd data-stat="perHour\.goldAndLoot">/.test(html), 'and its rate says it is coins and loot');
     });
+
+    t('R11 an own supply says how long it lasts at the hunt\'s rate, once the server rates it (critic 2026-12-13 C1-F28)', () => {
+      const hero = { rated: true, supplies: [{ item: 'cooked_shrimp', source: 'own', count: 60 }, { item: 'raw_meat', source: 'store', count: 9 },
+        { item: 'small_potion', source: 'own', count: 0 }] };
+      const bag = [{ id: 'cooked_shrimp', qty: 83 }, { id: 'raw_meat', qty: 5 }, { id: 'small_potion', qty: 4 }];
+      const got = AN.ownSuppliesLast(hero, bag, 60 * MIN);
+      eq([...got.entries()], [['cooked_shrimp', 83 * MIN]], '60 eaten in 1 h, 83 left: 1 h 23 m; a store line and an unused one say nothing');
+      eq(AN.ownSuppliesLast(Object.assign({}, hero, { rated: false }), bag, 60 * MIN).size, 0, 'before the server rates the hunt: no forecast');
+      eq(AN.ownSuppliesLast(hero, [], 60 * MIN).size, 0, 'none left in the bag: no line');
+    });
   }
 
   await Promise.all(later);
@@ -2078,6 +2096,9 @@ async function load(base) {
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  /* critic 2026-12-13 C1-F28 */
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (!hero || !hero.rated || !(sessionMs > 0)", to: "if (!hero || !(sessionMs > 0)" },
+  { test: 'R11', file: 'src/shell/widgets/analyzer.js', from: "if (x.source !== 'own' || !(x.count > 0)", to: "if (!(x.count > 0)" },
   /* live audit 2026-12-07 (lane/audit-ui-1208) */
   { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
   { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
@@ -2111,7 +2132,9 @@ const MUTANTS = [
   /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at', to: 'was.s === next.s && next.at' },
   /* newcomer audit 2026-12-05: the yard offered under its Level */
-  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr)) {", to: "row.place === 'yard') {" },
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr) && !party) {", to: "row.place === 'yard' && !party) {" },
+  /* ...and no yard choice for a party hero (first-day playthrough 2026-12-13 F10) */
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr) && !party) {", to: "row.place === 'yard' && !underYard(tr)) {" },
   /* W17: rise (Hunt prep rises over the bar whenever it needs the room, Coordinator review 2026-11-17) */
   { test: 'W17', file: 'src/shell/window-manager.js', from: '(rise || cap < DOCK_ROOM_PX)', to: '(cap < DOCK_ROOM_PX)' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: 'over: true, rise: true,', to: 'over: true,' },

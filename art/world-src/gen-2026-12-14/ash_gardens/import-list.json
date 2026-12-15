@@ -167,6 +167,186 @@
   },
   {
    "set": "ash_gardens",
+   "id": "ash_gardens_a",
+   "clip": "tileset",
+   "family": "ashgarden",
+   "tileset": "7a9940ff-5a11-4fcb-9532-e6be417b936e",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e.json",
+   "verdict": "pass",
+   "reason": "warm grey gravel walk (lower) / pale pyre-ash bed (upper): the base pair; gravel re-ranked onto bright warm greys (floor luminance 0.231), ash onto pale greys (0.492) with its shoots kept as dull olives; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_gardens_growth-gravel",
+   "clip": "tileset",
+   "family": "ashgarden",
+   "tileset": "09880361-b5a4-430c-81d6-1a1991f74c9d",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/09880361-b5a4-430c-81d6-1a1991f74c9d.json",
+   "verdict": "pass",
+   "reason": "dense thorn growth (lower, blocks) / gravel (upper); re-ranked onto near-black, dark green and teal-grey (0.024) with the red hooks kept red, dark so the bodies read on it; base side re-textured from the base; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_gardens_wall-gravel",
+   "clip": "tileset",
+   "family": "ashgarden",
+   "tileset": "abea304a-06b7-48e4-98de-0ef150a03f79",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/abea304a-06b7-48e4-98de-0ef150a03f79.json",
+   "verdict": "pass",
+   "reason": "garden wall footing (lower, rise) / gravel (upper); drawn as brown brick, re-ranked onto dark old grey stone (0.023); base side re-textured from the base; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_heap",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap.png",
+   "candidate": "ash_gardens/ag_ash_heap/0.png",
+   "job": "58d10de6-c8ca-4288-b48b-ee2cb088c13b",
+   "verdict": "pass",
+   "reason": "grey pyre-ash heap, ladder, three sieves on poles, pale shoots; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_heap_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap_alt.png",
+   "candidate": "ash_gardens/ag_ash_heap/2.png",
+   "job": "58d10de6-c8ca-4288-b48b-ee2cb088c13b",
+   "verdict": "pass",
+   "reason": "the same heap, ladder right, two sieves; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_sowing_chapel",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_sowing_chapel.png",
+   "candidate": "ash_gardens/ag_sowing_chapel/3.png",
+   "job": "f495028c-9770-425c-bf44-eb39d43bcc86",
+   "verdict": "pass",
+   "reason": "small broken stone chapel, roots pouring out of the doorway and windows; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_sowing_chapel_alt",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_sowing_chapel_alt.png",
+   "candidate": "ash_gardens/ag_sowing_chapel/1.png",
+   "job": "f495028c-9770-425c-bf44-eb39d43bcc86",
+   "verdict": "pass",
+   "reason": "the chapel with a bell cote, door open, roots at the door; front-on 128 canvas, palette-locked, no matte made"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_basket",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_ash_basket.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c00",
+   "verdict": "pass",
+   "reason": "wicker basket heaped with ash; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_seed_sacks",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_seed_sacks.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c06",
+   "verdict": "pass",
+   "reason": "two tied grey seed sacks; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_watering_can",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_watering_can.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c02",
+   "verdict": "pass",
+   "reason": "dented iron watering can; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_cold_frame",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_cold_frame.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c03",
+   "verdict": "pass",
+   "reason": "glass-topped seed box; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_trellis",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_trellis.png",
+   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
+   "candidate": "ag-props-a/c04",
+   "verdict": "pass",
+   "reason": "wooden trellis tangled with grey thorn stems; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_broken_urn",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_broken_urn.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c00",
+   "verdict": "pass",
+   "reason": "broken stone urn spilling ash; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_rake_and_hoe",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_rake_and_hoe.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c06",
+   "verdict": "pass",
+   "reason": "crossed rake and hoe (31 px tall, 1 over the flat size); palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_thorn_clump",
+   "clip": "prop",
+   "class": "standing",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_thorn_clump.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c02",
+   "verdict": "pass",
+   "reason": "grey thorn clump (no red hooks drawn); palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_stepping_stones",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_stepping_stones.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c08",
+   "verdict": "pass",
+   "reason": "three grey stepping stones (32 px tall, 2 over the flat size); palette-locked"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ag_ash_spill",
+   "clip": "prop",
+   "class": "flat",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_ash_spill.png",
+   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
+   "candidate": "ag-props-b/c04",
+   "verdict": "pass",
+   "reason": "pale ash spill; palette-locked"
+  },
+  {
+   "set": "ash_gardens",
    "id": "ash_briar",
    "clip": "still",
    "facing": "east",
@@ -2107,210 +2287,489 @@
   },
   {
    "set": "ash_gardens",
-   "id": "ash_gardens_a",
-   "clip": "tileset",
-   "family": "ashgarden",
-   "tileset": "7a9940ff-5a11-4fcb-9532-e6be417b936e",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/7a9940ff-5a11-4fcb-9532-e6be417b936e.json",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/east.png",
    "verdict": "pass",
-   "reason": "warm grey gravel walk (lower) / pale pyre-ash bed (upper): the base pair; gravel re-ranked onto bright warm greys (floor luminance 0.231), ash onto pale greys (0.492) with its shoots kept as dull olives; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ash_gardens_growth-gravel",
-   "clip": "tileset",
-   "family": "ashgarden",
-   "tileset": "09880361-b5a4-430c-81d6-1a1991f74c9d",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/09880361-b5a4-430c-81d6-1a1991f74c9d.json",
-   "verdict": "pass",
-   "reason": "dense thorn growth (lower, blocks) / gravel (upper); re-ranked onto near-black, dark green and teal-grey (0.024) with the red hooks kept red, dark so the bodies read on it; base side re-textured from the base; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ash_gardens_wall-gravel",
-   "clip": "tileset",
-   "family": "ashgarden",
-   "tileset": "abea304a-06b7-48e4-98de-0ef150a03f79",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/tiles/abea304a-06b7-48e4-98de-0ef150a03f79.json",
-   "verdict": "pass",
-   "reason": "garden wall footing (lower, rise) / gravel (upper); drawn as brown brick, re-ranked onto dark old grey stone (0.023); base side re-textured from the base; by ash_gardens/match-bases.mjs (raw responses in tiles/raw)"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_ash_heap",
-   "clip": "piece",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap.png",
-   "candidate": "ash_gardens/ag_ash_heap/0.png",
-   "job": "58d10de6-c8ca-4288-b48b-ee2cb088c13b",
-   "verdict": "pass",
-   "reason": "grey pyre-ash heap, ladder, three sieves on poles, pale shoots; front-on 128 canvas, palette-locked, no matte made"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_ash_heap_alt",
-   "clip": "piece",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_ash_heap_alt.png",
-   "candidate": "ash_gardens/ag_ash_heap/2.png",
-   "job": "58d10de6-c8ca-4288-b48b-ee2cb088c13b",
-   "verdict": "pass",
-   "reason": "the same heap, ladder right, two sieves; front-on 128 canvas, palette-locked, no matte made"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_sowing_chapel",
-   "clip": "piece",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_sowing_chapel.png",
-   "candidate": "ash_gardens/ag_sowing_chapel/3.png",
-   "job": "f495028c-9770-425c-bf44-eb39d43bcc86",
-   "verdict": "pass",
-   "reason": "small broken stone chapel, roots pouring out of the doorway and windows; front-on 128 canvas, palette-locked, no matte made"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_sowing_chapel_alt",
-   "clip": "piece",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/pieces/ag_sowing_chapel_alt.png",
-   "candidate": "ash_gardens/ag_sowing_chapel/1.png",
-   "job": "f495028c-9770-425c-bf44-eb39d43bcc86",
-   "verdict": "pass",
-   "reason": "the chapel with a bell cote, door open, roots at the door; front-on 128 canvas, palette-locked, no matte made"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_ash_basket",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_ash_basket.png",
-   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
-   "candidate": "ag-props-a/c00",
-   "verdict": "pass",
-   "reason": "wicker basket heaped with ash; palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_seed_sacks",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_seed_sacks.png",
-   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
-   "candidate": "ag-props-a/c06",
-   "verdict": "pass",
-   "reason": "two tied grey seed sacks; palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_watering_can",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_watering_can.png",
-   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
-   "candidate": "ag-props-a/c02",
-   "verdict": "pass",
-   "reason": "dented iron watering can; palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_cold_frame",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_cold_frame.png",
-   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
-   "candidate": "ag-props-a/c03",
-   "verdict": "pass",
-   "reason": "glass-topped seed box; palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_trellis",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_trellis.png",
-   "job": "cc9e08ff-f913-4584-bd67-5554e60d3367",
-   "candidate": "ag-props-a/c04",
-   "verdict": "pass",
-   "reason": "wooden trellis tangled with grey thorn stems; palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_broken_urn",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_broken_urn.png",
-   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
-   "candidate": "ag-props-b/c00",
-   "verdict": "pass",
-   "reason": "broken stone urn spilling ash; palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_rake_and_hoe",
-   "clip": "prop",
-   "class": "flat",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_rake_and_hoe.png",
-   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
-   "candidate": "ag-props-b/c06",
-   "verdict": "pass",
-   "reason": "crossed rake and hoe (31 px tall, 1 over the flat size); palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_thorn_clump",
-   "clip": "prop",
-   "class": "standing",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_thorn_clump.png",
-   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
-   "candidate": "ag-props-b/c02",
-   "verdict": "pass",
-   "reason": "grey thorn clump (no red hooks drawn); palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_stepping_stones",
-   "clip": "prop",
-   "class": "flat",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_stepping_stones.png",
-   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
-   "candidate": "ag-props-b/c08",
-   "verdict": "pass",
-   "reason": "three grey stepping stones (32 px tall, 2 over the flat size); palette-locked"
-  },
-  {
-   "set": "ash_gardens",
-   "id": "ag_ash_spill",
-   "clip": "prop",
-   "class": "flat",
-   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/props/ag_ash_spill.png",
-   "job": "c8ddb86b-1848-4604-a633-56f4f0369adc",
-   "candidate": "ag-props-b/c04",
-   "verdict": "pass",
-   "reason": "pale ash spill; palette-locked"
+   "reason": "8-facing body, one look across facings"
   },
   {
    "set": "ash_gardens",
    "id": "ash_carrier",
-   "clip": "all",
-   "verdict": "repour",
-   "source_id": "art/world-src/gen-2026-12-14/fell-final/ogre_bucker",
-   "change": "re-pour of Hobb's Fell ogre_bucker at its class and size (54 px): grey ash on the arms to the elbows by script, palette-locked; the wicker ash basket on his back is NOT drawn (0 gens re-pour, designer OK 2026-12-15)",
-   "head": "the ogre_bucker head re-poured the same way (no new head drawn)",
-   "gens": 0
+   "clip": "still",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
   },
   {
    "set": "ash_gardens",
-   "id": "sister_marl_v1",
-   "clip": "all",
-   "candidate": "ash_gardens/sister_marl-v1",
-   "verdict": "reject",
-   "reason": "first Marl read as a thin ghostly woman, not a root mass; re-rolled broader once"
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/north.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
   },
   {
    "set": "ash_gardens",
-   "id": "ash_sower",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/south.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/north-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/north-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/south-east.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "still",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/rot/south-west.png",
+   "verdict": "pass",
+   "reason": "8-facing body, one look across facings"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/south",
+   "from": "ash_gardens/ash_carrier/idle/south",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2,3,4,5,7,8"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/south-west",
+   "from": "ash_gardens/ash_carrier/idle/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/west",
+   "from": "ash_gardens/ash_carrier/idle/west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2,3"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/north-west",
+   "from": "ash_gardens/ash_carrier/idle/north-west",
+   "frames": 9,
+   "verdict": "pass",
+   "lay": "calm idle for anim-audit [box] (4 px); calm loop from raw frames 0,1,2"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/north",
+   "from": "ash_gardens/ash_carrier/idle/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/north-east",
+   "from": "ash_gardens/ash_carrier/idle/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/east",
+   "from": "ash_gardens/ash_carrier/idle/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "idle",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/idle/south-east",
+   "from": "ash_gardens/ash_carrier/idle/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/south",
+   "from": "ash_gardens/ash_carrier/walk/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/south-west",
+   "from": "ash_gardens/ash_carrier/walk/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/west",
+   "from": "ash_gardens/ash_carrier/walk/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/north-west",
+   "from": "ash_gardens/ash_carrier/walk/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/north",
+   "from": "ash_gardens/ash_carrier/walk/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/north-east",
+   "from": "ash_gardens/ash_carrier/walk/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
    "clip": "walk",
    "facing": "east",
-   "candidate": "ash_gardens/ash_sower/walk-r1/east",
-   "verdict": "reject",
-   "reason": "short-step re-roll still splits on 4 frames; the stride-cut loop is kept"
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/east",
+   "from": "ash_gardens/ash_carrier/walk/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "walk",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/walk/south-east",
+   "from": "ash_gardens/ash_carrier/walk/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/south",
+   "from": "ash_gardens/ash_carrier/attack/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/south-west",
+   "from": "ash_gardens/ash_carrier/attack/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/west",
+   "from": "ash_gardens/ash_carrier/attack/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/north-west",
+   "from": "ash_gardens/ash_carrier/attack/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/north",
+   "from": "ash_gardens/ash_carrier/attack/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/north-east",
+   "from": "ash_gardens/ash_carrier/attack/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/east",
+   "from": "ash_gardens/ash_carrier/attack/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "attack",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/attack/south-east",
+   "from": "ash_gardens/ash_carrier/attack/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/south",
+   "from": "ash_gardens/ash_carrier/hit/south",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/south-west",
+   "from": "ash_gardens/ash_carrier/hit/south-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/west",
+   "from": "ash_gardens/ash_carrier/hit/west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/north-west",
+   "from": "ash_gardens/ash_carrier/hit/north-west",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/north",
+   "from": "ash_gardens/ash_carrier/hit/north",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/north-east",
+   "from": "ash_gardens/ash_carrier/hit/north-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/east",
+   "from": "ash_gardens/ash_carrier/hit/east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "hit",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/hit/south-east",
+   "from": "ash_gardens/ash_carrier/hit/south-east",
+   "frames": 7,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "south",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/south",
+   "from": "ash_gardens/ash_carrier/death/south",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "south-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/south-west",
+   "from": "ash_gardens/ash_carrier/death/south-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/west",
+   "from": "ash_gardens/ash_carrier/death/west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "north-west",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/north-west",
+   "from": "ash_gardens/ash_carrier/death/north-west",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "north",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/north",
+   "from": "ash_gardens/ash_carrier/death/north",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "north-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/north-east",
+   "from": "ash_gardens/ash_carrier/death/north-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/east",
+   "from": "ash_gardens/ash_carrier/death/east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "death",
+   "facing": "south-east",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens-final/ash_carrier/death/south-east",
+   "from": "ash_gardens/ash_carrier/death/south-east",
+   "frames": 9,
+   "verdict": "pass"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_carrier",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/ash_carrier.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "from_body": "ash_gardens-final/ash_carrier/rot/south.png",
+   "reason": "drawn from the new body by script (0 gens): a 16x16 face crop of the south still at 2x, palette-snapped; the face with the basket rim behind. Chunkier than the drawn 32 px heads; a drawn head would cost 10 gens, over the 60 cap"
   }
  ]
 }

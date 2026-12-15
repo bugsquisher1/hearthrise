@@ -131,8 +131,8 @@ export const HEADS = Object.freeze([
   /* the Charwood's four drawn heads (lane f73f506); the Dead Collier's comes with its re-poured body */
   ...['soot_devil', 'reek', 'char_oak', 'smolder'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
   /* the Icehouse's five (lane 10a3fc2, pushed early ahead of the bodies) */
-  ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' four drawn heads (lane a34d18b); the Ash Carrier's comes with its re-poured body */
-  ...['ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
+  ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),  /* the Ash Gardens' five (lane a34d18b; the Ash Carrier's f8d8980, a crop of his drawn body until his drawn head lands) */
+  ...['ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl', 'ash_carrier'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),

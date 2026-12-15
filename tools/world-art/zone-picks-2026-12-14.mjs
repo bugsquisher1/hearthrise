@@ -144,12 +144,16 @@ export const ZONE_BODIES = Object.freeze([
     ['coldwell', 'brute', 'efbfb73f-3a68-4afa-94bf-c497e723fbea', 'shadow,stone,earth,iron,steel,mithril,bone']]
     .map(([id, cls, object, ramps]) => ({ set: 'icefolk', id, cls, ramps, object, name: 'IH ' + id.replace(/_/g, ' '), all: `${G14}/the_icehouse-final/${id}` })),  /* THE ASH GARDENS (lane/art-gen-2026-12-14 28fef99, 316 gens): four bodies drawn whole and read on the lane (idles calm, stride 0 of 32
      split). Classes by the stills: the Ash Briar 34 px and the Seed Spitter 32 (the lane's grey-green lay), vermin; the Ash Sower 38,
-     character; Sister Marl 53 (a broad root mass), brute. The Ash Carrier comes on its own. Set `ashfolk`, staged with the ground. */
+     character; Sister Marl 53 (a broad root mass) and the Ash Carrier 57 (the Fell's ogre bucker redrawn with a wicker ash basket
+     on his back, f8d8980, 51 gens), brute. Set `ashfolk`, staged with the ground. */
   ...[['ash_briar', 'vermin', '83c7a2c1-c1b3-4ffd-9cbc-f6aa8b0c5b77', 'shadow,stone,earth,cloth,blood,iron'],
     ['seed_spitter', 'vermin', '065a33ea-670c-45c1-ac8d-00a85394553e', 'shadow,moss,leaf,stone,mithril'],
     ['ash_sower', 'character', 'f9140ccf-c80a-43cc-bf9c-331181fff76e', 'shadow,stone,earth,bronze,iron,skin,bone'],
-    ['sister_marl', 'brute', '56232ca5-7397-4233-a057-f772484855ef', 'shadow,stone,earth,iron']]
-    .map(([id, cls, object, ramps]) => ({ set: 'ashfolk', id, cls, ramps, object, name: 'AG ' + id.replace(/_/g, ' '), all: `${G14}/ash_gardens-final/${id}` })),
+    ['sister_marl', 'brute', '56232ca5-7397-4233-a057-f772484855ef', 'shadow,stone,earth,iron'],
+    ['ash_carrier', 'brute', '42245189-4bea-4a54-bd63-0f1a0fa24c82', 'shadow,earth,stone,bronze,iron']]
+    .map(([id, cls, object, ramps]) => ({ set: 'ashfolk', id, cls, ramps, object, name: 'AG ' + id.replace(/_/g, ' '), all: `${G14}/ash_gardens-final/${id}`,
+      /* the Ash Carrier's north idle shifts a foot 2 px ([step]): its idles hold the still's legs */
+      ...(id === 'ash_carrier' ? { holdLegs: true } : {}) })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

@@ -40,3 +40,17 @@ export const frost = frostN(2); POST.frost = frost; POST.frost1 = frostN(1);
 const SLEET = ['#2b4a6a', '#5c6c7a', '#8a9aa8', '#c4ccd2'].map(hx);
 export const sleet = (im) => each(im, (p) => { const [, s, v] = hsv(...p); if (s >= 0.35 || v < 0.12) return null; return SLEET[v < 0.2 ? 0 : v < 0.32 ? 1 : v < 0.46 ? 2 : 3]; });
 POST.sleet = sleet;
+// greygreen  dull grey-green tint (the Ash Gardens' seed spitter, drawn plain grey): low-saturation pixels go by value onto the palette's
+//        dark green / teal-grey / olive / warm grey ramp; the dark outline (V < 0.12) and coloured pixels are kept.
+const GG = ['#1f3322', '#2e4a52', '#4a5a2a', '#6a6865', '#8a867d'].map(hx);
+export const greygreen = (im) => each(im, (p) => { const [, s, v] = hsv(...p); if (s >= 0.35 || v < 0.12) return null; return GG[v < 0.25 ? 0 : v < 0.38 ? 1 : v < 0.52 ? 2 : v < 0.68 ? 3 : 4]; });
+POST.greygreen = greygreen;
+// novivid  drops vivid yellow-green effect pixels (hue 50-140, S > 0.6, V > 0.45) to clear: a cast swoosh the brief rejects (never vivid green)
+export const novivid = (im) => { const o = { width: im.width, height: im.height, data: new Uint8Array(im.data) }; for (let i = 0; i < o.data.length; i += 4) { if (o.data[i + 3] < 128) continue; const [h, s, v] = hsv(o.data[i], o.data[i + 1], o.data[i + 2]); if (h >= 50 && h <= 140 && s > 0.6 && v > 0.45) o.data[i + 3] = 0; } return o; };
+POST.novivid = novivid;
+// mainpart  keeps only the largest 8-connected opaque part (drops a detached effect outline left after a swoosh is stripped)
+export const mainpart = (im) => { const W = im.width, H = im.height, o = { width: W, height: H, data: new Uint8Array(im.data) }, lab = new Int32Array(W * H).fill(-1), sizes = [];
+  for (let s = 0; s < W * H; s++) { if (lab[s] >= 0 || o.data[s * 4 + 3] < 128) continue; const id = sizes.length, st = [s]; lab[s] = id; let n = 0;
+    while (st.length) { const p = st.pop(); n++; const x = p % W, y = (p / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, q = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && lab[q] < 0 && o.data[q * 4 + 3] >= 128) { lab[q] = id; st.push(q); } } } sizes.push(n); }
+  const keep = sizes.indexOf(Math.max(...sizes)); for (let p = 0; p < W * H; p++) if (lab[p] >= 0 && lab[p] !== keep) o.data[p * 4 + 3] = 0; return o; };
+POST.mainpart = mainpart;

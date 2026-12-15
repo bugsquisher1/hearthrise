@@ -17,11 +17,14 @@
 // sword: the server's `role` melee_dps) with Premium owning every look, plus the server's `crowns` section as each case sets it.
 //   WS-D  THE VERSIONS (pure): every wardrobe look names its roles; a look drawn for a role is drawn by that role; with a weapon it has no
 //         version for, the World draws the role's own outfit (never a wrong weapon); a base outfit is every role's
-//   WS-1  the Shop's tabs are Buy, Sell, Wardrobe and Services; the Wardrobe holds two shelves, Place looks and Showpieces, every look a
-//         drawn portrait, with zero console errors
-//   WS-2  THE STATE IS THIS HERO'S: a staff look reads "No Sword version" and is dimmed (never hidden), a Melee look "Premium", the worn
-//         one "Worn"; picking the staff look leaves Equip off and a press on it says why and sends nothing; picking a Melee look and
-//         Equip sends ONE hr_outfit_set naming it, Equip off while it is out
+//   WS-1  the Shop's tabs are Buy, Sell, Wardrobe and Services; the Wardrobe holds two shelves, Place looks and Showpieces, of the looks
+//         this hero's weapon has a version for, then ONE quiet rack of the rest under one counted line ("No Sword version yet: 10 looks"),
+//         every look a drawn portrait, with zero console errors (live playthrough 2026-12-15)
+//   WS-2  THE STATE IS THIS HERO'S: a staff look sits dimmed in the quiet rack (never hidden) with no word of its own, a Melee look reads
+//         "Premium", the worn one "Wearing"; picking the staff look leaves Equip off and a press on it says why and sends nothing; picking a
+//         Melee look and Equip sends ONE hr_outfit_set naming it, Equip off while it is out
+//   WS-5  THE WORN LOOK (live playthrough 2026-12-15): picked, it says "Wearing" and its press reads "Take off", on, and sends ONE
+//         hr_outfit_set with no look; each look says how it is had ("Yours while Premium runs", "Comes with Premium" when not owned)
 //   WS-3  CLOSED: with the server's store closed no Crowns price or balance shows anywhere in the tab, and Keep is not there
 //   WS-4  OPEN: Keep shows the section's own Crowns and the balance; a balance short of a showpiece leaves its Keep off with how many more;
 //         Keep on a place look sends ONE hr_crown_store_buy at the section's price; a look the account keeps reads "Kept" and offers no Keep
@@ -106,8 +109,9 @@ const pane = (page) => page.evaluate(() => {
   const tiles = Array.from(root.querySelectorAll('.hw-wd-tile')).map((b) => ({ look: b.getAttribute('data-look'), word: b.querySelector('small').textContent,
     off: b.classList.contains('is-off'), drawn: !!b.querySelector('canvas').getAttribute('data-sig'), shelf: b.closest('.hw-wd-rack').getAttribute('data-shelf') }));
   const keep = root.querySelector('[data-hs-act="wd-keep"]');
-  return { tiles, heads: Array.from(root.querySelectorAll('.hw-wd-head')).map((h) => h.textContent), text: root.textContent,
-    equipOff: root.querySelector('[data-hs-act="wd-equip"]').disabled, keepShown: getComputedStyle(keep).display !== 'none', keepText: keep.textContent,
+  const eq = root.querySelector('[data-hs-act="wd-equip"]');
+  return { tiles, heads: Array.from(root.querySelectorAll('.hw-wd-head.is-on')).map((h) => h.textContent), text: root.textContent,
+    equipOff: eq.disabled, equipText: eq.textContent, state: root.querySelector('.hw-wd-state').textContent, get: (root.querySelector('.hw-wd-get') || {}).textContent || '', keepShown: getComputedStyle(keep).display !== 'none', keepText: keep.textContent,
     keepOff: keep.disabled, crowns: root.querySelector('.hw-wd-crowns').textContent, msg: document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg').textContent };
 });
 
@@ -141,22 +145,25 @@ async function checks(overrides) {
     if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="shop"] .hw-wd-tile canvas[data-sig]').length >= 16, null, 8000))) fails.push('WS-1 the portraits were not drawn');
     let p = await pane(page);
     if (!p) { fails.push('WS-1 no Wardrobe pane'); return fails; }
-    if (p.heads.join('|') !== 'Place looks|Showpieces') fails.push('WS-1 the shelves are ' + p.heads.join('|'));
+    const quiet = LOOKS.filter((id) => !hasVersion(id, 'melee_dps'));
+    if (p.heads.join('|') !== 'Place looks|Showpieces|No Sword version yet: ' + quiet.length + ' looks') fails.push('WS-1 the shelves are ' + p.heads.join('|'));
     const byShelf = (sh) => p.tiles.filter((x) => x.shelf === sh).map((x) => x.look).join();
-    const want = (sh) => LOOKS.filter((id) => OUTFIT_ROWS[id].shop === sh).join();
-    if (byShelf('place') !== want('place') || byShelf('show') !== want('show')) fails.push('WS-1 the shelves hold ' + JSON.stringify([byShelf('place'), byShelf('show')]));
+    const want = (sh) => LOOKS.filter((id) => OUTFIT_ROWS[id].shop === sh && hasVersion(id, 'melee_dps')).join();
+    if (byShelf('place') !== want('place') || byShelf('show') !== want('show') || byShelf('none') !== quiet.join()) fails.push('WS-1 the racks hold ' + JSON.stringify([byShelf('place'), byShelf('show'), byShelf('none')]));
+    if (p.tiles.map((x) => x.look).join() !== [want('place'), want('show'), quiet.join()].join()) fails.push('WS-1 the looks with no version are not after the rest');
     if (![STAFF, MELEE, SHOW].every((id) => p.tiles.some((x) => x.look === id))) { fails.push('WS-1 a look is missing from its shelf: ' + p.tiles.map((x) => x.look).join()); return fails; }
     /* WS-2 */
     const tile = (id) => p.tiles.find((x) => x.look === id) || {};
-    if (tile(STAFF).word !== 'No Sword version' || !tile(STAFF).off) fails.push('WS-2 a staff look on a sword hero reads ' + JSON.stringify(tile(STAFF)));
+    if (tile(STAFF).word !== '' || !tile(STAFF).off || tile(STAFF).shelf !== 'none') fails.push('WS-2 a staff look on a sword hero reads ' + JSON.stringify(tile(STAFF)));
     if (tile(MELEE).word !== 'Premium' || tile(MELEE).off) fails.push('WS-2 a Melee look reads ' + JSON.stringify(tile(MELEE)));
-    if (tile(SHOW).word !== 'Worn') fails.push('WS-2 the worn look reads ' + JSON.stringify(tile(SHOW)));
+    if (tile(SHOW).word !== 'Wearing') fails.push('WS-2 the worn look reads ' + JSON.stringify(tile(SHOW)));
     /* WS-3 CLOSED (the section as it lands) */
     if (/Crowns|\d{3} Crowns/.test(p.text) || p.keepShown || p.crowns) fails.push('WS-3 the store is closed and the tab shows a price: ' + JSON.stringify({ keep: p.keepText, crowns: p.crowns }));
     await page.click(`[data-hs-act="wd-pick"][data-look="${STAFF}"]`);
     await page.waitForTimeout(150);
     p = await pane(page);
     if (!p.equipOff) fails.push('WS-2 Equip is on for a look with no version for the hero\'s weapon');
+    if (p.get !== 'Yours while Premium runs') fails.push('WS-5 a look Premium owns says how it is had: ' + JSON.stringify(p.get));
     await page.dispatchEvent('[data-hs-win="shop"] [data-hs-act="wd-equip"]', 'pointerdown');
     await page.waitForTimeout(100);
     p = await pane(page);
@@ -170,6 +177,23 @@ async function checks(overrides) {
     await page.waitForTimeout(800);
     const sets = s.calls.filter((c) => c.name === 'hr_outfit_set');
     if (sets.length !== 1 || sets[0].body.p_outfit !== MELEE || sets[0].body.p_slot !== 0) fails.push('WS-2 Equip sent ' + JSON.stringify(sets.map((c) => c.body)));
+    /* WS-5 the worn look: Wearing, and Take off sends the outfit verb with no look */
+    await page.click(`[data-hs-act="wd-pick"][data-look="${SHOW}"]`);
+    await page.waitForTimeout(150);
+    p = await pane(page);
+    if (p.state !== 'Wearing' || p.equipText !== 'Take off' || p.equipOff) fails.push('WS-5 the worn look reads ' + JSON.stringify({ state: p.state, press: p.equipText, off: p.equipOff }));
+    if (!p.equipOff) await page.click('[data-hs-win="shop"] [data-hs-act="wd-equip"]');
+    await page.waitForTimeout(800);
+    const offs = s.calls.filter((c) => c.name === 'hr_outfit_set').slice(1);
+    if (offs.length !== 1 || offs[0].body.p_outfit !== null || offs[0].body.p_slot !== 0) fails.push('WS-5 Take off sent ' + JSON.stringify(offs.map((c) => c.body)));
+    s.env.outfit = Object.assign(clone(s.env.outfit), { owned: s.env.outfit.owned.filter((id) => id !== STAFF) });
+    await push(page, s);
+    await page.click(`[data-hs-act="wd-pick"][data-look="${STAFF}"]`);
+    await page.waitForTimeout(150);
+    p = await pane(page);
+    if (p.get !== 'Comes with Premium') fails.push('WS-5 a look not owned says how it is had: ' + JSON.stringify(p.get));
+    s.env.outfit = Object.assign(clone(s.env.outfit), { owned: [...s.env.outfit.owned, STAFF] });
+    await page.click(`[data-hs-act="wd-pick"][data-look="${MELEE}"]`);
     /* WS-4 OPEN, 500 Crowns, the account keeping the staff look */
     s.env.crowns = crowns(true, 500, [STAFF]);
     await push(page, s);
@@ -183,7 +207,7 @@ async function checks(overrides) {
     const short = price(SHOW) - 500;
     if (!p.keepOff || !new RegExp('Need ' + short + ' more Crowns').test(p.crowns)) fails.push('WS-4 a short balance leaves Keep ' + JSON.stringify({ off: p.keepOff, crowns: p.crowns }));
     p = await pane(page);
-    if ((p.tiles.find((x) => x.look === STAFF) || {}).word !== 'No Sword version') fails.push('WS-4 a kept look this weapon cannot wear reads ' + JSON.stringify(p.tiles.find((x) => x.look === STAFF)));
+    if ((p.tiles.find((x) => x.look === STAFF) || {}).shelf !== 'none') fails.push('WS-4 a kept look this weapon cannot wear reads ' + JSON.stringify(p.tiles.find((x) => x.look === STAFF)));
     await page.click(`[data-hs-act="wd-pick"][data-look="${STAFF}"]`);
     await page.waitForTimeout(150);
     p = await pane(page);
@@ -211,11 +235,15 @@ async function checks(overrides) {
 const MUTANTS = [
   ['the World draws a look\'s own weapon for every role (WS-D)', 'src/data/hunt-outfits.js', '  if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[ROLE_OUTFIT[role]];', '  if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[outfit];'],
   ['a look with no version is equippable (WS-2)', 'src/shell/windows/wardrobe.js', "    canEquip: state === 'premium' || state === 'kept',", "    canEquip: state !== 'worn' && state !== 'unknown',"],
-  ['a look with no version is hidden (WS-1)', 'src/shell/windows/wardrobe.js', '  return WARDROBE_IDS.map((id) => lookFacts(id, o, role, c));', '  return WARDROBE_IDS.map((id) => lookFacts(id, o, role, c)).filter((f) => f.state !== \'no_version\');'],
+  ['a look with no version is hidden (WS-1)', 'src/shell/windows/wardrobe.js', ".concat(list.filter((f) => f.state === 'no_version'));", ';'],
+  ['the looks with no version sit on their shelves (WS-1)', 'src/shell/windows/wardrobe.js', "const rackOf = (f) => (f.state === 'no_version' ? QUIET : f.shelf);", 'const rackOf = (f) => f.shelf;'],
+  ['the worn look offers Equip, not Take off (WS-5)', 'src/shell/windows/wardrobe.js', "  text(eq, f.worn ? t('shop.wd_take_off') : t('controls.equip'));", "  text(eq, t('controls.equip'));"],
+  ['Take off sends the look again (WS-5)', 'src/shell/windows/wardrobe.js', '() => cs.saveOutfit(null)', '() => cs.saveOutfit(f.id)'],
+  ['a look not owned says nothing of how it is had (WS-5)', 'src/shell/windows/wardrobe.js', "    : r.premium && state !== 'needs_premium' ? t('shop.wd_get_premium') : '';", "    : '';"],
   ['a closed store shows its prices (WS-3)', 'src/shell/windows/wardrobe.js', '  const offer = c && c.open ? c.store.get(id) || null : null;', '  const offer = c ? c.store.get(id) || null : null;'],
   ['Keep sends a price of its own (WS-4)', 'src/session/crown-intents.js', 'p_price_seen: offer.crowns,', 'p_price_seen: 1,'],
   ['a short balance can press Keep (WS-4)', 'src/shell/windows/wardrobe.js', "  const keepWhy = !shown ? null : c.balance === null ? t('shop.wd_loading') : short ? t('shop.wd_short', { crowns: whole(short) }) : spent ? t('shop.wd_day') : null;", "  const keepWhy = !shown ? null : spent ? t('shop.wd_day') : null;"],
-  ['Equip stays on in flight (WS-2)', 'src/shell/windows/wardrobe.js', "  prop(eq, 'disabled', sc.pending || !f.canEquip);", "  prop(eq, 'disabled', !f.canEquip);"],
+  ['Equip stays on in flight (WS-2)', 'src/shell/windows/wardrobe.js', "  prop(eq, 'disabled', sc.pending || (!f.canEquip && !f.worn));", "  prop(eq, 'disabled', !f.canEquip && !f.worn);"],
   ['a kept look offers Keep again (WS-4)', 'src/shell/windows/wardrobe.js', '  const shown = !!offer && !kept;', '  const shown = !!offer;'],
   ['the crowns section reads the switch as open (WS-3)', 'src/session/crowns-sections.js', '    open: c.open === true,', '    open: true,'],
 ];
@@ -225,7 +253,7 @@ async function main() {
     const fails = await checks(null);
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'wardrobe-shop: ' + fails.length + ' rule(s) RED'
-      : 'wardrobe-shop: two shelves, each look its state for this hero (no version greyed, never hidden), one Equip, no price while the store is closed, Keep at the server\'s price while open');
+      : 'wardrobe-shop: two shelves of the looks this weapon wears, the rest in one counted quiet rack, Wearing with Take off, no price while the store is closed, Keep at the server\'s price while open');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(() => checks(null));

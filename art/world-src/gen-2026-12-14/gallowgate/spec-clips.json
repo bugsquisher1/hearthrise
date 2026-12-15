@@ -293,12 +293,12 @@
    }
   },
   "hangman_crale-idle": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 16,
    "out": "hangman_crale/idle",
    "body": {
     "mode": "v3",
-    "animation_description": "the hangman stands in place, alert, feet planted, only breathing, the heavy crossbow held across his body the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "animation_description": "the hangman stands in place, alert, feet planted, only breathing, the heavy black crossbow held across his body the whole time, it keeps facing the same way the whole time, the same colours throughout",
     "directions": [
      "south",
      "south-west",
@@ -314,12 +314,12 @@
    }
   },
   "hangman_crale-walk": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 16,
    "out": "hangman_crale/walk",
    "body": {
     "mode": "v3",
-    "animation_description": "the hangman walks forward at a steady pace, the heavy crossbow held across his body, it keeps facing the same way the whole time, the same colours throughout",
+    "animation_description": "the hangman walks forward at a steady pace, the heavy black crossbow held across his body, it keeps facing the same way the whole time, the same colours throughout",
     "directions": [
      "south",
      "south-west",
@@ -335,12 +335,12 @@
    }
   },
   "hangman_crale-attack": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 16,
    "out": "hangman_crale/attack",
    "body": {
     "mode": "v3",
-    "animation_description": "the hangman raises the heavy crossbow, aims steadily, looses with a heavy kick, then lowers it, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "animation_description": "the hangman lifts the heavy black crossbow level to his shoulder pointing forward, aims, it kicks once as he looses, then he lowers it, no bolt drawn flying, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
     "directions": [
      "south",
      "south-west",
@@ -356,7 +356,7 @@
    }
   },
   "hangman_crale-hit": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 16,
    "out": "hangman_crale/hit",
    "body": {

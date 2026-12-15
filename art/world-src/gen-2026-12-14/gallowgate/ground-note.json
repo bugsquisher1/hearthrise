@@ -40,11 +40,23 @@
   "hangman_crale": "c7da1d12-6d03-4e51-bb8a-87556b54636a"
  },
  "weak": [
-  "the wall foot reads as flat paving more than a raised wall mass",
-  "the body cart reads large beside the people (a 128 front-on piece)",
-  "the resurrection woman cloak is a warm tan, warmer than the cold dun the brief asks",
-  "Crale crossbow is tan wood, not the black wood of the icon",
-  "ox charge is a short head-down lunge in north and north-east (back views)",
+  "the wall foot still has no clear vertical face; the shadow line is subtle on the dark grass",
+  "Crale south attack is a low crouched hold more than an aim",
+  "the gibbet cages read empty but the crossbeams are thin at x1",
   "no matte versions of the pieces"
- ]
+ ],
+ "polish_2026_12_15": {
+  "gens": 75,
+  "balance_after": 2448,
+  "crale": {
+   "v1_south_px": 45,
+   "v2_south_px": 51,
+   "body_taker_south_px": 39,
+   "note": "redrawn as a brute-class body (black-wood crossbow from the start), all 8 facings, 5 clips, 8 deaths; v1 kept in gallowgate/hangman_crale-v1"
+  },
+  "woman": "cloak recolored tan to the palette cold duns, crossbow to dark wood (lays recolor:dun)",
+  "wall": "re-rolled once (15); bevelled blocks read more raised; shadow line laid by script",
+  "cart": "re-rolled once (10) to 61x84",
+  "ox": "north, north-east, north-west attacks shoved 4 px toward the target and back (lays shove:4)"
+ }
 }

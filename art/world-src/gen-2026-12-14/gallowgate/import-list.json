@@ -185,10 +185,10 @@
    "id": "gallows_wall-grass",
    "clip": "tileset",
    "family": "gallows",
-   "tileset": "c667e6c9-eb40-48da-bcf1-0d7ad223b492",
-   "source": "art/world-src/gen-2026-12-14/gallowgate/tiles/c667e6c9-eb40-48da-bcf1-0d7ad223b492.json",
-   "verdict": "weak",
-   "reason": "town wall foot / winter grass, chained on the grass id; its all-grass tile (dark cold green with pale dead blades) is the ground grass; the wall reads as flat paving more than a raised mass; by gallowgate/match-bases.mjs (raw responses in tiles/raw)"
+   "tileset": "59f854b6-8b54-45ea-9de6-298bbb5d0a82",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/tiles/59f854b6-8b54-45ea-9de6-298bbb5d0a82.json",
+   "verdict": "pass",
+   "reason": "town wall foot / winter grass, re-rolled in the polish pass for a raised wall (bevelled blocks), a 2 px #16241a shadow line laid where the wall meets the grass; grass re-textured from the ground grass (first wall set c667e6c9); by gallowgate/match-bases.mjs"
   },
   {
    "set": "gallowgate",
@@ -240,19 +240,19 @@
    "clip": "piece",
    "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart.png",
    "candidate": "gallowgate/gg_body_cart/0.png",
-   "job": "c8c4f74b-e552-403e-b29d-1d6b39971217",
+   "job": "037b07d3-ef76-47eb-b097-9c77c96f0fc9",
    "verdict": "pass",
-   "reason": "two-wheeled handcart under a tied grey tarpaulin, lantern on a pole; reads large beside the people; front-on 128 canvas, palette-locked, no matte made"
+   "reason": "polish re-roll at a smaller size: 61x84 (first pick 94x122), about two bodies wide; same covered load and lantern pole"
   },
   {
    "set": "gallowgate",
    "id": "gg_body_cart_alt",
    "clip": "piece",
    "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart_alt.png",
-   "candidate": "gallowgate/gg_body_cart/3.png",
-   "job": "c8c4f74b-e552-403e-b29d-1d6b39971217",
+   "candidate": "gallowgate/gg_body_cart/1.png",
+   "job": "037b07d3-ef76-47eb-b097-9c77c96f0fc9",
    "verdict": "pass",
-   "reason": "lower load, lantern pole left; front-on 128 canvas, palette-locked, no matte made"
+   "reason": "polish re-roll, smaller, pole left"
   },
   {
    "set": "gallowgate",
@@ -363,6 +363,30 @@
    "candidate": "gg-props-b/c04",
    "verdict": "pass",
    "reason": "muddy boot prints (decal); the farthest print trimmed off to fit 40x30; read at x2"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gallows_wall-grass_v2",
+   "clip": "tileset",
+   "tileset": "c667e6c9-eb40-48da-bcf1-0d7ad223b492",
+   "verdict": "replaced",
+   "reason": "read as flat paving; its all-grass tile stays the ground grass"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_body_cart_v1",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart_v1.png",
+   "verdict": "replaced",
+   "reason": "first cart, read too large beside the people"
+  },
+  {
+   "set": "gallowgate",
+   "id": "gg_body_cart_alt_v1",
+   "clip": "piece",
+   "source": "art/world-src/gen-2026-12-14/gallowgate/picks/pieces/gg_body_cart_alt_v1.png",
+   "verdict": "replaced",
+   "reason": "first cart, read too large beside the people"
   },
   {
    "set": "gallowgate",
@@ -927,7 +951,7 @@
    "from": "gallowgate/resurrection_woman/idle/south",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -938,7 +962,7 @@
    "from": "gallowgate/resurrection_woman/idle/south-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -949,7 +973,7 @@
    "from": "gallowgate/resurrection_woman/idle/west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -960,7 +984,7 @@
    "from": "gallowgate/resurrection_woman/idle/north-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -971,7 +995,7 @@
    "from": "gallowgate/resurrection_woman/idle/north",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1"
   },
   {
    "set": "gallowgate",
@@ -982,7 +1006,7 @@
    "from": "gallowgate/resurrection_woman/idle/north-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -993,7 +1017,7 @@
    "from": "gallowgate/resurrection_woman/idle/east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -1004,7 +1028,7 @@
    "from": "gallowgate/resurrection_woman/idle/south-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
+   "lay": "calm loop for anim-audit [box]; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -1014,7 +1038,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/south",
    "from": "gallowgate/resurrection_woman/walk/south",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1024,7 +1049,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/south-west",
    "from": "gallowgate/resurrection_woman/walk/south-west",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1034,7 +1060,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/west",
    "from": "gallowgate/resurrection_woman/walk/west",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1044,7 +1071,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/north-west",
    "from": "gallowgate/resurrection_woman/walk/north-west",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1054,7 +1082,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/north",
    "from": "gallowgate/resurrection_woman/walk/north",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1064,7 +1093,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/north-east",
    "from": "gallowgate/resurrection_woman/walk/north-east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1074,7 +1104,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/east",
    "from": "gallowgate/resurrection_woman/walk/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1084,7 +1115,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/walk/south-east",
    "from": "gallowgate/resurrection_woman/walk/south-east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1094,7 +1126,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/south",
    "from": "gallowgate/resurrection_woman/attack/south",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1105,7 +1138,7 @@
    "from": "gallowgate/resurrection_woman/attack-r2/south-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses"
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1116,7 +1149,7 @@
    "from": "gallowgate/resurrection_woman/attack-r2/west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses"
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1127,7 +1160,7 @@
    "from": "gallowgate/resurrection_woman/attack-r3/north-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses"
+   "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1137,7 +1170,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/attack/north",
    "from": "gallowgate/resurrection_woman/attack/north",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1148,7 +1182,7 @@
    "from": "gallowgate/resurrection_woman/attack-r3/north-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses; flash fix on 1 frame(s)"
+   "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass); flash fix on 1 frame(s)"
   },
   {
    "set": "gallowgate",
@@ -1159,7 +1193,7 @@
    "from": "gallowgate/resurrection_woman/attack-r2/east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses"
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1170,7 +1204,7 @@
    "from": "gallowgate/resurrection_woman/attack-r2/south-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses"
+   "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses; cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1180,7 +1214,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/south",
    "from": "gallowgate/resurrection_woman/hit/south",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1190,7 +1225,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/south-west",
    "from": "gallowgate/resurrection_woman/hit/south-west",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1200,7 +1236,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/west",
    "from": "gallowgate/resurrection_woman/hit/west",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1210,7 +1247,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/north-west",
    "from": "gallowgate/resurrection_woman/hit/north-west",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1220,7 +1258,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/north",
    "from": "gallowgate/resurrection_woman/hit/north",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1230,7 +1269,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/north-east",
    "from": "gallowgate/resurrection_woman/hit/north-east",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1240,7 +1280,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/east",
    "from": "gallowgate/resurrection_woman/hit/east",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1250,7 +1291,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/hit/south-east",
    "from": "gallowgate/resurrection_woman/hit/south-east",
    "frames": 7,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1260,7 +1302,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/south",
    "from": "gallowgate/resurrection_woman/death/south",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1270,7 +1313,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/south-west",
    "from": "gallowgate/resurrection_woman/death/south-west",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1280,7 +1324,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/west",
    "from": "gallowgate/resurrection_woman/death/west",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1290,7 +1335,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/north-west",
    "from": "gallowgate/resurrection_woman/death/north-west",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1300,7 +1346,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/north",
    "from": "gallowgate/resurrection_woman/death/north",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1310,7 +1357,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/north-east",
    "from": "gallowgate/resurrection_woman/death/north-east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1320,7 +1368,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/east",
    "from": "gallowgate/resurrection_woman/death/east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1330,7 +1379,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/resurrection_woman/death/south-east",
    "from": "gallowgate/resurrection_woman/death/south-east",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1614,7 +1664,7 @@
    "from": "gallowgate/gravedigger_ox/attack-r2/north-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1625,7 +1675,7 @@
    "from": "gallowgate/gravedigger_ox/attack-r2/north",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1636,7 +1686,7 @@
    "from": "gallowgate/gravedigger_ox/attack-r2/north-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+   "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)"
   },
   {
    "set": "gallowgate",
@@ -1901,7 +1951,7 @@
    "from": "gallowgate/hangman_crale/idle/south",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3"
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -1912,7 +1962,7 @@
    "from": "gallowgate/hangman_crale/idle/south-west",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3"
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -1956,7 +2006,7 @@
    "from": "gallowgate/hangman_crale/idle/north-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4"
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -1978,7 +2028,7 @@
    "from": "gallowgate/hangman_crale/idle/south-east",
    "frames": 9,
    "verdict": "pass",
-   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,6,7,8"
+   "lay": "calm loop for anim-audit [box]; calm loop from raw frames 0,1,2,3,4,5,6,7,8"
   },
   {
    "set": "gallowgate",
@@ -2028,7 +2078,8 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/north",
    "from": "gallowgate/hangman_crale/walk/north",
    "frames": 9,
-   "verdict": "pass"
+   "verdict": "pass",
+   "lay": "steady walk for anim-audit [box] (12 px); steady walk from raw frames 0,1,2,3,7,8"
   },
   {
    "set": "gallowgate",
@@ -2058,8 +2109,7 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/walk/south-east",
    "from": "gallowgate/hangman_crale/walk/south-east",
    "frames": 9,
-   "verdict": "pass",
-   "lay": "steady walk for anim-audit [box] (12 px); steady walk from raw frames 0,1,2,3,4,5"
+   "verdict": "pass"
   },
   {
    "set": "gallowgate",
@@ -2087,10 +2137,9 @@
    "clip": "attack",
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/west",
-   "from": "gallowgate/hangman_crale/attack-r2/west",
+   "from": "gallowgate/hangman_crale/attack/west",
    "frames": 9,
-   "verdict": "pass",
-   "lay": "re-rolled: the first roll swung the crossbow like a club"
+   "verdict": "pass"
   },
   {
    "set": "gallowgate",
@@ -2120,8 +2169,7 @@
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/north-east",
    "from": "gallowgate/hangman_crale/attack/north-east",
    "frames": 9,
-   "verdict": "pass",
-   "lay": "bright frames left (more than 2)"
+   "verdict": "pass"
   },
   {
    "set": "gallowgate",
@@ -2139,10 +2187,9 @@
    "clip": "attack",
    "facing": "south-east",
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/attack/south-east",
-   "from": "gallowgate/hangman_crale/attack-r3/south-east",
+   "from": "gallowgate/hangman_crale/attack/south-east",
    "frames": 9,
-   "verdict": "pass",
-   "lay": "re-rolled: the first held the crossbow upright, the second drew a green feathered bolt"
+   "verdict": "pass"
   },
   {
    "set": "gallowgate",
@@ -2250,10 +2297,9 @@
    "clip": "death",
    "facing": "west",
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/west",
-   "from": "mirror of hangman_crale/death/east",
+   "from": "gallowgate/hangman_crale/death/west",
    "frames": 9,
-   "verdict": "laid",
-   "lay": "mirror of east: the roll flashed a red eye and a pale face in the hood"
+   "verdict": "pass"
   },
   {
    "set": "gallowgate",
@@ -2281,10 +2327,9 @@
    "clip": "death",
    "facing": "north-east",
    "source": "art/world-src/gen-2026-12-14/gallowgate-final/hangman_crale/death/north-east",
-   "from": "mirror of hangman_crale/death/north-west",
+   "from": "gallowgate/hangman_crale/death/north-east",
    "frames": 9,
-   "verdict": "laid",
-   "lay": "mirror of north-west: the roll showed a pale face in the hood (reads as a skull)"
+   "verdict": "pass"
   },
   {
    "set": "gallowgate",

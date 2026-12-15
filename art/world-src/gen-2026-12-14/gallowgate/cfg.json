@@ -13,14 +13,14 @@
    },
    {
     "key": "wall-grass",
-    "lower": "the flat top of a raised mass of old grey town wall masonry, big rough grey stone blocks fitted tightly with thin dark mortar lines, solid stone, dim",
+    "lower": "the top of a raised old grey town wall seen from high above, a lit top course of big grey capstones along the top edge and a darker vertical stone face below it dropping down with a dark shadow line at its foot, rough grey blocks with dark mortar, solid stone, dim",
     "upper": "base:lower"
    }
   ]
  },
  "pieces": {
   "gg_gibbet_row": "pixel art game map landmark, three tall dark wooden gibbets in a row standing on a low grassy earth mound, each an upright post with a crossbeam and empty hanging iron chains and an empty iron cage, nothing hanging in them, no bodies, no bones, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, cold grey-green and dark weathered wood, nothing else appears in the frame",
-  "gg_body_cart": "pixel art game map landmark, a two-wheeled wooden handcart loaded with a long lumpy shape covered by a tied dull grey-green tarpaulin, a tall pole at its front with a small iron lantern hanging with a warm flame, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dun and cold grey-green with one warm lantern point, nothing else appears in the frame"
+  "gg_body_cart": "pixel art game map landmark, a SMALL two-wheeled wooden handcart, short and low, filling only the lower middle third of the frame, loaded with a long lumpy shape covered by a tied dull grey tarpaulin, a short pole at its front with a small iron lantern with a warm flame, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dun and cold grey with one warm lantern point, lots of empty space around it, nothing else appears in the frame"
  },
  "bodies": {
   "body_taker": {
@@ -56,11 +56,11 @@
   "hangman_crale": {
    "size": 64,
    "ref": "d5-sx/stills/outfit_brute/south.png",
-   "refnote": "the same outline and angle as this big man, the same tall heavy build: taller than an ordinary man",
+   "refnote": "the same angle as this big man but taller and broader: he stands from the very bottom of the frame almost to the top, a head taller than an ordinary man",
    "subj": "the hangman",
-   "desc": "Crale, a very tall broad hangman in a black leather hood with eye holes covering his whole head, a long black leather coat, a thick coil of rope over one shoulder, holding a big heavy black wooden crossbow with an iron stirrup, standing",
-   "hold": "the heavy crossbow held across his body",
-   "atk": "raises the heavy crossbow, aims steadily, looses with a heavy kick, then lowers it",
+   "desc": "Crale, a towering broad hangman much taller than other men, a black leather hood with eye holes covering his whole head, a long black leather coat, thick gold-brown rope coils over one shoulder, holding a big heavy crossbow of black wood with iron fittings and an iron stirrup, standing",
+   "hold": "the heavy black crossbow held across his body",
+   "atk": "lifts the heavy black crossbow level to his shoulder pointing forward, aims, it kicks once as he looses, then he lowers it, no bolt drawn flying",
    "dead": "the same tall hangman has fallen and lies on his back across the bottom of the frame, limp, the heavy crossbow and the rope coil beside him"
   }
  },
@@ -74,5 +74,7 @@
  "repour_rejected": {
   "gravedigger_ox": "the yoke_ox re-pour was tried by script (gallowgate/repour/ox-black-rejected.mjs): its pale face and rib marks stayed pale and read as a skull, so the ox is drawn new"
  },
- "tiles_v1_rejected": "the first tiles (a2afbc51/4cc48c79/295cb1be) drew the winter grass as pale beige pebble speckle that read as gravel; kept in tiles/ with their raw responses"
+ "tiles_v1_rejected": "the first tiles (a2afbc51/4cc48c79/295cb1be) drew the winter grass as pale beige pebble speckle that read as gravel; kept in tiles/ with their raw responses",
+ "crale_v1": "first draw measured 45 px (south) against the body-taker 39 px: under the boss rule (46+ px and 6+ px taller), redrawn 2026-12-15",
+ "chain_wall_v2": "wall-grass c667e6c9 read as flat paving; re-rolled once for a raised wall"
 }

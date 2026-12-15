@@ -91,7 +91,7 @@
    "max": 40,
    "out": "gg_body_cart",
    "body": {
-    "description": "pixel art game map landmark, a two-wheeled wooden handcart loaded with a long lumpy shape covered by a tied dull grey-green tarpaulin, a tall pole at its front with a small iron lantern hanging with a warm flame, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dun and cold grey-green with one warm lantern point, nothing else appears in the frame",
+    "description": "pixel art game map landmark, a SMALL two-wheeled wooden handcart, short and low, filling only the lower middle third of the frame, loaded with a long lumpy shape covered by a tied dull grey tarpaulin, a short pole at its front with a small iron lantern with a warm flame, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, dun and cold grey with one warm lantern point, lots of empty space around it, nothing else appears in the frame",
     "image_size": {
      "width": 128,
      "height": 128

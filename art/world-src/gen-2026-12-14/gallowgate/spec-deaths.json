@@ -410,7 +410,7 @@
    }
   },
   "hangman_crale-death-south": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/south",
    "body": {
@@ -427,7 +427,7 @@
    }
   },
   "hangman_crale-death-south-west": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/south-west",
    "body": {
@@ -444,7 +444,7 @@
    }
   },
   "hangman_crale-death-west": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/west",
    "body": {
@@ -461,7 +461,7 @@
    }
   },
   "hangman_crale-death-north-west": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/north-west",
    "body": {
@@ -478,7 +478,7 @@
    }
   },
   "hangman_crale-death-north": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/north",
    "body": {
@@ -495,7 +495,7 @@
    }
   },
   "hangman_crale-death-north-east": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/north-east",
    "body": {
@@ -512,7 +512,7 @@
    }
   },
   "hangman_crale-death-east": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/east",
    "body": {
@@ -529,7 +529,7 @@
    }
   },
   "hangman_crale-death-south-east": {
-   "path": "/objects/c7da1d12-6d03-4e51-bb8a-87556b54636a/animations",
+   "path": "/objects/6fb11e63-885c-47b6-a6b8-87cb0788692c/animations",
    "max": 4,
    "out": "hangman_crale/death/south-east",
    "body": {

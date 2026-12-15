@@ -148,7 +148,7 @@ export function definePack(p) {
   for (const k of Object.keys(p)) if (!KEYS.includes(k)) no('unknown field ' + k);
   if (!PACK_STATUS.includes(p.status)) no('status is not ' + PACK_STATUS.join(' | '));
   /* a re-ship (the pack's rows moved before a world move folded it) is a new forward file, -2, -3 ...: an applied file is history */
-  if (p.sql != null && !new RegExp('^\\d{4}-\\d{2}-\\d{2}-pack-' + id + '(-\\d+)?\\.generated\\.sql$').test(p.sql)) no('sql is not <date>-pack-' + id + '[-N].generated.sql');
+  if (p.sql != null && !new RegExp('^(?:\\d{4}-\\d{2}-\\d{2}|\\d{4,})-pack-' + id + '(-\\d+)?\\.generated\\.sql$').test(p.sql)) no('sql is not <NNNN>-pack-' + id + '[-N].generated.sql');
   if (p.status === 'open' && p.sql == null) no('an open pack is served, so it names its file (node tools/pack.mjs ship ' + id + ')');
   if (!isObj(p.hunt) || 'id' in p.hunt || 'staged' in p.hunt) no('hunt is not a hunts.js row without id and staged (status says staged)');
   if (!REGIONS.includes(p.hunt.region)) no('hunt.region is not one of ' + REGIONS.join(' | '));

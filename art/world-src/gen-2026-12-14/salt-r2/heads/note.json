@@ -1,0 +1,27 @@
+{
+ "calls": {
+  "salt-r2-heads": {
+   "slots_n": 15,
+   "job": "ea38d12d-65d9-41a4-af98-e94db558b532",
+   "object": "1f8c51cc-35e0-45bc-8222-b8dc14723a58",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/gatekeeper.png",
+    "../../../assets/icons-bundle/pixel/heads/grave_guard.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/captain_hask.png"
+   ],
+   "ids": [
+    "brine_spirit",
+    "pan_fire",
+    "salt_boiler"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 15, rest from the description",
+   "balance_before": 8133,
+   "balance_after_submit": 8133,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8065
+}

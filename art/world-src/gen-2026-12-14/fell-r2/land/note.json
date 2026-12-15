@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "log-flume-r2": {
+   "job": "2fbf79e4-469c-444a-993a-0cd44cf9abe1",
+   "description": "pixel art game map landmark, a log flume: a raised wooden plank chute on tall timber trestles, two pine logs lying in the chute, front view, seen straight on from the south like a house front, the chute runs straight across the picture from left to right, not on a diagonal, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame, no ground and no water painted under it",
+   "size": {
+    "width": 128,
+    "height": 96
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 8065,
+   "balance_after_submit": 8065,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 8049
+}

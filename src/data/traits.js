@@ -42,6 +42,18 @@
 //            candle, the cellar keeper), Millrace Sewer Floodmark and Tarred Through (the flood line, the tarred sluice gates),
 //            Meadowbrook Thicket Ledge Footing and Scorched Grip, Wickstead Empty Wagon and First Rank (the hamlet's carts and its
 //            watch), Mosslight Glade Soft Scale and Behind the Bar, Coppercap Warrens Barred Door and Ram's Head (the mine's doors)
+//            BELLSTONE CUT (the designer, 2026-12-13, one-hunt-ladder.md section 4): the new iron ground at 24-35 takes three of Muster
+//            Barrows' six, on the slots it drops: Last File (the shield; the deserters' last stand at the top of the cut), Banded Oath
+//            (the Banded Signet, the company's ring, off Sergeant Brill's hand) and Snuffed (a weapon; the pit's lamps went out when it
+//            flooded). Muster keeps File Breaker, Long Rite and Captain's Due, three seats
+//            HOBB'S FELL (the designer, 2026-12-14): the mithril weapon ground at 62-70 takes Early Start from the Ox Road (the necklace,
+//            the Warlord's Necklace off Hobb; the crew starts at first light) and Bailey Stand from Krell's Hold (the shield; the camp's
+//            stockade), two seats (melee and tank). The Ox Road keeps Banked Coals and Bolting Team (mage, melee), Krell's Hold Raised
+//            Colors and Lookout's Promise (melee, ranger)
+//            THE SALTINGS (the designer, 2026-12-14): the rune caster's ground at 77-88 takes File Breaker from the Muster Barrows (a
+//            weapon; the priests' spirits break a file of men) and Goaded from Hask's Ford (the legs; the boilers are driven at the
+//            pans), two seats (mage and melee). The Muster keeps Long Rite and Captain's Due (healer, melee), the Ford Carter's Flight
+//            and Hask's Bargain (healer, melee)
 // TRAITS ROLL IN v0.3.0 (lane/traits-live): the rows homed on an open ground roll as Rares (src/core/trait-roll.js); no drop table names
 // them. The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a
 // hero the server's read hands one (tests/hunt-core/trait-rules.mjs live); the Lab and the tests do too. tests/gear-steps.mjs GS-6 holds
@@ -62,7 +74,7 @@ const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.
 /* In the candidates doc's order (its numbers in the comments). */
 export const TRAITS = Object.freeze({
   /* weapon */
-  file_breaker: T({ n: 1, name: 'File Breaker', slot: 'weapon', raises: 'offense', move: 'area', key: 'crowd', source: 'muster_barrows', seat: 'mage',
+  file_breaker: T({ n: 1, name: 'File Breaker', slot: 'weapon', raises: 'offense', move: 'area', key: 'crowd', source: 'the_saltings', seat: 'mage',
     when: W('enemies_in_aoe', 'gte', 3), tip: '+{pct}% area damage when hitting 3+ enemies',
     fixedOn: Object.freeze({ millwrights_mallet: 1, quarry_maul: 2, passing_bell_hammer: 3, hearth_masons_maul: 3,
       orchard_keepers_crossbow: 1, drovers_crossbow: 2, lychgate_crossbow: 3, flue_watch_crossbow: 3,
@@ -76,13 +88,13 @@ export const TRAITS = Object.freeze({
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',
     fixedOn: Object.freeze({ palisade_sword: 1, tollkeepers_sword: 2, bierguard_sword: 3, coalbearers_sword: 3,
       westwood_hatchets: 1, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),
-  snuffed: T({ n: 5, name: 'Snuffed', slot: 'weapon', raises: 'offense', key: 'chill', scope: 'party', source: 'muster_barrows', seat: 'melee_dps',
+  snuffed: T({ n: 5, name: 'Snuffed', slot: 'weapon', raises: 'offense', key: 'chill', scope: 'party', source: 'bellstone_cut', seat: 'melee_dps',
     when: on('chill'), tip: 'Party: +{pct}% damage vs chilled targets',
     fixedOn: Object.freeze({ bonesetters_staff: 1, old_ash_rake: 2, mourners_staff: 3, first_keepers_staff: 3 }) }),
   /* shield */
-  last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'muster_barrows', seat: 'tank',
+  last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'bellstone_cut', seat: 'tank',
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
-  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', seat: 'tank',
+  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'hobbs_fell', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'coppercap_warrens', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '−{pct}% damage taken while 2+ party members are below 70% health' }),
@@ -98,7 +110,7 @@ export const TRAITS = Object.freeze({
     when: W('self_mana_pct', 'lt', 15), tip: '+{pct}% healing below 15% mana' }),
   slack_water: T({ n: 13, name: 'Slack Water', slot: 'pants', raises: 'offense', key: 'unhurt', source: 'the_slake', seat: 'ranger',
     when: W('party_hp_pct', 'gt', 95), tip: '+{pct}% damage while the party is above 95% health' }),
-  goaded: T({ n: 14, name: 'Goaded', slot: 'pants', raises: 'offense', key: 'rally', source: 'hasks_ford', seat: 'melee_dps',
+  goaded: T({ n: 14, name: 'Goaded', slot: 'pants', raises: 'offense', key: 'rally', source: 'the_saltings', seat: 'melee_dps',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '+{pct}% damage while 2+ party members are below 70% health' }),
   /* helmet */
   keepers_carry: T({ n: 15, name: 'Keeper\'s Carry', slot: 'helmet', raises: 'heal', key: 'rescue', source: 'mill_cellar', seat: 'healer',
@@ -142,10 +154,10 @@ export const TRAITS = Object.freeze({
     when: on('sickness'), tip: '+{pct}% damage vs poisoned targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
-  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'ox_road', seat: 'melee_dps',
+  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
-  banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'muster_barrows', seat: 'tank',
+  banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', scope: 'party', source: 'bellstone_cut', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_50'), tip: 'Party: −{pct}% damage taken while 2+ party members are below 50% health' }),
   lookouts_promise: T({ n: 34, name: 'Lookout\'s Promise', slot: 'ring', raises: 'offense', key: 'cover', source: 'krells_hold', seat: 'ranger',
     when: W('ally_hp_pct', 'lt', 50, 'tank'), tip: '+{pct}% damage while your tank is below 50% health' }),

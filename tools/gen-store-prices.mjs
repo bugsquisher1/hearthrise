@@ -36,7 +36,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1081-bench-cut-store-terms-catalogue (lane/bench-cut-assembled, 2026-11-29; 09 4.17): a FORWARD FILE carrying 1061 (STAGED, frozen at the
    server half's bytes) whole. 1069's hunt-sessions catalogue drops plain_barbed_arrows from hr_hunt_basic_supplies, and §3 VERIFY(a)
    matches the two, so the cut's terms are written after 1069, never back at 1061 (which replays before it). */
-export const OUT_NAME = '1081-bench-cut-store-terms-catalogue.generated.sql';
+/* 1081-bench-cut-store-terms-catalogue is history; 1248-ford-forty-store-terms-catalogue (claude/project-thread-apaoxg, 2026-12-13): Hask's Ford re-cut 40-52 and Bellstone Cut's staged row. */
+/* 1248-ford-forty-store-terms-catalogue is STAGED on claude/project-thread-apaoxg; 1252-hobbs-fell-store-terms-catalogue.generated (claude/project-thread-8bqco0, 2026-12-14): Hobb's Fell. */
+export const OUT_NAME = '1252-hobbs-fell-store-terms-catalogue.generated.sql';
 export const CARRIES = '1061-store-step-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* The steps every row's twin is pinned at: the bottom, the Levels the econ lane measured (46, 60, 63, 70), Muster's held band in the

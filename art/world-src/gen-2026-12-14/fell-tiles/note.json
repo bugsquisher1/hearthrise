@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "fell-duff-rock": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "7f262730-1537-499a-b6c8-6932fb704e18"
+    ]
+   ],
+   "tileset": "ec636139-3ada-425f-aefa-87bd3196d4dc",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8834
+  },
+  "fell-duff-skid": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "f94080da-37e1-44b8-b6b5-0a3ec9ef029f"
+    ]
+   ],
+   "tileset": "f5eb349f-2737-4968-9c70-ed82588fb869",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8833
+  },
+  "fell-duff-sawdust": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "74ba421b-5dcd-4a82-b19a-0fb63b3f3f02"
+    ]
+   ],
+   "tileset": "561ea2d8-0ca9-4f59-9116-86bfeffe706b",
+   "balance_before": 8887,
+   "balance_after_submit": 8887,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8866
+  },
+  "fell-duff-skid2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "5aaa2186-9e22-4d55-9c16-8e4a4827a274"
+    ]
+   ],
+   "tileset": "f24f6752-aab3-4cfc-9691-3bb247ccfc84",
+   "balance_before": 8812,
+   "balance_after_submit": 8812,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8794
+  },
+  "fell-duff-rock2": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "b9f5125b-74ea-49ac-80ef-9e2163acc391"
+    ]
+   ],
+   "tileset": "9fc58670-9a4a-47ac-9a5e-f89783ee38b9",
+   "balance_before": 8812,
+   "balance_after_submit": 8812,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 8774
+  }
+ },
+ "balance_after_all": 8774
+}

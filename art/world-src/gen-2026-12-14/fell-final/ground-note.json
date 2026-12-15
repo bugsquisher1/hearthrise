@@ -1,0 +1,52 @@
+{
+ "ground": "hobbs_fell",
+ "batch": "gen-2026-12-14 batch 4",
+ "tilesets": {
+  "fell_duff_sawdust": {
+   "id": "561ea2d8-0ca9-4f59-9116-86bfeffe706b",
+   "verdict": "pass",
+   "note": "pine duff base (lower) to pale sawdust (upper)"
+  },
+  "fell_duff_rock": {
+   "id": "9fc58670-9a4a-47ac-9a5e-f89783ee38b9",
+   "verdict": "pass",
+   "note": "r2: natural bedrock; r1 rejected (read as paving)"
+  },
+  "fell_duff_skid": {
+   "id": "f24f6752-aab3-4cfc-9691-3bb247ccfc84",
+   "verdict": "weak",
+   "note": "r2: ruts repeat on a diagonal across the road; r1 rejected for the same; the painted map should lay the road by hand"
+  }
+ },
+ "landmarks": {
+  "fell_log_flume": {
+   "src": "art/world-src/gen-2026-12-14/fell-final/landmarks/fell_log_flume.png",
+   "pick": "fell-land/log-flume-1",
+   "size": "120x121"
+  },
+  "fell_sawpit": {
+   "src": "art/world-src/gen-2026-12-14/fell-final/landmarks/fell_sawpit.png",
+   "pick": "fell-land/sawpit-0",
+   "size": "118x104"
+  }
+ },
+ "objects": {
+  "ogre_bucker": "6df98419-8a23-4ce9-85dc-831a46f1234e",
+  "ogre_hurler": "b659bd13-27d8-41bd-9c72-9045a70e8bda",
+  "foreman_hobb": "31abe797-7826-4823-a894-105f4c50600b",
+  "pitch_pine": "2fad2097-6c58-43fe-8d5e-3d5d21f842ac"
+ },
+ "measured": {
+  "ogre_bucker": "S 36x50, E 40x48 (brute 44-48 asked: 50 tall)",
+  "ogre_hurler": "S 40x47, E 26x47",
+  "foreman_hobb": "S 40x53, E 32x52",
+  "pitch_pine": "S 37x51, E 21x50",
+  "fell_hound": "the lurcher sheet re-poured, same size"
+ },
+ "open": [
+  "foreman_hobb attack NW: 3 rolls lose the saw-sword; lay by script from an edited pose",
+  "fell_hound: the spiked collar is not drawn (re-colour only)",
+  "fell_duff_skid weak",
+  "ogre_bucker attack is a shoulder chop, not a full overhead (weak pass)"
+ ]
+}

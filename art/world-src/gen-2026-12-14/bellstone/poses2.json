@@ -1,0 +1,84 @@
+{
+ "conc": 6,
+ "jobs": {
+  "drowned-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/pit_drowned-east",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned soldier facing exactly the same way as now, his right fist raised high ready to smash down, empty-handed, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "drowned-south-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/pit_drowned-south-east",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned soldier facing exactly the same way as now, his right fist raised high ready to smash down, empty-handed, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "drowned-south-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/pit_drowned-south-west",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/south-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned soldier facing exactly the same way as now, his right fist raised high ready to smash down, empty-handed, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "drowned-north-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/pit_drowned-north-east",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/north-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned soldier facing exactly the same way as now, his right fist raised high ready to smash down, empty-handed, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "drowned-north-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/pit_drowned-north-west",
+   "body": {
+    "image": {
+     "$file": "bellstone/pit_drowned/rot/north-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same drowned soldier facing exactly the same way as now, his right fist raised high ready to smash down, empty-handed, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "jackdaw-attack-sw-r2": {
+   "path": "/objects/cb4c47f8-8a9b-4f86-ac02-171b6ea3f665/animations",
+   "max": 4,
+   "out": "cut_jackdaw/attack-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the jackdaw hops forward and pecks down at the ground in front, then hops back, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

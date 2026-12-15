@@ -65,6 +65,15 @@ export const REGION_KITS = Object.freeze({
           4f2763d2-3871-44c9-9905-779a05ed4800 577ffa4d-5edd-4573-aa6d-cc4974c0de37 344c8c76-fde8-4536-b86a-b6583ea2e550`),
         maps: ids(''),
       }),
+      /* BELLSTONE CUT, THE OLD QUARRY (the designer 2026-12-13, art 2026-12-14/15): packed stone dust, squared blocks of cut bedrock and the
+         black water of the flooded pit, three pro tilesets born on hr-world-56-v2 and chained on their base tiles
+         (gen-2026-12-14/bellstone/cut-tiles, tools/world-art/bellstone-ground.mjs). */
+      cut: Object.freeze({
+        terrains: Object.freeze({ dust: '49ec6be2-7abe-426a-8631-835a6e590252', blocks: '6b022f92-6904-4e4a-8ef9-d911e309eee2', water: 'c88e371e-7aaa-4b00-b399-5fb2f8b7d29c' }),
+        /* dust/blocks, water/dust, water/blocks */
+        tilesets: ids('46e30720-600d-46c1-99b0-5d63e6780ea2 7c4026df-f283-473d-a518-2e821063bb65 15990bbd-9361-4d50-afda-d86c6e9fcbd9'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
@@ -100,10 +109,12 @@ export const REGION_KITS = Object.freeze({
     units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
-      shrouded_pauper keeper_dunn night_carter vault_leech bone_wall`),
+      shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
+      banded_deserter cut_jackdaw turncoat_bowman pit_drowned sergeant_brill`),
     /* vaultdead and vaultliving: the Unmarked Catacombs' bodies, its own dead and what came in from outside; vault: its painted floor and its two
        signature pieces (lane/a-catacomb-art, tools/world-art/import-catacombs-2026-11-16.mjs) */
-    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault'),
+    /* bellstone: Bellstone Cut's five bodies; quarry: its painted floor and its two signature pieces (tools/world-art/import-bellstone-2026-12-14.mjs) */
+    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
@@ -115,6 +126,8 @@ export const REGION_KITS = Object.freeze({
       wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge wk_old_barn') }),
       /* STAGED (src/data/grounds/unmarked_catacombs): the Wood Book on its lectern in the Keepers' Room, and the ossuary's bone wall */
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),
+      /* STAGED (src/data/grounds/bellstone_cut): the treadwheel crane over the pit and the Banded Company's weapon wagon */
+      bellstone_cut: Object.freeze({ family: 'cut', signature: ids('bc_treadwheel bc_weapon_wagon') }),
     }),
     /* the vault kit's four props any later ground under Havora may place (the candle niche and the iron sconce on a wall face, the stone bier,
        the Carters' hoist): art/briefs/ground-unmarked_catacombs.txt. The two signature pieces landed in set vault (lane/a-catacomb-art). */

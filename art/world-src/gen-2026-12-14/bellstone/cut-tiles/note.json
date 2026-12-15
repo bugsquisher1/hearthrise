@@ -1,0 +1,39 @@
+{
+ "calls": {
+  "pit-water-dust": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "8ade3dc3-f531-4c14-b8c5-ec5cfd1f6700"
+    ]
+   ],
+   "tileset": "7c4026df-f283-473d-a518-2e821063bb65",
+   "balance_before": 4742,
+   "balance_after_submit": 4742,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4727
+  },
+  "pit-water-blocks": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "913e7928-2869-481d-9833-f016372923ad"
+    ]
+   ],
+   "tileset": "15990bbd-9361-4d50-afda-d86c6e9fcbd9",
+   "balance_before": 4727,
+   "balance_after_submit": 4727,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4712
+  }
+ },
+ "balance_after_all": 4712
+}

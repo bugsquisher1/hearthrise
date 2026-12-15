@@ -196,6 +196,9 @@ export const CLIENT_RPCS = Object.freeze({
   hr_outfit_bundle_use: 'use one outfit bundle (the Sweep\'s Coat): the slot and the bundle\'s item id, with a fresh key; the server reads the outfit from its catalogue, takes the bundle from the bag or Storage and owns it for this hero (outfit-intents.js useOutfitBundle; 2027-04-30-sweeps-coat.sql)',
   hr_chest_open: 'use keys at the Hearth Chest, stoked with the hero\'s SAVED default (p_stokes null); the server prices the stokes and rolls on its own dice (tower-intents.js openChest)',
   hr_chest_stoke_default: 'the hero\'s own default stoke count for one kind of key; moves no value (tower-intents.js saveStokes)',
+  /* THE CROWNS STORE (1263-crowns-book.sql; behind the server's `crowns` switch, off until the store opens): a look's store item and the
+     Crowns the `crowns` section showed, with a fresh key; never a balance or an owner (Security S-115) */
+  hr_crown_store_buy: 'keep one store look for the account at the Crowns the crowns section showed; the server re-reads its catalogue, price, balance, ownership and day under its locks and refuses crowns_closed / quote_changed (crown-intents.js keepLook)',
   hr_hero_colors_view: 'what a color save costs this hero right now; the read of the Outfit tab, moves nothing (hero-color-intents.js readColorsPrice)',
   hr_hero_colors_set: 'this hero\'s four dye indices at the quoted price; never a color value (hero-color-intents.js saveHeroColors; 2027-03-05-hero-colors.sql)',
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',

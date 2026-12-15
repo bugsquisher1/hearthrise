@@ -281,6 +281,10 @@ function contract(R, cs, body, tl) {
   const lt = R.LT.leaveThenOf(cs);
   need('leave_then', !!lt && lt.plan === null && R.LT.ownPlanOf(cs) === null,
     'leaveThenOf yields ' + JSON.stringify(lt) + ' from ' + JSON.stringify(body.leave_then));
+  // the Crowns book (1263-crowns-book.sql): the store's switch is off, so a fresh account reads it closed, with no Crowns and no looks
+  const cr = R.CR.crownsOf(cs);
+  need('crowns', !!cr && cr.open === false && cr.balance === 0 && cr.owned.size === 0 && cr.today === 0 && cr.store.size > 0,
+    'crownsOf yields ' + JSON.stringify(cr && { open: cr.open, balance: cr.balance, owned: [...cr.owned], today: cr.today, store: cr.store.size }) + ' from ' + JSON.stringify(body.crowns));
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks
   const rc = R.RC.recruitsOf(cs);
@@ -510,7 +514,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works', 'hunt_equip',
-  'leave_then']);
+  'leave_then', 'crowns']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -573,6 +577,7 @@ async function readers(root) {
     HA: await import(u('src/session/hunt-after-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')), LT: await import(u('src/session/leave-then-sections.js')),
+    CR: await import(u('src/session/crowns-sections.js')),
     TL: await import(u('src/session/talent-sections.js')),
     TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
@@ -832,6 +837,9 @@ const DB_MUTANTS = [
   ['company', 'public.hr_company_view(uuid,integer)', "'keep_going', coalesce(", "'keep', coalesce("],
   /* lane/k9778z-leave: a Join or Invite from a hunt reads its plan from the hero's envelope */
   ['leave_then', 'public.hr_leave_then_view(uuid,integer)', "  select jsonb_build_object('plan', (", "  select jsonb_build_object('plans', ("],
+  /* lane/v0312-wardrobe: the Shop's Wardrobe reads the account's balance and the store's looks (a missing `open` reads closed: fails safe) */
+  ['crowns', 'public.hr_crowns_view(uuid,integer)', "    'store', coalesce((select jsonb_agg(", "    'offers', coalesce((select jsonb_agg("],
+  ['crowns', 'public.hr_crowns_view(uuid,integer)', "    'balance', coalesce(v_b.balance, 0),", "    'crowns', coalesce(v_b.balance, 0),"],
   /* lane/c-recruits: the recruit pane, the Needs you row and the coach read whether the press is ready and the recruits' slots */
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'ready', v_lv >= r.at_level,", "    'is_ready', v_lv >= r.at_level,"],
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:v_need]),", "    'free', to_jsonb(v_free[1:v_need]),"],

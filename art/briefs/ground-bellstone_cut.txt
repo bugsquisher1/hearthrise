@@ -37,17 +37,14 @@ CREATURE BODIES AND CLIPS (5 owed of 5)
   OWED  sergeant_brill             Sergeant Brill: a person  -> body_character
   OWED  turncoat_bowman            Turncoat Bowman: a person  -> body_character
 
-ICONS (5 owed of 40)
-  OWED  head banded_deserter       the monster's face in Hunts and the bestiary  -> icons
-  OWED  head cut_jackdaw           the monster's face in Hunts and the bestiary  -> icons
-  OWED  head pit_drowned           the monster's face in Hunts and the bestiary  -> icons
-  OWED  head sergeant_brill        the monster's face in Hunts and the bestiary  -> icons
-  OWED  head turncoat_bowman       the monster's face in Hunts and the bestiary  -> icons
-  have  adept_belt adept_body adept_boots adept_gloves adept_helmet adept_pants big_bones bone_chips bones
-        bowmans_fletching brills_crossbow brills_tally deserters_buckle grave_dust iron_bar iron_belt iron_boots
-        iron_gauntlets iron_hatchets iron_helm iron_platebody iron_platelegs ironbound_shield jackdaw_hoard longbow
-        oak_spellbook oak_wand pit_silt studded_belt studded_body studded_boots studded_gloves studded_helmet
-        studded_pants wolf_pelt
+ICONS (0 owed of 40)
+  have  head:banded_deserter head:cut_jackdaw head:pit_drowned head:sergeant_brill head:turncoat_bowman adept_belt
+        adept_body adept_boots adept_gloves adept_helmet adept_pants big_bones bone_chips bones bowmans_fletching
+        brills_crossbow brills_tally deserters_buckle grave_dust iron_bar iron_belt iron_boots iron_gauntlets
+        iron_hatchets iron_helm iron_platebody iron_platelegs ironbound_shield jackdaw_hoard longbow oak_spellbook
+        oak_wand pit_silt studded_belt studded_body studded_boots studded_gloves studded_helmet studded_pants
+        wolf_pelt
+
 
 HOW EACH IS MADE (docs/PIXELLAB_WORKFLOW.md §1, §5b, §7)
   body_character: create_character, then animate_character v3, 30-55 gens, PALETTE

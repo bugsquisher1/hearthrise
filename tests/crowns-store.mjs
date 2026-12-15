@@ -44,13 +44,19 @@
 //               envelope, nothing moved, and the section's store leaves it out; the table refuses a premium bundle row and a premium
 //               faction look (the store sells premium rows only and trusts those CHECKs)
 //   CS-JOURNAL  the journal refuses an UPDATE, a DELETE, a TRUNCATE and a row that raises a balance; the book's balance is its journal's
-//               last; no function on the chain but hr_crown_store_buy writes the book, the journal or a kept look
+//               last; no function in any schema names the book, the journal or a kept look (schema or none, any case, a quoted
+//               literal, its source or a SQL-standard body) but hr_crown_store_buy, hr_crowns_view, hr_outfit_owned and
+//               hr_crowns_journal_frozen, and of those only hr_crown_store_buy writes one (insert, update, delete, merge or truncate,
+//               schema or none, or any dynamic EXECUTE) (S-115 C-1)
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
 // TRUE CONCURRENCY: PGlite is one backend. Two presses racing on the hero's lock are played as what the second runs after the lock
 // (CS-KEY, the house pattern of tests/key-under-lock.mjs); two heroes of one account pressing at once serialise on the book's row
 // (account_crowns FOR UPDATE), which a real Postgres proves and this file does not: removing the FOR UPDATE is not a mutant here.
+// A NAME BUILT AT RUN TIME: CS-JOURNAL's door scan reads function text. A NEW function whose dynamic statement assembles a table's name
+// from pieces, or reads it from a catalogue, names none of the three and escapes it (one of the four doing so is caught: any EXECUTE in
+// them is a write); Security's review of the migration that adds it is the line there.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -399,11 +405,21 @@ const ARMS = {
     const last = Number(await one(db, 'select balance from public.crowns_journal where user_id = $1 order by id desc limit 1', [A]));
     const sum = Number(await one(db, 'select sum(delta) from public.crowns_journal where user_id = $1', [A]));
     if (last !== await balance(db, A) || FUND + sum !== await balance(db, A)) p.push(`CS-JOURNAL the book holds ${await balance(db, A)}, its journal's last balance ${last}, the fund plus its movements ${FUND + sum}`);
-    /* no other door: every function body on the chain that writes the book, the journal or a kept look */
-    const writers = (await q(db, `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'public' and p.prosrc ~* '(insert\\s+into|update|delete\\s+from)\\s+public\\.(account_crowns|crowns_journal|account_looks)\\M'
-      order by 1`)).map((r) => r.proname);
-    if (JSON.stringify(writers) !== JSON.stringify(['hr_crown_store_buy'])) p.push('CS-JOURNAL the functions that write the book are ' + JSON.stringify(writers) + ', want only hr_crown_store_buy');
+    /* no other door (S-115 C-1): every function in every schema whose body (its source, or a SQL-standard body, which has none) names
+       the book, the journal or a kept look, with its schema or without, in any case, or as a quoted literal (a dynamic statement's
+       'account_crowns'), is one of the four that must; of those only hr_crown_store_buy writes one: an insert, update, delete, merge or
+       truncate of it (schema or none), or any dynamic statement (EXECUTE), whose target the text does not show */
+    const namers = await q(db, `select n.nspname || '.' || p.proname as fn, b.body from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      cross join lateral (select coalesce(p.prosrc, '') || E'\\n' || coalesce(pg_get_function_sqlbody(p.oid), '') as body) b
+      where b.body ~* '\\m(account_crowns|crowns_journal|account_looks)\\M'`);
+    const BOOK = `(?:(?:"[^"]*"|\\w+)\\s*\\.\\s*)?"?(?:account_crowns|crowns_journal|account_looks)\\b`;
+    const WRITE = new RegExp(`\\b(?:insert\\s+into|update|delete\\s+from|merge\\s+into|truncate(?:\\s+table)?(?:\\s+[^;]*?,)?)\\s+(?:only\\s+)?${BOOK}|\\bexecute\\b`, 'i');
+    const named = namers.map((r) => r.fn).sort();
+    const want = ['public.hr_crown_store_buy', 'public.hr_crowns_journal_frozen', 'public.hr_crowns_view', 'public.hr_outfit_owned'];
+    if (JSON.stringify(named) !== JSON.stringify(want)) p.push('CS-JOURNAL the functions that name the book are ' + JSON.stringify(named) + ', want exactly ' + JSON.stringify(want));
+    const writers = namers.filter((r) => WRITE.test(r.body)).map((r) => r.fn).sort();
+    if (JSON.stringify(writers) !== JSON.stringify(['public.hr_crown_store_buy'])) p.push('CS-JOURNAL the functions that write the book are ' + JSON.stringify(writers) + ', want only public.hr_crown_store_buy');
     return p;
   }),
 };
@@ -449,6 +465,15 @@ const MUTANTS = [
   { name: 'the journal admits a credit', ddl: 'alter table public.crowns_journal drop constraint crowns_journal_movement', want: /^CS-JOURNAL / },
   { name: 'a client reads the book', ddl: 'grant select on public.account_crowns to authenticated', want: /^CS-SURFACE / },
   { name: 'a second door writes the book', ddl: "create function public.hr_crowns_gift(p_user uuid) returns void language plpgsql as $$ begin update public.account_crowns set balance = balance + 100 where user_id = p_user; end $$", want: /^CS-JOURNAL / },
+  /* S-115 C-1: Security's two doors the public-qualified scan passed (the book spelled without its schema, and named only as a dynamic
+     statement's literal), then the scan's other halves: a door outside public, a SQL-standard body (no prosrc), and a reader of the four
+     that writes the book unqualified or through a dynamic statement (the set of namers unchanged, so only the write half can bite) */
+  { name: 'a second door writes the book unqualified', ddl: "create function public.hr_crowns_gift(p_user uuid) returns void language plpgsql set search_path = public as $$ begin update account_crowns set balance = balance + 100000 where user_id = p_user; end $$", want: /^CS-JOURNAL / },
+  { name: 'a second door writes the book through a dynamic statement', ddl: "create function public.hr_crowns_gift(p_user uuid) returns void language plpgsql set search_path = public as $$ begin execute format('update %I set balance = balance + 100000 where user_id = $1', 'account_crowns') using p_user; end $$", want: /^CS-JOURNAL / },
+  { name: 'a second door outside public', ddl: "create schema hr_crowns_side; create function hr_crowns_side.gift(p_user uuid) returns void language plpgsql as $$ begin update public.account_crowns set balance = balance + 100000 where user_id = p_user; end $$", want: /^CS-JOURNAL / },
+  { name: 'a second door with a SQL-standard body', ddl: 'create function public.hr_crowns_gift(p_user uuid) returns void language sql begin atomic update public.account_crowns set balance = balance + 100000 where user_id = p_user; end', want: /^CS-JOURNAL / },
+  { name: 'a reader writes the book unqualified', fn: VIEW, find: '  if p_user is null then return null; end if;\n', repl: '  if p_user is null then return null; end if;\n  if p_slot < 0 then update account_crowns set balance = balance + 100000 where user_id = p_user; end if;\n', want: /^CS-JOURNAL / },
+  { name: 'a reader writes the book through a dynamic statement', fn: VIEW, find: '  if p_user is null then return null; end if;\n', repl: "  if p_user is null then return null; end if;\n  if p_slot < 0 then execute format('update %I set balance = balance + 100000 where user_id = $1', 'account_crowns') using p_user; end if;\n", want: /^CS-JOURNAL / },
 ];
 
 async function main() {

@@ -94,8 +94,8 @@ async function pure(base) {
   }
   if (C.applyFee(120) !== Math.ceil(0.4 * wage.wage(120)) || C.applyFee(45) !== Math.ceil(0.4 * wage.wage(45))) out.push('IM-3 the fee is not 0.4 h of wage at its band');
   if (C.applyFee(0) !== C.applyFee(1) || C.applyFee('x') !== C.applyFee(1) || C.applyFee(70.9) !== 6813) out.push('IM-3 a band that is no whole number is not held to a whole band of 1 or more');
-  /* IM-4 */
-  if (D.imbueBandOf('brute_edge') !== 70 || D.imbueBandOf('mana_leech') !== 55 || D.imbueBandOf('fire_ward') !== 45 || D.imbueBandOf('nope') !== null) out.push('IM-4 a band is not its part\'s home ground\'s entry Level');
+  /* IM-4 (the Fire Ward's home, Hask's Ford, opens at 40 since its re-cut, lane/v0312-grounds) */
+  if (D.imbueBandOf('brute_edge') !== 70 || D.imbueBandOf('mana_leech') !== 55 || D.imbueBandOf('fire_ward') !== 40 || D.imbueBandOf('nope') !== null) out.push('IM-4 a band is not its part\'s home ground\'s entry Level');
   const rc = C.imbueRecipe('brute_edge');
   if (!rc || rc.item !== 'imbue_brute_edge' || rc.band !== 70 || JSON.stringify(rc.inputs) !== JSON.stringify({ pike_ferrule: 5 }) || rc.remains !== 4 || rc.workPm !== 530 || C.imbueRecipe('nope') !== null) out.push('IM-4 the Brute Edge recipe is ' + JSON.stringify(rc));
   /* IM-5 */

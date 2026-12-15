@@ -1,0 +1,48 @@
+{
+ "description": "a single small compact map prop, no bigger than the reference props for a top-down pixel art game ground, seen from the front at the same high angle as the reference props, standing on one ground line, single color black outline, light from the upper left, no painted ground under it, no shadow, warm timber browns and rope tan and dark iron with red and bone cloth accents so it reads on pale grey stone dust, transparent background, nothing else appears in the frame",
+ "groups": {
+  "bc-r2-flat-a": {
+   "styles": [
+    "../../../art/world/warren/cw_torn_bedroll.png",
+    "../../../art/world/ford/hf_dropped_goods.png",
+    "../../../art/world/warren/cw_bone_dice.png"
+   ],
+   "slots": 15,
+   "items": {
+    "bc_dropped_shield": "a small a round wooden shield banded with dark iron lying face up flat on the ground, a red and bone painted face, a small steel cap helmet beside it, compact, as small as the reference props",
+    "bc_rope_hook": "a small a coil of tan rope lying flat on the ground with a dark iron hook, flat with no height, compact, as small as the reference props",
+    "bc_bedroll": "a small a rolled red blanket tied with cord and a brown leather pack lying flat on the ground, flat, compact, as small as the reference props",
+    "bc_jackdaw_nest": "a small a flat round nest of dark sticks on the ground with a few shining gold coins and a ring in it, flat, compact, as small as the reference props",
+    "bc_wedges": "a small a few dark iron wedges and a brown wooden mallet dropped flat on the ground, flat with no height, compact, as small as the reference props"
+   }
+  },
+  "bc-r2-flat-b": {
+   "styles": [
+    "../../../art/world/warren/cw_torn_bedroll.png",
+    "../../../art/world/ford/hf_dropped_goods.png",
+    "../../../art/world/warren/cw_bone_dice.png"
+   ],
+   "slots": 12,
+   "items": {
+    "bc_drill_line": "a small a short straight row of small dark drilled holes in a pale stone slab with two iron wedges left standing in it, flat, compact, as small as the reference props",
+    "bc_pit_puddle": "a small a small flat pool of dark green-black still water with a pale stone rim, flat on the ground, compact, as small as the reference props",
+    "bc_arrow_spill": "a small a tipped brown leather quiver with arrows with pale fletching scattered flat on the ground, compact, as small as the reference props",
+    "bc_dice_game": "a small a red blanket spread flat on the ground with white dice, a few coins and a tin cup on it, flat, compact, as small as the reference props"
+   }
+  },
+  "bc-r2-stand": {
+   "styles": [
+    "../../../art/world/yard/ty_sword_rack.png",
+    "../../../art/world/ford/hf_toll_stone.png",
+    "../../../art/world/warren/cw_pot_heap.png"
+   ],
+   "slots": 12,
+   "items": {
+    "bc_stone_sledge": "a small a low brown timber sledge on two runners with one squared grey stone block roped onto it with tan rope, compact, as small as the reference props",
+    "bc_quarry_tools": "a small a brown timber rack holding iron picks, long iron pry bars and a long two-man saw, compact, as small as the reference props",
+    "bc_spear_stack": "a small company spears with dark iron heads stacked upright in a cone, a small red pennon on one spear, compact, as small as the reference props",
+    "bc_lean_to": "a small a deserter lean-to shelter of red and bone striped canvas stretched over two brown wooden poles, a rolled bedroll under it, compact, as small as the reference props"
+   }
+  }
+ }
+}

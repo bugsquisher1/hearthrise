@@ -1,0 +1,35 @@
+{
+  "id": "bc_cookpot",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "bc_cookpot.png",
+  "frame": [
+    41,
+    39
+  ],
+  "anchor_px": [
+    20,
+    38
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "11ecf10f-1fc8-427a-ae29-81bf60ff2d48",
+    "name": "BC cookpot"
+  },
+  "notes": "Ported from PixelLab object 11ecf10f-1fc8-427a-ae29-81bf60ff2d48 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

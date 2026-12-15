@@ -1,0 +1,35 @@
+{
+  "id": "bc_stone_sledge",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "bc_stone_sledge.png",
+  "frame": [
+    37,
+    32
+  ],
+  "anchor_px": [
+    18,
+    31
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "cde72c09-3547-4761-8a74-4d1081a94bf5",
+    "name": "BC stone sledge"
+  },
+  "notes": "Ported from PixelLab object cde72c09-3547-4761-8a74-4d1081a94bf5 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

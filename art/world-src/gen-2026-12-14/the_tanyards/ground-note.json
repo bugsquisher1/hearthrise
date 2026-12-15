@@ -1,0 +1,39 @@
+{
+ "ground": "the_tanyards",
+ "brief": "art/briefs/ground-the_tanyards.txt (806f87f18e)",
+ "balance_before": 4566,
+ "balance_after": 4186,
+ "generations_by_kind": {
+  "pieces": 20,
+  "bodies": 24,
+  "tiles": 60,
+  "re-rolls": 11,
+  "clips": 148,
+  "deaths": 32,
+  "lost (clips on the rejected slinger body)": 45,
+  "icons": 20,
+  "props": 20
+ },
+ "total": 380,
+ "repour_saved": "pit_rat re-poured from hunt/rat: about 51 gens saved (body 6, clips 37, deaths 8)",
+ "tilesets": {
+  "tiles-a": "7d0bb45c-751f-47de-992c-a04ea89e39cb",
+  "tiles-liquor-cobble": "6bc8e1a2-c915-4496-878d-67d1d1fb168a",
+  "tiles-lime-cobble": "67afca9e-9b73-4095-90cb-5f7a513875d7",
+  "tiles-liquor-mud": "961bce2b-c78e-46e9-b596-22081d8ba10f"
+ },
+ "objects": {
+  "tanyard_flesher": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+  "yard_bull": "b80ef60f-0f05-40ba-acdf-edbfdcec37ff",
+  "mother_brannock": "2d33998b-acc6-4e30-856c-2492c98b5ae9",
+  "hide_slinger": "a7768fa4-1845-4ec4-a125-bb282816e494"
+ },
+ "incident": "hide_slinger clips and deaths (45 gens) were drawn on the rejected first body: the spec was built while a backgrounded note rename was still running. Kept in hide_slinger-rejected/clips, re-run on the r2 body.",
+ "weak": [
+  "yard_bull attack: the side-facing charge barely moves; reads as a head dip",
+  "hide_slinger attack east: a small yellow sparkle in 3 frames",
+  "flesher_blade icon: second handle does not read",
+  "ty_drying_frames: four hides, the brief asks five",
+  "no matte versions of the pieces were made"
+ ]
+}

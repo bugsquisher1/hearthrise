@@ -1,0 +1,14 @@
+// ground-review.mjs <gid> (0 gens): <gid>-bodies-x3.png (each drawn body's 8 stills on its floor tile) and <gid>-clips-x3.gif (every body
+// in 4 facings: walk 16 frames, then attack, then hit, then death) from <gid>-final, on the ground's base floor tile.
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { decodePNG, encodePNG } from './plx.mjs'; import { encodeGIF } from './gif.mjs';
+const G = process.argv[2], C = JSON.parse(readFileSync(`${G}/cfg.json`, 'utf8')), n = JSON.parse(readFileSync(`${G}/note.json`, 'utf8')).calls, F = `${G}-final`, R = '../../review/gen-2026-12-14';
+const T = decodePNG(readFileSync(`${G}/tiles/${n['tiles-a'].tileset}/wang_0000.png`)), B = Object.keys(C.bodies), D8 = ['south', 'south-west', 'west', 'north-west', 'north', 'north-east', 'east', 'south-east'];
+const canvas = (w, h) => { const c = { width: w, height: h, data: new Uint8Array(w * h * 4) }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { c.data.set(T.data.subarray(((y % 32) * 32 + (x % 32)) * 4, ((y % 32) * 32 + (x % 32)) * 4 + 4), (y * w + x) * 4); c.data[(y * w + x) * 4 + 3] = 255; } return c; };
+const blit = (c, im, ox, oy) => { for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) { const s = (y * im.width + x) * 4, X = x + ox, Y = y + oy; if (im.data[s + 3] < 128 || X < 0 || Y < 0 || X >= c.width || Y >= c.height) continue; c.data.set(im.data.subarray(s, s + 3), (Y * c.width + X) * 4); } };
+const up = (c, s) => { const o = { width: c.width * s, height: c.height * s, data: new Uint8Array(c.width * s * c.height * s * 4) }; for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) { const i = (((y / s) | 0) * c.width + ((x / s) | 0)) * 4; o.data.set(c.data.subarray(i, i + 4), (y * o.width + x) * 4); } return o; };
+const lu = canvas(64 * 8, 64 * B.length); B.forEach((b, r) => D8.forEach((d, i) => blit(lu, decodePNG(readFileSync(`${F}/${b}/rot/${d}.png`)), i * 64, r * 64))); writeFileSync(`${R}/${G}-bodies-x3.png`, encodePNG(up(lu, 3)));
+const fr = (b, c, d) => readdirSync(`${F}/${b}/${c}/${d}`).filter((f) => f.endsWith('.png')).sort((a, z) => parseInt(a) - parseInt(z)).map((f) => decodePNG(readFileSync(`${F}/${b}/${c}/${d}/${f}`)));
+const FD = ['south', 'east', 'north', 'west'], seq = []; for (let t = 0; t < 16; t++) seq.push(['walk', t]); for (const c of ['attack', 'hit', 'death']) for (let t = 0; t < 9; t++) seq.push([c, t]);
+const cache = {}, get = (b, c, d) => (cache[b + c + d] ||= fr(b, c, d));
+const g = seq.map(([c, t]) => { const cv = canvas(64 * 4, 64 * B.length); B.forEach((b, r) => FD.forEach((d, i) => { const L = get(b, c, d); blit(cv, L[c === 'walk' ? t % L.length : Math.min(t, L.length - 1)], i * 64, r * 64); })); return cv; });
+writeFileSync(`${R}/${G}-clips-x3.gif`, encodeGIF(g, 11, 3)); console.log('review ok');

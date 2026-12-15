@@ -1113,6 +1113,11 @@
         "bytes": 3782570,
         "on": "2026-12-14",
         "why": "cut locked in (32617 bytes)"
+      },
+      {
+        "bytes": 3797647,
+        "on": "2026-12-15",
+        "why": "Bellstone Cut (v0.3.12): the staged pack (src/data/grounds/bellstone_cut), its monster rows, items and Trait homes, and the Ford's re-cut rows, reached by the engine through the grounds index (about 15 KB)"
       }
     ]
   }

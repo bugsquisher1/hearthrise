@@ -1,0 +1,264 @@
+{
+ "kiln_mote/attack/south": {
+  "from": "kiln_mote/attack-lay/south",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/south-west": {
+  "from": "kiln_mote/attack-lay/south-west",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/west": {
+  "from": "kiln_mote/attack-lay/west",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/north-west": {
+  "from": "kiln_mote/attack-lay/north-west",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/north": {
+  "from": "kiln_mote/attack-lay/north",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/north-east": {
+  "from": "kiln_mote/attack-lay/north-east",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/east": {
+  "from": "kiln_mote/attack-lay/east",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/attack/south-east": {
+  "from": "kiln_mote/attack-lay/south-east",
+  "lay": "script-laid by lime_kilns/mote-attack.mjs (two rolls flashed, lost the cracks or turned to rings): rocks back, rolls 5 px into the target, cracks flare a palette step"
+ },
+ "kiln_mote/walk/north-east": {
+  "from": "kiln_mote/walk-r2/north-east",
+  "lay": "re-rolled (the cracks went dark)"
+ },
+ "kiln_mote/walk/east": {
+  "from": "kiln_mote/walk-r2/east",
+  "lay": "re-rolled (the cracks went dark)"
+ },
+ "kiln_mote/walk/south-east": {
+  "from": "kiln_mote/walk-r2/south-east",
+  "lay": "re-rolled (the cracks went dark)"
+ },
+ "kiln_mote/death/south": {
+  "from": "kiln_mote/death-r2/south",
+  "lay": "re-rolled (a bright flash)"
+ },
+ "kiln_mote/death/north-west": {
+  "from": "kiln_mote/death-r2/north-west",
+  "lay": "re-rolled (a bright flash)"
+ },
+ "kiln_mote/death/north-east": {
+  "mirror": "kiln_mote/death-r2/north-west",
+  "lay": "script-laid: mirror of the north-west death (both rolls flashed)"
+ },
+ "the_burnmaster/walk/east": {
+  "from": "the_burnmaster/walk-r2/east",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "lay": "re-rolled; the last 3 frames turned the door shield to the viewer and are cut (6-frame loop)"
+ },
+ "the_burnmaster/attack/north-west": {
+  "arc": true,
+  "lay": "a white swoosh arc stripped by script"
+ },
+ "lime_burner/attack/south": {
+  "from": "lime_burner/attack-r2/south",
+  "arc": true,
+  "lay": "re-rolled (a gold swoosh); the pale arc left stripped by script"
+ },
+ "lime_burner/attack/north-west": {
+  "from": "lime_burner/attack-r2/north-west",
+  "arc": true,
+  "lay": "re-rolled (a gold swoosh); the pale arc left stripped by script"
+ },
+ "chalk_golem/attack/south": {
+  "from": "chalk_golem/attack-r2/south",
+  "arc": true,
+  "lay": "re-rolled (white horn-like arcs); dust wisps stripped by script"
+ },
+ "chalk_golem/attack/south-east": {
+  "from": "chalk_golem/attack-r2/south-east",
+  "lay": "re-rolled (the chest glow turned green)"
+ },
+ "quicklime_wight": {
+  "recolor": "green",
+  "lay": "green shroud stains recolored to lime-white and palette-snapped (warm, no blue)"
+ },
+ "kiln_mote/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "kiln_mote/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/south-west": {
+  "from": "lime_burner/idle-r2/south-west",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/west": {
+  "from": "lime_burner/idle-r2/west",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/north": {
+  "from": "lime_burner/idle-r2/north",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "lime_burner/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "chalk_golem/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/south": {
+  "from": "quicklime_wight/idle-r2/south",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/west": {
+  "from": "quicklime_wight/idle-r2/west",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/north": {
+  "from": "quicklime_wight/idle-r2/north",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "quicklime_wight/idle/south-east": {
+  "from": "quicklime_wight/idle-r2/south-east",
+  "calm": true,
+  "lay": "re-rolled still idle (the first kept 3 or fewer calm frames); calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "the_burnmaster/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ }
+}

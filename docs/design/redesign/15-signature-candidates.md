@@ -807,7 +807,7 @@ One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow
 | # | Signature | Base at opening | As built | Pace steps (se, seeds) |
 |---|---|---|---|---|
 | 49 | Flesher's Strop (ranger, belt) | dragonhide_belt | Precision Shot hits again for 70%, half a second later | +10.7 (3.0, 12) |
-| 50 | Burnmaster's Tally (mage, necklace) | ember_necklace | TALLY_SHAPE | TALLY_READ |
+| 50 | Burnmaster's Tally (mage, necklace) | ember_necklace | Fireball on a Chilled monster hits again for 100%, and the party takes 10% less for 10 s (Guarded) | +6.2 (1.6, 24): **just under**, the best legal shape of 12 |
 | 51 | Sallow's Wreath (healer, helmet) | duskweave_helmet | Green Sickness heals every hero of the party 3.5% of max health | +11.1 (2.8, 12) |
 | 52 | Kobold Idol (sword, necklace) | cobalt_necklace | Flame Strike: the party deals 10% more for 4 s (Emboldened) | +7.5 (2.9, 24) |
 | 53 | Grave Lantern (tank, shield) | wolfram_shield | A pull shields the tank 10% of max health for each monster of the pack, at most 50% | +8.9 (2.1, 24) |
@@ -816,14 +816,14 @@ One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow
 - The Strop's echo filtered on Armor Break never fired, because the four lays none.
 - The Strop's party Emboldened read +15.5, over.
 - Armor Break plus a 50% echo read +14.6, over.
-- The Tally's Silence read -0.2.
+- The Tally's Silence read -0.2. Its 100% echo plus a party Guarded read +3.6 at 6 s, +6.2 at 10 s and +3.5 at 15 s, and plus a party Emboldened +2.7 (all 24 seeds). Its noise is about 3 pace steps from shape to shape.
 - A 280% echo read +8.3, but a reaction's pm stops at 1000 (`talents.js`).
 - The Idol's casting of Turning Cut read 0.
 - The Idol's burst read +1.6, and its party Guarded +4.7.
 - The Idol's party Emboldened for 6 s read +12.3 (se 3.2), and at 85% strength +13.3 (24 seeds), over.
 - The Lantern's party Guarded for 8 s read +4.9 and for 15 s +8.7 (se 3.4). Its pull shield at 4% read -1.6 and at 7% +6.8.
 
-**Not read:** the spread bar. Each row is its ground's only Signature, and a second ground is owed once the grounds open.
+**Owed:** the Tally sits just under the bar. A mage Signature on this cell reads small: the four's pace answers to what it takes, and Fireball is the mage's smallest share. A reshape that changes what the four takes, or a second Fireball piece, is the next try. **Not read:** the spread bar. Each row is its ground's only Signature, and a second ground is owed once the grounds open.
 
 ## How Signatures work
 

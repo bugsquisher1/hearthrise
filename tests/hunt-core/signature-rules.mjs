@@ -1766,7 +1766,7 @@ const cases = {
   },
   'tally-chilled-echo': (M) => {
     /* #50 Burnmaster's Tally (batch 6 read: the Weakened it was drafted with read -1.0 pace steps): a Fireball hit on a Chilled monster
-       lands again for all of itself half a second later; on an unchilled one, or another move's hit on a chilled one, nothing */
+       lands again for all of itself half a second later and Guards the party 10 s; on an unchilled one, or another move's hit on a chilled one, nothing */
     const u = H(M, 1, 8, 3, 'mage'), cold = E(M, 10, 0, 13, 3, 1, { hp: 9000, maxHp: 9000 }), warm = E(M, 11, 0, 13, 5, 1, { hp: 9000, maxHp: 9000 });
     const inst = fight(M, [u, cold, warm]);
     wear(M, u, 'burnmasters_tally');
@@ -1775,10 +1775,12 @@ const cases = {
     blowAt(M, inst, sc, u, cold, 500, 'frost_lance'); M.RX.drainReactions(inst, sc);
     if (stacksOf(cold, 'echo').length) return 'another move\'s hit on a Chilled monster landed again';
     blowAt(M, inst, sc, u, warm, 500, 'fireball'); M.RX.drainReactions(inst, sc);
-    if (stacksOf(warm, 'echo').length) return 'a Fireball on an unchilled monster landed again';
+    if (stacksOf(warm, 'echo').length || stacksOf(u, 'guarded').length) return 'a Fireball on an unchilled monster landed again or Guarded the party';
     blowAt(M, inst, sc, u, cold, 500, 'fireball'); M.RX.drainReactions(inst, sc);
     const e = stacksOf(cold, 'echo');
     if (e.length !== 1 || e[0].amt !== 500) return 'a Fireball of 500 on a Chilled monster: ' + JSON.stringify(e) + ' (want one echo of 500)';
+    const g = stacksOf(u, 'guarded');
+    if (g.length !== 1 || g[0].left !== 10000) return 'a Fireball on a Chilled monster left the wearer Guarded ' + JSON.stringify(g) + ' (want 10 s)';
     return null;
   },
   'sickness-party-heal': (M) => {
@@ -2046,6 +2048,7 @@ const mutants = [
   { name: 'the Strop echoes 100%', case: 'strop-echo', edits: [[SG, "{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }", "{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 1000, ms: 500 }"]] },
   { name: 'the Tally ignores the Chill', case: 'tally-chilled-echo', edits: [[SG, "of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500", "of: 'fireball', do: 'echo', pm: 1000, ms: 500"]] },
   { name: 'the Wreath heals only its wearer', case: 'sickness-party-heal', edits: [[SG, "do: 'heal', to: 'party', pm: 35 }", "do: 'heal', to: 'self', pm: 35 }"]] },
+  { name: 'the Tally Guards 4 s', case: 'tally-chilled-echo', edits: [[SG, "status: 'guarded', ms: 10000 }", "status: 'guarded' }"]] },
   { name: 'the Idol Emboldens only its wearer', case: 'idol-cast-embolden', edits: [[SG, "do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }", "do: 'boon', to: 'self', status: 'emboldened', ms: 4000 }"]] },
   { name: 'the Idol lasts 6 s', case: 'idol-cast-embolden', edits: [[SG, "do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }", "do: 'boon', to: 'party', status: 'emboldened' }"]] },
   { name: 'the Lantern has no cap', case: 'lantern-pull-shield', edits: [[SG, "{ on: 'pull', do: 'shield', pm: 100, capPm: 500 }", "{ on: 'pull', do: 'shield', pm: 100 }"]] },

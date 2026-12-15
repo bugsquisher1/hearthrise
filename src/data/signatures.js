@@ -127,7 +127,7 @@
 // #29 is read as built (Gash on the bar); #38 keeps its boss row, dark, until its ground rule is ruled (two ground shapes read under).
 // BATCH 6 (the zones thread, 2026-12-15; 15 "Batch 6, the last-pool grounds"), one a staged ground, no drop row until it opens:
 //   #49 Flesher's Strop         hit (of Precision Shot) -> echo 70%
-//   #50 Burnmaster's Tally      hit (of Fireball, on a Chilled monster) -> TALLY_HEADER
+//   #50 Burnmaster's Tally      hit (of Fireball, on a Chilled monster) -> echo 100%, and Guarded on the party 10 s (+6.2, just under: a reaction's pm stops at 1000)
 //   #51 Sallow's Wreath         cast (of Green Sickness) -> heal the party 3.5% of max health
 //   #52 Kobold Idol             cast (of Flame Strike) -> Emboldened on the party, 4 s
 //   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
@@ -366,8 +366,9 @@ export const SIGNATURES = Object.freeze({
      chilled monster cracks it */
   burnmasters_tally: sig({ id: 'burnmasters_tally', n: 50, name: 'Burnmaster\'s Tally', slot: 'necklace', move: 'fireball',
     home: { kind: 'monster', id: 'the_burnmaster' }, best: { seat: 'mage', ground: 'lime_kilns' },
-    tip: 'Fireball on a Chilled monster: hits again for 100%',
-    reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 }] }),
+    tip: 'Fireball on a Chilled monster: hits again for 100%, and your party takes 10% less damage for 10 s',
+    reacts: [{ on: 'hit', of: 'fireball', has: 'chill', do: 'echo', pm: 1000, ms: 500 },
+      { on: 'hit', of: 'fireball', has: 'chill', do: 'boon', to: 'party', status: 'guarded', ms: 10000 }] }),
   /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },

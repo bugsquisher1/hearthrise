@@ -46,6 +46,7 @@
       "inventory",
       "inventory_complete",
       "key_ring",
+      "leave_then",
       "level",
       "live_events",
       "login",
@@ -120,5 +121,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-07"
+  "generatedAt": "2026-12-15"
 }

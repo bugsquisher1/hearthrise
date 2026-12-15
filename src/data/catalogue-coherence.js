@@ -149,6 +149,8 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'oilskin_scarf', 'gibbet_feather', 'crossbow_bolt_bundle', 'ox_yoke_pin', 'crales_noose',
   /* the Charwood's five (the designer, 2026-12-15), the same promise */
   'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal',
+  /* the Icehouse's five (the designer, 2026-12-15), the same promise */
+  'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key',
   /* the Morrow Hills' first three grounds (lane/d-morrow-grounds): Carter's Rest, the Ox Road and Wyvern Roost, five each, the same promise */
   'pewter_spoon', 'roof_slate', 'stable_bit', 'coal_tongs', 'cellar_tally',
   'wagon_pin', 'runners_tin', 'ox_shoe', 'drovers_goad', 'waybill',
@@ -265,6 +267,8 @@ export const UNREACHABLE = Object.freeze({
     'oilskin_scarf', 'gibbet_feather', 'crossbow_bolt_bundle', 'ox_yoke_pin', 'crales_noose', 'crales_drop',
     /* THE CHARWOOD, staged until its art lands (the designer, 2026-12-15): five imbuement items, Smolder's Poker and Collier's Hood */
     'soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal', 'smolders_poker', 'colliers_hood',
+    /* THE ICEHOUSE, staged until its art lands (the designer, 2026-12-15): five imbuement items, Coldwell's Daybook and Cutter's Mitts */
+    'ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.
        Wyvern Roost: the Crag Wyvern's Burnt Crag Leg Plates. The Catacomb wings: the Bone Wall's Limewashed Plate, the Shrouded Pauper's
        Shroud and Watchman's Sword, Keeper Dunn's Leg Plates and Mallet */

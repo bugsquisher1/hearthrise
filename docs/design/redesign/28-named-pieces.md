@@ -312,3 +312,14 @@ Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project
 |---|---|---|---|---|---|---|
 | 1 | `smolders_poker` | Smolder's Poker | weapon, 140 | Charwood, Smolder | (b) | Damped Down III |
 | 2 | `colliers_hood` | Collier's Hood | helmet, 140 | Charwood, Dead Collier | (b) | Keeper's Carry III |
+
+## 9. The Icehouse's two named pieces, 2026-12-15
+
+Game designer, zones branch (`claude/project-thread-8bqco0`), from `/mnt/project-files/new-ground/next-grounds-2026-12-15.md` section 2.
+
+**How it plays:** the Icehouse is the first ground where the mage leads, and its boss's rare is the game's first named spellbook. Coldwell's Daybook is a steel spellbook with Bane: Undead (section 2.5's grammar, a (c) row like Hobb's Crosscut), for the Slake next on the road, where the mage has no mark. Cutter's Mitts, the Ice Cutter's rare, are steel-tier leather gloves with the Cobalt Delvings' finishing rule fixed at rank I, a ranger's chase.
+
+| # | Row | Name | Slot, item Level | Source | Ruling | Becomes |
+|---|---|---|---|---|---|---|
+| 1 | `coldwells_daybook` | Coldwell's Daybook | offhand, 40 | the Icehouse, Coldwell | (c) | Bane: Undead |
+| 2 | `cutters_mitts` | Cutter's Mitts | gloves, 40 | the Icehouse, Ice Cutter | (b) | Seam Sense I |

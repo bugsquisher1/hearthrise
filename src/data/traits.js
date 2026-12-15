@@ -194,7 +194,8 @@ export const TRAITS = Object.freeze({
   candle_stub: T({ n: 47, name: 'Candle Stub', slot: 'body', raises: 'heal', key: 'rescue', source: 'cobalt_delvings', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 30, 'lowest'), tip: '+{pct}% healing on targets below 30% health' }),
   seam_sense: T({ n: 48, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',
-    when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health' }),
+    when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health',
+    fixedOn: Object.freeze({ cutters_mitts: 1 }) }),
   hangmans_knot: T({ n: 49, name: 'Hangman\'s Knot', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'gallowgate', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_50'), tip: '−{pct}% damage taken while 2+ party members are below 50% health' }),
   short_drop: T({ n: 50, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
@@ -208,6 +209,12 @@ export const TRAITS = Object.freeze({
     fixedOn: Object.freeze({ smolders_poker: 3 }) }),
   ash_walker: T({ n: 52, name: 'Ash Walker', slot: 'boots', raises: 'defense', key: 'brace', source: 'charwood', seat: 'tank',
     when: W('target_winding_up', 'eq', true), tip: '−{pct}% damage taken while your target is winding up' }),
+  /* THE ICEHOUSE (the designer, 2026-12-15, next-grounds-2026-12-15.md section 2): the steel ground at 45-54 drops helmets and boots, so
+     its two are a tank's boots and a mage's helmet. Packed ice holds until it cracks; a clear head is one no monster is casting at */
+  packed_ice: T({ n: 53, name: 'Packed Ice', slot: 'boots', raises: 'defense', key: 'whole', source: 'the_icehouse', seat: 'tank',
+    when: W('self_hp_pct', 'gt', 90), tip: '−{pct}% damage taken while above 90% health' }),
+  clear_head: T({ n: 54, name: 'Clear Head', slot: 'helmet', raises: 'offense', key: 'clear', source: 'the_icehouse', seat: 'mage',
+    when: W('enemy_casting', 'eq', 0, 'self'), tip: '+{pct}% damage while no monster is casting at you' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

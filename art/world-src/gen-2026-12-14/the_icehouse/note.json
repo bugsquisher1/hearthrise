@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "ice_block": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "666b7db8-eed4-4401-b5d7-d8b4c06cab48"
+    ]
+   ],
+   "object": "eacda766-9d4d-4947-b4fb-a557ed344ac6",
+   "balance_before": 2137,
+   "balance_after_submit": 2137,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2114
+  },
+  "sleet_sprite": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "d458bce3-2759-446c-a1c0-3a3df961f58e"
+    ]
+   ],
+   "object": "64f28a89-2c19-4499-b559-3fd257a8ac95",
+   "balance_before": 2137,
+   "balance_after_submit": 2137,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2114
+  },
+  "ice_cutter": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "21441f51-d3f5-468c-a6bd-366cef1d335e"
+    ]
+   ],
+   "object": "52a210ea-f48e-4d55-a418-6dc623246ba4",
+   "balance_before": 2137,
+   "balance_after_submit": 2137,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2108
+  },
+  "frozen_pikeman": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "405578ee-2e11-4fae-a94a-2793c2388011"
+    ]
+   ],
+   "object": "ce07984e-2a09-41ea-94bd-951a4114bd23",
+   "balance_before": 2137,
+   "balance_after_submit": 2137,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2114
+  },
+  "coldwell": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "9909b969-eba5-429e-af57-a0cb04734be8"
+    ]
+   ],
+   "object": "efbfb73f-3a68-4afa-94bf-c497e723fbea",
+   "balance_before": 2114,
+   "balance_after_submit": 2114,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2107
+  }
+ },
+ "balance_after_all": 2107
+}

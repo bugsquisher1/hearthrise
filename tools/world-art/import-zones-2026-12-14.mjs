@@ -130,6 +130,8 @@ export const HEADS = Object.freeze([
   ...['body_taker', 'resurrection_woman', 'gravedigger_ox', 'hangman_crale'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
   /* the Charwood's four drawn heads (lane f73f506); the Dead Collier's comes with its re-poured body */
   ...['soot_devil', 'reek', 'char_oak', 'smolder'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
+  /* the Icehouse's five (lane 10a3fc2, pushed early ahead of the bodies) */
+  ...['ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
@@ -146,6 +148,8 @@ export const ICONS = Object.freeze([
   /* Gallowgate's six (b1f45ba; Crale's Drop a black-wood crossbow with an iron stirrup and a knot on the string) */
   ...['oilskin_scarf', 'crossbow_bolt_bundle', 'gibbet_feather', 'ox_yoke_pin', 'crales_noose', 'crales_drop'].map((id) => [id, `${G14}/gallowgate/picks/icons/${id}.png`]),
   ...['soot_knot', 'collier_rake_tine', 'reek_jar', 'char_oak_knot', 'smolder_coal', 'smolders_poker', 'colliers_hood'].map((id) => [id, `${G14}/charwood/picks/icons/${id}.png`]),
+  /* the Icehouse's seven (lane 10a3fc2; Coldwell's Daybook a black daybook on an iron chain, Cutter's Mitts wool with leather palms) */
+  ...['ice_shard', 'cutters_tongs', 'sleet_ball', 'pikemans_tabard', 'coldwell_key', 'coldwells_daybook', 'cutters_mitts'].map((id) => [id, `${G14}/the_icehouse/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

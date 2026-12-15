@@ -317,6 +317,21 @@ Added 2026-12-15 (the designer, the Charwood, next-grounds-2026-12-15.md): the f
 the last pool, two a ground. Damped Down is the first weapon Trait that raises healing; Smolder's Poker carries it fixed. Staged with the
 Charwood.
 
+## Boots
+
+**53. Packed Ice** · The Icehouse
+−1.5 / 2.5 / 3.5% damage taken while above 90% health
+Best for: Tank
+
+## Helmet
+
+**54. Clear Head** · The Icehouse
++1.5 / 2.5 / 3.5% damage while no monster is casting at you
+Best for: Mage
+
+Added 2026-12-15 (the designer, the Icehouse, next-grounds-2026-12-15.md section 2): the steel ground drops helmets and boots, so its two
+new Traits are a tank's boots and a mage's helmet. Staged with the Icehouse.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head

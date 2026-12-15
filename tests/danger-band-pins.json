@@ -523,6 +523,27 @@
     "tools/balance-program/redesign/grounds/charwood-top.json",
     "tools/balance-program/redesign/grounds/charwood-floor.json"
    ]
+  },
+  "the_icehouse": {
+   "refStep": 170,
+   "floorStep": 125,
+   "topStep": 210,
+   "refHeld": 175,
+   "coinPm": 10500,
+   "print": "d6398b24b201ab41",
+   "verdict": "REVIEW",
+   "levels": {
+    "entry": 45,
+    "top": 54,
+    "mid": 50
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/the_icehouse-ref.json",
+    "tools/balance-program/redesign/grounds/the_icehouse-top.json",
+    "tools/balance-program/redesign/grounds/the_icehouse-floor.json"
+   ],
+   "hand": "the designer 2026-12-15 (zones lane): coinPm 10500, not the measured 6500. On the C7 four (hfour, mid kits, 3 seeds x 3 h) at 6500 the Icehouse paid 10.6-11.7k gold a head at 45-49 where Hask's Ford pays 15.8-16.9k, so moving on lost gold; at 10500 it pays 17.3-18.8k (1.09x the Ford's top at 48). XP stands at PAY.refKillsHead (the measured 112 a head is under 120): 1.02 of the hours table at 49, 1.04x the faded Ford (1.14x for the recruit four)"
   }
  }
 }

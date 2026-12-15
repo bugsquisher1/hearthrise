@@ -232,7 +232,9 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Charwood's four drawn heads (f73f506), staged with the ground; the Dead Collier's comes with its re-poured body */
   'soot_devil', 'reek', 'char_oak', 'smolder',
   /* the Dead Collier's, the dead teamster's head sooted (charwood-dead-collier-2026-12-15.mjs) */
-  'dead_collier']);
+  'dead_collier',
+  /* the Icehouse's five (lane 10a3fc2), staged with the ground */
+  'ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

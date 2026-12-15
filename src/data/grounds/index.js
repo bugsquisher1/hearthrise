@@ -22,6 +22,7 @@ import pack_muster_barrows from './muster_barrows/pack.js';
 import pack_ox_road from './ox_road/pack.js';
 import pack_pyre_field from './pyre_field/pack.js';
 import pack_sallow_moss from './sallow_moss/pack.js';
+import pack_the_icehouse from './the_icehouse/pack.js';
 import pack_the_saltings from './the_saltings/pack.js';
 import pack_the_slake from './the_slake/pack.js';
 import pack_the_tanyards from './the_tanyards/pack.js';
@@ -43,6 +44,7 @@ export const GROUND_PACKS = Object.freeze([
   pack_ox_road,
   pack_pyre_field,
   pack_sallow_moss,
+  pack_the_icehouse,
   pack_the_saltings,
   pack_the_slake,
   pack_the_tanyards,

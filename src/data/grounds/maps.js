@@ -24,6 +24,7 @@ import map_muster_barrows from './muster_barrows/map.js';
 import map_ox_road from './ox_road/map.js';
 import map_pyre_field from './pyre_field/map.js';
 import map_sallow_moss from './sallow_moss/map.js';
+import map_the_icehouse from './the_icehouse/map.js';
 import map_the_saltings from './the_saltings/map.js';
 import map_the_slake from './the_slake/map.js';
 import map_the_tanyards from './the_tanyards/map.js';
@@ -45,6 +46,7 @@ export const PACK_MAPS = Object.freeze({
   ox_road: map_ox_road,
   pyre_field: map_pyre_field,
   sallow_moss: map_sallow_moss,
+  the_icehouse: map_the_icehouse,
   the_saltings: map_the_saltings,
   the_slake: map_the_slake,
   the_tanyards: map_the_tanyards,

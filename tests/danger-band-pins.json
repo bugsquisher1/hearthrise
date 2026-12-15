@@ -398,6 +398,105 @@
     "tools/balance-program/redesign/grounds/the_saltings-top.json",
     "tools/balance-program/redesign/grounds/the_saltings-floor.json"
    ]
+  },
+  "the_tanyards": {
+   "refStep": 110,
+   "floorStep": 55,
+   "topStep": 180,
+   "refKillsHead": 130,
+   "refHeld": 105,
+   "coinPm": 3100,
+   "print": "4351b7829fd8f1e4",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 95,
+    "top": 104,
+    "mid": 100
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/the_tanyards-ref.json",
+    "tools/balance-program/redesign/grounds/the_tanyards-top.json",
+    "tools/balance-program/redesign/grounds/the_tanyards-floor.json"
+   ]
+  },
+  "lime_kilns": {
+   "refStep": 110,
+   "floorStep": 60,
+   "topStep": 195,
+   "coinPm": 4600,
+   "print": "872107a5f6dbcac2",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 104,
+    "top": 112,
+    "mid": 108
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/lime_kilns-ref.json",
+    "tools/balance-program/redesign/grounds/lime_kilns-top.json",
+    "tools/balance-program/redesign/grounds/lime_kilns-floor.json"
+   ]
+  },
+  "sallow_moss": {
+   "refStep": 140,
+   "floorStep": 65,
+   "topStep": 200,
+   "refHeld": 145,
+   "coinPm": 2900,
+   "print": "683067592eb11416",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 118,
+    "top": 127,
+    "mid": 123
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/sallow_moss-ref.json",
+    "tools/balance-program/redesign/grounds/sallow_moss-top.json",
+    "tools/balance-program/redesign/grounds/sallow_moss-floor.json"
+   ]
+  },
+  "cobalt_delvings": {
+   "refStep": 150,
+   "floorStep": 75,
+   "topStep": 180,
+   "coinPm": 3100,
+   "print": "024df6cd1fbcae3f",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 136,
+    "top": 148,
+    "mid": 142
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/cobalt_delvings-ref.json",
+    "tools/balance-program/redesign/grounds/cobalt_delvings-top.json",
+    "tools/balance-program/redesign/grounds/cobalt_delvings-floor.json"
+   ]
+  },
+  "gallowgate": {
+   "refStep": 130,
+   "floorStep": 50,
+   "topStep": 180,
+   "refKillsHead": 135,
+   "coinPm": 3400,
+   "print": "a585c8e02d492dce",
+   "verdict": "OPEN",
+   "levels": {
+    "entry": 157,
+    "top": 168,
+    "mid": 162
+   },
+   "measured": "2026-12-15",
+   "evidence": [
+    "tools/balance-program/redesign/grounds/gallowgate-ref.json",
+    "tools/balance-program/redesign/grounds/gallowgate-top.json",
+    "tools/balance-program/redesign/grounds/gallowgate-floor.json"
+   ]
   }
  }
 }

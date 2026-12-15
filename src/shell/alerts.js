@@ -264,10 +264,7 @@ export function createAlertCenter(account, opts) {
   const faded = (a) => { const ms = (ALERT_INDEX[a.kind] || {}).fadeMs; return !!ms && Number.isFinite(a.born) && sinceLoad() - a.born >= ms; };
   const changed = () => { for (const fn of Array.from(listeners)) { try { fn(); } catch (e) { console.error('[alerts] a listener failed', e); } } };
   let idle = false;   // the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
-  /* THE PAGE IS HIDDEN (leaving({ hidden: true }) until shown()): nothing is judged and no stamp renewed. The hero on screen streams on for
-     SESSION_CONFIG.awayAfterMs after the page hides, and its scans there judged its return at once (nothing yet away) and took it off
-     `returning`, so the page shown again judged every hero but the viewed one (live playthrough v0.3.12: the card listed three heroes and
-     a total short of the viewed hero's 11,966 gp) */
+  /* hidden (leaving hidden, until shown): nothing judged, no stamp renewed; the viewed hero streams on awayAfterMs and was judged early (live v0.3.12) */
   let hiddenPage = false;
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
@@ -595,7 +592,7 @@ export function createAlertCenter(account, opts) {
       for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
       for (const cs of account.characters()) returning.add(cs.slot);
     },
-    /** The page is shown again (src/app/boot.js: visibilitychange): the return is judged on each hero's next read, the viewed one's too. */
+    /** The page is shown again (boot.js): each hero's next read judges its return. */
     shown() { hiddenPage = false; },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
   };

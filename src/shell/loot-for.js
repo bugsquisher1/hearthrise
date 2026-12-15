@@ -49,7 +49,7 @@ export function lootFor(heroes, id) {
   return best;
 }
 
-/* A sidegrade's trade in Equip upgrades' own words (upgrade-plan.js gainsOf), the first of each side: "+3 Defense, -2 Melee accuracy", or ''. */
+/* A sidegrade's trade, the first of each side (gainsOf), or ''. */
 function tradeWords(f) {
   return f.before && f.after ? [gainsOf(f.before, f.after)[0], gainsOf(f.before, f.after, true)[0]].filter(Boolean).map((g) => g.text).join(', ') : '';
 }
@@ -86,11 +86,7 @@ export function keptChoices(cs, bag) {
   return out;
 }
 
-/**
- * THE SIDEGRADES WAITING IN THE BAG (live playthrough v0.3.12: the Back in town card read all Done while "Sidegrade for Hollis" sat in the
- * bag): each stack of `bag` this hero reads as a sidegrade (judgeFor), never a locked stack (the player kept it: the plan section's `locked`)
- * and never a piece the Choose row already names (`skip`). [{ id, words }], `words` the piece and its trade. Pure over the sections.
- */
+/** The bag's sidegrades for this hero (live v0.3.12), never a locked stack or one in `skip`: [{ id, words }]. Pure over the sections. */
 export function sidegradesOf(cs, bag, rules, skip) {
   const out = [];
   for (const r of bag || []) {

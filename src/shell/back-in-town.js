@@ -142,8 +142,7 @@ export function townSteps(o) {
       words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
       verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
   }
-  /* side: the bag's sidegrades (loot-for.js sidegradesOf), the player's call: like Choose it opens the bag and is never the gold press, so it
-     takes its place under Choose once the press is picked (below) */
+  /* side: the bag's sidegrades, like Choose: opens the bag, never the gold press (spliced in after it is picked) */
   const side = (o && Array.isArray(o.side) ? o.side : []).filter((x) => x && x.id);
   const sideAt = out.length;
   let sideRow = null;
@@ -255,7 +254,6 @@ export function townStepsOf(cs, did, sold, card) {
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
-  /* the sidegrades the Choose row does not already name */
   const tied = new Set(((plan && plan.choices) || []).flatMap((c) => c.ids || []));
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
   return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, spare: rules ? spareOf(cs, bag || [], rules, shop) : null, side: sidegradesOf(cs, bag || [], rules, tied), blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,

@@ -28,6 +28,11 @@ export const SHOP_TEXT = Object.freeze({
   wd_loading: 'Reading the wardrobe…',
   wd_cosmetic: 'Cosmetic only',
   wd_turn: 'Turn',
+  /* the big figure's label for screen readers, and the Equip and Keep presses while the server answers */
+  wd_preview: 'Look preview',
+  wd_saving: 'Saving…',
+  wd_saved: 'Saved.',
+  wd_keeping: 'Keeping…',
   /* a Works gift the server had already taken, asked about again (its totals are not kept) */
   works_gave: 'Gave {gold}',
   /* Equip upgrades (src/shell/upgrade-plan.js): the way of fighting, and the sheet line each part of a set's def moves. */

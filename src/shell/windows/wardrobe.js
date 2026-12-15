@@ -115,7 +115,7 @@ export function wardrobeHtml() {
     + '<div class="hw-wd-racks">' + SHELVES.map(([shelf, head]) => '<h3 class="hw-ledger-head hw-wd-head is-on">' + esc(t(head)) + '</h3>'
       + '<ul class="hw-wd-rack" data-shelf="' + shelf + '" aria-label="' + esc(t(head)) + '"></ul>').join('') + '</div>'
     + '<div class="hw-wd-look">'
-    + '<div class="hw-wd-stage"><canvas class="hw-wd-preview" width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-label="Look preview"></canvas>'
+    + '<div class="hw-wd-stage"><canvas class="hw-wd-preview" width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-label="' + esc(t('shop.wd_preview')) + '"></canvas>'
     + '<button type="button" class="hh-tool hw-wd-turn" data-hs-act="wd-turn">' + esc(t('shop.wd_turn')) + '</button></div>'
     + '<p class="hw-wd-name"></p><p class="hw-cap hw-wd-state"></p>'
     + '<div class="hw-wd-do"><button type="button" class="hh-tool" data-hs-act="wd-equip">' + esc(t('controls.equip')) + '</button>'
@@ -181,11 +181,11 @@ export function actWardrobe(ctx, sc, action, ev, el, repaint) {
   const list = wardrobeOf(cs);
   const f = list.find((x) => x.id === pickOf(sc, list, outfitOf(cs)));
   if (action === 'wd-equip') {
-    if (f && f.canEquip) runIntent(sc, repaint, () => cs.saveOutfit(f.id), 'Saving…', () => 'Saved.', cs);
+    if (f && f.canEquip) runIntent(sc, repaint, () => cs.saveOutfit(f.id), t('shop.wd_saving'), () => t('shop.wd_saved'), cs);
     return true;
   }
   if (action === 'wd-keep') {
-    if (f && f.keep.shown && !f.keep.off) runIntent(sc, repaint, () => keepLook(ctx.account, cs, f.offer), 'Keeping…', () => t('shop.wd_kept_line'), cs);
+    if (f && f.keep.shown && !f.keep.off) runIntent(sc, repaint, () => keepLook(ctx.account, cs, f.offer), t('shop.wd_keeping'), () => t('shop.wd_kept_line'), cs);
     return true;
   }
   return false;

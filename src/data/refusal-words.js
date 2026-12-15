@@ -714,6 +714,11 @@ export const REFUSAL_WORDS = Object.freeze({
   invite_expired: 'Invite expired',
   invite_gone: 'Invite gone',
   no_invite: 'Invite gone',
+  /* What followed a Leave (1250-leave-then.sql): the server dropped the Join or the Invite it was to send once the heroes were home. */
+  bad_leave: 'Pick who comes home again',
+  plan_expired: 'Took too long to come home, nothing sent',
+  plan_replaced: 'Replaced by a newer press',
+  moved_on: 'Sent out again, nothing sent',
   already_hunting: 'Party already hunting',
   away: 'Player away',
   /* the Shop's refusal of a row it does not sell (hr-accrue catalogue.js offerRefusal); the party finder's use went with it (FB-12) */

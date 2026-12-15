@@ -30,6 +30,10 @@
 //   joinWith(account, cs, invite)       a friend's invite answered with this account's share of the four in ONE press
 //                                       (1238-party-join-with.sql): the server seats the invited hero and the first of the
 //                                       account's others that can come, by bringOrder; the inviter's newest seats step out
+//   leaveThenJoin(account, cs, inv, leave)   the same Join pressed on a hero out hunting (1250-leave-then.sql): `cs` and the
+//                                       own heroes `leave` come home and the SERVER joins once they are, page open or closed
+//   leaveThenInvite(account, cs, target)    an invite pressed on a hero out hunting (1250): the server brings it home first
+//                                       only when the invite needs it, then invites
 //   leaveParty(account, cs)             Leave party: from a friend's party, this account's heroes there leave together
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
 //                                       the account's other partied characters
@@ -197,18 +201,67 @@ export async function bringOwnHeroes(account, cs, slots) {
  */
 export async function joinWith(account, cs, invite) {
   if (!usable(account, cs) || !UUID.test(String(invite))) return { ok: false, error: 'bad_intent', seats: [] };
-  const all = typeof account.characters === 'function' ? account.characters() : [cs];
-  const others = all.filter((o) => o !== cs && o.status !== 'closed');
-  const bring = bringOrder(cs, others).slice(0, 3).map((o) => o.slot);
+  const { others, bring } = bringOf(account, cs);
   return askVia(cs, 'hunt_party_join_with', async () => {
     const ans = await account.server.rpc('hr_hunt_party_join_with', { p_slot: cs.slot, p_invite: String(invite), p_bring: bring, p_idem: newIdem() });
-    const r = await settled(cs, ans, [cs].concat(others));
-    const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
-    const names = (v) => (Array.isArray(v) ? v.slice(0, 4).filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim().slice(0, 40)) : []);
+    return joinedOf(ans, await settled(cs, ans, [cs].concat(others)));
+  });
+}
+
+/* The account's other open heroes, and the bring list a Join names (bringOrder: the jobs a friend's four misses most, at most three). */
+function bringOf(account, cs) {
+  const all = typeof account.characters === 'function' ? account.characters() : [cs];
+  const others = all.filter((o) => o !== cs && o.status !== 'closed');
+  return { others, bring: bringOrder(cs, others).slice(0, 3).map((o) => o.slot) };
+}
+
+const namesOf = (v) => (Array.isArray(v) ? v.slice(0, 4).filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim().slice(0, 40)) : []);
+
+/* A Join's answer read for its words: who joined, who stayed and why (bounded). */
+function joinedOf(ans, r) {
+  if (!r.ok) return r;
+  const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
+  const passed = Array.isArray(b.passed) ? b.passed.slice(0, 3).filter((x) => x && typeof x.name === 'string')
+    .map((x) => ({ name: x.name.trim().slice(0, 40), error: typeof x.error === 'string' ? x.error : 'refused' })) : [];
+  return Object.assign(r, { joined: namesOf(b.joined), passed }, b.now === true ? { now: true } : {});
+}
+
+/**
+ * JOIN FROM A HUNT IN ONE INTENT (1250-leave-then.sql hr_hunt_leave_join). `cs` and the own heroes `leave` (slots, each in the Join's bring
+ * list) leave their hunts and the SERVER answers the invite with this account's share once they are home, with this page open or closed.
+ * Names the invite, joinWith's bring list and the slots that come home: never a party, a seat or a count. Every hero the press sent home
+ * takes the envelope the answer carries for it (rule 11); its answer is `pending` while the server waits. With nobody out the Join went at
+ * once (`now`, joinWith's own answer).
+ */
+export async function leaveThenJoin(account, cs, invite, leave) {
+  if (!usable(account, cs) || !UUID.test(String(invite))) return { ok: false, error: 'bad_intent', seats: [] };
+  const { others, bring } = bringOf(account, cs);
+  const home = Array.from(new Set((Array.isArray(leave) ? leave : []).filter((s) => Number.isInteger(s) && s !== cs.slot && bring.includes(s))));
+  return askVia(cs, 'hunt_leave_join', async () => {
+    const ans = await account.server.rpc('hr_hunt_leave_join', { p_slot: cs.slot, p_invite: String(invite), p_bring: bring, p_leave: home, p_idem: newIdem() });
+    return joinedOf(ans, await settled(cs, ans, [cs].concat(others)));
+  });
+}
+
+/**
+ * INVITE FROM A HUNT IN ONE INTENT (1250-leave-then.sql hr_hunt_leave_invite). `target`: { id, slot } (the account id a menu target carries,
+ * and its hero when it names one) or { name }. The SERVER brings `cs` home first only when the invite needs it (no party yet, out hunting),
+ * then invites, with this page open or closed; any other invite goes at once (`now`). Its answer is `pending` while the server waits.
+ */
+export async function leaveThenInvite(account, cs, target) {
+  const byId = !!target && UUID.test(String(target.id));
+  const name = !byId && target && typeof target.name === 'string' ? target.name.trim().slice(0, 40) : '';
+  const slot = byId && Number.isInteger(target.slot) && target.slot >= 0 && target.slot <= MAX_SLOT ? target.slot : null;
+  if (!usable(account, cs) || (!byId && name.length < 3)) return { ok: false, error: 'bad_intent', seats: [] };
+  const peers = partyPeersOf(account, cs);
+  return askVia(cs, 'hunt_leave_invite', async () => {
+    const ans = await account.server.rpc('hr_hunt_leave_invite', { p_slot: cs.slot, p_target: byId ? String(target.id) : null,
+      p_target_slot: slot, p_name: byId ? null : name, p_idem: newIdem() });
+    const r = await settled(cs, ans, peers);
     if (!r.ok) return r;
-    const passed = Array.isArray(b.passed) ? b.passed.slice(0, 3).filter((x) => x && typeof x.name === 'string')
-      .map((x) => ({ name: x.name.trim().slice(0, 40), error: typeof x.error === 'string' ? x.error : 'refused' })) : [];
-    return Object.assign(r, { joined: names(b.joined), passed });
+    const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
+    const invited = typeof b.invited === 'string' && b.invited.trim() ? b.invited.trim().slice(0, 40) : null;
+    return Object.assign(r, b.now === true ? { now: true } : {}, invited ? { invited } : {});
   });
 }
 

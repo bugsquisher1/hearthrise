@@ -75,6 +75,10 @@ export const EXEMPT = {
   'player_hunt_presets.gear': 'a saved setup: applying it moves only goods the hero holds, re-checked at the apply',
   'player_hunt_presets.restock': 'a saved setup: a restock draws only what Storage holds',
   'player_hunt_presets.pieces': 'a saved setup naming Trait pieces by id: a gone piece (sold, or cut by P6) is skipped at the apply',
+  'trait_piece_seats.base': 'a give\'s record of its piece\'s base as it dropped (1267-piece-give.sql), compared at the give, never a credit: '
+    + 'the piece is the good (trait_pieces, P6), and its seats go with it (on delete cascade)',
+  'account_looks.item': 'a Crowns purchase\'s record (1263-crowns-book.sql): the store item id (hr_crown_store_items, "look_<id>"), not an '
+    + 'hr_items id; the kept look is read by its look column (hr_outfit_owned), never by this',
   'hunt_session_tally.loot': 'the session report of what moved; each credit went through hr_apply, which refuses an unknown item',
   'hunt_session_tally.supplies': 'the session report of what was used',
   'hunt_session_tally.bought': 'the session report of what was bought',

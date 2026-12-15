@@ -31,7 +31,7 @@ and Saltings builds and their 2026-12-14 playtest.
 | NG-1.5 | **True in a shared world.** The story never assumes this company did something (killed Krell, picked a side). Krell's hall is still fought by the company behind you | Online, shared, no personal phasing |
 | NG-1.6 | **The enemy reads as dangerous as its Level.** By Level 90 a plain tradesman with a knife is not a believable match for a four that has killed Lord Krell. Give the body a visible reason (size, kit, numbers, what it has become) **(new)** | ART_DIRECTION 4: size class says how dangerous it reads |
 | NG-1.7 | **Morrow Hills grounds name a side.** `standingFor` is set, and the region keeps as many grounds for the First Flame as for the Last Ember (`tests/faction-ground-balance.mjs` FG-EVEN). A Hills ground with no partner stays staged until its partner exists | 25-factions 3 |
-| NG-1.8 | **Naming.** A working trade's or a place's words (feller, bucker, skid, flume). The naming voice is written in the pack header before any name. People get one short name. No filler words (Shadow, Void, Ancient, Eternal, Dark, Forgotten). Nothing from Tibia or Huntera. No two bodies in the game share a head noun and a job (a fourth "hound", a second "ox") unless they are one family on purpose | DESIGN_STANDARDS 2 |
+| NG-1.8 | **Naming.** A working trade's or a place's words (feller, bucker, skid, flume). The naming voice is written in the pack header before any name. People get one short name. No filler words (Shadow, Void, Ancient, Eternal, Dark, Forgotten). Nothing from Tibia or Huntera. No two bodies in the game share a head noun and a job (a second "ox") unless they are one family on purpose | DESIGN_STANDARDS 2 |
 
 ## 2. Place on the Level ladder
 
@@ -56,6 +56,7 @@ and Saltings builds and their 2026-12-14 playtest.
 | NG-3.6 | **Seats take turns.** The ground does not lead with the same axis as the ground before it on the road. Counting every ground, each of the four axes leads at least once in any five entries in a row **(new)** | The ladder table with a Lead column |
 | NG-3.7 | **No re-skins.** A body is not an older body with bigger numbers. A re-pour of shipped art (cheap and good) still gets its own role, drops and reason. No more than one body in a ground repeats a silhouette the road already has | DESIGN_STANDARDS 5 |
 | NG-3.8 | **Stats come from the formula.** `monsters: 'formula'`, one stat set, `pack.mjs propose --write`. No hand stat lines, no `forParty`, `soloFrom` or party stat set | `tests/ground-pack.mjs`, `tests/hunt-core/monster-formula.mjs` |
+| NG-3.9 | **No dogs as enemies (Tyler, 2026-12-15: "I don't wanna kill dogs").** No hound, mastiff, lurcher or any other dog is a body a company fights, in a new ground or a re-pour. A camp or a yard that would keep dogs gets another guard animal or none. The dogs already in the data (the Pyre Field's Lurcher, live, and the Fell Hound, staged) are replaced when their grounds are next touched. Wolves are wild animals and stay unless Tyler says otherwise | Read the body table. No `hound` class body on a ground |
 
 Which class makes whose ground (`monster-classes.js`):
 

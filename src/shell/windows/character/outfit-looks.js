@@ -24,7 +24,15 @@ import { WEAPON_WORDS } from '../../../data/hunt-hud.js';
 export function versionWhy(id, role) {
   if (role && hasVersion(id, role.id)) return '';
   if (hasVersion(id, null)) return '';
-  return role ? t('shop.wd_no_version', { weapon: WEAPON_WORDS[role.weapon] || role.weapon }) : t('shop.wd_no_role');
+  return role ? t('shop.wd_no_version', { weapon: weaponWord(role) }) : t('shop.wd_no_role');
+}
+const weaponWord = (role) => WEAPON_WORDS[role.weapon] || role.weapon;
+
+/** The one line over the looks with no version for this hero's weapon ("No Bow or crossbow version yet: 15 looks"), counted, so the
+ *  Shop's Wardrobe never shows a row of identical "No version" tiles (live playthrough 2026-12-15). Pure. */
+export function noVersionHead(role, n) {
+  if (!role) return t('shop.wd_none_head_role', { n });
+  return n === 1 ? t('shop.wd_none_head_one', { weapon: weaponWord(role) }) : t('shop.wd_none_head', { weapon: weaponWord(role), n });
 }
 
 const owns = (o, id) => !!o && o.owned.has(id);

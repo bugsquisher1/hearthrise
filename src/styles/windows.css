@@ -58,6 +58,8 @@
 .hw-wd { display: grid; grid-template-columns: minmax(0, 1fr) calc(84 * var(--art-px) + 12px); gap: 10px; align-items: start; }
 .hw-wd-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(42 * var(--art-px) + 8px), 1fr)); gap: 2px; margin: 0 0 10px; padding: 4px;
   list-style: none; background: var(--bg-1); box-shadow: var(--hw-well); }
+.hw-wd-rack:empty { display: none; }
+.hw-wd-rack.is-quiet .hw-wd-tile b { font-weight: 400; color: var(--ink-2); }
 .hw-wd-tile { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px 4px; border: 0; background: none;
   color: var(--ink); font: inherit; font-size: var(--t-micro); line-height: 1.15; text-align: center; cursor: pointer; }
 .hw-wd-tile:hover { background: var(--bg-2); }
@@ -73,7 +75,8 @@
 .hw-wd-preview { display: block; width: calc(84 * var(--art-px)); height: calc(90 * var(--art-px)); image-rendering: pixelated; }
 .hw-wd-turn { position: absolute; right: 4px; bottom: 4px; }
 .hw-wd-name { margin: 0; font-weight: 700; color: var(--ink); }
-.hw-wd-state { margin: 0; }
+.hw-wd-state, .hw-wd-get { margin: 0; }
+.hw-wd-get:empty, .hw-wd-state:empty { display: none; }
 .hw-wd-state.is-off { color: var(--ink-2); }
 .hw-wd-do { display: flex; flex-wrap: wrap; gap: 6px; }
 .hw-wd-keep { display: none; }

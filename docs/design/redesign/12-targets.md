@@ -2014,3 +2014,30 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 **Bands it moved, set in the same pass.** The danger catalogue's coin ceiling a kill follows each coinPm (`1217-pay-bands-coin-danger-catalogue.generated.sql`). The printed advice (`src/data/ground-pay.js`): each re-cut ground's gold and net, both openings and both tables, x (1 + (new/old - 1) x its measured coin share of the party-roll hour), `1218-pay-bands-coin-ground-pay.generated.sql`; `tests/ground-advice.mjs` was red on Muster's new four (told 0.81 of the gold it played) and the Thicket's returning four (0.83), green after. `tests/econ-levers.mjs` green before and after (EL-PAY reads its kept Muster reading; EL-SINK, EL-WEEK, EL-FIRST and EL-STAGE read the advice's gold). Level XP is untouched, so `level-curve` C7 and its step-0 proof (Muster 0.76 and 0.79 against the 0.8 floor) do not move.
 
 **Not here.** PP-2's solo floor (alone 0.41 to 0.45 of the four's head on the Sewer, the Warrens and Muster): dropped by the owner's ruling that retires the lone-versus-party split (PP-1, PP-2 and GA-LONE go to another lane; PP-3 stays). No dial moved for it.
+
+## 35. The bands are cut on the tank four (2026-12-15, designer, lane/live-depth; the live audit's item 4)
+
+**How it plays:** a four with a tank and a healer arrives at a ground's entry Level in that ground's own gear and reads about depth 10. It reaches depth 20 when it stands at the ground's top Level in the ground's best kit, a day or two of hunting on an early ground and several days on the Ford. Bold reaches deeper sooner and can lose a hero for it.
+
+**The finding** (live, v0.3.12): a Level 13 four (shield, bow, mage, healer) held depth 20 of 20 on Wickstead inside 76 minutes on Steady, and a Level 40 four in shop steel held it on Hask's Ford inside 2 hours. The ladder had nothing left to push after the first hour.
+
+**Cause, MEASURED: the band is cut on the wrong four.** Every band (section 3.1, `tools/new-ground.mjs`, the band rule) is measured on the hammer-fronted mixed four. Section 8.9.1 ruled that a tank and a healer are how a four goes deep, and the tank four does: it holds 40 to 65 steps deeper than the hammer four in the same kit at the same Level, which is 7 to 12 depths. So the four the game teaches stands at the top on arrival. The climb's speed is not the cause and is not the dial: every cell finds its hold inside 0.4 to 1.9 hours, as C-1 and C-8 ask, and a slower climb would add waiting, not a decision.
+
+MEASURED (`tools/balance-program/redesign/v1-climb.mjs`, Steady, held from hour 2, 3 seeds x 5 h, the climb free of the top as `new-ground.mjs` plays it; Wickstead in its own tier, Levels held; the depth is the reading on today's band):
+
+| Cell | Hammer four (hammer, bow, mage, healer) | Tank four (tank, bow, mage, healer) |
+|---|---|---|
+| Wickstead (35 / 80 / 145), Level 10 LOW | 45, depth 3 | 84.7, depth 9 |
+| Wickstead, Level 13 MID | 73.6, depth 7 | 122.6, depth 16 |
+| Wickstead, Level 18 BIS | 150.9, depth 20 | 190, depth 20 (45 past the top) |
+| Hask's Ford (555 / 590 / 660), Level 40 LOW | 544, depth 1 | 628.4, depth 14 |
+| Hask's Ford, Level 40 MID (shop steel) | 597.3, depth 8 | 661.7, depth 20 |
+| Hask's Ford, Level 46 MID | 601.8, depth 9 | 663, depth 20 |
+| Hask's Ford, Level 52 BIS | 674.3, depth 20 | 727.1, depth 20 (67 past the top) |
+| Bold, tank four MID (Wickstead 13, Ford 46) | | 143.6 and 696.1: 21 and 33 steps over Steady, a death in 1 of 3 and 1 of 3 seeds |
+
+**Ruling.**
+1. **The band rule's company is the tank four** (tank, bow, mage, healer) on every scale ground: the floor where its LOW kit holds at the entry Level, the reference where its MID kit holds at the reference Level, the top where its BIS kit holds at the top Level, each played free of the top. From the cells above, by the band rule: Wickstead about 70 / 120 / 190, Hask's Ford about 615 / 660 / 725. On those bands the tank four reads about depth 4 fresh, 10 at its reference and 20 at the top, Bold about 14 to 15 at the reference, and the hammer four 1 to 13.
+2. **The reference company is the tank four for pay too.** The hours table and the wage are paid where the party the game teaches holds mid-band. A four with no tank holds shallower and is paid by depth, never under `PAY.floor`. That is the honest cost of the missing front.
+3. **Not the climb.** `CLIMB` stays as it is.
+4. **Owner: a server lane.** `floorStep`, `refStep` and `topStep` are read by the danger catalogue (`tools/gen-danger.mjs`, `hr_danger_grounds`), the Trait-rank and pity catalogues (`tools/gen-trait-pieces.mjs`) and the pay, so the re-cut is a migration and a money surface (the pre-EA Security list). Its work: `tools/new-ground.mjs` passes `--styles` to its cells and pins the company it cut on, every open ground is re-cut on the tank four with `--write`, each coinPm re-read against EL-PAY on the tank four, `tests/level-curve.mjs` and `tests/lineup-v4.mjs` read the tank four as the reference, and the catalogues are regenerated. Until it lands the bands stand as cut.

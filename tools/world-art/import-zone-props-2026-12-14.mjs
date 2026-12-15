@@ -6,7 +6,7 @@
 // pixels unscaled, palette-locked picks declared `native` (lock.mjs importMaterial). Repeatable: every file it writes is a function of
 // the picks. Then: build.mjs --set fell / saltings.
 //
-//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving]
+//   node tools/world-art/import-zone-props-2026-12-14.mjs [--set fell|saltings|tanyards|kilns|moss|delving|gallows]
 //
 // Until now both grounds showed Hask's Ford's cart wheels, pikes and standing stones (their grids are copies of the Ford's walk).
 //   DECALS   what lies on the ground (logs, stumps, sacks, buckets, a pan, a rake): open, never block a step, never move a mask hash,
@@ -117,6 +117,22 @@ export const ZONE_PROPS = Object.freeze({
     cd_powder_keg: ['cobalt_delvings/picks/props/cd_powder_keg.png', 'fixture', 'wood'],
     cd_kobold_shrine: ['cobalt_delvings/picks/pieces/cd_kobold_shrine.png', 'building', 'stone', [4, 2]],
     cd_ore_tram: ['cobalt_delvings/picks/pieces/cd_ore_tram.png', 'stall', 'iron', [4, 2]],
+  }),
+  /* GALLOWGATE (lane/art-gen-2026-12-14 8577fac): ten props and its two pieces, the gibbet row on its mound (a building, empty chains and cages)
+     and the body cart (redrawn smaller in the polish, still 84 px tall, so a building) */
+  gallows: Object.freeze({
+    gg_footprints: ['gallowgate/picks/props/gg_footprints.png', 'decal', 'earth'],
+    gg_rope_coil: ['gallowgate/picks/props/gg_rope_coil.png', 'decal', 'cloth'],
+    gg_sack_shroud: ['gallowgate/picks/props/gg_sack_shroud.png', 'wreck', 'cloth'],
+    gg_broken_coffin: ['gallowgate/picks/props/gg_broken_coffin.png', 'wreck', 'wood'],
+    gg_open_grave: ['gallowgate/picks/props/gg_open_grave.png', 'wreck', 'earth'],
+    gg_spade_pair: ['gallowgate/picks/props/gg_spade_pair.png', 'wreck', 'wood'],
+    gg_crossroads_stone: ['gallowgate/picks/props/gg_crossroads_stone.png', 'fixture', 'stone'],
+    gg_crow_perch: ['gallowgate/picks/props/gg_crow_perch.png', 'fixture', 'wood'],
+    gg_lantern_post: ['gallowgate/picks/props/gg_lantern_post.png', 'fixture', 'iron'],
+    gg_watch_brazier: ['gallowgate/picks/props/gg_watch_brazier.png', 'fixture', 'iron'],
+    gg_gibbet_row: ['gallowgate/picks/pieces/gg_gibbet_row.png', 'building', 'wood', [4, 2]],
+    gg_body_cart: ['gallowgate/picks/pieces/gg_body_cart.png', 'building', 'wood', [4, 2]],
   }),
 });
 

@@ -65,6 +65,14 @@ export const REGION_KITS = Object.freeze({
           4f2763d2-3871-44c9-9905-779a05ed4800 577ffa4d-5edd-4573-aa6d-cc4974c0de37 344c8c76-fde8-4536-b86a-b6583ea2e550`),
         maps: ids(''),
       }),
+      /* THE GALLOWS FAMILY (Gallowgate, lane/art-gen-2026-12-14 8577fac): dead winter grass, the packed crossroads road, dug grave earth and the
+         old town wall's foot, the earth and wall sets chained on the grass's id; painted cell by cell (zone-grounds-2026-12-14.mjs) */
+      gallows: Object.freeze({
+        terrains: Object.freeze({ grass: '6693496d-5e31-4c05-99c0-7687be78d555', road: 'e9bb857f-3c8e-4d35-b6bb-a60b52ae7c98',
+          earth: '9e3396fc-3722-4571-996c-8c827ac619aa', wall: '36e870b8-273e-476c-9bce-cbe29ecaf8e7' }),
+        tilesets: ids('14fdfd41-8eb7-41f4-8207-d060125ab87c 3308b7e3-f2d9-42f2-9d6a-926c790fc58d 59f854b6-8b54-45ea-9de6-298bbb5d0a82'),
+        maps: ids(''),
+      }),
     }),
     props: ids(`
       wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
@@ -96,14 +104,18 @@ export const REGION_KITS = Object.freeze({
       cw_pot_heap cw_snapped_pick cw_goblin_supper
       sw_rat_bones sw_lost_coins sw_sludge_pool sw_bent_grate sw_tosher_boot mg_snare_wire mg_bear_tracks mg_crow_feathers mg_glow_mushrooms mg_sluice_pan
       cw_ore_spill cw_torn_bedroll cw_candle_stubs cw_broken_cart cw_bone_dice mc_burst_sack mc_slime_trail mc_rat_nest mc_dropped_sieve mc_broken_lamp
-      mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill`),
+      mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill
+      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier`),
     units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
-      shrouded_pauper keeper_dunn night_carter vault_leech bone_wall`),
+      shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
+      body_taker gibbet_crow resurrection_woman gravedigger_ox hangman_crale`),
     /* vaultdead and vaultliving: the Unmarked Catacombs' bodies, its own dead and what came in from outside; vault: its painted floor and its two
        signature pieces (lane/a-catacomb-art, tools/world-art/import-catacombs-2026-11-16.mjs) */
-    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault'),
+    /* gallowfolk, gallows: Gallowgate's five (the Gibbet Crow re-poured by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props (gg_*) and
+       pieces, staged with the ground */
+    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault gallowfolk gallows'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
@@ -115,6 +127,8 @@ export const REGION_KITS = Object.freeze({
       wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge wk_old_barn') }),
       /* STAGED (src/data/grounds/unmarked_catacombs): the Wood Book on its lectern in the Keepers' Room, and the ossuary's bone wall */
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),
+      /* STAGED (src/data/grounds/gallowgate): the gibbet row on its mound and the body cart */
+      gallowgate: Object.freeze({ family: 'gallows', signature: ids('gg_gibbet_row gg_body_cart') }),
     }),
     /* the vault kit's four props any later ground under Havora may place (the candle niche and the iron sconce on a wall face, the stone bier,
        the Carters' hoist): art/briefs/ground-unmarked_catacombs.txt. The two signature pieces landed in set vault (lane/a-catacomb-art). */

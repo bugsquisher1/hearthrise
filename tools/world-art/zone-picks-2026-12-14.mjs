@@ -109,6 +109,17 @@ export const ZONE_BODIES = Object.freeze([
     ['gaffer_nibb', 'brute', 'f963ac01-4da8-4f30-ba34-b3c8fe184b98', 'shadow,stone,iron,earth,steel,bone,bronze']]
     .map(([id, cls, object, ramps]) => ({ set: 'delvefolk', id, cls, ramps, object, name: 'CD ' + id.replace(/_/g, ' '), all: `${G14}/cobalt_delvings-final/${id}`,
       ...(id === 'gaffer_nibb' || id === 'kobold_lamper' || id === 'cobalt_beetle' ? { holdLegs: true } : {}) })),
+  /* GALLOWGATE (lane/art-gen-2026-12-14 24bf45d + polish 8577fac, 451 gens): four bodies drawn whole and read on the lane (every idle [box]
+     and alive, every walk [box] and [frames]; the Body-Taker's west swing the east's mirror, Crale's west and north-east falls mirrors).
+     Classes by the stills: the Body-Taker 39-40 and the Resurrection Woman 36, character; the black ox a beast (52 px in profile, the
+     Yard Bull's frame); Hangman Crale redrawn at 51-54 px, brute, 12 px over his body-takers. Every pick came wholly on the palette, so each
+     names its ramps. The Gibbet Crow is a re-pour of glade/carrion_crow (gallowgate-gibbet-crow-2026-12-15.mjs), not a row here. Set
+     `gallowfolk`, staged with the ground. */
+  ...[['body_taker', 'character', '2566cbce-310d-4976-91c2-af1b1687c0ae', 'shadow,earth,stone,skin'],
+    ['resurrection_woman', 'character', '8a6d5d20-a245-4fcf-a5b3-c8cc6c1b2375', 'shadow,stone,earth,bronze,bone,iron'],
+    ['gravedigger_ox', 'beast_wide', '9e4f3be1-7a75-45ae-8e3d-6402de1f3a0f', 'shadow,iron,stone,earth,bronze'],
+    ['hangman_crale', 'brute', 'c7da1d12-6d03-4e51-bb8a-87556b54636a', 'shadow,stone,earth']]
+    .map(([id, cls, object, ramps]) => ({ set: 'gallowfolk', id, cls, ramps, object, name: 'GG ' + id.replace(/_/g, ' '), all: `${G14}/gallowgate-final/${id}` })),
 ]);
 /* The bodies that come as a finished sheet (a shipped body re-poured by script on the lane, then the r2 collar laid through every frame):
    copied whole into art/world/<set>/. */

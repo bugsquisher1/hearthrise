@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'fell', 'saltings', 'roost', 'tanyards', 'kilns', 'moss', 'delving']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'fell', 'saltings', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -37,7 +37,8 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
 /* `kilnfolk`, `kilns` (the zones thread, 2026-12-15): the Lime Kilns' five (lane/art-gen-2026-12-14 a7aac9c) and its floor, props and two
    signature pieces, the Tanyards' pattern. Staged. `mossfolk`, `moss`: Sallow Moss's six (88b4d50) and its floor, props and pieces, the same.
    `delvefolk`, `delving`: Cobalt Delvings' six (3df0f4b, the Kobold Delver a re-pour of hunt/kobold_tosher by
-   delvings-kobold-delver-2026-12-15.mjs) and its floor, props and pieces, the same. */
+   delvings-kobold-delver-2026-12-15.mjs) and its floor, props and pieces, the same. `gallowfolk`, `gallows`: Gallowgate's five
+   (8577fac, the Gibbet Crow a re-pour of glade/carrion_crow by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props and pieces. */
 
 /* `roostfolk` (the zones thread, 2026-12-15, import-zones-2026-12-14.mjs): the Wyvern Roost's five wyverns (lane/art-gen-2026-12-05 d3-b50).
    Staged like morrowfolk: nothing places them until the Roost's map names them. `roost`: its painted floor (zone-grounds-2026-12-14.mjs),

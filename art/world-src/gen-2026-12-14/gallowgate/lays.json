@@ -1,0 +1,211 @@
+{
+ "resurrection_woman/attack/south-west": {
+  "from": "resurrection_woman/attack-r2/south-west",
+  "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses",
+  "arc": true
+ },
+ "resurrection_woman/attack/west": {
+  "from": "resurrection_woman/attack-r2/west",
+  "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses",
+  "arc": true
+ },
+ "resurrection_woman/attack/east": {
+  "from": "resurrection_woman/attack-r2/east",
+  "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses",
+  "arc": true
+ },
+ "resurrection_woman/attack/south-east": {
+  "from": "resurrection_woman/attack-r2/south-east",
+  "lay": "re-rolled: the first roll raised the crossbow over her head like a club; the re-roll aims it level and looses",
+  "arc": true
+ },
+ "resurrection_woman/attack/north-west": {
+  "from": "resurrection_woman/attack-r3/north-west",
+  "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses",
+  "arc": true
+ },
+ "resurrection_woman/attack/north-east": {
+  "from": "resurrection_woman/attack-r3/north-east",
+  "lay": "re-rolled: two rolls raised the crossbow overhead or glowed; the third aims it level and looses",
+  "arc": true
+ },
+ "body_taker/attack/south-west": {
+  "from": "body_taker/attack-r2/south-west",
+  "lay": "re-rolled: the first roll drew a stray stick and a pale crescent"
+ },
+ "body_taker/attack/west": {
+  "mirror": "body_taker/attack/east",
+  "lay": "mirror of east: two rolls drew the spade as a pale scythe or a pick with white swooshes"
+ },
+ "gravedigger_ox/attack/south": {
+  "from": "gravedigger_ox/attack-r2/south",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+ },
+ "gravedigger_ox/attack/south-west": {
+  "from": "gravedigger_ox/attack-r2/south-west",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+ },
+ "gravedigger_ox/attack/west": {
+  "from": "gravedigger_ox/attack-r2/west",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+ },
+ "gravedigger_ox/attack/north-west": {
+  "from": "gravedigger_ox/attack-r2/north-west",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)",
+  "shove": 4
+ },
+ "gravedigger_ox/attack/north": {
+  "from": "gravedigger_ox/attack-r2/north",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)",
+  "shove": 4
+ },
+ "gravedigger_ox/attack/north-east": {
+  "from": "gravedigger_ox/attack-r2/north-east",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges; shove 4: the back-view charge is laid 4 px toward the target and back (polish pass)",
+  "shove": 4
+ },
+ "gravedigger_ox/attack/east": {
+  "from": "gravedigger_ox/attack-r2/east",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+ },
+ "gravedigger_ox/attack/south-east": {
+  "from": "gravedigger_ox/attack-r2/south-east",
+  "lay": "re-rolled: the first roll barely moved; the re-roll drops the head and charges"
+ },
+ "body_taker/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "body_taker/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "gravedigger_ox/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/south": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/south-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/north-west": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/north": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/north-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "hangman_crale/idle/south-east": {
+  "calm": true,
+  "lay": "calm loop for anim-audit [box]"
+ },
+ "resurrection_woman": {
+  "recolor": "dun",
+  "lay": "cloak recolored warm tan to the palette cold duns and the crossbow gold to dark wood (polish pass)"
+ },
+ "hangman_crale/walk/north": {
+  "steady": true,
+  "lay": "steady walk for anim-audit [box] (12 px)"
+ }
+}

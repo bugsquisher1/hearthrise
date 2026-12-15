@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/zone-grounds-2026-12-14.mjs — HOBB'S FELL'S AND THE SALTINGS' OWN PAINTED FLOORS (thread "Build the next hunting zones").
 //
-//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
+//   node tools/world-art/zone-grounds-2026-12-14.mjs [hobbs_fell|the_saltings|the_tanyards|lime_kilns|sallow_moss|cobalt_delvings|gallowgate|wyvern_roost]    write art/world/<set>/<ground>.{png,json}
 //
 // Until now both grounds stood on Hask's Ford's painted floor. Each is painted here from its map's rows (the walk is the Ford's, the pack's
 // pockets and spawns unchanged), every cell a VARIETY tile of its material's fill (tools/world-art/variety.mjs, picked as
@@ -42,6 +42,11 @@
 //                           for the Delvings' own map, where it can be a narrow tram line
 //     '~'                O  the cobalt ore spill (delving_a upper, b3f1f963): what the Ford drew as river is the spill under the face
 //     '#'                C  the crag's cracked blue-grey rock (crag-floor lower, 914eae50), a raised mass as the Fell's rock
+//   GALLOWGATE (set gallows, the gallows family: lane/art-gen-2026-12-14 8577fac, gallowgate/tiles; one winter grass re-textured into every set)
+//     '.'                G  dead winter grass (gallows_a lower, 6693496d): the field outside the north gate, walked
+//     ':'                R  the packed crossroads road (gallows_a upper, e9bb857f): the Ford's paved row is the crossroads
+//     '~'                E  dug grave earth (grave-grass lower, 9e3396fc): what the Ford drew as river is the robbed graves
+//     '#'                W  the old town wall's foot (wall-grass lower, 36e870b8), a raised mass as the Fell's rock
 //   THE WYVERN ROOST (set roost, the roost family: lane/art-gen-2026-12-05 d6-c roost-grass2, the r2 of d3-b50's roost-floor, whose grass
 //   came out grey-beige)
 //     '.' ':' '='        G  wind-flattened olive and brown crag grass (roost-grass2 upper, ca9ebfee): the shelves the wyverns hunt on
@@ -64,6 +69,7 @@ import TANYARDS from '../../src/data/grounds/the_tanyards/map.js';
 import KILNS from '../../src/data/grounds/lime_kilns/map.js';
 import MOSS from '../../src/data/grounds/sallow_moss/map.js';
 import DELVE from '../../src/data/grounds/cobalt_delvings/map.js';
+import GALLOWS from '../../src/data/grounds/gallowgate/map.js';
 import { nearest } from './lock.mjs';
 import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -180,6 +186,19 @@ export const ZONE_GROUNDS = Object.freeze({
       { a: 'G', b: 'K', style: 'ragged', sweep: 6, warp: 6 }, { a: 'G', b: 'C', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
       { a: 'K', b: 'C', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
     tilesets: ['d5798fb5-5c54-42f3-b722-4514a425f7b4', '56c7c824-65cc-4824-b878-900eb21e5c42', 'b86e671b-ef6e-4f91-aa75-ddb725b568cb'],
+  }),
+  gallowgate: Object.freeze({
+    set: 'gallows', id: 'gallowgate_ground', map: GALLOWS, seed: 157,
+    legend: { '.': 'G', ':': 'R', '~': 'E', '#': 'W' },
+    fills: () => ({ G: rd(`${G14}/gallowgate/tiles/14fdfd41-8eb7-41f4-8207-d060125ab87c/wang_0000.png`),
+      R: rd(`${G14}/gallowgate/tiles/14fdfd41-8eb7-41f4-8207-d060125ab87c/wang_1111.png`),
+      E: rd(`${G14}/gallowgate/tiles/3308b7e3-f2d9-42f2-9d6a-926c790fc58d/wang_0000.png`),
+      W: rd(`${G14}/gallowgate/tiles/59f854b6-8b54-45ea-9de6-298bbb5d0a82/wang_0000.png`) }),
+    mats: { E: { z: 0 }, G: { z: 1 }, R: { z: 1 }, W: { z: 2 } },
+    pairs: [{ a: 'E', b: 'G', style: 'ragged', sweep: 8, warp: 7 }, { a: 'E', b: 'R', style: 'ragged', sweep: 6, warp: 6 }, { a: 'E', b: 'W', style: 'bank', sweep: 8, warp: 7 },
+      { a: 'G', b: 'R', style: 'ragged', sweep: 6, warp: 6 }, { a: 'G', b: 'W', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 },
+      { a: 'R', b: 'W', style: 'rise', sweep: 8, warp: 8, scale: 28, face: 12, drop: 5 }],
+    tilesets: ['14fdfd41-8eb7-41f4-8207-d060125ab87c', '3308b7e3-f2d9-42f2-9d6a-926c790fc58d', '59f854b6-8b54-45ea-9de6-298bbb5d0a82'],
   }),
   wyvern_roost: Object.freeze({
     set: 'roost', id: 'wyvern_roost_ground', map: ROOST, seed: 128,

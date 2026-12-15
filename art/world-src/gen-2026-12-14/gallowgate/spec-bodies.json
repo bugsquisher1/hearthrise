@@ -261,7 +261,7 @@
    "max": 30,
    "out": "hangman_crale",
    "body": {
-    "description": "Crale, a very tall broad hangman in a black leather hood with eye holes covering his whole head, a long black leather coat, a thick coil of rope over one shoulder, holding a big heavy black wooden crossbow with an iron stirrup, standing, single color black outline, nothing else appears in the frame",
+    "description": "Crale, a towering broad hangman much taller than other men, a black leather hood with eye holes covering his whole head, a long black leather coat, thick gold-brown rope coils over one shoulder, holding a big heavy crossbow of black wood with iron fittings and an iron stirrup, standing, single color black outline, nothing else appears in the frame",
     "name": "hangman_crale",
     "view": "high top-down",
     "image_size": {
@@ -337,7 +337,7 @@
       "width": 64,
       "height": 64
      },
-     "usage_description": "the same outline and angle as this big man, the same tall heavy build: taller than an ordinary man"
+     "usage_description": "the same angle as this big man but taller and broader: he stands from the very bottom of the frame almost to the top, a head taller than an ordinary man"
     }
    }
   }

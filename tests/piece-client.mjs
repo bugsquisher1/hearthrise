@@ -492,7 +492,7 @@ const MUTANTS = [
   ['a free Rare is never weighed', 'src/core/upgrade-pick.js', 'free: freeInput(o && o.free), used: new Set(),', 'free: [], used: new Set(),'],
   ['a free Rare rides the equip delta', 'src/core/upgrade-pick.js', 'ctx.pieces[slot] = b.piece; continue; }', 'ctx.pieces[slot] = b.piece; }'],
   ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat))', 'freePiecesOf(cs)'],
-  ['a hunt\'s plan keeps the Rare', 'src/shell/gear-gate.js', 'ops[p.slot] === p.id), wear: [] });', 'ops[p.slot] === p.id) });'],
+  ['a hunt\'s plan keeps the Rare', 'src/shell/gear-gate.js', 'ops[p.slot] === p.id), wear: [], choices });', 'ops[p.slot] === p.id), choices });'],
   ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
   ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
   ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],

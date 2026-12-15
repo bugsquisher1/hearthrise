@@ -80,7 +80,7 @@ export function sharedPieces(board) {
     beside 200 wolves read as random sizes), alone, from the quickest way to fight to the slowest, and in a four (tally-tasks.js soloPm, fourPm; QA pass 12).
     As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
     goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
-export function rowLevelParts(r, o = {}) {
+export function rowLevelParts(r, /** @type {{level?: number, capped?: boolean}} */ o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';

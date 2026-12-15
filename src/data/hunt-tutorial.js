@@ -476,7 +476,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* PAID, AND BACK DOWN: after "Wear what you found" and the Hearth (reactive, above), and ahead of the hunt's own lessons, which wait for the hunt.
      The second trip, at the minute the designer would have quit. */
   step('back_down', t('coach.back_down_title', RATS_WORDS), t('coach.back_down', RATS_WORDS),
-    /* ...only while the whole party can still enter it (friends playthrough 2026-12-13 F6: a Level 4 beside a friend at 5 was sent to a greyed Enter) */
     'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }, { kind: 'party_under', below: CELLAR_END || HUNT_INDEX[THICKET].band[0] }],
       inWindow: t('coach.back_down_in', RATS_WORDS) }),
   /* ── B. The first hunt, the bar while it fights ────────────────────── */
@@ -784,7 +783,7 @@ const FACTS = Object.freeze({
   kills: (p, f) => f.levelXp > 0,
   level: (p, f) => f.charLevel >= 2,
   level_at: (p, f) => f.charLevel >= p.at && (!p.below || f.charLevel < p.below),
-  /* every seat of this hero's party under Level `below` (the server's Levels, `partyTop`): a ground one of them outgrew is no party's next press. Out of a party: true */
+  /* every seat of this hero's party under Level `below` (the server's `partyTop`; friends playthrough 2026-12-13 F6: no tip to a greyed Enter). Out of a party: true */
   party_under: (p, f) => !Number.isInteger(f.partyTop) || f.partyTop < p.below,
   /* the Weighhouse trades with this hero by either of the server's routes: its Level, or its best bench skill as the server sent it (a bench
      not sent opens nothing: never "open" on a guess) */
@@ -1028,8 +1027,6 @@ const secondHero = (f) => (heroesOn(f) || []).some((h) => h.slot !== f.self && N
    next" speaks to them). A reactive card: its own facts alone. Every card: its `when`, all of it. (A card that finishes
    on a read the shell cannot record judges `done` null, which passes it by: never a wall.) */
 function onWay(r, f, caps) {
-  /* ...and only while its hunt is the one the Hunts list recommends the party, where it says one (friends playthrough 2026-12-13 F6: "Into the sewer,
-     together" beside Wickstead "Recommended") */
   if (r.party) { if (!(f.inParty === true && f.charLevel >= HUNT_INDEX[r.done.hunt].band[0]) || (typeof f.advised === 'string' && f.advised !== r.done.hunt)) return false; } else if ((!r.reactive || r.dayOne) && f.charLevel > caps.solo) return false;
   if (r.knowledge && secondHero(f)) return false;
   return (r.when || []).every((w) => judge(w, f, { id: r.id }) === true);

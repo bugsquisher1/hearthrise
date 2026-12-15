@@ -274,7 +274,7 @@ const MUTANTS = [
   ['a room the home has not opened is offered', 'src/shell/windows/house.js', 'const buyable = open && useful && n && !gated;', 'const buyable = useful && n;'],
   ['a held room\'s next rung reaches the window', 'src/session/home-sections.js', 'const held = r.held === true || HELD_HOME_ROOMS.includes(r.room);', 'const held = r.held === true;'],
   ['a held room still claims its perk', 'src/shell/windows/house.js', 'const idle = r.held || (open && !useful);', 'const idle = open && !useful;'],
-  ['the deed still says it opens a held room', 'src/shell/windows/house.js', 'r.opens === tier.tier && !r.held', 'r.opens === tier.tier'],
+  ['the deed still says it opens a held room', 'src/shell/windows/house.js', "r.opens === tier.tier && !r.held).map((r) => t('house.deed_opens_room', { room: r.name }));", "r.opens === tier.tier).map((r) => t('house.deed_opens_room', { room: r.name }));"],
   ['the reader invents a home', 'src/session/home-sections.js', "  const h = read(cs, 'home');\n", "  const h = read(cs, 'home') || { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Home', tier: 1, need: 0, gold: 1, items: {} }], rooms: [] };\n"],
   ['the room rung goes to the wrong verb', 'src/session/home-intents.js', "cs.edgeIntent('unlock_buy', { offer, shown: shownGold })", "cs.edgeIntent('shop_buy', { offer, qty: 1, shown: shownGold })"],
   ['the Storage is not counted (the bag alone pays)', 'src/shell/windows/house.js', 'const inStorage = stored ? stored.get(it.id) || 0 : null;', 'const inStorage = null;'],

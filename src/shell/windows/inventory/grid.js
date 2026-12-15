@@ -161,7 +161,7 @@ export function noneWords(st) {
   if (!st.items.length && !(st.prefs.cat === 'rare' && rarePieces(st))) return 'Bag empty';
   if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return t('bag.rares_below', { n: whole(rarePieces(st)) });
   /* a search keeps its category (the chip and the search narrow together), so one that finds nothing there names where it does find */
-  const found = st.sc.query && st.prefs.cat !== 'all' ? new Set(bagView(st.items, { query: st.sc.query }).map((r) => kindOf(r.id))) : null;
+  const found = st.sc.query && st.prefs.cat !== 'all' ? /** @type {Set<string>} */ (new Set(bagView(st.items, { query: st.sc.query }).map((r) => kindOf(r.id)))) : null;
   const cats = found ? BAG_CATS.filter(([id]) => found.has(id)).map(([, label]) => label) : [];
   return cats.length ? t('bag.none_found_in', { cats: cats.join(', ') }) : 'No matches';
 }

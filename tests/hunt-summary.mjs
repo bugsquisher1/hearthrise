@@ -1537,7 +1537,7 @@ const MUTANTS = [
   { test: 'T10', file: CHORES, from: "      if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };", to: '      if (!a) continue;' },
   /* ...and each hero's count said bare again, or every count in one unit (qa-late-1211 c) */
   { test: 'T10', file: 'src/data/text/summary.js', from: "  crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },", to: "  crew_stacks: '{name} {n}'," },
-  { test: 'T10', file: CHORES, from: "{ equip: 'summary.crew_pieces', sell: 'summary.crew_stacks',", to: "{ equip: 'summary.crew_stacks', sell: 'summary.crew_stacks'," },
+  { test: 'T10', file: CHORES, from: "{ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks',", to: "{ equip: 'summary.crew_stacks', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks'," },
   { test: 'T10', file: CHORES, from: 'n: whole(p.step.count) }).replace(/ /g, NBSP)).join(', to: 'n: whole(p.step.count) })).join(' },
   /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
   { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
@@ -1621,11 +1621,11 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'const offer = can && !(o && o.free) && ', to: 'const offer = can && ' },
   { test: 'T1', file: TOWN, from: '&& !(cost === 0 && o && o.blessQuiet && ', to: '&& !(o && o.blessQuiet && ' },
   { test: 'T1', file: TOWN, from: "if (step.count > 0) out.push(Object.assign(step, { done: false }));", to: "if (step.count >= 0) out.push(Object.assign(step, { done: false }));" },
-  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out[0];" },
-  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out.find((s) => !s.done && s.id !== 'ground');" },
+  { test: 'T2', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out[0];" },
+  { test: 'T5', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'ground' && s.id !== 'choose');" },
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
-  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out.find((s) => !s.done && s.id !== 'buy');" },
+  { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'choose');" },
   { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: advice.levels.slice(0, 1) }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },

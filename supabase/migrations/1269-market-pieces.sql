@@ -645,7 +645,8 @@ begin
     v_was   := jsonb_build_object('id', v_p.id, 'base', v_p.base, 'slot', v_p.slot, 'rarity', v_p.rarity, 'traits', v_p.traits,
                                   'signature', v_p.signature, 'il', v_p.item_level, 'ground', v_p.hunt_id, 'depth', v_p.depth);
     -- (8) A SOLD PIECE LEAVES ITS FINDER: its give seats end (1267), taken BEFORE the purses (rows locked after them are only held ones).
-    delete from public.trait_piece_seats where piece_id = v_p.id;
+    --     A seat is its finder's, and a piece still holding seats has never left its finder (a give deletes them), so they are the seller's.
+    delete from public.trait_piece_seats where user_id = v_row.user_id and piece_id = v_p.id;
     -- (9) BOTH PURSES, IN USER ORDER, LAST (two different accounts by construction).
     perform public.hr_purse_lock(least(v_uid, v_row.user_id));
     perform public.hr_purse_lock(greatest(v_uid, v_row.user_id));

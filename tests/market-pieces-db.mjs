@@ -374,7 +374,7 @@ async function tradeCase(boot) {
     'from public.trait_pieces where id = p_piece and user_id = v_uid for update', 'insert into public.market_piece_listings', 'public.hr_purse_move(v_uid, -v_fee, 0)']);
   inOrder('the buy', await src('public.hr_market_piece_buy(uuid,integer,uuid,uuid,bigint)'), [
     'perform public.hr_hunt_lock(v_uid, v_slot);', 'from public.market_piece_listings where id = p_listing_id for update',
-    'from public.trait_pieces where id = v_row.piece_id for update', 'delete from public.trait_piece_seats where piece_id = v_p.id',
+    'from public.trait_pieces where id = v_row.piece_id for update', 'delete from public.trait_piece_seats where user_id = v_row.user_id and piece_id = v_p.id',
     'perform public.hr_purse_lock(least(v_uid, v_row.user_id));', 'perform public.hr_purse_lock(greatest(v_uid, v_row.user_id));',
     'public.hr_purse_move(v_uid, -v_gross, 0)']);
   inOrder('the cancel', await src('public.hr_market_cancel(uuid,integer,uuid,uuid)'), [
@@ -396,7 +396,7 @@ const MUTANTS = [
     repl: '    update public.trait_pieces set escrow = null where id = v_p.id;', want: /^MP-6 the piece reads/ },
   { name: 'the bought piece stays held', fn: BUY, find: '    update public.trait_pieces set escrow = null, user_id = v_uid, found_slot = v_slot where id = v_p.id;',
     repl: '    update public.trait_pieces set user_id = v_uid, found_slot = v_slot where id = v_p.id;', want: /^MP-6 the piece reads/ },
-  { name: 'a sold piece keeps its seats', fn: BUY, find: '    delete from public.trait_piece_seats where piece_id = v_p.id;\n', repl: '', want: /^MP-6 the sold piece keeps its give seats/ },
+  { name: 'a sold piece keeps its seats', fn: BUY, find: '    delete from public.trait_piece_seats where user_id = v_row.user_id and piece_id = v_p.id;\n', repl: '', want: /^MP-6 the sold piece keeps its give seats/ },
   { name: 'the list holds nothing', fn: LIST, find: "    update public.trait_pieces set escrow = 'market' where id = v_p.id;\n", repl: '', want: /^MP-3 the listed piece is not held/ },
   /* the escrow check (trait_pieces_escrow_unworn) still refuses the hold, so the answer moves: the leg reads the answer */
   { name: 'the list takes a worn piece', fn: LIST, find: "    if v_p.worn_slot is not null then\n      perform public.hr_reject('piece_worn'", repl: "    if false then\n      perform public.hr_reject('piece_worn'", want: /^MP-2 a worn piece/,

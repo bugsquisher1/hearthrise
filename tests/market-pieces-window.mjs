@@ -9,7 +9,7 @@
 //   node tests/market-pieces-window.mjs --mutate        every planted defect must turn a NAMED rule red
 //   node tests/market-pieces-window.mjs --shots <dir>   also write the visual-gate screenshots (1440x900)
 //
-// ci-step: in-page-62 | Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
+// ci-step: in-page-63 | Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
 // ci-run: node tests/market-pieces-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
 //

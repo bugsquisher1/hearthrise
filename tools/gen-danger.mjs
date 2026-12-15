@@ -49,8 +49,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Levels 1-9 hours (core-model.js LEVEL_HOURS.firstS 36 -> 20) were 1209 (staged history); lane/pay-bands-v039's coin levels (seven grounds'
    coinPm, the EL-PAY re-cut on personal loot with the way, 12-targets 34) are this forward file */
 /* 1226-wickstead-from-ten-danger-catalogue (claude/project-thread-2wizpg, 2026-12-12, v0.3.10): 1217 is APPLIED (v0.3.9); Wickstead from Level 10. */
-/* 1226-wickstead-from-ten-danger-catalogue is history; 1244-ford-forty-danger-catalogue (claude/project-thread-apaoxg, 2026-12-13): Hask's Ford re-cut 40-52 and Bellstone Cut's staged row. */
-export const OUT_NAME = '1244-ford-forty-danger-catalogue.generated.sql';
+/* 1226-wickstead-from-ten-danger-catalogue is APPLIED history; 1251-new-grounds-danger-catalogue (lane/v0312-grounds, 2026-12-14): Hask's Ford re-cut 40-52 and the staged rows
+   of Bellstone Cut, Hobb's Fell and the Saltings (re-derived on v0.3.11 from claude/project-thread-iyvgdp's 1244). */
+export const OUT_NAME = '1251-new-grounds-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

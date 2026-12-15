@@ -9,7 +9,7 @@
 -- hr_piece_depths (220), hr_piece_bases (226), hr_piece_signatures (46), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 256 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
--- ORDER: 1250 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
+-- ORDER: 1259 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
 -- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the bounds of N-13 (what a found piece may be).
@@ -80,11 +80,11 @@ begin
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
   end loop;
 end $mig$;
-comment on table public.hr_piece_rules is '1250-bellstone-trait-pieces-catalogue.generated.sql: the Trait roll''s rules (src/data/gear-steps.js through tools/gen-trait-pieces.mjs). One row.';
-comment on table public.hr_piece_traits is '1250-bellstone-trait-pieces-catalogue.generated.sql: every Trait (src/data/traits.js): its slot, stacking key, home ground and scope.';
-comment on table public.hr_piece_grounds is '1250-bellstone-trait-pieces-catalogue.generated.sql: every open ground of the Danger scale: the highest Trait rank it rolls, the item Level of its base, and the most one missed roll may add to a hero''s pity there (tools/gen-trait-pieces.mjs pityStep).';
-comment on table public.hr_piece_depths is '1250-bellstone-trait-pieces-catalogue.generated.sql: the first step of each depth on a ground that rolls a rank (src/core/drop-rate.js depthOf).';
-comment on table public.hr_piece_bases is '1250-bellstone-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
+comment on table public.hr_piece_rules is '1259-new-grounds-trait-pieces-catalogue.generated.sql: the Trait roll''s rules (src/data/gear-steps.js through tools/gen-trait-pieces.mjs). One row.';
+comment on table public.hr_piece_traits is '1259-new-grounds-trait-pieces-catalogue.generated.sql: every Trait (src/data/traits.js): its slot, stacking key, home ground and scope.';
+comment on table public.hr_piece_grounds is '1259-new-grounds-trait-pieces-catalogue.generated.sql: every open ground of the Danger scale: the highest Trait rank it rolls, the item Level of its base, and the most one missed roll may add to a hero''s pity there (tools/gen-trait-pieces.mjs pityStep).';
+comment on table public.hr_piece_depths is '1259-new-grounds-trait-pieces-catalogue.generated.sql: the first step of each depth on a ground that rolls a rank (src/core/drop-rate.js depthOf).';
+comment on table public.hr_piece_bases is '1259-new-grounds-trait-pieces-catalogue.generated.sql: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_piece_rules;
@@ -93,7 +93,7 @@ insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rar
 delete from public.hr_piece_fixed;
 delete from public.hr_piece_traits;
 insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) values
-  ('bailey_stand', 7, 'shield', 'boss_guard', 'krells_hold', 'self'),
+  ('bailey_stand', 7, 'shield', 'boss_guard', 'hobbs_fell', 'self'),
   ('banded_oath', 33, 'ring', 'party_hurt', 'bellstone_cut', 'party'),
   ('banked_coals', 24, 'belt', 'mana', 'ox_road', 'self'),
   ('barred_door', 8, 'shield', 'party_hurt', 'coppercap_warrens', 'self'),
@@ -104,14 +104,14 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('carters_flight', 20, 'boots', 'retreat', 'hasks_ford', 'self'),
   ('crag_shelter', 29, 'cape', 'dry_guard', 'wyvern_roost', 'self'),
   ('dunns_warning', 31, 'necklace', 'forewarn', 'catacomb_bone_wing', 'self'),
-  ('early_start', 32, 'necklace', 'fresh', 'ox_road', 'self'),
+  ('early_start', 32, 'necklace', 'fresh', 'hobbs_fell', 'self'),
   ('empty_wagon', 12, 'pants', 'dry_heal', 'wickstead', 'self'),
-  ('file_breaker', 1, 'weapon', 'crowd', 'muster_barrows', 'self'),
+  ('file_breaker', 1, 'weapon', 'crowd', 'the_saltings', 'self'),
   ('first_rank', 10, 'body', 'fresh', 'wickstead', 'self'),
   ('floodmark', 18, 'boots', 'casting', 'millrace_sewer', 'self'),
   ('full_cellar', 35, 'ring', 'mana', 'carters_rest', 'self'),
   ('full_wick', 16, 'helmet', 'mana', 'mill_cellar', 'self'),
-  ('goaded', 14, 'pants', 'rally', 'hasks_ford', 'self'),
+  ('goaded', 14, 'pants', 'rally', 'the_saltings', 'self'),
   ('hasks_bargain', 37, 'ring', 'bargain', 'hasks_ford', 'self'),
   ('keepers_carry', 15, 'helmet', 'rescue', 'mill_cellar', 'self'),
   ('last_file', 6, 'shield', 'low_hp', 'bellstone_cut', 'self'),
@@ -175,7 +175,7 @@ insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_ra
   ('millrace_sewer', 1, 0, 443009, 16613),
   ('mosslight_glade', 1, 20, 400248, 15010),
   ('muster_barrows', 2, 60, 466955, 17511),
-  ('pyre_field', 2, 80, 400248, 15010),
+  ('pyre_field', 2, 80, 378613, 14198),
   ('the_slake', 2, 40, 466955, 17511),
   ('wickstead', 1, 0, 448762, 16829);
 insert into public.hr_piece_depths (hunt_id, depth, step_from) values
@@ -354,13 +354,13 @@ insert into public.hr_piece_signatures (signature_id, slot) values
 create or replace function public.hr_piece_depth_of(p_hunt text, p_step int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-PIECES (1250-bellstone-trait-pieces-catalogue.generated.sql): src/core/drop-rate.js depthOf, the depth step p_step reads on p_hunt (null where it rolls no rank).
+  -- TRAIT-PIECES (1259-new-grounds-trait-pieces-catalogue.generated.sql): src/core/drop-rate.js depthOf, the depth step p_step reads on p_hunt (null where it rolls no rank).
   return (select max(d.depth) from public.hr_piece_depths d where d.hunt_id = p_hunt and d.step_from <= greatest(p_step, 0));
 end $fn$;
 create or replace function public.hr_piece_top_rank(p_hunt text, p_depth int)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TRAIT-PIECES (1250-bellstone-trait-pieces-catalogue.generated.sql): the top rank open at depth p_depth on p_hunt (src/core/trait-roll.js rankRoll's ceiling: rankDepths, held to
+  -- TRAIT-PIECES (1259-new-grounds-trait-pieces-catalogue.generated.sql): the top rank open at depth p_depth on p_hunt (src/core/trait-roll.js rankRoll's ceiling: rankDepths, held to
   -- the ground's max_rank); 0 where none is.
   return (select coalesce(max(i), 0)::int from public.hr_piece_grounds g cross join public.hr_piece_rules r
            cross join lateral generate_subscripts(r.rank_depths, 1) i

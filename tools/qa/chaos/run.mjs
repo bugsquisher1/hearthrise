@@ -4,7 +4,7 @@
 // (the owner, 2026-12-12; the rules: /mnt/project-files/chaos-test/rules.md, mirrored in this header).
 //
 //   node tools/qa/chaos/run.mjs [--accounts 40] [--days 3] [--step 30] [--seed 1] [--browsers 0] [--wall-min 0] [--out DIR] [--shard i/n]
-//        [--fuzz 0.08] [--hostile 0.25] [--pool 6] [--quiet]
+//        [--fuzz 0.08] [--hostile 0.25] [--pool 6] [--quiet] [--mix grinder:2,crafter:2] [--no-sinks] [--persona spender]
 //   node tools/qa/chaos/run.mjs --merge DIR...      read every run-*.json under the DIRs and print one merged report
 //
 // On tools/qa/local-world.mjs (the replayed chain in PGlite, the real hr-accrue engine, the real play.html): no production, no secrets,
@@ -14,6 +14,8 @@
 // no lone heroes after the recruits). On top of its persona each step may make a CHAOS MOVE: a random RPC from the catalogue the
 // database grants a player (fuzz.mjs), a double press (the same call twice at once, and with the same key), a replayed key, a hostile
 // argument, an engine body the client would never build.
+// THE LATE GOLD SINKS (spend.mjs): every persona but the quitter and the abuser plays them on a share of its turns (PERSONAS[*].sinks), as an
+// engaged player would; --no-sinks turns that off (the before reading of a gold measure), --mix fixes the first accounts' personas.
 // Every answer is classified (fuzz.mjs classify): an exception is a FINDING, deduped by its signature; a GM call that succeeds is a P0.
 // Each game day the invariants (invariants.mjs) are read and the economy snapshot taken (gold, items, Market, ledger, DB size).
 // --browsers N: N accounts also play through the real page (browser.mjs): random clicks, double clicks, reloads, Escape; page errors
@@ -35,7 +37,7 @@ import { nextAction, newMemory } from '../coverage/brain.mjs';
 import { recommendedHunt } from '../../../src/shell/hunt-list.js';
 import { STARTER_SETS } from '../../../src/data/start-kit.js';
 import { RISKS } from '../../../src/data/danger.js';
-import { spendTurn, sinkState } from './spend.mjs';
+import { spendTurn, sinkState, keepOf } from './spend.mjs';
 import { isMain } from '../../../tests/_is-main.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -43,17 +45,32 @@ const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
 const has = (n) => argv.includes(n);
 
+/* `sinks`: how often a turn plays the late gold sinks (spend.mjs: glow, Temper, imbuements, the works, the coach card, the loot plan and
+   Dispatch, the stoke rule) and the reserve x price its purse keeps after a buy; none for a persona that never would (2026-12-14: the
+   drawn personas spent nothing late, so a long world's gold pile overstated an engaged player's). --no-sinks turns them off. */
 export const PERSONAS = {
-  grinder: { w: 25, everyMin: 60, fuzz: 0.04 },
-  casual: { w: 25, everyMin: 1440, fuzz: 0.04 },
-  trader: { w: 10, everyMin: 120, fuzz: 0.05 },
-  crafter: { w: 10, everyMin: 120, fuzz: 0.05 },
-  social: { w: 15, everyMin: 90, fuzz: 0.05 },
-  quitter: { w: 10, everyMin: 1440, fuzz: 0.04 },
-  abuser: { w: 5, everyMin: 30, fuzz: 0.6 },
-  /* never drawn (weight 0): --persona spender plays every account as an engaged four that uses every gold sink (spend.mjs) */
-  spender: { w: 0, everyMin: 60, fuzz: 0 },
+  grinder: { w: 25, everyMin: 60, fuzz: 0.04, sinks: { chance: 0.6, reserve: 2 } },
+  casual: { w: 25, everyMin: 1440, fuzz: 0.04, sinks: { chance: 0.3, reserve: 3 } },
+  trader: { w: 10, everyMin: 120, fuzz: 0.05, sinks: { chance: 0.4, reserve: 3 } },
+  crafter: { w: 10, everyMin: 120, fuzz: 0.05, sinks: { chance: 0.5, reserve: 2 } },
+  social: { w: 15, everyMin: 90, fuzz: 0.05, sinks: { chance: 0.5, reserve: 2.5 } },
+  quitter: { w: 10, everyMin: 1440, fuzz: 0.04, sinks: null },
+  abuser: { w: 5, everyMin: 30, fuzz: 0.6, sinks: null },
+  /* never drawn (weight 0): --persona spender plays every account as an engaged four that uses every gold sink, every turn */
+  spender: { w: 0, everyMin: 60, fuzz: 0, sinks: { chance: 1, reserve: null } },
 };
+/** Does `a` play the sinks at all (its persona has a propensity and --no-sinks is off; the spender always does)? */
+export const playsSinks = (a, o) => !!PERSONAS[a.persona].sinks && (a.persona === 'spender' || !o.noSinks);
+/** `--mix grinder:2,crafter:2`: the personas the first accounts take, in order (the rest are drawn). */
+export function mixOf(text) {
+  const out = [];
+  for (const part of String(text || '').split(',').filter(Boolean)) {
+    const [k, n] = part.split(':');
+    if (!PERSONAS[k]) throw new Error('chaos: --mix names no persona ' + k);
+    for (let i = 0; i < (Number(n) || 1); i++) out.push(k);
+  }
+  return out;
+}
 const SLOTS = [0, 1, 2, 3];
 /* never fuzzed with plausible arguments: they end the account (abusers still call them with hostile ones) */
 const FUZZ_SKIP = /^hr_(account_delete|account_purge|char_wipe|hero_delete|delete_)/;
@@ -104,6 +121,7 @@ export async function run(o) {
   const hunts = map.grounds.map((g) => g.hunt);
   const items = map.items.map((i) => i.id);
   const offers = map.sinks.filter((s) => /\./.test(s.id)).map((s) => s.id);
+  const keep = keepOf(map);
   const recipes = map.jobs.map((x) => x.id);
   const risks = Object.keys(RISKS);
   const sets = Object.keys(STARTER_SETS);
@@ -137,14 +155,15 @@ export async function run(o) {
           args: trim(e.args), status: e.status, body: trim(e.body) } });
     }
   };
+  const mix = mixOf(o.mix);
   async function addActor(i) {
-    const persona = o.persona || personaOf(rng);
+    const persona = o.persona || mix[i] || personaOf(rng);
     const a = { i, persona, mem: Object.fromEntries(SLOTS.map((s) => [s, newMemory(null, 'party')])), nextAt: Math.floor(rng() * Math.min(PERSONAS[persona].everyMin, 720)),
       quitDay: persona === 'quitter' ? 1 + Math.floor(rng() * 3) : Infinity, idems: [], views: {}, envs: {}, gone: false, spent: {} };
     a.acct = await openChaosAccount(origin, 'ch' + (o.shardTag || '') + i + '_' + seed, answer(a));
     actors.push(a);
   }
-  const count = Number(o.accounts) || 40;
+  const count = Number(o.accounts) || mix.length || 40;
   for (let i = 0; i < count; i++) await addActor(i);
   log(count, 'accounts:', Object.entries(actors.reduce((m, a) => ((m[a.persona] = (m[a.persona] || 0) + 1), m), {})).map(([k, v]) => k + ' ' + v).join(', '));
 
@@ -224,7 +243,7 @@ export async function run(o) {
   function pickGround(a, offBand = false) {
     const lv = SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1));
     if (offBand) return hunts[Math.floor(rng() * hunts.length)];
-    const rec = recommendedHunt(lv, 4);
+    const rec = recommendedHunt(lv);
     if (rec && rec.hunt && rec.hunt !== 'mill_cellar' && rng() < 0.7) return rec.hunt;
     const min = Math.min(...lv);
     const fit = map.grounds.filter((g) => g.band[0] <= min + 2 && g.band[1] >= min && g.id !== 'mill_cellar');
@@ -258,7 +277,7 @@ export async function run(o) {
   }
   /** The spender goes where the game recommends for its four (the Hunts list's own pick), never a random ground. */
   function spenderGround(a) {
-    const rec = recommendedHunt(SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1)), 4);
+    const rec = recommendedHunt(SLOTS.map((s) => (a.views[s] ? a.views[s].level : 1)));
     return rec && rec.hunt && rec.hunt !== 'mill_cellar' ? rec.hunt : pickGround(a);
   }
   const purse = async (a) => (await economyOf(a)).gold;
@@ -420,7 +439,12 @@ export async function run(o) {
       const n = a.persona === 'casual' || a.persona === 'quitter' ? 1 : a.persona === 'spender' ? 6 : 3;
       for (const s of SLOTS) await townSteps(a, s, n);
     }
-    if (a.persona === 'spender') { const got = await spendTurn(a, { look, purse, o }); for (const [k, v] of Object.entries(got)) a.spent[k] = (a.spent[k] || 0) + v; }
+    /* the late gold sinks, at the persona's propensity (the roll is drawn either way, so --no-sinks keeps the rest of the run's draws) */
+    const sinkRoll = rng();
+    if (playsSinks(a, o) && sinkRoll < P.sinks.chance) {
+      const got = await spendTurn(a, { look, purse, o: { ...o, reserve: o.reserve != null ? o.reserve : P.sinks.reserve }, keep, inTown: !hunting });
+      for (const [k, v] of Object.entries(got)) a.spent[k] = (a.spent[k] || 0) + v;
+    }
     if (a.persona === 'trader') await trade(a, SLOTS[Math.floor(rng() * 4)]);
     if (a.persona === 'crafter') await craft(a, SLOTS[Math.floor(rng() * 4)]);
     if (a.persona === 'social' && rng() < 0.5) await social(a);
@@ -478,8 +502,9 @@ export async function run(o) {
     }
     const eco = await economy(world.db);
     const levels = (await world.db.query('select level_xp from public.player_state')).rows.length;
-    const spenders = await sinkState(world.db, actors);
-    if (spenders.length) for (const x of spenders) console.log('[spender] day', d, JSON.stringify({ a: x.account, gold: x.gold, lv: x.levels, missing: x.hallMissing, works: x.works, glows: x.glows, temper: x.temperRanks, rules: x.rules.length, spent: x.spent.slice(0, 8) }));
+    /* every account's purse and what each sink took (the --no-sinks run too: its sinks read what the brain's own steps spent) */
+    const spenders = await sinkState(world.db, actors, (a) => !!a.acct);
+    if (spenders.length) for (const x of spenders) console.log('[sinks] day', d, JSON.stringify({ a: x.account, p: x.persona, gold: x.gold, minted: x.minted, lv: x.levels, missing: x.hallMissing, works: x.works, glows: x.glows, temper: x.temperRanks, imbues: x.imbuesWorn, bySink: x.bySink, presses: x.presses }));
     j.days.push({ spenders, day: d, wallMin: +((performance.now() - t0) / 60000).toFixed(1), active: actors.filter((a) => !a.gone).length, calls: j.calls, eco, levels, findings: j.findings.size,
       reds: inv.filter((c) => c.rows.length).map((c) => c.id) });
     if (o.onDay) await o.onDay(await snapshot()).catch(() => {});
@@ -504,7 +529,7 @@ export async function run(o) {
         }
       }
       /* the server's own sweeps (pg_cron in production) that buy what a standing rule asks: blocks, the hall's works */
-      if (actors.some((a) => a.persona === 'spender')) { for (const job of ['hr-time-auto', 'hr-hall-works']) await world.cron(job).catch((e) => noteFinding(j, signatureOf('harness', 'cron ' + job), { kind: 'harness', name: 'cron', reason: String(e.message).slice(0, 200), at: clockLabel(), example: {} })); }
+      if (actors.some((a) => playsSinks(a, o))) { for (const job of ['hr-time-auto', 'hr-hall-works']) await world.cron(job).catch((e) => noteFinding(j, signatureOf('harness', 'cron ' + job), { kind: 'harness', name: 'cron', reason: String(e.message).slice(0, 200), at: clockLabel(), example: {} })); }
       if (o.verbose) log(clockLabel(), 'turns', due.length, 'wait', ((performance.now() - tw) / 1000).toFixed(1) + 's', 'calls', j.calls, 'findings', j.findings.size);
       clock += step;
       if (Number(o.sweep) > 0 && (clock === 360 || clock === 1440 * Math.ceil(days / 2))) await sweep(Number(o.sweep));
@@ -587,10 +612,10 @@ async function main() {
   const shard = opt('--shard', '1/1');
   const out = opt('--out', join(HERE, 'out'));
   mkdirSync(out, { recursive: true });
-  const r = await run({ accounts: opt('--accounts', 40), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
+  const r = await run({ accounts: opt('--accounts', null), days: opt('--days', 3), step: opt('--step', 30), seed: opt('--seed', String([...shard.split('/')[0]].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7))),
     browsers: opt('--browsers', 0), wallMin: opt('--wall-min', 0), fuzz: opt('--fuzz', null), hostile: opt('--hostile', null), pool: opt('--pool', 6), quiet: has('--quiet'), verbose: has('--verbose'),
     onDay: async (snap) => writeFileSync(join(out, 'run-' + snap.shard + '.json'), JSON.stringify(snap, null, 1)),
-    persona: opt('--persona', null), blocks: opt('--blocks', null), reserve: opt('--reserve', null), risk: opt('--risk', null), noWorks: has('--no-works'), noGlow: has('--no-glow'), noTemper: has('--no-temper'), pg: has('--pg'), sweep: opt('--sweep', 0), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
+    persona: opt('--persona', null), blocks: opt('--blocks', null), reserve: opt('--reserve', null), risk: opt('--risk', null), noWorks: has('--no-works'), noGlow: has('--no-glow'), noTemper: has('--no-temper'), noSinks: has('--no-sinks'), mix: opt('--mix', null), pg: has('--pg'), sweep: opt('--sweep', 0), noMarket: has('--no-market'), port: opt('--port', null), shardTag: shard.split('/')[0] });
   const tag = r.shard;
   writeFileSync(join(out, 'run-' + tag + '.json'), JSON.stringify(r, null, 1));
   const text = reportText([r]);

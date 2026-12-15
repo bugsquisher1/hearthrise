@@ -2299,9 +2299,9 @@ const MUTANTS = [
   { test: 'R3b', file: 'src/shell/away-work.js', from: "action: still ? 'work' : 'show'", to: "action: 'show'" },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'if (isWorkStamp(was) && (!h || h.ended)) {', to: 'if (false) {' },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text;', to: 'return a.text;' },
-  { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },
+  { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },
   /* lane/c-level-from-server: the away lines' Levels are two server answers, never this build's curve over a stamped XP */
-  { test: 'R3', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])", to: "for (const k of ['xp', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])" },
+  { test: 'R3', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])", to: "for (const k of ['xp', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'const from = Number.isSafeInteger(was.lv) && was.lv >= 1 ? was.lv : null;', to: 'const from = lv.level - 1;' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp, lv: lv.level,', to: 'xp: lv.xp,' },
   /* N6 (QA audit 2026-11-18): a week reads in days, and the hunt "ended ... ago" */

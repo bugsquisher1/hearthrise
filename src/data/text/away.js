@@ -119,6 +119,8 @@ export const AWAY_TEXT = Object.freeze({
   card_flame: 'Hearth: burned {n} Remains · Luck +{pct}%',
   card_flame_burned: 'Hearth: burned {n} Remains',
   card_flame_luck: 'Hearth: Luck +{pct}%',
+  card_flame_sold: 'Sold the rest for {gold} gold',
+  card_flame_sold_only: 'Hearth: sold the rest for {gold} gold',
   /* Under the Gold figure, which is what the purse kept (QA audit 2026-11-18 A6): {looted} the coins, {paid} the store's supplies. */
   card_gold_both: '{looted} in coins, {paid} on supplies',
   card_gold_looted: '{looted} in coins',

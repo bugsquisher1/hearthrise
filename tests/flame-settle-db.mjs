@@ -32,10 +32,16 @@
 //        ones a reload draws, and the fire, the bag and one journal row agree; Off through the real stoke press lands and reloads; with a
 //        hero out hunting the stoke press is refused in the panel's words and the rule stays; a full fire refuses the burn and keeps the bag.
 //        FS-2 and FS-5 are the browser-closed and hunt-viewed doors of what the stoke rule and the luck do on a hunt.
+//   FS-7 SELL THE REST, BOTH PATHS (1250-flame-sell-rest.sql; 21 section 1.4): the stoke rule's sell_rest on Off (all of it is the rest): the
+//        closed and the viewed hunt store the same fires, sales and bags; no window is refused (bag_full counts the sold kinds); every hero
+//        holds none of the Remains the read hands (what the fire did not burn was sold), the same hunt on Off without sell_rest holds
+//        exactly the sold units more, each hunt's sold_gold is its loot_sell rows' gold and the units x the vendor bid, the purse gained it,
+//        and every sale row folds into its hour. CONTROL: something sold.
 //
 // mutant-anchors: supabase/migrations/1074-inner-flame-luck.sql supabase/functions/hr-accrue/hunt-settle.js src/core/hunt-rewards.js
 // mutant-anchors: supabase/migrations/1130-lever-sweep.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
 // mutant-anchors: supabase/migrations/1160-arm-inner-flame.sql src/session/flame-intents.js src/shell/hearth-model.js
+// mutant-anchors: supabase/migrations/1250-flame-sell-rest.sql
 // ci-step: in-page-6 | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
 // ci-run: node tests/flame-settle-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
@@ -75,11 +81,11 @@ const exec = (db) => async (text, params) => { await db.exec('set role hr_engine
 /* the plan and held step (trait-pieces-db's), the switches, each account's fire and stoke rule, set before anyone enters */
 /* CHAIN: the chain's own switches, untouched (as production holds them once 1136 and 1160 are applied); false: both turned off */
 const CHAIN = null;
-const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [] }) => async ({ db, uids, asUser, one: q, idem: id }) => {
+const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [], sellRest = false }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, HELD]);
-    await db.query(`insert into public.company_flame (user_id, height_mpts, stoke) values ($1, $2, jsonb_build_object('keep', $3::text, 'own_first', true, 'buy_per_day', 0, 'cap_hours_pm', 0, 'sell_rest', false))
-                    on conflict (user_id) do update set height_mpts = excluded.height_mpts, stoke = excluded.stoke`, [uid, start, keep]);
+    await db.query(`insert into public.company_flame (user_id, height_mpts, stoke) values ($1, $2, jsonb_build_object('keep', $3::text, 'own_first', true, 'buy_per_day', 0, 'cap_hours_pm', 0, 'sell_rest', $4::boolean))
+                    on conflict (user_id) do update set height_mpts = excluded.height_mpts, stoke = excluded.stoke`, [uid, start, keep, sellRest]);
   }
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
@@ -188,6 +194,47 @@ async function bothPaths(boot, o = {}) {
       if (now.length !== 4 || now.every((l) => l === want)) problems.push('FS-2 CONTROL: ' + name + ': the luck at the end (' + now.join('/') + ', fires ' + s.fires.map((f) => f.h).join('/') + ') must differ from the frozen one (' + want + ', fire ' + STEP_MPTS + ') for some hero');
     }
   } finally { if (edge) edge.done(); }
+  return problems;
+}
+
+/* FS-7 SELL THE REST, BOTH PATHS (1250-flame-sell-rest.sql): Off (nothing burns, so every Remains the read hands is the rest), with and
+   without sell_rest. The mix (some burned, the rest sold) is 1250's own §7(c) */
+async function sellRest(boot) {
+  const problems = [];
+  const sold = async (db) => (await db.query(`select s.seat, h.sold, h.sold_gold::text as g,
+      (select coalesce(sum(l.gold), 0)::text from public.player_ledger l where l.session_id = s.id and l.intent = 'loot_sell') as lg,
+      (select coalesce(sum(-l.qty), 0)::text from public.player_ledger l where l.session_id = s.id and l.intent = 'loot_sell') as lq,
+      (select w.gold::text from public.account_wallet w where w.user_id = s.user_id) as purse
+      from public.hunt_flame h join public.hunt_sessions s on s.id = h.session_id where s.hunt_id = $1 order by s.seat`, [MUSTER])).rows;
+  const closed = await door((await boot()).db, 'fire', { lit: CHAIN, keep: 'off', sellRest: true });
+  const viewed = await door((await boot()).db, 'viewed', { lit: CHAIN, keep: 'off', sellRest: true });
+  const kept = await door((await boot()).db, 'fire', { lit: CHAIN, keep: 'off' });
+  for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed], ['without sell_rest', kept]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-7 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
+  const a = { ...(await stored(closed.db)), sold: await sold(closed.db) }, b = { ...(await stored(viewed.db)), sold: await sold(viewed.db) };
+  const z = { ...(await stored(kept.db)), sold: await sold(kept.db) };
+  if (canon(a) !== canon(b)) problems.push('FS-7 the doors stored different sales:\n      closed ' + canon(a).slice(0, 400) + '\n      viewed ' + canon(b).slice(0, 400));
+  const units = a.sold.reduce((n, s) => n + Number(s.lq), 0);
+  EVIDENCE.push('FS-7 Sell the rest sold ' + units + ' Remains for ' + a.sold.map((s) => s.g).join('/') + ' gold; burned ' + a.hunts.map((h) => h.units).join('/') + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER'));
+  if (!(units > 0) || a.sold.length !== 4) problems.push('FS-7 CONTROL: sell_rest sold ' + units + ' Remains over ' + a.sold.length + ' hunts');
+  if (z.sold.some((s) => Number(s.g) !== 0 || Number(s.lg) !== 0 || Object.keys(s.sold).length)) problems.push('FS-7 without sell_rest something sold: ' + canon(z.sold).slice(0, 300));
+  const units0 = (await closed.db.query('select item_id, unit::text as u from public.hr_hunt_vendor_value where item_id = any ($1::text[])', [AUTO_FUEL])).rows;
+  const bid = Object.fromEntries(units0.map((r) => [r.item_id, Number(r.u)]));
+  for (const s of a.sold) {
+    const net = bagOf(a.bags, s.seat), keptBag = bagOf(z.bags, s.seat), h = a.hunts.find((x) => x.seat === s.seat), hz = z.hunts.find((x) => x.seat === s.seat);
+    for (const item of AUTO_FUEL) {
+      if (net[item]) problems.push('FS-7 seat ' + s.seat + ' still holds ' + net[item] + ' ' + item + ' the fire did not take');
+      if ((keptBag[item] || 0) !== (s.sold[item] || 0) + (Number((h.burned || {})[item]) || 0) - (Number((hz.burned || {})[item]) || 0)) {
+        problems.push('FS-7 seat ' + s.seat + ' ' + item + ': without sell_rest ' + (keptBag[item] || 0) + ' held, with it ' + (s.sold[item] || 0) + ' sold'); break; }
+    }
+    const want = Object.entries(s.sold).reduce((g, [item, n]) => g + Number(n) * (bid[item] || 0), 0);
+    if (Number(s.g) !== want || Number(s.lg) !== want) problems.push('FS-7 seat ' + s.seat + ': sold ' + canon(s.sold) + ' at the bid is ' + want + ', the hunt says ' + s.g + ', its rows ' + s.lg);
+  }
+  const gain = a.sold.reduce((g, s) => g + Number(s.g), 0);
+  const purse = (rows) => rows.reduce((g, s) => g + Number(s.purse || 0), 0);
+  if (gain > 0 && purse(a.sold) - purse(z.sold) <= 0) problems.push('FS-7 the purses did not gain the sale (' + purse(a.sold) + ' with, ' + purse(z.sold) + ' without)');
+  const unfold = (await closed.db.query(`select l.id from public.player_ledger l where l.intent = 'loot_sell'
+      and coalesce((public.hr_ledger_meta_plan(public.hr_ledger_fold_model(l.kind, l.intent), l.meta)->>'ok')::boolean, false) is not true`)).rows;
+  if (unfold.length) problems.push('FS-7 ' + unfold.length + ' sale rows cannot fold into their hour');
   return problems;
 }
 
@@ -394,6 +441,12 @@ const MUTANTS = [
   { name: 'the burn ignores the room', fn: 'public.hr_flame_burn_units(bigint,integer,bigint,integer,integer)',
     find: 'v_space := greatest(0, public.hr_flame_room_mpts(p_fl) - v_h);', repl: 'v_space := 1000000000000;', want: /^FS-6/, test: hearthPlayed },
   /* the roller hands every hunt no luck: the lit hunt finds what the dark one finds */
+  /* (1250) the settle never reads sell_rest: nothing sells */
+  { name: 'the settle ignores sell_rest', fn: 'public.hr_flame_settle(uuid,text,jsonb)', find: "if jsonb_typeof(f.stoke->'sell_rest') = 'boolean' and (f.stoke->>'sell_rest')::boolean then", repl: 'if false then', want: /^FS-7/, test: sellRest },
+  /* (1250) the member lands the sold units too: minted twice */
+  { name: 'the net forgets the sale', fn: 'public.hr_flame_net(jsonb)', find: "v_s := nullif(current_setting('hr.flame_sold', true), '')::jsonb -> (p_m->>'session');", repl: 'v_s := null;', want: /^FS-7/, test: sellRest },
+  /* (1250) a sale priced at ten times the bid */
+  { name: 'the sale is mispriced', fn: 'public.hr_flame_settle(uuid,text,jsonb)', find: 'v_g := v_g + v_n * v_unit;', repl: 'v_g := v_g + v_n * v_unit * 10;', want: /^FS-7/, test: sellRest },
   { name: 'the roller reads no luck', fn: 'public.hr_trait_drops_of(uuid,integer)', find: "'luck_pm', coalesce(v_l, 0));", repl: "'luck_pm', 0);", want: /^FS-5/, test: luckRolls },
 ];
 
@@ -431,13 +484,13 @@ async function main() {
   const problems = [];
   /* --only=<case>[,<case>]: those cases alone (a local re-run of one; the guard is every case) */
   const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-  for (const c of [dark, bothPaths, luckRolls, cut, bounds, hearthPlayed]) {
+  for (const c of [dark, bothPaths, luckRolls, cut, bounds, hearthPlayed, sellRest]) {
     if (only.length && !only.includes(c.name)) continue;
     problems.push(...await c(boot)); await closeReplays();
   }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'flame-settle-db: ' + problems.length + ' FAILED' : only.length ? 'flame-settle-db: green (' + only.join(', ') + ' only)' : 'flame-settle-db: green (dark, the default stoke rule as shipped both paths, the drops at the frozen luck both paths, the cut, the claim bounds through the real commit, the Hearth played)');
+  console.log(problems.length ? 'flame-settle-db: ' + problems.length + ' FAILED' : only.length ? 'flame-settle-db: green (' + only.join(', ') + ' only)' : 'flame-settle-db: green (dark, the default stoke rule as shipped both paths, the drops at the frozen luck both paths, the cut, the claim bounds through the real commit, the Hearth played, sell the rest both paths)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

@@ -71,9 +71,12 @@ function flameLine(h, was) {
   if (!h) return '';
   const pct = Math.round(h.luckPm / 10);
   const units = h.units - ((was && was.n) || 0);   // what came after the stamp, as every figure here
-  if (units > 0 && pct > 0) return t('away.card_flame', { n: whole(units), pct });
-  if (units > 0) return t('away.card_flame_burned', { n: whole(units) });
-  return pct > 0 ? t('away.card_flame_luck', { pct }) : '';
+  /* "Sell the rest" (1250-flame-sell-rest.sql): the gold since the stamp, said only from a stamp that kept it (else it would be the hunt's) */
+  const sold = was && Number.isSafeInteger(was.sg) ? Math.max(0, (h.soldGold || 0) - was.sg) : 0;
+  const line = units > 0 && pct > 0 ? t('away.card_flame', { n: whole(units), pct })
+    : units > 0 ? t('away.card_flame_burned', { n: whole(units) }) : pct > 0 ? t('away.card_flame_luck', { pct }) : '';
+  if (!sold) return line;
+  return line ? line + ' · ' + t('away.card_flame_sold', { gold: whole(sold) }) : t('away.card_flame_sold_only', { gold: whole(sold) });
 }
 
 /* The away lines the centre holds now, oldest hero slot first. */

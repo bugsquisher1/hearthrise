@@ -42,5 +42,7 @@ export function hearthModel(flame, bag, pending) {
     full,
     remains: Object.freeze(remains),
     keeps: Object.freeze(STOKE_KEEPS.map((k) => Object.freeze({ keep: k, label: t('hearth.keep_' + k), on: k === flame.keep, can: !pending && k !== flame.keep }))),
+    /* the stoke rule's "Sell the rest" as the server holds it (1250-flame-sell-rest.sql); a press sends the other state */
+    sellRest: Object.freeze({ on: flame.sellRest === true, label: t('hearth.sell_rest'), can: !pending && !!flame.keep }),
   });
 }

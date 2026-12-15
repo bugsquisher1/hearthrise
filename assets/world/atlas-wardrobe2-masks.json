@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-wardrobe2-masks.png",
   "size": [2048,1300],
-  "pixels": "1cb68d6564e7165c92431e894ef30dffac06b99664af561941bb29d75595a1e9",
+  "pixels": "4e8fba2cf96f2b667bbd5a367d9940a07e54d9a28f68748c794e493da15c475e",
   "sprites": {
     "outfit_bellstone_quarryman_mask": {
       "class": "character",

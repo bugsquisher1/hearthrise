@@ -162,7 +162,7 @@
     },
     "clips": {
       "hit": {
-        "s": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/south lay 0 1 2 3 4",
+        "s": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/south lay 0 1 1 1 0",
         "e": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-12-14/ward3-clean/bellstone_champion/hit/west lay 0 1 2 3 4",

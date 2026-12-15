@@ -270,9 +270,8 @@ export function patchPieceStrip(root, st, ctx) {
   });
 }
 
-/** IDENTICAL RARES STAND AS ONE (blind replay 2026-12-15: an overnight hunt left three copies of one Rare, three rows saying the same thing): free
-    pieces alike in base, step, Traits and ranks, item Level and the store's price read as one row with its count; the newest of them is the
-    one a press acts on, and the next takes its place when it goes. { list: the first of each kind in the server's order, n: Map(id -> count) }. Pure. */
+/** IDENTICAL RARES STAND AS ONE ROW: free pieces alike in base, step, Traits, item Level and price, counted; a press acts on the newest.
+    { list: the first of each kind, n: Map(id -> count) }. Pure. */
 export function stackPieces(pieces) {
   const first = new Map(), n = new Map(), list = [];
   for (const p of pieces || []) {

@@ -128,13 +128,11 @@ export function townSteps(o) {
   const picks = plan && Array.isArray(plan.picks) ? plan.picks : [];
   add({ id: 'equip', count: picks.length, title: t('summary.equip_n', { count: picks.length }), words: picks.length ? upgradeWords(plan) : '',
     verb: t('controls.equip'), icon: picks.length ? picks[0].id : null, ops: plan && plan.ops ? Object.assign({}, plan.ops) : {} });
-  /* choose: THE SLOTS EQUIP UPGRADES LEAVES TO THE PLAYER (upgrade-plan.js `choices`: two pieces that trade off, the gear cuts' sidegrades).
-     Blind replay 2026-12-15: the card read "Equip 1 better piece" beside an empty helmet slot and five pieces in the bag, because a tie is
-     never a pick. Its press opens the bag, where the doll's slot shows them side by side; it sends nothing, so it is never the gold press. */
-  const ties = plan && Array.isArray(plan.choices) ? plan.choices.filter((c) => c && Array.isArray(c.ids) && c.ids.length) : [];
+  /* choose: the slots Equip upgrades leaves to the player (upgrade-plan.js `choices`); opens the bag, never the gold press */
+  const ties = (plan && plan.choices) || [];
   if (ties.length) {
     out.push({ id: 'choose', count: ties.length, done: false, title: t('summary.choose_n', { count: ties.length }),
-      words: ties.slice(0, 2).map((c) => t('summary.choose_words', { slot: ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot).replace(/ \d$/, ''), names: listWords(c.ids.map(itemName), 3, 'or') })).join(' · '),
+      words: ties.slice(0, 2).map((c) => ((EQUIP_SLOT_META[c.slot] || {}).label || c.slot) + ': ' + listWords(c.ids.map(itemName), 3, 'or')).join(' · '),
       verb: t('summary.choose'), icon: ties[0].ids[0], place: { kind: 'bag' } });
   }
   /* sell: the plan's Sell stacks, and the junk no other plan holds (the Shop's Sell all junk set, lootToSell: never a Material, a Rare or what the

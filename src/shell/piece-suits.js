@@ -32,8 +32,7 @@ export function pieceSeats(p) {
 export function pieceSuits(heroes, p, viewed) {
   const seats = pieceSeats(p);
   if (!seats.length) return null;
-  /* ...and whose armor weight the base is (blind replay 2026-12-15: medium bracers with a healer's Trait read "Suits Ida", who wears light):
-     a base with a weight suits only the seats that wear that weight (hunt-roles.js WEIGHT_FOR_ROLE); a weapon or a jewel has none */
+  /* ...in the armor weight of its base (hunt-roles.js WEIGHT_FOR_ROLE); a weapon or a jewel has none */
   const it = ITEMS[p.base], weight = (it && ARMOUR_WEIGHT[it.armourClass]) || null;
   const fit = (Array.isArray(heroes) ? heroes : []).filter((h) => {
     const role = h ? (roleOf(h) || {}).id : null;

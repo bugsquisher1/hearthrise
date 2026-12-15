@@ -219,7 +219,9 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Tanyards' five (lane/art-gen-2026-12-14 7e3e8fc, import-zones-2026-12-14.mjs), staged with the ground */
   'pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock',
   /* the Lime Kilns' five (a06170e, a7aac9c), staged with the ground */
-  'kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster']);
+  'kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster',
+  /* Sallow Moss's six (b52efeb), staged with the ground */
+  'marsh_light', 'turf_imp', 'moss_hag', 'bog_soldier', 'peat_brute', 'old_sallow']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

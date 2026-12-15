@@ -1,0 +1,199 @@
+{
+ "rows": [
+  {
+   "set": "sallow_moss",
+   "id": "marsh_light",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/marsh_light.png",
+   "verdict": "pass",
+   "size": "18x27",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c00"
+   },
+   "reason": "cold flame with wispy tails; ice-cyan turned green-white by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "turf_imp",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/turf_imp.png",
+   "verdict": "pass",
+   "size": "29x30",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c01"
+   },
+   "reason": "peat-block head, red moss on top, ember eyes"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "moss_hag",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/moss_hag.png",
+   "verdict": "pass",
+   "size": "31x30",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c02"
+   },
+   "reason": "moss hag face, pale cotton-grass hair"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/bog_soldier.png",
+   "verdict": "pass",
+   "size": "32x31",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c03"
+   },
+   "reason": "drowned face under a dented rusted helmet, weed, red collar"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brute",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/peat_brute.png",
+   "verdict": "pass",
+   "size": "32x29",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c04"
+   },
+   "reason": "no-neck peat head, red moss on the shoulders"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "old_sallow",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/old_sallow.png",
+   "verdict": "pass",
+   "size": "32x32",
+   "pixellab": {
+    "job": "1283091c-b342-433d-9636-164d4f3ed66a",
+    "object": "702cb8f5-00f3-475b-a803-e9048e342d39",
+    "candidate": "sm-heads/c05"
+   },
+   "reason": "gaunt black peat face, cold pale eyes, bog oak antlers"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "wisp_glass",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/wisp_glass.png",
+   "verdict": "pass",
+   "size": "16x26",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c00"
+   },
+   "reason": "stoppered bottle of cold light; ice-cyan turned green-white by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "peat_brick",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/peat_brick.png",
+   "verdict": "pass",
+   "size": "26x23",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c01"
+   },
+   "reason": "cut peat brick with moss"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "soldiers_badge",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/soldiers_badge.png",
+   "verdict": "pass",
+   "size": "24x24",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c02"
+   },
+   "reason": "round tin badge stained with bog water; blue-grey turned green by script"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "hag_spade_head",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/hag_spade_head.png",
+   "verdict": "pass",
+   "size": "25x26",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c03"
+   },
+   "reason": "rusty peat-spade blade on a stub of handle"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_oak_root",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/bog_oak_root.png",
+   "verdict": "pass",
+   "size": "25x28",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c04"
+   },
+   "reason": "twisted black root"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sallows_cotton",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/sallows_cotton.png",
+   "verdict": "pass",
+   "size": "22x27",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c05"
+   },
+   "reason": "cotton-grass tuft tied with red thread"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "sallows_lantern",
+   "clip": "icon",
+   "kind": "item",
+   "source": "art/world-src/gen-2026-12-14/sallow_moss/picks/icons/sallows_lantern.png",
+   "verdict": "pass",
+   "size": "21x28",
+   "pixellab": {
+    "job": "2f55efcb-e6ec-4e88-9cdb-fe66df8278cc",
+    "object": "6882daba-ecd7-4399-9a0d-d48f00677fc6",
+    "candidate": "sm-parts/c06"
+   },
+   "reason": "bog oak staff, iron lantern with a cold green flame (the healer's staff)"
+  }
+ ]
+}

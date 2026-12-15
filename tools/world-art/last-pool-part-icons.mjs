@@ -24,14 +24,6 @@ const DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
 
 /* id -> [the shipped icon its shape is, the ramp its colour is] */
 const ROWS = Object.freeze({
-  /* Sallow Moss */
-  peat_brick: ['coal', 'juniper'],                   // a cut brick of peat
-  soldiers_badge: ['torn_company_badge', 'duskweave'], // a drowned soldier's badge, bog-dark
-  wisp_glass: ['wraithglass_drops', 'dawn'],         // a marsh light's glass
-  hag_spade_head: ['old_ash_rake', 'duskweave'],     // the moss hag's peat spade
-  bog_oak_root: ['mosslight_tendril', 'juniper'],    // a root of black bog oak
-  sallows_cotton: ['stolen_fleece', 'cerecloth'],    // Old Sallow's bog cotton
-  sallows_lantern: ['first_keepers_staff', 'dawn'],  // Sallow's Lantern, a healer's staff
   /* the Cobalt Delvings */
   candle_cap: ['the_cold_candle', 'cobalt'],         // a kobold's candle hat
   beetle_shell: ['void_chitin', 'cobalt'],           // a cobalt beetle's back

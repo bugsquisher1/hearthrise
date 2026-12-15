@@ -1,0 +1,29 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "sm-heads": {
+   "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/bannerman.png", "../../../assets/icons-bundle/pixel/heads/carrion_crow.png", "../../../assets/icons-bundle/pixel/heads/fordsunk.png", "../../../assets/icons-bundle/pixel/heads/drover.png"],
+   "items": {
+    "marsh_light": "a small floating cold flame, pale green-white with a white core and wispy tails",
+    "turf_imp": "a squat head that is a block of black-brown peat turf with rust-red moss on top and two small ember-orange eyes",
+    "moss_hag": "an old hag face made of rust-red and olive moss with long pale cotton-grass hair and small dim eyes",
+    "bog_soldier": "a drowned soldier's dark sodden face under a dented rusted iron helmet with a strand of weed, a torn red collar",
+    "peat_brute": "a big no-neck head of black-brown peat with rust-red moss on the shoulders and two small dim eyes",
+    "old_sallow": "a gaunt dark peat demon face with cold pale eyes under black twisted bog oak antlers draped in red moss"
+   }
+  },
+  "sm-parts": {
+   "styles": ["../../../assets/icons-bundle/pixel/items/bones.png", "../../../assets/icons-bundle/pixel/items/longbow.png", "../../../assets/icons-bundle/pixel/items/iron_belt.png"],
+   "items": {
+    "wisp_glass": "a small stoppered glass bottle holding a cold pale green-white light",
+    "peat_brick": "a single cut brick of black-brown peat turf with a fibrous surface",
+    "soldiers_badge": "a small round tin soldier's company badge, dull and stained green-black with bog water",
+    "hag_spade_head": "the flat iron blade of an old peat-cutting spade, rusty, with a broken stub of handle",
+    "bog_oak_root": "a twisted black root of bog oak",
+    "sallows_cotton": "a tuft of white cotton grass tied with a red thread",
+    "sallows_lantern": "a tall staff of black bog oak with an old iron lantern hanging from its top, a cold pale green flame inside"
+   }
+  }
+ }
+}

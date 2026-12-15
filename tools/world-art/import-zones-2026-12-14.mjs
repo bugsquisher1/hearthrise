@@ -116,6 +116,8 @@ export const HEADS = Object.freeze([
   ...['pit_rat', 'tanyard_flesher', 'hide_slinger', 'yard_bull', 'mother_brannock'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
   /* the Lime Kilns' (a06170e): the five (a7aac9c: the four warmed heads snapped back on the palette) */
   ...['kiln_mote', 'lime_burner', 'chalk_golem', 'quicklime_wight', 'the_burnmaster'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
+  /* Sallow Moss's six (b52efeb; the marsh light's ice cast turned cold green on the lane) */
+  ...['marsh_light', 'turf_imp', 'moss_hag', 'bog_soldier', 'peat_brute', 'old_sallow'].map((id) => [id, `${G14}/sallow_moss/picks/icons/${id}.png`]),
 ]);
 export const ICONS = Object.freeze([
   ...['buckers_wedge', 'hobbs_salt', 'hurlers_splinter', 'pitch_knot'].map((id) => [id, `${G14}/fell-final/parts/${id}.png`]),
@@ -125,6 +127,8 @@ export const ICONS = Object.freeze([
   ...['flesher_blade', 'lime_ball', 'pit_rat_tail', 'nose_ring', 'brannocks_tallow', 'oak_bark', 'brannocks_hornbow'].map((id) => [id, `${G14}/the_tanyards/picks/icons/${id}.png`]),
   /* the Lime Kilns' six (a06170e) */
   ...['slag_core', 'burners_rake_tine', 'chalk_heart', 'lime_shroud', 'kiln_door_hinge', 'burnmasters_maul'].map((id) => [id, `${G14}/lime_kilns/picks/icons/${id}.png`]),
+  /* Sallow Moss's seven (b52efeb; Sallow's Lantern the healer's staff, an iron lantern on a bog oak pole) */
+  ...['wisp_glass', 'peat_brick', 'soldiers_badge', 'hag_spade_head', 'bog_oak_root', 'sallows_cotton', 'sallows_lantern'].map((id) => [id, `${G14}/sallow_moss/picks/icons/${id}.png`]),
 ]);
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));

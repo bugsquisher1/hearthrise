@@ -144,3 +144,19 @@ export function bellstonePieces(run) {
     writeFileSync(jp, JSON.stringify(sc, null, 2) + '\n');
   }
 }
+
+/* ── THE CUT'S OWN SMALL PROPS (2026-12-15, gen-2026-12-14/bellstone/props, import-list.json: 20 one-tile props, 17 pass and 3 weak) ──
+   Ten stand (solid on their tile) and ten lie flat (decals, nothing blocks a step). Each sidecar names its PixelLab object. */
+const PROPS = `${G14}/props`;
+export const CUT_STANDING = Object.freeze(['bc_block_stack', 'bc_split_block', 'bc_stone_sledge', 'bc_quarry_tools', 'bc_windlass', 'bc_water_butt', 'bc_spear_stack', 'bc_arms_crate', 'bc_lean_to', 'bc_cookpot']);
+export const CUT_FLAT = Object.freeze(['bc_chip_heap', 'bc_wedges', 'bc_rope_hook', 'bc_dropped_shield', 'bc_bedroll', 'bc_jackdaw_nest', 'bc_drill_line', 'bc_pit_puddle', 'bc_arrow_spill', 'bc_dice_game']);
+export function bellstoneProps(run) {
+  const rows = JSON.parse(readFileSync(abs(`${PROPS}/import-list.json`), 'utf8'));
+  const list = Array.isArray(rows) ? rows : rows.rows || rows.props;
+  for (const [ids, cls] of [[CUT_STANDING, 'fixture'], [CUT_FLAT, 'decal']]) for (const id of ids) {
+    const r = list.find((q) => q.id === id);
+    if (!r) throw new Error('bellstoneProps: ' + id + ' is not in the import list');
+    run('port-pixellab.mjs', ['object', '--set', SET, '--id', id, '--class', cls, '--file', abs(`${PROPS}/picks/${id}.png`), '--object', r.pixellab.object,
+      '--name', 'BC ' + id.slice(3).replace(/_/g, ' ')]);
+  }
+}

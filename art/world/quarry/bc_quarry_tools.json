@@ -1,0 +1,35 @@
+{
+  "id": "bc_quarry_tools",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "bc_quarry_tools.png",
+  "frame": [
+    34,
+    34
+  ],
+  "anchor_px": [
+    17,
+    33
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "cde72c09-3547-4761-8a74-4d1081a94bf5",
+    "name": "BC quarry tools"
+  },
+  "notes": "Ported from PixelLab object cde72c09-3547-4761-8a74-4d1081a94bf5 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

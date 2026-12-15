@@ -1,0 +1,47 @@
+{
+ "batch": "Bellstone Cut quarry props, 12-14",
+ "route": "/create-1-direction-object (subscription generations, usd 0 checked each submit)",
+ "balance_before": 4712,
+ "balance_after": 4627,
+ "generations": 85,
+ "calls": {
+  "bc-sample": {
+   "usage": 10,
+   "object": "db3e9a94-e913-4600-af9e-ba035b241764",
+   "job": "d11bf6e8-7290-4243-9af4-b46084f663c9"
+  },
+  "bc-stand-a": {
+   "usage": 10,
+   "object": "3ad65ae7-b6e8-48f3-a5a8-61b8902206d9",
+   "job": "3c88aea0-b694-47ab-89b4-51775bcbdf7f"
+  },
+  "bc-stand-b": {
+   "usage": 10,
+   "object": "11ecf10f-1fc8-427a-ae29-81bf60ff2d48",
+   "job": "af9cca3b-8f36-4b7c-b18d-0d81cb231533"
+  },
+  "bc-flat": {
+   "usage": 10,
+   "object": "163b503f-7f8f-4bd2-9dc8-18c23baca455",
+   "job": "c3758d78-08ca-4ea9-a2e4-10e8891122ba"
+  },
+  "bc-r2-flat-a": {
+   "usage": 15,
+   "object": "72ec751f-02a8-45c6-b9e3-9b05a30cc979",
+   "job": "3ceb87a2-009f-4b84-9684-473578fed242"
+  },
+  "bc-r2-flat-b": {
+   "usage": 15,
+   "object": "5d7dc391-cfc9-4d03-ade6-f7352f19e5dd",
+   "job": "7b84c3ba-2384-4ac0-a344-7551b4ea884f"
+  },
+  "bc-r2-stand": {
+   "usage": 15,
+   "object": "cde72c09-3547-4761-8a74-4d1081a94bf5",
+   "job": "10ebb0d6-512d-4ec8-8356-23e3518d8ac0"
+  }
+ },
+ "sample": "5 drawn first (bc-sample), read at x2 on the dust tile: passed (block stack and split block lean on outline and timber/rope accents; chip heap is low contrast by design)",
+ "size_reroll": "13 first-roll picks were wider/taller than the brief (52 px canvas filled); re-rolled in 3 calls with small shipped props as style refs; all 20 now fit (standing <=44x44, flat <=40x30)",
+ "known": "scale: the re-rolled standing props (sledge 37x32, tool rack 34x34, lean-to 38x37) sit smaller than the first-roll ones (block stack 44x42, windlass 41x41); spear stack had grass at its foot, cleared by strip-green.mjs; extra slots past the asked ones are free-form and unused"
+}

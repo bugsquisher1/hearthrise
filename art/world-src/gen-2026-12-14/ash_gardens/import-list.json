@@ -1,0 +1,169 @@
+{
+ "rows": [
+  {
+   "set": "ash_gardens",
+   "id": "ash_briar",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/ash_briar.png",
+   "verdict": "pass",
+   "size": "30x31",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c04"
+   },
+   "reason": "grey thorn bush top with red hooked thorns, no face"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "seed_spitter",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/seed_spitter.png",
+   "verdict": "pass",
+   "size": "29x26",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c00"
+   },
+   "reason": "dull grey gourd with a puckered mouth, no eyes"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "ash_sower",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/ash_sower.png",
+   "verdict": "pass",
+   "size": "29x30",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c10"
+   },
+   "reason": "plain gardener, grey smock collar, ash-pale face, not a priest"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sister_marl",
+   "clip": "icon",
+   "kind": "head",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/sister_marl.png",
+   "verdict": "pass",
+   "size": "30x30",
+   "pixellab": {
+    "job": "189c75e1-1403-4ef4-b198-a75a9634c91f",
+    "object": "285090a0-d422-466f-ba61-1727527a268a",
+    "candidate": "ag-heads/c03"
+   },
+   "reason": "pale woman's face set in grey roots under a thorn crown"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "briar_hook",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/briar_hook.png",
+   "verdict": "pass",
+   "size": "22x25",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c00"
+   },
+   "reason": "red hooked thorn on a grey stem"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "spitter_seed",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/spitter_seed.png",
+   "verdict": "pass",
+   "size": "22x22",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c01"
+   },
+   "reason": "round dull green seed (reads close to a cabbage)"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sowers_bag",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/sowers_bag.png",
+   "verdict": "pass",
+   "size": "22x26",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c02"
+   },
+   "reason": "small grey cloth seed bag tied at the neck"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "carrier_strap",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/carrier_strap.png",
+   "verdict": "pass",
+   "size": "26x22",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c03"
+   },
+   "reason": "worn leather strap with an iron buckle"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "marls_thorn_crown",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/marls_thorn_crown.png",
+   "verdict": "pass",
+   "size": "28x27",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c04"
+   },
+   "reason": "ring of woven grey thorny stems"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "marls_billhooks",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/marls_billhooks.png",
+   "verdict": "pass",
+   "size": "28x25",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c05"
+   },
+   "reason": "two crossed curved grey billhooks, green-stained handles"
+  },
+  {
+   "set": "ash_gardens",
+   "id": "sowers_apron",
+   "clip": "icon",
+   "kind": "part",
+   "source": "art/world-src/gen-2026-12-14/ash_gardens/picks/icons/sowers_apron.png",
+   "verdict": "pass",
+   "size": "26x27",
+   "pixellab": {
+    "job": "e1335146-82e9-4208-bb99-a01f0a1f33c8",
+    "object": "ab574dab-c67a-4228-9586-ce5b7323505e",
+    "candidate": "ag-parts/c06"
+   },
+   "reason": "grey gardener's apron with deep pockets"
+  }
+ ]
+}

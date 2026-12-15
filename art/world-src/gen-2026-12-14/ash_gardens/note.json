@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "ash_sower": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "74c74552-7aa4-4c06-b420-987b47acdd23"
+    ]
+   ],
+   "object": "f9140ccf-c80a-43cc-bf9c-331181fff76e",
+   "balance_before": 1709,
+   "balance_after_submit": 1709,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 1685
+  },
+  "ash_briar": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "bc87380f-df0d-473c-9751-06b95c3187ad"
+    ]
+   ],
+   "object": "83c7a2c1-c1b3-4ffd-9cbc-f6aa8b0c5b77",
+   "balance_before": 1709,
+   "balance_after_submit": 1709,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 1686
+  },
+  "seed_spitter": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "12634734-4013-4229-840d-e6edebf63bf2"
+    ]
+   ],
+   "object": "065a33ea-670c-45c1-ac8d-00a85394553e",
+   "balance_before": 1709,
+   "balance_after_submit": 1709,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 1687
+  },
+  "v1-sister_marl": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "5d0f3abb-b466-4baf-8f57-3f0d51ffce58"
+    ]
+   ],
+   "object": "6f0d7a19-2846-4857-b326-342277fa1f09",
+   "balance_before": 1709,
+   "balance_after_submit": 1709,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 1687
+  },
+  "sister_marl": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "eec6cbf5-54f8-485a-a3bc-e199673eafef"
+    ]
+   ],
+   "object": "56232ca5-7397-4233-a057-f772484855ef",
+   "balance_before": 1685,
+   "balance_after_submit": 1685,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 1679
+  }
+ },
+ "balance_after_all": 1679
+}

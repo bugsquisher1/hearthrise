@@ -1,7 +1,7 @@
 {
  "id": "ash_gardens",
  "brief": "art/briefs/ground-ash_gardens.txt (from claude/project-thread-8bqco0 at ed48281ab1)",
- "status": "prepared at 0 gens; drawing HELD until the coordinator passes the designer's go after the Icehouse play",
+ "status": "GO 2026-12-15 19:42Z (coordinator, after the Icehouse play); brief re-read at 27f82087bd, unchanged",
  "tiles": {
   "a": {
    "lower": "a garden gravel walk of small warm grey stones and grit, even and fairly bright, daylight, no green",
@@ -58,9 +58,9 @@
   "sister_marl": {
    "size": 64,
    "ref": "d5-sx/stills/outfit_brute/south.png",
-   "refnote": "the same angle as this brute but taller and broader: she stands from the very bottom of the frame almost to the top, a head taller than an ordinary person",
+   "refnote": "the same angle and the same broad heavy build as this brute, as wide as him, standing from the very bottom of the frame almost to the top",
    "subj": "Sister Marl",
-   "desc": "Sister Marl, a towering figure made mostly of twisted grey roots and grey thorny stems, a pale woman's face in the root mass, a torn scrap of grey smock left on her, a crown of thorns, two long curved grey iron billhooks grown into her hands, a thick mass of roots for legs, dull grey-green leaves, a dark outline, never vivid green",
+   "desc": "Sister Marl, a huge broad hulking mass of thick twisted grey roots and grey thorny stems, much wider than a person, heavy root shoulders and a thick root body, a pale woman's face set in the root mass of her chest-high head, a torn scrap of grey smock, a crown of thorns, two long curved grey iron billhooks grown into her thick root arms, a wide spreading mass of roots for legs, dull grey-green leaves, a dark outline, never vivid green",
    "hold": "the two billhooks held low at her sides",
    "atk": "swings both billhooks across in front of her in a crossing cut, then draws them back",
    "dead": "the same root figure has collapsed into a heap of grey roots and thorns across the bottom of the frame, the billhooks beside it"
@@ -72,5 +72,6 @@
    "change": "scripted re-pour at the bucker's class and size: grey ash on the arms to the elbows, palette-locked; the wicker ash basket on his back to be laid by script if it reads, otherwise named as not drawn; head re-poured the same way",
    "gens": 0
   }
- }
+ },
+ "sister_marl_v1": "first body read as a thin ghostly woman, not a root mass; re-rolled broader once"
 }

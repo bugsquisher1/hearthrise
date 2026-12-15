@@ -103,7 +103,9 @@ export function buildSql(O, dyes, palette, factionPieces) {
   const piecesOf = (id) => rowOf[id].pieces || null;
   /* THE WEAPON VERSIONS: the roles a look has a version for, in role order (null: every role's) */
   const roleList = O.VERSION_ROLES || [];
-  const rolesOf = (id) => (rowOf[id].versions ? roleList.filter((k) => Object.hasOwn(rowOf[id].versions, k)) : null);
+  /* a listed row's roles are the data's own reading (outfits.js versionRoles); a staged look has no sheet, so no versions */
+  const rolesOf = (id) => (!rowOf[id].versions ? null : O.OUTFIT_ROWS[id] === rowOf[id] && O.versionRoles ? O.versionRoles(id)
+    : roleList.filter((k) => Object.hasOwn(rowOf[id].versions, k)));
   for (const id of ids) {
     const v = rowOf[id].versions;
     if (v && (!Object.keys(v).length || Object.keys(v).some((k) => !roleList.includes(k)))) throw new Error('gen-outfits: ' + id + ' has a version for no role of ' + roleList.join(', '));

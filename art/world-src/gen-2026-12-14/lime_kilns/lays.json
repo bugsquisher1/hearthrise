@@ -56,7 +56,6 @@
   "lay": "script-laid: mirror of the north-west death (both rolls flashed)"
  },
  "the_burnmaster/walk/east": {
-  "from": "the_burnmaster/walk-r2/east",
   "frames": [
    0,
    1,
@@ -68,7 +67,6 @@
    3,
    2
   ],
-  "lay": "re-rolled; the last 3 frames turned the door shield to the viewer, so the loop is laid from frames 1-5 and back (still + 8, as its siblings)",
   "stride": true
  },
  "the_burnmaster/attack/north-west": {

@@ -2391,7 +2391,25 @@
    "frames": 9,
    "done": true,
    "balance_after": 3342
+  },
+  "bog_soldier-walk-r1-west": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "jobs": [
+    [
+     "west",
+     "dec0580d-d695-43d6-b291-abc7e3a752c4"
+    ]
+   ],
+   "object": "aeee8e77-ac1c-4ce8-aa01-66cca1a0c434",
+   "group": "311dad6d-b0bf-4b30-bc83-8bf40ebe0ac7",
+   "balance_before": 2181,
+   "balance_after_submit": 2181,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2180
   }
  },
- "balance_after_all": 3341
+ "balance_after_all": 2180
 }

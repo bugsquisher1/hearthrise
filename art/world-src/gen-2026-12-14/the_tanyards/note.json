@@ -2211,8 +2211,80 @@
    "frames": 9,
    "done": true,
    "balance_after": 4127
+  },
+  "tanyard_flesher-walk-r1-east": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "jobs": [
+    [
+     "east",
+     "ca6b7759-dd1b-457b-a676-6330e650775a"
+    ]
+   ],
+   "object": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+   "group": "bf9e06e6-58ec-40fb-b1d3-235fff0a1329",
+   "balance_before": 2187,
+   "balance_after_submit": 2187,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2183
+  },
+  "tanyard_flesher-walk-r1-west": {
+   "path": "/objects/bb44956d-f12d-4ea8-a31b-a2f056d0608a/animations",
+   "jobs": [
+    [
+     "west",
+     "e90f0482-aac9-49fa-a424-4c78fce2e1cf"
+    ]
+   ],
+   "object": "bb44956d-f12d-4ea8-a31b-a2f056d0608a",
+   "group": "f70e0a0e-c779-469f-b8d4-ea4430d711d3",
+   "balance_before": 2187,
+   "balance_after_submit": 2187,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2186
+  },
+  "hide_slinger-walk-r1-east": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "jobs": [
+    [
+     "east",
+     "6937339e-2609-4396-a7fe-f65483a68377"
+    ]
+   ],
+   "object": "a7768fa4-1845-4ec4-a125-bb282816e494",
+   "group": "9c328a8f-6ecd-4cea-a751-3682b041fc1f",
+   "balance_before": 2187,
+   "balance_after_submit": 2187,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2184
+  },
+  "hide_slinger-walk-r1-west": {
+   "path": "/objects/a7768fa4-1845-4ec4-a125-bb282816e494/animations",
+   "jobs": [
+    [
+     "west",
+     "38e65b03-cad8-46ca-a3b4-aabb8fccd4ac"
+    ]
+   ],
+   "object": "a7768fa4-1845-4ec4-a125-bb282816e494",
+   "group": "50ff04c4-911f-44e5-9ce6-b4c4ee53b939",
+   "balance_before": 2187,
+   "balance_after_submit": 2187,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2186
   }
  },
- "balance_after_all": 4124,
+ "balance_after_all": 2183,
  "incident": "hide_slinger clips and deaths (45 gens) were drawn on the rejected first body: the spec was built while a backgrounded note rename was still running. Kept in hide_slinger-rejected/clips, re-run on the r2 body."
 }

@@ -3340,6 +3340,15 @@
    "from": "sallow_moss/old_sallow/death/south-east",
    "frames": 9,
    "verdict": "pass"
+  },
+  {
+   "set": "sallow_moss",
+   "id": "bog_soldier",
+   "clip": "walk",
+   "facing": "west",
+   "candidate": "sallow_moss/bog_soldier/walk-r1/west",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
   }
  ]
 }

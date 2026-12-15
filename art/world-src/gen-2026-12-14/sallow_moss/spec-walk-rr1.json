@@ -1,0 +1,19 @@
+{
+ "conc": 4,
+ "jobs": {
+  "bog_soldier-walk-r1-west": {
+   "path": "/objects/aeee8e77-ac1c-4ce8-aa01-66cca1a0c434/animations",
+   "max": 8,
+   "out": "bog_soldier/walk-r1/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "walks forward calmly with short natural steps, the feet staying under the body, never a wide step, the broken pike held upright in both hands, it keeps facing the same way the whole time, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

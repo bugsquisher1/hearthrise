@@ -2372,7 +2372,43 @@
    "frames": 9,
    "done": true,
    "balance_after": 3777
+  },
+  "quicklime_wight-walk-r1-east": {
+   "path": "/objects/76a1dd1d-5df7-41cb-a71e-ed70f81ca54c/animations",
+   "jobs": [
+    [
+     "east",
+     "b3a35fa7-8ab0-489c-b1bc-abfa158f3e42"
+    ]
+   ],
+   "object": "76a1dd1d-5df7-41cb-a71e-ed70f81ca54c",
+   "group": "60452663-1745-4d61-b51d-28a1d55222cc",
+   "balance_before": 2183,
+   "balance_after_submit": 2183,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2183
+  },
+  "the_burnmaster-walk-r1-east": {
+   "path": "/objects/49592a7c-7768-4944-be94-5b290852fe5f/animations",
+   "jobs": [
+    [
+     "east",
+     "0ded71bd-24ca-4d08-b451-ee8bdeaff992"
+    ]
+   ],
+   "object": "49592a7c-7768-4944-be94-5b290852fe5f",
+   "group": "d9cea455-a239-47a3-b2ec-652f7e296535",
+   "balance_before": 2183,
+   "balance_after_submit": 2183,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2181
   }
  },
- "balance_after_all": 3773
+ "balance_after_all": 2181
 }

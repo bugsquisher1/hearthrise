@@ -604,10 +604,10 @@
    "clip": "walk",
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/tanyard_flesher/walk/east",
-   "from": "the_tanyards/tanyard_flesher/walk/east",
-   "frames": 5,
+   "from": "the_tanyards/tanyard_flesher/walk-r1/east",
+   "frames": 8,
    "verdict": "pass",
-   "lay": "stride: split frames 1,2,3,7 dropped, loop now 5 of 9 frames (raw 0,4,5,6,8)"
+   "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule; stride: split frames 3 dropped, loop now 8 of 9 frames (raw 0,1,2,4,5,6,7,8)"
   },
   {
    "set": "the_tanyards",
@@ -1083,10 +1083,10 @@
    "clip": "walk",
    "facing": "east",
    "source": "art/world-src/gen-2026-12-14/the_tanyards-final/hide_slinger/walk/east",
-   "from": "the_tanyards/hide_slinger/walk/east",
-   "frames": 4,
+   "from": "the_tanyards/hide_slinger/walk-r1/east",
+   "frames": 6,
    "verdict": "pass",
-   "lay": "stride: split frames 1,2,3,7,8 dropped, loop now 4 of 9 frames (raw 0,4,5,6)"
+   "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule; stride: split frames 1,2,7 dropped, loop now 6 of 9 frames (raw 0,3,4,5,6,8)"
   },
   {
    "set": "the_tanyards",
@@ -2294,6 +2294,42 @@
    "from": "the_tanyards/mother_brannock/death/south-east",
    "frames": 9,
    "verdict": "pass"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "east",
+   "candidate": "the_tanyards/tanyard_flesher/walk-r1/east",
+   "verdict": "used",
+   "reason": "short-step re-roll, laid with the stride rule"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "tanyard_flesher",
+   "clip": "walk",
+   "facing": "west",
+   "candidate": "the_tanyards/tanyard_flesher/walk-r1/west",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "east",
+   "candidate": "the_tanyards/hide_slinger/walk-r1/east",
+   "verdict": "used",
+   "reason": "short-step re-roll, laid with the stride rule"
+  },
+  {
+   "set": "the_tanyards",
+   "id": "hide_slinger",
+   "clip": "walk",
+   "facing": "west",
+   "candidate": "the_tanyards/hide_slinger/walk-r1/west",
+   "verdict": "reject",
+   "reason": "short-step re-roll still splits (stride-check); the current short loop is kept"
   }
  ]
 }

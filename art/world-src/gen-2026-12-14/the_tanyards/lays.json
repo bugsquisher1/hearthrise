@@ -66,7 +66,9 @@
   "lay": "re-rolled without the yellow sparkle (0 sparkle pixels by script)"
  },
  "hide_slinger/walk/east": {
-  "stride": true
+  "stride": true,
+  "from": "hide_slinger/walk-r1/east",
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
  },
  "hide_slinger/walk/north": {
   "stride": true
@@ -78,7 +80,9 @@
   "stride": true
  },
  "tanyard_flesher/walk/east": {
-  "stride": true
+  "stride": true,
+  "from": "tanyard_flesher/walk-r1/east",
+  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
  },
  "tanyard_flesher/walk/north-west": {
   "stride": true

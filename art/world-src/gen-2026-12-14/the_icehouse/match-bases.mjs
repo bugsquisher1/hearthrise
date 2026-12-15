@@ -11,10 +11,10 @@ const load = (k) => JSON.parse(readFileSync(`${D}/raw/${id(k)}.json.orig`, 'utf8
 const key = (t) => ['NW', 'NE', 'SW', 'SE'].map((c) => (t.corners[c] === 'upper' ? '1' : '0')).join(''), img = (t) => decodePNG(Buffer.from(t.image.base64, 'base64')), tileOf = (j, k) => img(j.tileset.tiles.find((t) => key(t) === k));
 const lum = (p) => 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], hx = (x) => [1, 3, 5].map((k) => parseInt(x.slice(k, k + 2), 16)), snap = (p) => hx(PALETTE[nearest(p[0], p[1], p[2])]);
 const ramp = (L) => L.map(([q, x]) => [q, snap(hx(x))]);
-const MUD = ramp([[0.08, '#0b0a0c'], [0.3, '#231d1f'], [0.6, '#2f2723'], [0.86, '#3d2a1d'], [0.97, '#4f4e52'], [1.01, '#6e727a']]);
+const MUD = ramp([[0.25, '#0b0a0c'], [0.6, '#1a2c44'], [0.88, '#2c2e33'], [0.985, '#3a4652'], [1.01, '#8a9aa8']]);
 const POND = ramp([[0.12, '#1a2c44'], [0.35, '#2c2e33'], [0.65, '#3a4652'], [0.9, '#2b4a6a'], [1.01, '#5c6c7a']]);
 const SAWDUST = ramp([[0.15, '#2a1c14'], [0.4, '#3d2a1d'], [0.7, '#553a26'], [0.92, '#6e4c30'], [1.01, '#8a6440']]);
-const SNOW = ramp([[0.15, '#2f2723'], [0.45, '#3a3a3e'], [0.8, '#4f4e52'], [1.01, '#6a6865']]);
+const SNOW = ramp([[0.08, '#5c6c7a'], [0.35, '#8a9aa8'], [0.8, '#969aa1'], [1.01, '#c4ccd2']]);
 
 
 // rank map: the colours of a pure tile, by luminance and pixel share, onto a ramp's quantile bands

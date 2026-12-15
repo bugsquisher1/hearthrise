@@ -99,12 +99,12 @@
    }
   },
   "ice_cutter-idle": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 16,
    "out": "ice_cutter/idle",
    "body": {
     "mode": "v3",
-    "animation_description": "the dead ice cutter stands in place, alert, feet planted, only breathing, the ice saw held low in one hand and the tongs in the other the whole time, it keeps facing the same way the whole time, the same colours throughout",
+    "animation_description": "the dead ice cutter stands in place, alert, feet planted, only breathing, the big toothed ice saw held low across the body in both hands the whole time, it keeps facing the same way the whole time, the same colours throughout",
     "directions": [
      "south",
      "south-west",
@@ -120,12 +120,12 @@
    }
   },
   "ice_cutter-walk": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 16,
    "out": "ice_cutter/walk",
    "body": {
     "mode": "v3",
-    "animation_description": "the dead ice cutter walks forward calmly with short natural steps, the feet staying under the body, the ice saw held low in one hand and the tongs in the other, it keeps facing the same way the whole time, the same colours throughout",
+    "animation_description": "the dead ice cutter walks forward calmly with short natural steps, the feet staying under the body, the big toothed ice saw held low across the body in both hands, it keeps facing the same way the whole time, the same colours throughout",
     "directions": [
      "south",
      "south-west",
@@ -141,12 +141,12 @@
    }
   },
   "ice_cutter-attack": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 16,
    "out": "ice_cutter/attack",
    "body": {
     "mode": "v3",
-    "animation_description": "the dead ice cutter swings the long ice saw across in front of him, then draws it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
+    "animation_description": "the dead ice cutter swings the big toothed ice saw down in front of him in both hands, then draws it back, then returns to its stance, it keeps facing the same way the whole time, the same colours throughout",
     "directions": [
      "south",
      "south-west",
@@ -162,7 +162,7 @@
    }
   },
   "ice_cutter-hit": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 16,
    "out": "ice_cutter/hit",
    "body": {
@@ -192,7 +192,7 @@
     },
     "method": "text",
     "no_background": true,
-    "description": "the same dead ice cutter lies face down across the bottom of the frame, the saw and tongs beside him, the same colours and size, nothing else appears in the frame"
+    "description": "the same dead ice cutter lies face down across the bottom of the frame, the big toothed saw beside him, the same colours and size, nothing else appears in the frame"
    }
   },
   "sleet_sprite-idle": {

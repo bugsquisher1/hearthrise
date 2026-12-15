@@ -138,7 +138,7 @@
    }
   },
   "ice_cutter-death-south": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/south",
    "body": {
@@ -155,7 +155,7 @@
    }
   },
   "ice_cutter-death-south-west": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/south-west",
    "body": {
@@ -172,7 +172,7 @@
    }
   },
   "ice_cutter-death-west": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/west",
    "body": {
@@ -189,7 +189,7 @@
    }
   },
   "ice_cutter-death-north-west": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/north-west",
    "body": {
@@ -206,7 +206,7 @@
    }
   },
   "ice_cutter-death-north": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/north",
    "body": {
@@ -223,7 +223,7 @@
    }
   },
   "ice_cutter-death-north-east": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/north-east",
    "body": {
@@ -240,7 +240,7 @@
    }
   },
   "ice_cutter-death-east": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/east",
    "body": {
@@ -257,7 +257,7 @@
    }
   },
   "ice_cutter-death-south-east": {
-   "path": "/objects/52a210ea-f48e-4d55-a418-6dc623246ba4/animations",
+   "path": "/objects/17d2a2ca-6893-473b-8127-659b70bd0b97/animations",
    "max": 4,
    "out": "ice_cutter/death/south-east",
    "body": {

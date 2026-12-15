@@ -1,37 +1,9 @@
 {
  "ice_cutter": {
   "post": [
-   "frost"
+   "frost1"
   ],
-  "lay": "rimed by script (designer ask): greys two steps up the cool frost greys, pale frost on the two pixels under every top edge, the dark outline kept"
- },
- "ice_cutter/idle/east": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
- },
- "ice_cutter/idle/north": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
- },
- "ice_cutter/idle/north-east": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
- },
- "ice_cutter/idle/north-west": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
- },
- "ice_cutter/idle/south": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
- },
- "ice_cutter/idle/south-west": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
- },
- "ice_cutter/idle/west": {
-  "calm": true,
-  "lay": "calm idle for anim-audit [box] (4 px)"
+  "lay": "redrawn body (designer fix pass); rimed by script: greys one step up the cool frost greys, pale frost on the two pixels under every top edge (cap, shoulders, scarf), the wool coat stays grey, dark outline kept"
  },
  "sleet_sprite/idle/north": {
   "calm": true,
@@ -53,46 +25,70 @@
   "calm": true,
   "lay": "calm idle for anim-audit [box] (4 px)"
  },
- "ice_cutter/walk/north": {
-  "stride": true
- },
- "ice_cutter/walk/north-east": {
-  "from": "ice_cutter/walk-r1/north-east",
-  "stride": true,
-  "lay": "re-rolled for short steps (1 gen); its split frames dropped by the stride rule"
- },
- "ice_cutter/walk/north-west": {
-  "stride": true
- },
- "ice_cutter/walk/west": {
-  "stride": true
- },
  "sleet_sprite/walk/east": {
   "stride": true
  },
  "sleet_sprite/walk/west": {
   "stride": true
  },
+ "sleet_sprite": {
+  "post": [
+   "sleet"
+  ],
+  "lay": "cooler grey-white remap with blue shadows (designer fix pass), dark outline kept; replaces the lift1 value lift"
+ },
+ "ice_cutter/idle/east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/north-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/south": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px); pale swoosh/breath wisps stripped",
+  "arc": true
+ },
+ "ice_cutter/idle/south-east": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/south-west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/idle/west": {
+  "calm": true,
+  "lay": "calm idle for anim-audit [box] (4 px)"
+ },
+ "ice_cutter/walk/east": {
+  "stride": true,
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ },
+ "ice_cutter/walk/south": {
+  "arc": true,
+  "lay": "pale swoosh/breath wisps stripped"
+ },
  "ice_cutter/attack/north": {
   "arc": true,
-  "lay": "pale saw swoosh stripped"
+  "lay": "pale swoosh/breath wisps stripped"
  },
  "ice_cutter/attack/north-east": {
   "arc": true,
-  "lay": "pale saw swoosh stripped"
+  "lay": "pale swoosh/breath wisps stripped"
  },
- "ice_cutter/attack/east": {
+ "ice_cutter/hit/south-west": {
   "arc": true,
-  "lay": "pale saw swoosh stripped"
- },
- "ice_cutter/attack/north-west": {
-  "arc": true,
-  "lay": "pale saw swoosh stripped"
- },
- "sleet_sprite": {
-  "post": [
-   "lift1"
-  ],
-  "lay": "value lift: snow greys one warm-grey step up so the sprite separates from the sawdust and snow (1x contrast)"
+  "lay": "pale swoosh/breath wisps stripped"
  }
 }

@@ -91,7 +91,7 @@
    "max": 30,
    "out": "ice_cutter",
    "body": {
-    "description": "a dead workman rimed with white frost, a grey wool coat and a frozen dark scarf wrapped over his face, a long ice saw in one hand and iron ice tongs in the other, pale grey skin, dark outline, single color black outline, nothing else appears in the frame",
+    "description": "a dead workman in a heavy grey wool coat and a long wool scarf, thick white frost rime on his cap, his shoulders and his scarf, a big two-man ice saw with large clearly visible triangular teeth along its long straight blade and a wooden handle at each end, iron ice tongs hanging at his belt, pale grey skin, dark outline, single color black outline, nothing else appears in the frame",
     "name": "ice_cutter",
     "view": "high top-down",
     "image_size": {

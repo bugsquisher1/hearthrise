@@ -39,10 +39,10 @@
    "ref": "d5-sx/stills/turncoat/south.png",
    "refnote": "the same angle and about the same height as this man",
    "subj": "the dead ice cutter",
-   "desc": "a dead workman rimed with white frost, a grey wool coat and a frozen dark scarf wrapped over his face, a long ice saw in one hand and iron ice tongs in the other, pale grey skin, dark outline",
-   "hold": "the ice saw held low in one hand and the tongs in the other",
-   "atk": "swings the long ice saw across in front of him, then draws it back",
-   "dead": "the same dead ice cutter lies face down across the bottom of the frame, the saw and tongs beside him"
+   "desc": "a dead workman in a heavy grey wool coat and a long wool scarf, thick white frost rime on his cap, his shoulders and his scarf, a big two-man ice saw with large clearly visible triangular teeth along its long straight blade and a wooden handle at each end, iron ice tongs hanging at his belt, pale grey skin, dark outline",
+   "hold": "the big toothed ice saw held low across the body in both hands",
+   "atk": "swings the big toothed ice saw down in front of him in both hands, then draws it back",
+   "dead": "the same dead ice cutter lies face down across the bottom of the frame, the big toothed saw beside him"
   },
   "sleet_sprite": {
    "size": 64,
@@ -75,5 +75,6 @@
    "dead": "the same dead keeper has fallen and lies across the bottom of the frame, the fur coat spread, the black book beside him"
   }
  },
- "tiles_a_v1": "first base pair drew its pond as a blue pool inside mud on the all-pond tile, no saw lines; re-rolled once"
+ "tiles_a_v1": "first base pair drew its pond as a blue pool inside mud on the all-pond tile, no saw lines; re-rolled once",
+ "ice_cutter_v1": "first body read as a dark soldier with a sword-like blade; redrawn 2026-12-15 (designer fix pass), v1 kept in ice_cutter-v1"
 }

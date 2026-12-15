@@ -1118,6 +1118,11 @@
         "bytes": 3834950,
         "on": "2026-12-15",
         "why": "lane/v0312-grounds (claude/project-thread-iyvgdp on v0.3.11): three staged ground packs (Bellstone Cut, Hobb's Fell, the Saltings: pack rows, grid each), their danger and ground-pay rows, the Ford 40-52 re-cut and the Pyre Field's refKillsHead ride src/data into hr-accrue; +52380 B on main's locked 3782570 (the branch raised +56133 on its own base)"
+      },
+      {
+        "bytes": 3835070,
+        "on": "2026-12-15",
+        "why": "lane/v0312-grounds: Hask's Ford's three body rows 0.56 -> 0.6 h with their one-line why (the 40-52 floor hour read 0.71 h, under the Scarce band); the Pyre Field's and the Saltings' ch re-derived from their hours (gen-drop-hours --write)"
       }
     ]
   }

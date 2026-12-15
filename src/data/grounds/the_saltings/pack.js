@@ -79,42 +79,42 @@ export default definePack({
       elements: { frost: 50, ember: -15 },
       /* the common majority: cold brine standing up out of a pan, crusted white. Fire breaks it. The wands and crossbows */
       role: 'swarm',
-      drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 0.308, band: 'common' }, { id: 'brine_crust', everyHours: 0.2, ch: 0.0923, band: 'uncommon' },
-        { id: 'yew_wand', everyHours: 1, ch: 0.0185, band: 'scarce' }, { id: 'yew_crossbow', everyHours: 1, ch: 0.0185, band: 'scarce' }],
+      drops: [{ id: 'magic_essence', everyHours: 0.06, ch: 0.288, band: 'common' }, { id: 'brine_crust', everyHours: 0.2, ch: 0.0863, band: 'uncommon' },
+        { id: 'yew_wand', everyHours: 1, ch: 0.0173, band: 'scarce' }, { id: 'yew_crossbow', everyHours: 1, ch: 0.0173, band: 'scarce' }],
       hp: 112, atk: 57, aim: 81, evasion: 30, def: 3, xp: 914, gp: [16, 50], formula: true },
     pan_gull: {
       name: 'Pan Gull', icon: '🕊️', tier: 5, level: 78, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm in the air: they steal the drying salt and anything that shines. The rune hatchets the boilers lost */
       role: 'swarm',
-      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.923, band: 'common' }, { id: 'gull_quill', everyHours: 0.25, ch: 0.148, band: 'uncommon' },
-        { id: 'rune_hatchets', everyHours: 1, ch: 0.0369, band: 'scarce' }],
+      drops: [{ id: 'bone_chips', everyHours: 0.04, ch: 0.863, band: 'common' }, { id: 'gull_quill', everyHours: 0.25, ch: 0.138, band: 'uncommon' },
+        { id: 'rune_hatchets', everyHours: 1, ch: 0.0345, band: 'scarce' }],
       hp: 114, atk: 58, aim: 82, evasion: 30, def: 3, xp: 935, gp: [17, 50], formula: true },
     pan_fire: {
       name: 'Pan Fire', icon: '🔥', tier: 5, level: 80, cls: 'elemental', family: 'Elemental', speed: 3400,
       elements: { ember: 50, frost: -15 },
       /* the glass: the fire under a pan, walking, and it spits boiling salt. Frost puts it out. The spellbooks, and the legs */
       role: 'shooter',
-      drops: [{ id: 'coal', everyHours: 0.08, ch: 0.462, band: 'common' }, { id: 'scald_salt', everyHours: 0.4, ch: 0.0923, band: 'uncommon' },
-        { id: 'yew_spellbook', everyHours: 1, ch: 0.0369, band: 'scarce' },
-        { id: 'rune_platelegs', everyHours: 1.5, ch: 0.0246, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.5, ch: 0.0246, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.5, ch: 0.0246, band: 'scarce' }],
+      drops: [{ id: 'coal', everyHours: 0.08, ch: 0.432, band: 'common' }, { id: 'scald_salt', everyHours: 0.4, ch: 0.0863, band: 'uncommon' },
+        { id: 'yew_spellbook', everyHours: 1, ch: 0.0345, band: 'scarce' },
+        { id: 'rune_platelegs', everyHours: 1.5, ch: 0.023, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.5, ch: 0.023, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.5, ch: 0.023, band: 'scarce' }],
       hp: 109, atk: 77, aim: 114, evasion: 31, def: 3, xp: 1084, gp: [16, 48], formula: true },
     salt_boiler: {
       name: 'Salt Boiler', icon: '🧂', tier: 5, level: 82, cls: 'human', family: 'Human', speed: 2800,
       /* the tank: one of Krell's men, rake in hand, scalded and stubborn. The bodies, and the staves */
       role: 'brute',
-      drops: [{ id: 'bones', everyHours: 0.06, ch: 0.879, band: 'common' }, { id: 'boilers_rake', everyHours: 0.5, ch: 0.105, band: 'uncommon' },
-        { id: 'yew_staff', everyHours: 1, ch: 0.0527, band: 'scarce' },
-        { id: 'rune_platebody', everyHours: 2, ch: 0.0264, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 2, ch: 0.0264, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 2, ch: 0.0264, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.06, ch: 0.822, band: 'common' }, { id: 'boilers_rake', everyHours: 0.5, ch: 0.0987, band: 'uncommon' },
+        { id: 'yew_staff', everyHours: 1, ch: 0.0493, band: 'scarce' },
+        { id: 'rune_platebody', everyHours: 2, ch: 0.0247, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 2, ch: 0.0247, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 2, ch: 0.0247, band: 'scarce' }],
       hp: 179, atk: 57, aim: 72, evasion: 47, def: 20, xp: 1648, gp: [26, 79], formula: true },
     pan_priest_ancel: {
       name: 'Ancel', icon: '📿', tier: 6, level: 88, cls: 'human', family: 'Human', speed: 3000,
       /* the warder and the rare carrier: the Pyre Priest who keeps the pans and the spirits in them. The spirits rally to him. Kill him
          first. The gloves and belts, and his own censer */
       role: 'warder',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'ancels_ladle', everyHours: 2, ch: 0.185, band: 'uncommon' },
-        { id: 'rune_gauntlets', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'wyvernhide_gloves', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'sorcerer_gloves', everyHours: 20, ch: 0.0185, band: 'rare' },
-        { id: 'rune_belt', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 20, ch: 0.0185, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 20, ch: 0.0185, band: 'rare' },
-        { id: 'ancels_censer', everyHours: 15, ch: 0.0246, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'ancels_ladle', everyHours: 2, ch: 0.173, band: 'uncommon' },
+        { id: 'rune_gauntlets', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'wyvernhide_gloves', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'sorcerer_gloves', everyHours: 20, ch: 0.0173, band: 'rare' },
+        { id: 'rune_belt', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 20, ch: 0.0173, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 20, ch: 0.0173, band: 'rare' },
+        { id: 'ancels_censer', everyHours: 15, ch: 0.023, band: 'rare' }],
       hp: 256, atk: 103, aim: 101, evasion: 55, def: 28, xp: 2534, gp: [38, 113], formula: true },
   },
   gpFit: { k: 0.7, why: 'Monsters here drop 30% less gold than the base formula and their loot sells for 30% less, like every hunting ground from the Glade on' },
